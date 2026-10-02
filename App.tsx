@@ -1,0 +1,1173 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Asset } from 'expo-asset';
+import * as ImagePicker from 'expo-image-picker';
+import * as Sharing from 'expo-sharing';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
+import { formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionMetric } from './src/analytics';
+import {
+  Card,
+  Eyebrow,
+  Field,
+  Pill,
+  PrimaryButton,
+  SecondaryButton,
+  SectionTitle,
+} from './src/components/Ui';
+import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
+import { FiftyRoundWorksheet, InlineFiftyRoundWorksheet, InlineParTimeWorksheet } from './src/components/FiftyRoundWorksheet';
+import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
+import { classifiers } from './src/data/classifiers';
+import { importedDrills } from './src/data/importedDrills';
+import { skillBuilderDrills } from './src/data/skillBuilderDrills';
+import { trainingResources } from './src/data/resources';
+import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions } from './src/storage';
+import { colors } from './src/theme';
+import { Drill, DrillCategory, NewSession, SkillArea, TargetFormat, TrainingResource, TrainingSession } from './src/types';
+
+type Tab = 'Home' | 'Train' | 'Resources' | 'History';
+type TrainingSection = 'Drills' | 'Standards' | 'Assessments' | 'Cold Starts' | 'Skills' | 'Classifiers';
+const categories: Array<'All' | DrillCategory> = ['All', 'Accuracy', 'Speed', 'Draw', 'Reload', 'Movement', 'Dry Fire'];
+const skillAreas: Array<'All' | SkillArea> = ['All', 'Vision', 'Transitions', 'Movement', 'Recoil Control', 'Accuracy', 'Trigger Control', 'Stage Skills'];
+const targetFormats: Array<'All targets' | TargetFormat> = ['All targets', 'Printable 8.5×11', 'USPSA/IPSC'];
+const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as const;
+const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
+const interactiveTrexAssessments = [
+  'imported-ap-standards',
+  'imported-j3-standard',
+  'imported-p1t-elite',
+  'imported-raven-wing',
+  'imported-ibx-standard',
+  'imported-trex-50-pistol',
+  'imported-trex-50-carbine',
+  'imported-trex-carry-pistol',
+  'imported-trex-close-quarters-rifle',
+  'imported-trex-scrambler',
+  'imported-trex-secondary-pistol',
+  'imported-trex-intermediate-carbine',
+];
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('Home');
+  const [sessions, setSessions] = useState<TrainingSession[]>([]);
+  const [customDrills, setCustomDrills] = useState<Drill[]>([]);
+  const [selectedDrill, setSelectedDrill] = useState<Drill>();
+  const [loggingDrill, setLoggingDrill] = useState<Drill>();
+  const [creatingDrill, setCreatingDrill] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  const drills = useMemo(() => [...importedDrills, ...skillBuilderDrills, ...classifiers, ...customDrills], [customDrills]);
+  const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
+
+  useEffect(() => {
+    Promise.all([loadSessions(), loadCustomDrills()]).then(([savedSessions, savedDrills]) => {
+      setSessions(savedSessions);
+      setCustomDrills(savedDrills);
+      setReady(true);
+    });
+  }, []);
+
+  const addSession = async (input: NewSession) => {
+    const next: TrainingSession[] = [
+      { ...input, id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, completedAt: new Date().toISOString() },
+      ...sessions,
+    ];
+    setSessions(next);
+    await saveSessions(next);
+    setLoggingDrill(undefined);
+  };
+
+  const addDrill = async (drill: Drill) => {
+    const next = [...customDrills, drill];
+    setCustomDrills(next);
+    await saveCustomDrills(next);
+    setCreatingDrill(false);
+    setSelectedDrill(drill);
+  };
+
+  const deleteSession = (session: TrainingSession) => {
+    Alert.alert('Delete result?', 'This removes the result from your history and progress charts.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          const next = sessions.filter((item) => item.id !== session.id);
+          setSessions(next);
+          await saveSessions(next);
+        },
+      },
+    ]);
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="light" />
+      {!ready ? (
+        <View style={styles.loading}>
+          <Ionicons color={colors.accent} name="locate-outline" size={34} />
+          <Text style={styles.loadingText}>Preparing your training log…</Text>
+        </View>
+      ) : (
+        <>
+          <View style={styles.appShell}>
+            {tab === 'Home' ? (
+              <HomeHub onNavigate={setTab} />
+            ) : null}
+            {tab === 'Train' ? (
+              <TrainHub
+                drills={drills}
+                sessions={sessions}
+                onOpen={setSelectedDrill}
+                onCreate={() => setCreatingDrill(true)}
+              />
+            ) : null}
+            {tab === 'History' ? (
+              <History drills={drillMap} sessions={sessions} onDelete={deleteSession} onBrowse={() => setTab('Train')} />
+            ) : null}
+            {tab === 'Resources' ? <ResourceLibrary resources={trainingResources} /> : null}
+          </View>
+          {tab !== 'Home' ? <TabBar active={tab} onChange={setTab} /> : null}
+        </>
+      )}
+
+      <DrillDetail
+        drill={selectedDrill}
+        sessions={sessions}
+        onSave={addSession}
+        onClose={() => setSelectedDrill(undefined)}
+        onLog={(drill) => {
+          setSelectedDrill(undefined);
+          setLoggingDrill(drill);
+        }}
+      />
+      {loggingDrill && interactiveTrexAssessments.includes(loggingDrill.id) ? (
+        <FiftyRoundWorksheet drill={loggingDrill} onClose={() => setLoggingDrill(undefined)} onSave={addSession} />
+      ) : (
+        <LogResultModal drill={loggingDrill} onClose={() => setLoggingDrill(undefined)} onSave={addSession} />
+      )}
+      <CreateDrillModal visible={creatingDrill} onClose={() => setCreatingDrill(false)} onSave={addDrill} />
+    </SafeAreaView>
+  );
+}
+
+function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
+  const destinations: Array<{ tab: Exclude<Tab, 'Home'>; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
+    { tab: 'Train', icon: 'locate-outline', description: 'Choose drills, standards, assessments, classifiers, cold starts, or skill builders.' },
+    { tab: 'Resources', icon: 'folder-open-outline', description: 'Open targets, scorecards, and source files.' },
+    { tab: 'History', icon: 'stats-chart-outline', description: 'Review saved results and personal progress.' },
+  ];
+
+  return (
+    <ScrollView contentContainerStyle={styles.homeHubContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.homeHubInner}>
+        <View style={styles.homeMark}>
+          <Ionicons color={colors.background} name="locate" size={31} />
+        </View>
+        <Eyebrow>Marksmanship training</Eyebrow>
+        <Text style={styles.homeSubtitle}>Choose a section to get started.</Text>
+        <View style={styles.homeGrid}>
+          {destinations.map((destination) => (
+            <Pressable
+              key={destination.tab}
+              onPress={() => onNavigate(destination.tab)}
+              style={({ pressed }) => [styles.homeDestinationPressable, pressed && styles.homeDestinationPressed]}
+            >
+              <Card style={styles.homeDestinationCard}>
+                <View style={styles.homeDestinationIcon}>
+                  <Ionicons color={colors.accent} name={destination.icon} size={25} />
+                </View>
+                <Text style={styles.homeDestinationTitle}>{destination.tab}</Text>
+                <Text style={styles.homeDestinationText}>{destination.description}</Text>
+                <Ionicons color={colors.muted} name="arrow-forward" size={17} style={styles.homeDestinationArrow} />
+              </Card>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+function TrainHub({
+  drills,
+  sessions,
+  onOpen,
+  onCreate,
+}: {
+  drills: Drill[];
+  sessions: TrainingSession[];
+  onOpen: (drill: Drill) => void;
+  onCreate: () => void;
+}) {
+  const [section, setSection] = useState<TrainingSection>();
+  const sections: Array<{ name: TrainingSection; collection: Drill['collection']; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
+    { name: 'Cold Starts', collection: 'Cold Start', icon: 'snow-outline', description: 'Baseline tests run before warm-up or practice.' },
+    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Focused exercises for one shooting task.' },
+    { name: 'Standards', collection: 'Standard', icon: 'ribbon-outline', description: 'Repeatable tests with defined performance standards.' },
+    { name: 'Assessments', collection: 'Assessment', icon: 'clipboard-outline', description: 'Longer multi-string courses measuring overall performance.' },
+    { name: 'Classifiers', collection: 'Classifier', icon: 'list-outline', description: 'Official USPSA classifier stages grouped by targets and movement.' },
+    { name: 'Skills', collection: 'Skill Builder', icon: 'school-outline', description: 'Vision, movement, recoil, transitions, and stage skills.' },
+  ];
+
+  if (section) {
+    const selected = sections.find((item) => item.name === section)!;
+    const isSkills = section === 'Skills';
+    if (section === 'Classifiers') {
+      return (
+        <ClassifierLibrary
+          drills={drills.filter((drill) => drill.collection === 'Classifier')}
+          sessions={sessions}
+          onOpen={onOpen}
+          onBack={() => setSection(undefined)}
+        />
+      );
+    }
+    return (
+      <DrillLibrary
+        drills={drills.filter((drill) => drill.collection === selected.collection)}
+        eyebrow="Choose your target format"
+        title={section === 'Skills' ? 'Skill Builders' : section}
+        sessions={sessions}
+        onOpen={onOpen}
+        onCreate={section === 'Drills' ? onCreate : undefined}
+        onBack={() => setSection(undefined)}
+        filters={isSkills ? skillAreas : categories}
+        filterValue={isSkills ? (drill) => drill.skillArea ?? drill.category : undefined}
+      />
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <Eyebrow>Choose what to train</Eyebrow>
+      <Text style={styles.pageTitle}>Train</Text>
+      <Text style={styles.libraryIntro}>Select a collection, then choose printable 8.5×11 or USPSA/IPSC targets.</Text>
+      <View style={styles.trainingSectionGrid}>
+        {sections.map((item) => {
+          const count = drills.filter((drill) => drill.collection === item.collection).length;
+          return (
+            <Pressable key={item.name} onPress={() => setSection(item.name)} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
+              <Card style={styles.trainingSectionCard}>
+                <View style={styles.homeDestinationIcon}><Ionicons color={colors.accent} name={item.icon} size={25} /></View>
+                <View style={styles.flexOne}>
+                  <Text style={styles.homeDestinationTitle}>{item.name}</Text>
+                  <Text style={styles.homeDestinationText}>{item.description}</Text>
+                  <Text style={styles.trainingSectionCount}>{count} entries</Text>
+                </View>
+                <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+              </Card>
+            </Pressable>
+          );
+        })}
+      </View>
+    </ScrollView>
+  );
+}
+
+function DrillLibrary({
+  drills,
+  eyebrow,
+  title,
+  sessions,
+  onOpen,
+  onCreate,
+  onBack,
+  filters = categories,
+  filterValue = (drill) => drill.category,
+}: {
+  drills: Drill[];
+  eyebrow: string;
+  title: string;
+  sessions: TrainingSession[];
+  onOpen: (drill: Drill) => void;
+  onCreate?: () => void;
+  onBack?: () => void;
+  filters?: readonly string[];
+  filterValue?: (drill: Drill) => string;
+}) {
+  const [category, setCategory] = useState('All');
+  const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
+  const visible = drills.filter((drill) =>
+    (category === 'All' || filterValue(drill) === category)
+    && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
+  );
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.headerRow}>
+        <View style={styles.headerTitleGroup}>
+          {onBack ? (
+            <Pressable onPress={onBack} style={styles.backButton}>
+              <Ionicons color={colors.text} name="chevron-back" size={24} />
+            </Pressable>
+          ) : null}
+          <View>
+            <Eyebrow>{eyebrow}</Eyebrow>
+            <Text style={styles.pageTitle}>{title}</Text>
+          </View>
+        </View>
+        {onCreate ? (
+          <Pressable onPress={onCreate} style={styles.roundButton}>
+            <Ionicons color={colors.background} name="add" size={25} />
+          </Pressable>
+        ) : null}
+      </View>
+      <Text style={styles.filterLabel}>Target format</Text>
+      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
+        {targetFormats.map((item) => (
+          <Pressable key={item} onPress={() => setTargetFormat(item)}>
+            <Pill active={targetFormat === item}>{item}</Pill>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <Text style={styles.filterLabel}>Training focus</Text>
+      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
+        {filters.map((item) => (
+          <Pressable key={item} onPress={() => setCategory(item)}>
+            <Pill active={category === item}>{item}</Pill>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <Text style={styles.resultCount}>{visible.length} entries</Text>
+      <View style={styles.cardList}>
+        {visible.map((drill) => {
+          const best = personalBest(sessions, drill);
+          return (
+            <Pressable key={drill.id} onPress={() => onOpen(drill)}>
+              <Card style={styles.drillCard}>
+                {drill.collection !== 'Cold Start' && drill.collection !== 'Assessment' ? (
+                  <View style={styles.drillIcon}>
+                    <Ionicons color={colors.accent} name={drillIcon(drill)} size={22} />
+                  </View>
+                ) : null}
+                <View style={styles.flexOne}>
+                  <View style={styles.inlineTitleRow}>
+                    <Text style={styles.cardTitle}>{drill.name}</Text>
+                    {!drill.builtIn ? <Pill>Custom</Pill> : null}
+                  </View>
+                  <Text numberOfLines={2} style={styles.bodyText}>{drill.description}</Text>
+                  <View style={styles.metadataRow}>
+                    <Meta icon="document-outline" text={drill.targetFormat ?? 'Printable 8.5×11'} />
+                    <Meta icon="navigate-outline" text={distanceLabel(drill)} />
+                    <Meta icon="disc-outline" text={roundsLabel(drill)} />
+                    {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
+                  </View>
+                </View>
+                <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+              </Card>
+            </Pressable>
+          );
+        })}
+      </View>
+    </ScrollView>
+  );
+}
+
+function ClassifierLibrary({
+  drills,
+  sessions,
+  onOpen,
+  onBack,
+}: {
+  drills: Drill[];
+  sessions: TrainingSession[];
+  onOpen: (drill: Drill) => void;
+  onBack: () => void;
+}) {
+  const [targetType, setTargetType] = useState<(typeof classifierTargetTypes)[number]>('All targets');
+  const [movement, setMovement] = useState<(typeof classifierMovementTypes)[number]>('All movement');
+  const visible = drills
+    .filter((drill) => targetType === 'All targets' || drill.classifierTargetType === targetType)
+    .filter((drill) => movement === 'All movement' || drill.classifierMovement === movement)
+    .slice()
+    .sort((a, b) => (a.totalTargets ?? 0) - (b.totalTargets ?? 0) || (a.stageNumber ?? '').localeCompare(b.stageNumber ?? ''));
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.headerRow}>
+        <View style={styles.headerTitleGroup}>
+          <Pressable onPress={onBack} style={styles.backButton}>
+            <Ionicons color={colors.text} name="chevron-back" size={24} />
+          </Pressable>
+          <View>
+            <Eyebrow>USPSA stages</Eyebrow>
+            <Text style={styles.pageTitle}>Classifiers</Text>
+          </View>
+        </View>
+      </View>
+      <Text style={styles.libraryIntro}>Browse 63 active classifiers by target composition and whether the layout requires movement between shooting positions.</Text>
+      <Text style={styles.filterLabel}>Targets</Text>
+      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
+        {classifierTargetTypes.map((item) => (
+          <Pressable key={item} onPress={() => setTargetType(item)}>
+            <Pill active={targetType === item}>{item}</Pill>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <Text style={styles.filterLabel}>Movement</Text>
+      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
+        {classifierMovementTypes.map((item) => (
+          <Pressable key={item} onPress={() => setMovement(item)}>
+            <Pill active={movement === item}>{item}</Pill>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <Text style={styles.resultCount}>{visible.length} classifiers</Text>
+      <View style={styles.cardList}>
+        {visible.map((drill) => {
+          const best = personalBest(sessions, drill);
+          return (
+            <Pressable key={drill.id} onPress={() => onOpen(drill)}>
+              <Card style={styles.drillCard}>
+                <View style={styles.classifierIcon}>
+                  <Text style={styles.classifierStage}>{drill.stageNumber}</Text>
+                </View>
+                <View style={styles.flexOne}>
+                  <Text style={styles.cardTitle}>{drill.name}</Text>
+                  <View style={styles.metadataRow}>
+                    <Meta icon="swap-horizontal-outline" text={drill.classifierMovement ?? 'Unclassified'} />
+                    <Meta icon="layers-outline" text={`${drill.paperTargets ?? 0} paper · ${drill.steelTargets ?? 0} steel · ${drill.totalTargets ?? 0} total`} />
+                    {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
+                  </View>
+                </View>
+                <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+              </Card>
+            </Pressable>
+          );
+        })}
+      </View>
+    </ScrollView>
+  );
+}
+
+function History({
+  drills,
+  sessions,
+  onDelete,
+  onBrowse,
+}: {
+  drills: Map<string, Drill>;
+  sessions: TrainingSession[];
+  onDelete: (session: TrainingSession) => void;
+  onBrowse: () => void;
+}) {
+  const uniqueDrills = new Set(sessions.map((session) => session.drillId)).size;
+  const liveRounds = sessions.reduce((sum, session) => sum + session.shots, 0);
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <Eyebrow>Every rep counts</Eyebrow>
+      <Text style={styles.pageTitle}>Training history</Text>
+      <View style={styles.historySummary}>
+        <View><Text style={styles.summaryValue}>{sessions.length}</Text><Text style={styles.summaryLabel}>sessions</Text></View>
+        <View style={styles.summaryDivider} />
+        <View><Text style={styles.summaryValue}>{uniqueDrills}</Text><Text style={styles.summaryLabel}>drills trained</Text></View>
+        <View style={styles.summaryDivider} />
+        <View><Text style={styles.summaryValue}>{liveRounds}</Text><Text style={styles.summaryLabel}>rounds</Text></View>
+      </View>
+      <SectionTitle title="All results" />
+      {sessions.length ? (
+        <View style={styles.cardList}>
+          {sessions.map((session) => {
+            const drill = drills.get(session.drillId);
+            if (!drill) return null;
+            return (
+              <Pressable key={session.id} onLongPress={() => onDelete(session)}>
+                <Card>
+                  <View style={styles.resultTopRow}>
+                    <View style={styles.flexOne}>
+                      <Text style={styles.cardTitle}>{drill.name}</Text>
+                      <Text style={styles.resultDate}>
+                        {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(session.completedAt))}
+                      </Text>
+                    </View>
+                    <Text style={styles.resultMetric}>{formatMetric(session, drill)}</Text>
+                  </View>
+                  <View style={styles.resultDetails}>
+                    <Meta icon="radio-button-on-outline" text={`${session.hits}/${session.shots} hits`} />
+                    {session.zoneHits ? (
+                      <Text style={styles.zoneSummary}>
+                        A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}
+                      </Text>
+                    ) : null}
+                    {session.firearm ? <Meta icon="construct-outline" text={session.firearm} /> : null}
+                    {session.penalties ? <Meta icon="warning-outline" text={`${session.penalties} penalty`} /> : null}
+                  </View>
+                  {session.notes ? <Text style={styles.historyNotes}>{session.notes}</Text> : null}
+                  {session.photoUri ? <Image source={{ uri: session.photoUri }} style={styles.targetThumb} /> : null}
+                  <Text style={styles.deleteHint}>Press and hold to delete</Text>
+                </Card>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : (
+        <EmptyState
+          icon="time-outline"
+          title="No sessions yet"
+          text="Your completed drills will be stored here, even when you train offline."
+          button="Log your first drill"
+          onPress={onBrowse}
+        />
+      )}
+    </ScrollView>
+  );
+}
+
+function DrillDetail({
+  drill,
+  sessions,
+  onClose,
+  onLog,
+  onSave,
+}: {
+  drill?: Drill;
+  sessions: TrainingSession[];
+  onClose: () => void;
+  onLog: (drill: Drill) => void;
+  onSave: (session: NewSession) => void;
+}) {
+  if (!drill) return null;
+  const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
+  const best = personalBest(sessions, drill);
+  const isClassifier = drill.collection === 'Classifier';
+  const resource = trainingResources.find((item) => item.id === drill.resourceId);
+  const pairedCourse = pairCourseStringsWithLoadouts(drill);
+  const displayedLoadout: NonNullable<Drill['loadout']> = drill.loadout ?? [{
+    magazines: [{
+      label: drill.category === 'Dry Fire' ? 'Training mag' : 'Magazine',
+      rounds: drill.category === 'Dry Fire' ? 'Empty' : drill.rounds || 'Full',
+    }],
+    note: drill.rounds ? undefined : drill.category === 'Dry Fire'
+      ? 'Dry practice only. Verify the firearm and magazine are unloaded and remove live ammunition from the training area.'
+      : 'Round count varies with your course setup.',
+  }];
+
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
+      <SafeAreaView style={styles.modalPage}>
+        <ScrollView contentContainerStyle={styles.modalContent} showsVerticalScrollIndicator={false}>
+          <View style={styles.modalHeader}>
+            <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+            <View style={styles.detailPills}>
+              <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
+              <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drill.category}</Pill>
+            </View>
+          </View>
+          <Text style={styles.detailTitle}>{drill.name}</Text>
+          <Text style={styles.detailDescription}>{drill.description}</Text>
+          {isClassifier ? (
+            <View style={styles.detailMetaGrid}>
+              <DetailStat icon="document-text" label="Stage" value={drill.stageNumber ?? '—'} />
+              <DetailStat icon="layers" label="Targets" value={`${drill.totalTargets ?? 0} total`} />
+              <DetailStat icon="podium" label="Scoring" value={drill.scoring} />
+              <DetailStat icon="trophy" label="Personal best" value={best ? formatMetric(best, drill) : 'Not set'} />
+            </View>
+          ) : (
+            <View style={styles.detailMetaGrid}>
+              <DetailStat icon="navigate" label="Distance" value={drill.distanceYards ? `${drill.distanceYards} yards` : drill.category === 'Dry Fire' ? 'At home' : 'Variable'} />
+              <DetailStat icon="disc" label="Rounds" value={drill.rounds ? String(drill.rounds) : drill.category === 'Dry Fire' ? 'None' : 'Variable'} />
+              <DetailStat icon="podium" label="Scoring" value={drill.scoring} />
+              <DetailStat icon="trophy" label="Personal best" value={best ? formatMetric(best, drill) : 'Not set'} />
+            </View>
+          )}
+          {hasSetupDiagram(drill.id) ? (
+            <>
+              <SectionTitle title="Setup" />
+              <SetupDiagram drillId={drill.id} />
+            </>
+          ) : null}
+          {isClassifier ? (
+            <>
+              <SectionTitle title="Scoring" />
+              <Card>
+                <View style={styles.classifierDetailRow}>
+                  <Text style={styles.classifierDetailLabel}>Method</Text>
+                  <Text style={styles.classifierDetailValue}>{drill.scoringDetails ?? drill.scoring}</Text>
+                </View>
+                <View style={styles.classifierDetailRow}>
+                  <Text style={styles.classifierDetailLabel}>Targets</Text>
+                  <Text style={styles.classifierDetailValue}>{drill.paperTargets ?? 0} paper · {drill.steelTargets ?? 0} steel · {drill.totalTargets ?? 0} total</Text>
+                </View>
+                {drill.setupNotes ? <Text style={styles.classifierSetupNote}>{drill.setupNotes}</Text> : null}
+              </Card>
+              {drill.startPosition ? (
+                <>
+                  <SectionTitle title="Start position" />
+                  <Card><Text style={styles.courseText}>{drill.startPosition}</Text></Card>
+                </>
+              ) : null}
+              <SectionTitle title={pairedCourse ? 'Course of fire & loadout' : 'Official course of fire'} />
+              {pairedCourse ? pairedCourse.strings.map((string, index) => (
+                <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>
+                  <View style={styles.stringCourseContent}>
+                    <Text style={styles.stringTitle}>{string.title}</Text>
+                    <Text style={styles.courseText}>{string.instructions}</Text>
+                  </View>
+                  <CompactMagazineLoadout group={string.loadout} />
+                </Card>
+              )) : <Card><Text style={styles.courseText}>{drill.courseOfFire}</Text></Card>}
+              {drill.sourceUrl ? (
+                <View style={styles.resourceAction}>
+                  <SecondaryButton label="Open official USPSA diagram & briefing" onPress={() => Linking.openURL(drill.sourceUrl!)} />
+                </View>
+              ) : null}
+            </>
+          ) : pairedCourse ? (
+            <>
+              {pairedCourse.outro ? (
+                <>
+                  <SectionTitle title="Scoring" />
+                  <Card><Text style={styles.courseText}>{pairedCourse.outro}</Text></Card>
+                </>
+              ) : null}
+              <SectionTitle title="Course of fire & loadout" />
+              {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
+              {interactiveTrexAssessments.includes(drill.id) ? (
+                ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing'].includes(drill.id)
+                  ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
+                  : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
+              ) : pairedCourse.strings.map((string, index) => (
+                  <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>
+                    <View style={styles.stringCourseContent}>
+                      <Text style={styles.stringTitle}>{string.title}</Text>
+                      <Text style={styles.courseText}>{string.instructions}</Text>
+                    </View>
+                    <CompactMagazineLoadout group={string.loadout} />
+                  </Card>
+                ))}
+            </>
+          ) : (
+            <>
+              <SectionTitle title="Loadout" />
+              <MagazineLoadout loadout={displayedLoadout} />
+              <SectionTitle title="Course of fire" />
+              <Card><Text style={styles.courseText}>{drill.courseOfFire}</Text></Card>
+            </>
+          )}
+          {resource && resource.fileType !== 'XLSX' ? (
+            <View style={styles.resourceAction}>
+              <SecondaryButton label={`Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
+              <Text style={styles.sourceText}>Source: {resource.publisher}</Text>
+            </View>
+          ) : drill.source ? <Text style={styles.detailSourceText}>Source: {drill.source}</Text> : null}
+          <SectionTitle title="Your progress" />
+          {history.length ? <ProgressChart drill={drill} sessions={history} /> : (
+            <Card><Text style={styles.emptyInline}>Log this drill twice to begin seeing a trend.</Text></Card>
+          )}
+          <SafetyNote compact />
+        </ScrollView>
+        {!interactiveTrexAssessments.includes(drill.id) ? (
+          <View style={styles.stickyAction}><PrimaryButton label="Log a result" onPress={() => onLog(drill)} /></View>
+        ) : null}
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+function pairCourseStringsWithLoadouts(drill: Drill) {
+  if (!drill.loadout) return undefined;
+  const paragraphs = drill.courseOfFire.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+  const numberedStrings = paragraphs.filter((paragraph) => /^String \d+\b/i.test(paragraph));
+  if (!numberedStrings.length || numberedStrings.length !== drill.loadout.length) return undefined;
+
+  const firstStringIndex = paragraphs.findIndex((paragraph) => /^String \d+\b/i.test(paragraph));
+  const lastStringIndex = paragraphs.findLastIndex((paragraph) => /^String \d+\b/i.test(paragraph));
+  return {
+    intro: paragraphs.slice(0, firstStringIndex).join('\n\n'),
+    strings: numberedStrings.map((paragraph, index) => {
+      const separator = paragraph.indexOf(':');
+      return {
+        title: separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
+        instructions: separator >= 0 ? paragraph.slice(separator + 1).trim() : paragraph,
+        loadout: drill.loadout![index] as NonNullable<Drill['loadout']>[number],
+      };
+    }),
+    outro: paragraphs.slice(lastStringIndex + 1).join('\n\n').replace(/^Scoring:\s*/i, ''),
+  };
+}
+
+function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: () => void; onSave: (session: NewSession) => void }) {
+  const [time, setTime] = useState('');
+  const [points, setPoints] = useState('');
+  const [aHits, setAHits] = useState('');
+  const [cHits, setCHits] = useState('');
+  const [dHits, setDHits] = useState('');
+  const [misses, setMisses] = useState('');
+  const [penalties, setPenalties] = useState('0');
+  const [hits, setHits] = useState('');
+  const [shots, setShots] = useState('');
+  const [firearm, setFirearm] = useState('');
+  const [notes, setNotes] = useState('');
+  const [photoUri, setPhotoUri] = useState<string>();
+
+  useEffect(() => {
+    if (drill) {
+      setTime(''); setPoints(''); setAHits(String(drill.rounds)); setCHits('0'); setDHits('0'); setMisses('0');
+      setPenalties('0'); setHits(String(drill.rounds)); setShots(String(drill.rounds));
+      setFirearm(''); setNotes(''); setPhotoUri(undefined);
+    }
+  }, [drill]);
+
+  if (!drill) return null;
+  const timeRequired = drill.scoring === 'Time' || drill.scoring === 'Hit Factor';
+  const pointsRequired = drill.scoring === 'Points';
+  const usesZones = drill.scoring === 'Hit Factor';
+  const zones = { a: Number(aHits) || 0, c: Number(cHits) || 0, d: Number(dHits) || 0, m: Number(misses) || 0 };
+  const zoneShots = zones.a + zones.c + zones.d + zones.m;
+  const zoneScoredHits = zones.a + zones.c + zones.d;
+  const previewSession: TrainingSession = {
+    id: 'preview', drillId: drill.id, completedAt: new Date().toISOString(), timeSeconds: Number(time) || undefined,
+    penalties: Number(penalties) || 0, hits: zoneScoredHits, shots: zoneShots, firearm: '', notes: '', zoneHits: zones,
+  };
+  const valid = (!timeRequired || Number(time) > 0)
+    && (!pointsRequired || points.trim() !== '')
+    && (!usesZones || zoneShots > 0)
+    && Number(hits) >= 0
+    && Number(shots) >= 0;
+
+  const pickPhoto = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.75 });
+    if (!result.canceled) setPhotoUri(result.assets[0]?.uri);
+  };
+
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
+      <SafeAreaView style={styles.modalPage}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
+          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
+            <View style={styles.modalHeader}>
+              <View><Eyebrow>New result</Eyebrow><Text style={styles.modalTitle}>{drill.name}</Text></View>
+              <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+            </View>
+            {timeRequired ? <Field keyboardType="decimal-pad" label="Total time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
+            {pointsRequired ? <Field keyboardType="decimal-pad" label="Points" onChangeText={setPoints} placeholder="28" value={points} /> : null}
+            {usesZones ? (
+              <>
+                <Text style={styles.choiceLabel}>Scoring-zone hits</Text>
+                <View style={styles.zoneGrid}>
+                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="A" onChangeText={setAHits} value={aHits} /></View>
+                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="C" onChangeText={setCHits} value={cHits} /></View>
+                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="D" onChangeText={setDHits} value={dHits} /></View>
+                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="M" onChangeText={setMisses} value={misses} /></View>
+                </View>
+                <Card style={styles.scorePreview}>
+                  <View><Text style={styles.previewLabel}>Points</Text><Text style={styles.previewValue}>{netPoints(previewSession)}</Text></View>
+                  <View><Text style={styles.previewLabel}>Recorded shots</Text><Text style={styles.previewValue}>{zoneShots}{drill.rounds ? ` / ${drill.rounds}` : ''}</Text></View>
+                  <View><Text style={styles.previewLabel}>Hit factor</Text><Text style={styles.previewValue}>{hitFactor(previewSession).toFixed(2)}</Text></View>
+                </Card>
+                {drill.rounds > 0 && zoneShots !== drill.rounds ? <Text style={styles.roundWarning}>Expected {drill.rounds} scored shots for this drill.</Text> : null}
+              </>
+            ) : (
+              <View style={styles.formRow}>
+                <View style={styles.flexOne}><Field keyboardType="number-pad" label="Hits" onChangeText={setHits} value={hits} /></View>
+                <View style={styles.flexOne}><Field keyboardType="number-pad" label="Shots fired" onChangeText={setShots} value={shots} /></View>
+              </View>
+            )}
+            <Field keyboardType="number-pad" label="Penalty points" onChangeText={setPenalties} value={penalties} />
+            <Field autoCapitalize="words" label="Firearm (optional)" onChangeText={setFirearm} placeholder="e.g. Glock 19" value={firearm} />
+            <Field label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What felt good? What should change next time?" value={notes} />
+            {photoUri ? <Image source={{ uri: photoUri }} style={styles.targetPreview} /> : null}
+            <SecondaryButton label={photoUri ? 'Change target photo' : 'Attach target photo'} onPress={pickPhoto} />
+            <View style={styles.formSubmit}>
+              <PrimaryButton
+                disabled={!valid}
+                label="Save result"
+                onPress={() => onSave({
+                  drillId: drill.id,
+                  timeSeconds: time ? Number(time) : undefined,
+                  points: points ? Number(points) : undefined,
+                  zoneHits: usesZones ? zones : undefined,
+                  penalties: Number(penalties) || 0,
+                  hits: usesZones ? zoneScoredHits : Number(hits) || 0,
+                  shots: usesZones ? zoneShots : Number(shots) || 0,
+                  firearm: firearm.trim(),
+                  notes: notes.trim(),
+                  photoUri,
+                })}
+              />
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onClose: () => void; onSave: (drill: Drill) => void }) {
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [course, setCourse] = useState('');
+  const [distance, setDistance] = useState('7');
+  const [rounds, setRounds] = useState('6');
+  const [category, setCategory] = useState<DrillCategory>('Accuracy');
+  const [scoring, setScoring] = useState<Drill['scoring']>('Time');
+  const [targetFormat, setTargetFormat] = useState<TargetFormat>('Printable 8.5×11');
+
+  useEffect(() => {
+    if (visible) {
+      setName(''); setDescription(''); setCourse(''); setDistance('7'); setRounds('6'); setCategory('Accuracy'); setScoring('Time'); setTargetFormat('Printable 8.5×11');
+    }
+  }, [visible]);
+
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible={visible}>
+      <SafeAreaView style={styles.modalPage}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
+          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
+            <View style={styles.modalHeader}>
+              <View><Eyebrow>Make it yours</Eyebrow><Text style={styles.modalTitle}>Create a drill</Text></View>
+              <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+            </View>
+            <Field autoFocus label="Drill name" onChangeText={setName} placeholder="My accuracy standard" value={name} />
+            <Field label="Short description" multiline onChangeText={setDescription} placeholder="What skill does this drill develop?" value={description} />
+            <Field label="Course of fire" multiline onChangeText={setCourse} placeholder="Starting position, target, sequence, and success criteria" value={course} />
+            <Text style={styles.choiceLabel}>Category</Text>
+            <View style={styles.choiceWrap}>
+              {categories.slice(1).map((item) => (
+                <Pressable key={item} onPress={() => setCategory(item as DrillCategory)}><Pill active={category === item}>{item}</Pill></Pressable>
+              ))}
+            </View>
+            <Text style={styles.choiceLabel}>Scoring</Text>
+            <View style={styles.choiceWrap}>
+              {(['Time', 'Points', 'Hit Factor', 'Pass/Fail'] as const).map((item) => (
+                <Pressable key={item} onPress={() => setScoring(item)}><Pill active={scoring === item}>{item}</Pill></Pressable>
+              ))}
+            </View>
+            <Text style={styles.choiceLabel}>Target format</Text>
+            <View style={styles.choiceWrap}>
+              {(['Printable 8.5×11', 'USPSA/IPSC'] as const).map((item) => (
+                <Pressable key={item} onPress={() => setTargetFormat(item)}><Pill active={targetFormat === item}>{item}</Pill></Pressable>
+              ))}
+            </View>
+            <View style={styles.formRow}>
+              <View style={styles.flexOne}><Field keyboardType="number-pad" label="Distance (yards)" onChangeText={setDistance} value={distance} /></View>
+              <View style={styles.flexOne}><Field keyboardType="number-pad" label="Round count" onChangeText={setRounds} value={rounds} /></View>
+            </View>
+            <PrimaryButton
+              disabled={!name.trim() || !description.trim() || !course.trim()}
+              label="Create drill"
+              onPress={() => onSave({
+                id: `custom-${Date.now()}`,
+                name: name.trim(),
+                description: description.trim(),
+                courseOfFire: course.trim(),
+                category,
+                scoring,
+                distanceYards: Number(distance) || 0,
+                rounds: Number(rounds) || 0,
+                builtIn: false,
+                collection: 'Drill',
+                targetFormat,
+              })}
+            />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+function ProgressChart({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
+  const visible = sessions.slice(-8);
+  const metrics = visible.map((session) => sessionMetric(session, drill));
+  const max = Math.max(...metrics, 1);
+  return (
+    <Card>
+      <View style={styles.chart}>
+        {visible.map((session, index) => {
+          const metric = metrics[index] ?? 0;
+          return (
+            <View key={session.id} style={styles.chartColumn}>
+              <Text style={styles.chartValue}>{drill.scoring === 'Time' ? metric.toFixed(1) : metric.toFixed(0)}</Text>
+              <View style={[styles.chartBar, { height: Math.max(10, (metric / max) * 100) }]} />
+              <Text style={styles.chartDate}>{formatShortDate(session.completedAt)}</Text>
+            </View>
+          );
+        })}
+      </View>
+      <Text style={styles.chartHint}>{drill.scoring === 'Time' ? 'Lower is better' : 'Higher is better'} · Last {visible.length} results</Text>
+    </Card>
+  );
+}
+
+function TabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab) => void }) {
+  const tabs: Array<{ label: Tab; icon: keyof typeof Ionicons.glyphMap }> = [
+    { label: 'Home', icon: 'grid-outline' },
+    { label: 'Train', icon: 'locate-outline' },
+    { label: 'Resources', icon: 'folder-open-outline' },
+    { label: 'History', icon: 'stats-chart-outline' },
+  ];
+  return (
+    <View style={styles.tabBar}>
+      {tabs.map((tab) => {
+        const selected = tab.label === active;
+        return (
+          <Pressable key={tab.label} onPress={() => onChange(tab.label)} style={styles.tabItem}>
+            <Ionicons color={selected ? colors.accent : colors.muted} name={tab.icon} size={22} />
+            <Text style={[styles.tabLabel, selected && styles.tabLabelActive]}>{tab.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function ResourceLibrary({ resources }: { resources: TrainingResource[] }) {
+  const kinds: Array<'All' | TrainingResource['kind']> = ['All', 'Drill', 'Standard', 'Target', 'Packet', 'Scorecard'];
+  const [kind, setKind] = useState<(typeof kinds)[number]>('All');
+  const visible = kind === 'All' ? resources : resources.filter((resource) => resource.kind === kind);
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <Eyebrow>Print and train</Eyebrow>
+      <Text style={styles.pageTitle}>Resource library</Text>
+      <Text style={styles.libraryIntro}>Every file from your imported archive, kept in its original format.</Text>
+      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
+        {kinds.map((item) => (
+          <Pressable key={item} onPress={() => setKind(item)}><Pill active={kind === item}>{item}</Pill></Pressable>
+        ))}
+      </ScrollView>
+      <Text style={styles.resultCount}>{visible.length} resources</Text>
+      <View style={styles.cardList}>
+        {visible.map((resource) => (
+          <Pressable key={resource.id} onPress={() => openTrainingResource(resource)}>
+            <Card style={styles.resourceCard}>
+              <View style={styles.fileIcon}><Text style={styles.fileType}>{resource.fileType}</Text></View>
+              <View style={styles.flexOne}>
+                <Text style={styles.cardTitle}>{resource.title}</Text>
+                <Text style={styles.resourcePublisher}>{resource.publisher} · {resource.kind}</Text>
+              </View>
+              <Ionicons color={colors.accent} name="open-outline" size={20} />
+            </Card>
+          </Pressable>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+async function openTrainingResource(resource: TrainingResource) {
+  try {
+    const asset = Asset.fromModule(resource.asset);
+    await asset.downloadAsync();
+    const uri = asset.localUri ?? asset.uri;
+    if (Platform.OS === 'web') {
+      await Linking.openURL(uri);
+      return;
+    }
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(uri, { dialogTitle: resource.title, mimeType: resourceMimeType(resource.fileType) });
+      return;
+    }
+    await Linking.openURL(uri);
+  } catch {
+    Alert.alert('Unable to open resource', 'The file could not be opened on this device. Try sharing it from the resource library again.');
+  }
+}
+
+function resourceMimeType(type: TrainingResource['fileType']) {
+  if (type === 'PDF') return 'application/pdf';
+  if (type === 'DOCX') return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  if (type === 'XLSX') return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  return 'image/png';
+}
+
+function Meta({ icon, text, accent = false }: { icon: keyof typeof Ionicons.glyphMap; text: string; accent?: boolean }) {
+  return <View style={styles.meta}><Ionicons color={accent ? colors.accent : colors.muted} name={icon} size={14} /><Text style={[styles.metaText, accent && styles.metaAccent]}>{text}</Text></View>;
+}
+
+function ResultRow({ drill, session }: { drill: Drill; session: TrainingSession }) {
+  return (
+    <Card style={styles.resultRow}>
+      <View style={styles.resultIcon}><Ionicons color={colors.success} name="checkmark" size={18} /></View>
+      <View style={styles.flexOne}><Text style={styles.cardTitle}>{drill.name}</Text><Text style={styles.resultDate}>{formatShortDate(session.completedAt)} · {session.hits}/{session.shots} hits</Text></View>
+      <Text style={styles.resultMetric}>{formatMetric(session, drill)}</Text>
+    </Card>
+  );
+}
+
+function DetailStat({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string }) {
+  return (
+    <Card style={styles.detailStat}>
+      <Ionicons color={colors.accent} name={icon} size={19} />
+      <Text style={styles.detailStatLabel}>{label}</Text>
+      <Text numberOfLines={1} style={styles.detailStatValue}>{value}</Text>
+    </Card>
+  );
+}
+
+function EmptyState({ icon, title, text, button, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string; button: string; onPress: () => void }) {
+  return (
+    <Card style={styles.emptyCard}>
+      <View style={styles.emptyIcon}><Ionicons color={colors.accent} name={icon} size={27} /></View>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptyText}>{text}</Text>
+      <SecondaryButton label={button} onPress={onPress} />
+    </Card>
+  );
+}
+
+function SafetyNote({ compact = false }: { compact?: boolean }) {
+  return (
+    <View style={[styles.safetyNote, compact && styles.safetyCompact]}>
+      <Ionicons color={colors.muted} name="shield-checkmark-outline" size={20} />
+      <Text style={styles.safetyText}>Follow all range rules. For dry practice, verify the firearm is unloaded and remove live ammunition from the training area.</Text>
+    </View>
+  );
+}
+
+function categoryIcon(category: DrillCategory): keyof typeof Ionicons.glyphMap {
+  if (category === 'Accuracy') return 'locate-outline';
+  if (category === 'Speed') return 'flash-outline';
+  if (category === 'Draw') return 'arrow-up-circle-outline';
+  if (category === 'Reload') return 'reload-outline';
+  if (category === 'Movement') return 'footsteps-outline';
+  return 'home-outline';
+}
+
+function drillIcon(drill: Drill): keyof typeof Ionicons.glyphMap {
+  return categoryIcon(drill.category);
+}
+
+function distanceLabel(drill: Drill) {
+  if (drill.distanceYards) return `${drill.distanceYards} yd`;
+  return drill.category === 'Dry Fire' ? 'At home' : 'Variable distance';
+}
+
+function roundsLabel(drill: Drill) {
+  if (drill.rounds) return `${drill.rounds} ${drill.rounds === 1 ? 'round' : 'rounds'}`;
+  return drill.category === 'Dry Fire' ? 'Dry fire' : 'Variable rounds';
+}
+
+const styles = StyleSheet.create({
+  safeArea: { backgroundColor: colors.background, flex: 1 },
+  appShell: { flex: 1 },
+  flexOne: { flex: 1 },
+  loading: { alignItems: 'center', flex: 1, gap: 14, justifyContent: 'center' },
+  loadingText: { color: colors.muted, fontSize: 15 },
+  screenContent: { paddingBottom: 32, paddingHorizontal: 18, paddingTop: 24 },
+  headerRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  headerTitleGroup: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  backButton: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, height: 36, justifyContent: 'center', width: 36 },
+  pageTitle: { color: colors.text, fontSize: 29, fontWeight: '900', letterSpacing: -0.8, marginTop: 5 },
+  roundButton: { alignItems: 'center', backgroundColor: colors.accent, borderRadius: 20, height: 40, justifyContent: 'center', width: 40 },
+  homeHubContent: { flexGrow: 1, justifyContent: 'center', padding: 22 },
+  homeHubInner: { alignSelf: 'center', maxWidth: 540, width: '100%' },
+  homeMark: { alignItems: 'center', backgroundColor: colors.accent, borderRadius: 24, height: 48, justifyContent: 'center', marginBottom: 20, width: 48 },
+  homeSubtitle: { color: colors.muted, fontSize: 14, marginTop: 7 },
+  homeGrid: { gap: 10, marginTop: 28, width: '100%' },
+  homeDestinationPressable: { width: '100%' },
+  homeDestinationPressed: { opacity: 0.72 },
+  homeDestinationCard: { minHeight: 142, position: 'relative' },
+  homeDestinationIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 15, height: 44, justifyContent: 'center', marginBottom: 12, width: 44 },
+  homeDestinationTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  homeDestinationText: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 5, paddingRight: 18 },
+  homeDestinationArrow: { position: 'absolute', right: 14, top: 16 },
+  trainingSectionGrid: { gap: 10, marginTop: 8 },
+  trainingSectionPressable: { width: '100%' },
+  trainingSectionCard: { alignItems: 'center', flexDirection: 'row', gap: 13, minHeight: 116 },
+  trainingSectionCount: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },
+  bodyText: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  libraryIntro: { color: colors.muted, fontSize: 14, lineHeight: 21, marginBottom: 20, marginTop: 8 },
+  metadataRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 4 },
+  meta: { alignItems: 'center', flexDirection: 'row', gap: 4 },
+  metaText: { color: colors.muted, fontSize: 11, fontWeight: '600' },
+  metaAccent: { color: colors.accent },
+  cardList: { gap: 10 },
+  resultRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  resultIcon: { alignItems: 'center', backgroundColor: '#1D382B', borderRadius: 15, height: 30, justifyContent: 'center', width: 30 },
+  cardTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
+  resultDate: { color: colors.muted, fontSize: 11, marginTop: 4 },
+  resultMetric: { color: colors.accent, fontSize: 18, fontWeight: '900' },
+  safetyNote: { alignItems: 'flex-start', flexDirection: 'row', gap: 10, marginHorizontal: 4, marginTop: 32 },
+  safetyCompact: { marginBottom: 14 },
+  safetyText: { color: colors.muted, flex: 1, fontSize: 11, lineHeight: 17 },
+  filterRow: { gap: 8, paddingRight: 20 },
+  filterLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 1.1, marginBottom: 8, marginTop: 18, textTransform: 'uppercase' },
+  resultCount: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 12, marginTop: 18, textTransform: 'uppercase' },
+  drillCard: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  drillIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 15, height: 46, justifyContent: 'center', width: 46 },
+  classifierIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 13, height: 46, justifyContent: 'center', width: 58 },
+  classifierStage: { color: colors.accent, fontSize: 12, fontWeight: '900' },
+  inlineTitleRow: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  historySummary: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, flexDirection: 'row', justifyContent: 'space-around', marginTop: 24, paddingVertical: 18 },
+  summaryValue: { color: colors.text, fontSize: 22, fontWeight: '900', textAlign: 'center' },
+  summaryLabel: { color: colors.muted, fontSize: 10, marginTop: 2, textAlign: 'center' },
+  summaryDivider: { backgroundColor: colors.border, height: 32, width: 1 },
+  resultTopRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  resultDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 14 },
+  zoneSummary: { color: colors.accent, fontSize: 11, fontWeight: '800' },
+  historyNotes: { borderTopColor: colors.border, borderTopWidth: 1, color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 14, paddingTop: 12 },
+  targetThumb: { borderRadius: 10, height: 120, marginTop: 12, width: '100%' },
+  deleteHint: { color: colors.border, fontSize: 9, marginTop: 10, textAlign: 'right' },
+  emptyCard: { alignItems: 'center', padding: 24 },
+  emptyIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 24, height: 48, justifyContent: 'center', marginBottom: 14, width: 48 },
+  emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  emptyText: { color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 18, marginTop: 7, textAlign: 'center' },
+  tabBar: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', paddingBottom: Platform.OS === 'android' ? 8 : 4, paddingTop: 10 },
+  tabItem: { alignItems: 'center', flex: 1, gap: 3 },
+  tabLabel: { color: colors.muted, fontSize: 10, fontWeight: '700' },
+  tabLabelActive: { color: colors.accent },
+  resourceAction: { gap: 9, marginTop: 12 },
+  sourceText: { color: colors.muted, fontSize: 10, textAlign: 'center' },
+  detailSourceText: { color: colors.muted, fontSize: 11, marginTop: 12 },
+  resourceCard: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  fileIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 12, height: 42, justifyContent: 'center', width: 48 },
+  fileType: { color: colors.accent, fontSize: 10, fontWeight: '900' },
+  resourcePublisher: { color: colors.muted, fontSize: 11, marginTop: 5 },
+  modalPage: { backgroundColor: colors.background, flex: 1 },
+  modalContent: { paddingBottom: 36, paddingHorizontal: 20, paddingTop: 18 },
+  modalHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 22 },
+  detailPills: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' },
+  closeButton: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
+  modalTitle: { color: colors.text, fontSize: 24, fontWeight: '900', marginTop: 3 },
+  detailTitle: { color: colors.text, fontSize: 35, fontWeight: '900', letterSpacing: -1 },
+  detailDescription: { color: colors.muted, fontSize: 16, lineHeight: 24, marginTop: 9 },
+  detailMetaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 24 },
+  detailStat: { minWidth: '47%', flex: 1, padding: 13 },
+  detailStatLabel: { color: colors.muted, fontSize: 10, marginTop: 7, textTransform: 'uppercase' },
+  detailStatValue: { color: colors.text, fontSize: 15, fontWeight: '800', marginTop: 2 },
+  courseText: { color: colors.text, fontSize: 15, lineHeight: 23 },
+  classifierDetailRow: { borderBottomColor: colors.border, borderBottomWidth: 1, gap: 5, paddingVertical: 11 },
+  classifierDetailLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
+  classifierDetailValue: { color: colors.text, fontSize: 15, fontWeight: '800' },
+  classifierSetupNote: { color: colors.muted, fontSize: 12, lineHeight: 18, paddingTop: 12 },
+  stringCombinedCard: { alignItems: 'stretch', flexDirection: 'row', gap: 10, marginBottom: 8 },
+  stringCourseContent: { flex: 1, gap: 7 },
+  stringTitle: { color: colors.accent, fontSize: 15, fontWeight: '900' },
+  emptyInline: { color: colors.muted, fontSize: 13, textAlign: 'center' },
+  stickyAction: { backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: 1, padding: 14 },
+  formRow: { flexDirection: 'row', gap: 12 },
+  zoneGrid: { flexDirection: 'row', gap: 8 },
+  scorePreview: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 8, paddingVertical: 13 },
+  previewLabel: { color: colors.muted, fontSize: 9, textAlign: 'center', textTransform: 'uppercase' },
+  previewValue: { color: colors.accent, fontSize: 18, fontWeight: '900', marginTop: 3, textAlign: 'center' },
+  roundWarning: { color: colors.danger, fontSize: 11, marginBottom: 14, textAlign: 'center' },
+  formSubmit: { marginTop: 22 },
+  targetPreview: { borderRadius: 14, height: 210, marginBottom: 12, width: '100%' },
+  choiceLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 8 },
+  choiceWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
+  chart: { alignItems: 'flex-end', flexDirection: 'row', gap: 7, height: 145, justifyContent: 'space-around' },
+  chartColumn: { alignItems: 'center', flex: 1, justifyContent: 'flex-end' },
+  chartValue: { color: colors.muted, fontSize: 9, marginBottom: 4 },
+  chartBar: { backgroundColor: colors.accent, borderRadius: 5, maxWidth: 28, minWidth: 12, width: '75%' },
+  chartDate: { color: colors.muted, fontSize: 8, marginTop: 6 },
+  chartHint: { color: colors.muted, fontSize: 10, marginTop: 15, textAlign: 'center' },
+});

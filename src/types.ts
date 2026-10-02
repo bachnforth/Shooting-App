@@ -1,0 +1,84 @@
+export type DrillCategory = 'Accuracy' | 'Speed' | 'Draw' | 'Reload' | 'Movement' | 'Dry Fire';
+export type SkillArea = 'Accuracy' | 'Movement' | 'Recoil Control' | 'Stage Skills' | 'Transitions' | 'Trigger Control' | 'Vision';
+export type TargetFormat = 'Printable 8.5×11' | 'USPSA/IPSC';
+export type ClassifierMovement = 'Dynamic' | 'Static';
+export type ClassifierTargetType = 'Paper only' | 'Includes steel';
+
+export type Drill = {
+  id: string;
+  name: string;
+  category: DrillCategory;
+  description: string;
+  courseOfFire: string;
+  distanceYards: number;
+  rounds: number;
+  scoring: 'Time' | 'Points' | 'Hit Factor' | 'Pass/Fail';
+  builtIn: boolean;
+  collection: 'Drill' | 'Standard' | 'Assessment' | 'Cold Start' | 'Skill Builder' | 'Classifier';
+  targetFormat?: TargetFormat;
+  skillArea?: SkillArea;
+  resourceId?: string;
+  source?: string;
+  sourceUrl?: string;
+  stageNumber?: string;
+  classifierMovement?: ClassifierMovement;
+  classifierTargetType?: ClassifierTargetType;
+  paperTargets?: number;
+  steelTargets?: number;
+  totalTargets?: number;
+  startPosition?: string;
+  scoringDetails?: string;
+  setupNotes?: string;
+  loadout?: Array<{
+    title?: string;
+    note?: string;
+    magazines: Array<{
+      label: string;
+      rounds: number | 'Full' | 'Empty';
+      firearm?: 'Pistol' | 'Rifle';
+    }>;
+  }>;
+};
+
+export type TrainingResource = {
+  id: string;
+  title: string;
+  publisher: string;
+  kind: 'Drill' | 'Standard' | 'Target' | 'Packet' | 'Scorecard';
+  fileType: 'PDF' | 'DOCX' | 'XLSX' | 'PNG';
+  asset: number;
+};
+
+export type TrainingSession = {
+  id: string;
+  drillId: string;
+  completedAt: string;
+  timeSeconds?: number;
+  points?: number;
+  zoneHits?: {
+    a: number;
+    c: number;
+    d: number;
+    m: number;
+  };
+  penalties: number;
+  hits: number;
+  shots: number;
+  firearm: string;
+  notes: string;
+  scoringMode?: 'String by string' | 'End of course';
+  photoUri?: string;
+  stageResults?: Array<{
+    stage: number;
+    timeSeconds: number;
+    a: number;
+    c: number;
+    d: number;
+    m: number;
+    ns?: number;
+    points: number;
+    hitFactor: number;
+  }>;
+};
+
+export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;

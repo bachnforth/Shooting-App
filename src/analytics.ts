@@ -1,0 +1,61 @@
+import { Drill, TrainingSession } from './types';
+
+export function netPoints(session: TrainingSession) {
+  const values = session.drillId === 'imported-trex-intermediate-carbine'
+    ? { a: 10, c: 6, d: 2, m: -10 }
+    : { a: 5, c: 3, d: 1, m: -10 };
+  const scoredPoints = session.zoneHits
+    ? session.zoneHits.a * values.a + session.zoneHits.c * values.c + session.zoneHits.d * values.d + session.zoneHits.m * values.m
+    : (session.points ?? session.hits);
+  return Math.max(0, scoredPoints - session.penalties);
+}
+
+export function hitFactor(session: TrainingSession) {
+  if (!session.timeSeconds) return 0;
+  return netPoints(session) / session.timeSeconds;
+}
+
+export function sessionMetric(session: TrainingSession, drill: Drill) {
+  switch (drill.scoring) {
+    case 'Time':
+      return session.timeSeconds ?? 0;
+    case 'Hit Factor':
+      return hitFactor(session);
+    case 'Pass/Fail':
+      return session.hits >= session.shots ? 1 : 0;
+    default:
+      return netPoints(session);
+  }
+}
+
+export function formatMetric(session: TrainingSession, drill: Drill) {
+  const metric = sessionMetric(session, drill);
+  switch (drill.scoring) {
+    case 'Time':
+      return metric ? `${metric.toFixed(2)}s` : '—';
+    case 'Hit Factor':
+      return metric.toFixed(2);
+    case 'Pass/Fail':
+      return metric === 1 ? 'Pass' : 'Needs work';
+    default:
+      return `${Math.round(metric)} pts`;
+  }
+}
+
+export function personalBest(sessions: TrainingSession[], drill: Drill) {
+  const candidates = sessions.filter((session) => session.drillId === drill.id);
+  if (!candidates.length) return undefined;
+  return candidates.reduce((best, current) => {
+    const bestMetric = sessionMetric(best, drill);
+    const currentMetric = sessionMetric(current, drill);
+    if (drill.scoring === 'Time') {
+      if (!bestMetric) return current;
+      return currentMetric > 0 && currentMetric < bestMetric ? current : best;
+    }
+    return currentMetric > bestMetric ? current : best;
+  });
+}
+
+export function formatShortDate(iso: string) {
+  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(iso));
+}

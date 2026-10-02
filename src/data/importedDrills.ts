@@ -1,0 +1,542 @@
+import { Drill, TargetFormat } from '../types';
+
+const catalog: Drill[] = [
+  {
+    id: 'imported-ap-standards', name: 'AP Standards', category: 'Movement',
+    description: 'A two-string handgun standard combining ordered engagements, a mandatory reload, and movement between 25 and 10 yards.',
+    courseOfFire: `String 1:
+1. Start standing at 10 yards with the handgun loaded and holstered and wrists below the belt.
+2. On the signal, engage one target's body with 3 rounds, then its head box with 3 rounds.
+3. Perform a mandatory reload.
+4. Engage the remaining target's head box with 3 rounds, then its body with 3 rounds. Maintain the prescribed engagement order.
+
+String 2:
+1. Start standing at 25 yards with the handgun loaded and holstered and wrists below the belt.
+2. On the signal, engage the two target bodies with 6 rounds total while moving toward the 10-yard line. All body shots must be fired while moving between the 25- and 10-yard lines.
+3. At the 10-yard line, perform a mandatory reload.
+4. From a static position at 10 yards, engage the two head boxes with 6 rounds total. Maintain the prescribed engagement order.
+
+Scoring: FORMAT
+• Hit Factor · Virginia Count
+• 24 rounds · 120 points
+• 2 USPSA targets; best 6 scoring hits per target across the body and head box
+
+PERFORMANCE STANDARD
+• Pass: 6.0 hit factor or higher
+• Any miss is an automatic failure
+
+PROCEDURAL PENALTIES
+• Failure to perform a mandatory reload: penalty per shot
+• Incorrect engagement order: penalty per shot
+• Make-up shots: penalty per extra shot and extra hit
+• String 2 body shots fired static or head-box shots fired while moving: penalty per shot`,
+    distanceYards: 25, rounds: 24, scoring: 'Hit Factor', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'ap-standards', source: 'Atrium Performance',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
+    ],
+  },
+  {
+    id: 'imported-baer-standard', name: 'BAER Standard', category: 'Reload',
+    description: 'A compact draw, target-transition, and slide-lock reload standard for pistol or rifle.',
+    courseOfFire: 'On signal, engage each rectangle with 5 rounds, perform a slide- or bolt-lock reload, then engage the circle with 3 rounds. Pistol begins holstered; rifle begins at high or low ready. Use 3, 5, or 7 meters for pistol and 5, 7, or 10 meters for rifle.',
+    distanceYards: 7, rounds: 13, scoring: 'Time', builtIn: true, collection: 'Standard', resourceId: 'baer-standards', source: 'BAER Solutions',
+    loadout: [{ title: 'Pistol setup', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 3 }], note: 'For the rifle version, prepare the same round counts in rifle magazines.' }],
+  },
+  {
+    id: 'imported-ibx-cold-start', name: 'IBX Tactical Cold Start', category: 'Reload',
+    description: 'A 14-round cold-start standard combining body hits, a slide-lock reload, and one-handed precision.',
+    courseOfFire: `String 1:
+1. From the 5-yard line, fire 5 rounds into either large rectangle.
+2. Perform a slide-lock reload with the 4-round magazine.
+3. Fire 2 rounds into one 2-inch square using both hands.
+4. Fire 2 rounds into the other 2-inch square using the strong hand only.
+5. Reload and fire 5 rounds into the remaining large rectangle.
+
+Scoring: PERFORMANCE STANDARDS
+• Expert: under 11.5 seconds
+• Advanced: 11.5–14.5 seconds
+• Novice: 14.5–17.5 seconds
+• Beginner: 17.5 seconds or more`,
+    distanceYards: 5, rounds: 14, scoring: 'Time', builtIn: true, collection: 'Cold Start', resourceId: 'ibx-cold-start', source: 'IBX Tactical',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Magazine 2', rounds: 4 }, { label: 'Magazine 3', rounds: 5 }] }],
+  },
+  {
+    id: 'imported-ibx-standard', name: 'IBX Pistol Standard', category: 'Movement',
+    description: 'A retreat, reload, lateral-movement, and cover-use standard across three USPSA targets.',
+    courseOfFire: `String 1:
+1. Load Magazine 1 with 3 rounds and Magazine 2 with 6 rounds. Begin walking from the start line toward T1.
+2. Start the timer when approximately 1–1.5 arm lengths from T1. Engage T1 with 3 rounds while retreating toward either cover position.
+3. At slide lock, reload behind cover and engage either T2 or T3 with 3 rounds.
+4. Move laterally to the opposite cover position and engage the remaining target with 3 rounds. T2 must be engaged from the left position and T3 from the right position.
+
+Scoring: Score 3 rounds per target with no makeup shots. The modified A-zone includes the full head box. A = 5, C = 3, D = 1, miss = -10. Divide total points by raw time.
+
+Performance classifications: Expert 5.50+ · Advanced 4.50–5.49 · Intermediate 3.00–4.49 · Novice below 3.00.`,
+    distanceYards: 15, rounds: 9, scoring: 'Hit Factor', builtIn: true, collection: 'Standard', resourceId: 'ibx-standard', source: 'IBX Tactical',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 6 }] }],
+  },
+  {
+    id: 'imported-j3-standard', name: 'J3 Tactical Pistol Standards', category: 'Draw',
+    description: 'Six concealment stages testing draws, movement, precision, and reloads from 3 to 15 yards.',
+    courseOfFire: `String 1 · Stage 1:
+1. Start at 3 yards with the handgun concealed. Use one of the permitted hand positions: relaxed, at sides, or high thoracic. Do not prep the garment.
+2. On the signal, draw from concealment.
+3. Fire 3 shots into the USPSA A-zone and 2 shots into the 3×5-inch target.
+
+String 2 · Stage 2:
+1. Start at 3 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+2. On the signal, draw from concealment and move backward while firing 2 shots into the USPSA A-zone.
+3. Reload, then fire 1 shot into the 3×5-inch target.
+
+String 3 · Stage 3:
+1. Start at 5 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+2. On the signal, draw from concealment and fire 2 shots into the 3×5-inch target.
+
+String 4 · Stage 4:
+1. Start at 5 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+2. On the signal, draw from concealment and fire 1 shot into the USPSA A-zone.
+
+String 5 · Stage 5:
+1. Start at 7 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+2. On the signal, draw from concealment and fire 2 shots into the 3×5-inch target.
+3. Reload, then fire 4 additional shots into the 3×5-inch target.
+
+String 6 · Stage 6:
+1. Start at 15 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+2. On the signal, draw from concealment and fire 1 shot into the USPSA A-zone.
+
+Scoring: FORMAT
+• Pass/Fail using the source-defined par time for each stage
+• Enter the adjusted time for each stage; all required hits must land in the specified scoring area
+
+STAGE PAR TIMES
+• Stage 1: 1.99 seconds
+• Stage 2: 4.00 seconds
+• Stage 3: 1.99 seconds
+• Stage 4: 0.99 seconds
+• Stage 5: 6.00 seconds
+• Stage 6: 1.50 seconds
+
+COURSE RULES
+• Two mulligans are allowed at each stage
+• Two make-up attempts are allowed per course of fire
+
+EQUIPMENT ADJUSTMENTS
+• Competition holster without retention: add 0.20 seconds
+• ALS + SLS holster: subtract 0.20 seconds
+• ALS-only holster: no adjustment
+• Reload not performed from concealment: add 0.20 seconds`,
+    distanceYards: 15, rounds: 18, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'j3-pistol-standards', source: 'J3 Tactical',
+    loadout: [
+      { title: 'Stage 1 loadout', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: 'Stage 2 loadout', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 1 }] },
+      { title: 'Stage 3 loadout', magazines: [{ label: 'Magazine', rounds: 2 }] },
+      { title: 'Stage 4 loadout', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'Stage 5 loadout', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 4 }] },
+      { title: 'Stage 6 loadout', magazines: [{ label: 'Magazine', rounds: 1 }] },
+    ],
+  },
+  {
+    id: 'imported-manzano-7714', name: 'Manzano Tactical 7-7-14 Drill', category: 'Reload',
+    description: 'Fourteen rounds at 7 yards with a reload and a transition from body zones to head boxes.',
+    courseOfFire: `String 1:
+1. From the holster at 7 yards, fire 5 rounds into the left A-zone target.
+2. Fire 5 rounds into the right A-zone target.
+3. Reload.
+4. Fire 2 rounds into the right head-zone target.
+5. Fire 2 rounds into the left head-zone target.
+
+Scoring: PERFORMANCE STANDARD
+• Complete the drill in less than 7 seconds`,
+    distanceYards: 7, rounds: 14, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'manzano-seven', source: 'Manzano Tactical',
+    loadout: [{
+      title: 'Course loadout',
+      magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 4 }],
+    }],
+  },
+  {
+    id: 'imported-mongolian', name: 'Monsoon Tactical Mongolian Drill', category: 'Reload',
+    description: 'A 15-round draw-and-reload drill on the target circle at 10 yards.',
+    courseOfFire: `String 1:
+1. Start at 10 yards and draw on the signal.
+2. Engage the circle with 5 rounds.
+3. Perform a speed reload.
+4. Re-engage the circle with 10 rounds.
+
+Scoring: PERFORMANCE STANDARDS
+• From concealment: 6 seconds
+• From OWB: 5.50 seconds`,
+    distanceYards: 10, rounds: 15, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'mongolian', source: 'Monsoon Tactical',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Magazine 2', rounds: 10 }] }],
+  },
+  {
+    id: 'imported-norstar-tier-one', name: 'Norstar Tier 1 Challenge', category: 'Accuracy',
+    description: 'Five clean stages from 3 to 25 meters using duty equipment; one miss fails the standard.',
+    courseOfFire: 'Complete the five printed sets: 1 head at 3m in 1.0s; 2 body and 1 head at 3m in 1.3s; 1 body, reload, 3 body at 5m in 3.0s; 6 body at 7m in 2.0s; and 1 body at 25m in 1.5s. Tier 2 adds 0.2s and Tier 3 adds 0.5s.',
+    distanceYards: 27, rounds: 15, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'norstar-tier-one', source: 'Norstar Kinetics',
+    loadout: [
+      { title: 'Set 1', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'Set 2', magazines: [{ label: 'Magazine', rounds: 3 }] },
+      { title: 'Set 3', magazines: [{ label: 'Magazine 1', rounds: 1 }, { label: 'Magazine 2', rounds: 3 }] },
+      { title: 'Set 4', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'Set 5', magazines: [{ label: 'Magazine', rounds: 1 }] },
+    ],
+  },
+  {
+    id: 'imported-p1t-cold', name: 'P1T Pistol Cold Standard', category: 'Movement',
+    description: 'A twelve-round forward-movement test with a reload and transitions among multiple scoring shapes.',
+    courseOfFire: `String 1:
+1. Start at 7 yards.
+2. On the signal, move forward while firing 3 rounds into each large number-3 shape, then perform a slide-lock reload.
+3. Fire 1 round into any two of the four P1T logos.
+4. Fire 2 rounds into the center number-2 box.
+5. Fire 1 round into each of the two remaining P1T logos.
+MOVEMENT LIMIT: Do not engage any shape closer than 3 yards. Once you reach 3 yards, stop moving and finish the course from a static position.
+
+    Scoring: PERFORMANCE STANDARDS
+• Expert: 8 seconds
+• Pass: 11.5 seconds`,
+    distanceYards: 7, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Cold Start', resourceId: 'p1t-cold-final', source: 'P1T',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Inserted', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
+  },
+  {
+    id: 'imported-p1t-cold-v2', name: 'P1T Pistol Cold Standard V2', category: 'Movement',
+    description: 'A backward-and-forward movement standard with a slide-lock reload and target transitions.',
+    courseOfFire: `String 1:
+1. Start at 3 yards with hands at high thoracic.
+2. On the signal, move backward while firing 6 rounds into the shaded center shape. After completing that engagement, stop moving and perform a slide-lock reload.
+3. Fire 2 rounds into the bottom-left Howitzer logo and 2 rounds into the bottom-right Howitzer logo.
+4. Move forward while firing 1 round into the top-left P1T logo and 1 round into the top-right P1T logo.
+
+Scoring: PERFORMANCE STANDARDS
+• Expert: 8 seconds
+• Pass: 11.5 seconds`,
+    distanceYards: 3, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Cold Start', resourceId: 'p1t-cold-v2', source: 'P1T',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Inserted', rounds: 6 }, { label: 'Reload', rounds: 'Full' }] }],
+  },
+  {
+    id: 'imported-p1t-elite', name: 'P1T Elite Performance Standards', category: 'Draw',
+    description: 'Four concealment stages run twice, testing distance accuracy, head-box precision, reloads, and backward movement.',
+    courseOfFire: `Use a concealed handgun for all runs. Permitted starting hand positions are relaxed, at sides, or high thoracic; do not prep the cover garment. Each stage is run twice, back-to-back. One mulligan is permitted per stage.
+
+String 1 · Stage 1, Run 1: At 15 yards, draw from concealment and fire 5 rounds into the USPSA A-zone. Par: 2.60 seconds.
+
+String 2 · Stage 1, Run 2: Repeat Stage 1. Par: 2.60 seconds.
+
+String 3 · Stage 2, Run 1: At 10 yards, draw from concealment and fire 2 rounds into the 4×4-inch head zone. Par: 1.90 seconds.
+
+String 4 · Stage 2, Run 2: Repeat Stage 2. Par: 1.90 seconds.
+
+String 5 · Stage 3, Run 1: At 7 yards, draw from concealment, fire 2 rounds into the 4×4-inch head zone, reload, and fire 4 more rounds into the head zone. Par: 4.99 seconds.
+
+String 6 · Stage 3, Run 2: Repeat Stage 3. Par: 4.99 seconds.
+
+String 7 · Stage 4, Run 1: At 3 yards, start high thoracic. On the signal, draw from concealment, initiate continuous backward movement, and fire 6 rounds into the USPSA A-zone. Do not pause, roll, or lean; walk backward throughout the course. Par: 1.99 seconds.
+
+String 8 · Stage 4, Run 2: Repeat Stage 4. Par: 1.99 seconds.
+
+Scoring: Pass at least 6 of 8 runs, including at least one passing run for every stage. All required hits must land in the specified scoring area.
+
+Equipment adjustments: Add 0.20 seconds overall for an OWB holster with no retention; add 0.10 seconds for ALS; no adjustment for ALS + SLS. On Stage 3, add 0.20 seconds when the reload is not performed from concealment.`,
+    distanceYards: 15, rounds: 38, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'p1t-elite', source: 'P1T',
+    loadout: [
+      { title: 'Stage 1 · Run 1', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: 'Stage 1 · Run 2', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: 'Stage 2 · Run 1', magazines: [{ label: 'Magazine', rounds: 2 }] },
+      { title: 'Stage 2 · Run 2', magazines: [{ label: 'Magazine', rounds: 2 }] },
+      { title: 'Stage 3 · Run 1', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 4 }] },
+      { title: 'Stage 3 · Run 2', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 4 }] },
+      { title: 'Stage 4 · Run 1', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'Stage 4 · Run 2', magazines: [{ label: 'Magazine', rounds: 6 }] },
+    ],
+  },
+  {
+    id: 'imported-pmm-warmup', name: 'PMM Warm-Up', category: 'Draw',
+    description: 'A 33-round warm-up progressing from draws and ready positions to one-handed work and a reload sequence.',
+    courseOfFire: 'Perform the six printed strings at 7 and 3 yards, followed by the final draw-3, slide-lock reload, transition, and shoot-3 sequence. The sheet lists 33 total rounds and time standards of 6 seconds beginner, 5 seconds advanced, and 4 seconds expert.',
+    distanceYards: 7, rounds: 33, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'pmm-warmup', source: 'PMM',
+    loadout: [{ title: 'Course preparation', magazines: [{ label: 'Primary', rounds: 'Full' }, { label: 'Spare', rounds: 'Full' }], note: '33 rounds are required for all strings. For the final string, prepare 3 rounds in each magazine.' }],
+  },
+  {
+    id: 'imported-raven-wing', name: 'Raven Wing Limited Patch Standards', category: 'Reload',
+    description: 'Two stages combining a close reload test and rapid transitions across 7-, 15-, and 25-yard targets.',
+    courseOfFire: `String 1 · Unkindness: At 5 yards, draw and fire 2 rounds into the A-zone and 2 rounds into the head box. Perform a slide-lock reload, then fire 2 rounds into the head box and 2 rounds into the A-zone. Par: 4.50 seconds.
+
+String 2 · Treachery: Set three targets at 7 yards, 15 yards on the left, and 25 yards on the right. From the draw, fire 2 A-zone rounds on each target in any order, but do not begin on the 7-yard target. Par: 3.75 seconds.
+
+Scoring: Each stage must be completed within its par time with every required hit in the specified scoring area.`,
+    distanceYards: 25, rounds: 14, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'raven-wing-standards', source: 'Raven Wing',
+    loadout: [
+      { title: 'Unkindness', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Magazine 2', rounds: 4 }] },
+      { title: 'Treachery', magazines: [{ label: 'Magazine', rounds: 6 }] },
+    ],
+  },
+  {
+    id: 'imported-t1c-cold-start', name: 'T1C Cold Start', category: 'Movement',
+    description: 'A ten-round concealment standard combining precision, a reload on the move, and one-handed shots.',
+    courseOfFire: `String 1:
+1. Start at 10 yards and draw from concealment on the signal.
+2. Fire 1 round into each upper 3×3-inch box.
+3. While moving toward the 3-yard line, perform a slide-lock reload and fire 6 rounds into the T1C logo area before reaching the line.
+4. At the 3-yard line, fire 1 round into the left-hand-only triangle using the left hand and 1 round into the right-hand-only triangle using the right hand.
+
+Scoring: PERFORMANCE STANDARD
+• Expert: 10 seconds or less`,
+    distanceYards: 10, rounds: 10, scoring: 'Time', builtIn: true, collection: 'Cold Start', resourceId: 't1c-cold-start', source: 'Tier 1 Concealed',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Inserted', rounds: 2 }, { label: 'Reload', rounds: 8 }] }],
+  },
+  {
+    id: 'imported-three-sevens', name: 'Three Sevens', category: 'Reload',
+    description: 'Seven shots at 7 yards in 7 seconds from concealment, using four different target sizes.',
+    courseOfFire: 'Draw and fire 1 into the upper-left 1-inch circle, 2 into the upper-right 2-inch circle, reload, fire 3 into the lower-left 3-inch circle, then 1 into the lower-right 1-inch circle. Complete clean within 7 seconds.',
+    distanceYards: 7, rounds: 7, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 't1c-three-sevens', source: 'Tier 1 Concealed',
+    loadout: [{ magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 4 }] }],
+  },
+  {
+    id: 'imported-triple-ten', name: 'Triple Ten Drill', category: 'Accuracy',
+    description: 'Three ten-round strings at 7 yards scored by total time and accuracy level.',
+    courseOfFire: 'On signal, draw and fire 10 rounds into each circle, in order. Record total time for all three strings and the score level printed on the target; the Lucas time standard is 14.72 seconds.',
+    distanceYards: 7, rounds: 30, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'trex-triple-ten', source: 'T.REX ARMS',
+    loadout: [{ magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 10 }, { label: 'Magazine 3', rounds: 10 }] }],
+  },
+  {
+    id: 'imported-trex-50-pistol', name: 'T.REX ARMS 50-Round Pistol COF', category: 'Movement',
+    description: 'An eight-string pistol assessment combining head-box accuracy, one-handed shooting, reloads, movement, and target transitions from 5 to 20 meters.',
+    courseOfFire: `String 1 - 5m: Compressed ready, standing in front of the left target. Fire 2 rounds to the head box.
+
+String 2 - 5m: Start holstered, standing in front of the middle target. Draw and fire 2 rounds to the head box.
+
+String 3 - 5m: Start holstered, standing in front of the right target. Draw and fire 2 rounds to the head box using one hand.
+
+String 4 - 10m: Fire 1 round on the center target, 2 on the left target, 3 on the right target, then 4 on the center target.
+
+String 5 - 10m: Begin facing uprange. Turn 180 degrees and fire 5 rounds on the left target, perform a slide-lock reload, then fire 5 rounds on the right target.
+
+String 6 - 10m to 20m: Fire 2 rounds on the left target, move to the 20m position, then fire 2 rounds on the right target.
+
+String 7 - 20m lateral movement: From the left or right position, fire 2 rounds on each target. Move to the opposite position while reloading, then fire 2 more rounds on each target.
+
+String 8 - 20m toward 5m: Move toward the 5m line and fire 4 rounds on each target in any order.
+
+Scoring: A=5, C=3, D=1, and M=-10.`,
+    distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-scorecard', source: 'T.REX ARMS',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 2 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 2 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 2 }] },
+      { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 10 }] },
+      { title: 'String 5', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Magazine 2', rounds: 5 }] },
+      { title: 'String 6', magazines: [{ label: 'Magazine', rounds: 4 }] },
+      { title: 'String 7', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
+      { title: 'String 8', magazines: [{ label: 'Magazine', rounds: 12 }] },
+    ],
+  },
+  {
+    id: 'imported-trex-50-carbine', name: 'T.REX ARMS 50-Round Carbine COF', category: 'Movement',
+    description: 'A seven-string carbine assessment combining ready positions, head-box accuracy, reloads, movement, and target transitions from 5 to 25 meters.',
+    courseOfFire: `String 1 - 5m: From low ready, standing in front of the center target, fire 1 round to the head box.
+
+String 2 - 5m: From high ready, standing in front of the center target, fire 1 round to the head box.
+
+String 3 - 10m: Fire 1 round on the center target, 2 on the left target, 3 on the right target, then 4 on the center target.
+
+String 4 - 10m: Begin facing uprange. Turn 180 degrees and fire 5 rounds on the left target, perform a bolt-lock reload, then fire 5 rounds on the right target.
+
+String 5 - 10m to 25m: Fire 2 rounds into the left target head box, move to the 25m position, then fire 2 rounds into the right target head box.
+
+String 6 - 25m lateral movement: From the left or right position, fire 2 rounds on each target. Move to the opposite position, then fire 2 more rounds on each target.
+
+String 7 - 25m toward 5m: Move toward the 5m line and fire 4 rounds on each target in any order.
+
+Scoring: A=5, C=3, D=1, and M=-10.`,
+    distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-scorecard', source: 'T.REX ARMS',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 1, firearm: 'Rifle' }] },
+      { title: 'String 2', magazines: [{ label: 'Rifle mag', rounds: 1, firearm: 'Rifle' }] },
+      { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 10, firearm: 'Rifle' }] },
+      { title: 'String 4', magazines: [{ label: 'Rifle mag 1', rounds: 5, firearm: 'Rifle' }, { label: 'Rifle mag 2', rounds: 5, firearm: 'Rifle' }] },
+      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 4, firearm: 'Rifle' }] },
+      { title: 'String 6', magazines: [{ label: 'Rifle mag', rounds: 12, firearm: 'Rifle' }] },
+      { title: 'String 7', magazines: [{ label: 'Rifle mag', rounds: 12, firearm: 'Rifle' }] },
+    ],
+  },
+  {
+    id: 'imported-trex-carry-pistol', name: 'T.REX ARMS Carry Pistol Assessment', category: 'Movement',
+    description: 'A seven-string, 60-round carry-pistol assessment combining bilateral target engagement, one-handed shooting, reloads, turns, and movement from 5 to 25 yards.',
+    courseOfFire: `String 1 - 5 yards: Draw and fire 5 rounds on each target.
+
+String 2 - 7 yards: Using the strong hand only, draw and fire 3 rounds to the right target head box, then fire 3 rounds into the left target.
+
+String 3 - 7 yards: Using the support hand only, draw and fire 3 rounds to the left target head box, then fire 3 rounds into the right target.
+
+String 4 - 10 yards: Begin facing uprange. On the signal, turn 180 degrees and fire 4 rounds into the left target, perform a slide-lock reload, then fire 4 rounds into the right target.
+
+String 5 - 15 to 15 yards: Start at the left stick and fire 3 rounds into the left target. Move to the rightmost position and fire 3 rounds into the right target, perform a mandatory reload, fire 3 more rounds into the right target, return to the leftmost position, and fire 3 rounds into the left target.
+
+String 6 - 15 to 25 yards: Fire 3 rounds into each target, retreat to the 25-yard line, then fire 2 rounds into each target.
+
+String 7 - 25 to 5 yards: Fire 3 rounds into each target, sprint to the 5-yard line, then fire 1 round into each head box.
+
+Scoring: A=5, C=3, D=1, M=-10, and each no-shoot=-20.`,
+    distanceYards: 0, rounds: 60, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-carry-pistol', source: 'T.REX ARMS',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 4', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Magazine 2', rounds: 4 }] },
+      { title: 'String 5', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
+      { title: 'String 6', magazines: [{ label: 'Magazine', rounds: 10 }] },
+      { title: 'String 7', magazines: [{ label: 'Magazine', rounds: 8 }] },
+    ],
+  },
+  {
+    id: 'imported-trex-close-quarters-rifle', name: 'T.REX ARMS Close Quarters Rifle Assessment', category: 'Movement',
+    description: 'A six-string, 60-round rifle assessment combining ready positions, head-box work, a bolt-lock reload, lateral movement, prone and kneeling positions, and advancing fire from 5 to 50 yards.',
+    courseOfFire: `String 1 - 5 yards: From high ready, perform a box drill on the center-left and center-right targets: 2 torso rounds and 1 head-box round on each.
+
+String 2 - 10 to 10 yards: Begin on the center 10-yard line from low ready. Fire 2 rounds to the center-left head box, move to the left 10-yard position and fire 2 rounds to the far-left torso, move to the right 10-yard position and fire 2 rounds to the far-right torso, then return to center and fire 2 rounds to the center-right head box.
+
+String 3 - 15 yards: Begin facing uprange from high ready. Turn 180 degrees and fire 3 rounds to the center-left target and 3 to the center-right target, perform a bolt-lock reload, then fire 3 rounds to the far-left target and 3 to the far-right target.
+
+String 4 - 25 to 25 yards: From the left position at low ready, fire 2 rounds to the far-left head box. Move to the right position while firing 2 torso rounds into each center target, then fire 2 rounds to the far-right head box from the right position.
+
+String 5 - 50 to 25 yards: From low ready at 50 yards, fire 2 torso rounds into each outside target, drop prone and fire 2 torso rounds into each center target, sprint to the 25-yard line and fire 2 torso rounds into each outside target, then drop to kneeling and fire 2 torso rounds into each center target.
+
+String 6 - 25 to 10 yards: From high ready, advance toward the 10-yard line while firing 5 rounds into each outside target.
+
+Scoring: A=5, C=3, D=1, M=-10, and each no-shoot=-20.`,
+    distanceYards: 0, rounds: 60, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-close-quarters-rifle', source: 'T.REX ARMS',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }] },
+      { title: 'String 2', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 3', magazines: [{ label: 'Rifle mag 1', rounds: 6, firearm: 'Rifle' }, { label: 'Rifle mag 2', rounds: 6, firearm: 'Rifle' }] },
+      { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 16, firearm: 'Rifle' }] },
+      { title: 'String 6', magazines: [{ label: 'Rifle mag', rounds: 10, firearm: 'Rifle' }] },
+    ],
+  },
+  {
+    id: 'imported-trex-scrambler', name: 'T.REX ARMS Scrambler Assessment', category: 'Movement',
+    description: 'A two-string, 28-round pistol-or-rifle assessment built around continuous movement through four positions and repeated engagements on three targets. No make-up shots are allowed.',
+    courseOfFire: `String 1 - 20 to 10 meters: Start at position A and fire 2 rounds into the target directly ahead. Move toward B while firing 2 rounds into the center target. At B, fire 2 rounds into the target directly ahead. Move diagonally to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead. Move across to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead.
+
+String 2 - 20 to 10 meters: Start at position B and fire 2 rounds into the target directly ahead. Move toward A while firing 2 rounds into the center target. At A, fire 2 rounds into the target directly ahead. Move diagonally to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead. Move across to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead.
+
+Scoring: A=5, C=3, D=1, and M=-10.`,
+    distanceYards: 0, rounds: 28, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-scrambler', source: 'T.REX ARMS',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Pistol / rifle mag', rounds: 14 }], note: 'Use a magazine appropriate for the firearm selected for this run.' },
+      { title: 'String 2', magazines: [{ label: 'Pistol / rifle mag', rounds: 14 }], note: 'Use a magazine appropriate for the firearm selected for this run.' },
+    ],
+  },
+  {
+    id: 'imported-trex-secondary-pistol', name: 'T.REX ARMS Secondary Pistol Assessment', category: 'Movement',
+    description: 'A seven-string rifle-to-pistol assessment combining transitions, movement, a pistol reload, box drills, and head-box work from 5 to 25 yards. Source discrepancy: the header declares 50 pistol and 10 rifle rounds, but the seven written strings total 48 pistol and 10 rifle rounds; the app continues to follow the written 58-round course without inventing shots.',
+    courseOfFire: `String 1 - 25 yards: From rifle low ready, fire 2 rounds into the center target, transition to the handgun, then fire 4 rounds into the left target and 4 into the right target.
+
+String 2 - 25 to 15 yards: From rifle low ready, fire 2 rounds into the center target, sprint to the 15-yard line while transitioning to the handgun, then fire 3 rounds into each outside target.
+
+String 3 - 15 to 5 yards: From rifle low ready, fire 2 rounds into the center target, advance toward the 5-yard line while transitioning to the handgun, and fire 3 rounds into each outside target while advancing.
+
+String 4 - 10 to 10 yards: From rifle low ready on the center 10-yard line, fire 2 rounds into the center target, transition to the handgun, move to the left position and fire 3 rounds into the left target, then move to the right position and fire 3 rounds into the right target.
+
+String 5 - 7 yards: From rifle low ready, fire 2 rounds into the center target, transition to the handgun, then perform a box drill on the left and right targets: 2 torso rounds and 1 head-box round on each.
+
+String 6 - 7 yards: With the rifle slung and handgun at compressed ready, fire 6 rounds into the left target, perform a slide-lock reload, then fire 6 rounds into the right target.
+
+String 7 - 5 yards: With the rifle slung and handgun at compressed ready, fire 2 rounds into the left head box and 2 into the right head box.
+
+Scoring: A=5, C=3, D=1, M=-10, and each no-shoot=-20.`,
+    distanceYards: 0, rounds: 58, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-secondary-pistol', source: 'T.REX ARMS',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 2, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 8 }] },
+      { title: 'String 2', magazines: [{ label: 'Rifle mag', rounds: 2, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 2, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 2, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 2, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 6', magazines: [{ label: 'Pistol mag 1', rounds: 6 }, { label: 'Pistol mag 2', rounds: 6 }] },
+      { title: 'String 7', magazines: [{ label: 'Pistol mag', rounds: 4 }] },
+    ],
+  },
+  {
+    id: 'imported-trex-intermediate-carbine', name: 'T.REX ARMS Intermediate Carbine Assessment', category: 'Accuracy',
+    description: 'A five-string, 40-round carbine assessment testing supported and unsupported positions, reloads, movement, and target transitions from 50 to 300 yards. A barricade is required, and all shooting is performed from the firing line or barricade.',
+    courseOfFire: `String 1 - 50 yards: From high or low ready at the firing line, perform a six-round bill drill on the 50-yard target from standing.
+
+String 2 - 100 yards: From high or low ready at the firing line, fire 4 rounds into the 100-yard target from kneeling, reload, drop prone, and fire 2 rounds into the 100-yard head box.
+
+String 3 - 200 yards: Begin at the 5-yard start position, sprint to the firing line, and perform a six-round bill drill on the 200-yard target from prone.
+
+String 4 - 50 to 200 yards: Begin at the 5-yard start position, move to the barricade, and from supported kneeling fire 2 rounds to the 50-yard torso, 2 to the 100-yard torso, 4 to the 200-yard torso, 2 to the 100-yard torso, and 2 to the 50-yard torso.
+
+String 5 - 300 yards: Begin at the 5-yard start position and move to the firing line next to the barricade. Fire 4 rounds into the 300-yard torso from prone, move to the barricade and fire 2 rounds supported standing, 2 rounds supported kneeling, and 2 rounds supported low kneeling.
+
+Scoring: A=10, C=6, D=2, and M=-10.`,
+    distanceYards: 0, rounds: 40, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-intermediate-carbine', source: 'T.REX ARMS',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }] },
+      { title: 'String 2', magazines: [{ label: 'Rifle mag 1', rounds: 4, firearm: 'Rifle' }, { label: 'Rifle mag 2', rounds: 2, firearm: 'Rifle' }] },
+      { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }] },
+      { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 12, firearm: 'Rifle' }] },
+      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 10, firearm: 'Rifle' }] },
+    ],
+  },
+  {
+    id: 'imported-xa-cqb', name: 'Xray Alpha CQB Assessment', category: 'Movement',
+    description: 'A six-string rifle/pistol assessment spanning 7 to 40 meters with movement, positions, transitions, and reloads.',
+    courseOfFire: `String 1 - 40m line (6-second par): From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
+
+String 2 - 40m to 20m (9-second par): At 40m, fire 2 rifle rounds per target from standing. Move to the 20m line and fire 2 rifle rounds per target.
+
+String 3 - 20m to 10m (7-second par): At 20m, fire 2 rifle rounds per target from standing. Move to the 10m line and fire 2 rifle rounds per target.
+
+String 4 - 10m line (6-second par): From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
+
+String 5 - 7m line (3-second par): Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
+
+String 6 - 7m line (5-second par): Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
+
+Scoring: TARGET TOTALS
+• Each target receives 18 rifle and 6 pistol rounds.
+
+POINT VALUES
+• A = 5 points
+• B/C = 3 points
+• D = 1 point
+• Miss or over-par shot = 0 points
+
+ASSESSMENT STANDARD
+• Maximum score = 240 points
+• Passing score = 85% or 204 points
+• Any round fired after a string's par time counts as a miss.`,
+    distanceYards: 44, rounds: 48, scoring: 'Points', builtIn: true, collection: 'Assessment', resourceId: 'xa-cqb', source: 'Xray Alpha',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 2', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 6', magazines: [{ label: 'Inserted', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Rifle reload', rounds: 6, firearm: 'Rifle' }] },
+    ],
+  },
+];
+
+const printableTargetIds = new Set([
+  'imported-baer-standard',
+  'imported-ibx-cold-start',
+  'imported-manzano-7714',
+  'imported-mongolian',
+  'imported-norstar-tier-one',
+  'imported-p1t-cold-v2',
+  'imported-p1t-cold',
+  'imported-pmm-warmup',
+  'imported-t1c-cold-start',
+  'imported-three-sevens',
+  'imported-triple-ten',
+]);
+
+export const importedDrills: Drill[] = catalog.map((drill) => ({
+  ...drill,
+  targetFormat: (printableTargetIds.has(drill.id) ? 'Printable 8.5×11' : 'USPSA/IPSC') as TargetFormat,
+}));

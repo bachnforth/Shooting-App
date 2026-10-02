@@ -1,0 +1,153 @@
+# Shooting Repository App Handover
+
+Updated: 2026-09-23
+
+## Objective
+
+Continue building and quality-checking the offline-first shooting training app one drill, standard, or assessment at a time. Do not mark an item complete until the user explicitly approves it. Record every material revision and approval in `QC_TRACKER.md`.
+
+The next major design objective is to standardize range setup graphics across the entire app. Every drill, standard, and course of fire should ultimately have a setup presentation that resembles the approved assessment graphics described below.
+
+## Current QC status
+
+Twelve items are approved and complete:
+
+- T.REX ARMS 50-Round Pistol COF
+- T.REX ARMS 50-Round Carbine COF
+- T.REX ARMS Carry Pistol Assessment
+- T.REX ARMS Close Quarters Rifle Assessment
+- T.REX ARMS Scrambler Assessment
+- T.REX ARMS Secondary Pistol Assessment
+- T.REX ARMS Intermediate Carbine Assessment
+- Xray Alpha CQB Assessment
+- IBX Tactical Cold Start
+- P1T Pistol Cold Standard
+- P1T Pistol Cold Standard V2
+- T1C Cold Start
+
+P1T Elite Performance Standards, Raven Wing Limited Patch Standards, and IBX Pistol Standard have now been revised and are in review alongside Monsoon Tactical Mongolian Drill, AP Standards, and J3 Tactical Pistol Standards. Manzano Tactical 7-7-14 Drill remains in review while the user adds page 2 to its reference PDF. Do not mark any in-review item complete without explicit user approval. The Secondary Pistol source says 60 rounds in its header, but its written strings total 58. The user explicitly approved the app's written-string-based 58-round implementation; retain the discrepancy note for provenance.
+
+The three newly revised USPSA-style standards follow the assessment page pattern:
+
+- P1T Elite uses eight par-time entries, requires 6 of 8 passing runs and at least one passing run for every stage, and includes the source equipment-time adjustments.
+- Raven Wing uses separate par-time entries for Unkindness and Treachery.
+- IBX uses an interactive 9-round hit-factor calculator and reports the source's Novice, Intermediate, Advanced, and Expert classifications.
+
+Their setup assets are `assets/ui/p1t-elite-standards-setup.png`, `assets/ui/raven-wing-limited-setup.png`, and `assets/ui/ibx-pistol-standard-setup.png`. AP and J3 also use the shared T.REX target artwork through their existing setup PNGs.
+
+`Hold-Off Transition` is deferred and removed from the drill catalog; its PDF remains in Resources. Do not mark either in-review drill complete without the user's explicit approval; Manzano Tactical 7-7-14 also requires the user's updated reference PDF before completion.
+
+## Approved range-setup graphic standard
+
+Treat the completed assessment setup graphics as the app-wide source of truth for visual style. Reuse or adapt these assets before inventing a new visual system:
+
+- `assets/ui/trex-50-pistol-setup.png`
+- `assets/ui/trex-50-carbine-setup.png`
+- `assets/ui/trex-carry-pistol-setup.png`
+- `assets/ui/trex-close-quarters-rifle-setup.png`
+- `assets/ui/trex-scrambler-setup.png`
+- `assets/ui/trex-secondary-pistol-setup.png`
+- `assets/ui/trex-intermediate-carbine-setup.png`
+- `assets/ui/xray-alpha-cqb-setup-v2.png`
+
+The T.REX Close Quarters Rifle graphic is the most useful general-purpose master because it already contains the target stands, dashed range guides, firing markers, and distance labels. Adapt it by removing unneeded elements and changing target count, spacing, and distances.
+
+Visual requirements:
+
+- For every USPSA/IPSC setup, reuse the shared target-and-stand artwork in `assets/ui/uspsa-target-trex-standard.png`. This asset is extracted from the approved T.REX assessment graphics. Do not redraw or approximate the USPSA silhouette when this asset can be placed directly.
+- Add only course-specific overlays to the shared target, such as a 4×4-inch P1T head-box zone or a 3×5-inch J3 zone. Preserve the underlying target proportions, layered cardboard, stand, edge highlights, and shading.
+- Dark green-black textured background matching the app.
+- Gray USPSA/IPSC target stands with restrained light edge highlights.
+- Amber dashed guides and amber distance labels.
+- Gray horizontal firing-position markers.
+- Clean landscape composition with generous but purposeful spacing.
+- Distances should be approximately proportional whenever practical. Nearby distances such as 7m and 10m should appear close together; larger intervals should have visibly larger gaps.
+- Show only elements required to understand the setup. Remove irrelevant targets, sticks, lateral lines, positions, labels, and decorative details.
+- Use exact source units and distances. Do not convert meters to yards or vice versa unless the user asks.
+- Keep graphics readable and compact on mobile; avoid large empty areas above or below the useful diagram.
+- Use the same visual treatment for drills, standards, and assessments so they feel like one product.
+- If no authoritative setup exists, make a conservative diagram from confirmed course requirements and leave uncertain details out.
+
+Setup graphics are registered in `src/components/SetupDiagram.tsx`. Raster assessment diagrams live in `assets/ui/` and are mapped through `imageDiagrams` with an accurate aspect ratio and short note.
+
+## Approved assessment page pattern
+
+Use these conventions when applicable:
+
+1. Setup graphic directly below the assessment metadata.
+2. Scoring section directly below Setup.
+3. Keep the upper Scoring card concise and scan-friendly. Use labeled groups or short point-value lines instead of dense paragraphs.
+4. Course of Fire & Loadout follows Scoring.
+5. Do not include a second text-only setup box beneath Course of Fire & Loadout when the setup graphic already communicates it.
+6. Combine each string's instructions and compact magazine loadout in one card/row.
+7. Do not repeat a total round count in a string heading or closing sentence when the adjacent loadout already shows it.
+8. Retain operationally necessary round instructions inside the course text, such as “fire 2 rounds per target.”
+9. Place raw-time and scoring inputs below each string.
+10. When applicable, allow String by string or End of course scoring. Raw time remains required for every string.
+11. Calculate points, total time, and hit factor automatically.
+12. Put Assessment totals after the strings.
+13. If the source provides performance classifications, place them below Assessment totals.
+14. If the source provides Easy/Hard modes, place them below the classifications under Course options.
+15. Do not invent classifications, difficulty modes, penalties, missing strings, or unresolved round counts.
+16. Do not show the old XLSX action button on these assessment pages.
+
+The interactive assessment implementation is in `src/components/FiftyRoundWorksheet.tsx`. Assessment source data and string loadouts are in `src/data/importedDrills.ts`.
+
+## Magazine artwork standard
+
+- Pistol magazines use `assets/ui/magazine-loaded-card-v2.png` and `assets/ui/magazine-empty-card-v2.png`.
+- Rifle magazines use `assets/ui/rifle-magazine-card-mirrored.png`.
+- Both now use a graphite-gray family. The loaded pistol magazine retains the amber/orange cartridge cue.
+- `src/components/MagazineLoadout.tsx` renders the same versioned pistol assets on web and mobile.
+- Keep compact loadout artwork small enough that the course instructions remain the visual priority.
+
+## Navigation and organization
+
+- Home contains three vertically stacked cards: Train, Resources, History.
+- Train contains Drills, Cold Starts, Standards, Assessments, and Skills.
+- Cold Starts contains IBX Tactical Cold Start, P1T Pistol Cold Standard, P1T Pistol Cold Standard V2, and T1C Cold Start. The original P1T standard appears immediately before V2. Cold Start and Assessment list entries omit leading icon tiles; their Train collection cards retain the snowflake and clipboard icons. Cold Start entries are not duplicated under Drills or Standards.
+- Content is further separated by target format where applicable.
+- Assessment list cards use `clipboard-outline`, not the Movement footprints icon.
+
+## Key files
+
+- `App.tsx` — navigation, lists, detail modal, scoring placement, and page layout.
+- `src/data/importedDrills.ts` — imported drills, standards, assessments, instructions, and loadouts.
+- `src/data/skillBuilderDrills.ts` — skill-builder material.
+- `src/components/FiftyRoundWorksheet.tsx` — interactive multi-string assessment scoring.
+- `src/components/MagazineLoadout.tsx` — full and compact loadout artwork.
+- `src/components/SetupDiagram.tsx` — setup-graphic registry and code-drawn legacy diagrams.
+- `src/data/resources.ts` — source documents and printable resources.
+- `QC_TRACKER.md` — authoritative QC checklist and dated change log.
+
+## Validation commands
+
+Run after meaningful changes:
+
+```powershell
+npm run typecheck
+npx expo export --platform web
+```
+
+To serve the app on the local network:
+
+```powershell
+npx expo start --web --lan --port 8081
+```
+
+Then determine the computer's current Wi-Fi IPv4 address and open `http://<wifi-ip>:8081` on the mobile device. The address changes when the network changes.
+
+## Workflow for the next chat
+
+1. Read this file and `QC_TRACKER.md` before editing.
+2. Ask which pending item the user wants to QC, or begin with AP Standards.
+3. Compare the app entry with its supplied source resource.
+4. Bring its setup graphic and page structure into alignment with the approved assessment standard.
+5. Preserve all confirmed course and scoring information; flag uncertain source details instead of guessing.
+6. Run type checking and a web export.
+7. Let the user inspect it on mobile/web.
+8. Mark the item `[x]` only after explicit user approval.
+
+Suggested opening prompt for a new chat:
+
+> Continue the Shooting Repository app QC workflow. Read `HANDOVER.md` and `QC_TRACKER.md` first. Use the approved T.REX assessment setup graphics as the app-wide visual standard for every drill, standard, and COF. Continue one pending item at a time and only check it off after I explicitly approve it.

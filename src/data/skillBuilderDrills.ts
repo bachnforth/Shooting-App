@@ -1,0 +1,144 @@
+import { Drill } from '../types';
+
+const source = 'Practical Shooting Training source handover';
+
+const catalog: Drill[] = [
+  {
+    id: 'skill-accelerator', name: 'Accelerator', category: 'Accuracy', skillArea: 'Vision',
+    description: 'Practice changing the amount of visual confirmation as target difficulty changes.',
+    courseOfFire: 'Place targets at 7, 15, and 25 yards with minimal lateral transition. Engage each target with 2 rounds, reload, then re-engage each target with 2 rounds. Use the visual patience each distance requires.',
+    distanceYards: 25, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
+  },
+  {
+    id: 'skill-transition-entry-exit', name: 'Transition Exit / Entry', category: 'Speed', skillArea: 'Transitions',
+    description: 'Isolate the departure from one target and the arrival on the next target.',
+    courseOfFire: 'Place two targets about 3 yards apart at 10 yards. Exit drill: begin aimed at one target, fire 1 round, transition to the second target, and confirm the sight picture without firing. Entry drill: begin aimed at one target, transition on the tone, confirm the sight picture on the second target, and fire 1 round.',
+    distanceYards: 10, rounds: 2, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [
+      { title: 'Exit drill', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'Entry drill', magazines: [{ label: 'Magazine', rounds: 1 }] },
+    ],
+  },
+  {
+    id: 'skill-distance-changeup', name: 'Distance Changeup', category: 'Accuracy', skillArea: 'Vision',
+    description: 'Change gears between close, forgiving targets and a more demanding distant target.',
+    courseOfFire: 'Place two targets at 5 yards and a head-box or similarly difficult target between them at 15 yards. Avoid shoot-throughs. On the signal, engage every target with 2 rounds. The source goal is a clean run within 5 seconds.',
+    distanceYards: 15, rounds: 6, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
+  },
+  {
+    id: 'skill-mxad', name: 'MXAD (Matt Xray Alpha Drill)', category: 'Speed', skillArea: 'Recoil Control',
+    description: 'Blend recoil control and a depth transition while preserving A-zone accuracy.',
+    courseOfFire: 'Place one target at 5 yards and one at 12 yards with almost no lateral swing. On the signal, engage the close target with 6 rounds and the farther target with 2 rounds. Work toward all A-zone hits in under 4 seconds.',
+    distanceYards: 12, rounds: 8, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
+  },
+  {
+    id: 'skill-moving-targets', name: 'Moving Targets', category: 'Accuracy', skillArea: 'Vision',
+    description: 'Build visual tracking and timing on activated or continuously moving targets.',
+    courseOfFire: 'Create a scenario with swingers, drop turners, max traps, windmills, or other moving targets. On the signal, engage the moving targets in the planned sequence. Vary activation timing, exposure, and target difficulty between repetitions.',
+    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the moving-target setup.' }],
+  },
+  {
+    id: 'skill-movement-scenario', name: 'Movement', category: 'Movement', skillArea: 'Movement',
+    description: 'Practice safe, aggressive movement while staying ready to shoot and move again.',
+    courseOfFire: 'Build at least two shooting positions with targets assigned to each. Engage the required targets from the first position, move to the next position, and engage its targets. Finish every position balanced, ready to shoot, and ready to leave.',
+    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to each position.' }],
+  },
+  {
+    id: 'skill-mock-stage', name: 'Mock Stage Training', category: 'Movement', skillArea: 'Stage Skills',
+    description: 'Rehearse planning and smoothly navigating a multi-position stage.',
+    courseOfFire: 'Build a multi-position stage with paper and non-falling steel. Assign targets that can be seen from more than one position. Plan the order, shoot the stage with discipline, and evaluate whether every entry, exit, and engagement supported the plan.',
+    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Primary', rounds: 'Full' }, { label: 'Spare', rounds: 'Full' }], note: 'Magazine count and capacity depend on the mock-stage design.' }],
+  },
+  {
+    id: 'skill-measurement-drill', name: 'Measurement Drill', category: 'Accuracy', skillArea: 'Recoil Control',
+    description: 'Observe the pistol’s natural recoil movement and learn the input needed to return it to the point of aim.',
+    courseOfFire: 'At 5 yards, fire a carefully centered A-zone shot. Without pushing the gun down or re-aiming, fire a second shot at the natural recoil point and measure the separation. Repeat, then begin returning the muzzle to the point of aim between shots, starting slowly and increasing pace without forcing the gun.',
+    distanceYards: 5, rounds: 2, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ title: 'Each measurement pair', magazines: [{ label: 'Magazine', rounds: 2 }] }],
+  },
+  {
+    id: 'skill-trigger-control-speed', name: 'Trigger Control at Speed', category: 'Speed', skillArea: 'Trigger Control',
+    description: 'Learn to press the trigger straight without disturbing an established sight picture.',
+    courseOfFire: 'Use one target at a suitable distance. Begin with the gun mounted, a perfect sight picture, and the trigger finger just out of contact. On the tone, fire 1 shot in under 0.25 second. Treat movement in the firing hand or a displaced hit as diagnostic feedback.',
+    distanceYards: 0, rounds: 1, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ title: 'Each repetition', magazines: [{ label: 'Magazine', rounds: 1 }] }],
+  },
+  {
+    id: 'skill-practical-accuracy', name: 'Practical Accuracy', category: 'Accuracy', skillArea: 'Accuracy',
+    description: 'Deliver acceptable accuracy at a practical pace while reacting to sight recovery.',
+    courseOfFire: 'At 15 yards, draw and fire 6 A-zone rounds, allowing each follow-up shot when the sights recover. Run 6 strings. A useful goal is all A-zone hits in under 3 seconds. Control the pace rather than forcing splits; use the hit pattern to diagnose grip and visual errors.',
+    distanceYards: 15, rounds: 6, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ title: 'Each string', magazines: [{ label: 'Magazine', rounds: 6 }], note: 'Six strings require 36 rounds total.' }],
+  },
+  {
+    id: 'skill-wide-transitions', name: 'Wide Transitions', category: 'Speed', skillArea: 'Transitions',
+    description: 'Develop control and visual discipline across transitions of 90 degrees or more.',
+    courseOfFire: 'Build two target arrays that require at least a 90-degree swing. Engage all targets while isolating the transition between arrays. Move the eyes to a precise spot, drive the gun, and use the shoulders to stop without overdriving. Vary angles and target difficulty.',
+    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the two target arrays.' }],
+  },
+  {
+    id: 'skill-spot-to-spot', name: 'Spot to Spot Transitions', category: 'Dry Fire', skillArea: 'Vision',
+    description: 'Train accurate, precise vision shifts from one exact aiming spot to the next.',
+    courseOfFire: 'Use any target array already set for training. In dry practice, move your vision in sequence to the exact place you want a round to land on each target. Avoid looking at the target as a whole or sweeping your gaze through it; arrive on a specific spot.',
+    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Training mag', rounds: 'Empty' }], note: 'Dry practice only. Verify the firearm and magazine are unloaded and remove live ammunition from the training area.' }],
+  },
+  {
+    id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
+    description: 'Disconnect shooting performance from a short lower-body movement.',
+    courseOfFire: 'Place two targets downrange and a stick on the ground to step over. On the tone, engage each target with 2 rounds, cross the stick, and engage each with 2 more. Blend both positions into continuous shooting and finish in a wide, balanced stance ready to move again.',
+    distanceYards: 0, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
+  },
+  {
+    id: 'skill-unmounted-movement', name: 'Unmounted Movement', category: 'Movement', skillArea: 'Movement',
+    description: 'Practice aggressive movement between positions far enough apart to lower the pistol and run.',
+    courseOfFire: 'Build at least two shooting positions five or more steps apart with targets assigned to each. Engage the first position, dismount the pistol as appropriate, move aggressively, and enter the second position with the sights already visible and ready to fire. Finish balanced and ready to move again.',
+    distanceYards: 0, rounds: 0, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to each position.' }],
+  },
+  {
+    id: 'skill-mounted-movement', name: 'Mounted Movement', category: 'Movement', skillArea: 'Movement',
+    description: 'Blend short movements while keeping the pistol mounted and ready to fire.',
+    courseOfFire: 'Build targets shot from two positions 1 to 4 steps apart. Start in either position and engage targets from their assigned locations while keeping the gun up. Blend the positions, shoot only as the sights dictate, and finish wide, low, balanced, and ready to move.',
+    distanceYards: 0, rounds: 0, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to each position.' }],
+  },
+  {
+    id: 'skill-hitting-the-spot', name: 'Hitting the Spot', category: 'Movement', skillArea: 'Stage Skills',
+    description: 'Navigate a tight shooting position with precision and a deliberate engagement plan.',
+    courseOfFire: 'Create a narrow opening between two close vision barriers and a fault line that keeps the shooter back. Assign several targets through that opening plus a conventional target at a separate position. Start at the conventional position, engage it, move through the tight position and engage its targets, then return and re-engage the first target.',
+    distanceYards: 0, rounds: 0, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to the exercise.' }],
+  },
+  {
+    id: 'skill-shooting-on-move', name: 'Shooting on the Move', category: 'Movement', skillArea: 'Movement',
+    description: 'Shoot accurately while moving between two fixed shooting positions.',
+    courseOfFire: 'Mark two positions about 10 yards apart. Put one demanding target at each position and several targets in a free-fire zone between them. Engage the first target, move toward the second position while engaging the free-fire targets, then engage the final target on arrival. Stay target focused and react to the sights for every shot.',
+    distanceYards: 10, rounds: 0, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the number of free-fire targets.' }],
+  },
+  {
+    id: 'skill-track-a-zone', name: 'Track the A Zone', category: 'Movement', skillArea: 'Vision',
+    description: 'Track precise target zones while moving around and through vision barriers.',
+    courseOfFire: 'Set four targets 7 yards beyond two opaque vision barriers. Space the barriers 3 yards apart; place the middle targets 2 yards apart and each outside target 1 yard farther out. Engage all four in a chosen sequence, moving to the required left, middle, and right positions so each target is visible. Keep vision on the A zones rather than the barriers.',
+    distanceYards: 7, rounds: 4, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 4 }] }],
+  },
+  {
+    id: 'skill-go-stop', name: 'Go / Stop', category: 'Movement', skillArea: 'Movement',
+    description: 'Ingrain aggressive exits, controlled entries, and a low stance that is ready to move.',
+    courseOfFire: 'Set four cone-marked shooting positions, each with an assigned target. Start at cone 1 and engage its target, move to cone 2 and engage, then return to cone 1. Continue in the sequence 1-2-1-3-1-4-1. Move aggressively, enter with short decelerating steps, and stop balanced and ready to leave again.',
+    distanceYards: 0, rounds: 7, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 7 }] }],
+  },
+];
+
+export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));

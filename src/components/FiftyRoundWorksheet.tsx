@@ -1,0 +1,677 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useEffect, useMemo, useState } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { colors } from '../theme';
+import { Drill, NewSession } from '../types';
+import { CompactMagazineLoadout } from './MagazineLoadout';
+import { Card, Pill, PrimaryButton } from './Ui';
+
+const pistolStages = [
+  { stage: 1, rounds: 2, label: '5m · Compressed ready · Left head box' },
+  { stage: 2, rounds: 2, label: '5m · Holstered · Center head box' },
+  { stage: 3, rounds: 2, label: '5m · Holstered · Right head box · One hand' },
+  { stage: 4, rounds: 10, label: '10m · 1 center, 2 left, 3 right, 4 center' },
+  { stage: 5, rounds: 10, label: '10m · 180° turn · 5 left · Reload · 5 right' },
+  { stage: 6, rounds: 4, label: '10m to 20m · 2 left · Move · 2 right' },
+  { stage: 7, rounds: 8, label: '20m lateral · 2 each · Reload/move · 2 each' },
+  { stage: 8, rounds: 12, label: '20m toward 5m · 4 on each target' },
+];
+
+const carbineStages = [
+  { stage: 1, rounds: 1, label: '5m · Low ready · Center head box' },
+  { stage: 2, rounds: 1, label: '5m · High ready · Center head box' },
+  { stage: 3, rounds: 10, label: '10m · 1 center, 2 left, 3 right, 4 center' },
+  { stage: 4, rounds: 10, label: '10m · 180° turn · 5 left · Reload · 5 right' },
+  { stage: 5, rounds: 4, label: '10m to 25m · 2 left head · Move · 2 right head' },
+  { stage: 6, rounds: 12, label: '25m lateral · 2 each · Move · 2 each' },
+  { stage: 7, rounds: 12, label: '25m toward 5m · 4 on each target' },
+];
+
+const carryPistolStages = [
+  { stage: 1, rounds: 10, label: '5 yd · 5 rounds on each target' },
+  { stage: 2, rounds: 6, label: '7 yd · Strong hand · 3 right head, 3 left torso' },
+  { stage: 3, rounds: 6, label: '7 yd · Support hand · 3 left head, 3 right torso' },
+  { stage: 4, rounds: 8, label: '10 yd · 180° turn · 4 left · Reload · 4 right' },
+  { stage: 5, rounds: 12, label: '15 yd lateral · 3 left · Move · 3 right · Reload · Repeat' },
+  { stage: 6, rounds: 10, label: '15 to 25 yd · 3 each · Retreat · 2 each' },
+  { stage: 7, rounds: 8, label: '25 to 5 yd · 3 each · Sprint · 1 each head box' },
+];
+
+const closeQuartersRifleStages = [
+  { stage: 1, rounds: 6, label: '5 yd · Box drill on both center targets' },
+  { stage: 2, rounds: 8, label: '10 yd · Go Stop · Center, left, right, center' },
+  { stage: 3, rounds: 12, label: '15 yd · 180° turn · Center pair · Reload · Outside pair' },
+  { stage: 4, rounds: 8, label: '25 yd lateral · Outside heads · Moving center torsos' },
+  { stage: 5, rounds: 16, label: '50 to 25 yd · Standing, prone, sprint, kneeling' },
+  { stage: 6, rounds: 10, label: '25 to 10 yd · Advance · 5 on each outside target' },
+];
+
+const scramblerStages = [
+  { stage: 1, rounds: 14, label: '20 to 10 m · A → B → D → C' },
+  { stage: 2, rounds: 14, label: '20 to 10 m · B → A → C → D' },
+];
+
+const secondaryPistolStages = [
+  { stage: 1, rounds: 10, label: '25 yd · Rifle 2 · Transition · Pistol 4 left, 4 right' },
+  { stage: 2, rounds: 8, label: '25 to 15 yd · Rifle 2 · Sprint/transition · Pistol 3 each' },
+  { stage: 3, rounds: 8, label: '15 to 5 yd · Rifle 2 · Advance/transition · Pistol 3 each' },
+  { stage: 4, rounds: 8, label: '10 yd lateral · Rifle 2 · Transition · Pistol 3 each' },
+  { stage: 5, rounds: 8, label: '7 yd · Rifle 2 · Transition · Pistol box drill' },
+  { stage: 6, rounds: 12, label: '7 yd · Pistol 6 left · Reload · 6 right' },
+  { stage: 7, rounds: 4, label: '5 yd · Pistol 2 to each head box' },
+];
+
+const intermediateCarbineStages = [
+  { stage: 1, rounds: 6, label: '50 yd · Standing bill drill' },
+  { stage: 2, rounds: 6, label: '100 yd · Kneeling 4 · Reload · Prone head 2' },
+  { stage: 3, rounds: 6, label: '200 yd · Sprint in · Prone bill drill' },
+  { stage: 4, rounds: 12, label: '50–200 yd · Supported-kneeling accelerator' },
+  { stage: 5, rounds: 10, label: '300 yd · Prone and three supported positions' },
+];
+
+const apStandardsStages = [
+  { stage: 1, rounds: 12, label: '10 yd · Body/head · Reload · Head/body' },
+  { stage: 2, rounds: 12, label: '25 to 10 yd · Moving body · Reload · Static head box' },
+];
+
+const ibxPistolStandardStages = [
+  { stage: 1, rounds: 9, label: '7–15 yd · Retreat · Reload at cover · Lateral movement' },
+];
+
+type AssessmentConfig = {
+  title: string;
+  firearmPlaceholder: string;
+  stages: Array<{ stage: number; rounds: number; label: string }>;
+  totalRounds: number;
+  maxPoints: number;
+  noShootPenalty?: number;
+  pointValues?: { a: number; c: number; d: number; m: number };
+  passHitFactor?: number;
+  missIsAutomaticFailure?: boolean;
+};
+
+const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
+const carbineConfig: AssessmentConfig = { title: '50-Round Carbine COF', firearmPlaceholder: 'e.g. AR-15', stages: carbineStages, totalRounds: 50, maxPoints: 250 };
+const carryPistolConfig: AssessmentConfig = { title: 'Carry Pistol Assessment', firearmPlaceholder: 'e.g. Glock 19', stages: carryPistolStages, totalRounds: 60, maxPoints: 300, noShootPenalty: 20 };
+const closeQuartersRifleConfig: AssessmentConfig = { title: 'Close Quarters Rifle Assessment', firearmPlaceholder: 'e.g. AR-15', stages: closeQuartersRifleStages, totalRounds: 60, maxPoints: 300, noShootPenalty: 20 };
+const scramblerConfig: AssessmentConfig = { title: 'Scrambler Assessment', firearmPlaceholder: 'e.g. Glock 17 or AR-15', stages: scramblerStages, totalRounds: 28, maxPoints: 140 };
+const secondaryPistolConfig: AssessmentConfig = { title: 'Secondary Pistol Assessment', firearmPlaceholder: 'e.g. AR-15 / Glock 19', stages: secondaryPistolStages, totalRounds: 58, maxPoints: 290, noShootPenalty: 20 };
+const intermediateCarbineConfig: AssessmentConfig = { title: 'Intermediate Carbine Assessment', firearmPlaceholder: 'e.g. AR-15', stages: intermediateCarbineStages, totalRounds: 40, maxPoints: 400, pointValues: { a: 10, c: 6, d: 2, m: -10 } };
+const apStandardsConfig: AssessmentConfig = { title: 'AP Standards', firearmPlaceholder: 'e.g. Glock 17', stages: apStandardsStages, totalRounds: 24, maxPoints: 120, passHitFactor: 6, missIsAutomaticFailure: true };
+const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
+
+function configFor(drill?: Drill) {
+  if (drill?.id === 'imported-ap-standards') return apStandardsConfig;
+  if (drill?.id === 'imported-ibx-standard') return ibxPistolStandardConfig;
+  if (drill?.id === 'imported-trex-50-carbine') return carbineConfig;
+  if (drill?.id === 'imported-trex-carry-pistol') return carryPistolConfig;
+  if (drill?.id === 'imported-trex-close-quarters-rifle') return closeQuartersRifleConfig;
+  if (drill?.id === 'imported-trex-scrambler') return scramblerConfig;
+  if (drill?.id === 'imported-trex-secondary-pistol') return secondaryPistolConfig;
+  if (drill?.id === 'imported-trex-intermediate-carbine') return intermediateCarbineConfig;
+  return pistolConfig;
+}
+
+const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c: 3, d: 1, m: -10 };
+
+type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string };
+
+const initialEntries = (stages: AssessmentConfig['stages']): Entry[] => stages.map((stage) => ({ time: '', a: String(stage.rounds), c: '0', d: '0', m: '0', ns: '0' }));
+const numberOf = (value: string) => Math.max(0, Number(value) || 0);
+
+export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill; onClose: () => void; onSave: (session: NewSession) => void }) {
+  const config = configFor(drill);
+  const [entries, setEntries] = useState<Entry[]>(() => initialEntries(config.stages));
+  const [firearm, setFirearm] = useState('');
+  const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    if (drill) {
+      setEntries(initialEntries(config.stages));
+      setFirearm('');
+      setNotes('');
+    }
+  }, [drill, config]);
+
+  const calculated = useMemo(() => entries.map((entry, index) => {
+    const a = numberOf(entry.a); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns);
+    const time = numberOf(entry.time);
+    const shots = a + c + d + m;
+    const values = valuesFor(config);
+    const points = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0);
+    return { stage: index + 1, a, c, d, m, ns, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
+  }), [entries]);
+
+  if (!drill) return null;
+
+  const totals = calculated.reduce((sum, row) => ({
+    time: sum.time + row.timeSeconds,
+    a: sum.a + row.a,
+    c: sum.c + row.c,
+    d: sum.d + row.d,
+    m: sum.m + row.m,
+    points: sum.points + row.points,
+    ns: sum.ns + row.ns,
+    shots: sum.shots + row.shots,
+  }), { time: 0, a: 0, c: 0, d: 0, m: 0, ns: 0, points: 0, shots: 0 });
+  const overallHitFactor = totals.time ? totals.points / totals.time : 0;
+  const complete = calculated.every((row, index) => row.timeSeconds > 0 && row.shots === config.stages[index]!.rounds);
+
+  const update = (index: number, key: keyof Entry, value: string) => {
+    setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, [key]: value } : entry));
+  };
+
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
+      <SafeAreaView style={styles.page}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.eyebrow}>Interactive scorecard</Text>
+              <Text style={styles.title}>{config.title}</Text>
+            </View>
+            <Pressable onPress={onClose} style={styles.close}><Ionicons color={colors.text} name="close" size={23} /></Pressable>
+          </View>
+
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <View style={styles.summaryGrid}>
+              <Summary label="Total time" value={totals.time ? `${totals.time.toFixed(2)}s` : '—'} />
+              <Summary label="Total points" value={String(totals.points)} />
+              <Summary label="Hit factor" value={totals.time ? overallHitFactor.toFixed(3) : '—'} accent />
+              <Summary label="Shots" value={`${totals.shots}/${config.totalRounds}`} warning={totals.shots !== config.totalRounds} />
+            </View>
+            <Text style={styles.scoring}>A = {valuesFor(config).a} · C = {valuesFor(config).c} · D = {valuesFor(config).d} · M = {valuesFor(config).m}{config.noShootPenalty ? ` · NS = -${config.noShootPenalty}` : ''}</Text>
+
+            {config.stages.map((stage, index) => {
+              const row = calculated[index]!;
+              const entry = entries[index]!;
+              const roundMismatch = row.shots !== stage.rounds;
+              return (
+                <Card key={stage.stage} style={styles.stageCard}>
+                  <View style={styles.stageHeader}>
+                    <View style={styles.stageNumber}><Text style={styles.stageNumberText}>{stage.stage}</Text></View>
+                    <View style={styles.flex}><Text style={styles.stageTitle}>String {stage.stage} · {stage.rounds} {stage.rounds === 1 ? 'round' : 'rounds'}</Text><Text style={styles.stageDescription}>{stage.label}</Text></View>
+                  </View>
+                  <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+                  <View style={styles.zoneRow}>
+                    {(['a', 'c', 'd', 'm'] as const).map((zone) => (
+                      <WorksheetField compact key={zone} label={zone.toUpperCase()} value={entry[zone]} onChangeText={(value) => update(index, zone, value)} />
+                    ))}
+                    {config.noShootPenalty ? <WorksheetField compact label="NS" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
+                  </View>
+                  <View style={styles.stageMetrics}>
+                    <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} shots</Text>
+                    <Text style={styles.stageMetric}>{row.points} pts</Text>
+                    <Text style={styles.stageMetric}>HF {row.timeSeconds ? row.hitFactor.toFixed(3) : '—'}</Text>
+                  </View>
+                  {roundMismatch ? <Text style={styles.warningText}>Zone entries must total {stage.rounds} rounds.</Text> : null}
+                </Card>
+              );
+            })}
+
+            <Card style={styles.totalsCard}>
+              <Text style={styles.totalsTitle}>Assessment totals</Text>
+              <View style={styles.totalZones}>
+                <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}
+              </View>
+              <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
+              <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
+              <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>
+            </Card>
+
+            <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
+            <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
+            <Text style={styles.safety}>Confirm every string is complete before saving. Follow all range commands and maintain safe muzzle direction during movement and reloads.</Text>
+          </ScrollView>
+
+          <View style={styles.footer}>
+            {!complete ? <Text style={styles.footerHint}>Enter a raw time and the required number of scored shots for every string.</Text> : null}
+            <PrimaryButton disabled={!complete} label="Save assessment" onPress={() => onSave({
+              drillId: drill.id,
+              timeSeconds: totals.time,
+              points: totals.points,
+              penalties: totals.ns * (config.noShootPenalty ?? 0),
+              hits: totals.a + totals.c + totals.d,
+              shots: totals.shots,
+              firearm,
+              notes,
+              zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
+              stageResults: calculated.map(({ shots: _shots, ...row }) => row),
+            })} />
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+type InlineString = {
+  title: string;
+  instructions: string;
+  loadout: NonNullable<Drill['loadout']>[number];
+};
+
+const assessmentGuidance: Record<string, {
+  day: string[];
+  night: string[];
+  easy: string;
+  hard: string;
+}> = {
+  'imported-trex-carry-pistol': {
+    day: ['Minuteman: 5.0+ HF', 'Militiaman: 3.0–4.9 HF', 'Prepared Citizen: 1.5–2.9 HF'],
+    night: ['Minuteman: 4.5+ HF', 'Militiaman: 2.5–4.4 HF', 'Prepared Citizen: 1.0–2.4 HF'],
+    easy: 'Replace all head-box shots with regular torso hits and replace all single-hand shooting with a standard two-handed grip.',
+    hard: 'Add one no-shoot target to each target. One covers one third of the center A-zone, and the other covers half of either the left or right target’s C-zone.',
+  },
+  'imported-trex-close-quarters-rifle': {
+    day: ['Minuteman: 4.0+ HF', 'Militiaman: 2.5–3.9 HF', 'Prepared Citizen: 1.0–2.4 HF'],
+    night: ['Minuteman: 3.5+ HF', 'Militiaman: 2.0–3.4 HF', 'Prepared Citizen: 1.0–1.9 HF'],
+    easy: 'Replace all head-box shots with regular torso hits.',
+    hard: 'Add one no-shoot target covering one third of the center A-zone on either center target, and one no-shoot target covering half of the C-zone on either outside target.',
+  },
+  'imported-trex-secondary-pistol': {
+    day: ['Minuteman: 5.5+ HF', 'Militiaman: 3.5–5.4 HF', 'Prepared Citizen: 2.0–3.4 HF'],
+    night: ['Minuteman: 5.0+ HF', 'Militiaman: 3.0–4.9 HF', 'Prepared Citizen: 1.5–2.9 HF'],
+    easy: 'Replace the tuxedo target with a standard USPSA/IPSC target and replace all head-box shots with regular torso hits.',
+    hard: 'Add two no-shoot targets to the center target covering the left and right sides of the C and D zones, plus one no-shoot target covering half of the center A-zone on either outside target.',
+  },
+  'imported-trex-intermediate-carbine': {
+    day: ['Minuteman: 4.0+ HF', 'Militiaman: 2.5–3.9 HF', 'Prepared Citizen: 1.0–2.4 HF'],
+    night: ['Minuteman: 3.5+ HF', 'Militiaman: 2.0–3.4 HF', 'Prepared Citizen: 1.0–1.9 HF'],
+    easy: 'Replace all head-box standards with regular torso hits and perform the 300-yard drills on the 200-yard target.',
+    hard: 'Use four redacted D-zone USPSA/IPSC targets. Hits in the D-zone are considered hard-cover hits and score as misses.',
+  },
+};
+
+export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
+  const config = configFor(drill);
+  const guidance = assessmentGuidance[drill.id];
+  const [entries, setEntries] = useState<Entry[]>(() => initialEntries(config.stages));
+  const [scoreMode, setScoreMode] = useState<'String by string' | 'End of course'>('String by string');
+  const [endScore, setEndScore] = useState<Entry>({ time: '', a: String(config.totalRounds), c: '0', d: '0', m: '0', ns: '0' });
+  const [firearm, setFirearm] = useState('');
+  const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    setEntries(initialEntries(config.stages));
+    setScoreMode('String by string');
+    setEndScore({ time: '', a: String(config.totalRounds), c: '0', d: '0', m: '0', ns: '0' });
+    setFirearm('');
+    setNotes('');
+  }, [drill.id, config]);
+
+  const calculated = useMemo(() => entries.map((entry, index) => {
+    const a = numberOf(entry.a); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns);
+    const time = numberOf(entry.time);
+    const shots = a + c + d + m;
+    const values = valuesFor(config);
+    const points = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0);
+    return { stage: index + 1, a, c, d, m, ns, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
+  }), [entries]);
+
+  const stringTotals = calculated.reduce((sum, row) => ({
+    time: sum.time + row.timeSeconds,
+    a: sum.a + row.a,
+    c: sum.c + row.c,
+    d: sum.d + row.d,
+    m: sum.m + row.m,
+    points: sum.points + row.points,
+    ns: sum.ns + row.ns,
+    shots: sum.shots + row.shots,
+  }), { time: 0, a: 0, c: 0, d: 0, m: 0, ns: 0, points: 0, shots: 0 });
+  const endA = numberOf(endScore.a); const endC = numberOf(endScore.c); const endD = numberOf(endScore.d); const endM = numberOf(endScore.m); const endNs = numberOf(endScore.ns);
+  const endShots = endA + endC + endD + endM;
+  const totals = scoreMode === 'String by string' ? stringTotals : {
+    ...stringTotals,
+    a: endA,
+    c: endC,
+    d: endD,
+    m: endM,
+    ns: endNs,
+    points: endA * valuesFor(config).a + endC * valuesFor(config).c + endD * valuesFor(config).d + endM * valuesFor(config).m - endNs * (config.noShootPenalty ?? 0),
+    shots: endShots,
+  };
+  const overallHitFactor = totals.time ? totals.points / totals.time : 0;
+  const ibxClassification = drill.id !== 'imported-ibx-standard' || !totals.time ? undefined
+    : overallHitFactor >= 5.5 ? 'Expert'
+      : overallHitFactor >= 4.5 ? 'Advanced'
+        : overallHitFactor >= 3 ? 'Intermediate'
+          : 'Novice';
+  const timesComplete = calculated.every((row) => row.timeSeconds > 0);
+  const scoresComplete = scoreMode === 'String by string'
+    ? calculated.every((row, index) => row.shots === config.stages[index]!.rounds)
+    : endShots === config.totalRounds;
+  const complete = timesComplete && scoresComplete;
+
+  const update = (index: number, key: keyof Entry, value: string) => {
+    setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, [key]: value } : entry));
+  };
+
+  const chooseScoreMode = (mode: 'String by string' | 'End of course') => {
+    if (mode === 'End of course') {
+      setEndScore({ time: '', a: String(stringTotals.a), c: String(stringTotals.c), d: String(stringTotals.d), m: String(stringTotals.m), ns: String(stringTotals.ns) });
+    }
+    setScoreMode(mode);
+  };
+
+  return (
+    <View style={styles.inlineWorksheet}>
+      <Card style={styles.scoreModeCard}>
+        <Text style={styles.scoreModeTitle}>How do you want to score?</Text>
+        <View style={styles.scoreModeRow}>
+          {(['String by string', 'End of course'] as const).map((mode) => (
+            <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
+          ))}
+        </View>
+        <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.</Text>
+      </Card>
+      {strings.map((string, index) => {
+        const stage = config.stages[index]!;
+        const row = calculated[index]!;
+        const entry = entries[index]!;
+        const roundMismatch = row.shots !== stage.rounds;
+        return (
+          <Card key={`${string.title}-${index}`} style={styles.inlineStageCard}>
+            <View style={styles.inlineCourseRow}>
+              <View style={styles.inlineCourseContent}>
+                <Text style={styles.inlineStringTitle}>{string.title}</Text>
+                <Text style={styles.inlineInstructions}>{string.instructions}</Text>
+              </View>
+              <CompactMagazineLoadout group={string.loadout} />
+            </View>
+            <View style={styles.inlineScoreArea}>
+              <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+              {scoreMode === 'String by string' ? (
+                <>
+                  <View style={styles.zoneRow}>
+                    {(['a', 'c', 'd', 'm'] as const).map((zone) => (
+                      <WorksheetField compact key={zone} label={zone.toUpperCase()} value={entry[zone]} onChangeText={(value) => update(index, zone, value)} />
+                    ))}
+                    {config.noShootPenalty ? <WorksheetField compact label="NS" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
+                  </View>
+                  <View style={styles.stageMetrics}>
+                    <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} shots</Text>
+                    <Text style={styles.stageMetric}>{row.points} pts</Text>
+                    <Text style={styles.stageMetric}>HF {row.timeSeconds ? row.hitFactor.toFixed(3) : '—'}</Text>
+                  </View>
+                  {roundMismatch ? <Text style={styles.warningText}>Zone entries must total {stage.rounds} rounds.</Text> : null}
+                </>
+              ) : <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text>}
+            </View>
+          </Card>
+        );
+      })}
+
+      {scoreMode === 'End of course' ? (
+        <Card style={styles.endScoreCard}>
+          <Text style={styles.totalsTitle}>Score all {config.totalRounds} rounds</Text>
+          <Text style={styles.scoreModeHint}>Enter the combined scoring-zone totals from all strings.</Text>
+          <View style={styles.zoneRow}>
+            {(['a', 'c', 'd', 'm'] as const).map((zone) => (
+              <WorksheetField compact key={zone} label={zone.toUpperCase()} value={endScore[zone]} onChangeText={(value) => setEndScore((current) => ({ ...current, [zone]: value }))} />
+            ))}
+            {config.noShootPenalty ? <WorksheetField compact label="NS" value={endScore.ns} onChangeText={(value) => setEndScore((current) => ({ ...current, ns: value }))} /> : null}
+          </View>
+          <View style={styles.stageMetrics}>
+            <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} shots</Text>
+            <Text style={styles.stageMetric}>{totals.points} pts</Text>
+            <Text style={styles.stageMetric}>HF {totals.time ? overallHitFactor.toFixed(3) : '—'}</Text>
+          </View>
+          {endShots !== config.totalRounds ? <Text style={styles.warningText}>Zone entries must total {config.totalRounds} rounds.</Text> : null}
+        </Card>
+      ) : null}
+
+      <Card style={styles.totalsCard}>
+        <Text style={styles.totalsTitle}>Assessment totals</Text>
+        <View style={styles.totalZones}>
+          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}
+        </View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>
+        {config.passHitFactor ? (
+          <View style={styles.totalLine}>
+            <Text style={styles.totalLabel}>Assessment result</Text>
+            <Text style={overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? styles.passResult : styles.failResult}>
+              {!totals.time ? 'Pending' : overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? 'PASS' : 'FAIL'}
+            </Text>
+          </View>
+        ) : null}
+      </Card>
+      {drill.id === 'imported-ibx-standard' ? (
+        <Card style={styles.guidanceCard}>
+          <Text style={styles.totalsTitle}>Performance classification</Text>
+          <View style={styles.totalLine}><Text style={styles.totalLabel}>Current result</Text><Text style={ibxClassification ? styles.passResult : styles.totalValue}>{ibxClassification ?? 'Pending'}</Text></View>
+          <Text style={styles.guidanceText}>Expert: 5.50+ hit factor</Text>
+          <Text style={styles.guidanceText}>Advanced: 4.50–5.49 hit factor</Text>
+          <Text style={styles.guidanceText}>Intermediate: 3.00–4.49 hit factor</Text>
+          <Text style={styles.guidanceText}>Novice: below 3.00 hit factor</Text>
+        </Card>
+      ) : null}
+      {config.passHitFactor ? (
+        <Card style={styles.guidanceCard}>
+          <Text style={styles.totalsTitle}>Assessment standard</Text>
+          <Text style={styles.guidanceText}>Pass: {config.passHitFactor.toFixed(1)} hit factor or higher</Text>
+          {config.missIsAutomaticFailure ? <Text style={styles.guidanceText}>Any miss is an automatic failure.</Text> : null}
+        </Card>
+      ) : null}
+      {guidance ? (
+        <>
+          <Card style={styles.guidanceCard}>
+            <Text style={styles.totalsTitle}>Performance classifications</Text>
+            <Text style={styles.guidanceHeading}>Day standards</Text>
+            {guidance.day.map((standard) => <Text key={standard} style={styles.guidanceText}>{standard}</Text>)}
+            <Text style={styles.guidanceHeading}>Night standards</Text>
+            {guidance.night.map((standard) => <Text key={standard} style={styles.guidanceText}>{standard}</Text>)}
+          </Card>
+          <Card style={styles.guidanceCard}>
+            <Text style={styles.totalsTitle}>Course options</Text>
+            <Text style={styles.guidanceHeading}>Easy mode</Text>
+            <Text style={styles.guidanceText}>{guidance.easy}</Text>
+            <Text style={styles.guidanceHeading}>Hard mode</Text>
+            <Text style={styles.guidanceText}>{guidance.hard}</Text>
+          </Card>
+        </>
+      ) : null}
+      <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
+      <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
+      {!complete ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a raw time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
+      <PrimaryButton disabled={!complete} label="Save assessment" onPress={() => onSave({
+        drillId: drill.id,
+        timeSeconds: totals.time,
+        points: totals.points,
+        penalties: totals.ns * (config.noShootPenalty ?? 0),
+        hits: totals.a + totals.c + totals.d,
+        shots: totals.shots,
+        firearm,
+        notes,
+        scoringMode: scoreMode,
+        zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
+        stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, points: 0, hitFactor: 0 })),
+      })} />
+    </View>
+  );
+}
+
+type ParTimeStandard = {
+  stages: Array<{ par: number; label: string }>;
+  minimumPasses: number;
+  requiredGroups?: number[][];
+  requirement: string;
+};
+
+const parTimeStandards: Record<string, ParTimeStandard> = {
+  'imported-j3-standard': {
+    minimumPasses: 6,
+    requirement: 'Pass every stage within its par time with all required hits.',
+    stages: [
+    { par: 1.99, label: '3 yd · 3 A-zone + 2 card' },
+    { par: 4.00, label: '3 yd · Moving A-zone · Reload · Card' },
+    { par: 1.99, label: '5 yd · 2 card' },
+    { par: 0.99, label: '5 yd · 1 A-zone' },
+    { par: 6.00, label: '7 yd · 2 card · Reload · 4 card' },
+    { par: 1.50, label: '15 yd · 1 A-zone' },
+    ],
+  },
+  'imported-p1t-elite': {
+    minimumPasses: 6,
+    requiredGroups: [[0, 1], [2, 3], [4, 5], [6, 7]],
+    requirement: 'Pass 6 of 8 runs, including at least one pass on every stage.',
+    stages: [
+      { par: 2.60, label: 'Stage 1 · Run 1 · 15 yd · 5 A-zone' },
+      { par: 2.60, label: 'Stage 1 · Run 2 · 15 yd · 5 A-zone' },
+      { par: 1.90, label: 'Stage 2 · Run 1 · 10 yd · 2 head box' },
+      { par: 1.90, label: 'Stage 2 · Run 2 · 10 yd · 2 head box' },
+      { par: 4.99, label: 'Stage 3 · Run 1 · 7 yd · Reload · 6 head box' },
+      { par: 4.99, label: 'Stage 3 · Run 2 · 7 yd · Reload · 6 head box' },
+      { par: 1.99, label: 'Stage 4 · Run 1 · 3 yd · Moving · 6 A-zone' },
+      { par: 1.99, label: 'Stage 4 · Run 2 · 3 yd · Moving · 6 A-zone' },
+    ],
+  },
+  'imported-raven-wing': {
+    minimumPasses: 2,
+    requirement: 'Pass both stages within their par times with all required hits.',
+    stages: [
+      { par: 4.50, label: 'Unkindness · 5 yd · Body/head · Reload · Head/body' },
+      { par: 3.75, label: 'Treachery · 7, 15, and 25 yd · 2 A-zone each' },
+    ],
+  },
+};
+
+export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
+  const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
+  const stages = standard.stages;
+  const [times, setTimes] = useState<string[]>(() => stages.map(() => ''));
+  const [firearm, setFirearm] = useState('');
+  const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    setTimes(stages.map(() => ''));
+    setFirearm('');
+    setNotes('');
+  }, [drill.id]);
+
+  const numericTimes = times.map(numberOf);
+  const complete = numericTimes.length === stages.length && numericTimes.every((time) => time > 0);
+  const passedStages = numericTimes.filter((time, index) => time > 0 && time <= stages[index]!.par).length;
+  const requiredGroupsPassed = (standard.requiredGroups ?? []).every((group) => group.some((index) => numericTimes[index]! > 0 && numericTimes[index]! <= stages[index]!.par));
+  const overallPassed = complete && passedStages >= standard.minimumPasses && requiredGroupsPassed;
+  const totalTime = numericTimes.reduce((sum, time) => sum + time, 0);
+
+  const updateTime = (index: number, value: string) => {
+    setTimes((current) => current.map((time, timeIndex) => timeIndex === index ? value : time));
+  };
+
+  return (
+    <View style={styles.inlineWorksheet}>
+      <Card style={styles.scoreModeCard}>
+        <Text style={styles.scoreModeTitle}>Stage scoring</Text>
+        <Text style={styles.scoreModeHint}>Enter the adjusted time for each stage after applying the equipment and reload adjustments listed above. Every required hit must land in its specified scoring area.</Text>
+        <Text style={styles.guidanceText}>{standard.requirement}</Text>
+      </Card>
+      {strings.map((string, index) => {
+        const stage = stages[index]!;
+        const time = numericTimes[index] ?? 0;
+        const passed = time > 0 && time <= stage.par;
+        return (
+          <Card key={`${string.title}-${index}`} style={styles.inlineStageCard}>
+            <View style={styles.inlineCourseRow}>
+              <View style={styles.inlineCourseContent}>
+                <Text style={styles.inlineStringTitle}>{string.title}</Text>
+                <Text style={styles.stageDescription}>{stage.label}</Text>
+                <Text style={styles.inlineInstructions}>{string.instructions}</Text>
+              </View>
+              <CompactMagazineLoadout group={string.loadout} />
+            </View>
+            <View style={styles.inlineScoreArea}>
+              <WorksheetField label="Adjusted time (seconds)" placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
+              <View style={styles.stageMetrics}>
+                <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} SEC</Text>
+                <Text style={!time ? styles.stageMetric : passed ? styles.passResult : styles.failResult}>{!time ? 'PENDING' : passed ? 'PASS' : 'OVER PAR'}</Text>
+              </View>
+            </View>
+          </Card>
+        );
+      })}
+      <Card style={styles.totalsCard}>
+        <Text style={styles.totalsTitle}>Standard results</Text>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Stages passed</Text><Text style={styles.totalValue}>{passedStages} / {stages.length}</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Combined adjusted time</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall result</Text><Text style={!complete ? styles.totalValue : overallPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : overallPassed ? 'PASS' : 'NEEDS WORK'}</Text></View>
+      </Card>
+      <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
+      <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
+      {!complete ? <Text style={styles.footerHint}>Enter an adjusted time for every stage.</Text> : null}
+      <PrimaryButton disabled={!complete} label="Save standard" onPress={() => onSave({
+        drillId: drill.id,
+        timeSeconds: totalTime,
+        points: passedStages,
+        penalties: 0,
+        hits: passedStages,
+        shots: stages.length,
+        firearm,
+        notes,
+        stageResults: stages.map((stage, index) => ({ stage: index + 1, timeSeconds: numericTimes[index] ?? 0, a: 0, c: 0, d: 0, m: 0, points: (numericTimes[index] ?? 0) > 0 && (numericTimes[index] ?? 0) <= stage.par ? 1 : 0, hitFactor: 0 })),
+      })} />
+    </View>
+  );
+}
+
+function WorksheetField({ label, compact = false, textKeyboard = false, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
+  return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={textKeyboard ? 'default' : 'decimal-pad'} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
+}
+
+function Summary({ label, value, accent = false, warning = false }: { label: string; value: string; accent?: boolean; warning?: boolean }) {
+  return <View style={styles.summary}><Text style={styles.summaryLabel}>{label}</Text><Text style={[styles.summaryValue, accent && styles.accent, warning && styles.warning]}>{value}</Text></View>;
+}
+
+function ZoneTotal({ label, value }: { label: string; value: number }) {
+  return <View style={styles.zoneTotal}><Text style={styles.zoneTotalLabel}>{label}</Text><Text style={styles.zoneTotalValue}>{value}</Text></View>;
+}
+
+const styles = StyleSheet.create({
+  page: { backgroundColor: colors.background, flex: 1 }, flex: { flex: 1 },
+  header: { alignItems: 'center', borderBottomColor: colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 18 },
+  eyebrow: { color: colors.accent, fontSize: 10, fontWeight: '900', letterSpacing: 1.4, textTransform: 'uppercase' },
+  title: { color: colors.text, fontSize: 23, fontWeight: '900', marginTop: 3 },
+  close: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
+  content: { gap: 11, padding: 16, paddingBottom: 28 },
+  guidanceCard: { gap: 4 },
+  guidanceHeading: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },
+  guidanceText: { color: colors.text, fontSize: 12, lineHeight: 18 },
+  summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  summary: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 13, borderWidth: 1, minWidth: '47%', padding: 12, flex: 1 },
+  summaryLabel: { color: colors.muted, fontSize: 9, fontWeight: '800', textTransform: 'uppercase' },
+  summaryValue: { color: colors.text, fontSize: 20, fontWeight: '900', marginTop: 3 }, accent: { color: colors.accent }, warning: { color: colors.danger },
+  scoring: { color: colors.muted, fontSize: 11, fontWeight: '800', textAlign: 'center' },
+  stageCard: { gap: 12 }, stageHeader: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  inlineWorksheet: { gap: 10 },
+  inlineStageCard: { gap: 0, padding: 0, overflow: 'hidden' },
+  inlineCourseRow: { alignItems: 'stretch', flexDirection: 'row', gap: 10, padding: 14 },
+  inlineCourseContent: { flex: 1, gap: 7 },
+  inlineStringTitle: { color: colors.accent, fontSize: 15, fontWeight: '900' },
+  inlineInstructions: { color: colors.text, fontSize: 14, lineHeight: 21 },
+  inlineScoreArea: { borderTopColor: colors.border, borderTopWidth: 1, gap: 10, padding: 14 },
+  scoreModeCard: { gap: 10 },
+  scoreModeTitle: { color: colors.text, fontSize: 15, fontWeight: '900' },
+  scoreModeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  scoreModeHint: { color: colors.muted, fontSize: 10, lineHeight: 15 },
+  timeOnlyHint: { color: colors.muted, fontSize: 10, fontStyle: 'italic' },
+  endScoreCard: { backgroundColor: colors.surfaceRaised, gap: 11 },
+  stageNumber: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 15, height: 30, justifyContent: 'center', width: 30 },
+  stageNumberText: { color: colors.accent, fontSize: 14, fontWeight: '900' }, stageTitle: { color: colors.text, fontSize: 15, fontWeight: '900' },
+  stageDescription: { color: colors.muted, fontSize: 10, lineHeight: 15, marginTop: 2 },
+  field: { gap: 5 }, compactField: { flex: 1, gap: 5 }, fieldLabel: { color: colors.muted, fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
+  input: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 10, borderWidth: 1, color: colors.text, fontSize: 15, minHeight: 42, paddingHorizontal: 11, paddingVertical: 8 },
+  zoneRow: { flexDirection: 'row', gap: 7 }, stageMetrics: { flexDirection: 'row', justifyContent: 'space-between' }, stageMetric: { color: colors.accent, fontSize: 11, fontWeight: '900' },
+  warningText: { color: colors.danger, fontSize: 10, textAlign: 'center' },
+  totalsCard: { backgroundColor: colors.surfaceRaised, gap: 10 }, totalsTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  totalZones: { flexDirection: 'row', gap: 8 }, zoneTotal: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 9, flex: 1, paddingVertical: 8 },
+  zoneTotalLabel: { color: colors.muted, fontSize: 9, fontWeight: '900' }, zoneTotalValue: { color: colors.text, fontSize: 17, fontWeight: '900', marginTop: 2 },
+  totalLine: { alignItems: 'center', borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', justifyContent: 'space-between', paddingTop: 9 },
+  totalLabel: { color: colors.muted, fontSize: 12 }, totalValue: { color: colors.text, fontSize: 15, fontWeight: '900' }, totalAccent: { color: colors.accent, fontSize: 20, fontWeight: '900' },
+  passResult: { color: colors.success, fontSize: 15, fontWeight: '900' }, failResult: { color: colors.danger, fontSize: 15, fontWeight: '900' },
+  safety: { color: colors.muted, fontSize: 10, lineHeight: 15, marginTop: 5 },
+  footer: { backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: 1, padding: 12 }, footerHint: { color: colors.muted, fontSize: 9, marginBottom: 7, textAlign: 'center' },
+});

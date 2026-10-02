@@ -1,0 +1,174 @@
+# Marksmanship App QC Tracker
+
+Last updated: 2026-09-23
+
+## Status key
+
+- `[ ]` Pending
+- `[~]` In review
+- `[x]` QC complete
+- `[!]` Blocked or needs source clarification
+
+## Review checklist for every entry
+
+- Correct title, collection, category, description, distance, round count, and scoring method
+- Complete and accurate course-of-fire instructions
+- Correct setup diagram wherever applicable
+- Correct magazine loadout, including separate strings/stages and firearm type
+- Correct result-entry fields and automatic calculations
+- Result saves correctly and appears in history/progress
+- Source target, worksheet, or instructions open correctly
+- Mobile layout is readable and controls are usable
+
+## Recommended review order
+
+### Assessments
+
+- [x] T.REX ARMS 50-Round Pistol COF
+- [x] T.REX ARMS 50-Round Carbine COF
+- [x] T.REX ARMS Carry Pistol Assessment
+- [x] T.REX ARMS Close Quarters Rifle Assessment
+- [x] T.REX ARMS Scrambler Assessment
+- [x] T.REX ARMS Secondary Pistol Assessment — approved using the written 58-round course
+- [x] T.REX ARMS Intermediate Carbine Assessment
+- [x] Xray Alpha CQB Assessment
+
+### Cold starts
+
+- [x] IBX Tactical Cold Start
+- [x] T1C Cold Start
+- [x] P1T Pistol Cold Standard
+- [x] P1T Pistol Cold Standard V2
+
+### Multi-stage standards
+
+- [~] AP Standards
+- [~] J3 Tactical Pistol Standards
+- [~] P1T Elite Performance Standards
+- [~] Raven Wing Limited Patch Standards
+- [ ] Norstar Tier 1 Challenge
+- [ ] PMM Warm-Up
+
+### Other standards
+
+- [ ] BAER Standard
+- [~] IBX Pistol Standard
+
+### Drills
+
+- [~] Manzano Tactical 7-7-14 Drill
+- [~] Monsoon Tactical Mongolian Drill
+- [ ] Three Sevens
+- [ ] Triple Ten Drill
+
+### Classifiers
+
+- [~] The Roscoe Rattle (CM 13-04)
+
+### Skill builders
+
+- [ ] Accelerator
+- [ ] Transition Exit / Entry
+- [ ] Distance Changeup
+- [ ] MXAD (Matt Xray Alpha Drill)
+- [ ] Moving Targets
+- [ ] Movement
+- [ ] Mock Stage Training
+- [ ] Measurement Drill
+- [ ] Trigger Control at Speed
+- [ ] Practical Accuracy
+- [ ] Wide Transitions
+- [ ] Spot to Spot Transitions
+- [ ] Bar Hop
+- [ ] Unmounted Movement
+- [ ] Mounted Movement
+- [ ] Hitting the Spot
+- [ ] Shooting on the Move
+- [ ] Track the A Zone
+- [ ] Go / Stop
+
+## Deferred items
+
+- Hold-Off Transition — removed from the drill catalog for now; source PDF remains available in Resources.
+
+## Review notes
+
+Add dated findings and decisions here as each entry is reviewed. An item is marked complete only after its content, loadout, result logging, saved history, linked resource, and mobile presentation have all been checked.
+
+- 2026-09-02: Training navigation reorganized as Train → Drills / Standards / Assessments / Skills → Printable 8.5×11 / USPSA-IPSC. The two T.REX 50-round courses and Xray Alpha CQB Assessment are classified as assessments. This is an organizational change only; their individual QC checks remain pending.
+- 2026-09-02: T.REX ARMS 50-Round Pistol COF landing-page distance changed from 22 yards to Variable because its strings use several distances. Individual distances remain in the course-of-fire instructions. QC remains in progress.
+- 2026-09-02: Numbered multi-string assessments now pair each string's course-of-fire requirements directly with that string's loadout. Scoring remains summarized after the final string. Applied to both T.REX 50-round assessments and Xray Alpha CQB; individual QC remains pending.
+- 2026-09-02: Added an app-styled range setup diagram above Course of fire & loadout for the T.REX ARMS 50-Round Pistol COF. It preserves the supplied three-target layout, 5/10/20-meter markers, 20-meter boundary, and stick positions. QC remains in progress.
+- 2026-09-02: Corrected mobile sizing for the T.REX pistol setup diagram by placing it in a fixed-ratio clipping frame, eliminating vertical letterboxing while preserving the desktop layout. Mobile visual confirmation remains pending.
+- 2026-09-02: Combined each numbered assessment string's course-of-fire instructions and loadout into one row/card. Magazine artwork is displayed at approximately half size to reduce mobile bulk. Visual confirmation remains pending.
+- 2026-09-02: Moved the assessment scoring summary directly below Setup and above Course of fire & loadout. Visual confirmation remains pending.
+- 2026-09-23: P1T Elite Performance Standards revised from its source document into eight individually scored runs. Added the four source par times, 6-of-8 passing logic with at least one pass per stage, stage-specific loadouts, mulligan/start-position/movement rules, equipment-time adjustments, and a T.REX-style 3/7/10/15-yard setup graphic. Awaiting user review; not approved.
+- 2026-09-23: Raven Wing Limited Patch Standards revised from its source document into separate Unkindness and Treachery cards with their correct target arrays, loadouts, par times, required scoring areas, and a T.REX-style setup graphic. Awaiting user review; not approved.
+- 2026-09-23: IBX Pistol Standard revised from its two-page source PDF with the exact three-target depth/lateral layout, paired-barrel cover positions, walking start, retreat/reload/lateral course sequence, 3+6 loadout, modified A-zone rule, hit-factor calculator, and Novice through Expert classifications. Awaiting user review; not approved.
+- 2026-09-23: Replaced the newly drawn USPSA silhouettes in AP, J3, P1T Elite, Raven Wing, and IBX setup graphics with a shared target-and-stand asset extracted from the approved T.REX assessment artwork. P1T retains a 4×4-inch head-box overlay and J3 a 3×5-inch overlay. This exact shared asset is now the required default for future USPSA/IPSC setup graphics. All affected entries remain in review.
+- 2026-09-23: Tidied the IBX Pistol Standard setup graphic by separating target labels from the target art, simplifying the movement guides, and replacing the oval cover symbols with clearly recognizable pairs of upright barrels. IBX remains in review.
+- 2026-09-23: Corrected the P1T Elite setup target by removing the overlapping 4×4 text label and centering the 4×4-inch scoring square entirely within the target head. P1T Elite remains in review.
+- 2026-09-23: Refined the P1T 4×4-inch indicator again after visual review: reduced its size and lowered it to preserve a clear margin inside every edge of the target head. P1T Elite remains in review.
+- 2026-09-27: Polished the P1T 4×4-inch scoring indicator with a smaller inset, thinner amber edge, subtle translucent fill, and increased spacing from the target boundary. P1T Elite remains in review.
+- 2026-09-27: Final P1T head-box placement pass: reduced the inset again and centered it wholly between the target's top and shoulder boundaries so it no longer crosses either edge. P1T Elite remains in review.
+- 2026-09-27: Removed the P1T 4×4-inch scoring-zone overlay entirely at the user's direction. The setup now uses the clean, unmodified shared T.REX target; the written course still identifies the required 4×4-inch scoring area. P1T Elite remains in review.
+- 2026-09-02: Embedded functional raw-time and A/C/D/M inputs beneath every T.REX assessment string. Each string calculates shots, points, and hit factor live; course totals and Save Assessment now appear below the final string. Functional and mobile confirmation remain pending.
+- 2026-09-02: Added selectable String by string and End of course scoring modes for the T.REX assessments. Both require a raw time for every string; end-of-course mode uses one combined A/C/D/M entry totaling 50 rounds. The selected mode is saved with the result. Functional confirmation remains pending.
+- 2026-09-02: Removed the redundant XLSX scorecard button from the T.REX assessment detail page; source attribution remains visible.
+- 2026-09-02: Applied the completed pistol-assessment structure to the T.REX 50-Round Carbine COF: Variable landing distance, app-styled carbine setup, scoring below setup, combined per-string COF/compact rifle loadout, per-string raw times, selectable scoring mode, automatic totals, saved scoring mode/results, and no XLSX button. Carbine mobile and functional confirmation remain pending.
+- 2026-09-02: Replaced the provisional geometric rifle-magazine icon with an app-styled illustration derived from the user-supplied rifle magazine. It uses the same orientation, palette, and compact/full sizing system as the pistol magazine. Visual confirmation remains pending.
+- 2026-09-02: Mirrored the rifle-magazine artwork horizontally so it faces right in both full and compact carbine loadout cards. Visual confirmation remains pending.
+- 2026-09-02: Added the T.REX ARMS Carry Pistol Assessment as a 60-round, seven-string USPSA/IPSC assessment. It includes the supplied course options, day/night hit-factor standards, app-rendered range setup, string-specific pistol loadouts, per-string or end-of-course scoring, no-shoot penalties, automatic totals/hit factor, saved results, and the supplied scorecard image. Functional and mobile confirmation remain pending.
+- 2026-09-02: Added four supplied T.REX assessments—Close Quarters Rifle, Scrambler, Secondary Pistol, and Intermediate Carbine—with app-rendered setups, paired string loadouts, per-string/end-of-course scoring, automatic hit factor, supplied scorecard images, and saved-result support. Intermediate Carbine uses its distinct A=10/C=6/D=2/M=-10 scoring. Functional and mobile confirmation remain pending.
+- 2026-09-02: Secondary Pistol source discrepancy: the header specifies 50 pistol + 10 rifle rounds and the target totals imply 50 pistol hits, while the seven written strings specify 48 pistol + 10 rifle rounds. The app follows the written strings (58 total) and surfaces this note; confirm the missing two pistol rounds with the source before QC completion.
+- 2026-09-02: Replaced the provisional Carry Pistol setup diagram with an app-styled version of the supplied authoritative layout: two targets 5 yards apart, center firing markers at 5/7/10/25 yards, and the 15-yard lateral line. Mobile visual confirmation remains pending.
+- 2026-09-02: Replaced the provisional Scrambler and Close Quarters Rifle setup diagrams with app-styled versions of the supplied authoritative layouts. The Scrambler preserves positions A/B/C/D, both sticks, its 10-meter movement box, 20-meter depth, and target spacing; Close Quarters Rifle preserves the four-target arrangement and 5/10/15/25/50-yard firing marks. Mobile visual confirmation remains pending.
+- 2026-09-02: Replaced the provisional Secondary Pistol and Intermediate Carbine setup diagrams with app-styled versions of the supplied authoritative layouts. Secondary Pistol preserves its 4-yard target spacing, tuxedo center target, and 5/7/10/15/25-yard marks while omitting the cropped source artifact; Intermediate Carbine preserves the 50/100/200/300-yard depth array, barricade, firing line, and 5-yard start. Mobile visual confirmation remains pending.
+- 2026-09-03: Simplified the T.REX ARMS 50-Round Pistol COF display by limiting its Scoring section to the A/C/D/M point breakdown and removing redundant round counts from all eight string headings. Type check passed; visual confirmation remains pending.
+- 2026-09-03: Applied the same display cleanup to the T.REX ARMS 50-Round Carbine COF: its Scoring section now contains only the A/C/D/M point breakdown, and redundant round counts were removed from all seven string headings. Visual confirmation remains pending.
+- 2026-09-03: Changed the home screen destination cards to a single vertical stack ordered Train, Resources, then History. Mobile and web visual confirmation remain pending.
+- 2026-09-04: Reorganized the T.REX ARMS Carry Pistol Assessment detail flow. The upper Scoring card now contains only A/C/D/M/no-shoot values; Day/Night performance classifications now appear below Assessment totals; Easy and Hard course options appear beneath the classifications instead of above the strings. Type and visual confirmation remain pending.
+- 2026-09-04: Removed the redundant setup blurb above the Carry Pistol Course of Fire & Loadout strings; the section now begins directly with String 1. Visual confirmation remains pending.
+- 2026-09-04: Removed redundant parenthetical round counts from all seven Carry Pistol string headings; round counts remain visible in the adjacent loadouts. Visual confirmation remains pending.
+- 2026-09-04: User approved the T.REX ARMS Carry Pistol Assessment after reviewing its revised scoring, classifications, course options, setup presentation, string headings, loadouts, and assessment workflow. Marked QC-complete.
+- 2026-09-04: Revised the T.REX ARMS Close Quarters Rifle Assessment to match the approved Carry Pistol scoring structure. The upper Scoring card contains only zone/no-shoot values; Day/Night classifications now appear below Assessment totals, followed by Easy/Hard course options. Visual confirmation remains pending.
+- 2026-09-04: Removed the redundant setup box from the Close Quarters Rifle Course of Fire & Loadout section and removed parenthetical round counts from all six string headings. Round counts remain visible in the adjacent rifle-magazine loadouts. Visual confirmation remains pending.
+- 2026-09-04: User approved the T.REX ARMS Close Quarters Rifle Assessment after reviewing its setup, scoring hierarchy, performance classifications, course options, string headings, loadouts, and assessment workflow. Marked QC-complete.
+- 2026-09-04: Revised the T.REX ARMS Scrambler Assessment to follow the approved T.REX presentation. Removed the redundant setup box, limited the upper Scoring card to A/C/D/M values, and removed parenthetical round counts from both string headings while retaining loadout counts. The source provides no performance classifications or Easy/Hard modes, so no such sections were added. Visual confirmation remains pending.
+- 2026-09-04: User approved the T.REX ARMS Scrambler Assessment after reviewing its setup, scoring, string headings, loadouts, and assessment workflow. Marked QC-complete.
+- 2026-09-04: Applied the established T.REX presentation to the Secondary Pistol Assessment without resolving its source ambiguity. Removed the redundant setup box, limited upper Scoring to A/C/D/M/no-shoot values, removed round counts from all seven string headings, and moved Day/Night classifications plus Easy/Hard options below Assessment totals. The unresolved 58-versus-60-round source discrepancy remains visible in the description and the assessment remains blocked from QC completion.
+- 2026-09-04: User approved the current T.REX ARMS Secondary Pistol Assessment using the seven written strings totaling 58 rounds. The source-discrepancy note remains for provenance, but it no longer blocks QC. Marked QC-complete.
+- 2026-09-04: Applied the established T.REX presentation to the Intermediate Carbine Assessment. Removed the redundant setup box, limited upper Scoring to its distinct A=10/C=6/D=2/M=-10 values, removed round counts from all five string headings, and moved Day/Night classifications plus Easy/Hard options below Assessment totals. Barricade and firing-line requirements remain in the description. Visual confirmation remains pending.
+- 2026-09-04: User approved the revised T.REX ARMS Intermediate Carbine Assessment. Marked QC-complete.
+- 2026-09-04: Added an app-styled setup diagram for the Xray Alpha CQB Assessment showing its two IPSC targets and 7/10/20/40-meter firing lines, with the advancing strings identified. Mobile and web visual confirmation remain pending.
+- 2026-09-04: Replaced the provisional code-drawn Xray Alpha CQB setup with a dedicated raster diagram edited from the approved T.REX Close Quarters Rifle setup artwork. It retains that diagram’s dark range aesthetic while showing only two centered IPSC targets and the required 7/10/20/40-meter firing markers. Visual confirmation remains pending.
+- 2026-09-04: Refined the Xray Alpha CQB setup diagram to use approximately proportional downrange spacing: 7m and 10m are close together, 20m is farther back, and the 20m-to-40m interval is roughly twice the 10m-to-20m interval. Visual confirmation remains pending.
+- 2026-09-04: User approved the proportional Xray Alpha CQB setup diagram. The graphic is finalized and connected to the assessment; remaining assessment QC is still pending.
+- 2026-09-04: Reformatted the Xray Alpha CQB Scoring section into labeled Target Totals, Point Values, and Assessment Standard groups. All original scoring information is retained; visual confirmation remains pending.
+- 2026-09-04: Removed the redundant Range Setup card from the Xray Alpha CQB Course of Fire & Loadout section and removed total-round sentences from all six string instructions. Round counts remain visible in the adjacent loadouts. Visual confirmation remains pending.
+- 2026-09-04: Recolored the loaded and empty pistol-magazine artwork from light silver to dark graphite gray so it aligns with the rifle-magazine palette. The Glock-style silhouette, witness markings, app-surface background, and orange loaded-round cue remain intact. Web and mobile now use the same versioned assets; visual confirmation remains pending.
+- 2026-09-04: User approved the revised Xray Alpha CQB Assessment, including its proportional T.REX-style setup graphic, reformatted scoring information, streamlined course/loadout strings, and graphite pistol-magazine artwork. Marked QC-complete.
+- 2026-09-04: Replaced category-based icons on all assessment cards with a consistent clipboard/checklist icon. Drills, standards, and skill builders retain their existing category icons. Visual confirmation remains pending.
+- 2026-09-04: User confirmed the T.REX ARMS 50-Round Pistol COF and T.REX ARMS 50-Round Carbine COF look good. Both are now marked fully QC-complete.
+- 2026-09-04: Began Hold-Off Transition QC. Corrected the app from an inferred 10-round, two-string course to the source-defined 5-round run: 2 rifle rounds into one triangle, transition, then 3 pistol rounds into the corresponding box within a 4-second par. Clarified that the source does not specify target distance, retained the 6-foot ground aim start, updated the mixed-firearm loadout, and added a dedicated T.REX-style setup graphic showing both printable target pairs. User review remains pending; the item is in review and is not QC-complete.
+- 2026-09-05: Added Train → Cold Starts as a dedicated collection and moved IBX Tactical Cold Start, T1C Cold Start, P1T Pistol Cold Standard V2, and P1T Pistol Cold Standard into it. The entries are no longer duplicated under Drills or Standards, and their QC status remains pending.
+- 2026-09-05: Reformatted the IBX Tactical Cold Start course of fire into five numbered actions, paired the course with its compact three-magazine loadout, and moved the Expert/Advanced/Novice/Beginner time bands into a separate Scoring card above the course. Source requirements are unchanged; full QC remains pending.
+- 2026-09-05: User approved the revised IBX Tactical Cold Start, including its numbered course of fire, separated performance standards, and compact three-magazine loadout. Marked QC-complete.
+- 2026-09-05: Reordered the Cold Starts list so P1T Pistol Cold Standard V2 appears directly below the original P1T Pistol Cold Standard. Replaced category-specific icons on all Cold Start entry cards with a consistent outlined cube icon representing an ice cube.
+- 2026-09-05: Reformatted the original P1T Pistol Cold Standard using the established Cold Start presentation: five numbered course actions paired with its two-magazine loadout, a prominent 3-yard movement limit inside the course card, and a separate Scoring card for the Expert and Pass time standards. Source requirements are unchanged; full QC remains pending.
+- 2026-09-05: User approved the revised original P1T Pistol Cold Standard, including its numbered course, movement limit, separated scoring standards, and paired magazine loadout. Marked QC-complete.
+- 2026-09-05: Began P1T Pistol Cold Standard V2 QC. Reformatted its source-defined sequence into four numbered actions, retained the high-thoracic start and backward/stop/reload/forward movement order, paired the instructions with an inserted 6-round magazine and source-specified full reload magazine, and separated the Expert and Pass time standards into a Scoring card. User review remains pending; the item is in review and is not QC-complete.
+- 2026-09-05: User approved the revised P1T Pistol Cold Standard V2 and directed QC to continue to T1C Cold Start. Marked P1T V2 QC-complete.
+- 2026-09-05: Began T1C Cold Start QC. Reformatted its source-defined sequence into four numbered actions, retained the concealment draw, two upper-box shots, moving slide-lock reload and six-round logo engagement, and designated left-/right-hand triangle shots. Paired the course with the exact 2-round inserted and 8-round reload magazines, and separated the sole published Expert standard into a Scoring card without inventing additional tiers. User review remains pending; the item is in review and is not QC-complete.
+- 2026-09-05: User approved the revised T1C Cold Start, including its numbered course, hand-specific final shots, separated Expert standard, and paired magazine loadout. Marked QC-complete.
+- 2026-09-05: Removed the outlined cube override from Cold Start entry cards at the user's request. Individual entries again use their normal category icons; the Cold Starts collection card on the Train page retains its snowflake.
+- 2026-09-05: Removed the leading icon tiles from list entries inside Cold Starts and Assessments. The drill rows and their navigation remain intact; collection cards on the Train page retain their snowflake and clipboard icons.
+- 2026-09-05: Relabeled 7-7-14 Drill as Manzano Tactical 7-7-14 Drill. Its stable drill ID and linked source resource remain unchanged.
+- 2026-09-05: Began Manzano Tactical 7-7-14 Drill QC. Reformatted its course into five numbered actions paired with the magazine loadout and separated the less-than-7-second performance standard into a Scoring card. Corrected the loadout from an inferred 10-round first magazine to the source-defined 9-round inserted magazine plus 1 chambered round, with at least 4 rounds in the reload magazine. User review remains pending; the item is in review and is not QC-complete.
+- 2026-09-05: At the user's direction, simplified the Manzano Tactical 7-7-14 loadout display to Magazine 1: 10 rounds and Magazine 2: 4 rounds. The chambered round is treated as implied and the explanatory loadout note was removed. QC remains in review.
+- 2026-09-05: Manzano Tactical 7-7-14 remains in review while the user adds page 2 to the reference PDF. Do not mark it QC-complete until the updated source is available and explicitly approved.
+- 2026-09-05: At the user's request, removed Hold-Off Transition from the drill catalog and deferred its QC. Its Xray Alpha PDF remains available in Resources. No subsequent QC item was started.
+- 2026-09-05: Began Monsoon Tactical Mongolian Drill QC at the user's direction while Manzano Tactical 7-7-14 remains pending its updated reference. Renamed the drill, reformatted its course into four numbered actions paired with the course loadout, and separated the concealment and OWB passing standards into a Scoring card. Source review corrected the start from low ready to the draw, the reload from slide lock to a speed reload, and the course/loadout from 10 rounds (5 + 5) to 15 rounds (5 + 10). User review remains pending; the item is in review and is not QC-complete.
+- 2026-09-23: Began AP Standards QC at the user's direction. Rebuilt the page around the approved assessment presentation: source-defined two-target setup graphic, concise scoring and penalty hierarchy, numbered course instructions paired with each 6+6 magazine loadout, and an inline two-string hit-factor scorecard. The calculator now evaluates the published 6.0 HF pass threshold and treats any entered miss as an automatic failure. AP Standards remains in review and is not QC-complete.
+- 2026-09-27: Began The Roscoe Rattle (CM 13-04) classifier QC using the official three-page USPSA stage document. Replaced the generic classifier copy with the source-defined 18-round, 90-point Virginia Count briefing, two string-specific loadouts, handgun and PCC start positions, setup dimensions, target/no-shoot arrangement, and a dedicated setup diagram built from the approved shared T.REX USPSA target asset. Roscoe Rattle remains in review and is not QC-complete.
+- 2026-09-23: AP Standards remains in review because the user cannot currently open the LAN preview on their phone. At the user's direction, began J3 Tactical Pistol Standards as the next USPSA-style standard. Expanded all six source stages into numbered instructions with stage-specific loadouts, added a T.REX-style setup graphic, organized source par times, course rules, and equipment adjustments into the approved scoring hierarchy, and added an inline adjusted-time worksheet that evaluates every stage against its published par. J3 remains in review and is not QC-complete.
