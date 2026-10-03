@@ -172,36 +172,36 @@ Scoring: PERFORMANCE STANDARDS
   },
   {
     id: 'imported-norstar-tier-one', name: 'Norstar Tier 1 Challenge', category: 'Accuracy',
-    description: 'Five sets from 3 to 25 meters with a duty pistol and duty holster. One miss fails the standard.',
-    courseOfFire: `Equipment: Duty pistol and duty holster. The holster must have 1 active safety or the pistol must be completely concealed. Start every set with your hands in front of your body, fingers touching. One miss fails the standard.
+    description: 'Five strings from 3 to 25 meters with a duty pistol and duty holster. One miss fails the standard.',
+    courseOfFire: `Equipment: Duty pistol and duty holster. The holster must have 1 active safety or the pistol must be completely concealed. Start every string with your hands in front of your body, fingers touching. One miss fails the standard.
 
-String 1 · Set 1: At 3 meters, fire 1 round into the head (A6).
+String 1: At 3 meters, fire 1 round into the head (A6).
 
-String 2 · Set 2: At 3 meters, fire 2 rounds into the body (A4) and 1 round into the head (A6). After shooting, perform a tactical reload and insert the empty magazine to prepare for Set 3.
+String 2: At 3 meters, fire 2 rounds into the body (A4) and 1 round into the head (A6). After shooting, perform a tactical reload and insert the empty magazine to prepare for String 3.
 
-String 3 · Set 3: At 5 meters, fire 1 round into the body (A4). Reload, then fire 3 rounds into the body (A4).
+String 3: At 5 meters, fire 1 round into the body (A4). Reload, then fire 3 rounds into the body (A4).
 
-String 4 · Set 4: At 7 meters, fire 6 rounds into the body (A4).
+String 4: At 7 meters, fire 6 rounds into the body (A4).
 
-String 5 · Set 5: At 25 meters, fire 1 round into the body (A4).
+String 5: At 25 meters, fire 1 round into the body (A4).
 
 Scoring: PAR TIMES (Tier 1)
-• Set 1: 1.0 seconds
-• Set 2: 1.3 seconds
-• Set 3: 3.0 seconds
-• Set 4: 2.0 seconds
-• Set 5: 1.5 seconds
+• String 1: 1.0 seconds
+• String 2: 1.3 seconds
+• String 3: 3.0 seconds
+• String 4: 2.0 seconds
+• String 5: 1.5 seconds
 TIERS
 • Tier 2: add 0.2 seconds to each par time
 • Tier 3: add 0.5 seconds to each par time
 • 1 miss = fail`,
     distanceYards: 0, rounds: 15, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'norstar-tier-one', source: 'Norstar Kinetics',
     loadout: [
-      { title: 'Set 1', magazines: [{ label: 'Magazine', rounds: 1 }] },
-      { title: 'Set 2', magazines: [{ label: 'Magazine', rounds: 3 }] },
-      { title: 'Set 3', magazines: [{ label: 'Magazine 1', rounds: 1 }, { label: 'Magazine 2', rounds: 3 }] },
-      { title: 'Set 4', magazines: [{ label: 'Magazine', rounds: 6 }] },
-      { title: 'Set 5', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 3 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 1 }, { label: 'Magazine 2', rounds: 3 }] },
+      { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 5', magazines: [{ label: 'Magazine', rounds: 1 }] },
     ],
   },
   {

@@ -532,7 +532,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   },
   'imported-norstar-tier-one': {
     minimumPasses: 5,
-    requirement: 'Pass all five sets within their par times. One miss fails the standard.',
+    requirement: 'Pass all five strings within their par times. One miss fails the standard.',
     tiers: [{ label: 'Tier 1', add: 0 }, { label: 'Tier 2', add: 0.2 }, { label: 'Tier 3', add: 0.5 }],
     stages: [
       { par: 1.0, label: '3 m · 1 head' },
@@ -625,7 +625,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
       </Card>
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
-      {!complete ? <Text style={styles.footerHint}>{tier ? 'Enter a raw time for every set.' : 'Enter an adjusted time for every stage.'}</Text> : null}
+      {!complete ? <Text style={styles.footerHint}>{tier ? 'Enter a raw time for every string.' : 'Enter an adjusted time for every stage.'}</Text> : null}
       <PrimaryButton disabled={!complete} label="Save standard" onPress={() => onSave({
         drillId: drill.id,
         timeSeconds: totalTime,
