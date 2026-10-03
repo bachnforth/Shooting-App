@@ -74,7 +74,8 @@ Setup graphics are registered in `src/components/SetupDiagram.tsx`. Raster asses
 
 Use these conventions when applicable:
 
-1. Setup graphic directly below the assessment metadata.
+0. Source document button (and "Source:" line) directly below the stat tiles, above Setup. This applies to every entry.
+1. Setup graphic directly below the assessment metadata and source button.
 2. Scoring section directly below Setup.
 3. Keep the upper Scoring card concise and scan-friendly. Use labeled groups or short point-value lines instead of dense paragraphs.
 4. Course of Fire & Loadout follows Scoring.
