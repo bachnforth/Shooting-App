@@ -52,6 +52,7 @@ const interactiveTrexAssessments = [
   'imported-j3-standard',
   'imported-p1t-elite',
   'imported-raven-wing',
+  'imported-norstar-tier-one',
   'imported-ibx-standard',
   'imported-trex-50-pistol',
   'imported-trex-50-carbine',
@@ -640,7 +641,7 @@ function DrillDetail({
               <SectionTitle title="Course of fire & loadout" />
               {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
               {interactiveTrexAssessments.includes(drill.id) ? (
-                ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing'].includes(drill.id)
+                ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id)
                   ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
                   : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
               ) : pairedCourse.strings.map((string, index) => (

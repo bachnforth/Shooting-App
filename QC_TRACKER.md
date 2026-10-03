@@ -1,6 +1,6 @@
 # Marksmanship App QC Tracker
 
-Last updated: 2026-09-23
+Last updated: 2026-10-03
 
 ## Status key
 
@@ -46,7 +46,7 @@ Last updated: 2026-09-23
 - [~] J3 Tactical Pistol Standards
 - [~] P1T Elite Performance Standards
 - [~] Raven Wing Limited Patch Standards
-- [ ] Norstar Tier 1 Challenge
+- [~] Norstar Tier 1 Challenge
 - [ ] PMM Warm-Up
 
 ### Other standards
@@ -172,3 +172,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-09-23: Began AP Standards QC at the user's direction. Rebuilt the page around the approved assessment presentation: source-defined two-target setup graphic, concise scoring and penalty hierarchy, numbered course instructions paired with each 6+6 magazine loadout, and an inline two-string hit-factor scorecard. The calculator now evaluates the published 6.0 HF pass threshold and treats any entered miss as an automatic failure. AP Standards remains in review and is not QC-complete.
 - 2026-09-27: Began The Roscoe Rattle (CM 13-04) classifier QC using the official three-page USPSA stage document. Replaced the generic classifier copy with the source-defined 18-round, 90-point Virginia Count briefing, two string-specific loadouts, handgun and PCC start positions, setup dimensions, target/no-shoot arrangement, and a dedicated setup diagram built from the approved shared T.REX USPSA target asset. Roscoe Rattle remains in review and is not QC-complete.
 - 2026-09-23: AP Standards remains in review because the user cannot currently open the LAN preview on their phone. At the user's direction, began J3 Tactical Pistol Standards as the next USPSA-style standard. Expanded all six source stages into numbered instructions with stage-specific loadouts, added a T.REX-style setup graphic, organized source par times, course rules, and equipment adjustments into the approved scoring hierarchy, and added an inline adjusted-time worksheet that evaluates every stage against its published par. J3 remains in review and is not QC-complete.
+- 2026-10-03: Began Norstar Tier 1 Challenge QC from its one-page source PDF. Rebuilt the page around the approved standard pattern: new setup graphic (A6 head and A4 body cards with proportional 3/5/7/25-meter firing markers; the source gives no target arrangement, so none was invented), labeled Scoring card with the five par times and Tier 2/Tier 3 additions, equipment and start-position rules, and five numbered sets paired with loadouts. Added an inline par-time scorecard with a Tier 1/2/3 selector that adds 0.2s or 0.5s to each par, requires a raw time for every set, and passes only if all five sets are within par. Landing distance changed from an incorrect 27 yards to Variable because the source uses meters. Source discrepancy to confirm: the source shows one 15-round magazine and one empty magazine for the whole course, while the per-set loadouts show only the rounds fired per set. Awaiting user review; not approved.

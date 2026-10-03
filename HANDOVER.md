@@ -1,6 +1,6 @@
 # Shooting Repository App Handover
 
-Updated: 2026-09-23
+Updated: 2026-10-03
 
 ## Objective
 
@@ -35,7 +35,7 @@ The three newly revised USPSA-style standards follow the assessment page pattern
 
 Their setup assets are `assets/ui/p1t-elite-standards-setup.png`, `assets/ui/raven-wing-limited-setup.png`, and `assets/ui/ibx-pistol-standard-setup.png`. AP and J3 also use the shared T.REX target artwork through their existing setup PNGs.
 
-`Hold-Off Transition` is deferred and removed from the drill catalog; its PDF remains in Resources. Do not mark either in-review drill complete without the user's explicit approval; Manzano Tactical 7-7-14 also requires the user's updated reference PDF before completion.
+`Hold-Off Transition` is deferred and removed from the drill catalog; its PDF remains in Resources. Norstar Tier 1 Challenge is also in review (revised 2026-10-03; setup asset `assets/ui/norstar-tier-one-setup.png`, par-time worksheet with tier selector). Do not mark either in-review drill complete without the user's explicit approval; Manzano Tactical 7-7-14 also requires the user's updated reference PDF before completion.
 
 ## Approved range-setup graphic standard
 

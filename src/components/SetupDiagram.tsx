@@ -45,6 +45,12 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.5,
     note: 'T1 is centered at 7 yards; T2 is 3 yards left at 15 yards; T3 is 3 yards right at 10 yards. The paired-barrel cover positions are 3 yards forward of the start line.',
   },
+  'imported-norstar-tier-one': {
+    asset: require('../../assets/ui/norstar-tier-one-setup.png'),
+    aspectRatio: 0.667,
+    maxWidth: 360,
+    note: 'Head (A6) and body (A4) targets with firing markers at 3, 5, 7, and 25 meters. The source does not specify the target arrangement, so only the required cards and distances are shown.',
+  },
   'imported-j3-standard': {
     asset: require('../../assets/ui/j3-pistol-standards-setup.png'),
     aspectRatio: 1.5,
