@@ -549,6 +549,7 @@ function DrillDetail({
   const best = personalBest(sessions, drill);
   const isClassifier = drill.collection === 'Classifier';
   const resource = trainingResources.find((item) => item.id === drill.resourceId);
+  const sourceAtTop = drill.id === 'imported-norstar-tier-one';
   const pairedCourse = pairCourseStringsWithLoadouts(drill);
   const displayedLoadout: NonNullable<Drill['loadout']> = drill.loadout ?? [{
     magazines: [{
@@ -588,6 +589,12 @@ function DrillDetail({
               <DetailStat icon="trophy" label="Personal best" value={best ? formatMetric(best, drill) : 'Not set'} />
             </View>
           )}
+          {resource && resource.fileType !== 'XLSX' && sourceAtTop ? (
+            <View style={styles.resourceAction}>
+              <SecondaryButton label={`Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
+              <Text style={styles.sourceText}>Source: {resource.publisher}</Text>
+            </View>
+          ) : null}
           {hasSetupDiagram(drill.id) ? (
             <>
               <SectionTitle title="Setup" />
@@ -662,12 +669,12 @@ function DrillDetail({
               <Card><Text style={styles.courseText}>{drill.courseOfFire}</Text></Card>
             </>
           )}
-          {resource && resource.fileType !== 'XLSX' ? (
+          {resource && resource.fileType !== 'XLSX' && !sourceAtTop ? (
             <View style={styles.resourceAction}>
               <SecondaryButton label={`Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
               <Text style={styles.sourceText}>Source: {resource.publisher}</Text>
             </View>
-          ) : drill.source ? <Text style={styles.detailSourceText}>Source: {drill.source}</Text> : null}
+          ) : drill.source && !sourceAtTop ? <Text style={styles.detailSourceText}>Source: {drill.source}</Text> : null}
           <SectionTitle title="Your progress" />
           {history.length ? <ProgressChart drill={drill} sessions={history} /> : (
             <Card><Text style={styles.emptyInline}>Log this drill twice to begin seeing a trend.</Text></Card>
