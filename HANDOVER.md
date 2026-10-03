@@ -10,7 +10,7 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Current QC status
 
-Twelve items are approved and complete:
+Thirteen items are approved and complete:
 
 - T.REX ARMS 50-Round Pistol COF
 - T.REX ARMS 50-Round Carbine COF
@@ -24,6 +24,7 @@ Twelve items are approved and complete:
 - P1T Pistol Cold Standard
 - P1T Pistol Cold Standard V2
 - T1C Cold Start
+- Norstar Tier 1 Challenge
 
 P1T Elite Performance Standards, Raven Wing Limited Patch Standards, and IBX Pistol Standard have now been revised and are in review alongside Monsoon Tactical Mongolian Drill, AP Standards, and J3 Tactical Pistol Standards. Manzano Tactical 7-7-14 Drill remains in review while the user adds page 2 to its reference PDF. Do not mark any in-review item complete without explicit user approval. The Secondary Pistol source says 60 rounds in its header, but its written strings total 58. The user explicitly approved the app's written-string-based 58-round implementation; retain the discrepancy note for provenance.
 
@@ -35,7 +36,7 @@ The three newly revised USPSA-style standards follow the assessment page pattern
 
 Their setup assets are `assets/ui/p1t-elite-standards-setup.png`, `assets/ui/raven-wing-limited-setup.png`, and `assets/ui/ibx-pistol-standard-setup.png`. AP and J3 also use the shared T.REX target artwork through their existing setup PNGs.
 
-`Hold-Off Transition` is deferred and removed from the drill catalog; its PDF remains in Resources. Norstar Tier 1 Challenge is also in review (revised 2026-10-03; setup asset `assets/ui/norstar-tier-one-setup.png`, par-time worksheet with tier selector). Do not mark either in-review drill complete without the user's explicit approval; Manzano Tactical 7-7-14 also requires the user's updated reference PDF before completion.
+`Hold-Off Transition` is deferred and removed from the drill catalog; its PDF remains in Resources. Norstar Tier 1 Challenge was approved 2026-10-03 (setup asset `assets/ui/norstar-tier-one-setup.png`, par-time worksheet with tier selector). PMM Warm-Up is in review with four open source questions listed in `QC_TRACKER.md`. Do not mark either in-review drill complete without the user's explicit approval; Manzano Tactical 7-7-14 also requires the user's updated reference PDF before completion.
 
 ## Approved range-setup graphic standard
 

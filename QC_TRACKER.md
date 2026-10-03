@@ -46,7 +46,7 @@ Last updated: 2026-10-03
 - [~] J3 Tactical Pistol Standards
 - [~] P1T Elite Performance Standards
 - [~] Raven Wing Limited Patch Standards
-- [~] Norstar Tier 1 Challenge
+- [x] Norstar Tier 1 Challenge
 - [~] PMM Warm-Up
 
 ### Other standards
@@ -176,3 +176,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-03: Norstar Tier 1 Challenge revised at the user's direction: all "set" wording changed to "string", and the source-document button moved above Setup (Norstar only; other entries unchanged). Awaiting user review; not approved.
 - 2026-10-03: App-wide layout change at the user's direction: on every drill, standard, assessment, cold start, and classifier page, the source-document button (or official USPSA briefing button / source line) now sits directly above Setup, below the stats. It was previously at the bottom of the page. No QC status changed; this is a layout change only.
 - 2026-10-03: Began PMM Warm-Up QC from its one-page printable. Rebuilt it as seven numbered strings (draw/shoot 4; high ready/shoot 5; draw, 1 shot, reload, 2 shots; draw and 5 shots while moving to 3 yards; strong-hand-only 5 shots from 3 yards; weak-hand-only 3 shots from 3 yards; draw 3, slide-lock reload, transition to Box 2, 3 shots), each with its loadout, the printed 10-round and 15-round magazines for Strings 1–6, a labeled Scoring card with the printed Beginner/Advanced/Expert times, and a new setup graphic showing the circle and box targets with 7- and 3-yard lines. Open source questions: (1) the sheet says 33 rounds total but the seven written strings total 31 (4+5+3+5+5+3+6), and the app follows the written strings; (2) the 6/5/4-second standards do not say whether they apply per string or to the whole course; (3) the circle labeled 1 and Box 2 are the only targets shown, and the sheet does not say which strings use them; (4) the 'Holster / 1 / Reload' circle before String 7 is interpreted as holster and reload to prepare. Awaiting user review; not approved.
+- 2026-10-03: User approved the revised Norstar Tier 1 Challenge, including its setup graphic, scoring card, five numbered strings with per-string loadouts, tier selector scorecard, and source button above Setup. Marked QC-complete. The per-string loadouts were retained over the source's single 15-round/empty magazine depiction.
