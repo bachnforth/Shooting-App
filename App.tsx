@@ -35,6 +35,7 @@ import { CompactMagazineLoadout, MagazineLoadout } from './src/components/Magazi
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
 import { skillBuilderDrills } from './src/data/skillBuilderDrills';
+import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
 import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions } from './src/storage';
 import { colors } from './src/theme';
@@ -548,7 +549,7 @@ function DrillDetail({
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
   const best = personalBest(sessions, drill);
   const isClassifier = drill.collection === 'Classifier';
-  const resource = trainingResources.find((item) => item.id === drill.resourceId);
+  const resource = [...trainingResources, ...classifierResources].find((item) => item.id === drill.resourceId);
   const pairedCourse = pairCourseStringsWithLoadouts(drill);
   const displayedLoadout: NonNullable<Drill['loadout']> = drill.loadout ?? [{
     magazines: [{

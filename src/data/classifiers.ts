@@ -91,6 +91,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       collection: 'Classifier',
       targetFormat: 'USPSA/IPSC',
       source: 'USPSA · official CM 13-04 stage brief',
+      resourceId: 'uspsa-brief-13-04',
       sourceUrl: 'https://uspsa.org/viewer/pdf/13-04.pdf',
       stageNumber: '13-04',
       classifierMovement: 'Static',
@@ -116,6 +117,37 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       ],
     };
   }
+  if (stage === '03-09') {
+    return {
+      id: 'uspsa-classifier-03-09',
+      name,
+      category: 'Movement',
+      description: 'USPSA classifier 03-09. A 16-round, two-string Virginia Count stage fired while moving across a shooting area, engaging four Metric targets as they become visible around two vision barriers.',
+      courseOfFire: 'String 1: On the audible start signal, engage T1 through T4 with 2 rounds each as they become visible. Fire from within the fault lines.\n\nString 2: Starting at the opposite end of the shooting area, on the audible start signal, engage T1 through T4 with 2 rounds each as they become visible. Fire from within the fault lines.',
+      distanceYards: 10,
+      rounds: 16,
+      scoring: 'Hit Factor',
+      builtIn: true,
+      collection: 'Classifier',
+      targetFormat: 'USPSA/IPSC',
+      source: 'USPSA · official CM 03-09 stage brief',
+      resourceId: 'uspsa-brief-03-09',
+      sourceUrl: 'https://uspsa.org/viewer/pdf/03-09.pdf',
+      stageNumber: '03-09',
+      classifierMovement: 'Dynamic',
+      classifierTargetType: 'Paper only',
+      paperTargets: 4,
+      steelTargets: 0,
+      totalTargets: 4,
+      startPosition: 'Handgun: standing at either end of the shooting area for String 1 and at the opposite end for String 2, heels touching the X marks, facing downrange with hands hanging naturally at sides; gun loaded and holstered. PCC: same positions, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+      scoringDetails: 'Virginia Count · 16 rounds · 80 points\nBest 4 hits score on each paper target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, and extra shots are penalized under the current USPSA Handgun Competition Rules.',
+      setupNotes: 'Set paper targets at 5-foot shoulder height. The perforations of the no-shoot borders overlay the perforations of the lower A zones on T2 and T3.',
+      loadout: [
+        { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 8 }] },
+        { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 8 }] },
+      ],
+    };
+  }
   return {
     id: `uspsa-classifier-${stage}`,
     name,
@@ -129,6 +161,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
     collection: 'Classifier',
     targetFormat: 'USPSA/IPSC',
     source: 'USPSA',
+    resourceId: `uspsa-brief-${stage}`,
     sourceUrl: `https://uspsa.org/viewer/pdf/${stage}.pdf`,
     stageNumber: stage,
     classifierMovement: movement,
