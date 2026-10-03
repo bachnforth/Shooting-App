@@ -45,6 +45,12 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.5,
     note: 'T1 is centered at 7 yards; T2 is 3 yards left at 15 yards; T3 is 3 yards right at 10 yards. The paired-barrel cover positions are 3 yards forward of the start line.',
   },
+  'imported-pmm-warmup': {
+    asset: require('../../assets/ui/pmm-warmup-setup.png'),
+    aspectRatio: 1.2,
+    maxWidth: 420,
+    note: 'The sheet shows a circle target (1) and a box target (2), with firing lines at 7 and 3 yards. The source gives no other target layout, so none is drawn.',
+  },
   'imported-norstar-tier-one': {
     asset: require('../../assets/ui/norstar-tier-one-setup.png'),
     aspectRatio: 0.667,
