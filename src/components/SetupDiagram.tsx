@@ -47,8 +47,8 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-03-09': {
     asset: require('../../assets/ui/uspsa-03-09-setup.png'),
-    aspectRatio: 1.126,
-    note: 'Four Metric targets: T2 and T3 on the 0 line, and T1 and T4 10 feet closer, each behind an 8-by-8-foot vision barrier. The shooting area is 30 feet from the 0 line, 8 feet wide and 4 feet deep.',
+    aspectRatio: 1.086,
+    note: 'Four scoring targets plus a no-shoot: T2 and T3 on the 0 line with the crossed no-shoot between them, and T1 and T4 10 feet closer, each behind an 8-by-8-foot vision barrier. The shooting area is 30 feet from the 0 line, 8 feet wide and 4 feet deep.',
   },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),

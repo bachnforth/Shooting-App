@@ -141,7 +141,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       totalTargets: 4,
       startPosition: 'Handgun: standing at either end of the shooting area for String 1 and at the opposite end for String 2, heels touching the X marks, facing downrange with hands hanging naturally at sides; gun loaded and holstered. PCC: same positions, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
       scoringDetails: 'Virginia Count · 16 rounds · 80 points\nBest 4 hits score on each paper target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, and extra shots are penalized under the current USPSA Handgun Competition Rules.',
-      setupNotes: 'Set paper targets at 5-foot shoulder height. The perforations of the no-shoot borders overlay the perforations of the lower A zones on T2 and T3.',
+      setupNotes: 'Set paper targets at 5-foot shoulder height. A no-shoot target sits between T2 and T3; the perforations of its borders overlay the perforations of the lower A zones on T2 and T3.',
       loadout: [
         { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 8 }] },
         { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 8 }] },
