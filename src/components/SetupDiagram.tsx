@@ -50,6 +50,12 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 0.959,
     note: 'T2, a crossed no-shoot, and T3 overlap on the 0 line; T1 and T4 stand 10 feet closer, just outside the far end of each 8-ft-by-8-ft vision barrier. The barriers block the shooter’s view so targets appear as the shooter moves along the shooting area.',
   },
+  'uspsa-classifier-25-02': {
+    asset: require('../../assets/ui/uspsa-25-02-setup.png'),
+    aspectRatio: 0.597,
+    maxWidth: 420,
+    note: 'Five USPSA targets. T1 stands 30 feet from the front left corner of the L-shaped shooting area. T2 stands behind a 4-foot wall and is angled toward that corner. Two 8-foot walls run along the right side of the shooting area, and T4 has a hard cover over the right of its A-zone. Dimensions are as printed in the official diagram.',
+  },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),
     aspectRatio: 1.2,

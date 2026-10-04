@@ -148,6 +148,36 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       ],
     };
   }
+  if (stage === '25-02') {
+    return {
+      id: 'uspsa-classifier-25-02',
+      name,
+      category: 'Movement',
+      description: 'USPSA classifier 25-02. A 10-round, 50-point Comstock stage fired from an L-shaped shooting area at five USPSA targets.',
+      courseOfFire: 'String 1: On the audible start signal, engage the targets from within the shooting area.',
+      distanceYards: 0,
+      rounds: 10,
+      scoring: 'Hit Factor',
+      builtIn: true,
+      collection: 'Classifier',
+      targetFormat: 'USPSA/IPSC',
+      source: 'USPSA · official CM 25-02 stage brief',
+      resourceId: 'uspsa-brief-25-02',
+      sourceUrl: 'https://uspsa.org/viewer/pdf/25-02.pdf',
+      stageNumber: '25-02',
+      classifierMovement: 'Dynamic',
+      classifierTargetType: 'Paper only',
+      paperTargets: 5,
+      steelTargets: 0,
+      totalTargets: 5,
+      startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
+      scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.',
+      setupNotes: 'All targets are set 5 feet to the shoulders. The hard cover on T4 aligns with the perforation on the right side of the lower A-zone. T2 is angled and aimed at the front left corner of the shooting area. Stage footprint: 15 ft wide by 42 ft deep; suggested minimum bay 20 ft by 45 ft.',
+      loadout: [
+        { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
+      ],
+    };
+  }
   return {
     id: `uspsa-classifier-${stage}`,
     name,
