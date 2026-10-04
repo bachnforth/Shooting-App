@@ -47,8 +47,8 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-03-09': {
     asset: require('../../assets/ui/uspsa-03-09-setup.png'),
-    aspectRatio: 1.082,
-    note: 'Four scoring targets plus a no-shoot: T2 and T3 on the 0 line with the crossed no-shoot between them, and T1 and T4 10 feet closer, just outside the far end of each 8-by-8-foot vision barrier. The barriers block the shooter’s view so targets appear as the shooter moves along the shooting area. They sit 4.75 feet (far end) and 3.75 feet (near end) from the center line. The shooting area is 30 feet from the 0 line, 8 feet wide and 4 feet deep.',
+    aspectRatio: 1.044,
+    note: 'Redrawn from the official CM 03-09 diagram. T2, a crossed no-shoot, and T3 overlap on the 0 line; T1 and T4 stand 10 feet closer, just outside the far end of each 8-ft-by-8-ft vision barrier. The barriers block the shooter’s view so targets appear as the shooter moves along the shooting area.',
   },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),
