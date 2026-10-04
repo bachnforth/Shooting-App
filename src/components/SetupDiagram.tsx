@@ -52,9 +52,9 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-25-02': {
     asset: require('../../assets/ui/uspsa-25-02-setup.png'),
-    aspectRatio: 0.597,
-    maxWidth: 420,
-    note: 'Five USPSA targets. T1 stands 30 feet from the front left corner of the L-shaped shooting area. T2 stands behind a 4-foot wall and is angled toward that corner. Two 8-foot walls run along the right side of the shooting area, and T4 has a hard cover over the right of its A-zone. Dimensions are as printed in the official diagram.',
+    aspectRatio: 0.478,
+    maxWidth: 400,
+    note: 'Top-down plan of the official CM 25-02 build diagram, with each measurement spanning the two things it measures. T2 stands 4 feet behind its 4-foot wall, aimed at the front left corner of the shooting area. Two 8-foot walls run along the right side of the shooting area, T3 stands beside the wall line, and T4 has a hard cover over the right of its A-zone. The 30-foot gap to T1 is shortened; the other distances are to scale.',
   },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),
