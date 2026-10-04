@@ -99,7 +99,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       paperTargets: 3,
       steelTargets: 0,
       totalTargets: 3,
-      startPosition: 'Handgun: standing in Area A, facing uprange, fingers touching the head above the ears; gun loaded and holstered. PCC: standing in Area A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on; no turn.',
+      startPosition: 'Handgun: standing in Area A, facing uprange, fingers touching the head above the ears; gun loaded and holstered.\n\nPCC: standing in Area A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on; no turn.',
       scoringDetails: 'Virginia Count · 18 rounds · 90 points\nBest 6 hits score on each target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, extra shots, and extra hits are penalized under the current USPSA Handgun Competition Rules.',
       setupNotes: 'Set the target shoulders at 5 feet. T1 and T3 are each 6 feet edge-to-edge from the center array. Align the inner edges of the two no-shoots with the edges of T2’s C zone. Place the 3×3-foot Area A box 27 feet from the target line.',
       loadout: [
@@ -139,7 +139,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       paperTargets: 4,
       steelTargets: 0,
       totalTargets: 4,
-      startPosition: 'Handgun: standing at either end of the shooting area for String 1 and at the opposite end for String 2, heels touching the X marks, facing downrange with hands hanging naturally at sides; gun loaded and holstered. PCC: same positions, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+      startPosition: 'Handgun: standing at either end of the shooting area for String 1 and at the opposite end for String 2, heels touching the X marks, facing downrange with hands hanging naturally at sides; gun loaded and holstered.\n\nPCC: same positions, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
       scoringDetails: 'Virginia Count · 16 rounds · 80 points\nBest 4 hits score on each paper target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, and extra shots are penalized under the current USPSA Handgun Competition Rules.',
       setupNotes: 'Set paper targets at 5-foot shoulder height. A no-shoot target sits between T2 and T3; the perforations of its borders overlay the perforations of the lower A zones on T2 and T3.',
       loadout: [

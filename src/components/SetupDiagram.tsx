@@ -48,7 +48,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'uspsa-classifier-03-09': {
     asset: require('../../assets/ui/uspsa-03-09-setup.png'),
     aspectRatio: 1.044,
-    note: 'Redrawn from the official CM 03-09 diagram. T2, a crossed no-shoot, and T3 overlap on the 0 line; T1 and T4 stand 10 feet closer, just outside the far end of each 8-ft-by-8-ft vision barrier. The barriers block the shooter’s view so targets appear as the shooter moves along the shooting area.',
+    note: 'T2, a crossed no-shoot, and T3 overlap on the 0 line; T1 and T4 stand 10 feet closer, just outside the far end of each 8-ft-by-8-ft vision barrier. The barriers block the shooter’s view so targets appear as the shooter moves along the shooting area.',
   },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),

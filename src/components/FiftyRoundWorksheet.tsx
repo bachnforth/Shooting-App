@@ -124,7 +124,7 @@ const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c:
 
 type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string };
 
-const initialEntries = (stages: AssessmentConfig['stages']): Entry[] => stages.map((stage) => ({ time: '', a: String(stage.rounds), c: '0', d: '0', m: '0', ns: '0' }));
+const initialEntries = (stages: AssessmentConfig['stages']): Entry[] => stages.map((stage) => ({ time: '', a: String(stage.rounds), c: '', d: '', m: '', ns: '' }));
 const numberOf = (value: string) => Math.max(0, Number(value) || 0);
 
 export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill; onClose: () => void; onSave: (session: NewSession) => void }) {
@@ -203,9 +203,9 @@ export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill;
                   <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
                   <View style={styles.zoneRow}>
                     {(['a', 'c', 'd', 'm'] as const).map((zone) => (
-                      <WorksheetField compact key={zone} label={zone.toUpperCase()} value={entry[zone]} onChangeText={(value) => update(index, zone, value)} />
+                      <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={entry[zone]} onChangeText={(value) => update(index, zone, value)} />
                     ))}
-                    {config.noShootPenalty ? <WorksheetField compact label="NS" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
+                    {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
                   </View>
                   <View style={styles.stageMetrics}>
                     <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} shots</Text>
@@ -296,7 +296,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const guidance = assessmentGuidance[drill.id];
   const [entries, setEntries] = useState<Entry[]>(() => initialEntries(config.stages));
   const [scoreMode, setScoreMode] = useState<'String by string' | 'End of course'>('String by string');
-  const [endScore, setEndScore] = useState<Entry>({ time: '', a: String(config.totalRounds), c: '0', d: '0', m: '0', ns: '0' });
+  const [endScore, setEndScore] = useState<Entry>({ time: '', a: String(config.totalRounds), c: '', d: '', m: '', ns: '' });
   const [firearm, setFirearm] = useState('');
   const [notes, setNotes] = useState('');
   const [division, setDivision] = useState<string>('Limited');
@@ -324,7 +324,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   useEffect(() => {
     setEntries(initialEntries(config.stages));
     setScoreMode('String by string');
-    setEndScore({ time: '', a: String(config.totalRounds), c: '0', d: '0', m: '0', ns: '0' });
+    setEndScore({ time: '', a: String(config.totalRounds), c: '', d: '', m: '', ns: '' });
     setFirearm('');
     setNotes('');
   }, [drill.id, config]);
@@ -332,7 +332,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const calculated = useMemo(() => entries.map((entry, index) => {
     const a = numberOf(entry.a); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns);
     const time = numberOf(entry.time);
-    const shots = a + c + d + m;
+    const shots = a + c + d + m + (config.classifier ? ns : 0);
     const values = valuesFor(config);
     const points = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0);
     return { stage: index + 1, a, c, d, m, ns, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
@@ -349,7 +349,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     shots: sum.shots + row.shots,
   }), { time: 0, a: 0, c: 0, d: 0, m: 0, ns: 0, points: 0, shots: 0 });
   const endA = numberOf(endScore.a); const endC = numberOf(endScore.c); const endD = numberOf(endScore.d); const endM = numberOf(endScore.m); const endNs = numberOf(endScore.ns);
-  const endShots = endA + endC + endD + endM;
+  const endShots = endA + endC + endD + endM + (config.classifier ? endNs : 0);
   const totals = scoreMode === 'String by string' ? stringTotals : {
     ...stringTotals,
     a: endA,
@@ -381,7 +381,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
 
   const chooseScoreMode = (mode: 'String by string' | 'End of course') => {
     if (mode === 'End of course') {
-      setEndScore({ time: '', a: String(stringTotals.a), c: String(stringTotals.c), d: String(stringTotals.d), m: String(stringTotals.m), ns: String(stringTotals.ns) });
+      setEndScore({ time: '', a: String(stringTotals.a), c: stringTotals.c ? String(stringTotals.c) : '', d: stringTotals.d ? String(stringTotals.d) : '', m: stringTotals.m ? String(stringTotals.m) : '', ns: stringTotals.ns ? String(stringTotals.ns) : '' });
     }
     setScoreMode(mode);
   };
@@ -395,7 +395,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
             <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
           ))}
         </View>
-        <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.{config.classifier ? ' PEN counts procedural, no-shoot, and extra-shot penalties at −10 each. A miss also scores −10.' : ''}</Text>
+        <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.{config.classifier ? ' PEN is a penalty (−10 each) and counts as one of the string’s rounds. A miss also scores −10.' : ''}</Text>
       </Card>
       {strings.map((string, index) => {
         const stage = config.stages[index]!;
@@ -417,9 +417,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
                 <>
                   <View style={styles.zoneRow}>
                     {(['a', 'c', 'd', 'm'] as const).map((zone) => (
-                      <WorksheetField compact key={zone} label={zone.toUpperCase()} value={entry[zone]} onChangeText={(value) => update(index, zone, value)} />
+                      <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={entry[zone]} onChangeText={(value) => update(index, zone, value)} />
                     ))}
-                    {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
+                    {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} placeholder="0" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
                   </View>
                   <View style={styles.stageMetrics}>
                     <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} shots</Text>
@@ -440,9 +440,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
           <Text style={styles.scoreModeHint}>Enter the combined scoring-zone totals from all strings.</Text>
           <View style={styles.zoneRow}>
             {(['a', 'c', 'd', 'm'] as const).map((zone) => (
-              <WorksheetField compact key={zone} label={zone.toUpperCase()} value={endScore[zone]} onChangeText={(value) => setEndScore((current) => ({ ...current, [zone]: value }))} />
+              <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={endScore[zone]} onChangeText={(value) => setEndScore((current) => ({ ...current, [zone]: value }))} />
             ))}
-            {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} value={endScore.ns} onChangeText={(value) => setEndScore((current) => ({ ...current, ns: value }))} /> : null}
+            {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} placeholder="0" value={endScore.ns} onChangeText={(value) => setEndScore((current) => ({ ...current, ns: value }))} /> : null}
           </View>
           <View style={styles.stageMetrics}>
             <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} shots</Text>
@@ -693,8 +693,24 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
   );
 }
 
+// iPhone web views often ignore selectTextOnFocus, so select the whole value after focus lands.
+function selectAllOnWeb(event: { target: unknown }) {
+  if (Platform.OS !== 'web') return;
+  const input = event.target as { value?: string; select?: () => void; setSelectionRange?: (start: number, end: number) => void };
+  const selectAll = () => {
+    try {
+      input.select?.();
+      input.setSelectionRange?.(0, input.value?.length ?? 0);
+    } catch {
+      // Selection is a convenience only.
+    }
+  };
+  selectAll();
+  setTimeout(selectAll, 60);
+}
+
 function WorksheetField({ label, compact = false, textKeyboard = false, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
-  return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={textKeyboard ? 'default' : 'decimal-pad'} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
+  return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={textKeyboard ? 'default' : 'decimal-pad'} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
 }
 
 function Summary({ label, value, accent = false, warning = false }: { label: string; value: string; accent?: boolean; warning?: boolean }) {
