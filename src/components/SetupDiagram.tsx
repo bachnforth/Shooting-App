@@ -52,9 +52,9 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-25-02': {
     asset: require('../../assets/ui/uspsa-25-02-setup.png'),
-    aspectRatio: 0.395,
-    maxWidth: 380,
-    note: 'Top-down plan of the official CM 25-02 build diagram, drawn to scale. T2 stands 4 feet behind its 4-foot wall and is aimed at the front left corner of the shooting area (dotted line). The 3\' and 1\' above the wall run from T2 to the line of the wall’s right post, then to T3’s near leg. Two 8-foot walls run along the right side of the shooting area, T4 and T5 stand beside the wall end, and T4 has a hard cover over the right of its A-zone.',
+    aspectRatio: 0.253,
+    maxWidth: 400,
+    note: 'Top-down plan of the official CM 25-02 build diagram, drawn to scale except the shortened labels. The numbered measurements in the enlarged view are explained in the key beneath it.',
   },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),
