@@ -66,7 +66,7 @@ Last updated: 2026-10-03
 All 63 official USPSA classifier stage briefs are bundled in `assets/resources/USPSA/` and registered in `src/data/classifierResources.ts`; every classifier's source button opens its own bundled brief. Only classifiers listed with a status below have been rebuilt from their brief; the rest still show placeholder course text.
 
 - [~] The Roscoe Rattle (CM 13-04)
-- [~] On the Move (CM 03-09)
+- [x] On the Move (CM 03-09)
 
 ### Skill builders
 
@@ -191,3 +191,5 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-04: CM 03-09 On the Move, revised after the user's phone review: removed the first sentence of the setup caption; separated the handgun and PCC start positions with a blank line (also applied to The Roscoe Rattle, which uses the same wording); scoring boxes now show a faint 0 placeholder for C, D, M, and PEN instead of a typed zero, and tapping any scoring box selects its existing value so typing replaces it (this applies to every interactive scorecard); a PEN entry now counts as one of the string's rounds toward the 8-round total, so 6 A + 1 C + 1 PEN completes a string. Awaiting user review; not approved.
 - 2026-10-04: CM 03-09 On the Move: cleaned up the setup graphic after phone review. The shooting area is now a plain box with XX marks inside and its 8 ft and 4 ft dimensions moved outside it; the 30 ft and 18 ft labels sit beside their guide lines instead of on them; the vision barrier labels moved below the barriers so the 18 ft guide no longer crosses them. Awaiting user review; not approved.
 - 2026-10-04: Renamed the app's display name from Shooting Progress to Chuting Depot at the user's request (app name, photo-permission text, README title, and the web page title). Internal identifiers (package name, slug, bundle IDs, and saved-data storage keys) were intentionally left unchanged so installed copies keep their saved history.
+- 2026-10-04: User approved CM 03-09 On the Move, including its setup graphic, scoring and start-position presentation, interactive per-string scorecard, and USPSA class (D–GM) feature with preloaded 2025 recommended HHFs. Marked QC-complete.
+- 2026-10-04: Made tap-to-type uniform across the whole app at the user's request. Both input components (the scorecard boxes and the general form boxes used by Log a result and Create drill) now select an existing value on tap so typing replaces it, using one shared helper in `src/components/Ui.tsx`. Zero defaults are no longer typed: C, D, M, penalty, and other zero-valued boxes start empty with a faint 0 placeholder, and Log a result no longer prefills a 0 for drills with no round count. Multi-line boxes (notes, descriptions) are unchanged.

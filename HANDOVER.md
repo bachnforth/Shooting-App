@@ -10,7 +10,7 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Current QC status
 
-Thirteen items are approved and complete:
+Fourteen items are approved and complete:
 
 - T.REX ARMS 50-Round Pistol COF
 - T.REX ARMS 50-Round Carbine COF
@@ -25,6 +25,7 @@ Thirteen items are approved and complete:
 - P1T Pistol Cold Standard V2
 - T1C Cold Start
 - Norstar Tier 1 Challenge
+- USPSA classifier 03-09 On the Move
 
 P1T Elite Performance Standards, Raven Wing Limited Patch Standards, and IBX Pistol Standard have now been revised and are in review alongside Monsoon Tactical Mongolian Drill, AP Standards, and J3 Tactical Pistol Standards. Manzano Tactical 7-7-14 Drill remains in review while the user adds page 2 to its reference PDF. Do not mark any in-review item complete without explicit user approval. The Secondary Pistol source says 60 rounds in its header, but its written strings total 58. The user explicitly approved the app's written-string-based 58-round implementation; retain the discrepancy note for provenance.
 
@@ -153,3 +154,11 @@ Then determine the computer's current Wi-Fi IPv4 address and open `http://<wifi-
 Suggested opening prompt for a new chat:
 
 > Continue the Shooting Repository app QC workflow. Read `HANDOVER.md` and `QC_TRACKER.md` first. Use the approved T.REX assessment setup graphics as the app-wide visual standard for every drill, standard, and COF. Continue one pending item at a time and only check it off after I explicitly approve it.
+
+## Input standard (tap to type)
+
+Every single-line input uses the shared `Field` (`src/components/Ui.tsx`) or `WorksheetField` (`FiftyRoundWorksheet.tsx`), both of which select the existing value on tap through `selectAllOnWeb`. Never store a typed zero as a default: leave zero-valued boxes empty with a `placeholder="0"`. Any new input must use one of these two components.
+
+## Classifiers
+
+All 63 official USPSA stage briefs are bundled in `assets/resources/USPSA/` and registered in `src/data/classifierResources.ts`. 03-09 is the reference implementation: the interactive scorecard config lives in `FiftyRoundWorksheet.tsx` (`classifier0309Config`), the setup graphic generator pattern is described in the tracker, and class (GM 95, M 85, A 75, B 60, C 40, D below) uses `src/classification.ts` with preloaded HHFs from `src/data/classifierHhf.ts` (2025 recommended values; the 25-series have none). Add a config, a setup graphic, and a detailed entry in `src/data/classifiers.ts` for each further classifier.

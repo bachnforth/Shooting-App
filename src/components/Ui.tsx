@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import {
+  Platform,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -61,6 +62,23 @@ export function SecondaryButton({ label, onPress }: { label: string; onPress: ()
   );
 }
 
+// Tap-to-type standard for every single-line box in the app: tapping selects the existing value
+// so typing replaces it. iPhone web views often ignore selectTextOnFocus, so web also selects after focus.
+export function selectAllOnWeb(event: { target: unknown }) {
+  if (Platform.OS !== 'web') return;
+  const input = event.target as { value?: string; select?: () => void; setSelectionRange?: (start: number, end: number) => void };
+  const selectAll = () => {
+    try {
+      input.select?.();
+      input.setSelectionRange?.(0, input.value?.length ?? 0);
+    } catch {
+      // Selection is a convenience only.
+    }
+  };
+  selectAll();
+  setTimeout(selectAll, 60);
+}
+
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={styles.fieldWrap}>
@@ -68,6 +86,8 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
       <TextInput
         placeholderTextColor={colors.muted}
         selectionColor={colors.accent}
+        selectTextOnFocus={!props.multiline}
+        onFocus={props.multiline ? undefined : selectAllOnWeb}
         style={[styles.field, props.multiline && styles.fieldMultiline]}
         {...props}
       />

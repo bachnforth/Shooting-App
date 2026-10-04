@@ -714,7 +714,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
   const [cHits, setCHits] = useState('');
   const [dHits, setDHits] = useState('');
   const [misses, setMisses] = useState('');
-  const [penalties, setPenalties] = useState('0');
+  const [penalties, setPenalties] = useState('');
   const [hits, setHits] = useState('');
   const [shots, setShots] = useState('');
   const [firearm, setFirearm] = useState('');
@@ -723,8 +723,8 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
 
   useEffect(() => {
     if (drill) {
-      setTime(''); setPoints(''); setAHits(String(drill.rounds)); setCHits('0'); setDHits('0'); setMisses('0');
-      setPenalties('0'); setHits(String(drill.rounds)); setShots(String(drill.rounds));
+      setTime(''); setPoints(''); setAHits(drill.rounds ? String(drill.rounds) : ''); setCHits(''); setDHits(''); setMisses('');
+      setPenalties(''); setHits(drill.rounds ? String(drill.rounds) : ''); setShots(drill.rounds ? String(drill.rounds) : '');
       setFirearm(''); setNotes(''); setPhotoUri(undefined);
     }
   }, [drill]);
@@ -767,9 +767,9 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                 <Text style={styles.choiceLabel}>Scoring-zone hits</Text>
                 <View style={styles.zoneGrid}>
                   <View style={styles.flexOne}><Field keyboardType="number-pad" label="A" onChangeText={setAHits} value={aHits} /></View>
-                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="C" onChangeText={setCHits} value={cHits} /></View>
-                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="D" onChangeText={setDHits} value={dHits} /></View>
-                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="M" onChangeText={setMisses} value={misses} /></View>
+                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="C" onChangeText={setCHits} placeholder="0" value={cHits} /></View>
+                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="D" onChangeText={setDHits} placeholder="0" value={dHits} /></View>
+                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="M" onChangeText={setMisses} placeholder="0" value={misses} /></View>
                 </View>
                 <Card style={styles.scorePreview}>
                   <View><Text style={styles.previewLabel}>Points</Text><Text style={styles.previewValue}>{netPoints(previewSession)}</Text></View>
@@ -784,7 +784,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                 <View style={styles.flexOne}><Field keyboardType="number-pad" label="Shots fired" onChangeText={setShots} value={shots} /></View>
               </View>
             )}
-            <Field keyboardType="number-pad" label="Penalty points" onChangeText={setPenalties} value={penalties} />
+            <Field keyboardType="number-pad" label="Penalty points" onChangeText={setPenalties} placeholder="0" value={penalties} />
             <Field autoCapitalize="words" label="Firearm (optional)" onChangeText={setFirearm} placeholder="e.g. Glock 19" value={firearm} />
             <Field label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What felt good? What should change next time?" value={notes} />
             {photoUri ? <Image source={{ uri: photoUri }} style={styles.targetPreview} /> : null}

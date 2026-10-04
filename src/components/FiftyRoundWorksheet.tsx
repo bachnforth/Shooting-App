@@ -8,7 +8,7 @@ import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession } from '../types';
 import { CompactMagazineLoadout } from './MagazineLoadout';
-import { Card, Pill, PrimaryButton } from './Ui';
+import { Card, Pill, PrimaryButton, selectAllOnWeb } from './Ui';
 
 const pistolStages = [
   { stage: 1, rounds: 2, label: '5m · Compressed ready · Left head box' },
@@ -691,22 +691,6 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
       })} />
     </View>
   );
-}
-
-// iPhone web views often ignore selectTextOnFocus, so select the whole value after focus lands.
-function selectAllOnWeb(event: { target: unknown }) {
-  if (Platform.OS !== 'web') return;
-  const input = event.target as { value?: string; select?: () => void; setSelectionRange?: (start: number, end: number) => void };
-  const selectAll = () => {
-    try {
-      input.select?.();
-      input.setSelectionRange?.(0, input.value?.length ?? 0);
-    } catch {
-      // Selection is a convenience only.
-    }
-  };
-  selectAll();
-  setTimeout(selectAll, 60);
 }
 
 function WorksheetField({ label, compact = false, textKeyboard = false, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
