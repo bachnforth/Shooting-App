@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Shooting Progress",
+    "name": "Chuting Depot",
     "slug": "shooting-progress",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -22,7 +22,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Shooting Progress to attach target photos to training sessions."
+          "photosPermission": "Allow Chuting Depot to attach target photos to training sessions."
         }
       ],
       "expo-status-bar",

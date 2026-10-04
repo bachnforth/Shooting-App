@@ -1,4 +1,4 @@
-# Shooting Progress
+# Chuting Depot
 
 An offline-first iOS, Android, and web training log for firearm drills. The MVP includes a built-in drill library, custom drills, adaptive scoring forms, target photos, personal bests, session history, and progress charts.
 
