@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent } from '../classification';
+import { classifierHhf, classifierHhfSource } from '../data/classifierHhf';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession } from '../types';
@@ -310,7 +311,10 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   }, [config.classifier]);
 
   const hhfKey = `${drill.id}|${division}`;
-  const hhfText = hhfs[hhfKey] ?? '';
+  const defaultHhf = classifierHhf[drill.stageNumber ?? '']?.[division];
+  const customHhf = hhfs[hhfKey];
+  const hhfText = customHhf ?? (defaultHhf ? String(defaultHhf) : '');
+  const usingDefault = customHhf === undefined && defaultHhf !== undefined;
   const updateClassifierSettings = (nextDivision: string, nextHhfs: Record<string, string>) => {
     setDivision(nextDivision);
     setHhfs(nextHhfs);
@@ -477,7 +481,11 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
             ))}
           </View>
           <WorksheetField label={`${division} HHF for this stage`} placeholder="e.g. 9.8835" value={hhfText} onChangeText={(value) => updateClassifierSettings(division, { ...hhfs, [hhfKey]: value })} />
-          <Pressable onPress={() => Linking.openURL('https://uspsa.org/classifiers')}><Text style={styles.linkText}>Find the current HHF on uspsa.org/classifiers</Text></Pressable>
+          <Text style={styles.scoreModeHint}>{usingDefault ? `Preloaded: ${classifierHhfSource}. Type a different value if USPSA has updated it.` : defaultHhf === undefined ? 'No preloaded HHF for this stage. Enter it from uspsa.org/classifiers.' : 'Using your entered HHF.'}</Text>
+          {customHhf !== undefined && defaultHhf !== undefined ? (
+            <Pressable onPress={() => { const next = { ...hhfs }; delete next[hhfKey]; updateClassifierSettings(division, next); }}><Text style={styles.linkText}>Reset to the preloaded {defaultHhf}</Text></Pressable>
+          ) : null}
+          <Pressable onPress={() => Linking.openURL('https://uspsa.org/classifiers')}><Text style={styles.linkText}>Check the current HHF on uspsa.org/classifiers</Text></Pressable>
           <View style={styles.totalLine}><Text style={styles.totalLabel}>Percent of HHF</Text><Text style={styles.totalValue}>{percent === undefined ? '—' : `${percent.toFixed(2)}%`}</Text></View>
           <View style={styles.totalLine}><Text style={styles.totalLabel}>Class</Text><Text style={achievedClass ? styles.totalAccent : styles.totalValue}>{achievedClass ? `${achievedClass.label} · ${achievedClass.name}` : highHitFactor > 0 ? 'Enter a raw time' : 'Enter the HHF'}</Text></View>
           {classCutoffs.map((cutoff) => <Text key={cutoff.label} style={[styles.guidanceText, achievedClass?.label === cutoff.label && styles.activeClass]}>{cutoff.label}: {cutoff.range}</Text>)}
