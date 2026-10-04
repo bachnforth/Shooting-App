@@ -4,6 +4,9 @@ import { Drill, TrainingSession } from './types';
 
 const SESSION_KEY = '@shooting-progress/sessions-v1';
 const CUSTOM_DRILL_KEY = '@shooting-progress/custom-drills-v1';
+const CLASSIFIER_HHF_KEY = '@shooting-progress/classifier-hhf-v1';
+
+export type ClassifierHhfStore = { division?: string; hhf: Record<string, string> };
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
   try {
@@ -20,3 +23,6 @@ export const saveSessions = (sessions: TrainingSession[]) =>
   AsyncStorage.setItem(SESSION_KEY, JSON.stringify(sessions));
 export const saveCustomDrills = (drills: Drill[]) =>
   AsyncStorage.setItem(CUSTOM_DRILL_KEY, JSON.stringify(drills));
+export const loadClassifierHhf = () => readJson<ClassifierHhfStore>(CLASSIFIER_HHF_KEY, { hhf: {} });
+export const saveClassifierHhf = (store: ClassifierHhfStore) =>
+  AsyncStorage.setItem(CLASSIFIER_HHF_KEY, JSON.stringify(store)).catch(() => undefined);

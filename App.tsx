@@ -49,6 +49,7 @@ const targetFormats: Array<'All targets' | TargetFormat> = ['All targets', 'Prin
 const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as const;
 const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
 const interactiveTrexAssessments = [
+  'uspsa-classifier-03-09',
   'imported-ap-standards',
   'imported-j3-standard',
   'imported-p1t-elite',
@@ -626,7 +627,9 @@ function DrillDetail({
                 </>
               ) : null}
               <SectionTitle title={pairedCourse ? 'Course of fire & loadout' : 'Official course of fire'} />
-              {pairedCourse ? pairedCourse.strings.map((string, index) => (
+              {pairedCourse && interactiveTrexAssessments.includes(drill.id)
+                ? <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
+                : pairedCourse ? pairedCourse.strings.map((string, index) => (
                 <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>
                   <View style={styles.stringCourseContent}>
                     <Text style={styles.stringTitle}>{string.title}</Text>

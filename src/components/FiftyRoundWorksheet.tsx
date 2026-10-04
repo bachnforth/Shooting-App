@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent } from '../classification';
+import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession } from '../types';
 import { CompactMagazineLoadout } from './MagazineLoadout';
@@ -89,6 +91,8 @@ type AssessmentConfig = {
   pointValues?: { a: number; c: number; d: number; m: number };
   passHitFactor?: number;
   missIsAutomaticFailure?: boolean;
+  classifier?: boolean;
+  penaltyLabel?: string;
 };
 
 const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
@@ -99,9 +103,11 @@ const scramblerConfig: AssessmentConfig = { title: 'Scrambler Assessment', firea
 const secondaryPistolConfig: AssessmentConfig = { title: 'Secondary Pistol Assessment', firearmPlaceholder: 'e.g. AR-15 / Glock 19', stages: secondaryPistolStages, totalRounds: 58, maxPoints: 290, noShootPenalty: 20 };
 const intermediateCarbineConfig: AssessmentConfig = { title: 'Intermediate Carbine Assessment', firearmPlaceholder: 'e.g. AR-15', stages: intermediateCarbineStages, totalRounds: 40, maxPoints: 400, pointValues: { a: 10, c: 6, d: 2, m: -10 } };
 const apStandardsConfig: AssessmentConfig = { title: 'AP Standards', firearmPlaceholder: 'e.g. Glock 17', stages: apStandardsStages, totalRounds: 24, maxPoints: 120, passHitFactor: 6, missIsAutomaticFailure: true };
+const classifier0309Config: AssessmentConfig = { title: 'On the Move', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }], totalRounds: 16, maxPoints: 80, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN' };
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
 function configFor(drill?: Drill) {
+  if (drill?.id === 'uspsa-classifier-03-09') return classifier0309Config;
   if (drill?.id === 'imported-ap-standards') return apStandardsConfig;
   if (drill?.id === 'imported-ibx-standard') return ibxPistolStandardConfig;
   if (drill?.id === 'imported-trex-50-carbine') return carbineConfig;
@@ -292,6 +298,24 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const [endScore, setEndScore] = useState<Entry>({ time: '', a: String(config.totalRounds), c: '0', d: '0', m: '0', ns: '0' });
   const [firearm, setFirearm] = useState('');
   const [notes, setNotes] = useState('');
+  const [division, setDivision] = useState<string>('Limited');
+  const [hhfs, setHhfs] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!config.classifier) return;
+    loadClassifierHhf().then((store) => {
+      if (store.division) setDivision(store.division);
+      setHhfs(store.hhf ?? {});
+    });
+  }, [config.classifier]);
+
+  const hhfKey = `${drill.id}|${division}`;
+  const hhfText = hhfs[hhfKey] ?? '';
+  const updateClassifierSettings = (nextDivision: string, nextHhfs: Record<string, string>) => {
+    setDivision(nextDivision);
+    setHhfs(nextHhfs);
+    saveClassifierHhf({ division: nextDivision, hhf: nextHhfs });
+  };
 
   useEffect(() => {
     setEntries(initialEntries(config.stages));
@@ -338,6 +362,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
       : overallHitFactor >= 4.5 ? 'Advanced'
         : overallHitFactor >= 3 ? 'Intermediate'
           : 'Novice';
+  const highHitFactor = Number(hhfText);
+  const percent = config.classifier && totals.time && highHitFactor > 0 ? classifierPercent(overallHitFactor, highHitFactor) : undefined;
+  const achievedClass = percent === undefined ? undefined : classFromPercent(percent);
   const timesComplete = calculated.every((row) => row.timeSeconds > 0);
   const scoresComplete = scoreMode === 'String by string'
     ? calculated.every((row, index) => row.shots === config.stages[index]!.rounds)
@@ -364,7 +391,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
             <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
           ))}
         </View>
-        <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.</Text>
+        <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.{config.classifier ? ' PEN counts procedural, no-shoot, and extra-shot penalties at −10 each. A miss also scores −10.' : ''}</Text>
       </Card>
       {strings.map((string, index) => {
         const stage = config.stages[index]!;
@@ -388,7 +415,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
                     {(['a', 'c', 'd', 'm'] as const).map((zone) => (
                       <WorksheetField compact key={zone} label={zone.toUpperCase()} value={entry[zone]} onChangeText={(value) => update(index, zone, value)} />
                     ))}
-                    {config.noShootPenalty ? <WorksheetField compact label="NS" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
+                    {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
                   </View>
                   <View style={styles.stageMetrics}>
                     <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} shots</Text>
@@ -411,7 +438,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
             {(['a', 'c', 'd', 'm'] as const).map((zone) => (
               <WorksheetField compact key={zone} label={zone.toUpperCase()} value={endScore[zone]} onChangeText={(value) => setEndScore((current) => ({ ...current, [zone]: value }))} />
             ))}
-            {config.noShootPenalty ? <WorksheetField compact label="NS" value={endScore.ns} onChangeText={(value) => setEndScore((current) => ({ ...current, ns: value }))} /> : null}
+            {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} value={endScore.ns} onChangeText={(value) => setEndScore((current) => ({ ...current, ns: value }))} /> : null}
           </View>
           <View style={styles.stageMetrics}>
             <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} shots</Text>
@@ -423,9 +450,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
       ) : null}
 
       <Card style={styles.totalsCard}>
-        <Text style={styles.totalsTitle}>Assessment totals</Text>
+        <Text style={styles.totalsTitle}>{config.classifier ? 'Stage totals' : 'Assessment totals'}</Text>
         <View style={styles.totalZones}>
-          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}
+          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label={config.penaltyLabel ?? 'NS'} value={totals.ns} /> : null}
         </View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
@@ -439,6 +466,23 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
           </View>
         ) : null}
       </Card>
+      {config.classifier ? (
+        <Card style={styles.guidanceCard}>
+          <Text style={styles.totalsTitle}>Classification</Text>
+          <Text style={styles.scoreModeHint}>Your class is your hit factor as a percentage of this stage’s High Hit Factor (HHF) for your division.</Text>
+          <Text style={styles.guidanceHeading}>Division</Text>
+          <View style={styles.scoreModeRow}>
+            {classifierDivisions.map((option) => (
+              <Pressable key={option} onPress={() => updateClassifierSettings(option, hhfs)}><Pill active={division === option}>{option}</Pill></Pressable>
+            ))}
+          </View>
+          <WorksheetField label={`${division} HHF for this stage`} placeholder="e.g. 9.8835" value={hhfText} onChangeText={(value) => updateClassifierSettings(division, { ...hhfs, [hhfKey]: value })} />
+          <Pressable onPress={() => Linking.openURL('https://uspsa.org/classifiers')}><Text style={styles.linkText}>Find the current HHF on uspsa.org/classifiers</Text></Pressable>
+          <View style={styles.totalLine}><Text style={styles.totalLabel}>Percent of HHF</Text><Text style={styles.totalValue}>{percent === undefined ? '—' : `${percent.toFixed(2)}%`}</Text></View>
+          <View style={styles.totalLine}><Text style={styles.totalLabel}>Class</Text><Text style={achievedClass ? styles.totalAccent : styles.totalValue}>{achievedClass ? `${achievedClass.label} · ${achievedClass.name}` : highHitFactor > 0 ? 'Enter a raw time' : 'Enter the HHF'}</Text></View>
+          {classCutoffs.map((cutoff) => <Text key={cutoff.label} style={[styles.guidanceText, achievedClass?.label === cutoff.label && styles.activeClass]}>{cutoff.label}: {cutoff.range}</Text>)}
+        </Card>
+      ) : null}
       {drill.id === 'imported-ibx-standard' ? (
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>Performance classification</Text>
@@ -477,7 +521,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
       <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a raw time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save assessment" onPress={() => onSave({
+      <PrimaryButton disabled={!complete} label={config.classifier ? 'Save stage result' : 'Save assessment'} onPress={() => onSave({
         drillId: drill.id,
         timeSeconds: totals.time,
         points: totals.points,
@@ -485,7 +529,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         hits: totals.a + totals.c + totals.d,
         shots: totals.shots,
         firearm,
-        notes,
+        notes: achievedClass && percent !== undefined ? [`Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor})`, notes].filter(Boolean).join(' · ') : notes,
         scoringMode: scoreMode,
         zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
         stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, points: 0, hitFactor: 0 })),
@@ -663,6 +707,8 @@ const styles = StyleSheet.create({
   guidanceCard: { gap: 4 },
   guidanceHeading: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },
   guidanceText: { color: colors.text, fontSize: 12, lineHeight: 18 },
+  activeClass: { color: colors.accent, fontWeight: '900' },
+  linkText: { color: colors.accent, fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' },
   summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   summary: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 13, borderWidth: 1, minWidth: '47%', padding: 12, flex: 1 },
   summaryLabel: { color: colors.muted, fontSize: 9, fontWeight: '800', textTransform: 'uppercase' },
