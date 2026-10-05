@@ -155,3 +155,100 @@ def render_angled(spec, width, height, title='Angled view'):
         d.text((14, height + TOP - 8), note, font=F(16), fill=GRAY, anchor='lm')
         flush()
     return base.convert('RGB')
+
+
+def render_oblique(spec, width, title='Angled view'):
+    """Clean oblique (parallel-projection) view, like the brief's drawings: true-size shapes, solid wall slabs,
+    tight crop. spec: {area, walls:[(x0,y0,x1,y1,h,label)], targets:[(x,y,name[,opts])], start_marks, footnote,
+    shear (x shift per ft of depth), depth (vertical px per ft of depth, relative), zs (vertical px per ft of height)}"""
+    tg = Image.open('assets/ui/uspsa-target-trex-standard.png').crop((14, 10, 139, 217))
+    shear = spec.get('shear', 0.45)
+    dscale = spec.get('depth', 0.42)
+    zs = spec.get('zs', 0.95)
+    th = spec.get('target_h', 5.2)
+
+    def unit(x, y, z=0):
+        return (x + y * shear, -(y * dscale + z * zs))
+
+    pts = [unit(*p) for p in spec['area']]
+    for (x0, y0, x1, y1, h, _l) in spec['walls']:
+        pts += [unit(x0, y0), unit(x1, y1), unit(x0, y0, h), unit(x1, y1, h)]
+    for t in spec['targets']:
+        pts += [unit(t[0] - 1.3, t[1]), unit(t[0] + 1.3, t[1]), unit(t[0], t[1], th)]
+    minx, maxx = min(p[0] for p in pts), max(p[0] for p in pts)
+    miny, maxy = min(p[1] for p in pts), max(p[1] for p in pts)
+    margin = 22
+    S = (width - 2 * margin) / (maxx - minx)
+    TOP = 40
+    LABEL = 34
+    height = int((maxy - miny) * S) + TOP + LABEL + 50
+    ox = margin - minx * S
+    oy = TOP + LABEL - miny * S
+
+    def P(x, y, z=0):
+        u = unit(x, y, z)
+        return (ox + u[0] * S, oy + u[1] * S)
+
+    base = _bg(width, height).convert('RGBA')
+    ov = Image.new('RGBA', base.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+
+    def flush():
+        nonlocal base, ov, d
+        base = Image.alpha_composite(base, ov)
+        ov = Image.new('RGBA', base.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+
+    d.text((14, TOP / 2), title, font=F(22), fill=AMBER, anchor='lm')
+    d.line((0, TOP - 2, width, TOP - 2), fill=(125, 135, 130, 255), width=2)
+    fl = [P(*p) for p in spec['area']]
+    d.polygon(fl, fill=(44, 48, 46, 255))
+    d.line(fl + [fl[0]], fill=(205, 207, 200, 255), width=3)
+    for (sx, sy) in spec.get('start_marks', []):
+        x, y = P(sx, sy)
+        d.text((x, y), 'X', font=F(20), fill=AMBER, anchor='mm')
+    flush()
+    items = []
+    for w in spec['walls']:
+        items.append((-(w[1] + w[3]) / 2 + 0.001 * (w[0] + w[2]), 'wall', w))
+    for t in spec['targets']:
+        items.append((-t[1] + 0.001 * t[0], 'target', t))
+    items.sort(key=lambda it: it[0])
+    for _k, kind, obj in items:
+        if kind == 'wall':
+            x0, y0, x1, y1, h, label = obj
+            quad = [P(x0, y0, 0), P(x1, y1, 0), P(x1, y1, h), P(x0, y0, h)]
+            d.polygon(quad, fill=(158, 161, 156, 228))
+            top = [P(x0, y0, h), P(x1, y1, h)]
+            d.line(top, fill=(238, 240, 234, 255), width=4)
+            d.line(quad + [quad[0]], fill=(214, 216, 210, 255), width=2)
+            if label:
+                cx = sum(q[0] for q in quad) / 4
+                cy = sum(q[1] for q in quad) / 4
+                d.text((cx, cy), label, font=F(15), fill=(20, 28, 24, 255), anchor='mm')
+        else:
+            x, y, name = obj[0], obj[1], obj[2]
+            opts = obj[3] if len(obj) > 3 else {}
+            bx, by = P(x, y, 0)
+            tx, ty = P(x, y, th)
+            h = max(20, int(by - ty))
+            art = cover_sprite(tg) if opts.get('cover') else tg
+            sp = art.resize((int(tg.width * h / tg.height), h), Image.LANCZOS)
+            d.bitmap((0, 0), Image.new('1', (1, 1), 0))
+            ov.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+            d.text((bx + opts.get('dx', 0), by - sp.height - 13 + opts.get('dy', 0)), name, font=F(22), fill=LIGHT, anchor='mm')
+        flush()
+    hd_ = spec.get('height_dim')
+    if hd_:
+        x, y, h = hd_
+        a, b = P(x, y, 0), P(x, y, h)
+        d.line((*a, *b), fill=AMBER, width=3)
+        for tip, frm in ((b, a), (a, b)):
+            ang = math.atan2(tip[1] - frm[1], tip[0] - frm[0])
+            d.polygon([tip, (tip[0] - 9 * math.cos(ang - 0.4), tip[1] - 9 * math.sin(ang - 0.4)), (tip[0] - 9 * math.cos(ang + 0.4), tip[1] - 9 * math.sin(ang + 0.4))], fill=AMBER)
+        d.text(((a[0] + b[0]) / 2 + 12, (a[1] + b[1]) / 2), "8' tall", font=F(20), fill=AMBER, anchor='lm')
+    note = spec.get('footnote')
+    if note:
+        d.text((14, height - 18), note, font=F(16), fill=GRAY, anchor='lm')
+    flush()
+    return base.convert('RGB')

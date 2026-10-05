@@ -118,14 +118,14 @@ for i,t_ in enumerate(legend): d2.d.text((14,ly+i*27),t_,font=F(17),fill=light,a
 d2.flush()
 detail=d2.base.convert('RGB')
 import sys; sys.path.insert(0,'tools/setup-graphics')
-from angled import render_angled
-angled=render_angled({'camera':((10,-24,16),(11.5,15,3),560),
+from angled import render_oblique
+angled=render_oblique({
  'area':[(0,0),(22,0),(22,4),(4,4),(4,12),(0,12)],
- 'walls':[(4,4,4,12,8,'long wall'),(4,12,4,20,8,''),(10,4,18,4,8,"8-ft wall"),(10,12,18,12,8,"8-ft wall")],
+ 'walls':[(4,4,4,12,8,''),(4,12,4,20,8,''),(10,4,18,4,8,'8-ft wall'),(10,12,18,12,8,'8-ft wall')],
  'targets':[(2,20,'T1'),(6,20,'T2'),(9,20,'T3'),(18,20,'T4'),(23,28,'T5')],
- 'start_marks':[(1.25,12),(2.75,12)],
- 'height_dim':(18.4,4,8),'height_label_side':'right',
- 'footnote':'Gray panels are 8-ft-tall walls that block the view.'},W,440)
+ 'start_marks':[(1.25,12),(2.75,12)],'height_dim':(18,4,8),
+ 'shear':0.55,'depth':0.85,'zs':0.8,
+ 'footnote':'Gray panels are 8-ft-tall walls that block the view.'},W)
 parts=[angled,overview,detail]
 final=Image.new('RGB',(W,sum(p.size[1] for p in parts)))
 yy=0
