@@ -54,7 +54,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/uspsa-25-02-setup.png'),
     aspectRatio: 0.253,
     maxWidth: 400,
-    note: 'Top-down plan of the official CM 25-02 build diagram, drawn to scale except the shortened labels. The numbered measurements in the enlarged view are explained in the key beneath it.',
+    note: 'Top-down plan of the official CM 25-02 build diagram. The target icons are drawn larger than real targets so they are easy to read, and the lower panel magnifies the boxed area. The numbered measurements in that panel are explained in the key beneath it.',
   },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),

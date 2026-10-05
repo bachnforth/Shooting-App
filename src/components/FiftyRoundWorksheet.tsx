@@ -392,17 +392,17 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
 
   return (
     <View style={styles.inlineWorksheet}>
-      <Card style={styles.scoreModeCard}>
-        <Text style={styles.scoreModeTitle}>{config.stages.length > 1 ? 'How do you want to score?' : 'Score your run'}</Text>
-        {config.stages.length > 1 ? (
+      {config.stages.length > 1 ? (
+        <Card style={styles.scoreModeCard}>
+          <Text style={styles.scoreModeTitle}>How do you want to score?</Text>
           <View style={styles.scoreModeRow}>
             {(['String by string', 'End of course'] as const).map((mode) => (
               <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
             ))}
           </View>
-        ) : null}
-        <Text style={styles.scoreModeHint}>{config.stages.length > 1 ? 'Raw time is entered separately for every string in either mode.' : 'Enter your raw time and hits.'}{config.classifier ? (config.penaltyCountsAsRound ? ' PEN is a penalty (−10 each) and counts as one of the string’s rounds. A miss also scores −10.' : ' Count any missing scored hit as M. PEN is a penalty (−10 each) and does not take the place of a scored hit. A miss also scores −10.') : ''}</Text>
-      </Card>
+          <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.{config.classifier && config.penaltyCountsAsRound ? ' PEN is a penalty (−10 each) and counts as one of the string’s rounds. A miss also scores −10.' : ''}</Text>
+        </Card>
+      ) : null}
       {strings.map((string, index) => {
         const stage = config.stages[index]!;
         const row = calculated[index]!;
