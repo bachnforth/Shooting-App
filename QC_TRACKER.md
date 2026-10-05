@@ -1,6 +1,6 @@
 # Marksmanship App QC Tracker
 
-Last updated: 2026-10-03
+Last updated: 2026-10-05
 
 ## Status key
 
@@ -68,7 +68,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [~] The Roscoe Rattle (CM 13-04)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
-- [~] Let Him Cook (CM 25-03)
+- [x] Let Him Cook (CM 25-03)
 
 ### Skill builders
 
@@ -210,3 +210,5 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-05: CM 25-02 (approved): at the user's request, added an angled (perspective) view at the top of its setup graphic, viewed from the front left of the stage so the long wall and the 4-ft wall read as tall panels and T4 and T5 are visibly hidden behind the long wall; T4 shows its black hard cover. T1 is left out of the angled view (30 ft downrange) and noted in its caption, and the plan and enlarged numbered target row are unchanged below it. This is an addition to an already-approved item; the approval stands unless the user objects.
 - 2026-10-05: Redrew the angled views for CM 25-03 (in review) and CM 25-02 (approved; addition only) after the user noted that On the Move's angled view looked much cleaner. The first versions used a 3D perspective camera, which shrank distant targets, used see-through hatched walls, and left empty margins. The new versions use a parallel (oblique) projection like the brief's own drawings: true-size shapes, solid wall slabs (lightly see-through so targets behind them still show), an 8' height marker on a wall, and an automatic tight crop. The reusable renderer is `render_oblique` in `tools/setup-graphics/angled.py`; the README and HANDOVER direct future stages to it. Awaiting user review.
 - 2026-10-05: At the user's request, moved the angled views below the top-down plan on the CM 25-03 and CM 25-02 setup graphics. Order is now plan, enlarged target row (which the plan's "Enlarged below" box points to), then the angled view.
+- 2026-10-05: Added the published division-specific HHFs for CM 25-03 Let Him Cook so the Classification card auto-populates when the shooter selects Open (9.8129), Limited (8.7256), Carry Optics (8.9237), Limited Optics (8.9444), Single Stack (8.5539), Production (8.2964), Revolver (7.6029), or PCC (9.6401). The preloaded-source label now distinguishes these later CM 25-03 values from the March 2025 recommended-HHF dataset used by older classifiers. Let Him Cook remains in review and is not checked off.
+- 2026-10-05: User approved CM 25-03 Let Him Cook, including its course information, Comstock scorecard, setup graphic, and division-specific HHF auto-population. Marked QC-complete.

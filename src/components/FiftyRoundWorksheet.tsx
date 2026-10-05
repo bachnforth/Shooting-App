@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent } from '../classification';
-import { classifierHhf, classifierHhfSource } from '../data/classifierHhf';
+import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession } from '../types';
@@ -489,7 +489,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
             ))}
           </View>
           <WorksheetField label={`${division} HHF for this stage`} placeholder="e.g. 9.8835" value={hhfText} onChangeText={(value) => updateClassifierSettings(division, { ...hhfs, [hhfKey]: value })} />
-          <Text style={styles.scoreModeHint}>{usingDefault ? `Preloaded: ${classifierHhfSource}. Type a different value if USPSA has updated it.` : defaultHhf === undefined ? 'No preloaded HHF for this stage. Enter it from uspsa.org/classifiers.' : 'Using your entered HHF.'}</Text>
+          <Text style={styles.scoreModeHint}>{usingDefault ? `Preloaded: ${classifierHhfSourceByStage[drill.stageNumber ?? ''] ?? classifierHhfSource}. Type a different value if USPSA has updated it.` : defaultHhf === undefined ? 'No preloaded HHF for this stage. Enter it from uspsa.org/classifiers.' : 'Using your entered HHF.'}</Text>
           {customHhf !== undefined && defaultHhf !== undefined ? (
             <Pressable onPress={() => { const next = { ...hhfs }; delete next[hhfKey]; updateClassifierSettings(division, next); }}><Text style={styles.linkText}>Reset to the preloaded {defaultHhf}</Text></Pressable>
           ) : null}

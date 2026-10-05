@@ -162,7 +162,7 @@ Every single-line input uses the shared `Field` (`src/components/Ui.tsx`) or `Wo
 
 ## Classifiers
 
-All 63 official USPSA stage briefs are bundled in `assets/resources/USPSA/` and registered in `src/data/classifierResources.ts`. 03-09 is the reference implementation: the interactive scorecard config lives in `FiftyRoundWorksheet.tsx` (`classifier0309Config`), the setup graphic generator pattern is described in the tracker, and class (GM 95, M 85, A 75, B 60, C 40, D below) uses `src/classification.ts` with preloaded HHFs from `src/data/classifierHhf.ts` (2025 recommended values; the 25-series have none). Add a config, a setup graphic, and a detailed entry in `src/data/classifiers.ts` for each further classifier.
+All 63 official USPSA stage briefs are bundled in `assets/resources/USPSA/` and registered in `src/data/classifierResources.ts`. 03-09 is the reference implementation: the interactive scorecard config lives in `FiftyRoundWorksheet.tsx` (`classifier0309Config`), the setup graphic generator pattern is described in the tracker, and class (GM 95, M 85, A 75, B 60, C 40, D below) uses `src/classification.ts` with preloaded HHFs from `src/data/classifierHhf.ts` (primarily the 2025 recommended values; CM 25-03 has its later published division HHFs). Add a config, a setup graphic, and a detailed entry in `src/data/classifiers.ts` for each further classifier.
 
 ## Stages with walls or vision barriers
 
