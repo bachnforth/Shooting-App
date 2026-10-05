@@ -126,7 +126,7 @@ angled=render_oblique({
  'start_marks':[(1.25,12),(2.75,12)],'height_dim':(18,4,8),
  'shear':0.55,'depth':0.85,'zs':0.8,
  'footnote':'Gray panels are 8-ft-tall walls that block the view.'},W)
-parts=[angled,overview,detail]
+parts=[overview,detail,angled]
 final=Image.new('RGB',(W,sum(p.size[1] for p in parts)))
 yy=0
 for p_ in parts:

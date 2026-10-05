@@ -186,7 +186,7 @@ angled=render_oblique({
  'height_dim':(4,4,8),
  'shear':0.55,'depth':0.85,'zs':0.8,
  'footnote':'T1 is 30 ft downrange of the front left corner (see plan).'},DW)
-parts=[angled,overview,detail]
+parts=[overview,detail,angled]
 final=Image.new('RGB',(DW,sum(p_.size[1] for p_ in parts)))
 yy_=0
 for p_ in parts:
