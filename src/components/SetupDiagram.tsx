@@ -29,7 +29,7 @@ const line = (x: number, y: number, length: number, angle = 0, label?: string): 
 const guide = (x: number, y: number, length: number): DiagramElement => ({ kind: 'guide', x, y, length });
 const text = (x: number, y: number, label: string): DiagramElement => ({ kind: 'text', x, y, label });
 
-const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note: string }> = {
+const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note?: string }> = {
   'imported-p1t-elite': {
     asset: require('../../assets/ui/p1t-elite-standards-setup.png'),
     aspectRatio: 1.5,
@@ -54,7 +54,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/uspsa-25-02-setup.png'),
     aspectRatio: 0.253,
     maxWidth: 400,
-    note: 'Top-down plan of the official CM 25-02 build diagram. The target icons are drawn larger than real targets so they are easy to read, and the lower panel magnifies the boxed area. The numbered measurements in that panel are explained in the key beneath it.',
   },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),
@@ -223,7 +222,7 @@ export function SetupDiagram({ drillId }: { drillId: string }) {
         <View style={[styles.setupImageFrame, { aspectRatio: imageDiagram.aspectRatio }, imageDiagram.maxWidth ? { alignSelf: 'center', maxWidth: imageDiagram.maxWidth } : null]}>
           <Image resizeMode="cover" source={imageDiagram.asset} style={styles.setupImage} />
         </View>
-        <Text style={styles.note}>{imageDiagram.note}</Text>
+        {imageDiagram.note ? <Text style={styles.note}>{imageDiagram.note}</Text> : null}
         <Text style={styles.disclaimer}>Not to scale · confirm safe distances and range-specific angles before setup.</Text>
       </View>
     );
