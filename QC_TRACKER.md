@@ -67,7 +67,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 
 - [~] The Roscoe Rattle (CM 13-04)
 - [x] On the Move (CM 03-09)
-- [~] Look at Me I Am the Captain Now (CM 25-02)
+- [x] Look at Me I Am the Captain Now (CM 25-02)
 
 ### Skill builders
 
@@ -203,3 +203,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-05: CM 25-02: T4 hard cover cleanup after review: removed the gray outline, and squared off the top ("shoulder") so the black cover runs flush with the ring's top edge instead of leaving a thin sliver of ring above it; the head box border and the ears stay untouched. Awaiting user review; not approved.
 - 2026-10-05: CM 25-02: removed the "Score your run" box above the scorecard (single-string stages no longer show a scoring-mode box at all; multi-string classifiers such as 03-09 keep their string-by-string / end-of-course choice), and rewrote the setup caption, which wrongly mentioned shortened labels: it now says the target icons are enlarged for readability and the lower panel magnifies the boxed area. Awaiting user review; not approved.
 - 2026-10-05: CM 25-02: removed the descriptive caption under the setup graphic; only the standard "Not to scale" safety line remains. Awaiting user review; not approved.
+- 2026-10-05: User approved CM 25-02 Look at Me I Am the Captain Now, including its one-string Comstock scorecard, class (D–GM) entry with a manually entered HHF, top-down setup graphic with the enlarged numbered target-area view, and the T4 hard cover. Marked QC-complete.
