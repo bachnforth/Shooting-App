@@ -1,0 +1,10 @@
+# Setup graphic generators
+
+Python scripts (Pillow) that draw the classifier setup graphics in `assets/ui/`. Run them from the repository root, for example
+`python3 tools/setup-graphics/g2503_let_him_cook.py`, after `pip install pillow numpy`.
+
+- `angled.py`: reusable angled (perspective) view with tall, semi-transparent wall panels, drawn from the same feet-based layout as the plan view. Use it for every stage that has walls or other vision barriers.
+- `g2503_let_him_cook.py`: angled view, to-scale plan, and an enlarged numbered measurement panel. The best template for new stages.
+- `g2502_look_at_me.py`, `g0309_on_the_move.py`: earlier graphics (25-02 builds its own plan and enlarged panel; 03-09 follows the brief's oblique layout).
+
+Method: map the brief's perspective drawing to feet by fitting a homography to the floor outline's known dimensions, then check every printed measurement against the result.

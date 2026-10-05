@@ -1,0 +1,141 @@
+"""Angled (perspective) view of a stage, drawn from the same feet-based layout as the plan view.
+
+Usage: render_angled(spec, width) -> PIL.Image. Run from the repository root so the shared target
+artwork (assets/ui/uspsa-target-trex-standard.png) can be found.
+"""
+import glob
+import math
+from PIL import Image, ImageDraw, ImageFont
+
+fb = [p for p in glob.glob('/usr/share/fonts/**/*.ttf', recursive=True) if 'Bold' in p and 'LiberationSans-' in p][0]
+F = lambda n: ImageFont.truetype(fb, n)
+AMBER = (246, 173, 40, 255)
+LIGHT = (222, 224, 218, 255)
+GRAY = (150, 152, 146, 255)
+
+
+def _bg(w, h):
+    im = Image.new('RGB', (w, h))
+    px = im.load()
+    for y in range(h):
+        for x in range(w):
+            t = min(1, math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2)))
+            px[x, y] = (int(12 - 8 * t), int(30 - 17 * t), int(26 - 17 * t))
+    return im
+
+
+class Camera:
+    def __init__(self, pos, look, f, cx, cy):
+        self.c = pos
+        fw = [look[i] - pos[i] for i in range(3)]
+        n = math.sqrt(sum(v * v for v in fw))
+        self.fw = [v / n for v in fw]
+        up = (0, 0, 1)
+        rt = [self.fw[1] * up[2] - self.fw[2] * up[1], self.fw[2] * up[0] - self.fw[0] * up[2], self.fw[0] * up[1] - self.fw[1] * up[0]]
+        n = math.sqrt(sum(v * v for v in rt))
+        self.rt = [v / n for v in rt]
+        self.up = [self.rt[1] * self.fw[2] - self.rt[2] * self.fw[1], self.rt[2] * self.fw[0] - self.rt[0] * self.fw[2], self.rt[0] * self.fw[1] - self.rt[1] * self.fw[0]]
+        self.f, self.cx, self.cy = f, cx, cy
+
+    def project(self, p):
+        rel = [p[i] - self.c[i] for i in range(3)]
+        x = sum(rel[i] * self.rt[i] for i in range(3))
+        y = sum(rel[i] * self.up[i] for i in range(3))
+        z = sum(rel[i] * self.fw[i] for i in range(3))
+        return (self.cx + self.f * x / z, self.cy - self.f * y / z, z)
+
+
+def render_angled(spec, width, height, title='Angled view'):
+    """spec: {camera:(pos, look, f), area:[(x,y)...], walls:[(x0,y0,x1,y1,h,label)], targets:[(x,y,name)],
+    start_marks:[(x,y)], height_dim:(x,y,h)}"""
+    tg = Image.open('assets/ui/uspsa-target-trex-standard.png').crop((14, 10, 139, 217))
+    pos, look, f = spec['camera']
+    cam = Camera(pos, look, f, width / 2, height / 2 + 14)
+    base = _bg(width, height + 40).convert('RGBA')
+    TOP = 40
+    ov = Image.new('RGBA', base.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    P = lambda x, y, z=0: cam.project((x, y, z))[:2]
+    P2 = lambda x, y, z=0: (P(x, y, z)[0], P(x, y, z)[1] + TOP)
+
+    def flush():
+        nonlocal base, ov, d
+        base = Image.alpha_composite(base, ov)
+        ov = Image.new('RGBA', base.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+
+    d.text((14, TOP / 2), title, font=F(22), fill=AMBER, anchor='lm')
+    d.line((0, TOP - 2, width, TOP - 2), fill=(125, 135, 130, 255), width=2)
+    # floor: shooting area
+    pts = [P2(*p) for p in spec['area']]
+    d.polygon(pts, fill=(44, 48, 46, 255), outline=(205, 207, 200, 255))
+    d.line(pts + [pts[0]], fill=(205, 207, 200, 255), width=3)
+    for (sx, sy) in spec.get('start_marks', []):
+        x, y = P2(sx, sy)
+        d.text((x, y), 'X', font=F(20), fill=AMBER, anchor='mm')
+    flush()
+
+    items = []
+    for w in spec['walls']:
+        x0, y0, x1, y1, h, label = w
+        cx_, cy_ = (x0 + x1) / 2, (y0 + y1) / 2
+        items.append((cam.project((cx_, cy_, 0))[2], 'wall', w))
+    for t in spec['targets']:
+        items.append((cam.project((t[0], t[1], 0))[2], 'target', t))
+    items.sort(key=lambda it: -it[0])
+    for z, kind, obj in items:
+        if kind == 'wall':
+            x0, y0, x1, y1, h, label = obj
+            quad = [P2(x0, y0, 0), P2(x1, y1, 0), P2(x1, y1, h), P2(x0, y0, h)]
+            layer = Image.new('RGBA', base.size, (0, 0, 0, 0))
+            ld = ImageDraw.Draw(layer)
+            ld.polygon(quad, fill=(150, 153, 148, 150))
+            hatch = Image.new('RGBA', base.size, (0, 0, 0, 0))
+            hd = ImageDraw.Draw(hatch)
+            minx, maxx = min(p[0] for p in quad), max(p[0] for p in quad)
+            miny, maxy = min(p[1] for p in quad), max(p[1] for p in quad)
+            k = int(minx - (maxy - miny))
+            while k < maxx:
+                hd.line((k, maxy, k + (maxy - miny), miny), fill=(232, 234, 228, 70), width=1)
+                k += 7
+            mask = Image.new('L', base.size, 0)
+            ImageDraw.Draw(mask).polygon(quad, fill=255)
+            hatch.putalpha(Image.composite(hatch.getchannel('A'), Image.new('L', base.size, 0), mask))
+            layer = Image.alpha_composite(layer, hatch)
+            ld = ImageDraw.Draw(layer)
+            ld.line(quad + [quad[0]], fill=(232, 234, 228, 255), width=3)
+            base = Image.alpha_composite(base, layer)
+            d = ImageDraw.Draw(ov)
+            qx = sum(p[0] for p in quad) / 4
+            qy = sum(p[1] for p in quad) / 4
+            if label:
+                tw = d.textlength(label, font=F(16))
+                d.rectangle((qx - tw / 2 - 5, qy - 12, qx + tw / 2 + 5, qy + 12), fill=(14, 22, 19, 200))
+                d.text((qx, qy), label, font=F(16), fill=LIGHT, anchor='mm')
+            flush()
+        else:
+            x, y, name = obj
+            bx, by = P2(x, y, 0)
+            tx, ty = P2(x, y, 5.2)
+            h = max(20, int(by - ty))
+            sp = tg.resize((int(tg.width * h / tg.height), h), Image.LANCZOS)
+            ov.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+            d = ImageDraw.Draw(ov)
+            d.text((bx, by - sp.height - 12), name, font=F(22), fill=LIGHT, anchor='mm')
+            flush()
+    hd_ = spec.get('height_dim')
+    if hd_:
+        x, y, h = hd_
+        a, b = P2(x, y, 0), P2(x, y, h)
+        d.line((*a, *b), fill=AMBER, width=3)
+        for tip, frm in ((b, a), (a, b)):
+            ang = math.atan2(tip[1] - frm[1], tip[0] - frm[0])
+            d.polygon([tip, (tip[0] - 9 * math.cos(ang - 0.4), tip[1] - 9 * math.sin(ang - 0.4)), (tip[0] - 9 * math.cos(ang + 0.4), tip[1] - 9 * math.sin(ang + 0.4))], fill=AMBER)
+        side = spec.get('height_label_side', 'left')
+        d.text(((a[0] + b[0]) / 2 + (12 if side == 'right' else -12), (a[1] + b[1]) / 2), "8' tall", font=F(20), fill=AMBER, anchor='lm' if side == 'right' else 'rm')
+    flush()
+    note = spec.get('footnote')
+    if note:
+        d.text((14, height + TOP - 8), note, font=F(16), fill=GRAY, anchor='lm')
+        flush()
+    return base.convert('RGB')
