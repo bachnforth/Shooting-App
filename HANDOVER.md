@@ -151,6 +151,7 @@ Then determine the computer's current Wi-Fi IPv4 address and open `http://<wifi-
 6. Run type checking and a web export.
 7. Let the user inspect it on mobile/web.
 8. Mark the item `[x]` only after explicit user approval.
+9. After an item is approved and marked complete, commit its updates and push them to the active Git workflow branch.
 
 Suggested opening prompt for a new chat:
 
