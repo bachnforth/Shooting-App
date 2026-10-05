@@ -24,6 +24,20 @@ def _bg(w, h):
     return im
 
 
+def cover_sprite(tg):
+    """Target art with a black hard cover over the right of the A-zone, through the shaded D-zone ring."""
+    t = tg.copy().convert('RGBA')
+    px = t.load()
+    mask = Image.new('L', t.size, 0)
+    ImageDraw.Draw(mask).polygon([(82, 25), (87, 25), (87, 23), (105, 23), (105, 25), (122, 25), (122, 87), (99, 108), (82, 108)], fill=255)
+    mk = mask.load()
+    for y in range(t.size[1]):
+        for x in range(t.size[0]):
+            if mk[x, y] and px[x, y][3] > 150:
+                px[x, y] = (6, 6, 6, 255)
+    return t
+
+
 class Camera:
     def __init__(self, pos, look, f, cx, cy):
         self.c = pos
@@ -114,14 +128,16 @@ def render_angled(spec, width, height, title='Angled view'):
                 d.text((qx, qy), label, font=F(16), fill=LIGHT, anchor='mm')
             flush()
         else:
-            x, y, name = obj
+            x, y, name = obj[0], obj[1], obj[2]
+            opts = obj[3] if len(obj) > 3 else {}
             bx, by = P2(x, y, 0)
             tx, ty = P2(x, y, 5.2)
             h = max(20, int(by - ty))
-            sp = tg.resize((int(tg.width * h / tg.height), h), Image.LANCZOS)
+            art = cover_sprite(tg) if opts.get('cover') else tg
+            sp = art.resize((int(tg.width * h / tg.height), h), Image.LANCZOS)
             ov.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
             d = ImageDraw.Draw(ov)
-            d.text((bx, by - sp.height - 12), name, font=F(22), fill=LIGHT, anchor='mm')
+            d.text((bx + opts.get('dx', 0), by - sp.height - 12 + opts.get('dy', 0)), name, font=F(22), fill=LIGHT, anchor='mm')
             flush()
     hd_ = spec.get('height_dim')
     if hd_:

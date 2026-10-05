@@ -177,6 +177,16 @@ for i,t_ in enumerate(legend):
     dd.text((14,ly+i*27),t_,font=F(17),fill=light if t_[0].isdigit() else gray,anchor='lm')
 dflush()
 detail=dbase.convert('RGB')
-final=Image.new('RGB',(DW,overview.size[1]+detail.size[1]))
-final.paste(overview,(0,0)); final.paste(detail,(0,overview.size[1]))
+import sys; sys.path.insert(0,'tools/setup-graphics')
+from angled import render_angled
+angled=render_angled({'camera':((-16,-16,13),(2.5,13,2.5),540),
+ 'area':[(0,0),(4,0),(4,12),(-8,12),(-8,8),(0,8)],
+ 'walls':[(4,4,4,12,8,'long wall'),(4,12,4,20,8,''),(-3,20,1,20,8,'4-ft wall')],
+ 'targets':[(-2,24,'T2'),(3,24,'T3',{'dx':6}),(6,19.2,'T4',{'cover':True,'dx':-4,'dy':-4}),(8,19.2,'T5',{'dx':8})],
+ 'footnote':'T1: 30 ft downrange of the front left corner.'},DW,400)
+parts=[angled,overview,detail]
+final=Image.new('RGB',(DW,sum(p_.size[1] for p_ in parts)))
+yy_=0
+for p_ in parts:
+    final.paste(p_,(0,yy_)); yy_+=p_.size[1]
 final.save('assets/ui/uspsa-25-02-setup.png'); print(final.size, round(final.size[0]/final.size[1],3))
