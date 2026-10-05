@@ -68,6 +68,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [~] The Roscoe Rattle (CM 13-04)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
+- [~] Let Him Cook (CM 25-03)
 
 ### Skill builders
 
@@ -204,3 +205,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-05: CM 25-02: removed the "Score your run" box above the scorecard (single-string stages no longer show a scoring-mode box at all; multi-string classifiers such as 03-09 keep their string-by-string / end-of-course choice), and rewrote the setup caption, which wrongly mentioned shortened labels: it now says the target icons are enlarged for readability and the lower panel magnifies the boxed area. Awaiting user review; not approved.
 - 2026-10-05: CM 25-02: removed the descriptive caption under the setup graphic; only the standard "Not to scale" safety line remains. Awaiting user review; not approved.
 - 2026-10-05: User approved CM 25-02 Look at Me I Am the Captain Now, including its one-string Comstock scorecard, class (D–GM) entry with a manually entered HHF, top-down setup graphic with the enlarged numbered target-area view, and the T4 hard cover. Marked QC-complete.
+- 2026-10-05: Began CM 25-03 Let Him Cook from its four-page brief. Rebuilt it as a one-string, 10-round, 50-point Comstock stage with five USPSA targets (best 2 hits per target score), handgun and PCC start positions at the start marks, make-ready note, setup notes (5-foot shoulders, start marks 18 inches apart and centered on the up-range fault line, 24 by 28 ft footprint), the Comstock scorecard and D–GM class entry reused from 25-02 (no preloaded HHF for the 25-series), and a top-down plan graphic with an enlarged, numbered target-row view and key. Positions were solved from the brief's floor outline and cross-checked against its printed dimensions and footprint: an inverted-L shooting area (22 ft wide by 4 ft deep plus a 4 ft by 12 ft column on the left), a long left wall (two 8-ft walls from 4 to 20 ft), lower and upper 8-ft walls at 4 and 12 ft, T1 through T4 on the 20-ft line, and T5 at 24 ft beyond the 4-ft line. Interpretations to confirm against the PDF: stand legs are used as the measurement points for the 1', 1', 4', and 12' marks, the 12' is read as T2's left leg to T4's left leg, and T5 is placed 22 to 24 ft across, which fills the stated footprint. The brief gives no magazine capacity, so the loadout shows the 10 scored hits. Awaiting user review; not approved.

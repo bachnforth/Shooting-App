@@ -51,6 +51,7 @@ const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
 const interactiveTrexAssessments = [
   'uspsa-classifier-03-09',
   'uspsa-classifier-25-02',
+  'uspsa-classifier-25-03',
   'imported-ap-standards',
   'imported-j3-standard',
   'imported-p1t-elite',
