@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw, ImageFont
 import glob, math
 # CM 25-04 We Did Our Homework. Top-down plan in feet. x right, y downrange. Positions solved from the brief's floor outline.
-S_=15.8; XMIN,XMAX,YMIN,YMAX=-5.4,24.6,-3.8,37.8
+S_=15.8; XMIN,XMAX,YMIN,YMAX=-5.4,24.6,-4.9,37.8
 W,H=int((XMAX-XMIN)*S_),int((YMAX-YMIN)*S_)
 def bgimg(w,h):
     im=Image.new('RGB',(w,h)); px=im.load()
@@ -92,18 +92,18 @@ o.flush()
 overview=o.base.convert('RGB')
 
 # ---------------- T1 hard cover panel ----------------
-PH=300
+PH=330
 pn=Image.new('RGB',(W,PH)); pn.paste(bgimg(W,PH),(0,0)); pd=ImageDraw.Draw(pn)
-pd.text((14,22),"T1 hard cover",font=F(22),fill=amber,anchor='lm'); pd.line((0,40,W,40),fill=line,width=2)
+pd.line((0,2,W,2),fill=line,width=2); pd.text((14,34),"T1 hard cover",font=F(22),fill=amber,anchor='lm'); pd.line((0,58,W,58),fill=line,width=2)
 th_=230; spr_=low.resize((int(low.width*th_/low.height),th_),Image.LANCZOS)
-sx_=24+26; pn_=pn.convert('RGBA'); pn_.paste(spr_,(sx_,56),spr_); pn=pn_.convert('RGB'); pd=ImageDraw.Draw(pn)
-ay=56+int(th_*70/207)
+sx_=24+26; pn_=pn.convert('RGBA'); pn_.paste(spr_,(sx_,76),spr_); pn=pn_.convert('RGB'); pd=ImageDraw.Draw(pn)
+ay=76+int(th_*70/207)
 pd.line((sx_-26,ay,sx_+spr_.width+26,ay),fill=amber,width=2)
 for (tx,fx) in ((sx_-26,sx_+10),):
     pass
 tx0=sx_+spr_.width+34
 for i,t_ in enumerate(["Black cover begins at","the bottom of the A-zone","and covers everything","below it.","","All targets: 5 ft to","the shoulders."]):
-    pd.text((tx0,84+i*25),t_,font=F(16),fill=light if i<4 else gray,anchor='lm')
+    pd.text((tx0,104+i*25),t_,font=F(16),fill=light if i<4 else gray,anchor='lm')
 cover=pn
 
 angled=render_oblique({
@@ -111,7 +111,7 @@ angled=render_oblique({
  'walls':[(0,4,0,12,8,''),(8,12,8,20,8,''),(8,20,16,20,8,'8-ft wall')],
  'targets':[(-3,12,'T1',{'cover':'low'}),(1,32,'T2'),(6,24,'T3'),(17,28,'T4'),(22,28,'T5')],
  'height_dim':(16,20,8),
- 'shear':0.55,'depth':1.6,'zs':0.8,
+ 'shear':-0.3,'depth':0.85,'zs':0.8,
  'footnote':'Gray panels are 8-ft-tall walls that block the view.'},W)
 parts=[overview,cover,angled]
 final=Image.new('RGB',(W,sum(p.size[1] for p in parts)))

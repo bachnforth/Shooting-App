@@ -208,7 +208,8 @@ def render_oblique(spec, width, title='Angled view'):
         ov = Image.new('RGBA', base.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
 
-    d.text((14, TOP / 2), title, font=F(22), fill=AMBER, anchor='lm')
+    d.line((0, 1, width, 1), fill=(125, 135, 130, 255), width=2)
+    d.text((14, TOP / 2 + 2), title, font=F(22), fill=AMBER, anchor='lm')
     d.line((0, TOP - 2, width, TOP - 2), fill=(125, 135, 130, 255), width=2)
     for ar in areas:
         fl = [P(*p) for p in ar]
