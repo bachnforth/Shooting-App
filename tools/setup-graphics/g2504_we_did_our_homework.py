@@ -59,7 +59,8 @@ dashed((-2,12),(-2,10.6)); dashed((0,12),(0,10.6)); arrow((-1.9,10.9),(-0.1,10.9
 dashed((0,12),(0,32)); arrow((-0.0,12.4),(0,31.6)); label((-0.5,22),'20 ft','rm')
 dashed((8,12),(8,10.2)); dashed((16,12),(16,10.2)); arrow((8.1,10.5),(15.9,10.5)); label((12,9.2),'8 ft')
 dashed((16,12),(18.3,12)); dashed((16,20),(18.3,20)); arrow((17.9,12.1),(17.9,19.9)); label((18.6,16),'8 ft','lm')
-dashed((8,20),(8,22.6)); arrow((7.05,22.6),(7.95,22.6),w=3); label((6.6,22.6),'1 ft','rm',size=20)
+# 1 ft: T3's right leg to the line of the upper left wall (drawn up to T3's row), framed by two ground guides
+dashed((8,20),(8,24.3),col=amber,w=2); dashed((7,24),(7,22.0),col=amber,w=2); arrow((7.04,22.9),(7.96,22.9)); label((6.7,22.9),'1 ft','rm',size=22)
 dashed((8,20),(3.2,20)); dashed((7,24),(3.2,24)); arrow((3.6,20.1),(3.6,23.9)); label((3.2,22),'4 ft','rm')
 # 5 ft: centre to centre, measured above the target names so it cannot be mistaken for anything on the floor
 bx4,by4=U(17,28); bx5,by5=U(22,28); ytop=by4-TH-16-18; ya=ytop-26
