@@ -24,21 +24,21 @@ Last updated: 2026-10-05
 
 ### Assessments
 
-- [x] T.REX ARMS 50-Round Pistol COF
-- [x] T.REX ARMS 50-Round Carbine COF
-- [x] T.REX ARMS Carry Pistol Assessment
-- [x] T.REX ARMS Close Quarters Rifle Assessment
-- [x] T.REX ARMS Scrambler Assessment
-- [x] T.REX ARMS Secondary Pistol Assessment — approved using the written 58-round course
-- [x] T.REX ARMS Intermediate Carbine Assessment
-- [x] Xray Alpha CQB Assessment
+- [~] T.REX ARMS 50-Round Pistol COF
+- [~] T.REX ARMS 50-Round Carbine COF
+- [~] T.REX ARMS Carry Pistol Assessment
+- [~] T.REX ARMS Close Quarters Rifle Assessment
+- [~] T.REX ARMS Scrambler Assessment
+- [~] T.REX ARMS Secondary Pistol Assessment — approved using the written 58-round course
+- [~] T.REX ARMS Intermediate Carbine Assessment
+- [~] Xray Alpha CQB Assessment
 
 ### Cold starts
 
-- [x] IBX Tactical Cold Start
-- [x] T1C Cold Start
-- [x] P1T Pistol Cold Standard
-- [x] P1T Pistol Cold Standard V2
+- [~] IBX Tactical Cold Start
+- [~] T1C Cold Start
+- [~] P1T Pistol Cold Standard
+- [~] P1T Pistol Cold Standard V2
 
 ### Multi-stage standards
 
@@ -46,7 +46,7 @@ Last updated: 2026-10-05
 - [~] J3 Tactical Pistol Standards
 - [~] P1T Elite Performance Standards
 - [~] Raven Wing Limited Patch Standards
-- [x] Norstar Tier 1 Challenge
+- [~] Norstar Tier 1 Challenge
 - [~] PMM Warm-Up
 
 ### Other standards
@@ -66,9 +66,9 @@ Last updated: 2026-10-05
 All 63 official USPSA classifier stage briefs are bundled in `assets/resources/USPSA/` and registered in `src/data/classifierResources.ts`; every classifier's source button opens its own bundled brief. Only classifiers listed with a status below have been rebuilt from their brief; the rest still show placeholder course text.
 
 - [~] The Roscoe Rattle (CM 13-04)
-- [x] On the Move (CM 03-09)
-- [x] Look at Me I Am the Captain Now (CM 25-02)
-- [x] Let Him Cook (CM 25-03)
+- [~] On the Move (CM 03-09)
+- [~] Look at Me I Am the Captain Now (CM 25-02)
+- [~] Let Him Cook (CM 25-03)
 - [~] We Did Our Homework (CM 25-04)
 
 ### Skill builders
@@ -225,3 +225,5 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-09: CM 25-02 (approved; presentation revised at the user's request to match 25-04): replaced its three-part setup graphic (plan, numbered enlarged row with key, angled view) with two drawings in the 03-09 / 25-04 style: the whole stage as one oblique drawing (shooting area, long wall, 4-ft wall, T1 through T5, T2's aim line, and the 30, 12, 8, 8, 4, 4, 8, 8 ft dimensions), then "Target area, enlarged" in the same style with every measurement labeled directly on the drawing (4, 3, 4, 3, 1, 1, 3 ft), so the numbered key is no longer needed. Scorecard, class entry, course text, and measurements are unchanged. Awaiting user review of the new graphic.
 - 2026-10-09: Unified the setup graphics for every classifier with walls or vision barriers (03-09, 25-02, 25-03, 25-04) at the user's request, adding: soft ground shadows under stands and walls; a 5 ft 10 in person silhouette at the start point for scale; and (25-02, 25-03, 25-04) a faint 4-ft floor grid plus amber shading of the floor that is out of sight from the start X, computed from each stage's walls. The shared drawing code is `tools/setup-graphics/scene.py`; `g2502`, `g2503`, and `g2504` are built on it. 25-03 and 25-02 were redrawn in the 25-04 style (whole stage as one oblique drawing, then the target row enlarged with each measurement labeled directly; the numbered keys are gone). 03-09 keeps its hand-built layout and gets only the shadows and the person, because its drawing is not built from true floor coordinates, so a computed grid or blocked-view shading would not be accurate. Correction found while building this: the brief's T2 "4' Wall" on 25-02 is a 4 ft wide, 4 ft tall panel (it sits below T2's head in the build diagram), not 8 ft tall as the earlier drawings showed; it is now drawn at 4 ft and, being lower than a shooter's eyes, is not shaded as a blocked area. Approved items 03-09, 25-02, and 25-03 changed in presentation only; their text, scorecards, and measurements are unchanged. Awaiting user review of all four.
 - 2026-10-09: CM 25-02 (approved; presentation only): in the enlarged target area, the 3 ft and 1 ft measurements between T2 and T3 now name the three guide lines they span ("T2's center", "wall's right end", "T3's near leg"), with the numbers under the arrows. Measurements unchanged. Awaiting user review.
+- 2026-10-09: At the user's request, retracted every approval: all 16 previously checked items (T.REX 50-Round Pistol and Carbine COFs, Carry Pistol, Close Quarters Rifle, Scrambler, Secondary Pistol, Intermediate Carbine, Xray Alpha CQB, IBX Tactical Cold Start, T1C Cold Start, P1T Pistol Cold Standard and V2, Norstar Tier 1 Challenge, and classifiers 03-09, 25-02, and 25-03) are now `[~]` in review. Nothing about their content changed; each needs the user's explicit re-approval.
+- 2026-10-09: Removed two of the three graphic additions at the user's request: the person silhouette (it could be read as a required start position) and the amber blocked-view shading. The ground shadows and faint floor grid stay. Regenerated 03-09 (shadows only), 25-02, 25-03, and 25-04. 25-03 shows its two brief-required start marks (X, 18 in apart) in place of the person; 25-04 and 25-02 say "start anywhere" in text only. `scene.py` still contains the `person` and `blocked` helpers but no stage uses them. Awaiting user review of all four.
