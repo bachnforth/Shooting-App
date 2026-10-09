@@ -1,11 +1,19 @@
 // High Hit Factors (HHF) by classifier and division, taken from the USPSA Classifier Committee's
 // "Recommended High Hit Factors and Classification System Updates" (2025-03-23), Appendix B.
 // These are the recommended values, and the committee plans semi-annual recalculations, so the app lets
-// the shooter override any value. CM 25-03 uses the later division HHFs published for that classifier.
+// the shooter override any value. The 25-series stages use the division HHFs published with the 25-series release (Nov 2025). Limited 10, Production Optics and PCC Optics are not app divisions yet.
 export const classifierHhfSource = 'USPSA Classifier Committee recommended HHFs, March 2025';
 
 export const classifierHhfSourceByStage: Partial<Record<string, string>> = {
+  '25-01': 'published 25-series division HHFs',
+  '25-02': 'published 25-series division HHFs',
   '25-03': 'published CM 25-03 division HHFs',
+  '25-04': 'published 25-series division HHFs',
+  '25-05': 'published 25-series division HHFs',
+  '25-06': 'published 25-series division HHFs',
+  '25-07': 'published 25-series division HHFs',
+  '25-08': 'published 25-series division HHFs',
+  '25-09': 'published 25-series division HHFs',
 };
 
 export const classifierHhf: Record<string, Partial<Record<string, number>>> = {
@@ -51,7 +59,15 @@ export const classifierHhf: Record<string, Partial<Record<string, number>>> = {
   '24-06': { 'Open': 12.5441, 'Limited': 9.5424, 'Carry Optics': 11.0953, 'Limited Optics': 11.0953, 'Single Stack': 7.5102, 'Production': 8.5693, 'Revolver': 5.9393, 'PCC': 11.8618 },
   '24-08': { 'Open': 13.5619, 'Limited': 9.4982, 'Carry Optics': 10.6907, 'Limited Optics': 10.6907, 'Single Stack': 8.8833, 'Production': 9.3193, 'Revolver': 6.7558, 'PCC': 13.0223 },
   '24-09': { 'Open': 11.4304, 'Limited': 9.9065, 'Carry Optics': 10.4636, 'Limited Optics': 10.4636, 'Single Stack': 9.0835, 'Production': 9.3329, 'Revolver': 6.8147, 'PCC': 11.5656 },
+  '25-01': { 'Open': 9.2812, 'Limited': 7.6527, 'Carry Optics': 8.5128, 'Limited Optics': 8.5538, 'Single Stack': 7.5419, 'Production': 7.3759, 'Revolver': 6.985, 'PCC': 8.9521 },
+  '25-02': { 'Open': 12.4125, 'Limited': 10.2152, 'Carry Optics': 11.0651, 'Limited Optics': 11.1723, 'Single Stack': 10.0004, 'Production': 9.6781, 'Revolver': 7.7845, 'PCC': 12.5472 },
   '25-03': { 'Open': 9.8129, 'Limited': 8.7256, 'Carry Optics': 8.9237, 'Limited Optics': 8.9444, 'Single Stack': 8.5539, 'Production': 8.2964, 'Revolver': 7.6029, 'PCC': 9.6401 },
+  '25-04': { 'Open': 11.9649, 'Limited': 10.3056, 'Carry Optics': 11.0002, 'Limited Optics': 11.0666, 'Single Stack': 10.1311, 'Production': 9.8695, 'Revolver': 7.8174, 'PCC': 12.0474 },
+  '25-05': { 'Open': 11.1036, 'Limited': 9.0106, 'Carry Optics': 10.2233, 'Limited Optics': 10.2836, 'Single Stack': 8.8741, 'Production': 8.6692, 'Revolver': 8.4736, 'PCC': 11.3185 },
+  '25-06': { 'Open': 11.478, 'Limited': 10.2289, 'Carry Optics': 10.4033, 'Limited Optics': 10.4876, 'Single Stack': 10.025, 'Production': 9.7193, 'Revolver': 8.5997, 'PCC': 11.3411 },
+  '25-07': { 'Open': 11.6012, 'Limited': 10.1338, 'Carry Optics': 11.0451, 'Limited Optics': 11.1059, 'Single Stack': 9.9882, 'Production': 9.7699, 'Revolver': 7.6885, 'PCC': 12.1574 },
+  '25-08': { 'Open': 11.2412, 'Limited': 9.8933, 'Carry Optics': 10.2897, 'Limited Optics': 10.3451, 'Single Stack': 9.6695, 'Production': 9.3338, 'Revolver': 8.5292, 'PCC': 11.9314 },
+  '25-09': { 'Open': 9.0938, 'Limited': 7.4733, 'Carry Optics': 7.8967, 'Limited Optics': 8.0341, 'Single Stack': 7.325, 'Production': 7.1025, 'Revolver': 6.544, 'PCC': 10.0262 },
   '99-08': { 'Open': 10.248, 'Limited': 8.9179, 'Carry Optics': 9.1872, 'Limited Optics': 9.199, 'Single Stack': 8.8712, 'Production': 8.6815, 'Revolver': 6.9174, 'PCC': 10.2665 },
   '99-10': { 'Open': 10.7383, 'Limited': 9.464, 'Carry Optics': 9.5108, 'Limited Optics': 9.6792, 'Single Stack': 8.8809, 'Production': 9.6784, 'Revolver': 7.2673, 'PCC': 11.1087 },
   '99-11': { 'Open': 12.1268, 'Limited': 10.5552, 'Carry Optics': 10.3391, 'Limited Optics': 10.5956, 'Single Stack': 9.9873, 'Production': 10.1008, 'Revolver': 7.7012, 'PCC': 12.6276 },
