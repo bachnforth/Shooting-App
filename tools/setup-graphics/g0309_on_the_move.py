@@ -36,8 +36,10 @@ def sprite(h,dim=1.0):
     if dim!=1.0:
         a=s.split()[3]; s=ImageEnhance.Brightness(s.convert('RGB')).enhance(dim).convert('RGBA'); s.putalpha(a)
     return s
+def shadow(x,y,w):
+    lay=Image.new('RGBA',img.size,(0,0,0,0)); ImageDraw.Draw(lay).ellipse((x-w,y-9,x+w,y+9),fill=(0,0,0,120)); img.paste(Image.alpha_composite(img.convert('RGBA'),lay).convert('RGB'))
 def place(cx,base_y,h,label=None,dim=1.0,ly=None):
-    s=sprite(h,dim); x,y=T(cx,base_y); img.paste(s,(int(x-s.width/2),int(y-s.height)),s)
+    s=sprite(h,dim); x,y=T(cx,base_y); shadow(x,y,s.width*0.62); img.paste(s,(int(x-s.width/2),int(y-s.height)),s)
     if label: d.text((x,y-s.height-18),label,font=F(30),fill=light,anchor='mm')
 # T1 / T4 on the 10 ft line
 place(525,437,118,'T1'); place(1098,437,118,'T4')
@@ -48,6 +50,8 @@ cxm=T(860,187)[0]; xa=(cxm-24,62); xb=(cxm+24,98); xc=(cxm+24,62); xd=(cxm-24,98
 d.line((*xa,*xb),fill=amber,width=6); d.line((*xc,*xd),fill=amber,width=6)
 d.text(T(860,-8),'No-shoot',font=F(26),fill=amber,anchor='mm')
 # vision barriers (oblique panels)
+for sh_ in ([(583,650),(620,437),(655,447),(620,662)],[(983,650),(1020,437),(1055,447),(1020,662)]):
+    lay=Image.new('RGBA',img.size,(0,0,0,0)); ImageDraw.Draw(lay).polygon(P(sh_),fill=(0,0,0,100)); img.paste(Image.alpha_composite(img.convert('RGBA'),lay).convert('RGB')); d=ImageDraw.Draw(img)
 for pts in ([(620,250),(620,437),(583,650),(583,437)],[(1007,250),(1020,437),(983,650),(983,437)]):
     d.polygon(P(pts),fill=(150,153,148),outline=(232,234,228))
     d.line(P([pts[0],pts[3]]),fill=(232,234,228),width=2)
@@ -76,4 +80,12 @@ arrow((580,1105),(832,1105)); d.text(T(706,1148),'8 ft',font=F(26),fill=amber,an
 # 4 ft along the right edge
 dashed((852,937),(912,937),line); dashed((832,1062),(892,1062),line)
 arrow((902,945),(882,1054)); d.text(T(930,1000),'4 ft',font=F(26),fill=amber,anchor='lm')
+# person for scale: 5 ft 10 in, with the barrier height (8 ft = 187 px) as the yardstick
+bx_,by_=T(716,1052); h_=int(187*SC/0.74*5.83/8*0.74) if False else int(5.83/8*187*SC)
+lay=Image.new('RGBA',img.size,(0,0,0,0)); ld=ImageDraw.Draw(lay)
+ld.ellipse((bx_-26,by_-8,bx_+26,by_+8),fill=(0,0,0,130))
+body=[(-0.11,-0.80),(-0.17,-0.78),(-0.20,-0.52),(-0.15,-0.50),(-0.12,-0.62),(-0.09,-0.55),(-0.09,0),(-0.01,0),(0,-0.42),(0.01,0),(0.09,0),(0.09,-0.55),(0.12,-0.62),(0.15,-0.50),(0.20,-0.52),(0.17,-0.78),(0.11,-0.80)]
+ld.polygon([(bx_+u*h_,by_+v*h_) for u,v in body],fill=(196,200,194,235),outline=(60,66,62))
+ld.ellipse((bx_-0.075*h_,by_-0.975*h_,bx_+0.075*h_,by_-0.825*h_),fill=(196,200,194,235),outline=(60,66,62))
+img.paste(Image.alpha_composite(img.convert('RGBA'),lay).convert('RGB'))
 img.save('assets/ui/uspsa-03-09-setup.png'); print(img.size, round(img.size[0]/img.size[1],3))

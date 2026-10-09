@@ -1,0 +1,115 @@
+"""Shared oblique setup-drawing toolkit (the 03-09 / 25-0x look).
+Feet: x right, y downrange from the front of the shooting area. Walls are tall panels, targets stand upright,
+dimensions run along the slanted depth lines. Extras used on every stage that has vision barriers:
+  grid()            faint floor grid every 4 ft
+  shadow_*()        soft ground shadows under stands and walls
+  blocked(S, walls) amber shading of the floor that is out of sight from the point S (what the walls hide)
+  person(S)         5 ft 10 in silhouette at the start point, for scale
+"""
+from PIL import Image, ImageDraw, ImageFont
+import glob, math, sys
+sys.path.insert(0, 'tools/setup-graphics')
+from angled import cover_sprite
+W = 660; SH = -0.17; DEP = 0.8; ZS = 0.75
+fb = [p for p in glob.glob('/usr/share/fonts/**/*.ttf', recursive=True) if 'Bold' in p and 'LiberationSans-' in p][0]
+F = lambda n: ImageFont.truetype(fb, n)
+amber = (246, 173, 40); light = (222, 224, 218); gray = (150, 152, 146); line = (125, 135, 130)
+tg = Image.open('assets/ui/uspsa-target-trex-standard.png').crop((14, 10, 139, 217))
+cov_right = cover_sprite(tg); cov_low = cover_sprite(tg, 'low')
+
+
+class Scene:
+    def __init__(s, H, S, OX, OY, title=None, YO=0):
+        s.H, s.S, s.OX, s.OY, s.YO = H, S, OX, OY, YO
+        s.img = Image.new('RGB', (W, H)); px = s.img.load()
+        for y in range(H):
+            for x in range(W):
+                t = min(1, math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2)))
+                px[x, y] = (int(12 - 8 * t), int(30 - 17 * t), int(26 - 17 * t))
+        s.d = ImageDraw.Draw(s.img, 'RGBA'); s.TH = int(5.2 * ZS * S)
+        if title:
+            s.d.line((0, 1, W, 1), fill=line, width=2); s.d.text((14, 22), title, font=F(22), fill=amber, anchor='lm'); s.d.line((0, 40, W, 40), fill=line, width=2)
+
+    def U(s, x, y, z=0): return (s.OX + (x + SH * y) * s.S, s.OY - ((y - s.YO) * DEP + z * ZS) * s.S)
+    def poly(s, pts, fill=None, outline=None, w=2): 
+        P = [s.U(*p) for p in pts]
+        if fill: s.d.polygon(P, fill=fill)
+        if outline: s.d.line(P + [P[0]], fill=outline, width=w)
+
+    def dashed(s, p0, p1, col=line, dash=12, gap=8, w=2):
+        (x0, y0), (x1, y1) = s.U(*p0), s.U(*p1); L = math.hypot(x1 - x0, y1 - y0)
+        if L == 0: return
+        n = int(L // (dash + gap)) + 1; ux, uy = (x1 - x0) / L, (y1 - y0) / L
+        for i in range(n):
+            a = i * (dash + gap); b = min(L, a + dash); s.d.line((x0 + ux * a, y0 + uy * a, x0 + ux * b, y0 + uy * b), fill=col, width=w)
+
+    def head(s, tip, frm, col=amber, sz=11):
+        (tx, ty), (fx, fy) = tip, frm; a = math.atan2(ty - fy, tx - fx)
+        s.d.polygon([(tx, ty), (tx - sz * math.cos(a - 0.4), ty - sz * math.sin(a - 0.4)), (tx - sz * math.cos(a + 0.4), ty - sz * math.sin(a + 0.4))], fill=col)
+
+    def arrow(s, p0, p1, w=3, sz=11):
+        a, b = s.U(*p0), s.U(*p1); s.d.line((*a, *b), fill=amber, width=w); s.head(b, a, sz=sz); s.head(a, b, sz=sz)
+
+    def label(s, p, t, anchor='mm', size=22, col=amber): s.d.text(s.U(*p), t, font=F(size), fill=col, anchor=anchor)
+
+    # ---- floor extras ----
+    def grid(s, x0, x1, y0, y1, step=4):
+        col = (120, 140, 132, 26)
+        for x in range(int(x0), int(x1) + 1, step): s.d.line((*s.U(x, y0), *s.U(x, y1)), fill=col, width=1)
+        for y in range(int(y0), int(y1) + 1, step): s.d.line((*s.U(x0, y), *s.U(x1, y)), fill=col, width=1)
+
+    def area(s, pts):
+        s.poly(pts, fill=(40, 44, 42, 255), outline=(205, 207, 200))
+
+    def blocked(s, S0, walls, ymax):
+        """Shade the floor behind each wall as seen from S0 (x, y). walls: [(x0,y0,x1,y1)]."""
+        for w in walls:
+            x0, y0, x1, y1 = w[:4]
+            if len(w) > 4 and w[4] < 7: continue  # a low wall only hides part of a target, so it is not shaded
+            a, b = (x0, y0), (x1, y1)
+            if a[1] > b[1]: a, b = b, a
+            if b[1] <= S0[1] + 0.6: continue
+            if a[1] < S0[1] + 0.6:  # clip the part that is level with or behind the viewer
+                t = (S0[1] + 0.6 - a[1]) / (b[1] - a[1]); a = (a[0] + t * (b[0] - a[0]), S0[1] + 0.6)
+            far = []
+            for p in (b, a):
+                k = (ymax - p[1]) / (p[1] - S0[1]); far.append((p[0] + k * (p[0] - S0[0]), ymax))
+            zone = [a, b, far[0], far[1]]
+            s.poly(zone, fill=(246, 173, 40, 46))
+            s.dashed(b, far[0], (246, 173, 40, 150), dash=9, gap=7, w=2); s.dashed(a, far[1], (246, 173, 40, 150), dash=9, gap=7, w=2)
+
+    def shadow_target(s, x, y):
+        cx, cy = s.U(x, y); rx, ry = 1.5 * s.S, 0.42 * s.S
+        s.d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=(0, 0, 0, 120))
+
+    def shadow_wall(s, x0, y0, x1, y1):
+        s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
+
+    # ---- objects ----
+    def target(s, x, y, name, cover=None, dx=0, shadow=True):
+        if shadow: s.shadow_target(x, y)
+        art = cov_low if cover == 'low' else cov_right if cover else tg
+        sp = art.resize((int(tg.width * s.TH / tg.height), s.TH), Image.LANCZOS)
+        bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+        s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
+
+    def wall(s, x0, y0, x1, y1, h=8, a=235, shadow=True):
+        if shadow: s.shadow_wall(x0, y0, x1, y1)
+        q = [s.U(x0, y0), s.U(x1, y1), s.U(x1, y1, h), s.U(x0, y0, h)]
+        s.d.polygon(q, fill=(150, 153, 148, a)); s.d.line(q + [q[0]], fill=(232, 234, 228), width=2)
+
+    def person(s, p):
+        bx, by = s.U(*p); h = 5.83 * ZS * s.S
+        s.d.ellipse((bx - 0.55 * s.S, by - 0.16 * s.S, bx + 0.55 * s.S, by + 0.16 * s.S), fill=(0, 0, 0, 130))
+        body = [(-0.11, -0.80), (-0.17, -0.78), (-0.20, -0.52), (-0.15, -0.50), (-0.12, -0.62), (-0.09, -0.55), (-0.09, 0), (-0.01, 0), (0, -0.42), (0.01, 0),
+                (0.09, 0), (0.09, -0.55), (0.12, -0.62), (0.15, -0.50), (0.20, -0.52), (0.17, -0.78), (0.11, -0.80)]
+        P = [(bx + u * h, by + v * h) for u, v in body]
+        s.d.polygon(P, fill=(196, 200, 194, 235), outline=(60, 66, 62)); 
+        s.d.ellipse((bx - 0.075 * h, by - 0.975 * h, bx + 0.075 * h, by - 0.825 * h), fill=(196, 200, 194, 235), outline=(60, 66, 62))
+        s.d.text((bx, by + 18), 'X', font=F(20), fill=amber, anchor='mm')
+
+
+def stack(parts, out):
+    final = Image.new('RGB', (W, sum(p.size[1] for p in parts))); y = 0
+    for p in parts: final.paste(p, (0, y)); y += p.size[1]
+    final.save(out); print(out, final.size, round(final.size[0] / final.size[1], 3))

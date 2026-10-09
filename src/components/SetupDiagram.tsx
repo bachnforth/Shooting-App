@@ -52,16 +52,15 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-25-04': {
     asset: require('../../assets/ui/uspsa-25-04-setup.png'),
-    aspectRatio: 0.776,
+    aspectRatio: 0.71,
   },
   'uspsa-classifier-25-03': {
     asset: require('../../assets/ui/uspsa-25-03-setup.png'),
-    aspectRatio: 0.337,
-    maxWidth: 420,
+    aspectRatio: 0.539,
   },
   'uspsa-classifier-25-02': {
     asset: require('../../assets/ui/uspsa-25-02-setup.png'),
-    aspectRatio: 0.359,
+    aspectRatio: 0.351,
   },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),
