@@ -69,7 +69,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
-- [ ] We Did Our Homework (CM 25-04) — in review
+- [~] We Did Our Homework (CM 25-04)
 
 ### Skill builders
 
