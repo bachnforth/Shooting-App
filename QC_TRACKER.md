@@ -24,21 +24,21 @@ Last updated: 2026-10-05
 
 ### Assessments
 
-- [~] T.REX ARMS 50-Round Pistol COF
-- [~] T.REX ARMS 50-Round Carbine COF
-- [~] T.REX ARMS Carry Pistol Assessment
-- [~] T.REX ARMS Close Quarters Rifle Assessment
-- [~] T.REX ARMS Scrambler Assessment
-- [~] T.REX ARMS Secondary Pistol Assessment — approved using the written 58-round course
-- [~] T.REX ARMS Intermediate Carbine Assessment
-- [~] Xray Alpha CQB Assessment
+- [x] T.REX ARMS 50-Round Pistol COF
+- [x] T.REX ARMS 50-Round Carbine COF
+- [x] T.REX ARMS Carry Pistol Assessment
+- [x] T.REX ARMS Close Quarters Rifle Assessment
+- [x] T.REX ARMS Scrambler Assessment
+- [x] T.REX ARMS Secondary Pistol Assessment — approved using the written 58-round course
+- [x] T.REX ARMS Intermediate Carbine Assessment
+- [x] Xray Alpha CQB Assessment
 
 ### Cold starts
 
-- [~] IBX Tactical Cold Start
-- [~] T1C Cold Start
-- [~] P1T Pistol Cold Standard
-- [~] P1T Pistol Cold Standard V2
+- [x] IBX Tactical Cold Start
+- [x] T1C Cold Start
+- [x] P1T Pistol Cold Standard
+- [x] P1T Pistol Cold Standard V2
 
 ### Multi-stage standards
 
@@ -46,7 +46,7 @@ Last updated: 2026-10-05
 - [~] J3 Tactical Pistol Standards
 - [~] P1T Elite Performance Standards
 - [~] Raven Wing Limited Patch Standards
-- [~] Norstar Tier 1 Challenge
+- [x] Norstar Tier 1 Challenge
 - [~] PMM Warm-Up
 
 ### Other standards
@@ -227,3 +227,5 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-09: CM 25-02 (approved; presentation only): in the enlarged target area, the 3 ft and 1 ft measurements between T2 and T3 now name the three guide lines they span ("T2's center", "wall's right end", "T3's near leg"), with the numbers under the arrows. Measurements unchanged. Awaiting user review.
 - 2026-10-09: At the user's request, retracted every approval: all 16 previously checked items (T.REX 50-Round Pistol and Carbine COFs, Carry Pistol, Close Quarters Rifle, Scrambler, Secondary Pistol, Intermediate Carbine, Xray Alpha CQB, IBX Tactical Cold Start, T1C Cold Start, P1T Pistol Cold Standard and V2, Norstar Tier 1 Challenge, and classifiers 03-09, 25-02, and 25-03) are now `[~]` in review. Nothing about their content changed; each needs the user's explicit re-approval.
 - 2026-10-09: Removed two of the three graphic additions at the user's request: the person silhouette (it could be read as a required start position) and the amber blocked-view shading. The ground shadows and faint floor grid stay. Regenerated 03-09 (shadows only), 25-02, 25-03, and 25-04. 25-03 shows its two brief-required start marks (X, 18 in apart) in place of the person; 25-04 and 25-02 say "start anywhere" in text only. `scene.py` still contains the `person` and `blocked` helpers but no stage uses them. Awaiting user review of all four.
+
+- 2026-10-09: Clarification from the user: only the classifiers were meant to be retracted. Restored `[x]` on the 13 non-classifier items (the eight T.REX / Xray Alpha assessments, IBX Tactical Cold Start, T1C Cold Start, both P1T Pistol Cold Standards, and Norstar Tier 1 Challenge). Classifiers 03-09, 25-02, and 25-03 stay `[~]` in review, and 25-04 and 13-04 remain in review.
