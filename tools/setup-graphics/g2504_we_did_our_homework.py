@@ -42,6 +42,8 @@ d.multiline_text(U(4,4),'',font=F(18)) if False else None
 def wall(x0,y0,x1,y1,h=8):
     q=[U(x0,y0),U(x1,y1),U(x1,y1,h),U(x0,y0,h)]
     d.polygon(q,fill=(150,153,148,235)); d.line(q+[q[0]],fill=(232,234,228),width=2)
+# 8 ft from the back wall's right end to T4's left leg: measured out to the right, clear of the walls
+dashed((16,20),(24.4,20)); dashed((16,28),(24.4,28)); arrow((24,20.2),(24,27.8)); label((23.6,24),'8 ft','rm')
 # draw far things first
 target(1,32,'T2')
 target(17,28,'T4'); target(22,28,'T5')
@@ -59,7 +61,6 @@ dashed((8,12),(8,10.2)); dashed((16,12),(16,10.2)); arrow((8.1,10.5),(15.9,10.5)
 dashed((16,12),(18.3,12)); dashed((16,20),(18.3,20)); arrow((17.9,12.1),(17.9,19.9)); label((18.6,16),'8 ft','lm')
 dashed((8,20),(8,22.6)); arrow((7.05,22.6),(7.95,22.6),w=3); label((6.6,22.6),'1 ft','rm',size=20)
 dashed((8,20),(3.2,20)); dashed((7,24),(3.2,24)); arrow((3.6,20.1),(3.6,23.9)); label((3.2,22),'4 ft','rm')
-dashed((16,20),(16.9,20)); dashed((16,28),(16.9,28)); arrow((16.6,20.2),(16.6,27.8)); label((17.2,24),'8 ft','lm')
 arrow((17,26.7),(22,26.7)); label((19.5,25.6),'5 ft')
 label((-3,10.4),'hard cover','mm',size=19,col=gray) if False else None
 d.text((14,H-34),'Gray panels are 8-ft walls. T1 hard cover starts at the bottom of the A-zone.',font=F(15),fill=gray,anchor='lm')
