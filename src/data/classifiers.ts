@@ -208,6 +208,36 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       ],
     };
   }
+  if (stage === '25-04') {
+    return {
+      id: 'uspsa-classifier-25-04',
+      name,
+      category: 'Movement',
+      description: 'USPSA classifier 25-04. A 10-round, 50-point Comstock stage fired from two shooting areas at five USPSA targets, with vision barriers and a hard cover on T1.',
+      courseOfFire: 'String 1: On the audible start signal, engage the targets from within the shooting area.',
+      distanceYards: 0,
+      rounds: 10,
+      scoring: 'Hit Factor',
+      builtIn: true,
+      collection: 'Classifier',
+      targetFormat: 'USPSA/IPSC',
+      source: 'USPSA · official CM 25-04 stage brief',
+      resourceId: 'uspsa-brief-25-04',
+      sourceUrl: 'https://uspsa.org/viewer/pdf/25-04.pdf',
+      stageNumber: '25-04',
+      classifierMovement: 'Dynamic',
+      classifierTargetType: 'Paper only',
+      paperTargets: 5,
+      steelTargets: 0,
+      totalTargets: 5,
+      startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
+      scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.',
+      setupNotes: 'All targets are set 5 feet to the shoulders. The hard cover on T1 lines up with the bottom of the A-zone. Stage footprint: 27 ft wide by 32 ft deep; suggested minimum bay 30 ft by 35 ft.',
+      loadout: [
+        { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
+      ],
+    };
+  }
   return {
     id: `uspsa-classifier-${stage}`,
     name,

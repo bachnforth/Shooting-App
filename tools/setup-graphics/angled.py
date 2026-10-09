@@ -24,15 +24,23 @@ def _bg(w, h):
     return im
 
 
-def cover_sprite(tg):
-    """Target art with a black hard cover over the right of the A-zone, through the shaded D-zone ring."""
+def cover_sprite(tg, kind=True):
+    """Target art with a black hard cover. Default: over the right of the A-zone, through the shaded D-zone ring.
+    kind='low': everything below the bottom of the A-zone (full width), stand legs left uncovered."""
     t = tg.copy().convert('RGBA')
     px = t.load()
     mask = Image.new('L', t.size, 0)
-    ImageDraw.Draw(mask).polygon([(82, 25), (87, 25), (87, 23), (105, 23), (105, 25), (122, 25), (122, 87), (99, 108), (82, 108)], fill=255)
+    if kind == 'low':
+        poly = [(3, 70), (117, 70), (117, 86), (97, 108), (27, 108), (3, 86)]
+    else:
+        poly = [(82, 25), (87, 25), (87, 23), (105, 25 - 2), (105, 25), (122, 25), (122, 87), (99, 108), (82, 108)]
+        poly = [(82, 25), (87, 25), (87, 23), (105, 23), (105, 25), (122, 25), (122, 87), (99, 108), (82, 108)]
+    ImageDraw.Draw(mask).polygon(poly, fill=255)
     mk = mask.load()
     for y in range(t.size[1]):
         for x in range(t.size[0]):
+            if kind == 'low' and y >= 92 and (x < 22 or x > 98):
+                continue
             if mk[x, y] and px[x, y][3] > 150:
                 px[x, y] = (6, 6, 6, 255)
     return t
@@ -170,7 +178,8 @@ def render_oblique(spec, width, title='Angled view'):
     def unit(x, y, z=0):
         return (x + y * shear, -(y * dscale + z * zs))
 
-    pts = [unit(*p) for p in spec['area']]
+    areas = spec.get('areas') or [spec['area']]
+    pts = [unit(*p) for ar in areas for p in ar]
     for (x0, y0, x1, y1, h, _l) in spec['walls']:
         pts += [unit(x0, y0), unit(x1, y1), unit(x0, y0, h), unit(x1, y1, h)]
     for t in spec['targets']:
@@ -201,9 +210,10 @@ def render_oblique(spec, width, title='Angled view'):
 
     d.text((14, TOP / 2), title, font=F(22), fill=AMBER, anchor='lm')
     d.line((0, TOP - 2, width, TOP - 2), fill=(125, 135, 130, 255), width=2)
-    fl = [P(*p) for p in spec['area']]
-    d.polygon(fl, fill=(44, 48, 46, 255))
-    d.line(fl + [fl[0]], fill=(205, 207, 200, 255), width=3)
+    for ar in areas:
+        fl = [P(*p) for p in ar]
+        d.polygon(fl, fill=(44, 48, 46, 255))
+        d.line(fl + [fl[0]], fill=(205, 207, 200, 255), width=3)
     for (sx, sy) in spec.get('start_marks', []):
         x, y = P(sx, sy)
         d.text((x, y), 'X', font=F(20), fill=AMBER, anchor='mm')
@@ -232,7 +242,7 @@ def render_oblique(spec, width, title='Angled view'):
             bx, by = P(x, y, 0)
             tx, ty = P(x, y, th)
             h = max(20, int(by - ty))
-            art = cover_sprite(tg) if opts.get('cover') else tg
+            art = cover_sprite(tg, opts['cover']) if opts.get('cover') else tg
             sp = art.resize((int(tg.width * h / tg.height), h), Image.LANCZOS)
             d.bitmap((0, 0), Image.new('1', (1, 1), 0))
             ov.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
