@@ -67,7 +67,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 
 - [~] The Roscoe Rattle (CM 13-04)
 - [x] On the Move (CM 03-09)
-- [~] Look at Me I Am the Captain Now (CM 25-02)
+- [x] Look at Me I Am the Captain Now (CM 25-02)
 - [~] Let Him Cook (CM 25-03)
 - [x] We Did Our Homework (CM 25-04)
 
@@ -232,3 +232,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-09: CM 03-09 (in review): at the user's request, removed the word "crossed" from the setup description ("T2, a no-shoot, and T3 overlap on the 0 line…"). No other change. Awaiting user review.
 - 2026-10-09: User re-approved CM 03-09 On the Move, including the soft ground shadows under its targets and barriers and the revised setup description. Marked QC-complete. 25-02, 25-03, and 25-04 remain in review.
 - 2026-10-09: User approved CM 25-04 We Did Our Homework, including its one-string Comstock scorecard, class entry with the preloaded 25-series HHFs, and its single oblique setup drawing (ground shadows and faint floor grid, all dimensions labeled on the drawing). Marked QC-complete. Brief readings the user accepted: stand legs as measurement points, 5 ft T4 to T5 center to center, and "start anywhere inside either shooting area". 25-02 and 25-03 remain in review.
+- 2026-10-09: User approved CM 25-02 Look at Me I Am the Captain Now, including its Comstock scorecard, class entry with the preloaded 25-series HHFs, and its two-part oblique setup drawing (whole stage, then the target area enlarged with labeled guide lines), with the T2 wall drawn as a 4 ft wide, 4 ft tall panel. Marked QC-complete. 25-03 remains in review.
