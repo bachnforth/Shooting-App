@@ -68,7 +68,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [~] The Roscoe Rattle (CM 13-04)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
-- [~] Let Him Cook (CM 25-03)
+- [x] Let Him Cook (CM 25-03)
 
 ### Skill builders
 
@@ -210,3 +210,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-05: CM 25-02 (approved): at the user's request, added an angled (perspective) view at the top of its setup graphic, viewed from the front left of the stage so the long wall and the 4-ft wall read as tall panels and T4 and T5 are visibly hidden behind the long wall; T4 shows its black hard cover. T1 is left out of the angled view (30 ft downrange) and noted in its caption, and the plan and enlarged numbered target row are unchanged below it. This is an addition to an already-approved item; the approval stands unless the user objects.
 - 2026-10-05: Redrew the angled views for CM 25-03 (in review) and CM 25-02 (approved; addition only) after the user noted that On the Move's angled view looked much cleaner. The first versions used a 3D perspective camera, which shrank distant targets, used see-through hatched walls, and left empty margins. The new versions use a parallel (oblique) projection like the brief's own drawings: true-size shapes, solid wall slabs (lightly see-through so targets behind them still show), an 8' height marker on a wall, and an automatic tight crop. The reusable renderer is `render_oblique` in `tools/setup-graphics/angled.py`; the README and HANDOVER direct future stages to it. Awaiting user review.
 - 2026-10-05: At the user's request, moved the angled views below the top-down plan on the CM 25-03 and CM 25-02 setup graphics. Order is now plan, enlarged target row (which the plan's "Enlarged below" box points to), then the angled view.
+- 2026-10-09: User approved CM 25-03 Let Him Cook, including its one-string Comstock scorecard, class (D–GM) entry with a manually entered HHF, and its setup graphic (top-down plan, enlarged numbered target row, and angled view of the walls). Marked QC-complete.
