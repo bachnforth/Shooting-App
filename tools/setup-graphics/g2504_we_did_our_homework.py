@@ -61,7 +61,12 @@ dashed((8,12),(8,10.2)); dashed((16,12),(16,10.2)); arrow((8.1,10.5),(15.9,10.5)
 dashed((16,12),(18.3,12)); dashed((16,20),(18.3,20)); arrow((17.9,12.1),(17.9,19.9)); label((18.6,16),'8 ft','lm')
 dashed((8,20),(8,22.6)); arrow((7.05,22.6),(7.95,22.6),w=3); label((6.6,22.6),'1 ft','rm',size=20)
 dashed((8,20),(3.2,20)); dashed((7,24),(3.2,24)); arrow((3.6,20.1),(3.6,23.9)); label((3.2,22),'4 ft','rm')
-arrow((17,26.7),(22,26.7)); label((19.5,25.6),'5 ft')
+# 5 ft: centre to centre, measured above the target names so it cannot be mistaken for anything on the floor
+bx4,by4=U(17,28); bx5,by5=U(22,28); ytop=by4-TH-16-18; ya=ytop-26
+for bx in (bx4,bx5):
+    for k in range(3): d.line((bx,ytop-k*10,bx,ytop-k*10-6),fill=line,width=2)
+d.line((bx4,ya,bx5,ya),fill=amber,width=3); head((bx5,ya),(bx4,ya)); head((bx4,ya),(bx5,ya))
+d.text(((bx4+bx5)/2,ya-16),'5 ft, center to center',font=F(22),fill=amber,anchor='mm')
 label((-3,10.4),'hard cover','mm',size=19,col=gray) if False else None
 d.text((14,H-34),'Gray panels are 8-ft walls. T1 hard cover starts at the bottom of the A-zone.',font=F(15),fill=gray,anchor='lm')
 d.text((14,H-14),'Start anywhere inside either shooting area.',font=F(15),fill=gray,anchor='lm')
