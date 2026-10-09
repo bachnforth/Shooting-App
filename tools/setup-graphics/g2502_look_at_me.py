@@ -30,7 +30,7 @@ o.d.text((14, o.H - 56), 'Amber shading is out of sight from the X (the person i
 o.d.text((14, o.H - 36), 'T2 (dotted line) is aimed at the front left corner. T1 is 30 ft past that corner.', font=F(15), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Long wall: 8 ft tall. T2 wall: 4 ft wide, 4 ft tall. Target area enlarged below.', font=F(15), fill=gray, anchor='lm')
 # ---------------- target row, enlarged ----------------
-e = Scene(690, 38, 378, 630, 'Target area, enlarged', YO=13)
+e = Scene(730, 38, 378, 670, 'Target area, enlarged', YO=13)
 ya = e.U(0, 24)[1] - e.TH - 70
 bxs = {k: e.U(k, 24)[0] for k in (-2, 1, 2)}
 for k in (-2, 1, 2):
@@ -39,9 +39,13 @@ e.wall(4, 15.4, 4, 20.0)
 e.target(-2, 24, 'T2'); e.target(3, 24, 'T3'); e.wall(-3, 20, 1, 20, h=4, a=185)
 e.target(6, 19.2, 'T4', cover=True); e.target(8, 19.2, 'T5')
 e.d.line((bxs[-2], ya, bxs[1], ya), fill=amber, width=3); e.head((bxs[1], ya), (bxs[-2], ya)); e.head((bxs[-2], ya), (bxs[1], ya))
-e.d.text(((bxs[-2] + bxs[1]) / 2, ya - 17), '3 ft', font=F(22), fill=amber, anchor='mm')
 e.d.line((bxs[1], ya, bxs[2], ya), fill=amber, width=3); e.head((bxs[2], ya), (bxs[1], ya), sz=8); e.head((bxs[1], ya), (bxs[2], ya), sz=8)
-e.d.text(((bxs[1] + bxs[2]) / 2, ya - 17), '1 ft', font=F(20), fill=amber, anchor='mm')
+# numbers under the arrows, and a caption naming what each guide line marks
+e.d.text(((bxs[-2] + bxs[1]) / 2, ya + 17), '3 ft', font=F(22), fill=amber, anchor='mm')
+e.d.text(((bxs[1] + bxs[2]) / 2, ya + 15), '1 ft', font=F(17), fill=amber, anchor='mm')
+e.d.text((bxs[-2], ya - 32), "T2's center", font=F(15), fill=light, anchor='mm')
+e.d.text((bxs[1] - 5, ya - 12), "wall's right end", font=F(15), fill=light, anchor='rm')
+e.d.text((bxs[2] + 5, ya - 12), "T3's near leg", font=F(15), fill=light, anchor='lm')
 for xx in (-3, 1, 4): e.dashed((xx, 19.9), (xx, 17.5))
 e.arrow((-2.9, 18.0), (0.9, 18.0)); e.label((-1, 17.0), '4 ft')
 e.arrow((1.1, 18.0), (3.9, 18.0)); e.label((2.5, 17.0), '3 ft')
