@@ -19,8 +19,8 @@ cov_right = cover_sprite(tg); cov_low = cover_sprite(tg, 'low')
 
 
 class Scene:
-    def __init__(s, H, S, OX, OY, title=None, YO=0, dep=DEP, zs=ZS):
-        s.H, s.S, s.OX, s.OY, s.YO, s.dep, s.zs = H, S, OX, OY, YO, dep, zs
+    def __init__(s, H, S, OX, OY, title=None, YO=0, dep=DEP, zs=ZS, tw=None):
+        s.H, s.S, s.OX, s.OY, s.YO, s.dep, s.zs, s.tw = H, S, OX, OY, YO, dep, zs, tw  # tw: target art width in feet (set when height is drawn at true scale, so the art is not stretched)
         s.img = Image.new('RGB', (W, H)); px = s.img.load()
         for y in range(H):
             for x in range(W):
@@ -89,7 +89,7 @@ class Scene:
     def target(s, x, y, name, cover=None, dx=0, shadow=True):
         if shadow: s.shadow_target(x, y)
         art = cov_low if cover == 'low' else cov_right if cover else tg
-        sp = art.resize((int(tg.width * s.TH / tg.height), s.TH), Image.LANCZOS)
+        sp = art.resize((int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height), s.TH), Image.LANCZOS)
         bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
         s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
 

@@ -27,7 +27,7 @@ o.arrow((2.5, 12.1), (2.5, 19.9)); o.label((2.1, 16), '8 ft', 'rm', size=20)
 o.d.text((14, o.H - 36), 'T2 (dotted line) is aimed at the front left corner. T1 is 30 ft past that corner.', font=F(15), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Long wall: 8 ft tall. T2 wall: 4 ft wide, 4 ft tall. Target area enlarged below.', font=F(15), fill=gray, anchor='lm')
 # ---------------- target row, enlarged ----------------
-e = Scene(690, 38, 378, 590, 'Target area, enlarged', YO=13, dep=0.5, zs=1.0)
+e = Scene(690, 38, 378, 590, 'Target area, enlarged', YO=13, dep=0.5, zs=1.0, tw=1.9)
 ya = e.U(0, 24)[1] - e.TH - 70
 bxs = {k: e.U(k, 24)[0] for k in (-2, 1, 2)}
 for k in (-2, 1, 2):

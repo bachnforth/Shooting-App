@@ -33,6 +33,7 @@ The user is new to programming: define jargon, do the work yourself, and only as
 - Wording: "shooting area" (not "strip"), "string" (not "set"), do not call a no-shoot "crossed" in descriptions, define a term once if it is not obvious.
 - After regenerating an image, recompute its `aspectRatio` in `src/components/SetupDiagram.tsx` (`imageDiagrams`) and remove stale `maxWidth` entries. Add the new graphic generator to the repo and note it in `tools/setup-graphics/README.md` if you add a new pattern.
 - Draw order: a target with a hard cover or other special feature must be drawn in FRONT of its neighbor so the feature is visible (25-02: T5 first, then T4). Put dimension chains on the open-floor side of a wall, never right beside its slanted edge, and keep labels off wall panels and their shadows.
+- If a panel draws height at true scale (`zs=1.0`), also pass `tw=1.9` (target art width in feet) to `Scene`; otherwise the art stretches about a third too wide, targets overlap each other and touch nearby walls, and they look like they stand in front of barriers they are beside.
 - Look at the rendered PNG (Read it) before publishing; check labels do not overlap, nothing is clipped at the edges, and nothing is hidden behind a wall.
 
 ## Scorecards and input
