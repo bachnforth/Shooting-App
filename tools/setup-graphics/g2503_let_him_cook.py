@@ -7,7 +7,7 @@ WALLS = [(4, 4, 4, 12), (4, 12, 4, 20), (10, 4, 18, 4), (10, 12, 18, 12)]
 o = Scene(800, 20.5, 130, 640)
 o.grid(-4, 28, -4, 32)
 o.area(AREA); o.label((2, 5.6), 'Shooting\narea', size=15, col=gray)
-# T5: its left leg sits directly up-range of the strip's right edge, 24 ft from the strip's back edge
+# T5: its left leg sits directly up-range of the right edge of the shooting area, 24 ft from the strip's back edge
 o.dashed((22, 4), (22, 28)); o.dashed((22, 28), (24.0, 28), dash=6, gap=5)
 # the row T1 to T4 stand on
 o.dashed((0.6, 20), (19.0, 20), col=(150, 160, 154, 200))
@@ -30,20 +30,13 @@ o.dashed((9, 20), (7.2, 20))
 o.arrow((7.6, 4.1), (7.6, 11.9)); o.label((8.0, 8), '8 ft', 'lm', size=20)
 o.arrow((7.6, 12.1), (7.6, 19.9)); o.label((8.0, 16), '8 ft', 'lm', size=20)
 o.d.text(o.U(19.4, 20), 'target row', font=F(14), fill=gray, anchor='lm')
-# the long wall is two 8 ft sections: arrows drawn along its face
-for (y0_, y1_) in ((4, 12), (12, 20)):
-    o.arrow((4, y0_ + 0.2, 2.2), (4, y1_ - 0.2, 2.2)); o.label((4.4, (y0_ + y1_) / 2, 2.2), '8 ft', 'lm', size=20)
-# each barrier: 8 ft wide (arrow across its face) and 8 ft tall
-for (yy) in (4, 12):
-    o.arrow((10.15, yy, 4), (17.85, yy, 4)); o.label((14, yy, 5.4), '8 ft wide', size=19, col=(20, 28, 24))
-o.arrow((18.7, 12, 0.05), (18.7, 12, 7.95)); o.label((19.15, 12, 4), '8 ft tall', 'lm', size=19)
 # T5: 24 ft along the line up from the strip's right edge
 o.arrow((22, 4.3), (22, 27.7)); o.label((22.4, 21), '24 ft', 'lm')
 o.d.ellipse((*(c - 5 for c in o.U(22, 28)), *(c + 5 for c in o.U(22, 28))), fill=amber)
 for xm in (1.25, 2.75): o.label((xm, 12), 'X', size=22)
 d = o.d
 d.text((14, o.H - 74), 'Gray panels are 8-ft walls; the long wall is two of them end to end.', font=F(15), fill=gray, anchor='lm')
-d.text((14, o.H - 54), "T5's left leg (dot) lines up with the strip's right edge.", font=F(15), fill=gray, anchor='lm')
+d.text((14, o.H - 54), "T5's left leg (dot) lines up with the right edge of the shooting area.", font=F(15), fill=gray, anchor='lm')
 d.text((14, o.H - 34), 'Start marks: 18 in apart, centered on the up-range line (X).', font=F(15), fill=gray, anchor='lm')
 d.text((14, o.H - 14), 'The target row is enlarged below.', font=F(15), fill=gray, anchor='lm')
 # ---------------- target row, enlarged ----------------
