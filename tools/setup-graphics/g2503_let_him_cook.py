@@ -11,7 +11,7 @@ o.area(AREA); o.label((2, 5.6), 'Shooting\narea', size=15, col=gray)
 o.dashed((22, 4), (22, 28)); o.dashed((22, 28), (24.0, 28), dash=6, gap=5)
 # the row T1 to T4 stand on
 o.dashed((0.6, 20), (19.0, 20), col=(150, 160, 154, 200))
-o.target(23, 28, 'T5'); o.target(18, 20, 'T4'); o.target(9, 20, 'T3'); o.target(6, 20, 'T2'); o.target(2, 20, 'T1')
+o.target(23, 28, 'T5'); o.target(17, 20, 'T4'); o.target(9, 20, 'T3'); o.target(6, 20, 'T2'); o.target(2, 20, 'T1')
 for w in (WALLS[3], WALLS[2], WALLS[1], WALLS[0]): o.wall(*w, 8)
 # strip and column
 o.dashed((0, 0), (0, -1.9)); o.dashed((22, 0), (22, -1.9)); o.arrow((0.1, -1.6), (21.9, -1.6)); o.label((11, -3.3), '22 ft')
@@ -42,16 +42,15 @@ d.text((14, o.H - 14), 'The target row is enlarged below.', font=F(15), fill=gra
 # ---------------- target row, enlarged ----------------
 e = Scene(470, 34, 105, 410, 'Target row, enlarged', YO=14)
 e.dashed((1, 20), (19.4, 20), col=(150, 160, 154, 200))
-for xx, nm in ((2, 'T1'), (6, 'T2'), (9, 'T3'), (18, 'T4')): e.target(xx, 20, nm)
+for xx, nm in ((2, 'T1'), (6, 'T2'), (9, 'T3'), (17, 'T4')): e.target(xx, 20, nm)
 e.wall(4, 14.4, 4, 20.0)
-for x_, ylow in ((3, 18.7), (5, 18.7), (8, 17.4), (17, 16.1)): e.dashed((x_, 19.9), (x_, ylow - 0.2))
+for x_, ylow in ((3, 18.7), (5, 18.7), (8, 17.4), (16, 16.1)): e.dashed((x_, 19.9), (x_, ylow - 0.2))
 e.dashed((4, 19.9), (4, 15.9))  # the wall's line drops to every row, including the 12 ft one
 e.arrow((3.05, 18.7), (3.95, 18.7), sz=7); e.label((2.6, 18.7), '1 ft', 'rm', size=20)
 e.arrow((4.05, 18.7), (4.95, 18.7), sz=7); e.label((5.4, 18.7), '1 ft', 'lm', size=20)
 e.arrow((4.05, 17.4), (7.95, 17.4)); e.label((6.6, 16.6), '4 ft')
-e.dashed((4, 16.1), (5.0, 16.1), col=amber, w=3, dash=7, gap=5)  # lead-in from the wall; the 12 ft itself runs from T2's leg to T4's leg
-e.arrow((5.05, 16.1), (16.95, 16.1)); e.label((11, 15.2), '12 ft')
-for lx in (3, 5, 8, 17):  # the stand leg each measurement uses
+e.arrow((4.05, 16.1), (15.95, 16.1)); e.label((10, 15.2), '12 ft')
+for lx in (3, 5, 8, 16):  # the stand leg each measurement uses
     c = e.U(lx, 20); e.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber)
 e.d.text((14, e.H - 16), 'Dots mark the stand leg each measurement starts or ends on.', font=F(15), fill=gray, anchor='lm')
 stack([o.img, e.img], 'assets/ui/uspsa-25-03-setup.png')
