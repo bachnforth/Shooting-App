@@ -10,7 +10,7 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Current QC status
 
-Sixteen items are approved and complete: thirteen non-classifier items plus classifiers 03-09, 25-03, and 25-04 (re-approved 2026-10-09/10). Classifier 25-02 is back in review at the user's request: something about its setup drawing still seems off to them. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time.)
+Seventeen items are approved and complete: thirteen non-classifier items plus classifiers 03-09, 13-04, 25-03, and 25-04 (approved 2026-10-09/10). Classifier 25-02 is back in review at the user's request: something about its setup drawing still seems off to them. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time.)
 
 - T.REX ARMS 50-Round Pistol COF
 - T.REX ARMS 50-Round Carbine COF
@@ -26,6 +26,7 @@ Sixteen items are approved and complete: thirteen non-classifier items plus clas
 - T1C Cold Start
 - Norstar Tier 1 Challenge
 - USPSA classifier 03-09 On the Move
+- USPSA classifier 13-04 The Roscoe Rattle
 - USPSA classifier 25-03 Let Him Cook
 - USPSA classifier 25-04 We Did Our Homework
 
