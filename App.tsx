@@ -48,6 +48,7 @@ const skillAreas: Array<'All' | SkillArea> = ['All', 'Vision', 'Transitions', 'M
 const targetFormats: Array<'All targets' | TargetFormat> = ['All targets', 'Printable 8.5×11', 'USPSA/IPSC'];
 const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as const;
 const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
+const classifierGroupings = ['Series', 'Movement', 'Targets'] as const;
 const interactiveTrexAssessments = [
   'uspsa-classifier-03-09',
   'uspsa-classifier-13-04',
@@ -399,11 +400,36 @@ function ClassifierLibrary({
 }) {
   const [targetType, setTargetType] = useState<(typeof classifierTargetTypes)[number]>('All targets');
   const [movement, setMovement] = useState<(typeof classifierMovementTypes)[number]>('All movement');
+  const [grouping, setGrouping] = useState<(typeof classifierGroupings)[number]>('Series');
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
+  const byStage = (a: Drill, b: Drill) => (a.stageNumber ?? '').localeCompare(b.stageNumber ?? '');
   const visible = drills
     .filter((drill) => targetType === 'All targets' || drill.classifierTargetType === targetType)
     .filter((drill) => movement === 'All movement' || drill.classifierMovement === movement)
+    .filter((drill) => !query || drill.name.toLowerCase().includes(query) || (drill.stageNumber ?? '').includes(query))
     .slice()
-    .sort((a, b) => (a.totalTargets ?? 0) - (b.totalTargets ?? 0) || (a.stageNumber ?? '').localeCompare(b.stageNumber ?? ''));
+    .sort(byStage);
+  const groupOf = (drill: Drill): { key: string; label: string; order: number } => {
+    if (grouping === 'Movement') {
+      const movementName = drill.classifierMovement ?? 'Unclassified';
+      return { key: movementName, label: `${movementName} stages`, order: movementName === 'Dynamic' ? 0 : 1 };
+    }
+    if (grouping === 'Targets') {
+      const total = drill.totalTargets ?? 0;
+      return { key: String(total), label: `${total} targets`, order: total };
+    }
+    const prefix = (drill.stageNumber ?? '00').slice(0, 2);
+    const year = prefix === '99' ? 1999 : 2000 + Number(prefix);
+    return { key: prefix, label: `${year} stages (${prefix}-xx)`, order: -year };
+  };
+  const groups = visible.reduce<{ key: string; label: string; order: number; items: Drill[] }[]>((list, drill) => {
+    const group = groupOf(drill);
+    const existing = list.find((item) => item.key === group.key);
+    if (existing) existing.items.push(drill);
+    else list.push({ ...group, items: [drill] });
+    return list;
+  }, []).sort((x, y) => x.order - y.order);
 
   return (
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
@@ -418,7 +444,16 @@ function ClassifierLibrary({
           </View>
         </View>
       </View>
-      <Text style={styles.libraryIntro}>Browse 63 active classifiers by target composition and whether the layout requires movement between shooting positions.</Text>
+      <Text style={styles.libraryIntro}>Browse the 63 active classifiers. Group them by release series, by movement, or by number of targets, or search by name or stage number.</Text>
+      <Field label="Search" placeholder="Name or stage number, e.g. 25-04" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+      <Text style={styles.filterLabel}>Group by</Text>
+      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
+        {classifierGroupings.map((item) => (
+          <Pressable key={item} onPress={() => setGrouping(item)}>
+            <Pill active={grouping === item}>{item}</Pill>
+          </Pressable>
+        ))}
+      </ScrollView>
       <Text style={styles.filterLabel}>Targets</Text>
       <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
         {classifierTargetTypes.map((item) => (
@@ -436,29 +471,37 @@ function ClassifierLibrary({
         ))}
       </ScrollView>
       <Text style={styles.resultCount}>{visible.length} classifiers</Text>
-      <View style={styles.cardList}>
-        {visible.map((drill) => {
-          const best = personalBest(sessions, drill);
-          return (
-            <Pressable key={drill.id} onPress={() => onOpen(drill)}>
-              <Card style={styles.drillCard}>
-                <View style={styles.classifierIcon}>
-                  <Text style={styles.classifierStage}>{drill.stageNumber}</Text>
-                </View>
-                <View style={styles.flexOne}>
-                  <Text style={styles.cardTitle}>{drill.name}</Text>
-                  <View style={styles.metadataRow}>
-                    <Meta icon="swap-horizontal-outline" text={drill.classifierMovement ?? 'Unclassified'} />
-                    <Meta icon="layers-outline" text={`${drill.paperTargets ?? 0} paper · ${drill.steelTargets ?? 0} steel · ${drill.totalTargets ?? 0} total`} />
-                    {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
-                  </View>
-                </View>
-                <Ionicons color={colors.muted} name="chevron-forward" size={20} />
-              </Card>
-            </Pressable>
-          );
-        })}
-      </View>
+      {groups.map((group) => (
+        <View key={group.key}>
+          <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text>
+          <View style={styles.cardList}>
+            {group.items.map((drill) => {
+              const best = personalBest(sessions, drill);
+              const rebuilt = interactiveTrexAssessments.includes(drill.id);
+              return (
+                <Pressable key={drill.id} onPress={() => onOpen(drill)}>
+                  <Card style={styles.drillCard}>
+                    <View style={styles.classifierIcon}>
+                      <Text style={styles.classifierStage}>{drill.stageNumber}</Text>
+                    </View>
+                    <View style={styles.flexOne}>
+                      <Text style={styles.cardTitle}>{drill.name}</Text>
+                      <View style={styles.metadataRow}>
+                        <Meta icon="swap-horizontal-outline" text={drill.classifierMovement ?? 'Unclassified'} />
+                        <Meta icon="layers-outline" text={`${drill.paperTargets ?? 0} paper · ${drill.steelTargets ?? 0} steel · ${drill.totalTargets ?? 0} total`} />
+                        {rebuilt ? <Meta icon="checkmark-circle-outline" text="Full scorecard" accent /> : null}
+                        {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
+                      </View>
+                    </View>
+                    <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+                  </Card>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ))}
+      {visible.length === 0 ? <Text style={styles.libraryIntro}>No classifiers match. Clear the search or the filters.</Text> : null}
     </ScrollView>
   );
 }
@@ -1109,6 +1152,7 @@ const styles = StyleSheet.create({
   safetyText: { color: colors.muted, flex: 1, fontSize: 11, lineHeight: 17 },
   filterRow: { gap: 8, paddingRight: 20 },
   filterLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 1.1, marginBottom: 8, marginTop: 18, textTransform: 'uppercase' },
+  groupHeader: { color: colors.text, fontSize: 13, fontWeight: '900', letterSpacing: 0.8, marginBottom: 10, marginTop: 22, textTransform: 'uppercase' },
   resultCount: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 12, marginTop: 18, textTransform: 'uppercase' },
   drillCard: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   drillIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 15, height: 46, justifyContent: 'center', width: 46 },
