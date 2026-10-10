@@ -15,10 +15,10 @@ o.area(AREA); o.label((-3, 10), 'Shooting area', size=18, col=gray)
 o.dashed((-8, 12), (-8, 42)); aim(o)
 o.target(-8, 42, 'T1'); o.target(-2, 24, 'T2'); o.target(3, 24, 'T3'); o.wall(-3, 20, 1, 20, h=4)
 o.target(6, 19.2, 'T4', cover=True); o.target(8, 19.2, 'T5'); o.wall(4, 12, 4, 20); o.wall(4, 4, 4, 12)
-o.arrow((-8, 12.6), (-8, 41.4)); o.label((-7.4, 31), '30 ft', 'lm')
+o.dashed((-8, 12), (-9.9, 12)); o.dashed((-8, 42), (-9.9, 42)); o.arrow((-9.5, 12.2), (-9.5, 41.8)); o.label((-9.0, 27), '30 ft', 'lm')
 o.dashed((0, 0), (0, -1.9)); o.dashed((4, 0), (4, -1.9)); o.arrow((0.1, -1.6), (3.9, -1.6)); o.label((2, -3.3), '4 ft')
-o.dashed((0, 0), (-2.3, 0)); o.dashed((0, 8), (-2.3, 8)); o.arrow((-1.9, 0.1), (-1.9, 7.9)); o.label((-2.4, 4), '8 ft', 'rm')
-o.dashed((-8, 8), (-8, 6.2)); o.dashed((0, 8), (0, 6.2)); o.arrow((-7.9, 6.5), (-0.1, 6.5)); o.label((-4, 5.3), '8 ft')
+o.dashed((0, 0), (-2.3, 0)); o.dashed((0, 8), (-2.3, 8)); o.arrow((-1.9, 0.1), (-1.9, 7.9)); o.label((-2.4, 3.0), '8 ft deep', 'rm', size=20)
+o.dashed((-8, 8), (-8, 6.2)); o.dashed((0, 8), (0, 6.2)); o.arrow((-7.9, 6.5), (-0.1, 6.5)); o.label((-5.2, 5.2), '8 ft wide', size=20)
 o.dashed((-8, 12), (-8, 13.9)); o.dashed((4, 12), (4, 13.9)); o.arrow((-7.9, 13.5), (3.9, 13.5)); o.label((-2, 14.9), '12 ft')
 for yy in (0, 4, 12, 20): o.dashed((4, yy), (5.9, yy))
 o.arrow((5.5, 0.1), (5.5, 3.9)); o.label((5.9, 2), '4 ft', 'lm', size=20)
@@ -27,7 +27,7 @@ o.arrow((5.5, 12.1), (5.5, 19.9)); o.label((5.9, 16), '8 ft', 'lm', size=20)
 o.d.text((14, o.H - 36), 'T2 (dotted line) is aimed at the front left corner. T1 is 30 ft past that corner.', font=F(15), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Long wall: 8 ft tall. T2 wall: 4 ft wide, 4 ft tall. Target area enlarged below.', font=F(15), fill=gray, anchor='lm')
 # ---------------- target row, enlarged ----------------
-e = Scene(730, 38, 378, 670, 'Target area, enlarged', YO=13)
+e = Scene(690, 38, 378, 590, 'Target area, enlarged', YO=13, dep=0.5, zs=1.0)
 ya = e.U(0, 24)[1] - e.TH - 70
 bxs = {k: e.U(k, 24)[0] for k in (-2, 1, 2)}
 for k in (-2, 1, 2):

@@ -19,18 +19,18 @@ cov_right = cover_sprite(tg); cov_low = cover_sprite(tg, 'low')
 
 
 class Scene:
-    def __init__(s, H, S, OX, OY, title=None, YO=0):
-        s.H, s.S, s.OX, s.OY, s.YO = H, S, OX, OY, YO
+    def __init__(s, H, S, OX, OY, title=None, YO=0, dep=DEP, zs=ZS):
+        s.H, s.S, s.OX, s.OY, s.YO, s.dep, s.zs = H, S, OX, OY, YO, dep, zs
         s.img = Image.new('RGB', (W, H)); px = s.img.load()
         for y in range(H):
             for x in range(W):
                 t = min(1, math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2)))
                 px[x, y] = (int(12 - 8 * t), int(30 - 17 * t), int(26 - 17 * t))
-        s.d = ImageDraw.Draw(s.img, 'RGBA'); s.TH = int(5.2 * ZS * S)
+        s.d = ImageDraw.Draw(s.img, 'RGBA'); s.TH = int(5.2 * zs * S)
         if title:
             s.d.line((0, 1, W, 1), fill=line, width=2); s.d.text((14, 22), title, font=F(22), fill=amber, anchor='lm'); s.d.line((0, 40, W, 40), fill=line, width=2)
 
-    def U(s, x, y, z=0): return (s.OX + (x + SH * y) * s.S, s.OY - ((y - s.YO) * DEP + z * ZS) * s.S)
+    def U(s, x, y, z=0): return (s.OX + (x + SH * y) * s.S, s.OY - ((y - s.YO) * s.dep + z * s.zs) * s.S)
     def poly(s, pts, fill=None, outline=None, w=2): 
         P = [s.U(*p) for p in pts]
         if fill: s.d.polygon(P, fill=fill)
@@ -111,7 +111,7 @@ class Scene:
         s.d.polygon(q, fill=(150, 153, 148, a)); s.d.line(q + [q[0]], fill=(232, 234, 228), width=2)
 
     def person(s, p):
-        bx, by = s.U(*p); h = 5.83 * ZS * s.S
+        bx, by = s.U(*p); h = 5.83 * s.zs * s.S
         s.d.ellipse((bx - 0.55 * s.S, by - 0.16 * s.S, bx + 0.55 * s.S, by + 0.16 * s.S), fill=(0, 0, 0, 130))
         body = [(-0.11, -0.80), (-0.17, -0.78), (-0.20, -0.52), (-0.15, -0.50), (-0.12, -0.62), (-0.09, -0.55), (-0.09, 0), (-0.01, 0), (0, -0.42), (0.01, 0),
                 (0.09, 0), (0.09, -0.55), (0.12, -0.62), (0.15, -0.50), (0.20, -0.52), (0.17, -0.78), (0.11, -0.80)]
