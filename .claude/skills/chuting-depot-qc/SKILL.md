@@ -14,12 +14,13 @@ The user is new to programming: define jargon, do the work yourself, and only as
 - Log every material change in `QC_TRACKER.md` (dated line, plain language, note what is an interpretation of the brief) and keep `HANDOVER.md`'s approved count and list in sync.
 - A change to an already-approved item is allowed only when asked or when you found a real error; log it as "presentation only" or as a correction, and say so in the reply.
 - Commit and push to the session branch after each change (commit trailers from the system reminder). Never open a pull request unless asked.
+- With EVERY update to a stage, also send the user that stage's brief so they can compare: `SendUserFile` the build-diagram page as a PNG (`pdftoppm -r 110 -f N -l N -png ...`; the build diagram is usually page 3) plus the PDF from `assets/resources/USPSA/`. Do this in the same turn as the update, for each stage touched.
 - Never claim you checked something you did not. Say what you verified (image viewed, typecheck, export) and that you have not seen it on a phone.
 - If you cannot get source data (uspsa.org is behind a Cloudflare check), say so and ask the user for the file; do not guess numbers and do not work around the block.
 
 ## Numbers and the brief
 - The brief is the authority. Do not change a printed number to make a picture look nicer. If the user wants a visual change that conflicts with the brief, find the real measurement (example: 25-03's 12' runs from the long wall to T4's left leg, found by fitting the brief's floor outline with a homography), or ask.
-- Prop sizes: the brief never prints a wall height. All vision barriers in a brief are drawn at the same height (the user confirmed this on 25-02's build diagram). The user's best estimate is 6 ft tall (8 ft looked too tall), unconfirmed; an "8' Wall" is 8 ft wide and a "4' Wall" is 4 ft wide, same height. 03-09's brief says "8-ft-by-8-ft", so check with the user before applying 6 ft to 03-09, 25-03, or 25-04. Do not infer a height from how square a panel looks in a perspective render.
+- Wall heights: draw every vision barrier at the same height. If the brief states a height, use it (03-09's brief says "8-ft-by-8-ft", so 03-09 uses 8 ft). If the brief does not state one, draw 6 ft as a rule of thumb (the user's instruction; `Scene.wall` defaults to 6) and NEVER write a height in the app (captions, notes) because the brief does not give one. An "8' Wall" is 8 ft wide and a "4' Wall" is 4 ft wide. Do not infer a height from how square a panel looks in a perspective render.
 - Measurement points are stand legs unless the brief says otherwise (center-to-center when it says so). Mark the legs with dots when a drawing could be ambiguous.
 - Flag every reading that is an interpretation, in the tracker and in the reply.
 

@@ -12,7 +12,7 @@ o.dashed((22, 4), (22, 28)); o.dashed((22, 28), (24.0, 28), dash=6, gap=5)
 # the row T1 to T4 stand on
 o.dashed((0.6, 20), (19.0, 20), col=(150, 160, 154, 200))
 o.target(23, 28, 'T5'); o.target(17, 20, 'T4'); o.target(9, 20, 'T3'); o.target(6, 20, 'T2'); o.target(2, 20, 'T1')
-for w in (WALLS[3], WALLS[2], WALLS[1], WALLS[0]): o.wall(*w, 8)
+for w in (WALLS[3], WALLS[2], WALLS[1], WALLS[0]): o.wall(*w)
 # strip and column
 o.dashed((0, 0), (0, -1.9)); o.dashed((22, 0), (22, -1.9)); o.arrow((0.1, -1.6), (21.9, -1.6)); o.label((11, -3.3), '22 ft')
 o.dashed((0, 0), (-2.3, 0)); o.dashed((0, 12), (-2.3, 12)); o.arrow((-1.9, 0.1), (-1.9, 11.9)); o.label((-2.4, 6), '12 ft', 'rm')
@@ -35,7 +35,7 @@ o.arrow((22, 4.3), (22, 27.7)); o.label((22.4, 21), '24 ft', 'lm')
 o.d.ellipse((*(c - 5 for c in o.U(22, 28)), *(c + 5 for c in o.U(22, 28))), fill=amber)
 for xm in (1.25, 2.75): o.label((xm, 12), 'X', size=22)
 d = o.d
-d.text((14, o.H - 74), 'Gray panels are 8-ft walls; the long wall is two of them end to end.', font=F(15), fill=gray, anchor='lm')
+d.text((14, o.H - 74), 'Gray panels are the vision barriers; the long wall is two panels end to end.', font=F(15), fill=gray, anchor='lm')
 d.text((14, o.H - 54), "T5's left leg (dot) lines up with the right edge of the shooting area.", font=F(15), fill=gray, anchor='lm')
 d.text((14, o.H - 34), 'Start marks: 18 in apart, centered on the up-range line (X).', font=F(15), fill=gray, anchor='lm')
 d.text((14, o.H - 14), 'The target row is enlarged below.', font=F(15), fill=gray, anchor='lm')

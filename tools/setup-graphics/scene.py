@@ -105,7 +105,7 @@ class Scene:
         s.d.line((cx - hw, cy - hh, cx + hw, cy + hh), fill=amber, width=6); s.d.line((cx + hw, cy - hh, cx - hw, cy + hh), fill=amber, width=6)
         if label: s.d.text((bx + label_dx, by - sp.height - 16), label, font=F(22), fill=amber, anchor='mm')
 
-    def wall(s, x0, y0, x1, y1, h=8, a=235, shadow=True):
+    def wall(s, x0, y0, x1, y1, h=6, a=235, shadow=True):
         if shadow: s.shadow_wall(x0, y0, x1, y1)
         q = [s.U(x0, y0), s.U(x1, y1), s.U(x1, y1, h), s.U(x0, y0, h)]
         s.d.polygon(q, fill=(150, 153, 148, a)); s.d.line(q + [q[0]], fill=(232, 234, 228), width=2)
