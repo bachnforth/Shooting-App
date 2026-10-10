@@ -93,14 +93,8 @@ class Scene:
         bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
         s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
 
-    def wall(s, x0, y0, x1, y1, h=8, a=235, shadow=True, slab=0):
+    def wall(s, x0, y0, x1, y1, h=8, a=235, shadow=True):
         if shadow: s.shadow_wall(x0, y0, x1, y1)
-        if slab:  # a front-facing panel gets thickness (top and side faces) and a stronger shadow so it reads as a wall, not a box
-            s.poly([(x0 - 0.2, y0 - 0.1), (x1 + 1.3, y0 - 0.1), (x1 + 1.3, y0 + slab + 0.7), (x0 - 0.2, y0 + slab + 0.7)], fill=(0, 0, 0, 90))
-            side = [s.U(x1, y0), s.U(x1, y0 + slab), s.U(x1, y0 + slab, h), s.U(x1, y0, h)]
-            top = [s.U(x0, y0, h), s.U(x1, y0, h), s.U(x1, y0 + slab, h), s.U(x0, y0 + slab, h)]
-            s.d.polygon(side, fill=(110, 113, 108, 255)); s.d.line(side + [side[0]], fill=(214, 216, 210), width=2)
-            s.d.polygon(top, fill=(205, 208, 202, 255)); s.d.line(top + [top[0]], fill=(238, 240, 234), width=2)
         q = [s.U(x0, y0), s.U(x1, y1), s.U(x1, y1, h), s.U(x0, y0, h)]
         s.d.polygon(q, fill=(150, 153, 148, a)); s.d.line(q + [q[0]], fill=(232, 234, 228), width=2)
 
