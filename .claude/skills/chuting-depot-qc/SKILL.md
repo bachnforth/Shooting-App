@@ -32,6 +32,7 @@ The user is new to programming: define jargon, do the work yourself, and only as
 - No-shoot look (from 03-09): the target dimmed to 60 percent, a compact amber X on its upper body, an amber "No-shoot" label above. Use `Scene.no_shoot(...)`; draw it before targets that should stand in front of it.
 - Wording: "shooting area" (not "strip"), "string" (not "set"), do not call a no-shoot "crossed" in descriptions, define a term once if it is not obvious.
 - After regenerating an image, recompute its `aspectRatio` in `src/components/SetupDiagram.tsx` (`imageDiagrams`) and remove stale `maxWidth` entries. Add the new graphic generator to the repo and note it in `tools/setup-graphics/README.md` if you add a new pattern.
+- Draw order: a target with a hard cover or other special feature must be drawn in FRONT of its neighbor so the feature is visible (25-02: T5 first, then T4). Put dimension chains on the open-floor side of a wall, never right beside its slanted edge, and keep labels off wall panels and their shadows.
 - Look at the rendered PNG (Read it) before publishing; check labels do not overlap, nothing is clipped at the edges, and nothing is hidden behind a wall.
 
 ## Scorecards and input
