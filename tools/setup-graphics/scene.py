@@ -6,7 +6,7 @@ dimensions run along the slanted depth lines. Extras used on every stage that ha
   blocked(S, walls) amber shading of the floor that is out of sight from the point S (what the walls hide)
   person(S)         5 ft 10 in silhouette at the start point, for scale
 """
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 import glob, math, sys
 sys.path.insert(0, 'tools/setup-graphics')
 from angled import cover_sprite
@@ -92,6 +92,18 @@ class Scene:
         sp = art.resize((int(tg.width * s.TH / tg.height), s.TH), Image.LANCZOS)
         bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
         s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
+
+
+    def no_shoot(s, x, y, label='No-shoot', label_dx=0):
+        """The approved no-shoot look from 03-09: the target dimmed to 60 percent, a compact amber X across its upper body,
+        and an amber 'No-shoot' label above. Draw it BEFORE any target that should stand in front of it."""
+        sp = tg.resize((int(tg.width * s.TH / tg.height), s.TH), Image.LANCZOS)
+        a = sp.split()[3]; sp = ImageEnhance.Brightness(sp.convert('RGB')).enhance(0.6).convert('RGBA'); sp.putalpha(a)
+        s.shadow_target(x, y)
+        bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+        cx, cy, hw, hh = bx, by - sp.height * 0.62, sp.height * 0.26, sp.height * 0.19
+        s.d.line((cx - hw, cy - hh, cx + hw, cy + hh), fill=amber, width=6); s.d.line((cx + hw, cy - hh, cx - hw, cy + hh), fill=amber, width=6)
+        if label: s.d.text((bx + label_dx, by - sp.height - 16), label, font=F(22), fill=amber, anchor='mm')
 
     def wall(s, x0, y0, x1, y1, h=8, a=235, shadow=True):
         if shadow: s.shadow_wall(x0, y0, x1, y1)

@@ -8,3 +8,6 @@ Python scripts (Pillow) that draw the classifier setup graphics in `assets/ui/`.
 - `g2502_look_at_me.py`, `g0309_on_the_move.py`: earlier graphics (25-02 builds its own plan and enlarged panel; 03-09 follows the brief's oblique layout).
 
 Method: map the brief's perspective drawing to feet by fitting a homography to the floor outline's known dimensions, then check every printed measurement against the result.
+
+## House rules
+See `.claude/skills/chuting-depot-qc/SKILL.md` for the user's standing preferences (what every drawing must and must not include, the approved no-shoot look, wording, and the QC workflow).

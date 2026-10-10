@@ -4,7 +4,7 @@
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 Y = 30                      # target line (box far edge is at y = 3)
-NS = 1.25                   # no-shoot offset from T2's center (ft)
+NS = 1.5                    # drawn offset of each no-shoot from T2 (a little wider than the true 15 in so T2 stays readable in the drawing)
 EDGE = NS + 0.75            # outer edge of the array
 T1X, T3X = -(EDGE + 6 + 0.75), (EDGE + 6 + 0.75)
 s = Scene(950, 26, 418, 790)
@@ -12,16 +12,9 @@ s.grid(-12, 12, -4, 32)
 BOX = [(-1.5, 0), (1.5, 0), (1.5, 3), (-1.5, 3)]
 s.area(BOX); s.label((0, 1.5), 'Area A', size=18, col=gray)
 s.dashed((0, 3), (0, Y - 0.5), col=(150, 160, 154, 200))
-# no-shoots first (behind T2), each with an amber X
-for sx in (-NS, NS):
-    s.target(sx, Y, '', shadow=True)
+# T2 first; the no-shoots stand in front of it (their inner edges line up with T2's C zone, so T2's A and C stay visible)
 s.target(0, Y, 'T2'); s.target(T1X, Y, 'T1'); s.target(T3X, Y, 'T3')
-for sx in (-NS, NS):
-    a = s.U(sx, Y, 0.8); b = s.U(sx, Y, 4.2)
-    for (p, q) in (((a[0] - 24, a[1]), (b[0] + 24, b[1])), ((a[0] + 24, a[1]), (b[0] - 24, b[1]))):
-        s.d.line((*p, *q), fill=amber, width=5)
-s.d.text((s.U(-NS, Y)[0] - 40, s.U(0, Y)[1] - s.TH - 16), 'no-shoot', font=F(16), fill=amber, anchor='mm')
-s.d.text((s.U(NS, Y)[0] + 40, s.U(0, Y)[1] - s.TH - 16), 'no-shoot', font=F(16), fill=amber, anchor='mm')
+s.no_shoot(-NS, Y, label_dx=-60); s.no_shoot(NS, Y, label_dx=60)
 # 6 ft each side, edge to edge
 yy = Y - 1.3
 for (x0, x1) in ((T1X + 0.75, -EDGE), (EDGE, T3X - 0.75)):

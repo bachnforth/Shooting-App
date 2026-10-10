@@ -1,0 +1,43 @@
+---
+name: chuting-depot-qc
+description: House rules for the Chuting Depot app QC workflow, especially classifier setup drawings. Use whenever you build, change, or review a classifier, drill, or standard entry, a setup diagram (tools/setup-graphics), the QC tracker, or the live review copy. Captures the user's repeated corrections so they are not asked for twice.
+---
+
+# Chuting Depot QC rules (read before touching an entry or a diagram)
+
+The user is new to programming: define jargon, do the work yourself, and only ask them for physical tasks or authorizations.
+
+## Workflow
+- One item at a time. Compare the app entry with its source brief (`assets/resources/USPSA/NN-NN.pdf`; render pages with `pdftoppm`) before drawing or writing anything.
+- Run `npm run typecheck` and `npx expo export --platform web`, then publish the live copy so the user can review on their phone.
+- Mark `[x]` in `QC_TRACKER.md` only after the user explicitly approves ("X approved"). `[~]` = in review, `[ ]` = pending. When they retract an approval, set it back to `[~]` and say so; retracting "classifiers" does not mean assessments.
+- Log every material change in `QC_TRACKER.md` (dated line, plain language, note what is an interpretation of the brief) and keep `HANDOVER.md`'s approved count and list in sync.
+- A change to an already-approved item is allowed only when asked or when you found a real error; log it as "presentation only" or as a correction, and say so in the reply.
+- Commit and push to the session branch after each change (commit trailers from the system reminder). Never open a pull request unless asked.
+- Never claim you checked something you did not. Say what you verified (image viewed, typecheck, export) and that you have not seen it on a phone.
+- If you cannot get source data (uspsa.org is behind a Cloudflare check), say so and ask the user for the file; do not guess numbers and do not work around the block.
+
+## Numbers and the brief
+- The brief is the authority. Do not change a printed number to make a picture look nicer. If the user wants a visual change that conflicts with the brief, find the real measurement (example: 25-03's 12' runs from the long wall to T4's left leg, found by fitting the brief's floor outline with a homography), or ask.
+- Prop sizes come from the prop list: an "8' Wall" is 8 ft wide and 8 ft tall; a "4' Wall" is 4 ft wide and 4 ft tall. Never assume heights.
+- Measurement points are stand legs unless the brief says otherwise (center-to-center when it says so). Mark the legs with dots when a drawing could be ambiguous.
+- Flag every reading that is an interpretation, in the tracker and in the reply.
+
+## Setup drawings (tools/setup-graphics, built on `scene.py`)
+- Standard: ONE oblique drawing like 03-09 ("less is more", the user's favorite). Dimensions run along the slanted depth lines in amber with "N ft" labels. Add a second "enlarged" drawing in the same style only when a target row is too crowded. Titles sit between their own divider lines so they read as belonging to the box below.
+- Always: gray dashed guide lines (never amber dashes), soft ground shadows, faint 4-ft floor grid, shared target art (`assets/ui/uspsa-target-trex-standard.png`), "Not to scale" disclaimer comes from the app.
+- Never: a person or shooter silhouette (could imply a required start position), blocked-view shading, measurements drawn on barriers/walls (wall sizes go in a short caption), a "hard cover" label (the black cover and the caption show it), a stage-footprint box.
+- Start positions: show only marks the brief requires (e.g. 25-03's two X marks). "Start anywhere inside the shooting area" goes in text, not as a drawn spot.
+- Dimension lines must not run along a wall edge or look like they join two objects they do not measure; put them outside, with dashed guides from each end. Every guide line that is not obvious gets a short caption (e.g. "wall's right end"). Rows in an enlarged panel should all start from the same reference when the brief does.
+- No-shoot look (from 03-09): the target dimmed to 60 percent, a compact amber X on its upper body, an amber "No-shoot" label above. Use `Scene.no_shoot(...)`; draw it before targets that should stand in front of it.
+- Wording: "shooting area" (not "strip"), "string" (not "set"), do not call a no-shoot "crossed" in descriptions, define a term once if it is not obvious.
+- After regenerating an image, recompute its `aspectRatio` in `src/components/SetupDiagram.tsx` (`imageDiagrams`) and remove stale `maxWidth` entries. Add the new graphic generator to the repo and note it in `tools/setup-graphics/README.md` if you add a new pattern.
+- Look at the rendered PNG (Read it) before publishing; check labels do not overlap, nothing is clipped at the edges, and nothing is hidden behind a wall.
+
+## Scorecards and input
+- Every single-line input uses `Field` / `WorksheetField` (select on tap). Never store a typed zero as a default: empty box with a "0" placeholder.
+- Classifier scorecard config lives in `src/components/FiftyRoundWorksheet.tsx` (`classifierNNNNConfig`, `configFor`) and App.tsx `interactiveTrexAssessments`. Virginia Count stages count a penalty as a round (`penaltyCountsAsRound`); Comstock stages count missing hits as M. Class cutoffs GM 95, M 85, A 75, B 60, C 40, D below, from the preloaded HHF (`src/data/classifierHhf.ts`).
+- Remove the "Score your run" box and the first generic sentence under Setup if they come back; the source button sits above Setup.
+
+## Live review copy (Artifact)
+Build the web export, copy the new JS bundle and the new hashed image into `scratchpad/live`, `sed -i 's#"/assets/#"assets/#g'` on the JS, update the script src in `scratchpad/live/index.html`, then publish with a `files` map (new files, and `null` for files you published earlier this session). Use this session's scratchpad path explicitly (a glob matches other sessions' folders). The viewer cannot open PDFs or new tabs.
