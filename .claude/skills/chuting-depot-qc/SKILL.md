@@ -19,7 +19,7 @@ The user is new to programming: define jargon, do the work yourself, and only as
 
 ## Numbers and the brief
 - The brief is the authority. Do not change a printed number to make a picture look nicer. If the user wants a visual change that conflicts with the brief, find the real measurement (example: 25-03's 12' runs from the long wall to T4's left leg, found by fitting the brief's floor outline with a homography), or ask.
-- Prop sizes: the brief never prints a wall height. All vision barriers in a brief are drawn at the same height (the user confirmed this against 25-02's build diagram, and 03-09 calls them "8-ft-by-8-ft"): draw every barrier 8 ft tall. An "8' Wall" is 8 ft wide, a "4' Wall" is 4 ft wide, same 8 ft height. Do not infer a height from how square a panel looks in a perspective render.
+- Prop sizes: the brief never prints a wall height. All vision barriers in a brief are drawn at the same height (the user confirmed this on 25-02's build diagram). The user's best estimate is 6 ft tall (8 ft looked too tall), unconfirmed; an "8' Wall" is 8 ft wide and a "4' Wall" is 4 ft wide, same height. 03-09's brief says "8-ft-by-8-ft", so check with the user before applying 6 ft to 03-09, 25-03, or 25-04. Do not infer a height from how square a panel looks in a perspective render.
 - Measurement points are stand legs unless the brief says otherwise (center-to-center when it says so). Mark the legs with dots when a drawing could be ambiguous.
 - Flag every reading that is an interpretation, in the tracker and in the reply.
 
