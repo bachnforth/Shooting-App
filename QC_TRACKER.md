@@ -68,7 +68,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [~] The Roscoe Rattle (CM 13-04)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
-- [~] Let Him Cook (CM 25-03)
+- [x] Let Him Cook (CM 25-03)
 - [x] We Did Our Homework (CM 25-04)
 
 ### Skill builders
@@ -237,3 +237,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-10: CM 25-03 (in review): at the user's request, removed the measurements drawn on the barriers ("8 ft wide" across each barrier, "8 ft tall", and the long wall's two "8 ft" section arrows) because they made the diagram too busy and the wall sizes are already in the notes and caption below. The floor measurements stay (the 8 ft from the lower wall to the upper wall and to the target row, 6/8/4 ft along the front, 22, 12, 4, 4, and 24 ft). The T5 caption now reads "T5's left leg (dot) lines up with the right edge of the shooting area." Awaiting user review; not approved.
 - 2026-10-10: CM 25-03 (in review): in the enlarged target row, the 12 ft line now runs back to the long wall like the other rows: a dashed amber lead-in connects the wall to T2's left leg, and the wall's guide line drops to that row. The 12 ft itself still runs from T2's left leg to T4's left leg as the brief prints it (extending the measured part to the wall would make it 13 ft). Awaiting user review; not approved.
 - 2026-10-10: CM 25-03 (in review): corrected T4's position and the 12 ft measurement. Re-measuring the brief's build diagram (fitting its floor outline) shows the 12' row starts at the long wall, like the 1' and 4' rows, and ends at T4's left leg, so T4's left leg is 12 ft from the wall (x = 16) and T4's center is at x = 17. Earlier drawings measured the 12' from T2's left leg and placed T4's center at x = 18, one foot too far right. The 12 ft arrow now runs from the wall to T4's left leg in the same style as the other rows (the dashed lead-in was removed), and T4 moved one foot toward the walls in both drawings. This corrects a drawing that had been approved before, so the user's re-approval of 25-03 should cover it. Awaiting user review; not approved.
+- 2026-10-10: User approved CM 25-03 Let Him Cook, including its Comstock scorecard, class entry with the published 25-03 HHFs, and its two-part oblique setup drawing (whole stage, then the target row enlarged) with the corrected T4 position (left leg 12 ft from the long wall) and the dashed target-row line, stand-leg dots, and T5 line. Marked QC-complete. All four wall-stage classifiers (03-09, 25-02, 25-03, 25-04) are now approved; 13-04 The Roscoe Rattle remains in review.

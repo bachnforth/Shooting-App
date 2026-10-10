@@ -10,7 +10,7 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Current QC status
 
-Sixteen items are approved and complete: thirteen non-classifier items plus classifiers 03-09, 25-02, and 25-04 (approved 2026-10-09). (The user retracted approval of the classifiers on 2026-10-09; 25-02 and 25-03 are back in review and need explicit re-approval.)
+Seventeen items are approved and complete: thirteen non-classifier items plus classifiers 03-09, 25-02, 25-03, and 25-04 (re-approved 2026-10-09/10). (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time.)
 
 - T.REX ARMS 50-Round Pistol COF
 - T.REX ARMS 50-Round Carbine COF
@@ -27,6 +27,7 @@ Sixteen items are approved and complete: thirteen non-classifier items plus clas
 - Norstar Tier 1 Challenge
 - USPSA classifier 03-09 On the Move
 - USPSA classifier 25-02 Look at Me I Am the Captain Now
+- USPSA classifier 25-03 Let Him Cook
 - USPSA classifier 25-04 We Did Our Homework
 
 P1T Elite Performance Standards, Raven Wing Limited Patch Standards, and IBX Pistol Standard have now been revised and are in review alongside Monsoon Tactical Mongolian Drill, AP Standards, and J3 Tactical Pistol Standards. Manzano Tactical 7-7-14 Drill remains in review while the user adds page 2 to its reference PDF. Do not mark any in-review item complete without explicit user approval. The Secondary Pistol source says 60 rounds in its header, but its written strings total 58. The user explicitly approved the app's written-string-based 58-round implementation; retain the discrepancy note for provenance.
