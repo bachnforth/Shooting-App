@@ -45,10 +45,11 @@ e.dashed((1, 20), (19.4, 20), col=(150, 160, 154, 200))
 for xx, nm in ((2, 'T1'), (6, 'T2'), (9, 'T3'), (18, 'T4')): e.target(xx, 20, nm)
 e.wall(4, 14.4, 4, 20.0)
 for x_, ylow in ((3, 18.7), (5, 18.7), (8, 17.4), (17, 16.1)): e.dashed((x_, 19.9), (x_, ylow - 0.2))
-e.dashed((4, 19.9), (4, 18.5))
+e.dashed((4, 19.9), (4, 15.9))  # the wall's line drops to every row, including the 12 ft one
 e.arrow((3.05, 18.7), (3.95, 18.7), sz=7); e.label((2.6, 18.7), '1 ft', 'rm', size=20)
 e.arrow((4.05, 18.7), (4.95, 18.7), sz=7); e.label((5.4, 18.7), '1 ft', 'lm', size=20)
 e.arrow((4.05, 17.4), (7.95, 17.4)); e.label((6.6, 16.6), '4 ft')
+e.dashed((4, 16.1), (5.0, 16.1), col=amber, w=3, dash=7, gap=5)  # lead-in from the wall; the 12 ft itself runs from T2's leg to T4's leg
 e.arrow((5.05, 16.1), (16.95, 16.1)); e.label((11, 15.2), '12 ft')
 for lx in (3, 5, 8, 17):  # the stand leg each measurement uses
     c = e.U(lx, 20); e.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber)
