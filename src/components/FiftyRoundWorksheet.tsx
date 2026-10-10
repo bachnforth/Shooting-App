@@ -107,6 +107,7 @@ const secondaryPistolConfig: AssessmentConfig = { title: 'Secondary Pistol Asses
 const intermediateCarbineConfig: AssessmentConfig = { title: 'Intermediate Carbine Assessment', firearmPlaceholder: 'e.g. AR-15', stages: intermediateCarbineStages, totalRounds: 40, maxPoints: 400, pointValues: { a: 10, c: 6, d: 2, m: -10 } };
 const apStandardsConfig: AssessmentConfig = { title: 'AP Standards', firearmPlaceholder: 'e.g. Glock 17', stages: apStandardsStages, totalRounds: 24, maxPoints: 120, passHitFactor: 6, missIsAutomaticFailure: true };
 const classifier0309Config: AssessmentConfig = { title: 'On the Move', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }], totalRounds: 16, maxPoints: 80, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
+const classifier1304Config: AssessmentConfig = { title: 'The Roscoe Rattle', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 6, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 18, maxPoints: 90, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
 const classifier2502Config: AssessmentConfig = { title: 'Look at Me I am the Captain Now', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 10, label: '' }], totalRounds: 10, maxPoints: 50, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', countLabel: 'scored hits' };
 const classifier2503Config: AssessmentConfig = { ...classifier2502Config, title: 'Let Him Cook' };
 const classifier2504Config: AssessmentConfig = { ...classifier2502Config, title: 'We Did Our Homework' };
@@ -114,6 +115,7 @@ const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard'
 
 function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-03-09') return classifier0309Config;
+  if (drill?.id === 'uspsa-classifier-13-04') return classifier1304Config;
   if (drill?.id === 'uspsa-classifier-25-02') return classifier2502Config;
   if (drill?.id === 'uspsa-classifier-25-03') return classifier2503Config;
   if (drill?.id === 'uspsa-classifier-25-04') return classifier2504Config;

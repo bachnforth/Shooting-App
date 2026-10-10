@@ -50,6 +50,10 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 0.959,
     note: 'T2, a no-shoot, and T3 overlap on the 0 line; T1 and T4 stand 10 feet closer, just outside the far end of each 8-ft-by-8-ft vision barrier. The barriers block the shooter’s view so targets appear as the shooter moves along the shooting area.',
   },
+  'uspsa-classifier-13-04': {
+    asset: require('../../assets/ui/uspsa-13-04-setup.png'),
+    aspectRatio: 0.695,
+  },
   'uspsa-classifier-25-04': {
     asset: require('../../assets/ui/uspsa-25-04-setup.png'),
     aspectRatio: 0.71,
@@ -217,11 +221,10 @@ const diagrams: Record<string, Diagram> = {
 };
 
 export function hasSetupDiagram(drillId: string) {
-  return drillId === 'uspsa-classifier-13-04' || Boolean(diagrams[drillId] || imageDiagrams[drillId]);
+  return Boolean(diagrams[drillId] || imageDiagrams[drillId]);
 }
 
 export function SetupDiagram({ drillId }: { drillId: string }) {
-  if (drillId === 'uspsa-classifier-13-04') return <RoscoeRattleDiagram />;
   const imageDiagram = imageDiagrams[drillId];
   if (imageDiagram) {
     return (
@@ -251,56 +254,6 @@ export function SetupDiagram({ drillId }: { drillId: string }) {
       </View>
       <Text style={styles.note}>{diagram.note}</Text>
       <Text style={styles.disclaimer}>Not to scale · confirm safe distances and range-specific angles before setup.</Text>
-    </View>
-  );
-}
-
-function RoscoeRattleDiagram() {
-  return (
-    <View style={styles.card}>
-      <View style={styles.roscoeRange}>
-        <View style={styles.downrangeBand}><Text style={styles.directionLabel}>DOWNRANGE</Text></View>
-
-        <View style={[styles.roscoeTargetStation, styles.roscoeT1]}>
-          <Text style={styles.roscoeTargetLabel}>T1</Text>
-          <Image resizeMode="contain" source={trexUspsaTarget} style={styles.roscoeTarget} />
-        </View>
-
-        <View style={styles.roscoeCenterArray}>
-          <Text style={styles.roscoeTargetLabel}>T2 + NO-SHOOTS</Text>
-          <View style={styles.roscoeCenterTargets}>
-            <NoShootTarget />
-            <Image resizeMode="contain" source={trexUspsaTarget} style={[styles.roscoeTarget, styles.roscoeScoringTarget]} />
-            <NoShootTarget />
-          </View>
-        </View>
-
-        <View style={[styles.roscoeTargetStation, styles.roscoeT3]}>
-          <Text style={styles.roscoeTargetLabel}>T3</Text>
-          <Image resizeMode="contain" source={trexUspsaTarget} style={styles.roscoeTarget} />
-        </View>
-
-        <View style={[styles.roscoeSpacing, styles.roscoeSpacingLeft]}><Text style={styles.roscoeSpacingText}>6 FT</Text></View>
-        <View style={[styles.roscoeSpacing, styles.roscoeSpacingRight]}><Text style={styles.roscoeSpacingText}>6 FT</Text></View>
-        <View style={styles.roscoeDistanceLine}><Text style={styles.roscoeDistanceText}>27 FT · 9 YD</Text></View>
-        <View style={styles.roscoeStartBox}>
-          <Ionicons color={colors.accent} name="locate" size={17} />
-          <Text style={styles.roscoeStartTitle}>AREA A</Text>
-          <Text style={styles.roscoeStartSize}>3 × 3 FT</Text>
-        </View>
-      </View>
-      <Text style={styles.note}>Three scoring targets at 5-foot shoulder height. T2 is centered between two no-shoots; T1 and T3 are each 6 feet from the center array.</Text>
-      <Text style={styles.disclaimer}>Not to scale · use the official USPSA stage brief for exact alignment and range setup.</Text>
-    </View>
-  );
-}
-
-function NoShootTarget() {
-  return (
-    <View style={styles.roscoeNoShoot}>
-      <Image resizeMode="contain" source={trexUspsaTarget} style={[styles.roscoeTarget, styles.roscoeNoShootImage]} />
-      <View style={[styles.roscoeNoShootSlash, styles.roscoeNoShootSlashForward]} />
-      <View style={[styles.roscoeNoShootSlash, styles.roscoeNoShootSlashBack]} />
     </View>
   );
 }

@@ -67,7 +67,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 
 - [~] The Roscoe Rattle (CM 13-04)
 - [x] On the Move (CM 03-09)
-- [x] Look at Me I Am the Captain Now (CM 25-02)
+- [~] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
 - [x] We Did Our Homework (CM 25-04)
 
@@ -240,3 +240,5 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-10: User approved CM 25-03 Let Him Cook, including its Comstock scorecard, class entry with the published 25-03 HHFs, and its two-part oblique setup drawing (whole stage, then the target row enlarged) with the corrected T4 position (left leg 12 ft from the long wall) and the dashed target-row line, stand-leg dots, and T5 line. Marked QC-complete. All four wall-stage classifiers (03-09, 25-02, 25-03, 25-04) are now approved; 13-04 The Roscoe Rattle remains in review.
 - 2026-10-10: CM 25-02 (approved; presentation only, at the user's request): the T2 4-ft wall was a flat gray square that did not read as a wall next to the tall long wall. It now has thickness (a lit top face and a side face) and a stronger ground shadow in both drawings. The long wall, all measurements, text, and the other stages are unchanged (the thickness option is used only on this panel). Awaiting user review.
 - 2026-10-10: CM 25-02 (approved): at the user's request, undid the T2-wall thickness change (lit top face, side face, stronger shadow) because it looked worse. The setup drawing is back to the approved version (flat 4-ft wall panel with the standard shadow); the thickness option was removed from `scene.py`. No other change.
+- 2026-10-10: At the user's request, CM 25-02 Look at Me I Am the Captain Now is back to `[~]` in review; the user wants to return to it because something about its setup drawing still seems off. 25-03, 25-04, and 03-09 stay approved. Starting review of CM 13-04 The Roscoe Rattle.
+- 2026-10-10: CM 13-04 The Roscoe Rattle (in review): brought it up to the same standard as the other rebuilt classifiers. Added the interactive scorecard (two strings of 6 and 12 rounds, A/C/D/M and PEN boxes, 18 rounds, 90 points, Virginia Count where a penalty counts as a round) with the D–GM class entry; the HHFs for 13-04 were already preloaded from the March 2025 table. Replaced the old hand-built setup diagram with a single oblique drawing in the 25-0x style (grid and shadows, no person, no shading): Area A (3 by 3 ft), the 27 ft center line to the target line, T2 between two crossed no-shoots whose inner edges line up with T2's C zone, T1 and T3 6 ft edge to edge from that array, and the 3 ft box sides. Interpretations to confirm against the PDF: the no-shoots are centered 15 in either side of T2 (a USPSA C zone is 12 in wide, so inner edges at 6 in), and the 27 ft runs from the box's far edge to the target line. Course text, start positions, and setup notes were already in place. Awaiting user review; not approved.
