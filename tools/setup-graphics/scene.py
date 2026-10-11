@@ -41,6 +41,9 @@ _FACE = _face_mask()
 _ys, _xs = _FACE.nonzero(); FACE_BOX = (int(_xs.min()), int(_ys.min()), int(_xs.max()), int(_ys.max()))  # x0, y0, x1, y1
 STEM_LEFT = int(_xs[_ys < 15].min())          # left edge of the head box
 SHOULDER_Y = 25                               # where the head box meets the body
+# Outer edge of the dark ring (the D zone) around the face, measured from the art: 45-degree corners at the top, straight
+# sides, and a 45-degree chamfer at the bottom that ends at the plate's bottom edge. The corner posts and the legs lie outside it.
+RING_OUTLINE = [(12, 23), (111, 23), (118, 31), (118, 84), (96, 106), (27, 106), (5, 84), (5, 31)]
 _sprite_cache = {}
 
 
@@ -61,12 +64,11 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
         # the head box, the two corner posts and the legs stay uncovered.
         art = tg.copy().convert('RGBA'); px = art.load()
         m = Image.new('L', art.size, 0)
-        ImageDraw.Draw(m).polygon([(3, 25), (122, 25), (122, 87), (99, 108), (26, 108), (3, 87)], fill=255); mk = m.load()
+        ImageDraw.Draw(m).polygon(RING_OUTLINE, fill=255); mk = m.load()
         for y in range(art.size[1]):
             for x in range(art.size[0]):
                 if not mk[x, y] or px[x, y][3] <= 150: continue
-                if y >= 92 and (x < 22 or x > 98): continue
-                hit = x <= STEM_LEFT if cover == 'left' else _below_line(x, y, (122, 30), (26, 108))
+                hit = x <= STEM_LEFT if cover == 'left' else _below_line(x, y, (118, 31), (27, 106))
                 if hit: px[x, y] = (6, 6, 6, 255)
     else: art = tg
     if inverted:
