@@ -75,8 +75,25 @@ const rows: ClassifierRow[] = [
 ];
 
 // Hand-written details for the rebuilt 25-series Comstock stages (from each official brief).
-type SeriesDetail = { description: string; rounds: number; points: number; steel?: boolean; setupNotes: string; courseOfFire?: string };
+type SeriesDetail = {
+  description: string; rounds: number; points: number; steel?: boolean; setupNotes: string; courseOfFire?: string;
+  method?: 'Comstock' | 'Virginia Count'; bestHits?: number; category?: Drill['category']; distanceYards?: number;
+  startPosition?: string; loadout?: NonNullable<Drill['loadout']>;
+};
 const seriesDetails: Record<string, SeriesDetail> = {
+  '25-09': {
+    description: 'USPSA classifier 25-09. A 12-round, 60-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets angled toward the box: two rounds each freestyle, a mandatory reload, then one round each weak hand only.',
+    rounds: 12,
+    points: 60,
+    method: 'Virginia Count',
+    bestHits: 3,
+    category: 'Accuracy',
+    distanceYards: 12,
+    courseOfFire: 'String 1: On the audible start signal, from within Box A, engage T1 through T4 with only 2 rounds each, freestyle. Perform a mandatory reload, then engage T1 through T4 with only 1 round each, weak hand only.',
+    startPosition: 'Handgun: standing inside Box A, wrists below belt; gun loaded and holstered.\n\nPCC: standing inside Box A; carbine loaded with stock on belt.\n\nThe make-ready position is inside Box A.',
+    setupNotes: 'All targets are set 5 feet to the shoulders. T1 through T4 stand 6 feet apart front to back, with T1 36 feet from the front of the 3×3-foot Box A. Measured to their left stand legs, the targets are 0 ft (T1), 2 ft (T2), 3 ft 8 in (T3), and 5 ft (T4) to the right of the line that runs up-range from the front left corner of Box A. All four targets are pointed at the front left corner of Box A. T1 and T3 have a hard cover left of the A zone; T2 and T4 have one right of the A zone, lined up with the lower A-zone perforation. Stage footprint: 7 ft wide by 39 ft deep; suggested minimum bay 15 ft by 45 ft.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Reload', rounds: 4 }] }],
+  },
   '25-08': {
     description: 'USPSA classifier 25-08. A 10-round, 50-point Comstock stage fired from inside a shooting area at five USPSA targets behind a long wall, with a hard cover on T1 and T3 and an upside-down T5 carrying a no-shoot.',
     rounds: 10,
@@ -88,10 +105,10 @@ const seriesDetails: Record<string, SeriesDetail> = {
 const makeSeriesStage = (stage: string, name: string, paper: number, steel: number, movement: ClassifierMovement, targetType: ClassifierTargetType, detail: SeriesDetail): Drill => ({
   id: `uspsa-classifier-${stage}`,
   name,
-  category: 'Movement',
+  category: detail.category ?? 'Movement',
   description: detail.description,
   courseOfFire: detail.courseOfFire ?? 'String 1: On the audible start signal, engage the targets from within the shooting area.',
-  distanceYards: 0,
+  distanceYards: detail.distanceYards ?? 0,
   rounds: detail.rounds,
   scoring: 'Hit Factor',
   builtIn: true,
@@ -106,10 +123,12 @@ const makeSeriesStage = (stage: string, name: string, paper: number, steel: numb
   paperTargets: paper,
   steelTargets: steel,
   totalTargets: paper + steel,
-  startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
-  scoringDetails: `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest 2 hits score on each USPSA target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.`,
+  startPosition: detail.startPosition ?? 'Handgun: standing anywhere inside the shooting area, wrists below belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
+  scoringDetails: detail.method === 'Virginia Count'
+    ? `Virginia Count · ${detail.rounds} rounds · ${detail.points} points\nBest ${detail.bestHits ?? 2} hits score on each USPSA target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, extra shots, and extra hits are penalized under the current USPSA Handgun Competition Rules.`
+    : `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest 2 hits score on each USPSA target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.`,
   setupNotes: detail.setupNotes,
-  loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: detail.rounds }] }],
+  loadout: detail.loadout ?? [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: detail.rounds }] }],
 });
 
 export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, movement]) => {
