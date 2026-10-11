@@ -14,7 +14,7 @@ for bx in (bx4, bx5):
     for k in range(3): s.d.line((bx, ya + 26 + k * 10, bx, ya + 26 + k * 10 + 6), fill=line, width=2)
 s.target(1, 32, 'T2'); s.target(17, 28, 'T4'); s.target(22, 28, 'T5'); s.target(6, 24, 'T3')
 s.wall(8, 20, 16, 20); s.wall(8, 12, 8, 20)
-s.target(-3, 12, 'T1', cover='low'); s.wall(0, 4, 0, 12)
+s.target(-3, 12, 'T1', cover='lowx'); s.wall(0, 4, 0, 12)
 d = s.d
 d.line((bx4, ya, bx5, ya), fill=amber, width=3); s.head((bx5, ya), (bx4, ya)); s.head((bx4, ya), (bx5, ya))
 d.text(((bx4 + bx5) / 2, ya - 16), '5 ft, center to center', font=F(22), fill=amber, anchor='mm')
