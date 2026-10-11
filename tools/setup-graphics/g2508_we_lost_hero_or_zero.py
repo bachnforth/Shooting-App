@@ -11,12 +11,13 @@ T = {'T1': (-2, 20), 'T2': (0, 20), 'T3': (4, 20), 'T4': (7, 34), 'T5': (11, 29)
 s = Scene(1060, 24, 250, 850)
 s.grid(-8, 16, -4, 36)
 s.area(AREA); s.label((6, 0.9), 'Shooting area', size=17, col=gray)
-# T3 is pointed at the front right corner of the shooting area
+# T3 is pointed at the front right corner of the shooting area: a row of round dots with an arrowhead at the corner
 (ax0, ay0), (ax1, ay1) = s.U(*T['T3']), s.U(12, 4)
 L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
-for i_ in range(int(L_ // 9)):
-    if i_ % 2 == 0: s.d.line((ax0 + ux_ * i_ * 9, ay0 + uy_ * i_ * 9, ax0 + ux_ * (i_ * 9 + 5), ay0 + uy_ * (i_ * 9 + 5)), fill=light, width=3)
-s.head((ax1, ay1), (ax0, ay0), light, 11)
+for i_ in range(int((L_ - 30) // 13) + 1):
+    cx_, cy_ = ax0 + ux_ * (26 + i_ * 13), ay0 + uy_ * (26 + i_ * 13)
+    s.d.ellipse((cx_ - 2.6, cy_ - 2.6, cx_ + 2.6, cy_ + 2.6), fill=light)
+s.head((ax1, ay1), (ax0, ay0), light, 12)
 # guides behind the stands
 s.dashed((2, 20), (2, 29)); s.dashed((2, 29), (10, 29)); s.dashed((2, 29), (2, 34)); s.dashed((2, 34), (6, 34))
 s.target(7, 34, 'T4'); s.target(11, 29, 'T5', inverted=True, ns_white=True)

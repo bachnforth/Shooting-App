@@ -16,54 +16,92 @@ F = lambda n: ImageFont.truetype(fb, n)
 amber = (246, 173, 40); light = (222, 224, 218); gray = (150, 152, 146); line = (125, 135, 130)
 tg = Image.open('assets/ui/uspsa-target-trex-standard.png').crop((14, 10, 139, 217))
 cov_right = cover_sprite(tg); cov_low = cover_sprite(tg, 'low')
-# Sprite coordinates: the target body spans x 5..115, y 5..107 of the 125 x 207 art; the stand legs start near y 90.
-_COVER_POLYS = {
-    'diag': [(115, 31), (115, 88), (95, 107), (25, 107)],           # 25-08 T1: diagonal hard cover over the lower right
-    'left': [(3, 28), (42, 28), (42, 108), (25, 108), (3, 87)],      # 25-08 T3: hard cover left of the A zone
-}
+# ---- target art helpers (hard covers and the upside-down T5 are built from the brief's own pictures) ----
+# The sprite is the app's stylized target: a light cardboard "face" (head box on top, octagon body) on a dark holder
+# frame and two legs. Hard covers cover ONLY the face, never the holder.
+def _face_mask():
+    import numpy as np
+    from collections import deque
+    arr = np.array(tg); lum = arr[..., :3].mean(axis=2); al = arr[..., 3]
+    cand = (al > 150) & (lum > 100); cand[:, :18] = False; cand[:, 108:] = False; cand[97:] = False
+    seen = np.zeros(cand.shape, bool); q = deque([(60, 60)]); seen[60, 60] = True
+    while q:
+        y, x = q.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            yy, xx = y + dy, x + dx
+            if 0 <= yy < cand.shape[0] and 0 <= xx < cand.shape[1] and cand[yy, xx] and not seen[yy, xx]:
+                seen[yy, xx] = True; q.append((yy, xx))
+    for _ in range(2):   # drop stray single pixels on the face edge
+        nb = seen[1:-1, 1:-1].astype(int) * 0
+        cnt = np.zeros(seen.shape, int)
+        cnt[1:-1, 1:-1] = seen[:-2, 1:-1].astype(int) + seen[2:, 1:-1] + seen[1:-1, :-2] + seen[1:-1, 2:]
+        seen = seen & (cnt >= 3)
+    return seen
+_FACE = _face_mask()
+_ys, _xs = _FACE.nonzero(); FACE_BOX = (int(_xs.min()), int(_ys.min()), int(_xs.max()), int(_ys.max()))  # x0, y0, x1, y1
+STEM_LEFT = int(_xs[_ys < 15].min())          # left edge of the head box
+SHOULDER_Y = 25                               # where the head box meets the body
 _sprite_cache = {}
 
 
+def _below_line(x, y, p1, p2):
+    return (p2[0] - p1[0]) * (y - p1[1]) - (p2[1] - p1[1]) * (x - p1[0]) < 0
+
+
 def make_sprite(cover=None, inverted=False, ns_white=False):
-    """Target art with an optional hard cover; optionally upside down with a white no-shoot over the upper part (25-08 T5)."""
+    """Target art with an optional hard cover; or the upside-down T5 with the white upright no-shoot hanging over it.
+    cover: True/'right' (right of the A zone, approved on 25-02), 'low' (below the A zone), 'diag' (25-08 T1: diagonal
+    from the right shoulder to the bottom-left of the base), 'left' (25-08 T3: left of the A zone, stopping at the head box's left edge)."""
     key = (cover, inverted, ns_white)
     if key in _sprite_cache: return _sprite_cache[key]
     if cover is True or cover == 'right': art = cov_right
     elif cover == 'low': art = cov_low
-    elif cover in _COVER_POLYS:
-        art = tg.copy().convert('RGBA'); px = art.load(); m = Image.new('L', art.size, 0)
-        ImageDraw.Draw(m).polygon(_COVER_POLYS[cover], fill=255); mk = m.load()
+    elif cover in ('diag', 'left'):
+        art = tg.copy().convert('RGBA'); px = art.load(); x0, y0, x1, y1 = FACE_BOX
         for y in range(art.size[1]):
             for x in range(art.size[0]):
-                if y >= 92 and (x < 22 or x > 98): continue
-                if mk[x, y] and px[x, y][3] > 150: px[x, y] = (6, 6, 6, 255)
+                if not _FACE[y, x]: continue
+                if cover == 'left': hit = x <= STEM_LEFT
+                else: hit = _below_line(x, y, (x1 - 1, 32), (43, y1))
+                if hit: px[x, y] = (6, 6, 6, 255)
     else: art = tg
     if inverted:
-        art = art.copy().convert('RGBA'); w, h = art.size
-        body = art.crop((0, 0, w, 112)); lp = body.load()
-        for y in range(88, 112):  # take the stand legs off the body before flipping it
-            for x in range(w):
-                if x < 20 or x > 100: lp[x, y] = (0, 0, 0, 0)
-        flipped = body.transpose(Image.FLIP_TOP_BOTTOM)
-        base = art.copy(); bp = base.load()
-        for y in range(0, 112):
-            for x in range(w): bp[x, y] = (0, 0, 0, 0) if 20 <= x <= 100 or y < 88 else bp[x, y]
-        shift = 82  # shoulders at 3 ft instead of 5 ft: the body hangs 2 ft lower on the stand
-        out = Image.new('RGBA', (w, h + shift - 40), (0, 0, 0, 0))
-        out.paste(base, (0, shift - 40)); out.alpha_composite(flipped, (0, shift - 40))
-        if ns_white:  # white paper no-shoot over the body silhouette, from the top down to 7 in above the (now lower) shoulder line
-            cut = shift - 40 + 60
-            op = out.load()
-            for y in range(out.size[1]):
-                for x in range(21, 100):
-                    r, g, b_, a_ = op[x, y]
-                    if a_ > 150 and y <= cut and (r + g + b_) / 3 > 120:  # the light body face, not the dark frame
-                        k = 0.15 * ((r + g + b_) / 3 / 255)
-                        op[x, y] = (int(236 - 30 * k), int(236 - 30 * k), int(230 - 30 * k), 255)
+        P = 20; x0, y0, x1, y1 = FACE_BOX; W_, H_ = tg.size
+        out = Image.new('RGBA', (W_, H_ + P), (0, 0, 0, 0))
+        base = tg.copy(); bp = base.load()
+        for y in range(H_):
+            for x in range(W_):
+                if _FACE[y, x]: bp[x, y] = (62, 64, 60, 255) if y >= SHOULDER_Y + 6 else (0, 0, 0, 0)    # holder plate behind the body; the head box leaves nothing behind
+        bp2 = base.load()
+        for y in range(0, SHOULDER_Y - 1):            # clear the old head box and its dark outline above the holder
+            for x in range(STEM_LEFT - 6, FACE_BOX[2] - (FACE_BOX[2] - 83) + 8):
+                bp2[x, y] = (0, 0, 0, 0)
+        out.alpha_composite(base, (0, P))
+        face = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); fp = face.load(); tp = tg.load()
+        for y in range(H_):
+            for x in range(W_):
+                if _FACE[y, x]: fp[x, y] = tp[x, y]
+        flipped = face.transpose(Image.FLIP_TOP_BOTTOM).crop((0, H_ - (y0 + y1 + 1), W_, H_))  # undo the full-height flip offset
+        # flipping about the face centre puts the stem junction at y0+y1-SHOULDER_Y; shoulders must sit at 3 ft (y = 97), so shift down
+        shift = 97 - (y0 + y1 - SHOULDER_Y)
+        fl = Image.new('RGBA', (W_, H_ + P), (0, 0, 0, 0)); fl.alpha_composite(flipped, (0, P + shift))
+        out.alpha_composite(fl)
+        if ns_white:
+            top = 97 - 21 - (y1 - y0)      # white panel: same size as the target, its flat bottom 7 in above the shoulders
+            wh = Image.new('RGBA', (W_, H_ + P), (0, 0, 0, 0)); wp = wh.load()
+            for y in range(H_):
+                for x in range(W_):
+                    if _FACE[y, x]:
+                        ty = y - y0 + top + P
+                        if 0 <= ty < H_ + P: wp[x, ty] = (240, 240, 234, 255)
+            edge = Image.new('RGBA', wh.size, (0, 0, 0, 0)); ep = edge.load(); wp = wh.load()
+            for y in range(1, wh.size[1] - 1):
+                for x in range(1, wh.size[0] - 1):
+                    if wp[x, y][3] and not all(wp[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))): ep[x, y] = (34, 36, 32, 255)
+            out.alpha_composite(wh); out.alpha_composite(edge)
         art = out
     _sprite_cache[key] = art
     return art
-
 
 
 class Scene:
