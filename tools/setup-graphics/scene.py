@@ -57,12 +57,16 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
     if cover is True or cover == 'right': art = cov_right
     elif cover == 'low': art = cov_low
     elif cover in ('diag', 'left'):
-        art = tg.copy().convert('RGBA'); px = art.load(); x0, y0, x1, y1 = FACE_BOX
+        # The dark ring around the light face is the D zone, so a cover runs through it to the outer edge (as on 25-02's T4);
+        # the head box, the two corner posts and the legs stay uncovered.
+        art = tg.copy().convert('RGBA'); px = art.load()
+        m = Image.new('L', art.size, 0)
+        ImageDraw.Draw(m).polygon([(3, 25), (122, 25), (122, 87), (99, 108), (26, 108), (3, 87)], fill=255); mk = m.load()
         for y in range(art.size[1]):
             for x in range(art.size[0]):
-                if not _FACE[y, x]: continue
-                if cover == 'left': hit = x <= STEM_LEFT
-                else: hit = _below_line(x, y, (x1 - 1, 32), (43, y1))
+                if not mk[x, y] or px[x, y][3] <= 150: continue
+                if y >= 92 and (x < 22 or x > 98): continue
+                hit = x <= STEM_LEFT if cover == 'left' else _below_line(x, y, (122, 30), (26, 108))
                 if hit: px[x, y] = (6, 6, 6, 255)
     else: art = tg
     if inverted:
