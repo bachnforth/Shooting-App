@@ -10,7 +10,7 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Current QC status
 
-Nineteen items are approved and complete: thirteen non-classifier items plus classifiers 03-09, 13-04, 25-02, 25-03, 25-04, and 25-08 (approved 2026-10-09/10). Classifier 25-02 is back in review at the user's request: something about its setup drawing still seems off to them. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
+Twenty items are approved and complete: thirteen non-classifier items plus classifiers 03-09, 13-04, 25-02, 25-03, 25-04, 25-08, and 25-09 (approved 2026-10-09/10). Classifier 25-02 is back in review at the user's request: something about its setup drawing still seems off to them. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
 
 - T.REX ARMS 50-Round Pistol COF
 - T.REX ARMS 50-Round Carbine COF
@@ -31,6 +31,7 @@ Nineteen items are approved and complete: thirteen non-classifier items plus cla
 - USPSA classifier 25-03 Let Him Cook
 - USPSA classifier 25-04 We Did Our Homework
 - USPSA classifier 25-08 We Lost Hero or Zero
+- USPSA classifier 25-09 Descent Into Madness
 
 P1T Elite Performance Standards, Raven Wing Limited Patch Standards, and IBX Pistol Standard have now been revised and are in review alongside Monsoon Tactical Mongolian Drill, AP Standards, and J3 Tactical Pistol Standards. Manzano Tactical 7-7-14 Drill remains in review while the user adds page 2 to its reference PDF. Do not mark any in-review item complete without explicit user approval. The Secondary Pistol source says 60 rounds in its header, but its written strings total 58. The user explicitly approved the app's written-string-based 58-round implementation; retain the discrepancy note for provenance.
 
