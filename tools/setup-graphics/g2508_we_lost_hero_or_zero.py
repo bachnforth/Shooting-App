@@ -39,15 +39,15 @@ d.text((14, s.H - 36), 'T5 is upside down: shoulders 3 ft off the ground, white 
 d.text((14, s.H - 16), 'Gray panels are the vision barriers. Start anywhere inside the shooting area.', font=F(15), fill=gray, anchor='lm')
 whole = s.img
 # ---- enlarged: T1, T2, T3 at the wall ----
-e = Scene(575, 38, 330, 440, 'Targets at the wall, enlarged', YO=18, dep=0.8, zs=0.75)
+e = Scene(565, 52, 393, 400, 'Targets at the wall, enlarged', YO=18)
 e.dashed((-3.4, 20), (5.6, 20), col=(150, 160, 154, 200))
-e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.6, 2, 20); e.target(4, 20, 'T3', cover='left', squash=0.89)
-for x_ in (-1, 1, 2, 3): e.dashed((x_, 19.9), (x_, 18.3))
-e.arrow((1.05, 18.7), (1.95, 18.7), sz=7); e.label((1.5, 17.9), '1 ft', size=18)
-e.arrow((2.05, 18.7), (2.95, 18.7), sz=7); e.label((2.5, 17.9), '1 ft', size=18)
-for x_ in (-1,): e.dashed((x_, 19.9), (x_, 16.7))
-e.arrow((-0.95, 16.9), (1.95, 16.9)); e.label((0.5, 16.1), '3 ft', size=22)
+e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.8, 2, 20); e.target(4, 20, 'T3', cover='left', squash=0.89)
+for x_ in (-1,): e.dashed((x_, 19.9), (x_, 16.6))
+e.dashed((1, 19.9), (1, 18.3)); e.dashed((3, 19.9), (3, 17.4))
+e.arrow((1.04, 18.5), (1.96, 18.5), sz=8); e.label((0.8, 18.5), '1 ft', 'rm', size=20)      # T2's right leg to the wall
+e.arrow((2.04, 17.6), (2.96, 17.6), sz=8); e.label((3.2, 17.6), '1 ft', 'lm', size=20)      # the wall to T3's left leg
+e.arrow((-0.95, 16.7), (1.95, 16.7)); e.label((0.5, 16.0), '3 ft', size=22)                 # T2's left leg to the wall
 for lx in (-1, 1, 3):
-    c = e.U(lx, 20); e.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber)
+    c = e.U(lx, 20); e.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber, outline=(10, 20, 17), width=2)
 e.d.text((14, e.H - 16), "Dots mark the stand leg each measurement uses. T1's and T2's stands touch.", font=F(15), fill=gray, anchor='lm')
 stack([whole, e.img], 'assets/ui/uspsa-25-08-setup.png')

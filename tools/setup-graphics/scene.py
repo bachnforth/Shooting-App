@@ -51,14 +51,15 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
         shift = 82  # shoulders at 3 ft instead of 5 ft: the body hangs 2 ft lower on the stand
         out = Image.new('RGBA', (w, h + shift - 40), (0, 0, 0, 0))
         out.paste(base, (0, shift - 40)); out.alpha_composite(flipped, (0, shift - 40))
-        if ns_white:  # white no-shoot over everything more than 7 in above the (now lower) shoulder line
-            ov = Image.new('RGBA', out.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-            top = shift - 40 + 5; cut = shift - 40 + 60
-            d.polygon([(21, top + 8), (99, top + 8), (99, cut), (21, cut)], fill=(238, 238, 232, 240))
-            op = out.load(); ovp = ov.load()
+        if ns_white:  # white paper no-shoot over the body silhouette, from the top down to 7 in above the (now lower) shoulder line
+            cut = shift - 40 + 60
+            op = out.load()
             for y in range(out.size[1]):
-                for x in range(w):
-                    if ovp[x, y][3] and op[x, y][3] > 150 and y <= cut: op[x, y] = ovp[x, y]
+                for x in range(21, 100):
+                    r, g, b_, a_ = op[x, y]
+                    if a_ > 150 and y <= cut and (r + g + b_) / 3 > 120:  # the light body face, not the dark frame
+                        k = 0.15 * ((r + g + b_) / 3 / 255)
+                        op[x, y] = (int(236 - 30 * k), int(236 - 30 * k), int(230 - 30 * k), 255)
         art = out
     _sprite_cache[key] = art
     return art
