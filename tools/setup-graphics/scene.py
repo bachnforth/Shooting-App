@@ -72,39 +72,50 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
                 if hit: px[x, y] = (6, 6, 6, 255)
     else: art = tg
     if inverted:
-        P = 20; x0, y0, x1, y1 = FACE_BOX; W_, H_ = tg.size
+        import numpy as np
+        P = 32; W_, H_ = tg.size
+        # the "target" = the light face, the dark D-zone ring around it, and the head box; posts and legs belong to the stand
+        ring = Image.new('L', tg.size, 0); ImageDraw.Draw(ring).polygon(RING_OUTLINE, fill=255)
+        head = np.zeros_like(_FACE); head[5:23, STEM_LEFT:83] = True       # the head box as a clean rectangle
+        U = (np.array(ring) > 0) | head
+        sprite = np.array(tg)
+        # stand layer: the original with the target (and its dark outline halo) removed
+        lum = sprite[..., :3].mean(axis=2)
+        grown = U.copy()
+        for _ in range(2):
+            g = grown.copy(); g[1:] |= grown[:-1]; g[:-1] |= grown[1:]; g[:, 1:] |= grown[:, :-1]; g[:, :-1] |= grown[:, 1:]; grown = g
+        wide = U.copy()
+        for _ in range(6):
+            g = wide.copy(); g[1:] |= wide[:-1]; g[:-1] |= wide[1:]; g[:, 1:] |= wide[:, :-1]; g[:, :-1] |= wide[:, 1:]; wide = g
+        halo = (grown & ~U & (lum < 50)) | (wide & ~U & (np.arange(H_)[:, None] < 22) & (np.arange(W_)[None, :] > 30) & (np.arange(W_)[None, :] < 95))
+        stand = sprite.copy(); stand[U | halo] = (0, 0, 0, 0)
         out = Image.new('RGBA', (W_, H_ + P), (0, 0, 0, 0))
-        base = tg.copy(); bp = base.load()
+        out.alpha_composite(Image.fromarray(stand, 'RGBA'), (0, P))
+
+        def outlined(mask_arr, color_arr, dy):
+            """RGBA layer from a mask and colors, moved down by dy rows (plus the padding), with a 1 px dark outline."""
+            lay = np.zeros((H_ + P, W_, 4), np.uint8)
+            ys, xs = np.nonzero(mask_arr)
+            for y, x in zip(ys, xs):
+                ty = y + dy + P
+                if 0 <= ty < H_ + P: lay[ty, x] = color_arr[y, x] if color_arr is not None else (240, 240, 234, 255)
+            op = lay[..., 3] > 0; edge = np.zeros_like(op)
+            for dy_, dx_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                sh = np.roll(np.roll(op, dy_, 0), dx_, 1); edge |= sh & ~op
+            lay[edge] = (34, 36, 32, 255)
+            return Image.fromarray(lay, 'RGBA')
+
+        top, bottom, junction = 5, 106, 24
+        # the scoring target upside down: flipped about its centre, then moved so the shoulders (the head-box junction) are 3 ft up
+        flip_mask = np.zeros_like(U); flip_col = np.zeros_like(sprite)
         for y in range(H_):
-            for x in range(W_):
-                if _FACE[y, x]: bp[x, y] = (62, 64, 60, 255) if y >= SHOULDER_Y + 6 else (0, 0, 0, 0)    # holder plate behind the body; the head box leaves nothing behind
-        bp2 = base.load()
-        for y in range(0, SHOULDER_Y - 1):            # clear the old head box and its dark outline above the holder
-            for x in range(STEM_LEFT - 6, FACE_BOX[2] - (FACE_BOX[2] - 83) + 8):
-                bp2[x, y] = (0, 0, 0, 0)
-        out.alpha_composite(base, (0, P))
-        face = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); fp = face.load(); tp = tg.load()
-        for y in range(H_):
-            for x in range(W_):
-                if _FACE[y, x]: fp[x, y] = tp[x, y]
-        flipped = face.transpose(Image.FLIP_TOP_BOTTOM).crop((0, H_ - (y0 + y1 + 1), W_, H_))  # undo the full-height flip offset
-        # flipping about the face centre puts the stem junction at y0+y1-SHOULDER_Y; shoulders must sit at 3 ft (y = 97), so shift down
-        shift = 97 - (y0 + y1 - SHOULDER_Y)
-        fl = Image.new('RGBA', (W_, H_ + P), (0, 0, 0, 0)); fl.alpha_composite(flipped, (0, P + shift))
-        out.alpha_composite(fl)
+            fy = (top + bottom) - y
+            if 0 <= fy < H_: flip_mask[fy] = U[y]; flip_col[fy] = sprite[y]
+        shift = 97 - ((top + bottom) - junction)
+        out.alpha_composite(outlined(flip_mask, flip_col, shift))
         if ns_white:
-            top = 97 - 21 - (y1 - y0)      # white panel: same size as the target, its flat bottom 7 in above the shoulders
-            wh = Image.new('RGBA', (W_, H_ + P), (0, 0, 0, 0)); wp = wh.load()
-            for y in range(H_):
-                for x in range(W_):
-                    if _FACE[y, x]:
-                        ty = y - y0 + top + P
-                        if 0 <= ty < H_ + P: wp[x, ty] = (240, 240, 234, 255)
-            edge = Image.new('RGBA', wh.size, (0, 0, 0, 0)); ep = edge.load(); wp = wh.load()
-            for y in range(1, wh.size[1] - 1):
-                for x in range(1, wh.size[0] - 1):
-                    if wp[x, y][3] and not all(wp[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))): ep[x, y] = (34, 36, 32, 255)
-            out.alpha_composite(wh); out.alpha_composite(edge)
+            # the white no-shoot: an upright target of the same outline, its flat bottom edge 7 in (21 px) above the shoulders
+            out.alpha_composite(outlined(U, None, (97 - 21) - bottom))
         art = out
     _sprite_cache[key] = art
     return art
