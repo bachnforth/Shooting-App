@@ -40,6 +40,7 @@ def _face_mask():
 _FACE = _face_mask()
 _ys, _xs = _FACE.nonzero(); FACE_BOX = (int(_xs.min()), int(_ys.min()), int(_xs.max()), int(_ys.max()))  # x0, y0, x1, y1
 STEM_LEFT = int(_xs[_ys < 15].min())          # left edge of the head box
+STEM_RIGHT = 82                               # right edge of the head box (the mirror of STEM_LEFT)
 SHOULDER_Y = 25                               # where the head box meets the body
 # Outer edge of the dark ring (the D zone) around the face, measured from the art: 45-degree corners at the top, straight
 # sides, and a 45-degree chamfer at the bottom that ends at the plate's bottom edge. The corner posts and the legs lie outside it.
@@ -54,12 +55,12 @@ def _below_line(x, y, p1, p2):
 def make_sprite(cover=None, inverted=False, ns_white=False):
     """Target art with an optional hard cover; or the upside-down T5 with the white upright no-shoot hanging over it.
     cover: True/'right' (right of the A zone, approved on 25-02), 'low' (below the A zone), 'diag' (25-08 T1: diagonal
-    from the right shoulder to the bottom-left of the base), 'left' (25-08 T3: left of the A zone, stopping at the head box's left edge)."""
+    from the right shoulder to the bottom-left of the base), 'left' (25-08 T3: left of the A zone, stopping at the head box's left edge), 'rside' (right of the A zone, stopping at the head box's right edge, on the exact ring outline; the older True/'right' cover used by 25-02 is looser at the shoulder)."""
     key = (cover, inverted, ns_white)
     if key in _sprite_cache: return _sprite_cache[key]
     if cover is True or cover == 'right': art = cov_right
     elif cover == 'low': art = cov_low
-    elif cover in ('diag', 'left'):
+    elif cover in ('diag', 'left', 'rside'):
         # The dark ring around the light face is the D zone, so a cover runs through it to the outer edge (as on 25-02's T4);
         # the head box, the two corner posts and the legs stay uncovered.
         art = tg.copy().convert('RGBA'); px = art.load()
@@ -68,7 +69,7 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
         for y in range(art.size[1]):
             for x in range(art.size[0]):
                 if not mk[x, y] or px[x, y][3] <= 150: continue
-                hit = x <= STEM_LEFT if cover == 'left' else _below_line(x, y, (118, 31), (27, 106))
+                hit = (x <= STEM_LEFT) if cover == 'left' else (x >= STEM_RIGHT + 1) if cover == 'rside' else _below_line(x, y, (118, 31), (27, 106))
                 if hit: px[x, y] = (6, 6, 6, 255)
     else: art = tg
     if inverted:

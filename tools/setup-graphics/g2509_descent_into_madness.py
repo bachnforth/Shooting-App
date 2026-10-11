@@ -8,7 +8,7 @@ from scene import *
 import math
 LEG = 0.9                                   # drawn distance from a stand's centre to its left leg
 ROWS = {'T1': (0.0, 39), 'T2': (2.0, 33), 'T3': (11 / 3, 27), 'T4': (5.0, 21)}   # (left leg x, row y)
-COVER = {'T1': 'left', 'T2': 'right', 'T3': 'left', 'T4': 'right'}
+COVER = {'T1': 'left', 'T2': 'rside', 'T3': 'left', 'T4': 'rside'}
 CORNER = (0, 3)
 s = Scene(1330, 30, 290, 1150)
 s.grid(-6, 10, -4, 44)
