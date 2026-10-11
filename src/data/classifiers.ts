@@ -74,9 +74,48 @@ const rows: ClassifierRow[] = [
   ['18-05', 'No Need To Believe In Either Side', 6, 4, 'Static'],
 ];
 
+// Hand-written details for the rebuilt 25-series Comstock stages (from each official brief).
+type SeriesDetail = { description: string; rounds: number; points: number; steel?: boolean; setupNotes: string; courseOfFire?: string };
+const seriesDetails: Record<string, SeriesDetail> = {
+  '25-08': {
+    description: 'USPSA classifier 25-08. A 10-round, 50-point Comstock stage fired from inside a shooting area at five USPSA targets behind a long wall, with a hard cover on T1 and T3 and an upside-down T5 carrying a no-shoot.',
+    rounds: 10,
+    points: 50,
+    setupNotes: 'All targets are set 5 feet to the shoulders except T5. T5 is upside down with its shoulders 3 feet off the ground, and its no-shoot starts 7 inches above its shoulders. T1 has a diagonal hard cover and T3 has a hard cover on the left of its A zone. T3 is pointed at the front right of the shooting area. Stage footprint: 18 ft wide by 35 ft deep; suggested minimum bay 20 ft by 40 ft.',
+  },
+};
+
+const makeSeriesStage = (stage: string, name: string, paper: number, steel: number, movement: ClassifierMovement, targetType: ClassifierTargetType, detail: SeriesDetail): Drill => ({
+  id: `uspsa-classifier-${stage}`,
+  name,
+  category: 'Movement',
+  description: detail.description,
+  courseOfFire: detail.courseOfFire ?? 'String 1: On the audible start signal, engage the targets from within the shooting area.',
+  distanceYards: 0,
+  rounds: detail.rounds,
+  scoring: 'Hit Factor',
+  builtIn: true,
+  collection: 'Classifier',
+  targetFormat: 'USPSA/IPSC',
+  source: `USPSA · official CM ${stage} stage brief`,
+  resourceId: `uspsa-brief-${stage}`,
+  sourceUrl: `https://uspsa.org/viewer/pdf/${stage}.pdf`,
+  stageNumber: stage,
+  classifierMovement: movement,
+  classifierTargetType: targetType,
+  paperTargets: paper,
+  steelTargets: steel,
+  totalTargets: paper + steel,
+  startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
+  scoringDetails: `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest 2 hits score on each USPSA target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.`,
+  setupNotes: detail.setupNotes,
+  loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: detail.rounds }] }],
+});
+
 export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, movement]) => {
   const targetType: ClassifierTargetType = steel > 0 ? 'Includes steel' : 'Paper only';
   const total = paper + steel;
+  if (seriesDetails[stage]) return makeSeriesStage(stage, name, paper, steel, movement, targetType, seriesDetails[stage]!);
   if (stage === '13-04') {
     return {
       id: 'uspsa-classifier-13-04',

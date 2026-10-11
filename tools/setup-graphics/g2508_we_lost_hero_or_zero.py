@@ -1,0 +1,53 @@
+# CM 25-08 We Lost Hero or Zero. Built on scene.py. Positions solved from the brief's build diagram (feet).
+# Shooting area: 12 ft wide, 4 ft deep, with an 8-ft wall along its back edge (2 ft in from each side).
+# Long wall (two 8-ft walls) runs from the area's back edge at x = 2, 16 ft up-range to the target row at y = 20.
+# T1, T2 (touching stands) left of the wall, T3 right of it and angled at the area's front right corner.
+# T4 and T5 further up-range, measured from the wall's line.
+import sys; sys.path.insert(0, 'tools/setup-graphics')
+from scene import *
+import math
+AREA = [(0, 0), (12, 0), (12, 4), (0, 4)]
+T = {'T1': (-2, 20), 'T2': (0, 20), 'T3': (4, 20), 'T4': (7, 34), 'T5': (11, 29)}
+s = Scene(1060, 24, 250, 850)
+s.grid(-8, 16, -4, 36)
+s.area(AREA); s.label((6, 0.9), 'Shooting area', size=17, col=gray)
+# T3 is pointed at the front right corner of the shooting area
+(ax0, ay0), (ax1, ay1) = s.U(*T['T3']), s.U(12, 4)
+L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
+for i_ in range(int(L_ // 9)):
+    if i_ % 2 == 0: s.d.line((ax0 + ux_ * i_ * 9, ay0 + uy_ * i_ * 9, ax0 + ux_ * (i_ * 9 + 5), ay0 + uy_ * (i_ * 9 + 5)), fill=light, width=3)
+s.head((ax1, ay1), (ax0, ay0), light, 11)
+# guides behind the stands
+s.dashed((2, 20), (2, 29)); s.dashed((2, 29), (10, 29)); s.dashed((2, 29), (2, 34)); s.dashed((2, 34), (6, 34))
+s.target(7, 34, 'T4'); s.target(11, 29, 'T5', inverted=True, ns_white=True)
+s.target(-2, 20, 'T1', cover='diag'); s.target(0, 20, 'T2'); s.target(4, 20, 'T3', cover='left', squash=0.89)
+s.wall(2, 4, 2, 20); s.wall(2, 4, 10, 4)
+# dimensions
+s.dashed((0, 0), (0, -1.9)); s.dashed((12, 0), (12, -1.9)); s.arrow((0.1, -1.6), (11.9, -1.6)); s.label((6, -3.2), '12 ft')
+s.dashed((12, 0), (14.2, 0)); s.dashed((12, 4), (14.2, 4)); s.arrow((13.8, 0.1), (13.8, 3.9)); s.label((14.3, 2), '4 ft', 'lm', size=20)
+s.arrow((0.1, 3.2), (1.9, 3.2)); s.label((1, 2.2), '2 ft', size=17)
+s.arrow((2.1, 3.2), (9.9, 3.2)); s.label((6, 2.2), '8 ft', size=17)
+s.arrow((10.1, 3.2), (11.9, 3.2)); s.label((11, 2.2), '2 ft', size=17)
+s.dashed((0, 4), (-4.6, 4)); s.dashed((-2.9, 20), (-4.6, 20)); s.arrow((-4.3, 4.2), (-4.3, 19.8)); s.label((-4.7, 12), '16 ft', 'rm')
+s.arrow((2.0, 20.4), (2.0, 28.6)); s.label((2.4, 26.6), '9 ft', 'lm', size=20)
+s.arrow((2.1, 29.0), (9.9, 29.0)); s.label((6, 28.0), '8 ft', size=20)
+s.arrow((2.0, 29.4), (2.0, 33.6)); s.label((2.4, 31.5), '5 ft', 'lm', size=20)
+s.arrow((2.1, 34.0), (5.9, 34.0)); s.label((4, 33.0), '4 ft', size=20)
+d = s.d
+d.text((14, s.H - 56), 'T3 (dotted line) is pointed at the front right corner of the shooting area.', font=F(15), fill=gray, anchor='lm')
+d.text((14, s.H - 36), 'T5 is upside down: shoulders 3 ft off the ground, white no-shoot 7 in above them.', font=F(15), fill=gray, anchor='lm')
+d.text((14, s.H - 16), 'Gray panels are the vision barriers. Start anywhere inside the shooting area.', font=F(15), fill=gray, anchor='lm')
+whole = s.img
+# ---- enlarged: T1, T2, T3 at the wall ----
+e = Scene(575, 38, 330, 440, 'Targets at the wall, enlarged', YO=18, dep=0.8, zs=0.75)
+e.dashed((-3.4, 20), (5.6, 20), col=(150, 160, 154, 200))
+e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.6, 2, 20); e.target(4, 20, 'T3', cover='left', squash=0.89)
+for x_ in (-1, 1, 2, 3): e.dashed((x_, 19.9), (x_, 18.3))
+e.arrow((1.05, 18.7), (1.95, 18.7), sz=7); e.label((1.5, 17.9), '1 ft', size=18)
+e.arrow((2.05, 18.7), (2.95, 18.7), sz=7); e.label((2.5, 17.9), '1 ft', size=18)
+for x_ in (-1,): e.dashed((x_, 19.9), (x_, 16.7))
+e.arrow((-0.95, 16.9), (1.95, 16.9)); e.label((0.5, 16.1), '3 ft', size=22)
+for lx in (-1, 1, 3):
+    c = e.U(lx, 20); e.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber)
+e.d.text((14, e.H - 16), "Dots mark the stand leg each measurement uses. T1's and T2's stands touch.", font=F(15), fill=gray, anchor='lm')
+stack([whole, e.img], 'assets/ui/uspsa-25-08-setup.png')

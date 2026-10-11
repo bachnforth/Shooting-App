@@ -110,6 +110,7 @@ const classifier0309Config: AssessmentConfig = { title: 'On the Move', firearmPl
 const classifier1304Config: AssessmentConfig = { title: 'The Roscoe Rattle', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 6, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 18, maxPoints: 90, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
 const classifier2502Config: AssessmentConfig = { title: 'Look at Me I am the Captain Now', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 10, label: '' }], totalRounds: 10, maxPoints: 50, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', countLabel: 'scored hits' };
 const classifier2503Config: AssessmentConfig = { ...classifier2502Config, title: 'Let Him Cook' };
+const classifier2508Config: AssessmentConfig = { ...classifier2502Config, title: 'We Lost Hero or Zero' };
 const classifier2504Config: AssessmentConfig = { ...classifier2502Config, title: 'We Did Our Homework' };
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
@@ -119,6 +120,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-25-02') return classifier2502Config;
   if (drill?.id === 'uspsa-classifier-25-03') return classifier2503Config;
   if (drill?.id === 'uspsa-classifier-25-04') return classifier2504Config;
+  if (drill?.id === 'uspsa-classifier-25-08') return classifier2508Config;
   if (drill?.id === 'imported-ap-standards') return apStandardsConfig;
   if (drill?.id === 'imported-ibx-standard') return ibxPistolStandardConfig;
   if (drill?.id === 'imported-trex-50-carbine') return carbineConfig;

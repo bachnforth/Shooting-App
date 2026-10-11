@@ -16,6 +16,53 @@ F = lambda n: ImageFont.truetype(fb, n)
 amber = (246, 173, 40); light = (222, 224, 218); gray = (150, 152, 146); line = (125, 135, 130)
 tg = Image.open('assets/ui/uspsa-target-trex-standard.png').crop((14, 10, 139, 217))
 cov_right = cover_sprite(tg); cov_low = cover_sprite(tg, 'low')
+# Sprite coordinates: the target body spans x 5..115, y 5..107 of the 125 x 207 art; the stand legs start near y 90.
+_COVER_POLYS = {
+    'diag': [(115, 31), (115, 88), (95, 107), (25, 107)],           # 25-08 T1: diagonal hard cover over the lower right
+    'left': [(3, 28), (42, 28), (42, 108), (25, 108), (3, 87)],      # 25-08 T3: hard cover left of the A zone
+}
+_sprite_cache = {}
+
+
+def make_sprite(cover=None, inverted=False, ns_white=False):
+    """Target art with an optional hard cover; optionally upside down with a white no-shoot over the upper part (25-08 T5)."""
+    key = (cover, inverted, ns_white)
+    if key in _sprite_cache: return _sprite_cache[key]
+    if cover is True or cover == 'right': art = cov_right
+    elif cover == 'low': art = cov_low
+    elif cover in _COVER_POLYS:
+        art = tg.copy().convert('RGBA'); px = art.load(); m = Image.new('L', art.size, 0)
+        ImageDraw.Draw(m).polygon(_COVER_POLYS[cover], fill=255); mk = m.load()
+        for y in range(art.size[1]):
+            for x in range(art.size[0]):
+                if y >= 92 and (x < 22 or x > 98): continue
+                if mk[x, y] and px[x, y][3] > 150: px[x, y] = (6, 6, 6, 255)
+    else: art = tg
+    if inverted:
+        art = art.copy().convert('RGBA'); w, h = art.size
+        body = art.crop((0, 0, w, 112)); lp = body.load()
+        for y in range(88, 112):  # take the stand legs off the body before flipping it
+            for x in range(w):
+                if x < 20 or x > 100: lp[x, y] = (0, 0, 0, 0)
+        flipped = body.transpose(Image.FLIP_TOP_BOTTOM)
+        base = art.copy(); bp = base.load()
+        for y in range(0, 112):
+            for x in range(w): bp[x, y] = (0, 0, 0, 0) if 20 <= x <= 100 or y < 88 else bp[x, y]
+        shift = 82  # shoulders at 3 ft instead of 5 ft: the body hangs 2 ft lower on the stand
+        out = Image.new('RGBA', (w, h + shift - 40), (0, 0, 0, 0))
+        out.paste(base, (0, shift - 40)); out.alpha_composite(flipped, (0, shift - 40))
+        if ns_white:  # white no-shoot over everything more than 7 in above the (now lower) shoulder line
+            ov = Image.new('RGBA', out.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+            top = shift - 40 + 5; cut = shift - 40 + 60
+            d.polygon([(21, top + 8), (99, top + 8), (99, cut), (21, cut)], fill=(238, 238, 232, 240))
+            op = out.load(); ovp = ov.load()
+            for y in range(out.size[1]):
+                for x in range(w):
+                    if ovp[x, y][3] and op[x, y][3] > 150 and y <= cut: op[x, y] = ovp[x, y]
+        art = out
+    _sprite_cache[key] = art
+    return art
+
 
 
 class Scene:
@@ -86,12 +133,15 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0):
+        """squash < 1 narrows the art for a target turned away from square-on (angled targets)."""
         if shadow: s.shadow_target(x, y)
-        art = cov_low if cover == 'low' else cov_right if cover else tg
-        sp = art.resize((int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height), s.TH), Image.LANCZOS)
+        art = make_sprite(cover, inverted, ns_white)
+        hh = int(s.TH * art.size[1] / tg.size[1])
+        ww = (int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)) * 1.0
+        sp = art.resize((max(8, int(ww * squash)), hh), Image.LANCZOS)
         bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
-        s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
+        if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
 
 
     def no_shoot(s, x, y, label='No-shoot', label_dx=0):

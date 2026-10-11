@@ -55,6 +55,7 @@ const interactiveTrexAssessments = [
   'uspsa-classifier-25-02',
   'uspsa-classifier-25-03',
   'uspsa-classifier-25-04',
+  'uspsa-classifier-25-08',
   'imported-ap-standards',
   'imported-j3-standard',
   'imported-p1t-elite',
