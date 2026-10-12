@@ -81,6 +81,13 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '25-06': {
+    description: 'USPSA classifier 25-06. A 14-round, 70-point Comstock stage fired from an odd-shaped shooting area at seven USPSA targets and a no-shoot, with hard covers on four targets and two hits scored per target.',
+    rounds: 14,
+    points: 70,
+    bestHits: 2,
+    setupNotes: 'All targets are set 5 feet to the shoulders. T1 and T2 are stacked, with a no-shoot between them: the edge of the no-shoot is 5-1/2 inches below the top of the upper target\'s A zone, and the hard cover on the bottom target lines up with the bottom of its A zone. T5, T6 and T7 also have a hard cover lined up with the bottom of the A zone. The black lines in the brief\'s build diagram show the direction the angled targets point; the T1/T2 stack points at the front left corner of the shooting area. T3 and T4 are 20 feet apart and 8 feet left of a 33-foot line running from the shooting area to T4. Stage footprint: 27 ft wide by 49 ft deep; suggested minimum bay 30 ft by 50 ft.',
+  },
   '25-09': {
     description: 'USPSA classifier 25-09. A 12-round, 60-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets angled toward the box: two rounds each freestyle, a mandatory reload, then one round each weak hand only.',
     rounds: 12,

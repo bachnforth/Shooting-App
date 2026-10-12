@@ -136,6 +136,50 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
     _sprite_cache[key] = art
     return art
 
+def make_stack_sprite():
+    """25-06 T1/T2: two upright targets on one stand with an inverted white no-shoot between them (from the brief's 'T1 & T2 Stack with No
+    Shoot' picture, measured in inches at 3.37 px per inch of target): the no-shoot's top edge is 5.5 in below the top of the upper target's
+    A zone (13.5 in below its head top), the lower target's head box starts 3 in below that edge (16.5 in below the upper head top), and the
+    lower target carries the hard cover below its A zone."""
+    import numpy as np
+    key = ('stack',)
+    if key in _sprite_cache: return _sprite_cache[key]
+    PX = 3.37; PAD = 70; W_, H_ = tg.size
+    out = Image.new('RGBA', (W_, H_ + PAD), (0, 0, 0, 0))
+    ring = Image.new('L', tg.size, 0); ImageDraw.Draw(ring).polygon(RING_OUTLINE, fill=255)
+    head = np.zeros(tg.size[::-1], bool); head[5:23, STEM_LEFT:83] = True
+    U = (np.array(ring) > 0) | head
+    # upper target: the plate and head box only (no stand, no corner posts)
+    arr = np.array(tg); upper = np.zeros_like(arr); upper[U] = arr[U]
+    grown = U.copy()
+    for _ in range(2):
+        g = grown.copy(); g[1:] |= grown[:-1]; g[:-1] |= grown[1:]; g[:, 1:] |= grown[:, :-1]; g[:, :-1] |= grown[:, 1:]; grown = g
+    halo = grown & ~U & (arr[..., :3].mean(axis=2) < 50) & (arr[..., 3] > 0)
+    upper[halo] = arr[halo]
+    off_lower = int(round(16.5 * PX)); off_white = int(round(13.5 * PX))
+    base_y = PAD - off_lower                        # y of the upper target's top in the output
+    out.alpha_composite(Image.fromarray(upper, 'RGBA'), (0, base_y))
+    # the white inverted no-shoot: the target outline flipped top to bottom, white with a dark edge
+    flipU = U[::-1]                                  # flip about the sprite's own height
+    top_of_U = np.nonzero(U.any(axis=1))[0].min(); bot_of_U = np.nonzero(U.any(axis=1))[0].max()
+    wm = np.zeros((H_ + PAD, W_), bool)
+    for y in range(H_):
+        if U[y].any():
+            fy = (top_of_U + bot_of_U) - y + base_y + off_white
+            if 0 <= fy < H_ + PAD: wm[fy] = U[y]
+    # (the flipped shape starts where its flat narrow edge is: that edge is the top of the no-shoot)
+    wl = np.zeros((H_ + PAD, W_, 4), np.uint8); wl[wm] = (240, 240, 234, 255)
+    edge = np.zeros_like(wm)
+    for dy_, dx_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        edge |= np.roll(np.roll(wm, dy_, 0), dx_, 1) & ~wm
+    wl[edge] = (34, 36, 32, 255)
+    out.alpha_composite(Image.fromarray(wl, 'RGBA'))
+    # the lower target (with its hard cover below the A zone) in front, stand included
+    lower = make_sprite('lowx')
+    out.alpha_composite(lower, (0, PAD))
+    _sprite_cache[key] = out
+    return out
+
 
 class Scene:
     def __init__(s, H, S, OX, OY, title=None, YO=0, dep=DEP, zs=ZS, tw=None):
@@ -208,7 +252,7 @@ class Scene:
     def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets)."""
         if shadow: s.shadow_target(x, y)
-        art = make_sprite(cover, inverted, ns_white)
+        art = make_stack_sprite() if cover == 'stack' else make_sprite(cover, inverted, ns_white)
         hh = int(s.TH * art.size[1] / tg.size[1])
         ww = (int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)) * 1.0
         sp = art.resize((max(8, int(ww * squash)), hh), Image.LANCZOS)
