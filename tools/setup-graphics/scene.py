@@ -64,14 +64,28 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
     elif cover in ('diag', 'left', 'rside', 'lowx'):
         # The dark ring around the light face is the D zone, so a cover runs through it to the outer edge (as on 25-02's T4);
         # the head box, the two corner posts and the legs stay uncovered.
+        import numpy as np
         art = tg.copy().convert('RGBA'); px = art.load()
         m = Image.new('L', art.size, 0)
         ImageDraw.Draw(m).polygon(RING_OUTLINE, fill=255); mk = m.load()
+        covered = np.zeros((art.size[1], art.size[0]), bool)
         for y in range(art.size[1]):
             for x in range(art.size[0]):
                 if not mk[x, y] or px[x, y][3] <= 150: continue
-                hit = (x <= STEM_LEFT) if cover == 'left' else (x >= STEM_RIGHT + 1) if cover == 'rside' else (y >= BOTTOM_OF_A) if cover == 'lowx' else _below_line(x, y, (118, 31), (27, 106))
-                if hit: px[x, y] = (6, 6, 6, 255)
+                hit = (x <= STEM_LEFT - 1) if cover == 'left' else (x >= STEM_RIGHT + 2) if cover == 'rside' else (y >= BOTTOM_OF_A) if cover == 'lowx' else _below_line(x, y, (118, 31), (27, 106))
+                if hit: px[x, y] = (6, 6, 6, 255); covered[y, x] = True
+        # The art has a thin black outline around the whole target. Against a black cover that outline merges with the cover and
+        # makes it look a few pixels bigger than the target, so remove the outline right next to the covered edges: the cover
+        # then ends exactly on the plate's edge. The head box, the corner posts and the legs keep their outlines.
+        arr = np.array(art); lum = arr[..., :3].mean(axis=2); H_, W_ = covered.shape
+        near = covered.copy()
+        for _ in range(5):
+            g = near.copy(); g[1:] |= near[:-1]; g[:-1] |= near[1:]; g[:, 1:] |= near[:, :-1]; g[:, :-1] |= near[:, 1:]; near = g
+        yy, xx = np.mgrid[0:H_, 0:W_]
+        keep = ((yy < 24) & (xx >= STEM_LEFT - 7) & (xx <= STEM_RIGHT + 7)) | ((yy < 24) & ((xx < 18) | (xx > 105))) | ((yy >= 88) & ((xx < 24) | (xx > 100)))
+        clear = near & ~(np.array(m) > 0) & (lum < 50) & (arr[..., 3] > 0) & ~keep
+        arr[clear] = (0, 0, 0, 0)
+        art = Image.fromarray(arr, 'RGBA')
     else: art = tg
     if inverted:
         import numpy as np
