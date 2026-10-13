@@ -56,12 +56,12 @@ def _below_line(x, y, p1, p2):
 def make_sprite(cover=None, inverted=False, ns_white=False):
     """Target art with an optional hard cover; or the upside-down T5 with the white upright no-shoot hanging over it.
     cover: True/'right' (right of the A zone, approved on 25-02), 'low' (below the A zone), 'diag' (25-08 T1: diagonal
-    from the right shoulder to the bottom-left of the base), 'left' (25-08 T3: left of the A zone, stopping at the head box's left edge), 'lowx' (everything below the bottom of the A zone, on the exact ring outline; 25-04 T1), 'rside' (right of the A zone, stopping at the head box's right edge, on the exact ring outline; the older True/'right' cover used by 25-02 is looser at the shoulder)."""
+    from the right shoulder to the bottom-left of the base), 'left' (25-08 T3: left of the A zone, stopping at the head box's left edge), 'lowx' (everything below the bottom of the A zone, on the exact ring outline; 25-04 T1), 'sides' (left AND right of the A zone, leaving only the centre strip; 25-07 T3), 'rside' (right of the A zone, stopping at the head box's right edge, on the exact ring outline; the older True/'right' cover used by 25-02 is looser at the shoulder)."""
     key = (cover, inverted, ns_white)
     if key in _sprite_cache: return _sprite_cache[key]
     if cover is True or cover == 'right': art = cov_right
     elif cover == 'low': art = cov_low
-    elif cover in ('diag', 'left', 'rside', 'lowx'):
+    elif cover in ('diag', 'left', 'rside', 'lowx', 'sides'):
         # The dark ring around the light face is the D zone, so a cover runs through it to the outer edge (as on 25-02's T4);
         # the head box, the two corner posts and the legs stay uncovered.
         import numpy as np
@@ -72,7 +72,7 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
         for y in range(art.size[1]):
             for x in range(art.size[0]):
                 if not mk[x, y] or px[x, y][3] <= 150: continue
-                hit = (x <= STEM_LEFT - 1) if cover == 'left' else (x >= STEM_RIGHT + 2) if cover == 'rside' else (y >= BOTTOM_OF_A) if cover == 'lowx' else _below_line(x, y, (118, 31), (27, 106))
+                hit = (x <= STEM_LEFT - 1 or x >= STEM_RIGHT + 2) if cover == 'sides' else (x <= STEM_LEFT - 1) if cover == 'left' else (x >= STEM_RIGHT + 2) if cover == 'rside' else (y >= BOTTOM_OF_A) if cover == 'lowx' else _below_line(x, y, (118, 31), (27, 106))
                 if hit: px[x, y] = (6, 6, 6, 255); covered[y, x] = True
         # The art has a thin black outline around the whole target. Against a black cover that outline merges with the cover and
         # makes it look a few pixels bigger than the target, so remove the outline right next to the covered edges: the cover
@@ -275,6 +275,20 @@ class Scene:
         if shadow: s.shadow_wall(x0, y0, x1, y1)
         q = [s.U(x0, y0), s.U(x1, y1), s.U(x1, y1, h), s.U(x0, y0, h)]
         s.d.polygon(q, fill=(150, 153, 148, a)); s.d.line(q + [q[0]], fill=(232, 234, 228), width=2)
+
+    def barrels(s, x, y, n=3, r=1.0, each=2.2):
+        """A stack of blue barrels (25-07): n barrels, each `each` ft tall and 2r ft across, standing on the floor at (x, y)."""
+        cx, cy = s.U(x, y); rx, ry = r * s.S, r * s.dep * s.S * 0.8; hh = each * s.zs * s.S
+        s.d.ellipse((cx - rx * 1.3, cy - ry * 0.9, cx + rx * 1.3, cy + ry * 0.9), fill=(0, 0, 0, 110))
+        dark, mid, hi = (20, 82, 150), (32, 120, 205), (86, 176, 240)
+        for i in range(n):
+            by = cy - i * hh
+            s.d.rectangle((cx - rx, by - hh, cx + rx, by), fill=mid)
+            s.d.ellipse((cx - rx, by - ry, cx + rx, by + ry), fill=mid, outline=dark, width=2)
+            s.d.line((cx - rx, by - hh, cx - rx, by), fill=dark, width=2); s.d.line((cx + rx, by - hh, cx + rx, by), fill=dark, width=2)
+            s.d.arc((cx - rx, by - ry - hh * 0.5, cx + rx, by + ry - hh * 0.5), 0, 180, fill=dark, width=2)   # the rib around each barrel
+        top = cy - (n - 1) * hh - hh
+        s.d.ellipse((cx - rx, top - ry, cx + rx, top + ry), fill=hi, outline=dark, width=2)
 
     def person(s, p):
         bx, by = s.U(*p); h = 5.83 * s.zs * s.S

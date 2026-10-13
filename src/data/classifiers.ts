@@ -81,6 +81,13 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '25-07': {
+    description: 'USPSA classifier 25-07. A 14-round, 70-point Comstock stage fired from an L-shaped shooting area at seven USPSA targets and a no-shoot, with hard covers on T3 and one stacked target and a barrel stack that hides T3 from the far shooting positions.',
+    rounds: 14,
+    points: 70,
+    bestHits: 2,
+    setupNotes: 'All targets are set 5 feet to the shoulders. T6 and T7 are stacked, with a no-shoot between them: the edge of the no-shoot is 5-1/2 inches below the top of the upper target\'s A zone, and the hard cover on the bottom target lines up with the bottom of its A zone. T3 has a hard cover on each side of its A zone. The black lines in the brief\'s build diagram show the direction the angled targets point: T3 points at the right end of the front wall, and T4 and T5 point at the back right corner of the shooting area. The barrel stack is there only to hide T3 from the down-range position where T4 and T5 are engaged. Stage footprint: 28 ft wide by 26 ft deep; suggested minimum bay 30 ft by 30 ft.',
+  },
   '25-06': {
     description: 'USPSA classifier 25-06. A 14-round, 70-point Comstock stage fired from an odd-shaped shooting area at seven USPSA targets and a no-shoot, with hard covers on four targets and two hits scored per target.',
     rounds: 14,
