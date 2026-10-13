@@ -17,20 +17,23 @@ AREA_LBL = ((18, 7.6), (18, 6.2))
 def tag(s, p, text, anchor='mm', size=18):
     x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
     s.d.rectangle((l - 4, t_ - 2, r + 4, b + 2), fill=(10, 22, 19, 225)); s.d.text((x, y), text, font=f, fill=amber, anchor=anchor)
-def base(s, names=('T1', 'T2', 'T3', 'T4', 'T5', 'T6/T7')):
+def base(s, aim=True, right=True, pre=None):
     s.grid(-12, 24, -4, 28)
-    s.area(AREA); s.label((18, 7.6), 'Shooting', size=12, col=gray); s.label((18, 6.2), 'area', size=12, col=gray)
-    for nm, (tx, ty) in AIM.items():
-        cx0, cy0 = T[nm][0], T[nm][1]
-        (ax0, ay0), (ax1, ay1) = s.U(cx0, cy0), s.U(tx, ty); L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
-        for i_ in range(int((L_ - 24) // 22) + 1):
-            px_, py_ = ax0 + ux_ * (20 + i_ * 22), ay0 + uy_ * (20 + i_ * 22)
-            s.d.ellipse((px_ - 2.1, py_ - 2.1, px_ + 2.1, py_ + 2.1), fill=(222, 224, 218, 170))
-        s.d.ellipse((ax1 - 4, ay1 - 4, ax1 + 4, ay1 + 4), fill=light)
+    s.area(AREA)
+    if aim:
+        s.label((18, 7.6), 'Shooting', size=12, col=gray); s.label((18, 6.2), 'area', size=12, col=gray)
+        for nm, (tx, ty) in AIM.items():
+            cx0, cy0 = T[nm][0], T[nm][1]
+            (ax0, ay0), (ax1, ay1) = s.U(cx0, cy0), s.U(tx, ty); L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
+            for i_ in range(int((L_ - 24) // 22) + 1):
+                px_, py_ = ax0 + ux_ * (20 + i_ * 22), ay0 + uy_ * (20 + i_ * 22)
+                s.d.ellipse((px_ - 2.1, py_ - 2.1, px_ + 2.1, py_ + 2.1), fill=(222, 224, 218, 170))
+            s.d.ellipse((ax1 - 4, ay1 - 4, ax1 + 4, ay1 + 4), fill=light)
+    if pre: pre(s)          # measurement lines that should pass behind the targets
     s.target(*T['T5'][:2], 'T5'); s.target(*T['T4'][:2], 'T4')
     s.barrels(LINE, 12.9)
     s.wall(*WALLS[0], h=6, a=70, shadow=False)
-    s.target(*T['T6/T7'][:2], 'T6/T7', cover='stack')
+    if right: s.target(*T['T6/T7'][:2], 'T6/T7', cover='stack')
     for w in WALLS[1:]: s.wall(*w, h=6, a=70, shadow=False)
     s.target(*T['T1'][:2], 'T1'); s.target(*T['T2'][:2], 'T2'); s.target(T['T3'][0], T['T3'][1], 'T3', cover='sides')
 # ---------------- whole stage ----------------
@@ -44,24 +47,25 @@ def area_dims(s):
     s.arrow((0.1, 2.5), (7.9, 2.5), sz=9); tag(s, (4, 1.5), '8 ft', size=18)
     s.arrow((8.1, 2.5), (15.9, 2.5), sz=9); tag(s, (12, 1.5), '8 ft', size=18)
 area_dims(o)
+o.dashed((12, 12), (12, 10.4)); o.dashed((13, 12), (13, 10.4)); o.arrow((12.05, 10.8), (12.95, 10.8), sz=6); tag(o, (12.5, 9.7), '1 ft', size=14)
 o.d.text((14, o.H - 56), "Dotted lines: T3 points at the front wall's right end; T4 and T5 point at the back right corner.", font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 36), 'Hard covers: T3 (left and right of the A zone) and T7 (bottom target of the T6/T7 stack).', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'The target area is enlarged below.', font=F(14), fill=gray, anchor='lm')
-# ---------------- target area, enlarged ----------------
-e = Scene(640, 22, 250, 505, 'Target area, enlarged', YO=6)
-base(e)
+o.d.text((14, o.H - 16), 'The left side is enlarged below.', font=F(14), fill=gray, anchor='lm')
+# ---------------- left side, enlarged ----------------
+def pre(e):
+    e.dashed((LINE, 9.4), (LINE, 5.0), col=(150, 160, 154, 150))
+    e.dashed((LINE, 12.9), (LINE, 24), col=(150, 160, 154, 150))
+    e.dashed((-0.6, 12), (3.0, 12)); e.dashed((-0.6, 24), (3.0, 24)); e.arrow((-0.6, 12.3), (-0.6, 23.7)); tag(e, (-0.9, 20.5), '12 ft', 'rm', size=20)
+e = Scene(770, 32, 345, 700, 'Left side, enlarged', YO=4)
+base(e, aim=False, right=False, pre=pre)
 for xx, yy in ((-6, 12), (-2, 12)): e.dashed((xx, yy), (xx, 9.4))
 e.dashed((0, 9.4), (0, 12)); e.dashed((1, 12), (1, 10.6))
-e.arrow((-5.9, 9.7), (-0.1, 9.7)); tag(e, (-3, 8.6), '6 ft', size=18)
-e.arrow((-1.9, 11.0), (-0.1, 11.0), sz=8); tag(e, (-1.0, 11.0 - 1.1), '2 ft', size=16)
-e.arrow((0.1, 11.0), (0.9, 11.0), sz=6); tag(e, (0.5, 11.0 - 1.1), '1 ft', size=14)
+e.arrow((-5.9, 9.7), (-0.1, 9.7)); tag(e, (-3, 8.7), '6 ft', size=20)
+e.arrow((-1.9, 11.0), (-0.1, 11.0), sz=8); tag(e, (-1.0, 10.35), '2 ft', size=16)
+e.arrow((0.1, 11.0), (0.9, 11.0), sz=6); tag(e, (1.1, 10.3), '1 ft', 'lm', size=16)
 # 5 ft from the wall line to the up-range line, drawn where the brief draws it (the brief's dimension starts about 1 ft left of the wall)
-e.dashed((LINE, 9.4), (LINE, 5.0), col=(150, 160, 154, 150)); e.dashed((-1, 9.4), (-1, 8.2))
-e.arrow((-0.9, 8.0), (LINE - 0.1, 8.0)); tag(e, (1.5, 7.0), '5 ft', size=18)
-e.dashed((LINE, 12.9), (LINE, 24), col=(150, 160, 154, 150))
-e.dashed((LINE - 0.9, 12), (1.6, 12)); e.dashed((LINE - 0.9, 24), (1.6, 24)); e.arrow((1.9, 12.3), (1.9, 23.7)); tag(e, (1.5, 21.5), '12 ft', 'rm', size=18)
-e.dashed((12, 12), (12, 10.4)); e.dashed((13, 12), (13, 10.4)); e.arrow((12.05, 10.8), (12.95, 10.8), sz=6); tag(e, (12.5, 9.8), '1 ft', size=14)
-e.dashed((8, 4), (9.8, 4)); e.dashed((12, 12), (9.8, 12)); e.arrow((9.4, 4.2), (9.4, 11.8)); tag(e, (9.9, 8), '8 ft', 'lm', size=18)
-e.d.text((14, e.H - 36), 'The 5 ft starts a foot outside the left wall, as the brief draws it.', font=F(13), fill=gray, anchor='lm')
-e.d.text((14, e.H - 16), 'The blue barrels keep T3 out of sight from where T4 and T5 are shot.', font=F(14), fill=gray, anchor='lm')
+e.dashed((-1, 9.4), (-1, 7.6)); e.arrow((-0.9, 7.9), (LINE - 0.1, 7.9)); tag(e, (1.5, 6.9), '5 ft', size=20)
+e.dashed((8, 4), (9.8, 4)); e.dashed((12, 12), (9.8, 12)); e.arrow((9.4, 4.2), (9.4, 11.8)); tag(e, (9.9, 8), '8 ft', 'lm', size=20)
+e.d.text((14, e.H - 36), 'The 5 ft starts a foot outside the left wall, as the brief draws it.', font=F(15), fill=gray, anchor='lm')
+e.d.text((14, e.H - 16), 'The blue barrels keep T3 out of sight from where T4 and T5 are shot.', font=F(15), fill=gray, anchor='lm')
 stack([o.img, e.img], 'assets/ui/uspsa-25-07-setup.png')
