@@ -1,0 +1,88 @@
+# CM 25-01 Return to Monke. Built on scene.py. Positions from the build diagram (feet): x right, y up-range from the shooting area's front-left corner (0, 0).
+# A homography fitted to the red outline gives the floor positions; printed numbers are kept as printed.
+# Shooting area: a 25 x 4 ft strip along the front plus a 8 x 8 ft block (x 9..17, y 4..12). Walls: a 4 ft front-left wall and 4 ft side wall, a 4 ft wall on the block's
+# left (x 9, y 8..12), a 4 ft front-right wall (x 19..23, y 4) and a 16 ft wall (two 8 ft panels, x 23, y 4..20); on the far left an 8 ft wall with a 4 ft return.
+# T1 points at (0, 4), T3 at (9, 4), T9 at (25, 4). Hard covers: T2 and T8 both sides, T4 above... (everything below the top of the A zone), T6 below the bottom of the A zone.
+import sys; sys.path.insert(0, 'tools/setup-graphics')
+from scene import *
+import math
+LEG = 0.9
+AREA = [(0, 0), (25, 0), (25, 4), (17, 4), (17, 12), (9, 12), (9, 4), (4, 4), (0, 4)]
+XL = -12                                      # the line through T2's and T3's right legs
+WALLS = [(-14, 17.5, -6, 17.5), (-6, 13.5, -6, 17.5), (23, 12, 23, 20), (23, 4, 23, 12), (9, 8, 9, 12), (0, 4, 0, 8), (0, 4, 4, 4), (19, 4, 23, 4)]
+T = {'T1': (XL - 1 - LEG, 14.5, None), 'T2': (XL, 19, 'sides'), 'T3': (XL, 26.5, None), 'T4': (-1.5, 8, 'highx'), 'T5': (8 - LEG, 53, None),
+     'T6': (23 - LEG, 38, 'lowx'), 'T7': (25 + LEG, 20, None), 'T8': (27 + LEG, 20, 'sides'), 'T9': (41 + LEG, 20, None)}
+AIM = {'T1': (0, 4), 'T3': (9, 4), 'T9': (25, 4)}
+def tag(s, p, text, anchor='mm', size=18):
+    x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
+    s.d.rectangle((l - 4, t_ - 2, r + 4, b + 2), fill=(10, 22, 19, 225)); s.d.text((x, y), text, font=f, fill=amber, anchor=anchor)
+def dim_h(s, x0, x1, y, label, off=-1.0, size=18, **k):
+    s.arrow((x0 + 0.1, y), (x1 - 0.1, y), **k); tag(s, ((x0 + x1) / 2, y + off), label, size=size)
+def dim_v(s, x, y0, y1, label, side='r', size=18):
+    s.arrow((x, y0 + 0.2), (x, y1 - 0.2)); tag(s, (x + (0.4 if side == 'r' else -0.4), (y0 + y1) / 2), label, 'lm' if side == 'r' else 'rm', size=size)
+def aim_dots(s, names):
+    for nm in names:
+        tx, ty = AIM[nm]; (ax0, ay0), (ax1, ay1) = s.U(T[nm][0], T[nm][1]), s.U(tx, ty); L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
+        for i_ in range(int((L_ - 24) // 22) + 1):
+            px_, py_ = ax0 + ux_ * (18 + i_ * 22), ay0 + uy_ * (18 + i_ * 22); s.d.ellipse((px_ - 2.1, py_ - 2.1, px_ + 2.1, py_ + 2.1), fill=(222, 224, 218, 170))
+        s.d.ellipse((ax1 - 4, ay1 - 4, ax1 + 4, ay1 + 4), fill=light)
+def base(s, targets, walls=WALLS, aim=True, popper=True, barrels=True, pre=None):
+    s.grid(-20, 48, -6, 72)
+    s.area(AREA)
+    if aim: aim_dots(s, [n for n in AIM if n in targets])
+    if pre: pre(s)
+    items = []
+    for w in walls: items.append((max(w[1], w[3]) + 0.01, 'w', w))
+    for nm in targets: items.append((T[nm][1], 't', nm))
+    if popper: items.append((68, 'p', None))
+    if barrels: items.append((9.6, 'b', None))
+    for _, kind, v in sorted(items, key=lambda i: -i[0]):
+        if kind == 'w': s.wall(*v, h=6, a=70, shadow=False)
+        elif kind == 't': s.target(T[v][0], T[v][1], v, cover=T[v][2], dx={'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -14 if s.S < 15 else 0, 'T2': 14 if s.S < 15 else 0}.get(v, 0))
+        elif kind == 'p': s.popper(0, 68, 'P1')
+        else: s.barrels(0.6, 9.6, n=2, r=0.9)
+# ---------------- whole stage ----------------
+o = Scene(800, 10, 210, 705)
+o.YO = -4
+base(o, T, aim=True)
+o.dashed((23, 20), (23, 68), col=(150, 160, 154, 150))
+def row(s, x0, x1, y, ext=1.5): s.dashed((x0, y), (x1, y))
+o.dashed((27, 20), (44.4, 20)); o.arrow((27.2, 21.0), (40.9, 21.0)); tag(o, (34, 22.4), '18 ft', size=18)
+o.dashed((0, 68), (23, 68)); o.arrow((0.1, 69.2), (22.9, 69.2)); tag(o, (11.5, 70.6), '23 ft', size=18)
+o.dashed((8, 53), (23, 53)); o.arrow((8.1, 51.8), (22.9, 51.8)); tag(o, (15.5, 50.4), '15 ft', size=18)
+o.dashed((23.6, 53), (26.4, 53)); o.dashed((23.6, 68), (26.4, 68)); o.dashed((23.6, 38), (26.4, 38)); o.dashed((23.6, 20), (26.4, 20))
+o.arrow((26.0, 53.3), (26.0, 67.7)); tag(o, (26.5, 60), '15 ft', 'lm', size=18)
+o.arrow((26.0, 20.3), (26.0, 37.7)); tag(o, (26.5, 29), '18 ft', 'lm', size=18)
+o.arrow((26.0, 38.3), (26.0, 52.7)); tag(o, (26.5, 45.5), '15 ft', 'lm', size=18)
+o.dashed((0, 0), (0, -1.9)); o.dashed((25, 0), (25, -1.9)); o.arrow((0.1, -1.6), (24.9, -1.6)); tag(o, (12.5, -2.8), '25 ft', size=20)
+d = o.d
+d.text((14, o.H - 56), 'Dotted lines show where T1, T3 and T9 point.', font=F(14), fill=gray, anchor='lm')
+d.text((14, o.H - 36), 'Hard covers: T2 and T8 (both sides), T4 (below the top of the A zone), T6 (below the A zone).', font=F(14), fill=gray, anchor='lm')
+d.text((14, o.H - 16), 'The shooting area and the left side are enlarged below.', font=F(14), fill=gray, anchor='lm')
+# ---------------- shooting area, enlarged ----------------
+e = Scene(660, 19, 90, 590, 'Shooting area, enlarged', YO=-4)
+TT = ('T4', 'T7', 'T8')
+W_A = [w for w in WALLS if w[0] >= 0]
+base(e, TT, walls=W_A, aim=False, popper=False)
+for xx in (0, 4, 9, 17, 19, 23, 25): e.dashed((xx, 4 if 0 < xx < 25 and xx not in (0,) else 0), (xx, 2.0 if xx in (0, 4, 9, 17, 19, 23, 25) else 0))
+dim_h(e, 0, 4, 2.4, '4 ft', off=-0.9, size=16); dim_h(e, 4, 9, 2.4, '5 ft', off=-0.9, size=16)
+dim_h(e, 17, 19, 2.4, '2 ft', off=-0.9, size=16); dim_h(e, 19, 23, 2.4, '4 ft', off=-0.9, size=16); dim_h(e, 23, 25, 2.4, '2 ft', off=-0.9, size=16)
+e.dashed((0, 0), (0, -1.9)); e.dashed((25, 0), (25, -1.9)); dim_h(e, 0, 25, -1.6, '25 ft', off=-1.2, size=20)
+e.dashed((0, 0), (-1.8, 0)); e.dashed((0, 4), (-1.8, 4)); dim_v(e, -1.4, 0, 4, '4 ft', 'l', size=16)
+e.dashed((25, 0), (26.8, 0)); e.dashed((25, 4), (26.8, 4)); dim_v(e, 26.4, 0, 4, '4 ft', 'r', size=16)
+e.dashed((9, 12), (9, 13.6)); e.dashed((17, 12), (17, 13.6)); dim_h(e, 9, 17, 13.2, '8 ft', off=1.0, size=18)
+e.dashed((17, 4), (18.6, 4)); e.dashed((17, 12), (18.6, 12)); dim_v(e, 18.2, 4, 12, '8 ft', 'r', size=18)
+e.dashed((9, 4), (7.4, 4)); e.dashed((9, 8), (7.4, 8)); e.dashed((9, 12), (7.4, 12)); dim_v(e, 7.8, 4, 8, '4 ft', 'l', size=16); dim_v(e, 7.8, 8, 12, '4 ft', 'l', size=16)
+e.dashed((23, 12), (24.4, 12)); e.dashed((23, 20), (24.4, 20)); e.dashed((23, 4), (24.4, 4)); dim_v(e, 24.0, 4, 12, '8 ft', 'r', size=16); dim_v(e, 24.0, 12, 20, '8 ft', 'r', size=16)
+e.dashed((23, 20), (23, 22.2)); e.dashed((25, 20), (25, 22.2)); e.dashed((27, 20), (27, 22.2)); dim_h(e, 23, 25, 21.8, '2 ft', off=0.9, size=14); dim_h(e, 23, 27, 21.0, '4 ft', off=-0.8, size=14)
+e.d.text((14, e.H - 16), 'The far left and the upper targets are enlarged below.', font=F(14), fill=gray, anchor='lm')
+# ---------------- left side, enlarged ----------------
+u = Scene(640, 30, 745, 570, 'Left side, enlarged', YO=11)
+W_L = [w for w in WALLS if w[0] < 0]
+base(u, ('T1', 'T2', 'T3'), walls=W_L, popper=False, barrels=False, aim=False)
+u.dashed((XL, 13.4), (XL, 27.2), col=(150, 160, 154, 150))
+u.dashed((XL - 1, 14.5), (XL - 1, 13.2)); u.dashed((XL, 14.5), (XL, 13.2)); dim_h(u, XL - 1, XL, 13.5, '1 ft', off=-0.9, size=16)
+u.dashed((-15.0, 14.5), (-16.8, 14.5)); u.dashed((-15.0, 17.5), (-16.8, 17.5)); dim_v(u, -16.4, 14.5, 17.5, '3 ft', 'l', size=16)
+u.dashed((XL - 0.9, 26.5), (-18.4, 26.5)); u.dashed((XL - 1.9, 14.5), (-18.4, 14.5)); dim_v(u, -18.0, 14.5, 26.5, '12 ft', 'l', size=18)
+u.d.text((14, u.H - 16), 'T2 stands behind the wall; T1 is in front of it.', font=F(14), fill=gray, anchor='lm')
+stack([o.img, e.img, u.img], 'assets/ui/uspsa-25-01-setup.png')
