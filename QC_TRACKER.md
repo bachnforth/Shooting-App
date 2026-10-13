@@ -72,7 +72,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] We Did Our Homework (CM 25-04)
 - [x] We Lost Hero or Zero (CM 25-08)
 - [x] Descent Into Madness (CM 25-09)
-- [~] They All Count (CM 25-06)
+- [x] They All Count (CM 25-06)
 
 ### Skill builders
 
@@ -276,3 +276,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-12: 25-06 per user: removed the "walls are drawn see-through" sentence, and moved the two 2 ft measurements (T5 to wall, wall to T6) down level with the targets' feet so they sit next to the targets and wall they measure. No numbers changed. Awaiting user review.
 - 2026-10-13: 25-06 T1/T2 stack looked much thinner than the other targets: I had narrowed it by about 26 percent to show it angled toward the front left corner, more than the 14 percent limit used on the approved 25-09. Now uses the same limit (the narrowest any angled target is drawn is 86 percent of full width). Picture only; no numbers changed. Awaiting user review.
 - 2026-10-13: Per user: targets are now drawn at full width everywhere (no squeezing for angled targets). Changed 25-06 (T1/T2 stack), 25-08 (T3 had been narrowed 11 percent) and 25-09 (T1 to T4 had been narrowed up to 14 percent); the dotted lines still show where angled targets point. 25-06 also: the 20 ft T3-to-T4 arrow moved left of T3 so it no longer touches the target (dashed guides run from each row), and the "Shooting area" label is split over two lines inside the column so it no longer crosses the edges. 25-08 and 25-09 pictures changed only in target width; their approvals stand unless the user says otherwise. 25-06 awaiting user review.
+- 2026-10-13: User approved CM 25-06 They All Count.
