@@ -73,7 +73,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] We Lost Hero or Zero (CM 25-08)
 - [x] Descent Into Madness (CM 25-09)
 - [x] They All Count (CM 25-06)
-- [~] Absolute Cinema (CM 25-07)
+- [x] Absolute Cinema (CM 25-07)
 
 ### Skill builders
 
@@ -281,3 +281,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-13: CM 25-07 Absolute Cinema built for review (Comstock, 14 rounds, 70 points, best 2 hits per target, 7 USPSA targets plus a no-shoot, footprint 28 x 26 ft, bay 30 x 30 ft). Whole-stage plus enlarged target-area drawing (`tools/setup-graphics/g2507_absolute_cinema.py`), new "both sides" hard cover (T3), blue barrel stack art, scorecard config and setup notes. Positions come from a fit to the brief's red floor outline (20 ft, 12 ft, 8 ft walls) and every printed number is kept: 20, 12, 4, 8, 8, 8, 6, 2, 1, 5, 12, 1. Interpretations flagged: (1) the shooting area is a 20 x 4 ft front strip plus a 4 ft wide column up the right side to 12 ft; the four 8 ft walls form a box behind the strip; (2) the 5 ft dimension in the brief starts about 1 ft outside the left wall and ends on the line through the barrels, T4 and T5, which the picture puts 4 ft from the wall, so I drew the 5 ft as the brief does; (3) T4's depth (about 18 ft) is read from the picture, T5 is 12 ft up the line from the back wall as printed; (4) T3 has a hard cover on each side leaving the centre strip (the brief's picture, not described in text); (5) T6 is the upper target and T7 the lower one with the hard cover; (6) T3 points at the front wall's right end, T4 and T5 at the back right corner, T1/T2 square-on; (7) the wall heights are not stated (drawn at the 6 ft proportion). Awaiting user review.
 - 2026-10-13: 25-07 drawing tidied per user ("chaotic and messy"): the second view is now "Left side, enlarged" at a larger scale with only the left-side targets, barrels, T4/T5 and their dimensions; the dotted aim lines and the T6/T7 1 ft stay on the whole-stage view only; the 12 ft arrow moved clear of T3 and every number sits next to its arrow. No numbers changed. Awaiting user review.
 - 2026-10-13: Per user: the app no longer says "the brief" anywhere in setup notes or drawings (removed from the 25-06 and 25-07 setup notes and from the 25-07 drawing note). The 25-07 5 ft dimension is now the width of the space T3 sits in, drawn from the left wall to the barrel line, in one row with the 6 ft. Document titles ("Stage Brief" PDF links) and the source line are unchanged. Awaiting user review of 25-07.
+- 2026-10-13: User approved CM 25-07 Absolute Cinema.
