@@ -81,6 +81,13 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '25-05': {
+    description: 'USPSA classifier 25-05. A 16-round, 80-point Comstock stage fired from a stepped shooting area at six USPSA targets, two poppers and two mini-poppers, with no-shoots beside T2 and T3.',
+    rounds: 16,
+    points: 80,
+    bestHits: 2,
+    setupNotes: 'All targets are set 5 feet to the shoulders. T2 and T3 each have a no-shoot beside them, with its shoulders level with the target\'s shoulders: on T2 the edge of the no-shoot lines up with the right side of the lower A-zone perforation, and on T3 it lines up with the left side. P1 and P4 are mini-poppers and P2 and P3 are full-size poppers; steel must fall to score. T1 and T4 are pointed at the front left corner of the shooting area, T5 at its inside corner, and T6 at the front right corner of its right-hand section. Stage footprint: 41 ft wide by 51 ft deep; suggested minimum bay 50 ft by 60 ft.',
+  },
   '25-07': {
     description: 'USPSA classifier 25-07. A 14-round, 70-point Comstock stage fired from an L-shaped shooting area at seven USPSA targets and a no-shoot, with hard covers on T3 and one stacked target and a barrel stack that hides T3 from the far shooting positions.',
     rounds: 14,

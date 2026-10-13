@@ -111,6 +111,7 @@ const classifier1304Config: AssessmentConfig = { title: 'The Roscoe Rattle', fir
 const classifier2502Config: AssessmentConfig = { title: 'Look at Me I am the Captain Now', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 10, label: '' }], totalRounds: 10, maxPoints: 50, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', countLabel: 'scored hits' };
 const classifier2506Config: AssessmentConfig = { ...classifier2502Config, title: 'They All Count', stages: [{ stage: 1, rounds: 14, label: '' }], totalRounds: 14, maxPoints: 70 };
 const classifier2507Config: AssessmentConfig = { ...classifier2506Config, title: 'Absolute Cinema' };
+const classifier2505Config: AssessmentConfig = { ...classifier2502Config, title: 'It\'s All Porta the Plan', stages: [{ stage: 1, rounds: 16, label: '' }], totalRounds: 16, maxPoints: 80 };
 const classifier2503Config: AssessmentConfig = { ...classifier2502Config, title: 'Let Him Cook' };
 const classifier2508Config: AssessmentConfig = { ...classifier2502Config, title: 'We Lost Hero or Zero' };
 const classifier2509Config: AssessmentConfig = { title: 'Descent Into Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
@@ -121,6 +122,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-03-09') return classifier0309Config;
   if (drill?.id === 'uspsa-classifier-13-04') return classifier1304Config;
   if (drill?.id === 'uspsa-classifier-25-02') return classifier2502Config;
+  if (drill?.id === 'uspsa-classifier-25-05') return classifier2505Config;
   if (drill?.id === 'uspsa-classifier-25-06') return classifier2506Config;
   if (drill?.id === 'uspsa-classifier-25-07') return classifier2507Config;
   if (drill?.id === 'uspsa-classifier-25-03') return classifier2503Config;

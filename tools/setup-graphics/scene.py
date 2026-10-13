@@ -181,6 +181,29 @@ def make_stack_sprite():
     return out
 
 
+def make_ns_sprite(side):
+    """25-05 T2 / T3: a USPSA target with a white no-shoot beside it. The no-shoot is the same silhouette, level at the shoulders, and
+    its near edge lines up with the far side of the target's lower A zone: 0.665 of a target width over to the right (T2, side 'R')
+    or the left (T3, side 'L'). The canvas is padded on both sides so the stand stays centred."""
+    import numpy as np
+    key = ('ns', side)
+    if key in _sprite_cache: return _sprite_cache[key]
+    SHIFT = 75; W_, H_ = tg.size
+    out = Image.new('RGBA', (W_ + 2 * SHIFT, H_), (0, 0, 0, 0))
+    out.alpha_composite(tg, (SHIFT, 0))
+    ring = Image.new('L', tg.size, 0); ImageDraw.Draw(ring).polygon(RING_OUTLINE, fill=255)
+    head = np.zeros(tg.size[::-1], bool); head[5:23, STEM_LEFT:83] = True
+    U = (np.array(ring) > 0) | head
+    ox = SHIFT + (SHIFT if side == 'R' else -SHIFT)
+    lay = np.zeros((H_, W_ + 2 * SHIFT, 4), np.uint8); lay[:, ox:ox + W_][U] = (240, 240, 234, 255)
+    op = lay[..., 3] > 0; edge = np.zeros_like(op)
+    for dy_, dx_ in ((1, 0), (-1, 0), (0, 1), (0, -1)): edge |= np.roll(np.roll(op, dy_, 0), dx_, 1) & ~op
+    lay[edge] = (34, 36, 32, 255)
+    out.alpha_composite(Image.fromarray(lay, 'RGBA'))
+    _sprite_cache[key] = out
+    return out
+
+
 class Scene:
     def __init__(s, H, S, OX, OY, title=None, YO=0, dep=DEP, zs=ZS, tw=None):
         s.H, s.S, s.OX, s.OY, s.YO, s.dep, s.zs, s.tw = H, S, OX, OY, YO, dep, zs, tw  # tw: target art width in feet (set when height is drawn at true scale, so the art is not stretched)
@@ -252,10 +275,10 @@ class Scene:
     def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets)."""
         if shadow: s.shadow_target(x, y)
-        art = make_stack_sprite() if cover == 'stack' else make_sprite(cover, inverted, ns_white)
+        art = make_stack_sprite() if cover == 'stack' else make_ns_sprite(cover[-1]) if cover in ('nsR', 'nsL') else make_sprite(cover, inverted, ns_white)
         hh = int(s.TH * art.size[1] / tg.size[1])
         ww = (int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)) * 1.0
-        sp = art.resize((max(8, int(ww * squash)), hh), Image.LANCZOS)
+        sp = art.resize((max(8, int(ww * squash * art.size[0] / tg.size[0])), hh), Image.LANCZOS)
         bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
         if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
 
@@ -275,6 +298,22 @@ class Scene:
         if shadow: s.shadow_wall(x0, y0, x1, y1)
         q = [s.U(x0, y0), s.U(x1, y1), s.U(x1, y1, h), s.U(x0, y0, h)]
         s.d.polygon(q, fill=(150, 153, 148, a)); s.d.line(q + [q[0]], fill=(232, 234, 228), width=2)
+
+    def popper(s, x, y, name, mini=False):
+        """A falling steel popper (25-05): a light steel plate shaped like a head and shoulders on a low stand. mini = the smaller mini-popper."""
+        s.shadow_target(x, y) if not mini else None
+        cx, cy = s.U(x, y); h = (2.9 if mini else 4.2) * s.zs * s.S; w = h * 0.5
+        fill, ink = (206, 209, 203), (40, 44, 40)
+        legs = [(-0.22, 0), (-0.22, 0.30), (0.22, 0.30), (0.22, 0)]
+        for sx in (-1, 1):
+            s.d.line((cx + sx * 0.22 * w * 1.6, cy, cx + sx * 0.22 * w * 1.6, cy - 0.34 * h), fill=(120, 124, 118), width=max(2, int(s.S * 0.17)))
+        s.d.line((cx - 0.5 * w, cy, cx + 0.5 * w, cy), fill=(120, 124, 118), width=max(2, int(s.S * 0.17)))
+        body = [(-0.30, 0.30), (0.30, 0.30), (0.40, 0.50), (0.38, 0.70), (0.16, 0.76), (0.16, 0.80), (-0.16, 0.80), (-0.16, 0.76), (-0.38, 0.70), (-0.40, 0.50)]
+        P = [(cx + u * w * 1.25, cy - v * h) for u, v in body]
+        s.d.polygon(P, fill=fill, outline=ink)
+        s.d.ellipse((cx - 0.15 * w * 1.25, cy - 1.0 * h, cx + 0.15 * w * 1.25, cy - 0.78 * h), fill=fill, outline=ink)
+        s.d.rectangle((cx - 0.06 * w * 1.25, cy - 0.82 * h, cx + 0.06 * w * 1.25, cy - 0.76 * h), fill=fill)
+        if name: s.d.text((cx, cy - h - 16), name, font=F(22), fill=light, anchor='mm')
 
     def barrels(s, x, y, n=3, r=1.0, each=2.2):
         """A stack of blue barrels (25-07): n barrels, each `each` ft tall and 2r ft across, standing on the floor at (x, y)."""
