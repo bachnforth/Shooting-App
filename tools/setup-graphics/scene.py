@@ -300,20 +300,29 @@ class Scene:
         s.d.polygon(q, fill=(150, 153, 148, a)); s.d.line(q + [q[0]], fill=(232, 234, 228), width=2)
 
     def popper(s, x, y, name, mini=False):
-        """A falling steel popper (25-05): a light steel plate shaped like a head and shoulders on a low stand. mini = the smaller mini-popper."""
-        s.shadow_target(x, y) if not mini else None
-        cx, cy = s.U(x, y); h = (2.9 if mini else 4.2) * s.zs * s.S; w = h * 0.5
-        fill, ink = (206, 209, 203), (40, 44, 40)
-        legs = [(-0.22, 0), (-0.22, 0.30), (0.22, 0.30), (0.22, 0)]
-        for sx in (-1, 1):
-            s.d.line((cx + sx * 0.22 * w * 1.6, cy, cx + sx * 0.22 * w * 1.6, cy - 0.34 * h), fill=(120, 124, 118), width=max(2, int(s.S * 0.17)))
-        s.d.line((cx - 0.5 * w, cy, cx + 0.5 * w, cy), fill=(120, 124, 118), width=max(2, int(s.S * 0.17)))
-        body = [(-0.30, 0.30), (0.30, 0.30), (0.40, 0.50), (0.38, 0.70), (0.16, 0.76), (0.16, 0.80), (-0.16, 0.80), (-0.16, 0.76), (-0.38, 0.70), (-0.40, 0.50)]
-        P = [(cx + u * w * 1.25, cy - v * h) for u, v in body]
-        s.d.polygon(P, fill=fill, outline=ink)
-        s.d.ellipse((cx - 0.15 * w * 1.25, cy - 1.0 * h, cx + 0.15 * w * 1.25, cy - 0.78 * h), fill=fill, outline=ink)
-        s.d.rectangle((cx - 0.06 * w * 1.25, cy - 0.82 * h, cx + 0.06 * w * 1.25, cy - 0.76 * h), fill=fill)
-        if name: s.d.text((cx, cy - h - 16), name, font=F(22), fill=light, anchor='mm')
+        """A falling steel popper (25-05), drawn from a photo of the real thing: a narrow rounded head, a round body, then a long stem that
+        widens slightly toward the foot, bolted to a low galvanized base. mini = the smaller mini-popper (two thirds the size)."""
+        if not mini: s.shadow_target(x, y)
+        cx, cy = s.U(x, y); h = (4.0 if not mini else 2.7) * s.zs * s.S
+        steel, edge, hi = (112, 116, 120), (36, 40, 42), (150, 154, 158)
+        def pt(u, v): return (cx + u * h, cy - (0.07 + v * 0.93) * h)       # u in plate heights across, v 0 (foot) to 1 (top of the head)
+        hw, sw, rr = 0.063, 0.083, 0.1125
+        cv = 0.68                                                           # the round body's centre, as a share of the plate height
+        # stem and neck as one outline (left side down, right side up)
+        outline = [(-sw, 0), (-0.072, 0.50), (-0.05, 0.60), (-hw, cv + 0.07), (-hw, 0.93)]
+        poly = [pt(u, v) for u, v in outline] + [pt(-u, v) for u, v in reversed(outline)]
+        # base: a low galvanized bar with a foot at each end, and the plate bolted to it
+        bw = 0.20
+        s.d.rectangle((cx - bw * h, cy - 0.075 * h, cx + bw * h, cy - 0.02 * h), fill=(168, 174, 172), outline=edge)
+        s.d.rectangle((cx - bw * h, cy - 0.12 * h, cx - bw * h + 0.03 * h, cy - 0.02 * h), fill=(168, 174, 172), outline=edge)
+        s.d.rectangle((cx + bw * h - 0.03 * h, cy - 0.12 * h, cx + bw * h, cy - 0.02 * h), fill=(168, 174, 172), outline=edge)
+        s.d.polygon(poly, fill=steel, outline=edge)
+        c = pt(0, cv); s.d.ellipse((c[0] - rr * h, c[1] - rr * h, c[0] + rr * h, c[1] + rr * h), fill=steel, outline=edge)
+        top = pt(0, 0.93); s.d.ellipse((top[0] - hw * h, top[1] - hw * h, top[0] + hw * h, top[1] + hw * h), fill=steel, outline=edge)
+        s.d.line((pt(-0.012, 0.12), pt(-0.012, 0.52)), fill=hi, width=1)
+        for bx_ in (-0.025, 0.025):
+            q = pt(bx_, 0.06); s.d.ellipse((q[0] - 1.6, q[1] - 1.6, q[0] + 1.6, q[1] + 1.6), fill=(190, 194, 196))
+        if name: s.d.text((cx, cy - 1.05 * h - 14), name, font=F(22), fill=light, anchor='mm')
 
     def barrels(s, x, y, n=3, r=1.0, each=2.2):
         """A stack of blue barrels (25-07): n barrels, each `each` ft tall and 2r ft across, standing on the floor at (x, y)."""

@@ -82,6 +82,7 @@ u = Scene(600, 19, 250, 545, 'Upper targets, enlarged', YO=14)
 base(u, ('T1', 'T2', 'T3'), aim=False, front=False)
 for xx, yy in ((-7, 18), (8, 18), (16, 18)): u.dashed((xx, yy), (xx, 16.0))
 dim_h(u, -7, 8, 16.6, '15 ft', off=-1.0); dim_h(u, 8, 16, 16.6, '8 ft', off=-1.0)
+u.dashed((16, 18), (17.8, 18)); u.dashed((16, 26), (17.8, 26)); u.arrow((17.4, 18.3), (17.4, 25.7)); tag(u, (17.8, 22), '8 ft', 'lm', size=18)
 # popper row
 for xx in (4, 7, 16, 19, 22): u.dashed((xx, 39), (xx, 37.0))
 dim_h(u, 4, 7, 37.4, '3 ft', off=-1.0, size=16); dim_h(u, 7, 16, 37.4, '9 ft', off=-1.0); dim_h(u, 16, 19, 37.4, '3 ft', off=-1.0, size=16); dim_h(u, 19, 22, 37.4, '3 ft', off=-1.0, size=16)
