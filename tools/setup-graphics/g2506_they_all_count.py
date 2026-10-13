@@ -12,7 +12,7 @@ CORNER = (0, 0)
 T = {'T1/T2': (-10.9, 12, 'stack'), 'T3': (-8.9, 29, None), 'T4': (-8.9, 49, None),
      'T5': (3 - LEG, 24, 'lowx'), 'T6': (7 + LEG, 24, 'lowx'), 'T7': (13 + LEG, 24, 'lowx')}
 def sq(x, y):
-    ang = math.atan2(abs(x), y - CORNER[1]); return max(0.74, math.cos(ang))
+    ang = math.atan2(abs(x), y - CORNER[1]); return max(0.86, math.cos(ang))
 def tag(s, p, text, anchor='mm', size=18):
     # amber number on a dark plate so it stays readable over walls and guides
     x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
