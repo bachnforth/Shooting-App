@@ -26,7 +26,7 @@ def tag(p, text, anchor='mm', size=20):
     x, y = s.U(*p); f = F(size); l, t, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
     s.d.rectangle((l - 4, t - 2, r + 4, b + 2), fill=(10, 22, 19, 215)); s.d.text((x, y), text, font=f, fill=amber, anchor=anchor)
 def squash(lx, y):
-    ang = math.atan2(lx + LEG, y - CORNER[1]); return max(0.86, math.cos(ang))
+    return 1.0     # targets are drawn full width; the dotted lines show where they point
 for nm in ('T1', 'T2', 'T3', 'T4'):        # farthest first
     lx, y = ROWS[nm]; s.target(lx + LEG, y, nm, cover=COVER[nm], squash=squash(lx, y))
 # 36 ft: the reference line, measured outside to the left so it does not run along the dotted lines

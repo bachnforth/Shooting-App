@@ -24,12 +24,12 @@ def aim(s, x, y):
         s.d.ellipse((cx_ - 2.1, cy_ - 2.1, cx_ + 2.1, cy_ + 2.1), fill=(222, 224, 218, 170))
 def draw_targets(s, names):
     for nm in names:   # farthest first
-        x, y, c = T[nm]; s.target(x, y, nm, cover=c, squash=(sq(x, y) if nm in ('T1/T2',) else 1.0))
+        x, y, c = T[nm]; s.target(x, y, nm, cover=c, squash=1.0)
 ORDER = ['T4', 'T3', 'T7', 'T6', 'T5', 'T1/T2']
 # ---------------- whole stage ----------------
-o = Scene(930, 17, 380, 840)
+o = Scene(880, 16, 415, 780)
 o.grid(-12, 16, -4, 52)
-o.area(AREA); o.label((2, 3), 'Shooting area', size=13, col=gray)
+o.area(AREA); o.label((2, 7.2), 'Shooting', size=12, col=gray); o.label((2, 5.4), 'area', size=12, col=gray)
 aim(o, T['T1/T2'][0], 12)
 for w in WALLS: o.wall(*w, h=6, a=70, shadow=False)
 draw_targets(o, ORDER)
@@ -37,8 +37,8 @@ draw_targets(o, ORDER)
 o.dashed((0, 16), (0, 49), col=(150, 160, 154, 150))
 o.dashed((-8, 49), (0, 49)); o.dashed((0, 16), (17.0, 16)); o.dashed((0, 49), (17.0, 49)); o.arrow((16.6, 16.3), (16.6, 48.7)); o.label((16.3, 33), '33 ft', 'rm', size=18)
 o.dashed((-8, 29), (0, 29)); o.dashed((-8, 49), (0, 49))
-o.arrow((-9.6, 29.2), (-9.6, 48.8)); o.label((-10.0, 39), '20 ft', 'rm', size=18)
-o.dashed((-8.9 - LEG, 29), (-9.9, 29)); o.dashed((-8.9 - LEG, 49), (-9.9, 49))
+o.arrow((-12.4, 29.2), (-12.4, 48.8)); o.label((-12.8, 39), '20 ft', 'rm', size=18)
+o.dashed((-9.9, 29), (-12.7, 29)); o.dashed((-9.9, 49), (-12.7, 49))
 o.dashed((-8, 29), (-8, 27.3)); o.dashed((0, 29), (0, 27.3)); o.arrow((-7.9, 27.6), (-0.1, 27.6)); o.label((-4, 26.6), '8 ft', size=18)
 o.d.text((14, o.H - 56), 'Dotted line: the T1/T2 stack points at the front left corner.', font=F(15), fill=gray, anchor='lm')
 o.d.text((14, o.H - 36), 'Hard covers: T2 (lower target of the stack), T5, T6, T7.', font=F(15), fill=gray, anchor='lm')
@@ -46,7 +46,7 @@ o.d.text((14, o.H - 16), 'The near area is enlarged below.', font=F(15), fill=gr
 # ---------------- near area, enlarged ----------------
 e = Scene(850, 22, 345, 780, 'Near area, enlarged', YO=-3)
 e.grid(-14, 16, -4, 28)
-e.area(AREA); e.label((2, 2.2), 'Shooting area', size=14, col=gray)
+e.area(AREA); e.label((2, 7.2), 'Shooting', size=14, col=gray); e.label((2, 5.4), 'area', size=14, col=gray)
 aim(e, T['T1/T2'][0], 12)
 for w in WALLS: e.wall(*w, h=6, a=70, shadow=False)
 e.dashed((5, 24), (5, 26.0)); e.dashed((13, 24), (13, 26.0)); e.arrow((5.1, 25.6), (12.9, 25.6)); 
