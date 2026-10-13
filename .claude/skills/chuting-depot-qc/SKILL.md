@@ -49,3 +49,5 @@ Build the web export, copy the new JS bundle and the new hashed image into `scra
 - Targets are always drawn at full width. Never squeeze (narrow) a target to suggest it is angled; the dotted aim lines and the notes carry that. (User, 2026-10-13.)
 - Keep dimension arrows and guides clear of target art: an arrow must not run over a target's legs or body; offset it with dashed guides.
 - Labels (e.g. "Shooting area") must sit fully inside their shape, not across its edges; split onto two lines if needed.
+
+- App text and drawings give the pertinent information only. Never write "the brief" or say where a number came from (no "as the brief draws it", no "per the diagram"). Interpretation notes belong in the tracker and in chat, not in the app. (User, 2026-10-13.)
