@@ -82,11 +82,11 @@ type SeriesDetail = {
 };
 const seriesDetails: Record<string, SeriesDetail> = {
   '25-01': {
-    description: 'USPSA classifier 25-01. A 19-round, 95-point Comstock stage fired from a wide shooting area with a central block at nine USPSA targets and one popper, with hard covers on four targets and a barrel stack that hides T1 from the front of the shooting area.',
+    description: 'USPSA classifier 25-01. A 19-round, 95-point Comstock stage fired from a wide shooting area with a central block at nine USPSA targets and one popper, with hard covers on four targets.',
     rounds: 19,
     points: 95,
     bestHits: 2,
-    setupNotes: 'All targets are set 5 feet to the shoulders. The hard cover on T4 starts at the top of the lower A-zone perforation and covers everything below it. The hard cover on T6 starts at the bottom of the lower A-zone perforation and covers everything below it. T2 and T8 each have a hard cover on both sides, leaving a strip the width of the lower A-zone perforation. T2 faces across the range, square to the long axis of the range and toward the shooting area, rather than down range. T3 is pointed at the rear left corner of the forward shooting area, and T9 at the front right corner of the far right of the shooting area. The double barrels next to T4 block the view from the front of the shooting area to T1; the barrels stand up against the wall. The popper must fall to score. Stage footprint: 57 ft wide by 68 ft deep; suggested minimum bay 60 ft by 70 ft.',
+    setupNotes: 'All targets are set 5 feet to the shoulders. The hard cover on T4 starts at the top of the lower A-zone perforation and covers everything below it. The hard cover on T6 starts at the bottom of the lower A-zone perforation and covers everything below it. T2 and T8 each have a hard cover on both sides, leaving a strip the width of the lower A-zone perforation. T2 faces across the range, square to the long axis of the range and toward the shooting area, rather than down range. T3 is pointed at the rear left corner of the forward shooting area, and T9 at the front right corner of the far right of the shooting area. The popper must fall to score. Stage footprint: 57 ft wide by 68 ft deep; suggested minimum bay 60 ft by 70 ft.',
   },
   '25-05': {
     description: 'USPSA classifier 25-05. A 16-round, 80-point Comstock stage fired from a stepped shooting area at six USPSA targets, two poppers and two mini-poppers, with no-shoots beside T2 and T3.',
