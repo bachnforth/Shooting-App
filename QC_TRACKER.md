@@ -75,7 +75,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] They All Count (CM 25-06)
 - [x] Absolute Cinema (CM 25-07)
 - [x] It's All Porta the Plan (CM 25-05)
-- [~] Return to Monke (CM 25-01)
+- [x] Return to Monke (CM 25-01)
 
 ### Skill builders
 
@@ -297,3 +297,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-14: 25-01 left-side dimensions tidied: the 1 ft, 3 ft and 12 ft arrows now sit on three separate lines with their numbers to the left, so their arrowheads and labels no longer collide. Awaiting user review.
 - 2026-10-14: 25-01: the 1 ft is now drawn with two arrowheads pointing in from outside at the two guide lines (a 1 ft span is too short for a normal double-headed arrow). Awaiting user review.
 - 2026-10-14: 25-01: the 1 ft and 3 ft now share one line meeting at the barrier's left-side line (1 ft down toward the shooting area, 3 ft up), each a normal double-headed arrow; left-side view slightly larger and trimmed on the right (T4 and the 6 ft still shown). Awaiting user review.
+- 2026-10-14: User approved CM 25-01 Return to Monke. The 25-series (25-01 to 25-09, all nine) is complete and approved.
