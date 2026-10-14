@@ -90,7 +90,10 @@ base(u, ('T1', 'T2', 'T3', 'T4'), walls=W_L, popper=False, aim=False, pre=pre_u)
 tag(u, (XL + 5.0, 23.2), 'T2 faces this way', 'lm', size=14)
 # distances measured from the far-left barrier's left side (its base line, y = 15.5): T1's right leg 1 ft toward the shooting area, T2's near leg 3 ft and T3's left leg 12 ft away from it
 u.dashed((-14, 15.5), (-19.4, 15.5)); u.dashed((XL - 0.9, 14.5), (-15.8, 14.5)); u.dashed((XL - 0.9, 18.5), (-17.0, 18.5)); u.dashed((XL - 0.9, 27.5), (-19.4, 27.5))
-u.arrow((-15.4, 14.6), (-15.4, 15.4), sz=6); tag(u, (-15.8, 14.1), '1 ft', 'rm', size=16)
+# a 1 ft span is too short for a normal two-headed arrow, so the heads point in from outside at the two guide lines
+for (y_tail, y_tip) in ((13.5, 14.5), (16.6, 15.5)):
+    p0, p1 = u.U(-15.4, y_tail), u.U(-15.4, y_tip); u.d.line((*p0, *p1), fill=amber, width=3); u.head(p1, p0, sz=10)
+tag(u, (-15.8, 13.4), '1 ft', 'rm', size=16)
 u.arrow((-16.6, 15.7), (-16.6, 18.3), sz=8); tag(u, (-17.0, 17.0), '3 ft', 'rm', size=16)
 u.arrow((-19.0, 15.7), (-19.0, 27.3)); tag(u, (-19.4, 21.5), '12 ft', 'rm', size=18)
 u.d.text((14, u.H - 36), 'T2 faces across the range, square to its long axis, toward the shooting area.', font=F(14), fill=gray, anchor='lm')
