@@ -10,7 +10,7 @@ LEG = 0.9
 AREA = [(0, 0), (25, 0), (25, 4), (17, 4), (17, 12), (9, 12), (9, 4), (4, 4), (0, 4)]
 XL = -12                                      # the line through T2's and T3's right legs
 WALLS = [(-14, 17.5, -6, 17.5), (-6, 13.5, -6, 17.5), (23, 12, 23, 20), (23, 4, 23, 12), (9, 8, 9, 12), (0, 4, 0, 8), (0, 4, 4, 4), (19, 4, 23, 4)]
-T = {'T1': (XL - 1 - LEG, 14.5, None), 'T2': (XL, 19, 'sides'), 'T3': (XL, 26.5, None), 'T4': (-1.5, 8, 'highx'), 'T5': (8 - LEG, 53, None),
+T = {'T1': (XL - 1 - LEG, 14.5, None), 'T2': (XL, 19, 'sides'), 'T3': (XL, 26.5, None), 'T4': (-1 - LEG, 8, 'highx'), 'T5': (8 - LEG, 53, None),
      'T6': (23 - LEG, 38, 'lowx'), 'T7': (25 + LEG, 20, None), 'T8': (27 + LEG, 20, 'sides'), 'T9': (41 + LEG, 20, None)}
 AIM = {'T1': (0, 4), 'T3': (9, 4), 'T9': (25, 4)}
 def tag(s, p, text, anchor='mm', size=18):
@@ -82,7 +82,8 @@ u = Scene(720, 24, 560, 650, 'Left side, enlarged', YO=3.5)
 W_L = [w for w in WALLS if w[0] <= 4 and w[0] < 9]
 def pre_u(s):
     # 6 ft between the right end of the far-left wall and the left edge of the wall at the shooting area (drawn in front of T4's feet)
-    s.dashed((-6, 13.5), (-6, 5.4)); dim_h(s, -6, 0, 5.9, '6 ft', off=-0.9, size=18)
+    s.dashed((-6, 13.5), (-6, 4.5)); dim_h(s, -6, 0, 5.0, '6 ft', off=-0.9, size=18)
+    s.dashed((-1, 8), (-1, 6.2)); s.dashed((0, 8), (0, 6.2)); s.arrow((-0.9, 6.9), (-0.1, 6.9), sz=6); tag(s, (-1.25, 6.9), '1 ft', 'rm', size=14)
 base(u, ('T1', 'T2', 'T3', 'T4'), walls=W_L, popper=False, aim=False, pre=pre_u)
 u.dashed((XL, 13.4), (XL, 27.2), col=(150, 160, 154, 150))
 # T2 faces across the range: a short arrow from T2 toward the shooting-area side
