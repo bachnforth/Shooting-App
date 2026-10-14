@@ -78,8 +78,8 @@ dim_h(e, 23, 25, 18.8, '2 ft', off=-0.9, size=14)
 dim_h(e, 23, 27, 17.2, '4 ft', off=-0.9, size=14)
 e.d.text((14, e.H - 16), 'The left side is enlarged below.', font=F(14), fill=gray, anchor='lm')
 # ---------------- left side, enlarged ----------------
-u = Scene(660, 21, 565, 590, 'Left side, enlarged', YO=3.5)
-W_L = [w for w in WALLS if w[0] <= 4 and w[0] < 9]
+u = Scene(740, 25, 655, 665, 'Left side, enlarged', YO=3.5)
+W_L = [w for w in WALLS if w[0] < 9 and w != (0, 4, 4, 4)]
 def pre_u(s):
     # 6 ft between the right end of the far-left wall and the left edge of the wall at the shooting area (drawn in front of T4's feet)
     s.dashed((-6, 11.5), (-6, 4.5)); dim_h(s, -6, 0, 5.0, '6 ft', off=-0.9, size=18)
@@ -89,12 +89,10 @@ base(u, ('T1', 'T2', 'T3', 'T4'), walls=W_L, popper=False, aim=False, pre=pre_u)
 (fx0, fy0), (fx1, fy1) = u.U(XL + 1.3, 23.2), u.U(XL + 4.6, 23.2); u.d.line((fx0, fy0, fx1, fy1), fill=light, width=3); u.head((fx1, fy1), (fx0, fy0), light, 12)
 tag(u, (XL + 5.0, 23.2), 'T2 faces this way', 'lm', size=14)
 # distances measured from the far-left barrier's left side (its base line, y = 15.5): T1's right leg 1 ft toward the shooting area, T2's near leg 3 ft and T3's left leg 12 ft away from it
-u.dashed((-14, 15.5), (-19.4, 15.5)); u.dashed((XL - 0.9, 14.5), (-15.8, 14.5)); u.dashed((XL - 0.9, 18.5), (-17.0, 18.5)); u.dashed((XL - 0.9, 27.5), (-19.4, 27.5))
-# a 1 ft span is too short for a normal two-headed arrow, so the heads point in from outside at the two guide lines
-for (y_tail, y_tip) in ((13.5, 14.5), (16.6, 15.5)):
-    p0, p1 = u.U(-15.4, y_tail), u.U(-15.4, y_tip); u.d.line((*p0, *p1), fill=amber, width=3); u.head(p1, p0, sz=10)
-tag(u, (-15.8, 13.4), '1 ft', 'rm', size=16)
-u.arrow((-16.6, 15.7), (-16.6, 18.3), sz=8); tag(u, (-17.0, 17.0), '3 ft', 'rm', size=16)
+u.dashed((-14, 15.5), (-19.4, 15.5)); u.dashed((XL - 0.9, 14.5), (-16.2, 14.5)); u.dashed((XL - 0.9, 18.5), (-17.0, 18.5)); u.dashed((XL - 0.9, 27.5), (-19.4, 27.5))
+# 1 ft toward the shooting area and 3 ft away from it share one line, meeting at the barrier's left-side line
+u.arrow((-16.6, 14.55), (-16.6, 15.45), w=2, sz=6); tag(u, (-17.0, 14.8), '1 ft', 'rm', size=16)
+u.arrow((-16.6, 15.6), (-16.6, 18.4), sz=8); tag(u, (-17.0, 17.0), '3 ft', 'rm', size=16)
 u.arrow((-19.0, 15.7), (-19.0, 27.3)); tag(u, (-19.4, 21.5), '12 ft', 'rm', size=18)
 u.d.text((14, u.H - 36), 'T2 faces across the range, square to its long axis, toward the shooting area.', font=F(14), fill=gray, anchor='lm')
 u.d.text((14, u.H - 16), 'T2 stands behind the wall; T1 is in front of it.', font=F(14), fill=gray, anchor='lm')
