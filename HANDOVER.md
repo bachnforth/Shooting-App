@@ -10,7 +10,7 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Current QC status
 
-Twenty-five items are approved and complete: thirteen non-classifier items plus classifiers 03-03, 03-09, 13-04 and the whole 25-series (25-01 to 25-09, approved 2026-10-09 to 10-14). 03-03 was approved 2026-10-15; the next work is the remaining classifiers (51 of the 63 stages in `src/data/classifiers.ts` are not yet rebuilt) and the non-classifier items still in review. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
+Twenty-six items are approved and complete: thirteen non-classifier items plus classifiers 03-03, 03-05, 03-09, 13-04 and the whole 25-series (25-01 to 25-09, approved 2026-10-09 to 10-14). 03-03 and 03-05 were approved 2026-10-15; the next work is the remaining classifiers (50 of the 63 stages in `src/data/classifiers.ts` are not yet rebuilt) and the non-classifier items still in review. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
 
 - T.REX ARMS 50-Round Pistol COF
 - T.REX ARMS 50-Round Carbine COF
@@ -26,6 +26,7 @@ Twenty-five items are approved and complete: thirteen non-classifier items plus 
 - T1C Cold Start
 - Norstar Tier 1 Challenge
 - USPSA classifier 03-03 Take 'em Down
+- USPSA classifier 03-05 Paper Poppers
 - USPSA classifier 03-09 On the Move
 - USPSA classifier 13-04 The Roscoe Rattle
 - USPSA classifier 25-01 Return to Monke

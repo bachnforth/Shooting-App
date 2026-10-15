@@ -67,7 +67,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 
 - [x] The Roscoe Rattle (CM 13-04)
 - [x] Take 'em Down (CM 03-03)
-- [~] Paper Poppers (CM 03-05)
+- [x] Paper Poppers (CM 03-05)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -311,4 +311,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-15: Classifier pages, per user (presentation only, all classifiers): the "Course of fire & loadout" heading is now "Stage procedure & loadout" ("Stage procedure" when there is no loadout), and a classifier fired as a single string labels it "Course of fire" instead of "String 1". Multi-string classifiers (03-09, 13-04) keep String 1 / String 2. Non-classifier pages unchanged. Awaiting user review.
 - 2026-10-15: User approved CM 03-03 Take 'em Down. Marked QC-complete.
 - 2026-10-15: CM 03-05 Paper Poppers built for review (Comstock, 10 rounds, 50 points, 2 USPSA targets + 6 pepper poppers, best 2 hits per paper, steel 1 knock-down = 1 A, audible start, surrender start with wrists above the shoulders). Scorecard (10 rounds), course of fire, start positions, setup notes, and a whole-stage drawing plus an enlarged popper row (`tools/setup-graphics/g0305_paper_poppers.py`). Printed numbers kept as printed: popper row 33 ft from Box A, T1 and T2 12 ft in front of the popper row and 8 ft 3 in either side of the centerline, 18 in between neighbouring poppers, Box A 3 ft x 3 ft. Interpretations flagged for the user: (1) the 18 in is the gap between neighbouring popper bases (the brief's arrows point in from outside, unlike 03-03's), so the poppers are drawn about 26 in apart center to center; (2) the centerline runs through the middle of the PP3 to PP4 gap; (3) the 8 ft 3 in runs from the centerline to each target's inside stand leg; (4) Box A is centered on the centerline and the 33 ft is measured to its up-range edge; (5) no loadout is printed: because a mandatory reload separates the arrays, the loadout shows one magazine per array (paper 4, steel 6), in whichever order the shooter chooses; (6) no stage footprint is printed. Awaiting user review.
-
+- 2026-10-15: User approved CM 03-05 Paper Poppers, including the 18 in read as the gap between popper bases and the one-magazine-per-array loadout. Marked QC-complete.
