@@ -81,6 +81,22 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '03-07': {
+    description: 'USPSA classifier 03-07. A 20-round, 100-point, three-string Virginia Count stage fired from a 3×3-foot box at four USPSA targets, two of them with diagonal hard covers: freestyle, strong hand and weak hand.',
+    rounds: 20,
+    points: 100,
+    method: 'Virginia Count',
+    bestHits: 5,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1 through T4 with only one round each, freestyle. Perform a mandatory reload, then engage T1 through T4 with only one round each, freestyle.\n\nString 2: On the audible start signal, from Box A only, engage T1 through T4 with only one round each, freestyle. Perform a mandatory reload, then engage T1 through T4 with only one round each, strong hand only (PCC: strong shoulder only).\n\nString 3: On the audible start signal, from Box A only, engage T1 through T4 with only one round each, weak hand only (PCC: weak shoulder only).',
+    startPosition: 'Handgun: standing in Box A facing downrange, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'T1 and T2 are set 4 1/2 feet to the shoulders; T3 and T4 are set 4 feet to the shoulders. T1 has a hard cover over everything below a line from its right shoulder to its bottom left corner; T2 has the mirror image, from its left shoulder to its bottom right corner.',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload', rounds: 4 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload', rounds: 4 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
+    ],
+  },
   '03-05': {
     description: 'USPSA classifier 03-05. A 10-round, 50-point Comstock stage fired from a 3×3-foot box at two USPSA targets and six pepper poppers, with a mandatory reload between the paper and steel arrays.',
     rounds: 10,

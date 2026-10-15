@@ -57,12 +57,12 @@ def _below_line(x, y, p1, p2):
 def make_sprite(cover=None, inverted=False, ns_white=False):
     """Target art with an optional hard cover; or the upside-down T5 with the white upright no-shoot hanging over it.
     cover: True/'right' (right of the A zone, approved on 25-02), 'low' (below the A zone), 'diag' (25-08 T1: diagonal
-    from the right shoulder to the bottom-left of the base), 'left' (25-08 T3: left of the A zone, stopping at the head box's left edge), 'lowx' (everything below the bottom of the A zone, on the exact ring outline; 25-04 T1), 'highx' (everything below the top of the A zone; 25-01 T4), 'sides' (left AND right of the A zone, leaving only the centre strip; 25-07 T3), 'rside' (right of the A zone, stopping at the head box's right edge, on the exact ring outline; the older True/'right' cover used by 25-02 is looser at the shoulder)."""
+    from the right shoulder to the bottom-left of the base), 'diagm' (its mirror image: from the left shoulder to the bottom-right; 03-07 T2), 'left' (25-08 T3: left of the A zone, stopping at the head box's left edge), 'lowx' (everything below the bottom of the A zone, on the exact ring outline; 25-04 T1), 'highx' (everything below the top of the A zone; 25-01 T4), 'sides' (left AND right of the A zone, leaving only the centre strip; 25-07 T3), 'rside' (right of the A zone, stopping at the head box's right edge, on the exact ring outline; the older True/'right' cover used by 25-02 is looser at the shoulder)."""
     key = (cover, inverted, ns_white)
     if key in _sprite_cache: return _sprite_cache[key]
     if cover is True or cover == 'right': art = cov_right
     elif cover == 'low': art = cov_low
-    elif cover in ('diag', 'left', 'rside', 'lowx', 'sides', 'highx'):
+    elif cover in ('diag', 'diagm', 'left', 'rside', 'lowx', 'sides', 'highx'):
         # The dark ring around the light face is the D zone, so a cover runs through it to the outer edge (as on 25-02's T4);
         # the head box, the two corner posts and the legs stay uncovered.
         import numpy as np
@@ -73,7 +73,7 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
         for y in range(art.size[1]):
             for x in range(art.size[0]):
                 if not mk[x, y] or px[x, y][3] <= 150: continue
-                hit = (y >= TOP_OF_A) if cover == 'highx' else (x <= STEM_LEFT - 1 or x >= STEM_RIGHT + 2) if cover == 'sides' else (x <= STEM_LEFT - 1) if cover == 'left' else (x >= STEM_RIGHT + 2) if cover == 'rside' else (y >= BOTTOM_OF_A) if cover == 'lowx' else _below_line(x, y, (118, 31), (27, 106))
+                hit = (y >= TOP_OF_A) if cover == 'highx' else (x <= STEM_LEFT - 1 or x >= STEM_RIGHT + 2) if cover == 'sides' else (x <= STEM_LEFT - 1) if cover == 'left' else (x >= STEM_RIGHT + 2) if cover == 'rside' else (y >= BOTTOM_OF_A) if cover == 'lowx' else _below_line(x, y, (96, 106), (5, 31)) if cover == 'diagm' else _below_line(x, y, (118, 31), (27, 106))
                 if hit: px[x, y] = (6, 6, 6, 255); covered[y, x] = True
         # The art has a thin black outline around the whole target. Against a black cover that outline merges with the cover and
         # makes it look a few pixels bigger than the target, so remove the outline right next to the covered edges: the cover
@@ -273,13 +273,19 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0):
-        """squash < 1 narrows the art for a target turned away from square-on (angled targets)."""
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0):
+        """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
+        the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
         if shadow: s.shadow_target(x, y)
         art = make_stack_sprite() if cover == 'stack' else make_ns_sprite(cover[-1]) if cover in ('nsR', 'nsL') else make_sprite(cover, inverted, ns_white)
         hh = int(s.TH * art.size[1] / tg.size[1])
         ww = (int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)) * 1.0
         sp = art.resize((max(8, int(ww * squash * art.size[0] / tg.size[0])), hh), Image.LANCZOS)
+        if drop:                                       # remove a slice from the middle of the legs, keeping the plate and the feet
+            cut, foot = int(drop * s.zs * s.S), int(0.10 * s.TH); w_, h_ = sp.size
+            short = Image.new('RGBA', (w_, h_ - cut), (0, 0, 0, 0))
+            short.paste(sp.crop((0, 0, w_, h_ - cut - foot)), (0, 0)); short.paste(sp.crop((0, h_ - foot, w_, h_)), (0, h_ - cut - foot))
+            sp = short
         bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
         if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
 
