@@ -45,11 +45,11 @@ d.text((14, o.H - 36), 'White targets are no-shoots. Poppers must fall to score.
 d.text((14, o.H - 16), 'The poppers and the targets are enlarged below.', font=F(14), fill=gray, anchor='lm')
 
 # ---------------- popper row, enlarged ----------------
-p = Scene(370, 62, 800, 310, 'Popper row, enlarged', YO=44.2, zs=0.75)
+p = Scene(420, 62, 800, 310, 'Popper row, enlarged', YO=44.2, zs=0.75)
 for xm, nm in PP: p.popper(xm, ROW_PP, nm)
-p.dashed((-1.5, ROW_PP), (-1.5, ROW_PP - 1.6)); p.dashed((0, ROW_PP), (0, ROW_PP - 1.6)); p.dashed((1.5, ROW_PP), (1.5, ROW_PP - 1.6))
-p.arrow((-1.45, ROW_PP - 1.1), (-0.05, ROW_PP - 1.1)); p.label((-0.75, ROW_PP - 0.35), '18 in', size=20)
-p.arrow((0.05, ROW_PP - 1.1), (1.45, ROW_PP - 1.1)); p.label((0.75, ROW_PP - 0.35), '18 in', size=20)
+for gx in (-1.5, 0, 1.5): p.dashed((gx, ROW_PP - 0.9), (gx, ROW_PP - 2.0))
+p.arrow((-1.45, ROW_PP - 1.6), (-0.05, ROW_PP - 1.6)); p.label((-0.75, ROW_PP - 2.3), '18 in', size=20)
+p.arrow((0.05, ROW_PP - 1.6), (1.45, ROW_PP - 1.6)); p.label((0.75, ROW_PP - 2.3), '18 in', size=20)
 p.d.text((14, p.H - 16), 'PP2 stands on the centerline; spacing is center to center.', font=F(15), fill=gray, anchor='lm')
 
 # ---------------- target rows, enlarged ----------------
