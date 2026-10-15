@@ -57,3 +57,4 @@ Build the web export, copy the new JS bundle and the new hashed image into `scra
 - Never repeat a fact in two places on a page (drawing caption, setup notes, scoring rules): keep it in one. Merge bullets that say the same thing for different targets into one bullet. (User, 2026-10-15.)
 - Classifier pages: the section is "Stage procedure & loadout"; a single-string classifier labels its one string "Course of fire", never "String 1". (User, 2026-10-15.)
 - Every dimension uses the same style: dashed guides from the two measured points and one double-headed arrow between them, number beside. Never in-pointing arrows from outside, and no inset just to show one small dimension. Do not let the centerline run past the start box. (User, 2026-10-15.)
+- Heights in setup notes always say "high": "All targets are 5 feet high at the shoulders", never "set 5 feet to the shoulders". (User, 2026-10-15.)
