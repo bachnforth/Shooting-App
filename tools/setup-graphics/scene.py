@@ -6,7 +6,7 @@ dimensions run along the slanted depth lines. Extras used on every stage that ha
   blocked(S, walls) amber shading of the floor that is out of sight from the point S (what the walls hide)
   person(S)         5 ft 10 in silhouette at the start point, for scale
 """
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance
+from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
 import glob, math, sys
 sys.path.insert(0, 'tools/setup-graphics')
 from angled import cover_sprite
@@ -320,21 +320,31 @@ class Scene:
         for sd in (-1, 1):
             p0, p1 = s.U(x + sd * RX, y + R0), s.U(x + sd * RX, y + R1)
             s.d.line((*p0, *p1), fill=galv, width=rw); s.d.line((p0[0], p0[1] + rw * 0.6, p1[0], p1[1] + rw * 0.6), fill=galv_d, width=max(1, rw // 2))
-        # plate outline: head (rounded top), round body, stem widening to the foot tab
-        hw, cr, cv, top = 0.062, 0.135, 0.58, 0.94                           # head half width, body radius and centre height, head top
-        stem = [(-0.085, 0.0), (-0.085, 0.10), (-0.075, 0.13), (-hw, 0.40), (-hw, top), (hw, top), (hw, 0.40), (0.075, 0.13), (0.085, 0.10), (0.085, 0.0)]
-        s.d.polygon([pt(u, v) for u, v in stem], fill=steel, outline=edge)
-        c = pt(0, cv); s.d.ellipse((c[0] - cr * h, c[1] - cr * h, c[0] + cr * h, c[1] + cr * h), fill=steel, outline=edge)
-        t = pt(0, top); s.d.ellipse((t[0] - hw * h, t[1] - hw * h, t[0] + hw * h, t[1] + hw * h), fill=steel, outline=edge)
-        s.d.polygon([pt(-hw + 0.002, top - 0.01), pt(hw - 0.002, top - 0.01), pt(hw - 0.002, 0.40), pt(-hw + 0.002, 0.40)], fill=steel)   # hide the joins
-        s.d.polygon([pt(-0.06, 0.40), pt(0.06, 0.40), pt(0.074, 0.14), pt(-0.074, 0.14)], fill=steel)
-        s.d.line((pt(-hw + 0.012, top - 0.02), pt(-hw + 0.012, cv + cr * 0.9)), fill=hi, width=1)                              # light left edge
+        # plate: one outline traced from the photo, as shares of the plate height (head 13 percent wide with a rounded top; round body
+        # 25 percent across, centred 63 percent up; stem a little wider than the head, narrowing slightly to the foot tab)
+        hw, cr, cv = 0.065, 0.127, 0.634
+        stem = [(-0.082, 0.0), (-0.082, 0.13), (-0.077, 0.15), (-0.075, 0.30), (-0.083, 0.52), (-0.083, 0.60),
+                (0.083, 0.60), (0.083, 0.52), (0.075, 0.30), (0.077, 0.15), (0.082, 0.13), (0.082, 0.0)]
+        SS = 4; mw, mh = int(0.34 * h * SS) + 8, int(1.02 * h * SS) + 8; ox, oy = mw / 2, mh - 4
+        def m(u, v): return (ox + u * h * SS, oy - v * h * SS)
+        mk = Image.new('L', (mw, mh), 0); md = ImageDraw.Draw(mk)
+        md.polygon([m(u, v) for u, v in stem], fill=255)
+        md.rectangle((*m(-hw, 1.0 - hw), *m(hw, 0.6)), fill=255)
+        c0, c1 = m(-hw, 1.0), m(hw, 1.0 - 2 * hw); md.ellipse((c0[0], c0[1], c1[0], c1[1]), fill=255)
+        b0, b1 = m(-cr, cv + cr), m(cr, cv - cr); md.ellipse((b0[0], b0[1], b1[0], b1[1]), fill=255)
+        ring = mk.filter(ImageFilter.MaxFilter(2 * SS + 1))
+        sz = (max(1, mw // SS), max(1, mh // SS)); mk_s, ring_s = mk.resize(sz, Image.LANCZOS), ring.resize(sz, Image.LANCZOS)
+        plate = Image.new('RGBA', sz, (*edge, 0)); plate.putalpha(ring_s)
+        face = Image.new('RGBA', sz, (*steel, 255)); face.putalpha(mk_s)
+        plate.alpha_composite(face)
+        px0, py0 = int(cx - ox / SS), int(cy - oy / SS); s.img.paste(plate, (px0, py0), plate)
+        s.d.line((pt(-hw + 0.014, 0.96), pt(-hw + 0.014, cv + cr * 0.9)), fill=hi, width=1)                                   # light left edge
         # brackets each side of the foot tab, and the two bolts
         for sd in (-1, 1):
             s.d.polygon([pt(sd * 0.085, 0.0), pt(sd * 0.125, 0.0), pt(sd * 0.105, 0.16), pt(sd * 0.085, 0.16)], fill=galv, outline=galv_d)
         for bu in (-0.032, 0.032):
             q = pt(bu, 0.05); r_ = max(1.6, 0.017 * h); s.d.ellipse((q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_), fill=(206, 210, 212), outline=edge)
-        if name: s.d.text((cx, cy - 1.0 * h - 14), name, font=F(22), fill=light, anchor='mm')
+        if name: s.d.text((cx, cy - 1.02 * h - 14), name, font=F(22), fill=light, anchor='mm')
 
     def barrels(s, x, y, n=3, r=1.0, each=2.2):
         """A stack of blue barrels (25-07): n barrels, each `each` ft tall and 2r ft across, standing on the floor at (x, y)."""
