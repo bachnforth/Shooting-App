@@ -81,6 +81,15 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '03-03': {
+    description: 'USPSA classifier 03-03. An 11-round, 55-point Comstock stage fired from two boxes around a barricade at four USPSA targets and three pepper poppers, with a no-shoot between each pair of paper targets.',
+    rounds: 11,
+    points: 55,
+    bestHits: 2,
+    courseOfFire: 'String 1: On the audible start signal, from within Box A, draw and engage T1 and T2 only from the left side of the barricade, then T3 and T4 only from the right side of the barricade. Move to Box B and, from within Box B, engage only PP1 through PP3, from either side of the barricade.',
+    startPosition: 'Handgun: standing in Box A, hands hanging naturally at sides; gun loaded and holstered.\n\nPCC: standing in Box A; carbine loaded, muzzle touching the mark, stock on belt, held in both hands with safety on. The mark for the PCC muzzle is 3 feet above the ground, centered on the barricade.',
+    setupNotes: 'All paper targets are set 5 feet to the shoulders. T1 and T2, and T3 and T4, each have a no-shoot between them: the perforations of the no-shoot\'s borders overlay the perforations of the lower A zones of the targets beside it. The poppers must fall to score. Each barricade is 2 ft by 6 ft and stands at the up-range edge of its box; each box is 2 ft by 3 ft. The target row is 20 feet from the popper row; Box B is 35 feet and Box A 45 feet from it.',
+  },
   '25-01': {
     description: 'USPSA classifier 25-01. A 19-round, 95-point Comstock stage fired from a wide shooting area with a central block at nine USPSA targets and one popper, with hard covers on four targets.',
     rounds: 19,
