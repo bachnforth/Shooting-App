@@ -70,7 +70,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Paper Poppers (CM 03-05)
 - [x] Riverdale Standards (CM 03-07)
 - [x] Madness (CM 03-08)
-- [~] High Standards (CM 03-18)
+- [x] High Standards (CM 03-18)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -323,4 +323,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-15: User approved CM 03-08 Madness, with the target spacing derived from the no-shoot rules. Marked QC-complete.
 - 2026-10-15: Classifiers list, per user: typing in Search now shows up to six matching stages directly under the search box (stage numbers starting with what was typed first, then names, then any other match); tapping one opens it, and "No classifier matches" shows when nothing does. Search now ignores spaces and punctuation, so "0308", "03 08" and "take em" all match. Also fixed a bug in every tap-to-select input: typing within 60 ms of tapping lost the first letter (the delayed re-select now skips once typing has started). Tested in a phone-width browser (typed "25" and "take em", opened a suggestion). Awaiting user review.
 - 2026-10-15: CM 03-18 High Standards built for review (Virginia Count, 24 rounds, 120 points, 3 USPSA targets, best 8 hits per target, two strings of 12: String 1 from the 15-yard line freestyle then strong hand after a mandatory reload, String 2 from the 10-yard line freestyle then weak hand; PCC strong/weak shoulder). Two-string scorecard (a penalty counts as a round), course of fire and loadout per string, start positions, setup notes, and one whole-stage drawing (`tools/setup-graphics/g0318_high_standards.py`). "Stacking of shots is not allowed" is added once to the Scoring rules (new optional `extraRule` on a series entry) rather than repeated in each string. Printed numbers kept as printed: fault lines 30 ft and 45 ft from the target row, 18 in between neighbouring targets. Interpretations flagged for the user: (1) T2 is centered on the centerline; (2) the 18 in is the gap between plate edges; (3) the fault lines' length is not printed: drawn about 7 ft long, centered on the centerline; (4) no loadout is printed, so each string shows 6 + 6 on the reload; (5) no stage footprint is printed. Awaiting user review.
-
+- 2026-10-15: User approved CM 03-18 High Standards. Marked QC-complete. The 03-series (03-03, 03-05, 03-07, 03-08, 03-09, 03-18) is now complete.
