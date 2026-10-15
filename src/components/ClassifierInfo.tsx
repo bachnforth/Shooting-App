@@ -50,13 +50,18 @@ function Expandable({ title, summary, children }: { title: string; summary?: Rea
   );
 }
 
-// Scoring and setup notes for a classifier, each folded into a card the reader opens with a tap.
+// Setup notes and scoring for a classifier, each folded into a card the reader opens with a tap.
 export function ClassifierInfo({ drill }: { drill: Drill }) {
   const [headline, ...rest] = (drill.scoringDetails ?? drill.scoring).split('\n');
   const chips = (headline ?? '').split(' · ').filter(Boolean);
   const rules = toBullets(rest.join(' '));
   return (
     <View style={styles.stack}>
+      {drill.setupNotes ? (
+        <Expandable title="Setup notes">
+          <Bullets lines={toBullets(drill.setupNotes)} />
+        </Expandable>
+      ) : null}
       <Expandable
         title="Scoring"
         summary={
@@ -78,11 +83,6 @@ export function ClassifierInfo({ drill }: { drill: Drill }) {
           </>
         ) : null}
       </Expandable>
-      {drill.setupNotes ? (
-        <Expandable title="Setup notes">
-          <Bullets lines={toBullets(drill.setupNotes)} />
-        </Expandable>
-      ) : null}
     </View>
   );
 }
