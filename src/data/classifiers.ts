@@ -78,9 +78,25 @@ const rows: ClassifierRow[] = [
 type SeriesDetail = {
   description: string; rounds: number; points: number; steel?: boolean; setupNotes: string; courseOfFire?: string;
   method?: 'Comstock' | 'Virginia Count'; bestHits?: number; category?: Drill['category']; distanceYards?: number;
-  startPosition?: string; loadout?: NonNullable<Drill['loadout']>;
+  startPosition?: string; loadout?: NonNullable<Drill['loadout']>; extraRule?: string;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '03-18': {
+    description: 'USPSA classifier 03-18. A 24-round, 120-point, two-string Virginia Count stage at three USPSA targets: freestyle then strong hand from the 15-yard line, freestyle then weak hand from the 10-yard line.',
+    rounds: 24,
+    points: 120,
+    method: 'Virginia Count',
+    bestHits: 8,
+    category: 'Accuracy',
+    extraRule: 'Stacking of shots is not allowed.',
+    courseOfFire: 'String 1: On the audible start signal, from behind the 15-yard fault line, engage T1 through T3 with only two rounds each, freestyle. Perform a mandatory reload, then engage T1 through T3 with only two rounds each, strong hand only (PCC: strong shoulder only).\n\nString 2: On the audible start signal, from behind the 10-yard fault line, engage T1 through T3 with only two rounds each, freestyle. Perform a mandatory reload, then engage T1 through T3 with only two rounds each, weak hand only (PCC: weak shoulder only).',
+    startPosition: 'Handgun: standing naturally behind the fault line for the string, facing downrange, hands relaxed at sides; gun loaded and holstered.\n\nPCC: standing behind the fault line for the string, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All targets are set 5 feet to the shoulders.',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
+    ],
+  },
   '03-08': {
     description: 'USPSA classifier 03-08. A 14-round, 70-point Virginia Count stage fired from a 3×3-foot box at a row of seven USPSA targets, with four no-shoots set between the middle five: one round each, a mandatory reload, then one round each again.',
     rounds: 14,
@@ -200,9 +216,9 @@ const makeSeriesStage = (stage: string, name: string, paper: number, steel: numb
   steelTargets: steel,
   totalTargets: paper + steel,
   startPosition: detail.startPosition ?? 'Handgun: standing anywhere inside the shooting area, wrists below belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
-  scoringDetails: detail.method === 'Virginia Count'
+  scoringDetails: (detail.method === 'Virginia Count'
     ? `Virginia Count · ${detail.rounds} rounds · ${detail.points} points\nBest ${detail.bestHits ?? 2} hits score on each USPSA target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, extra shots, and extra hits are penalized under the current USPSA Handgun Competition Rules.`
-    : `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest 2 hits score on each USPSA target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.`,
+    : `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest 2 hits score on each USPSA target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.`) + (detail.extraRule ? ` ${detail.extraRule}` : ''),
   setupNotes: detail.setupNotes,
   loadout: detail.loadout ?? [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: detail.rounds }] }],
 });

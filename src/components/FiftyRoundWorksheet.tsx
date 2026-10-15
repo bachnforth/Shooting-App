@@ -116,6 +116,7 @@ const classifier0303Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier0305Config: AssessmentConfig = { ...classifier2502Config, title: 'Paper Poppers', stages: [{ stage: 1, rounds: 10, label: '' }], totalRounds: 10, maxPoints: 50 };
 const classifier0307Config: AssessmentConfig = { title: 'Riverdale Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }, { stage: 3, rounds: 4, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
 const classifier0308Config: AssessmentConfig = { title: 'Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 14, label: '' }], totalRounds: 14, maxPoints: 70, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
+const classifier0318Config: AssessmentConfig = { title: 'High Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 24, maxPoints: 120, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
 const classifier2501Config: AssessmentConfig = { ...classifier2502Config, title: 'Return to Monke', stages: [{ stage: 1, rounds: 19, label: '' }], totalRounds: 19, maxPoints: 95 };
 const classifier2503Config: AssessmentConfig = { ...classifier2502Config, title: 'Let Him Cook' };
 const classifier2508Config: AssessmentConfig = { ...classifier2502Config, title: 'We Lost Hero or Zero' };
@@ -130,6 +131,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-03-05') return classifier0305Config;
   if (drill?.id === 'uspsa-classifier-03-07') return classifier0307Config;
   if (drill?.id === 'uspsa-classifier-03-08') return classifier0308Config;
+  if (drill?.id === 'uspsa-classifier-03-18') return classifier0318Config;
   if (drill?.id === 'uspsa-classifier-25-02') return classifier2502Config;
   if (drill?.id === 'uspsa-classifier-25-01') return classifier2501Config;
   if (drill?.id === 'uspsa-classifier-25-05') return classifier2505Config;
