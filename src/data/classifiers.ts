@@ -81,6 +81,18 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '03-08': {
+    description: 'USPSA classifier 03-08. A 14-round, 70-point Virginia Count stage fired from a 3×3-foot box at a row of seven USPSA targets, with four no-shoots set between the middle five: one round each, a mandatory reload, then one round each again.',
+    rounds: 14,
+    points: 70,
+    method: 'Virginia Count',
+    bestHits: 2,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1 through T7 with only one round per target. Perform a mandatory reload, then engage T1 through T7 with only one round per target. Failing to perform the mandatory reload costs one procedural penalty per shot fired.',
+    startPosition: 'Handgun: standing in Box A facing the targets, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All targets are set 5 feet to the shoulders. T4 is centered on the centerline. T1 is 1 foot left of T2\'s non-scoring edge, and T7 is 1 foot right of T6\'s. The no-shoot between T2 and T3 has its perforations over the C-zone perforations of T2 and T3, and the one between T5 and T6 over those of T5 and T6. The no-shoots between T3 and T4 and between T4 and T5 have their perforations over the A-zone perforations of T4 and the C-zone perforations of T3 and T5.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 7 }, { label: 'Reload', rounds: 7 }] }],
+  },
   '03-07': {
     description: 'USPSA classifier 03-07. A 20-round, 100-point, three-string Virginia Count stage fired from a 3×3-foot box at four USPSA targets, two of them with diagonal hard covers: freestyle, strong hand and weak hand.',
     rounds: 20,
