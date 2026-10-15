@@ -19,7 +19,7 @@ TX = 8.25 + LEG                 # T1 / T2 centres: inside legs 8 ft 3 in from th
 # ---------------- whole stage ----------------
 o = Scene(770, 20, 420, 720, YO=-4, zs=1.0, tw=1.9)
 o.grid(-16, 16, -4, 36)
-o.dashed((0, -3.4), (0, 34.5), col=(150, 160, 154, 170))
+o.dashed((0, -3.0), (0, 34.5), col=(150, 160, 154, 170))
 o.label((0.55, 12), 'centerline', 'lm', size=14, col=gray)
 o.dashed((-14.6, ROW_PP), (8.0, ROW_PP), col=GUIDE); o.dashed((-10.8, ROW_T), (11.0, ROW_T), col=GUIDE)
 o.dashed((-14.6, EDGE_A), (-1.5, EDGE_A), col=GUIDE)

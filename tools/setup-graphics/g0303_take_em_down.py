@@ -17,7 +17,7 @@ ROW_PP, ROW_T, EDGE_B, EDGE_A = 45, 25, 10, 0
 # ---------------- whole stage ----------------
 o = Scene(810, 16.5, 435, 770, YO=-4, zs=1.0, tw=1.9)
 o.grid(-16, 16, -4, 48)
-o.dashed((0, -3.4), (0, 46.5), col=(150, 160, 154, 170))
+o.dashed((0, -3.0), (0, 46.5), col=(150, 160, 154, 170))
 o.label((0.55, 32.5), 'centerline', 'lm', size=14, col=gray)
 for yy, x0, x1 in ((ROW_PP, -13.0, 11.6), (ROW_T, -10.2, 11.6)): o.dashed((x0, yy), (x1, yy), col=GUIDE)
 o.dashed((-10.2, EDGE_B), (-1.3, EDGE_B), col=GUIDE); o.dashed((-12.2, EDGE_A), (-1.3, EDGE_A), col=GUIDE)

@@ -16,7 +16,7 @@ T34 = 5 + LEG                    # T3 / T4 centres: inside legs 5 ft from the ce
 
 o = Scene(800, 22, 400, 750, YO=-4, zs=1.0, tw=1.9)
 o.grid(-12, 12, -4, 32)
-o.dashed((0, -3.0), (0, 31.5), col=(150, 160, 154, 170))
+o.dashed((0, -3.0), (0, ROW_NEAR - 3.2), col=(150, 160, 154, 170)); o.dashed((0, ROW_NEAR - 0.2), (0, 31.5), col=(150, 160, 154, 170))   # broken around the 6 in
 o.label((-0.55, 9), 'centerline', 'rm', size=14, col=gray)
 o.dashed((-12.0, ROW_FAR), (9.0, ROW_FAR), col=GUIDE); o.dashed((-9.6, ROW_NEAR), (4.0, ROW_NEAR), col=GUIDE)
 o.dashed((-12.0, EDGE_A), (-1.5, EDGE_A), col=GUIDE)
@@ -29,31 +29,10 @@ for sx in (-1, 1):               # 5 ft from the centerline out to T3's and T4's
     o.arrow((lx - sx * 0.08, ROW_FAR - 2.2), (sx * 0.08, ROW_FAR - 2.2)); o.label((sx * 2.5, ROW_FAR - 1.1), '5 ft', size=18)
 o.target(-T12, ROW_NEAR, '', cover='diag', drop=0.5); o.target(T12, ROW_NEAR, '', cover='diagm', drop=0.5)
 o.label((-T12 - 0.5, ROW_NEAR + 4.6), 'T1', 'rm', size=26, col=light); o.label((T12 + 2.3, ROW_NEAR + 4.6), 'T2', 'lm', size=26, col=light)
-# the 6 in gap between T1's and T2's plate edges, shown in an enlarged inset of the two plates (the gap is too small to dimension here)
-TH = int(5.2 * o.zs * o.S); cut = int(0.5 * o.zs * o.S)
-cx, by = o.U(0, ROW_NEAR)
-top = by - (TH - cut)                                      # top of the sprite (head box starts 5/207 of TH below it)
-sh = top + 31 / 207 * TH                                   # the plate's shoulder corner
-x0, x1, y0, y1 = int(cx - 1.55 * o.S), int(cx + 1.55 * o.S), int(top - 2), int(top + 108 / 207 * TH)
-crop = o.img.crop((x0, y0, x1, y1)); k = 2.3
-big = crop.resize((int(crop.width * k), int(crop.height * k)), Image.LANCZOS)
-pad_top = 70; bx0, by0 = 450, 420                            # inset frame position (open floor right of the centerline)
-frame = Image.new('RGB', (big.width + 20, big.height + pad_top + 10), (10, 22, 19))
-frame.paste(big, (10, pad_top))
-fd = ImageDraw.Draw(frame)
-def fx(px): return 10 + (px - x0) * k
-def fy(py): return pad_top + (py - y0) * k
-xl, xr = fx(o.U(-0.25, ROW_NEAR)[0]), fx(o.U(0.25, ROW_NEAR)[0]); ys = fy(sh); yd = pad_top - 22
-for xx in (xl, xr):                                        # guides from each plate's inside edge up past the head boxes
-    for yy in range(int(ys), int(yd), -9): fd.line((xx, yy, xx, max(yd, yy - 5)), fill=line, width=2)
-for xx, d_ in ((xl, -1), (xr, 1)):                         # arrows pointing in from outside, the number above
-    fd.line((xx + d_ * 34, yd, xx + d_ * 2, yd), fill=amber, width=3)
-    fd.polygon([(xx + d_ * 2, yd), (xx + d_ * 13, yd - 6), (xx + d_ * 13, yd + 6)], fill=amber)
-fd.text(((xl + xr) / 2, yd - 22), '6 in', font=F(20), fill=amber, anchor='mm')
-fd.rectangle((0, 0, frame.width - 1, frame.height - 1), outline=line, width=2)
-o.img.paste(frame, (bx0, by0))
-gx, gy = o.U(0, ROW_NEAR)                                  # leader from the foot of the gap to the inset
-o.d.line((gx + 3, gy + 3, bx0, by0), fill=(150, 160, 154, 170), width=1)
+# the 6 in gap between T1's and T2's plate edges: guides down from each plate edge, a double-headed arrow between them, the number beside
+for sx in (-1, 1): o.dashed((sx * 0.25, ROW_NEAR), (sx * 0.25, ROW_NEAR - 2.7), dash=6, gap=4)
+o.arrow((-0.25, ROW_NEAR - 2.1), (0.25, ROW_NEAR - 2.1), w=3, sz=7)
+o.label((0.75, ROW_NEAR - 2.1), '6 in', 'lm', size=18)
 o.arrow((-9.6, ROW_NEAR + 0.3), (-9.6, ROW_FAR - 0.3)); o.label((-9.1, 25), '10 ft', 'lm')
 o.arrow((-12.0, EDGE_A + 0.3), (-12.0, ROW_FAR - 0.3)); o.label((-12.5, 11), '30 ft', 'rm')
 o.d.text((14, o.H - 16), 'Box A is 3 ft x 3 ft.', font=F(14), fill=gray, anchor='lm')
