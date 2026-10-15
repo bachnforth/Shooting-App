@@ -81,6 +81,22 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>; extraRule?: string;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '06-03': {
+    description: 'USPSA classifier 06-03. A 20-round, 100-point, two-string Virginia Count stage fired from a 3×3-foot box at four USPSA targets in two rows, the front two angled and each with a no-shoot: five rounds on one target, a mandatory reload, five rounds on the next.',
+    rounds: 20,
+    points: 100,
+    method: 'Virginia Count',
+    bestHits: 5,
+    category: 'Accuracy',
+    extraRule: 'Targets within a string may be engaged in any order without penalty. Failing to perform the mandatory reload is penalized per shot fired.',
+    courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1 with only five rounds. Perform a mandatory reload, then engage T2 with only five rounds.\n\nString 2: On the audible start signal, from Box A only, engage T3 with only five rounds. Perform a mandatory reload, then engage T4 with only five rounds.',
+    startPosition: 'Handgun: standing erect in Box A facing downrange, arms hanging naturally at sides; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'T1 and T4 are set 4 feet to the shoulders and angled 45 degrees from the centerline; T2 and T3 are set 5 feet to the shoulders. T1 and T4 each have a no-shoot on the outer side: its scoring lines overlay the target\'s C-zone scoring lines, and its bottom is level with the target\'s bottom.',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] },
+    ],
+  },
   '03-18': {
     description: 'USPSA classifier 03-18. A 24-round, 120-point, two-string Virginia Count stage at three USPSA targets: freestyle then strong hand from the 15-yard line, freestyle then weak hand from the 10-yard line.',
     rounds: 24,

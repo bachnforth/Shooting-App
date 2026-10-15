@@ -301,7 +301,7 @@ class Scene:
         s.d.line((cx - hw, cy - hh, cx + hw, cy + hh), fill=amber, width=6); s.d.line((cx + hw, cy - hh, cx - hw, cy + hh), fill=amber, width=6)
         if label: s.d.text((bx + label_dx, by - sp.height - 16), label, font=F(22), fill=amber, anchor='mm')
 
-    def ns_face(s, x, y):
+    def ns_face(s, x, y, drop=0.0):
         """03-03: a white no-shoot stapled over two neighbouring targets. Only the face (head box and body) is drawn, with no stand,
         at the same size and shoulder height as the target art standing at (x, y). Draw it after the two targets."""
         import numpy as np
@@ -318,7 +318,8 @@ class Scene:
         art = _sprite_cache[key]
         ww = int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)
         sp = art.resize((ww, s.TH), Image.LANCZOS)
-        bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+        bx, by = s.U(x, y); by += int(drop * s.zs * s.S)          # drop: level with a target whose shoulders are lowered the same amount
+        s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
 
     def wall(s, x0, y0, x1, y1, h=6, a=235, shadow=True):
         if shadow: s.shadow_wall(x0, y0, x1, y1)
