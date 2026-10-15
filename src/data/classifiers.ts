@@ -81,6 +81,17 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '03-05': {
+    description: 'USPSA classifier 03-05. A 10-round, 50-point Comstock stage fired from a 3×3-foot box at two USPSA targets and six pepper poppers, with a mandatory reload between the paper and steel arrays.',
+    rounds: 10,
+    points: 50,
+    bestHits: 2,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, from within Box A, engage either array, perform a mandatory reload, then engage the other array. Array 1 is the paper (T1 and T2); Array 2 is the steel (PP1 through PP6).',
+    startPosition: 'Handgun: standing in Box A facing downrange, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All paper targets are set 5 feet to the shoulders.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Paper array', rounds: 4 }, { label: 'Steel array', rounds: 6 }] }],
+  },
   '03-03': {
     description: 'USPSA classifier 03-03. An 11-round, 55-point Comstock stage fired from two boxes around a barricade at four USPSA targets and three pepper poppers, with a no-shoot between each pair of paper targets.',
     rounds: 11,
