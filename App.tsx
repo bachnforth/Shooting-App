@@ -670,7 +670,7 @@ function DrillDetail({
                   <Card><Text style={styles.courseText}>{drill.startPosition}</Text></Card>
                 </>
               ) : null}
-              <SectionTitle title={pairedCourse ? 'Course of fire & loadout' : 'Official course of fire'} />
+              <SectionTitle title={pairedCourse ? 'Stage procedure & loadout' : 'Stage procedure'} />
               {pairedCourse && interactiveTrexAssessments.includes(drill.id)
                 ? <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
                 : pairedCourse ? pairedCourse.strings.map((string, index) => (
@@ -742,7 +742,8 @@ function pairCourseStringsWithLoadouts(drill: Drill) {
     strings: numberedStrings.map((paragraph, index) => {
       const separator = paragraph.indexOf(':');
       return {
-        title: separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
+        // A classifier fired as one string is headed "Course of fire" rather than "String 1".
+        title: drill.collection === 'Classifier' && numberedStrings.length === 1 ? 'Course of fire' : separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
         instructions: separator >= 0 ? paragraph.slice(separator + 1).trim() : paragraph,
         loadout: drill.loadout![index] as NonNullable<Drill['loadout']>[number],
       };
