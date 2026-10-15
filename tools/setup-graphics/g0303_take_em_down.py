@@ -21,9 +21,10 @@ o.dashed((0, -3.4), (0, 46.5), col=(150, 160, 154, 170))
 o.label((0.55, 32.5), 'centerline', 'lm', size=14, col=gray)
 for yy, x0, x1 in ((ROW_PP, -13.0, 11.6), (ROW_T, -10.2, 11.6)): o.dashed((x0, yy), (x1, yy), col=GUIDE)
 o.dashed((-10.2, EDGE_B), (-1.3, EDGE_B), col=GUIDE); o.dashed((-12.2, EDGE_A), (-1.3, EDGE_A), col=GUIDE)
-for e_ in (EDGE_A, EDGE_B):
+for e_ in (EDGE_B, EDGE_A):                            # far box first; barricades see-through so the box behind stays visible
     o.area([(-1, e_ - 3), (1, e_ - 3), (1, e_), (-1, e_)])
-    o.wall(-1, e_, 1, e_, h=6)
+    o.wall(-1, e_, 1, e_, h=6, a=90, shadow=False)
+o.poly([(-1, EDGE_B - 3), (1, EDGE_B - 3), (1, EDGE_B), (-1, EDGE_B)], outline=(205, 207, 200))   # Box B's outline stays visible through barricade A
 o.label((1.5, EDGE_A - 1.5), 'Box A', 'lm', size=17, col=light); o.label((1.5, EDGE_B - 1.5), 'Box B', 'lm', size=17, col=light)
 for xm, nm in PP: o.popper(xm, ROW_PP, '')
 o.label((0, ROW_PP + 6.6), 'PP1  PP2  PP3', size=20, col=light)
@@ -33,7 +34,7 @@ for (n1, x1), (n2, x2) in PAIRS:
 # 5 ft from the centerline out to the inside stand leg of each pair
 for sx in (-1, 1):
     lx = sx * 5.0
-    o.dashed((lx, ROW_T), (lx, ROW_T - 3.2)); c = o.U(lx, ROW_T); o.d.ellipse((c[0] - 4, c[1] - 4, c[0] + 4, c[1] + 4), fill=amber)
+    o.dashed((lx, ROW_T), (lx, ROW_T - 3.2))
     o.arrow((lx - sx * 0.08, ROW_T - 2.8), (sx * 0.08, ROW_T - 2.8)); o.label((sx * 2.5, ROW_T - 4.4), '5 ft', size=18)
 # distances from the popper row: 20 ft to the target row, 35 ft to Box B, 45 ft to Box A
 o.dashed((11.0, ROW_PP), (11.0, ROW_T)); o.arrow((11.0, ROW_T + 0.3), (11.0, ROW_PP - 0.3)); o.label((11.5, 35), '20 ft', 'lm')

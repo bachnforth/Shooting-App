@@ -299,10 +299,13 @@ class Scene:
         """03-03: a white no-shoot stapled over two neighbouring targets. Only the face (head box and body) is drawn, with no stand,
         at the same size and shoulder height as the target art standing at (x, y). Draw it after the two targets."""
         import numpy as np
-        key = 'nsface'
+        key = 'nsface_full'
         if key not in _sprite_cache:
-            lay = np.zeros((*tg.size[::-1], 4), np.uint8); lay[_FACE] = (240, 240, 234, 255)
-            op = _FACE; edge = np.zeros_like(op)
+            ring = Image.new('L', tg.size, 0); ImageDraw.Draw(ring).polygon(RING_OUTLINE, fill=255)
+            head = np.zeros(tg.size[::-1], bool); head[5:23, STEM_LEFT:83] = True
+            op = (np.array(ring) > 0) | head                        # the target's full outline (face and dark ring), the same size as the targets
+            lay = np.zeros((*tg.size[::-1], 4), np.uint8); lay[op] = (240, 240, 234, 255)
+            edge = np.zeros_like(op)
             for dy_, dx_ in ((1, 0), (-1, 0), (0, 1), (0, -1)): edge |= np.roll(np.roll(op, dy_, 0), dx_, 1) & ~op
             lay[edge] = (34, 36, 32, 255)
             _sprite_cache[key] = Image.fromarray(lay, 'RGBA')
