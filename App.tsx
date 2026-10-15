@@ -29,6 +29,7 @@ import {
   SecondaryButton,
   SectionTitle,
 } from './src/components/Ui';
+import { ClassifierInfo } from './src/components/ClassifierInfo';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
 import { FiftyRoundWorksheet, InlineFiftyRoundWorksheet, InlineParTimeWorksheet } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
@@ -662,18 +663,7 @@ function DrillDetail({
           ) : null}
           {isClassifier ? (
             <>
-              <SectionTitle title="Scoring" />
-              <Card>
-                <View style={styles.classifierDetailRow}>
-                  <Text style={styles.classifierDetailLabel}>Method</Text>
-                  <Text style={styles.classifierDetailValue}>{drill.scoringDetails ?? drill.scoring}</Text>
-                </View>
-                <View style={styles.classifierDetailRow}>
-                  <Text style={styles.classifierDetailLabel}>Targets</Text>
-                  <Text style={styles.classifierDetailValue}>{drill.paperTargets ?? 0} paper · {drill.steelTargets ?? 0} steel · {drill.totalTargets ?? 0} total</Text>
-                </View>
-                {drill.setupNotes ? <Text style={styles.classifierSetupNote}>{drill.setupNotes}</Text> : null}
-              </Card>
+              <View style={styles.classifierInfo}><ClassifierInfo drill={drill} /></View>
               {drill.startPosition ? (
                 <>
                   <SectionTitle title="Start position" />
@@ -1204,6 +1194,7 @@ const styles = StyleSheet.create({
   detailStatLabel: { color: colors.muted, fontSize: 10, marginTop: 7, textTransform: 'uppercase' },
   detailStatValue: { color: colors.text, fontSize: 15, fontWeight: '800', marginTop: 2 },
   courseText: { color: colors.text, fontSize: 15, lineHeight: 23 },
+  classifierInfo: { marginTop: 18 },
   classifierDetailRow: { borderBottomColor: colors.border, borderBottomWidth: 1, gap: 5, paddingVertical: 11 },
   classifierDetailLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
   classifierDetailValue: { color: colors.text, fontSize: 15, fontWeight: '800' },
