@@ -15,7 +15,7 @@ PAIRS = [(('T1', T2X - 2.0), ('T2', T2X)), (('T3', T3X), ('T4', T3X + 2.0))]
 ROW_PP, ROW_T, EDGE_B, EDGE_A = 45, 25, 10, 0
 
 # ---------------- whole stage ----------------
-o = Scene(830, 16.5, 435, 770, YO=-4, zs=1.0, tw=1.9)
+o = Scene(810, 16.5, 435, 770, YO=-4, zs=1.0, tw=1.9)
 o.grid(-16, 16, -4, 48)
 o.dashed((0, -3.4), (0, 46.5), col=(150, 160, 154, 170))
 o.label((0.55, 32.5), 'centerline', 'lm', size=14, col=gray)
@@ -41,8 +41,7 @@ o.dashed((11.0, ROW_PP), (11.0, ROW_T)); o.arrow((11.0, ROW_T + 0.3), (11.0, ROW
 o.arrow((-10.2, EDGE_B + 0.3), (-10.2, ROW_PP - 0.3)); o.label((-9.7, 17), '35 ft', 'lm')
 o.arrow((-12.2, EDGE_A + 0.3), (-12.2, ROW_PP - 0.3)); o.label((-12.7, 12), '45 ft', 'rm')
 d = o.d
-d.text((14, o.H - 36), "Barricades are 2 ft x 6 ft, boxes 2 ft x 3 ft; each barricade stands at its box's up-range edge.", font=F(14), fill=gray, anchor='lm')
-d.text((14, o.H - 16), "Each no-shoot's edges line up with the lower A-zone perforations of the targets beside it.", font=F(14), fill=gray, anchor='lm')
+d.text((14, o.H - 16), "Barricades are 2 ft x 6 ft, boxes 2 ft x 3 ft; each barricade stands at its box's up-range edge.", font=F(14), fill=gray, anchor='lm')
 
 # ---------------- popper row, enlarged ----------------
 p = Scene(420, 62, 800, 310, 'Popper row, enlarged', YO=44.2, zs=0.75)
