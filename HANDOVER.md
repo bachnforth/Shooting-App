@@ -1,6 +1,6 @@
 # Shooting Repository App Handover
 
-Updated: 2026-10-14
+Updated: 2026-10-15
 
 ## Objective
 
@@ -10,7 +10,7 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Current QC status
 
-Twenty-four items are approved and complete: thirteen non-classifier items plus classifiers 03-09, 13-04 and the whole 25-series (25-01 to 25-09, approved 2026-10-09 to 10-14). The 25-series is finished; the next work is the remaining classifiers (52 of the 63 stages in `src/data/classifiers.ts` are not yet rebuilt) and the non-classifier items still in review. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
+Twenty-five items are approved and complete: thirteen non-classifier items plus classifiers 03-03, 03-09, 13-04 and the whole 25-series (25-01 to 25-09, approved 2026-10-09 to 10-14). 03-03 was approved 2026-10-15; the next work is the remaining classifiers (51 of the 63 stages in `src/data/classifiers.ts` are not yet rebuilt) and the non-classifier items still in review. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
 
 - T.REX ARMS 50-Round Pistol COF
 - T.REX ARMS 50-Round Carbine COF
@@ -25,6 +25,7 @@ Twenty-four items are approved and complete: thirteen non-classifier items plus 
 - P1T Pistol Cold Standard V2
 - T1C Cold Start
 - Norstar Tier 1 Challenge
+- USPSA classifier 03-03 Take 'em Down
 - USPSA classifier 03-09 On the Move
 - USPSA classifier 13-04 The Roscoe Rattle
 - USPSA classifier 25-01 Return to Monke
@@ -190,3 +191,9 @@ How each classifier is done, one at a time (full rules in `.claude/skills/chutin
 4. Run `npm run typecheck` and `npx expo export --platform web`, publish the live review copy (steps in the skill), and send the user the stage's brief pages and PDF with every update.
 5. Log the work in `QC_TRACKER.md` as `[~]` (in review); mark `[x]` only after the user's explicit approval.
 Target art available in `scene.py`: hard covers `left`, `rside`, `lowx`, `highx`, `diag`, `sides`; stacked no-shoot stack; side no-shoots `nsR`/`nsL`; inverted target with white no-shoot; poppers (full and mini, drawn from a photo); barrel stacks. Not yet built: mini-popper plates other than the ones above, plate racks, swingers or other steel.
+
+## Changes made 2026-10-15 (apply to every new classifier)
+- Popper art redrawn from the user's photo (shared `Scene.popper`); stand-less no-shoot over two targets is `Scene.ns_face` (full target size).
+- Classifier pages: Setup notes and Scoring are tap-to-open cards with bullet points (`src/components/ClassifierInfo.tsx`), Setup notes first; the section is "Stage procedure & loadout"; a single string is labelled "Course of fire".
+- No fact appears twice on a page; captions carry only what the drawing cannot show.
+

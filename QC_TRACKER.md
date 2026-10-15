@@ -66,7 +66,7 @@ Last updated: 2026-10-05
 All 63 official USPSA classifier stage briefs are bundled in `assets/resources/USPSA/` and registered in `src/data/classifierResources.ts`; every classifier's source button opens its own bundled brief. Only classifiers listed with a status below have been rebuilt from their brief; the rest still show placeholder course text.
 
 - [x] The Roscoe Rattle (CM 13-04)
-- [~] Take 'em Down (CM 03-03)
+- [x] Take 'em Down (CM 03-03)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -308,3 +308,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-15: Classifier pages, per user: the Setup notes card now comes before the Scoring card (presentation only, all classifiers).
 - 2026-10-15: 03-03 per user (no repeated information): the no-shoot line is removed from the drawing's caption and kept only in the setup notes, where its two bullets are merged into one ("Each no-shoot (between T1 and T2, and between T3 and T4) overlaps both targets..."). Awaiting user review.
 - 2026-10-15: Classifier pages, per user (presentation only, all classifiers): the "Course of fire & loadout" heading is now "Stage procedure & loadout" ("Stage procedure" when there is no loadout), and a classifier fired as a single string labels it "Course of fire" instead of "String 1". Multi-string classifiers (03-09, 13-04) keep String 1 / String 2. Non-classifier pages unchanged. Awaiting user review.
+- 2026-10-15: User approved CM 03-03 Take 'em Down. Marked QC-complete.
