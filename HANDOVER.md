@@ -120,7 +120,7 @@ The interactive assessment implementation is in `src/components/FiftyRoundWorksh
 
 ## Navigation and organization
 
-- The Classifiers list has a search box, a Group by choice (Series by year, Movement, Targets), section headers with counts, the existing Targets and Movement filters, and a "Full scorecard" marker driven by `interactiveTrexAssessments` in `App.tsx`. Add each newly rebuilt classifier id to that list and it gets the marker.
+- The Classifiers list has a search box with live suggestions under it (up to six matches; punctuation and spaces ignored), a Group by choice (Series by year, Movement, Targets), section headers with counts, the existing Targets and Movement filters, and a "Full scorecard" marker driven by `interactiveTrexAssessments` in `App.tsx`. Add each newly rebuilt classifier id to that list and it gets the marker.
 
 - Home contains three vertically stacked cards: Train, Resources, History.
 - Train contains Drills, Cold Starts, Standards, Assessments, and Skills.

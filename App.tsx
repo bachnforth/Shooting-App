@@ -413,14 +413,20 @@ function ClassifierLibrary({
   const [movement, setMovement] = useState<(typeof classifierMovementTypes)[number]>('All movement');
   const [grouping, setGrouping] = useState<(typeof classifierGroupings)[number]>('Series');
   const [search, setSearch] = useState('');
-  const query = search.trim().toLowerCase();
+  // Search ignores case, spaces and punctuation, so "0308", "03 08" and "take em" all match.
+  const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const query = squash(search);
+  const matches = (drill: Drill) => !query || squash(drill.name).includes(query) || squash(drill.stageNumber ?? '').includes(query);
   const byStage = (a: Drill, b: Drill) => (a.stageNumber ?? '').localeCompare(b.stageNumber ?? '');
   const visible = drills
     .filter((drill) => targetType === 'All targets' || drill.classifierTargetType === targetType)
     .filter((drill) => movement === 'All movement' || drill.classifierMovement === movement)
-    .filter((drill) => !query || drill.name.toLowerCase().includes(query) || (drill.stageNumber ?? '').includes(query))
+    .filter(matches)
     .slice()
     .sort(byStage);
+  // Suggestions under the search box: stage numbers that start with what was typed first, then names that do, then any other match.
+  const rank = (drill: Drill) => squash(drill.stageNumber ?? '').startsWith(query) ? 0 : squash(drill.name).startsWith(query) ? 1 : 2;
+  const suggestions = query ? drills.filter(matches).sort((a, b) => rank(a) - rank(b) || byStage(a, b)).slice(0, 6) : [];
   const groupOf = (drill: Drill): { key: string; label: string; order: number } => {
     if (grouping === 'Movement') {
       const movementName = drill.classifierMovement ?? 'Unclassified';
@@ -457,6 +463,22 @@ function ClassifierLibrary({
       </View>
       <Text style={styles.libraryIntro}>Browse the 63 active classifiers. Group them by release series, by movement, or by number of targets, or search by name or stage number.</Text>
       <Field label="Search" placeholder="Name or stage number, e.g. 25-04" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+      {query ? (
+        <View style={styles.suggestionList}>
+          {suggestions.length ? suggestions.map((drill, index) => (
+            <Pressable
+              key={drill.id}
+              onPress={() => onOpen(drill)}
+              style={({ pressed }) => [styles.suggestionRow, index > 0 && styles.suggestionDivider, pressed && styles.suggestionPressed]}
+            >
+              <Text style={styles.suggestionStage}>{drill.stageNumber}</Text>
+              <Text numberOfLines={1} style={styles.suggestionName}>{drill.name}</Text>
+              {interactiveTrexAssessments.includes(drill.id) ? <Ionicons color={colors.accent} name="checkmark-circle-outline" size={16} /> : null}
+              <Ionicons color={colors.muted} name="chevron-forward" size={16} />
+            </Pressable>
+          )) : <Text style={styles.suggestionEmpty}>No classifier matches "{search.trim()}".</Text>}
+        </View>
+      ) : null}
       <Text style={styles.filterLabel}>Group by</Text>
       <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
         {classifierGroupings.map((item) => (
@@ -1199,6 +1221,13 @@ const styles = StyleSheet.create({
   detailStatValue: { color: colors.text, fontSize: 15, fontWeight: '800', marginTop: 2 },
   courseText: { color: colors.text, fontSize: 15, lineHeight: 23 },
   classifierInfo: { marginTop: 18 },
+  suggestionList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, marginTop: -4, overflow: 'hidden' },
+  suggestionRow: { alignItems: 'center', flexDirection: 'row', gap: 10, minHeight: 46, paddingHorizontal: 14, paddingVertical: 10 },
+  suggestionDivider: { borderTopColor: colors.border, borderTopWidth: 1 },
+  suggestionPressed: { backgroundColor: colors.surface },
+  suggestionStage: { color: colors.accent, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '900', width: 44 },
+  suggestionName: { color: colors.text, flex: 1, fontSize: 15, fontWeight: '700' },
+  suggestionEmpty: { color: colors.muted, fontSize: 14, padding: 14 },
   classifierDetailRow: { borderBottomColor: colors.border, borderBottomWidth: 1, gap: 5, paddingVertical: 11 },
   classifierDetailLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
   classifierDetailValue: { color: colors.text, fontSize: 15, fontWeight: '800' },

@@ -75,8 +75,10 @@ export function selectAllOnWeb(event: { target: unknown }) {
       // Selection is a convenience only.
     }
   };
+  const before = input.value;
   selectAll();
-  setTimeout(selectAll, 60);
+  // Select again once the browser has placed the caret, but not if typing has already started (it would swallow the first letter).
+  setTimeout(() => { if (input.value === before) selectAll(); }, 60);
 }
 
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
