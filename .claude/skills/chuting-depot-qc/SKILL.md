@@ -51,3 +51,7 @@ Build the web export, copy the new JS bundle and the new hashed image into `scra
 - Labels (e.g. "Shooting area") must sit fully inside their shape, not across its edges; split onto two lines if needed.
 
 - App text and drawings give the pertinent information only. Never write "the brief" or say where a number came from (no "as the brief draws it", no "per the diagram"). Interpretation notes belong in the tracker and in chat, not in the app. (User, 2026-10-13.)
+- Captions: do not state what the drawing already makes obvious (e.g. "White targets are no-shoots", "X is enlarged below", "poppers must fall"). Keep only facts the picture cannot show (sizes, how a no-shoot lines up with perforations). Do not add an enlarged view when its dimensions fit on the whole-stage drawing. (User, 2026-10-15.)
+- A no-shoot stapled over two neighbouring targets (03-03) has no stand of its own: draw the two targets normally, then `Scene.ns_face` between them. Draw paired targets at true width (`zs=1.0, tw=1.9`) so their stands do not overlap.
+- Popper art follows the user's photo (2026-10-15): long rounded head, round body centred 63 percent up, stem slightly wider than the head, bolted foot tab, two rails and a rubber block.
+

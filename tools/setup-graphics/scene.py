@@ -295,6 +295,22 @@ class Scene:
         s.d.line((cx - hw, cy - hh, cx + hw, cy + hh), fill=amber, width=6); s.d.line((cx + hw, cy - hh, cx - hw, cy + hh), fill=amber, width=6)
         if label: s.d.text((bx + label_dx, by - sp.height - 16), label, font=F(22), fill=amber, anchor='mm')
 
+    def ns_face(s, x, y):
+        """03-03: a white no-shoot stapled over two neighbouring targets. Only the face (head box and body) is drawn, with no stand,
+        at the same size and shoulder height as the target art standing at (x, y). Draw it after the two targets."""
+        import numpy as np
+        key = 'nsface'
+        if key not in _sprite_cache:
+            lay = np.zeros((*tg.size[::-1], 4), np.uint8); lay[_FACE] = (240, 240, 234, 255)
+            op = _FACE; edge = np.zeros_like(op)
+            for dy_, dx_ in ((1, 0), (-1, 0), (0, 1), (0, -1)): edge |= np.roll(np.roll(op, dy_, 0), dx_, 1) & ~op
+            lay[edge] = (34, 36, 32, 255)
+            _sprite_cache[key] = Image.fromarray(lay, 'RGBA')
+        art = _sprite_cache[key]
+        ww = int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)
+        sp = art.resize((ww, s.TH), Image.LANCZOS)
+        bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+
     def wall(s, x0, y0, x1, y1, h=6, a=235, shadow=True):
         if shadow: s.shadow_wall(x0, y0, x1, y1)
         q = [s.U(x0, y0), s.U(x1, y1), s.U(x1, y1, h), s.U(x0, y0, h)]
