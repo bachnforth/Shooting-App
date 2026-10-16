@@ -81,6 +81,16 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>; extraRule?: string;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '06-04': {
+    description: 'USPSA classifier 06-04. An 8-round, 40-point Comstock stage fired from a 3×3-foot box at three USPSA targets, each with a no-shoot on both sides, and two pepper poppers.',
+    rounds: 8,
+    points: 40,
+    bestHits: 2,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets from Box A only.',
+    startPosition: 'Handgun: standing erect in Box A facing downrange, arms relaxed at sides; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All paper targets are 5 feet high at the shoulders. T2 is centered on the centerline. Each target has a no-shoot on each side, with the no-shoot\'s scoring lines over the target\'s C-zone scoring lines.',
+  },
   '06-03': {
     description: 'USPSA classifier 06-03. A 20-round, 100-point, two-string Virginia Count stage fired from a 3×3-foot box at four USPSA targets in two rows, the front two angled and each with a no-shoot: five rounds on one target, a mandatory reload, five rounds on the next.',
     rounds: 20,
