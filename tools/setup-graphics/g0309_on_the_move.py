@@ -1,3 +1,4 @@
+import sys
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 import glob, math
 OX,OY,SC=150,-45,0.74
@@ -44,11 +45,10 @@ def place(cx,base_y,h,label=None,dim=1.0,ly=None):
 # T1 / T4 on the 10 ft line
 place(525,437,118,'T1'); place(1098,437,118,'T4')
 # T2, no-shoot (center, on top), T3 on the 0 line
-place(812,187,128); place(922,187,128); d.text(T(740,115),'T2',font=F(30),fill=light,anchor='mm'); d.text(T(996,115),'T3',font=F(30),fill=light,anchor='mm'); place(860,187,128,None,dim=0.6)
-# no-shoot crossing
-cxm=T(860,187)[0]; xa=(cxm-24,62); xb=(cxm+24,98); xc=(cxm+24,62); xd=(cxm-24,98)
-d.line((*xa,*xb),fill=amber,width=6); d.line((*xc,*xd),fill=amber,width=6)
-d.text(T(860,-8),'No-shoot',font=F(26),fill=amber,anchor='mm')
+place(812,187,128); place(922,187,128); d.text(T(740,115),'T2',font=F(30),fill=light,anchor='mm'); d.text(T(996,115),'T3',font=F(30),fill=light,anchor='mm')
+# the no-shoot: the app's standard white no-shoot face, the same size as the targets, in front of T2 and T3 (no stand of its own)
+sys.path.insert(0,'tools/setup-graphics'); from scene import ns_face_art
+ns=ns_face_art().resize(sprite(128).size,Image.LANCZOS); nx,ny=T(860,187); img.paste(ns,(int(nx-ns.width/2),int(ny-ns.height)),ns); d=ImageDraw.Draw(img)
 # vision barriers (oblique panels)
 for sh_ in ([(583,650),(620,437),(655,447),(620,662)],[(983,650),(1020,437),(1055,447),(1020,662)]):
     lay=Image.new('RGBA',img.size,(0,0,0,0)); ImageDraw.Draw(lay).polygon(P(sh_),fill=(0,0,0,100)); img.paste(Image.alpha_composite(img.convert('RGBA'),lay).convert('RGB')); d=ImageDraw.Draw(img)

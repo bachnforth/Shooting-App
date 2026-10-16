@@ -14,7 +14,7 @@ s.area(BOX); s.label((0, 1.5), 'Area A', size=18, col=gray)
 s.dashed((0, 3), (0, Y - 0.5), col=(150, 160, 154, 200))
 # T2 first; the no-shoots stand in front of it (their inner edges line up with T2's C zone, so T2's A and C stay visible)
 s.target(0, Y, 'T2'); s.target(T1X, Y, 'T1'); s.target(T3X, Y, 'T3')
-s.no_shoot(-NS, Y, label_dx=-60); s.no_shoot(NS, Y, label_dx=60)
+s.ns_face(-NS, Y); s.ns_face(NS, Y)                      # the app's standard white no-shoot, in front of T2, no stand
 # 6 ft each side, edge to edge
 yy = Y - 1.3
 for (x0, x1) in ((T1X + 0.75, -EDGE), (EDGE, T3X - 0.75)):

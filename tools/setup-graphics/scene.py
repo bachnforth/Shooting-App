@@ -258,6 +258,23 @@ def make_classic_sprite(white=False):
     return out
 
 
+def ns_face_art():
+    """The app's standard no-shoot (03-08, 06-05; user's preference 2026-10-16): a white face exactly the size of a target (full
+    outline: head box, body and the dark-ring area), a thin dark edge, no stand. Same canvas as the target art, so it scales the same."""
+    import numpy as np
+    key = 'nsface_full'
+    if key not in _sprite_cache:
+        ring = Image.new('L', tg.size, 0); ImageDraw.Draw(ring).polygon(RING_OUTLINE, fill=255)
+        head = np.zeros(tg.size[::-1], bool); head[5:23, STEM_LEFT:83] = True
+        op = (np.array(ring) > 0) | head
+        lay = np.zeros((*tg.size[::-1], 4), np.uint8); lay[op] = (240, 240, 234, 255)
+        edge = np.zeros_like(op)
+        for dy_, dx_ in ((1, 0), (-1, 0), (0, 1), (0, -1)): edge |= np.roll(np.roll(op, dy_, 0), dx_, 1) & ~op
+        lay[edge] = (34, 36, 32, 255)
+        _sprite_cache[key] = Image.fromarray(lay, 'RGBA')
+    return _sprite_cache[key]
+
+
 class Scene:
     def __init__(s, H, S, OX, OY, title=None, YO=0, dep=DEP, zs=ZS, tw=None):
         s.H, s.S, s.OX, s.OY, s.YO, s.dep, s.zs, s.tw = H, S, OX, OY, YO, dep, zs, tw  # tw: target art width in feet (set when height is drawn at true scale, so the art is not stretched)
@@ -366,18 +383,7 @@ class Scene:
     def ns_face(s, x, y, drop=0.0):
         """03-03: a white no-shoot stapled over two neighbouring targets. Only the face (head box and body) is drawn, with no stand,
         at the same size and shoulder height as the target art standing at (x, y). Draw it after the two targets."""
-        import numpy as np
-        key = 'nsface_full'
-        if key not in _sprite_cache:
-            ring = Image.new('L', tg.size, 0); ImageDraw.Draw(ring).polygon(RING_OUTLINE, fill=255)
-            head = np.zeros(tg.size[::-1], bool); head[5:23, STEM_LEFT:83] = True
-            op = (np.array(ring) > 0) | head                        # the target's full outline (face and dark ring), the same size as the targets
-            lay = np.zeros((*tg.size[::-1], 4), np.uint8); lay[op] = (240, 240, 234, 255)
-            edge = np.zeros_like(op)
-            for dy_, dx_ in ((1, 0), (-1, 0), (0, 1), (0, -1)): edge |= np.roll(np.roll(op, dy_, 0), dx_, 1) & ~op
-            lay[edge] = (34, 36, 32, 255)
-            _sprite_cache[key] = Image.fromarray(lay, 'RGBA')
-        art = _sprite_cache[key]
+        art = ns_face_art()
         ww = int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)
         sp = art.resize((ww, s.TH), Image.LANCZOS)
         bx, by = s.U(x, y); by += int(drop * s.zs * s.S)          # drop: level with a target whose shoulders are lowered the same amount
