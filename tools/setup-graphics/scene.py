@@ -275,6 +275,55 @@ def ns_face_art():
     return _sprite_cache[key]
 
 
+# ---- canted (turned) target, cut from the approved T.REX Close Quarters Rifle drawing (user's request 2026-10-16) ----
+# It faces right; mirror it for a target turned to face left. Hard covers and no-shoots are mapped onto it with an affine fit of
+# eight matching corners of the light face (upright art -> canted art).
+cant_art = Image.open('assets/ui/uspsa-target-trex-canted.png').convert('RGBA')
+_UP = [(40, 5), (82, 5), (21, 33), (103, 33), (21, 72), (103, 72), (43, 92), (82, 92)]
+_CA = [(48, 8), (83, 3), (28, 40), (102, 27), (28, 83), (100, 70), (46, 97), (84, 90)]
+
+
+def _affine(src, dst):
+    """Least-squares affine (a, b, c, d, e, f) with dst = (a*x + b*y + c, d*x + e*y + f)."""
+    import numpy as np
+    A = np.array([[x, y, 1] for x, y in src], float)
+    bx, *_ = np.linalg.lstsq(A, np.array([p[0] for p in dst], float), rcond=None)
+    by, *_ = np.linalg.lstsq(A, np.array([p[1] for p in dst], float), rcond=None)
+    return (*bx, *by)
+
+
+_CA_TO_UP = _affine(_CA, _UP)          # PIL's transform wants output (canted) -> input (upright)
+CANT_PAD = 60                          # canvas padding each side, so a no-shoot beside the target fits
+
+
+def _warp_to_cant(img_up, dx=0):
+    """Map an upright-art-sized RGBA/L image (shifted dx art pixels along the plate) onto the padded canted canvas."""
+    a, b, c, d, e, f = _CA_TO_UP
+    W_, H_ = cant_art.size; P = CANT_PAD
+    # output pixel (X, Y) on the padded canvas -> canted (X - P, Y) -> upright, then shift by -dx
+    coeffs = (a, b, c - a * P - dx, d, e, f - d * P)
+    return img_up.transform((W_ + 2 * P, H_), Image.AFFINE, coeffs, resample=Image.BICUBIC)
+
+
+def make_cant_sprite(cover=None, side='R', ns_dx=None):
+    """The canted target on a padded canvas. cover: any make_sprite cover name, mapped onto the canted face. ns_dx: draw the app's white
+    no-shoot in front, shifted that many upright-art pixels along the plate (negative = to the target's left as seen in the brief)."""
+    import numpy as np
+    key = ('cant', cover, side, ns_dx)
+    if key in _sprite_cache: return _sprite_cache[key]
+    W_, H_ = cant_art.size; P = CANT_PAD
+    out = Image.new('RGBA', (W_ + 2 * P, H_), (0, 0, 0, 0)); out.alpha_composite(cant_art, (P, 0))
+    if cover:
+        cov = (np.array(make_sprite(cover))[..., :3] <= 8).all(axis=2) & ~(np.array(tg)[..., :3] <= 8).all(axis=2)
+        m = np.array(_warp_to_cant(Image.fromarray((cov * 255).astype(np.uint8), 'L'))) > 120
+        arr = np.array(out); m &= arr[..., 3] > 0; arr[m] = (6, 6, 6, 255); out = Image.fromarray(arr, 'RGBA')
+    if ns_dx is not None:
+        out.alpha_composite(_warp_to_cant(ns_face_art(), ns_dx))
+    if side == 'L': out = out.transpose(Image.FLIP_LEFT_RIGHT)
+    _sprite_cache[key] = out
+    return out
+
+
 class Scene:
     def __init__(s, H, S, OX, OY, title=None, YO=0, dep=DEP, zs=ZS, tw=None):
         s.H, s.S, s.OX, s.OY, s.YO, s.dep, s.zs, s.tw = H, S, OX, OY, YO, dep, zs, tw  # tw: target art width in feet (set when height is drawn at true scale, so the art is not stretched)
@@ -343,9 +392,21 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
+        if cant:                                       # a turned target: the canted T.REX art ('R' faces right, 'L' faces left)
+            if shadow: s.shadow_target(x, y)
+            art = make_cant_sprite(cover, cant, ns_dx)
+            kx, ky = (s.tw * s.S if s.tw else tg.width * s.TH / tg.height) / tg.width, s.TH / tg.height
+            sp = art.resize((int(art.width * kx), int(art.height * ky)), Image.LANCZOS)
+            if drop:
+                cut, foot = int(drop * s.zs * s.S), int(0.10 * s.TH); w_, h_ = sp.size
+                short = Image.new('RGBA', (w_, h_ - cut), (0, 0, 0, 0))
+                short.paste(sp.crop((0, 0, w_, h_ - cut - foot)), (0, 0)); short.paste(sp.crop((0, h_ - foot, w_, h_)), (0, h_ - cut - foot)); sp = short
+            bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+            if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
+            return
         if shadow: s.shadow_target(x, y)
         art = make_stack_sprite() if cover == 'stack' else make_ns_sprite(cover[-1]) if cover in ('nsR', 'nsL') else make_sprite(cover, inverted, ns_white)
         hh = int(s.TH * art.size[1] / tg.size[1])
