@@ -74,7 +74,7 @@ export function ClassifierInfo({ drill }: { drill: Drill }) {
       >
         <Text style={styles.groupLabel}>Targets</Text>
         <Text style={styles.groupValue}>
-          {drill.paperTargets ?? 0} paper{drill.steelTargets ? ` · ${drill.steelTargets} steel` : ''}
+          {[drill.paperTargets ? `${drill.paperTargets} paper` : '', drill.steelTargets ? `${drill.steelTargets} steel` : ''].filter(Boolean).join(' · ')}
         </Text>
         {rules.length ? (
           <>

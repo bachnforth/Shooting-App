@@ -81,6 +81,15 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>; extraRule?: string;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '06-10': {
+    description: 'USPSA classifier 06-10. A 6-round, 30-point all-steel Comstock stage: three pepper poppers and three mini-poppers engaged as visible from behind a barricade, starting with hands on the barricade\'s X marks.',
+    rounds: 6,
+    points: 30,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, engage all targets as visible. All rounds must be fired from within the fault lines.',
+    startPosition: 'Handgun: standing in Box A behind the barricade, facing downrange, hands on the X\'s; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle touching the mark, loaded carbine held in both hands with safety on. The mark is 3 feet above the ground, in the center of the barricade.',
+    setupNotes: 'The popper array is centered on the barricade. The centers of the X\'s on the barricade are 60 inches above the ground and 12 inches apart, each 6 inches in from an edge.',
+  },
   '06-05': {
     description: 'USPSA classifier 06-05. An 8-round, 40-point Comstock stage started facing uprange in a 3×3-foot box: turn, draw and engage three Classic targets set edge to edge with two no-shoots, and two mini-poppers.',
     rounds: 8,
@@ -254,7 +263,9 @@ const makeSeriesStage = (stage: string, name: string, paper: number, steel: numb
   startPosition: detail.startPosition ?? 'Handgun: standing anywhere inside the shooting area, wrists below belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
   scoringDetails: (detail.method === 'Virginia Count'
     ? `Virginia Count · ${detail.rounds} rounds · ${detail.points} points\nBest ${detail.bestHits ?? 2} hits score on each USPSA target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, extra shots, and extra hits are penalized under the current USPSA Handgun Competition Rules.`
-    : `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest 2 hits score on each USPSA target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.`) + (detail.extraRule ? ` ${detail.extraRule}` : ''),
+    : paper > 0
+      ? `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest 2 hits score on each USPSA target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.`
+      : `Comstock · ${detail.rounds} rounds · ${detail.points} points\nEach steel target must fall and scores as one A (1 knock-down = 1 A). Audible start; time stops on the last shot. Fire as many rounds as you need. Penalties are applied under the current USPSA Handgun Competition Rules.`) + (detail.extraRule ? ` ${detail.extraRule}` : ''),
   setupNotes: detail.setupNotes,
   loadout: detail.loadout ?? [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: detail.rounds }] }],
 });

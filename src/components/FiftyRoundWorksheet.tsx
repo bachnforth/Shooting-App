@@ -120,6 +120,7 @@ const classifier0318Config: AssessmentConfig = { title: 'High Standards', firear
 const classifier0603Config: AssessmentConfig = { title: 'Can You Count', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 10, label: '' }, { stage: 2, rounds: 10, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
 const classifier0604Config: AssessmentConfig = { ...classifier2502Config, title: 'Fluffy\'s Revenge 1', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const classifier0605Config: AssessmentConfig = { ...classifier2502Config, title: 'Fluffy\'s Revenge 2', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
+const classifier0610Config: AssessmentConfig = { ...classifier2502Config, title: 'Steely Speed VII', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30 };
 const classifier2501Config: AssessmentConfig = { ...classifier2502Config, title: 'Return to Monke', stages: [{ stage: 1, rounds: 19, label: '' }], totalRounds: 19, maxPoints: 95 };
 const classifier2503Config: AssessmentConfig = { ...classifier2502Config, title: 'Let Him Cook' };
 const classifier2508Config: AssessmentConfig = { ...classifier2502Config, title: 'We Lost Hero or Zero' };
@@ -138,6 +139,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-06-03') return classifier0603Config;
   if (drill?.id === 'uspsa-classifier-06-04') return classifier0604Config;
   if (drill?.id === 'uspsa-classifier-06-05') return classifier0605Config;
+  if (drill?.id === 'uspsa-classifier-06-10') return classifier0610Config;
   if (drill?.id === 'uspsa-classifier-25-02') return classifier2502Config;
   if (drill?.id === 'uspsa-classifier-25-01') return classifier2501Config;
   if (drill?.id === 'uspsa-classifier-25-05') return classifier2505Config;
