@@ -206,10 +206,12 @@ def make_ns_sprite(side):
 
 
 def make_classic_sprite(white=False):
-    """06-05: an IPSC Classic target (eight-sided, no head) on the same stand as the app's metric target art, its top at the
-    metric head-top height (5 ft). Same width as the metric plate (both are 18 in wide). white=True gives a Classic no-shoot."""
+    """06-05: an IPSC Classic target on the app's stand, traced from the user's photo of a real one (2026-10-16): 1.28 times as tall as
+    wide, long 45-degree corners (a third of the width across and a third of the height down), an elongated-octagon A zone and a C zone
+    inside a D-zone border. Same width as the metric plate (both 18 in), top at the metric head-top height (5 ft). The stand is the
+    metric art's, drawn 85 percent as wide so targets set edge to edge do not tangle their legs. white=True gives a Classic no-shoot."""
     import numpy as np
-    key = ('classic', white)
+    key = ('classic2', white)
     if key in _sprite_cache: return _sprite_cache[key]
     W_, H_ = tg.size
     ring = Image.new('L', tg.size, 0); ImageDraw.Draw(ring).polygon(RING_OUTLINE, fill=255)
@@ -221,20 +223,38 @@ def make_classic_sprite(white=False):
         g = grown.copy(); g[1:] |= grown[:-1]; g[:-1] |= grown[1:]; g[:, 1:] |= grown[:, :-1]; g[:, :-1] |= grown[:, 1:]; grown = g
     stand = sprite.copy(); stand[U | (grown & ~U & (lum < 50))] = (0, 0, 0, 0)
     stand[:92] = (0, 0, 0, 0)                      # the metric holder's corner posts would poke out beside the cut corners
-    if white: stand[:] = (0, 0, 0, 0)               # a Classic no-shoot set edge to edge between two targets is drawn without its own stand
-    out = Image.fromarray(stand, 'RGBA')
-    # the plate: art pixels are 65.8 per ft across and 39.8 per ft down, so a 45-degree corner on screen is 26 across by 16 down
-    x0, x1, y0, y1, cx, cy = 5, 118, 5, 92, 26, 16
-    outer = [(x0 + cx, y0), (x1 - cx, y0), (x1, y0 + cy), (x1, y1 - cy), (x1 - cx, y1), (x0 + cx, y1), (x0, y1 - cy), (x0, y0 + cy)]
-    ix, iy = 11, 7
-    inner = [(x0 + cx + ix // 2, y0 + iy), (x1 - cx - ix // 2, y0 + iy), (x1 - ix, y0 + cy + iy // 2), (x1 - ix, y1 - cy - iy // 2),
-             (x1 - cx - ix // 2, y1 - iy), (x0 + cx + ix // 2, y1 - iy), (x0 + ix, y1 - cy - iy // 2), (x0 + ix, y0 + cy + iy // 2)]
+    st = Image.fromarray(stand, 'RGBA'); sw = int(W_ * 0.85)
+    out = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); out.alpha_composite(st.resize((sw, H_), Image.LANCZOS), ((W_ - sw) // 2, 0))
+    oa = np.array(out); row = oa[114].copy()                # carry the stand's posts up to the bottom of the plate
+    for yy in range(86, 114): oa[yy][row[:, 3] > 0] = row[row[:, 3] > 0]
+    out = Image.fromarray(oa, 'RGBA')
+    # plate geometry in art pixels: 65.8 per ft across, 39.8 per ft down; u, v are shares of the plate's width and height
+    X0, PW, Y0, PH = 5, 113, 5, 87.6
+    def P(u, v): return (X0 + u * PW, Y0 + v * PH)
+    outer = [P(.334, 0), P(.666, 0), P(1, .327), P(1, .666), P(.666, 1), P(.334, 1), P(0, .666), P(0, .327)]
+    czone = [P(.335, .02), P(.665, .02), P(.829, .327), P(.829, .578), P(.66, .778), P(.34, .778), P(.171, .578), P(.171, .327)]
+    azone = [P(.446, .05), P(.554, .05), P(.666, .138), P(.666, .481), P(.554, .606), P(.446, .606), P(.334, .481), P(.334, .138)]
     d = ImageDraw.Draw(out)
     if white:
         d.polygon(outer, fill=(240, 240, 234, 255), outline=(34, 36, 32, 255))
+        line_col = (196, 198, 190, 255)
     else:
-        d.polygon(outer, fill=(68, 69, 62, 255), outline=(20, 24, 20, 255))
-        d.polygon(inner, fill=(148, 146, 139, 255), outline=(110, 108, 100, 255))
+        d.polygon(outer, fill=(68, 69, 62, 255), outline=(20, 24, 20, 255))      # D zone (dark border, as on the metric art)
+        d.polygon(czone, fill=(148, 146, 139, 255))                               # C zone (light face)
+        line_col = (104, 102, 95, 255)
+    pts = azone + [azone[0]]                                                       # A zone: a dotted perforation line
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x2 - x1, y2 - y1) // 3))
+        for i in range(0, n, 2):
+            t0, t1 = i / n, min(1, (i + 1) / n)
+            d.line((x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0, x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1), fill=line_col, width=1)
+    if white:
+        cpts = czone + [czone[0]]
+        for (x1, y1), (x2, y2) in zip(cpts, cpts[1:]):
+            n = max(1, int(math.hypot(x2 - x1, y2 - y1) // 3))
+            for i in range(0, n, 2):
+                t0, t1 = i / n, min(1, (i + 1) / n)
+                d.line((x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0, x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1), fill=line_col, width=1)
     _sprite_cache[key] = out
     return out
 
@@ -325,8 +345,8 @@ class Scene:
 
 
     def classic(s, x, y, name, white=False, dx=0):
-        """An IPSC Classic target on its stand (or, white=True, a stand-less Classic no-shoot), top 5 ft high (06-05)."""
-        if not white: s.shadow_target(x, y)
+        """An IPSC Classic target (or, white=True, a Classic no-shoot) on its stand, top 5 ft high (06-05)."""
+        s.shadow_target(x, y)
         art = make_classic_sprite(white)
         ww = int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)
         sp = art.resize((ww, s.TH), Image.LANCZOS)
