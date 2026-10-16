@@ -24,8 +24,6 @@ s.arrow((0, 3.4), (0, Y - 1.0)); s.label((0.5, 16), '27 ft', 'lm')
 # box size
 s.dashed((-1.5, 0), (-1.5, -1.8)); s.dashed((1.5, 0), (1.5, -1.8)); s.arrow((-1.4, -1.5), (1.4, -1.5)); s.label((0, -3.1), '3 ft')
 s.dashed((1.5, 0), (3.2, 0)); s.dashed((1.5, 3), (3.2, 3)); s.arrow((2.8, 0.1), (2.8, 2.9)); s.label((3.3, 1.5), '3 ft', 'lm', size=20)
-d = s.d
-d.text((14, s.H - 56), 'All targets are 5 ft to the shoulders.', font=F(15), fill=gray, anchor='lm')
-d.text((14, s.H - 36), "The no-shoots' inner edges line up with the edges of T2's C zone.", font=F(15), fill=gray, anchor='lm')
-d.text((14, s.H - 16), 'Shoot from inside Area A, facing uprange at the start.', font=F(15), fill=gray, anchor='lm')
+# no caption: the shoulder height, the no-shoot alignment and the start are all in the setup notes and start position
+img = s.img.crop((0, 0, s.img.width, s.img.height - 70)); s.img = img
 s.img.save('assets/ui/uspsa-13-04-setup.png'); print(s.img.size, round(s.img.size[0] / s.img.size[1], 3))
