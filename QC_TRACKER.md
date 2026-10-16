@@ -72,7 +72,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Madness (CM 03-08)
 - [x] High Standards (CM 03-18)
 - [x] Can You Count (CM 06-03)
-- [~] Fluffy's Revenge 1 (CM 06-04)
+- [x] Fluffy's Revenge 1 (CM 06-04)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -330,4 +330,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-15: Classifier setup notes, per user (presentation only, all rebuilt classifiers including approved ones): target heights now say "high" explicitly, e.g. "All targets are 5 feet high at the shoulders" (was "set 5 feet to the shoulders"); 06-03 "T1 and T4 are 4 feet high at the shoulders ... T2 and T3 are 5 feet high at the shoulders"; 03-07 "4 1/2 feet high" and "4 feet high"; 25-08 "All targets except T5 are 5 feet high at the shoulders ... T5 ... with its shoulders 3 feet high"; 03-09 and 13-04 reworded to match. No numbers changed. 06-03 awaiting user review.
 - 2026-10-16: User approved CM 06-03 Can You Count. Marked QC-complete.
 - 2026-10-16: CM 06-04 Fluffy's Revenge 1 built for review (Comstock, 8 rounds, 40 points, 3 USPSA targets + 2 pepper poppers, best 2 hits per paper, steel 1 knock-down = 1 A, six no-shoots, one string from Box A). Scorecard (8 rounds), course of fire, start positions, setup notes and one whole-stage drawing (`tools/setup-graphics/g0604_fluffys_revenge_1.py`). Printed numbers kept as printed: popper row 33 ft from Box A, target row 12 ft in front of it, poppers 4 ft either side of the centerline, T1 and T3 groups 4 ft either side, Box A 3 ft x 3 ft. Interpretations flagged for the user: (1) the poppers' 4 ft runs to the inside edge of each popper's base; (2) the targets' 4 ft runs to the outer edge of the nearest no-shoot (T1's right one, T3's left one), which matches the brief's tick marks; (3) each target has a no-shoot on both sides, in front of it, placed so the no-shoot's C-zone line lies on the target's, which leaves about a 9 in strip of the target's middle uncovered; (4) Box A is centered on the centerline with the 33 ft to its up-range edge; (5) no loadout is printed, so one 8-round magazine is shown; (6) no stage footprint is printed. Awaiting user review.
-
+- 2026-10-16: User approved CM 06-04 Fluffy's Revenge 1. Marked QC-complete.

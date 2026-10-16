@@ -10,7 +10,7 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Current QC status
 
-Thirty items are approved and complete: thirteen non-classifier items plus the whole 03-series (03-03, 03-05, 03-07, 03-08, 03-09, 03-18), 06-03, 13-04 and the whole 25-series (25-01 to 25-09, approved 2026-10-09 to 10-14). the 03-series was finished 2026-10-15 and 06-03 approved 2026-10-16; the next work is the remaining classifiers (46 of the 63 stages in `src/data/classifiers.ts` are not yet rebuilt) and the non-classifier items still in review. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
+Thirty-one items are approved and complete: thirteen non-classifier items plus the whole 03-series (03-03, 03-05, 03-07, 03-08, 03-09, 03-18), 06-03, 06-04, 13-04 and the whole 25-series (25-01 to 25-09, approved 2026-10-09 to 10-14). the 03-series was finished 2026-10-15 and 06-03 and 06-04 approved 2026-10-16; the next work is the remaining classifiers (45 of the 63 stages in `src/data/classifiers.ts` are not yet rebuilt) and the non-classifier items still in review. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
 
 - T.REX ARMS 50-Round Pistol COF
 - T.REX ARMS 50-Round Carbine COF
@@ -32,6 +32,7 @@ Thirty items are approved and complete: thirteen non-classifier items plus the w
 - USPSA classifier 03-09 On the Move
 - USPSA classifier 03-18 High Standards
 - USPSA classifier 06-03 Can You Count
+- USPSA classifier 06-04 Fluffy's Revenge 1
 - USPSA classifier 13-04 The Roscoe Rattle
 - USPSA classifier 25-01 Return to Monke
 - USPSA classifier 25-02 Look at Me I Am the Captain Now
