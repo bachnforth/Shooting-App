@@ -81,6 +81,16 @@ type SeriesDetail = {
   startPosition?: string; loadout?: NonNullable<Drill['loadout']>; extraRule?: string;
 };
 const seriesDetails: Record<string, SeriesDetail> = {
+  '06-05': {
+    description: 'USPSA classifier 06-05. An 8-round, 40-point Comstock stage started facing uprange in a 3×3-foot box: turn, draw and engage three Classic targets set edge to edge with two no-shoots, and two mini-poppers.',
+    rounds: 8,
+    points: 40,
+    bestHits: 2,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, turn, then draw and engage the targets from Box A only (PCC: no turn).',
+    startPosition: 'Handgun: standing in Box A facing uprange, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All targets are 5 feet high at the top. T1, the two no-shoots, T2 and T3 are set edge to edge. T2 is centered on the centerline. The paper targets are IPSC Classic targets (eight-sided, no head).',
+  },
   '06-04': {
     description: 'USPSA classifier 06-04. An 8-round, 40-point Comstock stage fired from a 3×3-foot box at three USPSA targets, each with a no-shoot on both sides, and two pepper poppers.',
     rounds: 8,

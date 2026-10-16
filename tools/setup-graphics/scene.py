@@ -205,6 +205,40 @@ def make_ns_sprite(side):
     return out
 
 
+def make_classic_sprite(white=False):
+    """06-05: an IPSC Classic target (eight-sided, no head) on the same stand as the app's metric target art, its top at the
+    metric head-top height (5 ft). Same width as the metric plate (both are 18 in wide). white=True gives a Classic no-shoot."""
+    import numpy as np
+    key = ('classic', white)
+    if key in _sprite_cache: return _sprite_cache[key]
+    W_, H_ = tg.size
+    ring = Image.new('L', tg.size, 0); ImageDraw.Draw(ring).polygon(RING_OUTLINE, fill=255)
+    head = np.zeros((H_, W_), bool); head[5:23, STEM_LEFT:83] = True
+    U = (np.array(ring) > 0) | head
+    sprite = np.array(tg); lum = sprite[..., :3].mean(axis=2)
+    grown = U.copy()
+    for _ in range(2):
+        g = grown.copy(); g[1:] |= grown[:-1]; g[:-1] |= grown[1:]; g[:, 1:] |= grown[:, :-1]; g[:, :-1] |= grown[:, 1:]; grown = g
+    stand = sprite.copy(); stand[U | (grown & ~U & (lum < 50))] = (0, 0, 0, 0)
+    stand[:92] = (0, 0, 0, 0)                      # the metric holder's corner posts would poke out beside the cut corners
+    if white: stand[:] = (0, 0, 0, 0)               # a Classic no-shoot set edge to edge between two targets is drawn without its own stand
+    out = Image.fromarray(stand, 'RGBA')
+    # the plate: art pixels are 65.8 per ft across and 39.8 per ft down, so a 45-degree corner on screen is 26 across by 16 down
+    x0, x1, y0, y1, cx, cy = 5, 118, 5, 92, 26, 16
+    outer = [(x0 + cx, y0), (x1 - cx, y0), (x1, y0 + cy), (x1, y1 - cy), (x1 - cx, y1), (x0 + cx, y1), (x0, y1 - cy), (x0, y0 + cy)]
+    ix, iy = 11, 7
+    inner = [(x0 + cx + ix // 2, y0 + iy), (x1 - cx - ix // 2, y0 + iy), (x1 - ix, y0 + cy + iy // 2), (x1 - ix, y1 - cy - iy // 2),
+             (x1 - cx - ix // 2, y1 - iy), (x0 + cx + ix // 2, y1 - iy), (x0 + ix, y1 - cy - iy // 2), (x0 + ix, y0 + cy + iy // 2)]
+    d = ImageDraw.Draw(out)
+    if white:
+        d.polygon(outer, fill=(240, 240, 234, 255), outline=(34, 36, 32, 255))
+    else:
+        d.polygon(outer, fill=(68, 69, 62, 255), outline=(20, 24, 20, 255))
+        d.polygon(inner, fill=(148, 146, 139, 255), outline=(110, 108, 100, 255))
+    _sprite_cache[key] = out
+    return out
+
+
 class Scene:
     def __init__(s, H, S, OX, OY, title=None, YO=0, dep=DEP, zs=ZS, tw=None):
         s.H, s.S, s.OX, s.OY, s.YO, s.dep, s.zs, s.tw = H, S, OX, OY, YO, dep, zs, tw  # tw: target art width in feet (set when height is drawn at true scale, so the art is not stretched)
@@ -289,6 +323,15 @@ class Scene:
         bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
         if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
 
+
+    def classic(s, x, y, name, white=False, dx=0):
+        """An IPSC Classic target on its stand (or, white=True, a stand-less Classic no-shoot), top 5 ft high (06-05)."""
+        if not white: s.shadow_target(x, y)
+        art = make_classic_sprite(white)
+        ww = int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)
+        sp = art.resize((ww, s.TH), Image.LANCZOS)
+        bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+        if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
 
     def no_shoot(s, x, y, label='No-shoot', label_dx=0):
         """The approved no-shoot look from 03-09: the target dimmed to 60 percent, a compact amber X across its upper body,
