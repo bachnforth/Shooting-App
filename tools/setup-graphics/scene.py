@@ -221,13 +221,12 @@ def make_classic_sprite(white=False):
     grown = U.copy()
     for _ in range(2):
         g = grown.copy(); g[1:] |= grown[:-1]; g[:-1] |= grown[1:]; g[:, 1:] |= grown[:, :-1]; g[:, :-1] |= grown[:, 1:]; grown = g
-    stand = sprite.copy(); stand[U | (grown & ~U & (lum < 50))] = (0, 0, 0, 0)
-    stand[:92] = (0, 0, 0, 0)                      # the metric holder's corner posts would poke out beside the cut corners
+    # the stand: the metric art's two posts and crossbar (rows 115 down), with the posts carried up behind the plate so they hold it
+    stand = sprite.copy(); stand[:115] = (0, 0, 0, 0)
+    post = stand[118].copy(); cols = post[:, 3] > 0
+    for yy in range(40, 118): stand[yy][cols] = post[cols]
     st = Image.fromarray(stand, 'RGBA'); sw = int(W_ * 0.85)
     out = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); out.alpha_composite(st.resize((sw, H_), Image.LANCZOS), ((W_ - sw) // 2, 0))
-    oa = np.array(out); row = oa[114].copy()                # carry the stand's posts up to the bottom of the plate
-    for yy in range(86, 114): oa[yy][row[:, 3] > 0] = row[row[:, 3] > 0]
-    out = Image.fromarray(oa, 'RGBA')
     # plate geometry in art pixels: 65.8 per ft across, 39.8 per ft down; u, v are shares of the plate's width and height
     X0, PW, Y0, PH = 5, 113, 5, 87.6
     def P(u, v): return (X0 + u * PW, Y0 + v * PH)
