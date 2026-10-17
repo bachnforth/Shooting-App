@@ -10,7 +10,8 @@ LEG = 0.9
 AREA = [(0, 0), (25, 0), (25, 4), (17, 4), (17, 12), (9, 12), (9, 4), (4, 4), (0, 4)]
 XL = -12.4                                    # T1, T2 and T3 stand on one line, up the range from each other; the far-left barrier's left side is x = -14
 WALLS = [(-14, 15.5, -6, 15.5), (-6, 11.5, -6, 15.5), (23, 12, 23, 20), (23, 4, 23, 12), (9, 8, 9, 12), (0, 4, 0, 8), (0, 4, 4, 4), (19, 4, 23, 4)]
-T = {'T1': (XL, 14.5, None), 'T2': (XL, 18.5, 'sides'), 'T3': (XL, 27.5, None), 'T4': (-1 - LEG, 8, 'highx'), 'T5': (8 - LEG, 53, None),
+T1X = -14 - 0.66                              # T1 stands at the far-left wall's left end (as in the brief's picture): its right leg in line with that end
+T = {'T1': (T1X, 14.5, None), 'T2': (XL, 18.5, 'sides'), 'T3': (XL, 27.5, None), 'T4': (-1 - LEG, 8, 'highx'), 'T5': (8 - LEG, 53, None),
      'T6': (23 - LEG, 38, 'lowx'), 'T7': (25 + LEG, 20, None), 'T8': (27 + LEG, 20, 'sides'), 'T9': (41 + LEG, 20, None)}
 AIM = {'T1': (0, 4), 'T3': (9, 4), 'T9': (25, 4)}
 import os
@@ -53,7 +54,7 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
     for _, kind, v in sorted(items, key=lambda i: -i[0]):
         if kind == 'w': s.wall(*v, h=6, a=(WALLA if v == (-14, 15.5, -6, 15.5) else 70), shadow=False)   # solid in the close-up, so T1 reads as standing in front of it
         elif kind == 't':
-            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -30 if s.S < 15 else -72, 'T2': 26 if s.S < 15 else 0}.get(v, 0)
+            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -12 if s.S < 15 else -72, 'T2': 26 if s.S < 15 else 0}.get(v, 0)
             if v == 'T2' and T2MODE == 'C': edge_on(s, T[v][0], T[v][1], v, dx=dx)
             else: s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx=dx, back_foot=(v == 'T1'), outline=(v == 'T1'))   # T1's measured (right) leg is its back foot
         else: s.popper(0, 68, 'P1')
@@ -96,7 +97,7 @@ dim_h(e, 23, 25, 18.8, '2 ft', off=-0.9, size=14)
 dim_h(e, 23, 27, 17.2, '4 ft', off=-0.9, size=14)
 e.d.text((14, e.H - 16), 'The left side is enlarged below.', font=F(14), fill=gray, anchor='lm')
 # ---------------- left side, enlarged ----------------
-u = Scene(740, 25, 655, 665, 'Left side, enlarged', YO=3.5)
+u = Scene(740, 25, 690, 665, 'Left side, enlarged', YO=3.5)
 W_L = [w for w in WALLS if w[0] < 9 and w != (0, 4, 4, 4)]
 def pre_u(s):
     # 6 ft between the right end of the far-left wall and the left edge of the wall at the shooting area (drawn in front of T4's feet)
@@ -107,11 +108,11 @@ base(u, ('T1', 'T2', 'T3', 'T4'), walls=W_L, popper=False, aim=False, pre=pre_u)
 (fx0, fy0), (fx1, fy1) = u.U(XL + 1.3, 23.2), u.U(XL + 4.6, 23.2); u.d.line((fx0, fy0, fx1, fy1), fill=light, width=3); u.head((fx1, fy1), (fx0, fy0), light, 12)
 tag(u, (XL + 5.0, 23.2), 'T2 faces this way', 'lm', size=14)
 # distances measured from the far-left barrier's left side (its base line, y = 15.5): T1's right leg 1 ft toward the shooting area, T2's near leg 3 ft and T3's left leg 12 ft away from it
-u.dashed((-14, 15.5), (-19.4, 15.5)); u.dashed((XL - 0.9, 14.5), (-16.2, 14.5)); u.dashed((XL - 0.9, 18.5), (-17.0, 18.5)); u.dashed((XL - 0.9, 27.5), (-19.4, 27.5))
+u.dashed((-14, 15.5), (-20.0, 15.5)); u.dashed((T1X - 0.7, 14.5), (-17.0, 14.5)); u.dashed((XL - 0.9, 18.5), (-17.8, 18.5)); u.dashed((XL - 0.9, 27.5), (-20.0, 27.5))
 # 1 ft toward the shooting area and 3 ft away from it share one line, meeting at the barrier's left-side line
-u.arrow((-16.6, 14.55), (-16.6, 15.45), w=2, sz=6); tag(u, (-17.0, 14.8), '1 ft', 'rm', size=16)
-u.arrow((-16.6, 15.6), (-16.6, 18.4), sz=8); tag(u, (-17.0, 17.0), '3 ft', 'rm', size=16)
-u.arrow((-19.0, 15.7), (-19.0, 27.3)); tag(u, (-19.4, 21.5), '12 ft', 'rm', size=18)
+u.arrow((-17.4, 14.55), (-17.4, 15.45), w=2, sz=6); tag(u, (-17.8, 14.8), '1 ft', 'rm', size=16)
+u.arrow((-17.4, 15.6), (-17.4, 18.4), sz=8); tag(u, (-17.8, 17.0), '3 ft', 'rm', size=16)
+u.arrow((-19.6, 15.7), (-19.6, 27.3)); tag(u, (-20.0, 21.5), '12 ft', 'rm', size=18)
 u.d.text((14, u.H - 36), 'T2 faces across the range, square to its long axis, toward the shooting area.', font=F(14), fill=gray, anchor='lm')
 u.d.text((14, u.H - 16), 'T2 stands behind the wall; T1 is in front of it.', font=F(14), fill=gray, anchor='lm')
 stack([o.img, e.img, u.img], 'assets/ui/uspsa-25-01-setup.png')
