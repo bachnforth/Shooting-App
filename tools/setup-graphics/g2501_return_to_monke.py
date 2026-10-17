@@ -13,7 +13,20 @@ WALLS = [(-14, 15.5, -6, 15.5), (-6, 11.5, -6, 15.5), (23, 12, 23, 20), (23, 4, 
 T = {'T1': (XL, 14.5, None), 'T2': (XL, 18.5, 'sides'), 'T3': (XL, 27.5, None), 'T4': (-1 - LEG, 8, 'highx'), 'T5': (8 - LEG, 53, None),
      'T6': (23 - LEG, 38, 'lowx'), 'T7': (25 + LEG, 20, None), 'T8': (27 + LEG, 20, 'sides'), 'T9': (41 + LEG, 20, None)}
 AIM = {'T1': (0, 4), 'T3': (9, 4), 'T9': (25, 4)}
-CANT = {'T1': 'R', 'T2': 'R', 'T3': 'R', 'T9': 'L'}      # turned targets use the canted art (T2 faces across the range, toward the area)
+import os
+T2MODE = os.environ.get('T2MODE', 'A')            # how T2 (which faces straight across the range) is drawn: A square-on, B canted, C edge-on
+CANT = {'T1': 'R', 'T3': 'R', 'T9': 'L'}           # turned targets use the canted art
+if T2MODE == 'B': CANT['T2'] = 'R'
+def edge_on(s, x, y, name, dx=0):
+    """A target turned a full 90 degrees, seen side-on: the plate's thin edge on a single post (both legs line up), with its foot."""
+    s.shadow_target(x, y)
+    bx, by = s.U(x, y); k = s.zs * s.S
+    post, plate_lo, plate_hi = (130, 128, 120), 2.55, 5.05
+    s.d.rectangle((bx - 0.09 * k, by - plate_lo * k, bx + 0.09 * k, by), fill=post, outline=(40, 42, 38))                 # the stand, legs in line
+    s.d.line((bx - 0.55 * k, by - 0.02 * k, bx + 0.55 * k, by - 0.02 * k), fill=post, width=max(2, int(0.08 * k)))        # its foot along the ground
+    s.d.rectangle((bx - 0.24 * k, by - plate_hi * k, bx + 0.24 * k, by - plate_lo * k), fill=(20, 20, 20), outline=(150, 152, 146))  # plate edge (hard covers both sides)
+    s.d.rectangle((bx - 0.08 * k, by - plate_hi * k + 2, bx + 0.08 * k, by - plate_lo * k - 2), fill=(170, 168, 160))       # cardboard between the covers
+    if name: s.d.text((bx + dx, by - plate_hi * k - 16), name, font=F(26 if s.S >= 15 else 22), fill=light, anchor='mm')
 def tag(s, p, text, anchor='mm', size=18):
     x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
     s.d.rectangle((l - 4, t_ - 2, r + 4, b + 2), fill=(10, 22, 19, 225)); s.d.text((x, y), text, font=f, fill=amber, anchor=anchor)
@@ -37,8 +50,11 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
     for nm in targets: items.append((T[nm][1], 't', nm))
     if popper: items.append((68, 'p', None))
     for _, kind, v in sorted(items, key=lambda i: -i[0]):
-        if kind == 'w': s.wall(*v, h=6, a=70, shadow=False)
-        elif kind == 't': s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx={'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -14 if s.S < 15 else 0, 'T2': 14 if s.S < 15 else 0}.get(v, 0))
+        if kind == 'w': s.wall(*v, h=6, a=(215 if (s.S >= 25 and v == (-14, 15.5, -6, 15.5)) else 70), shadow=False)   # solid in the close-up, so T1 reads as standing in front of it
+        elif kind == 't':
+            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -14 if s.S < 15 else -72, 'T2': 14 if s.S < 15 else 0}.get(v, 0)
+            if v == 'T2' and T2MODE == 'C': edge_on(s, T[v][0], T[v][1], v, dx=dx)
+            else: s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx=dx)
         else: s.popper(0, 68, 'P1')
 # ---------------- whole stage ----------------
 o = Scene(800, 10, 210, 705)
