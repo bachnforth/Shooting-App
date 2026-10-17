@@ -46,7 +46,7 @@ The user is new to programming: define jargon, do the work yourself, and only as
 ## Live review copy (Artifact)
 Build the web export, copy the new JS bundle and the new hashed image into `scratchpad/live`, `sed -i 's#"/assets/#"assets/#g'` on the JS, update the script src in `scratchpad/live/index.html`, then publish with a `files` map (new files, and `null` for files you published earlier this session). Use this session's scratchpad path explicitly (a glob matches other sessions' folders). The viewer cannot open PDFs or new tabs.
 
-- Targets are always drawn at full width. Never squeeze (narrow) a target to suggest it is angled; the dotted aim lines and the notes carry that. (User, 2026-10-13.)
+- Never squeeze (narrow) the upright target art to suggest an angle (user, 2026-10-13). A target turned about 20 degrees or more uses the canted T.REX art instead (`Scene.target(..., cant='R'/'L')`, the side it faces; covers and `ns_dx` no-shoots are mapped onto it) (user, 2026-10-16/17). Smaller turns stay square-on. Keep dotted aim lines when a target points at a specific spot.
 - Keep dimension arrows and guides clear of target art: an arrow must not run over a target's legs or body; offset it with dashed guides.
 - Labels (e.g. "Shooting area") must sit fully inside their shape, not across its edges; split onto two lines if needed.
 

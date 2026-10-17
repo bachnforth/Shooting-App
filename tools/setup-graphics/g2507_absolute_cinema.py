@@ -30,12 +30,12 @@ def base(s, aim=True, right=True, pre=None):
                 s.d.ellipse((px_ - 2.1, py_ - 2.1, px_ + 2.1, py_ + 2.1), fill=(222, 224, 218, 170))
             s.d.ellipse((ax1 - 4, ay1 - 4, ax1 + 4, ay1 + 4), fill=light)
     if pre: pre(s)          # measurement lines that should pass behind the targets
-    s.target(*T['T5'][:2], 'T5'); s.target(*T['T4'][:2], 'T4')
+    s.target(*T['T5'][:2], 'T5', cant='R'); s.target(*T['T4'][:2], 'T4', cant='R')
     s.barrels(LINE, 12.9)
     s.wall(*WALLS[0], h=6, a=70, shadow=False)
     if right: s.target(*T['T6/T7'][:2], 'T6/T7', cover='stack')
     for w in WALLS[1:]: s.wall(*w, h=6, a=70, shadow=False)
-    s.target(*T['T1'][:2], 'T1'); s.target(*T['T2'][:2], 'T2'); s.target(T['T3'][0], T['T3'][1], 'T3', cover='sides')
+    s.target(*T['T1'][:2], 'T1'); s.target(*T['T2'][:2], 'T2'); s.target(T['T3'][0], T['T3'][1], 'T3', cover='sides', cant='R')
 # ---------------- whole stage ----------------
 o = Scene(660, 19, 200, 540)
 base(o)

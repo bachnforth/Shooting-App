@@ -12,6 +12,7 @@ WALLS_FAR = [(8, 18, 16, 18)]
 WALLS = [(16, 0, 16, 8), (8, 0, 16, 0)]
 T = {'T1': (-7 - LEG, 18, None), 'T2': (8 + LEG, 26, 'nsR'), 'T3': (16 - LEG, 26, 'nsL'), 'T4': (13 - LEG, 8, None), 'T5': (28 + LEG, 12, None), 'T6': (32 + LEG, 4, None)}
 AIM = {'T1': (0, 0), 'T4': (0, 0), 'T5': (16, -8), 'T6': (24, -8)}
+CANT = {'T1': 'R', 'T4': 'L', 'T5': 'L', 'T6': 'L'}      # turned targets use the canted art
 POP = [('P1', 4, 39, True), ('P2', 7, 39, False), ('P3', 19, 39, False), ('P4', 22, 39, True)]
 def tag(s, p, text, anchor='mm', size=18):
     x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
@@ -30,11 +31,11 @@ def base(s, targets, poppers=True, aim=True, pre=None, back=True, front=True):
     if poppers:
         for nm, px, py, mini in POP: s.popper(px, py, nm, mini)
     for nm in ('T2', 'T3'):
-        if nm in targets: s.target(*T[nm][:2], nm, cover=T[nm][2])
+        if nm in targets: s.target(*T[nm][:2], nm, cover=T[nm][2], cant=CANT.get(nm))
     if back:
         for w in WALLS_FAR: s.wall(*w, h=6, a=70, shadow=False)
     for nm in ('T6', 'T5', 'T4', 'T1'):
-        if nm in targets: s.target(*T[nm][:2], nm)
+        if nm in targets: s.target(*T[nm][:2], nm, cant=CANT.get(nm))
     if front:
         for w in WALLS: s.wall(*w, h=6, a=70, shadow=False)
 # ---------------- whole stage ----------------

@@ -13,6 +13,7 @@ WALLS = [(-14, 15.5, -6, 15.5), (-6, 11.5, -6, 15.5), (23, 12, 23, 20), (23, 4, 
 T = {'T1': (XL, 14.5, None), 'T2': (XL, 18.5, 'sides'), 'T3': (XL, 27.5, None), 'T4': (-1 - LEG, 8, 'highx'), 'T5': (8 - LEG, 53, None),
      'T6': (23 - LEG, 38, 'lowx'), 'T7': (25 + LEG, 20, None), 'T8': (27 + LEG, 20, 'sides'), 'T9': (41 + LEG, 20, None)}
 AIM = {'T1': (0, 4), 'T3': (9, 4), 'T9': (25, 4)}
+CANT = {'T1': 'R', 'T2': 'R', 'T3': 'R', 'T9': 'L'}      # turned targets use the canted art (T2 faces across the range, toward the area)
 def tag(s, p, text, anchor='mm', size=18):
     x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
     s.d.rectangle((l - 4, t_ - 2, r + 4, b + 2), fill=(10, 22, 19, 225)); s.d.text((x, y), text, font=f, fill=amber, anchor=anchor)
@@ -37,7 +38,7 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
     if popper: items.append((68, 'p', None))
     for _, kind, v in sorted(items, key=lambda i: -i[0]):
         if kind == 'w': s.wall(*v, h=6, a=70, shadow=False)
-        elif kind == 't': s.target(T[v][0], T[v][1], v, cover=T[v][2], dx={'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -14 if s.S < 15 else 0, 'T2': 14 if s.S < 15 else 0}.get(v, 0))
+        elif kind == 't': s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx={'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -14 if s.S < 15 else 0, 'T2': 14 if s.S < 15 else 0}.get(v, 0))
         else: s.popper(0, 68, 'P1')
 # ---------------- whole stage ----------------
 o = Scene(800, 10, 210, 705)
