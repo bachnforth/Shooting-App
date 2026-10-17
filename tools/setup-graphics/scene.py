@@ -392,7 +392,7 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
         if cant:                                       # a turned target: the canted T.REX art ('R' faces right, 'L' faces left)
@@ -404,7 +404,11 @@ class Scene:
                 cut, foot = int(drop * s.zs * s.S), int(0.10 * s.TH); w_, h_ = sp.size
                 short = Image.new('RGBA', (w_, h_ - cut), (0, 0, 0, 0))
                 short.paste(sp.crop((0, 0, w_, h_ - cut - foot)), (0, 0)); short.paste(sp.crop((0, h_ - foot, w_, h_)), (0, h_ - cut - foot)); sp = short
-            bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+            bx, by = s.U(x, y)
+            # The canted stand is seen at an angle: its back foot sits 19 art pixels higher than its front foot. back_foot=True places the
+            # stand by its back foot (when the measured leg is the back one, e.g. 25-01 T1 1 ft in front of a wall), not by its front foot.
+            if back_foot: by += int(19 * ky)
+            s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
             if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
             return
         if shadow: s.shadow_target(x, y)

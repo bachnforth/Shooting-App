@@ -14,7 +14,7 @@ T = {'T1': (XL, 14.5, None), 'T2': (XL, 18.5, 'sides'), 'T3': (XL, 27.5, None), 
      'T6': (23 - LEG, 38, 'lowx'), 'T7': (25 + LEG, 20, None), 'T8': (27 + LEG, 20, 'sides'), 'T9': (41 + LEG, 20, None)}
 AIM = {'T1': (0, 4), 'T3': (9, 4), 'T9': (25, 4)}
 import os
-T2MODE = os.environ.get('T2MODE', 'A')            # how T2 (which faces straight across the range) is drawn: A square-on, B canted, C edge-on
+T2MODE = os.environ.get('T2MODE', 'B')            # user's choice 2026-10-17: B            # how T2 (which faces straight across the range) is drawn: A square-on, B canted, C edge-on
 CANT = {'T1': 'R', 'T3': 'R', 'T9': 'L'}           # turned targets use the canted art
 if T2MODE == 'B': CANT['T2'] = 'R'
 def edge_on(s, x, y, name, dx=0):
@@ -50,11 +50,11 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
     for nm in targets: items.append((T[nm][1], 't', nm))
     if popper: items.append((68, 'p', None))
     for _, kind, v in sorted(items, key=lambda i: -i[0]):
-        if kind == 'w': s.wall(*v, h=6, a=(215 if (s.S >= 25 and v == (-14, 15.5, -6, 15.5)) else 70), shadow=False)   # solid in the close-up, so T1 reads as standing in front of it
+        if kind == 'w': s.wall(*v, h=6, a=(215 if v == (-14, 15.5, -6, 15.5) else 70), shadow=False)   # solid in the close-up, so T1 reads as standing in front of it
         elif kind == 't':
-            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -14 if s.S < 15 else -72, 'T2': 14 if s.S < 15 else 0}.get(v, 0)
+            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -30 if s.S < 15 else -72, 'T2': 26 if s.S < 15 else 0}.get(v, 0)
             if v == 'T2' and T2MODE == 'C': edge_on(s, T[v][0], T[v][1], v, dx=dx)
-            else: s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx=dx)
+            else: s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx=dx, back_foot=(v == 'T1'))   # T1's measured (right) leg is its back foot
         else: s.popper(0, 68, 'P1')
 # ---------------- whole stage ----------------
 o = Scene(800, 10, 210, 705)
