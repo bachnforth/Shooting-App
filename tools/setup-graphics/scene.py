@@ -392,11 +392,10 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
         if cant:                                       # a turned target: the canted T.REX art ('R' faces right, 'L' faces left)
-            if shadow: s.shadow_target(x, y)
             art = make_cant_sprite(cover, cant, ns_dx)
             kx, ky = (s.tw * s.S if s.tw else tg.width * s.TH / tg.height) / tg.width, s.TH / tg.height
             sp = art.resize((int(art.width * kx), int(art.height * ky)), Image.LANCZOS)
@@ -407,7 +406,12 @@ class Scene:
             bx, by = s.U(x, y)
             # The canted stand is seen at an angle: its back foot sits 19 art pixels higher than its front foot. back_foot=True places the
             # stand by its back foot (when the measured leg is the back one, e.g. 25-01 T1 1 ft in front of a wall), not by its front foot.
-            if back_foot: by += int(19 * ky)
+            lift = int(19 * ky) if back_foot else 0
+            if shadow: s.shadow_target(x, y - lift / (s.U(x, y)[1] - s.U(x, y + 1)[1]))   # the shadow moves with the stand
+            by += lift
+            if outline:                                # a thin dark edge so the gray stand reads against a gray wall behind it
+                edge = Image.new('RGBA', sp.size, (8, 14, 12, 255)); edge.putalpha(sp.getchannel('A').filter(ImageFilter.MaxFilter(5)))
+                s.img.paste(edge, (int(bx - sp.width / 2), int(by - sp.height)), edge)
             s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
             if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
             return
