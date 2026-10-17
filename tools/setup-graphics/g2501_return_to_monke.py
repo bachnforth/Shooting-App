@@ -10,10 +10,8 @@ LEG = 0.9
 AREA = [(0, 0), (25, 0), (25, 4), (17, 4), (17, 12), (9, 12), (9, 4), (4, 4), (0, 4)]
 XL = -14.0                                    # T1, T2 and T3 stand on one line, up the range from each other; the far-left barrier's left side is x = -14
 WALLS = [(-14, 15.5, -6, 15.5), (-6, 11.5, -6, 15.5), (23, 12, 23, 20), (23, 4, 23, 12), (9, 8, 9, 12), (0, 4, 0, 8), (0, 4, 4, 4), (19, 4, 23, 4)]
-# T1's right leg, T2 and T3's left leg all stand on the line of the far-left barrier's left side (x = XL), as in the brief (user, 2026-10-17)
-T1X = XL - 1.0                                # canted art: the right leg is 1.0 ft right of the stand's centre
-T3X = XL + 0.65                               # canted art: the left foot is 0.65 ft left of the stand's centre
-T = {'T1': (T1X, 14.5, None), 'T2': (XL, 18.5, 'sides'), 'T3': (T3X, 27.5, None), 'T4': (-1 - LEG, 8, 'highx'), 'T5': (8 - LEG, 53, None),
+# T1's right side (where its crossbar meets its right leg, per the user), T2 and T3's left leg all stand on the line of the far-left barrier's left side (x = XL), as in the brief (user, 2026-10-17)
+T = {'T1': (XL, 14.5, None), 'T2': (XL, 18.5, 'sides'), 'T3': (XL, 27.5, None), 'T4': (-1 - LEG, 8, 'highx'), 'T5': (8 - LEG, 53, None),
      'T6': (23 - LEG, 38, 'lowx'), 'T7': (25 + LEG, 20, None), 'T8': (27 + LEG, 20, 'sides'), 'T9': (41 + LEG, 20, None)}
 AIM = {'T1': (0, 4), 'T3': (9, 4), 'T9': (25, 4)}
 import os
@@ -58,7 +56,7 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
         elif kind == 't':
             dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -12 if s.S < 15 else -72, 'T2': -14 if s.S < 15 else 0}.get(v, 0)
             if v == 'T2' and T2MODE == 'C': edge_on(s, T[v][0], T[v][1], v, dx=dx)
-            else: s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx=dx, back_foot=(0.5 if v == 'T1' else 0), outline=(v == 'T1'))   # T1's 1 ft runs to the middle of its stand base
+            else: s.target(T[v][0], T[v][1], '' if (v == 'T1' and s.S >= 15) else v, cover=T[v][2], cant=CANT.get(v), dx=dx, outline=(v == 'T1'), anchor={'T1': (104, 145), 'T3': (16, 157)}.get(v))   # T1 / T3: the right / left end of the stand base (where the base bar meets the leg) sits on its point
         else: s.popper(0, 68, 'P1')
 # ---------------- whole stage ----------------
 o = Scene(800, 10, 210, 705)
@@ -107,10 +105,11 @@ def pre_u(s):
     s.dashed((-6, 11.5), (-6, 4.5)); dim_h(s, -6, 0, 5.0, '6 ft', off=-0.9, size=18)
     s.dashed((-1, 8), (-1, 6.2)); s.dashed((0, 8), (0, 6.2)); s.arrow((-0.9, 6.9), (-0.1, 6.9), sz=6); tag(s, (-1.25, 6.9), '1 ft', 'rm', size=14)
 base(u, ('T1', 'T2', 'T3', 'T4'), walls=W_L, popper=False, aim=False, pre=pre_u)
+tx_, ty_ = u.U(XL, 14.5); u.d.text((tx_ - 66, ty_ - 42), 'T1', font=F(26), fill=light, anchor='mm')   # left of T1's plate, clear of the guide lines
 # T2 faces across the range: a short arrow from T2 toward the shooting-area side
 (fx0, fy0), (fx1, fy1) = u.U(XL + 1.3, 23.2), u.U(XL + 4.6, 23.2); u.d.line((fx0, fy0, fx1, fy1), fill=light, width=3); u.head((fx1, fy1), (fx0, fy0), light, 12)
 tag(u, (XL + 5.0, 23.2), 'T2 faces this way', 'lm', size=14)
-# distances measured from the far-left barrier's left side (its base line, y = 15.5): the middle of T1's stand base 1 ft toward the shooting area, T2's near leg 3 ft and T3's left leg 12 ft away from it
+# distances measured from the far-left barrier's left side (its base line, y = 15.5): T1's crossbar-and-right-leg joint 1 ft toward the shooting area, T2's near leg 3 ft and T3's left leg 12 ft away from it
 u.dashed((-14, 15.5), (-20.0, 15.5)); u.dashed((XL, 14.5), (-17.0, 14.5)); u.dashed((XL, 18.5), (-17.8, 18.5)); u.dashed((XL, 27.5), (-20.0, 27.5))
 # 1 ft toward the shooting area and 3 ft away from it share one line, meeting at the barrier's left-side line
 u.arrow((-17.4, 14.55), (-17.4, 15.45), w=2, sz=6); tag(u, (-17.8, 14.8), '1 ft', 'rm', size=16)

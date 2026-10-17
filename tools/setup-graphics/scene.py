@@ -392,7 +392,7 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
         if cant:                                       # a turned target: the canted T.REX art ('R' faces right, 'L' faces left)
@@ -407,8 +407,14 @@ class Scene:
             # The canted stand is seen at an angle: its back foot sits 19 art pixels higher than its front foot. back_foot=True places the
             # stand by its back foot (when the measured leg is the back one, e.g. 25-01 T1 1 ft in front of a wall), not by its front foot.
             lift = int(19 * ky * float(back_foot))     # back_foot=0.5 places the stand by the middle of its base
-            if shadow: s.shadow_target(x, y - lift / (s.U(x, y)[1] - s.U(x, y + 1)[1]))   # the shadow moves with the stand
-            by += lift
+            sx_, sy_ = 0.0, lift
+            if anchor:                                 # anchor=(ax, ay): put this pixel of the (unmirrored, unpadded) canted art on (x, y)
+                sx_ = sp.width / 2 - (anchor[0] + CANT_PAD) * kx; sy_ = sp.height - anchor[1] * ky
+            if shadow:                                 # the shadow moves with the stand: (sx_, sy_) on screen back to feet on the floor
+                (ux0, uy0), (ux1, uy1), (ux2, uy2) = s.U(0, 0), s.U(1, 0), s.U(0, 1)
+                fy = sy_ / (uy0 - uy2); fx = (sx_ + fy * (ux2 - ux0)) / (ux1 - ux0)
+                s.shadow_target(x + fx, y - fy)
+            bx += sx_; by += sy_
             if outline:                                # a thin dark edge so the gray stand reads against a gray wall behind it
                 edge = Image.new('RGBA', sp.size, (8, 14, 12, 255)); edge.putalpha(sp.getchannel('A').filter(ImageFilter.MaxFilter(5)))
                 s.img.paste(edge, (int(bx - sp.width / 2), int(by - sp.height)), edge)
