@@ -11,8 +11,8 @@ AREA = [(0, 0), (25, 0), (25, 4), (17, 4), (17, 12), (9, 12), (9, 4), (4, 4), (0
 XL = -14.0                                    # T1, T2 and T3 stand on one line, up the range from each other; the far-left barrier's left side is x = -14
 WALLS = [(-14, 15.5, -6, 15.5), (-6, 11.5, -6, 15.5), (23, 12, 23, 20), (23, 4, 23, 12), (9, 8, 9, 12), (0, 4, 0, 8), (0, 4, 4, 4), (19, 4, 23, 4)]
 # T1's right leg, T2 and T3's left leg all stand on the line of the far-left barrier's left side (x = XL), as in the brief (user, 2026-10-17)
-T1X = XL - 0.81                               # canted art: the right leg is 0.81 ft right of the stand's centre
-T3X = XL + 0.52                               # canted art: the left foot is 0.52 ft left of the stand's centre
+T1X = XL - 1.0                                # canted art: the right leg is 1.0 ft right of the stand's centre
+T3X = XL + 0.65                               # canted art: the left foot is 0.65 ft left of the stand's centre
 T = {'T1': (T1X, 14.5, None), 'T2': (XL, 18.5, 'sides'), 'T3': (T3X, 27.5, None), 'T4': (-1 - LEG, 8, 'highx'), 'T5': (8 - LEG, 53, None),
      'T6': (23 - LEG, 38, 'lowx'), 'T7': (25 + LEG, 20, None), 'T8': (27 + LEG, 20, 'sides'), 'T9': (41 + LEG, 20, None)}
 AIM = {'T1': (0, 4), 'T3': (9, 4), 'T9': (25, 4)}
@@ -56,7 +56,7 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
     for _, kind, v in sorted(items, key=lambda i: -i[0]):
         if kind == 'w': s.wall(*v, h=6, a=(WALLA if v == (-14, 15.5, -6, 15.5) else 70), shadow=False)   # solid in the close-up, so T1 reads as standing in front of it
         elif kind == 't':
-            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -12 if s.S < 15 else -72, 'T2': 26 if s.S < 15 else 0}.get(v, 0)
+            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -12 if s.S < 15 else -72, 'T2': -14 if s.S < 15 else 0}.get(v, 0)
             if v == 'T2' and T2MODE == 'C': edge_on(s, T[v][0], T[v][1], v, dx=dx)
             else: s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx=dx, back_foot=(v == 'T1'), outline=(v == 'T1'))   # T1's measured (right) leg is its back foot
         else: s.popper(0, 68, 'P1')
