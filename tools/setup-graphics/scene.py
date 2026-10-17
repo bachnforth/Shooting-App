@@ -205,13 +205,14 @@ def make_ns_sprite(side):
     return out
 
 
-def make_classic_sprite(white=False):
+def make_classic_sprite(white=False, cover=None):
     """06-05: an IPSC Classic target on the app's stand, traced from the user's photo of a real one (2026-10-16): 1.28 times as tall as
     wide, long 45-degree corners (a third of the width across and a third of the height down), an elongated-octagon A zone and a C zone
     inside a D-zone border. Same width as the metric plate (both 18 in), top at the metric head-top height (5 ft). The stand is the
-    metric art's, drawn 85 percent as wide so targets set edge to edge do not tangle their legs. white=True gives a Classic no-shoot."""
+    metric art's, drawn 85 percent as wide so targets set edge to edge do not tangle their legs. white=True gives a Classic no-shoot.
+    cover: 'diag' (08-02 T1: black below a line from the right shoulder to the bottom-left corner of the straight side) or 'diagm' (its mirror)."""
     import numpy as np
-    key = ('classic2', white)
+    key = ('classic2', white, cover)
     if key in _sprite_cache: return _sprite_cache[key]
     W_, H_ = tg.size
     ring = Image.new('L', tg.size, 0); ImageDraw.Draw(ring).polygon(RING_OUTLINE, fill=255)
@@ -247,6 +248,12 @@ def make_classic_sprite(white=False):
         for i in range(0, n, 2):
             t0, t1 = i / n, min(1, (i + 1) / n)
             d.line((x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0, x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1), fill=line_col, width=1)
+    if cover in ('diag', 'diagm'):                                               # the hard cover, on the plate's exact outline
+        (ax_, ay_), (bx_, by_) = (P(1, .327), P(0, .666)) if cover == 'diag' else (P(0, .327), P(1, .666))
+        m = Image.new('L', (W_, H_), 0); ImageDraw.Draw(m).polygon(outer, fill=255)
+        hp = Image.new('L', (W_, H_), 0); ImageDraw.Draw(hp).polygon([(ax_, ay_), (bx_, by_), (bx_, H_), (ax_, H_)], fill=255)
+        mk = Image.fromarray((np.array(m) > 0) & (np.array(hp) > 0))
+        out.paste(Image.new('RGBA', (W_, H_), (8, 8, 8, 255)), (0, 0), mk.convert('L'))
     if white:
         cpts = czone + [czone[0]]
         for (x1, y1), (x2, y2) in zip(cpts, cpts[1:]):
@@ -435,12 +442,17 @@ class Scene:
         if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
 
 
-    def classic(s, x, y, name, white=False, dx=0):
-        """An IPSC Classic target (or, white=True, a Classic no-shoot) on its stand, top 5 ft high (06-05)."""
+    def classic(s, x, y, name, white=False, dx=0, cover=None, drop=0.0):
+        """An IPSC Classic target (or, white=True, a Classic no-shoot) on its stand, top 5 ft high (06-05). drop (ft) lowers the top by
+        shortening the stand legs (08-02: 0.5 for a 4 1/2 ft top, 1.0 for 4 ft); cover: see make_classic_sprite."""
         s.shadow_target(x, y)
-        art = make_classic_sprite(white)
+        art = make_classic_sprite(white, cover)
         ww = int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)
         sp = art.resize((ww, s.TH), Image.LANCZOS)
+        if drop:                                       # remove a slice from the middle of the legs, keeping the plate and the feet
+            cut, foot = int(drop * s.zs * s.S), int(0.10 * s.TH); w_, h_ = sp.size
+            short = Image.new('RGBA', (w_, h_ - cut), (0, 0, 0, 0))
+            short.paste(sp.crop((0, 0, w_, h_ - cut - foot)), (0, 0)); short.paste(sp.crop((0, h_ - foot, w_, h_)), (0, h_ - cut - foot)); sp = short
         bx, by = s.U(x, y); s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
         if name: s.d.text((bx + dx, by - sp.height - 16), name, font=F(26), fill=light, anchor='mm')
 
