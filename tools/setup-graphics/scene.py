@@ -406,7 +406,7 @@ class Scene:
             bx, by = s.U(x, y)
             # The canted stand is seen at an angle: its back foot sits 19 art pixels higher than its front foot. back_foot=True places the
             # stand by its back foot (when the measured leg is the back one, e.g. 25-01 T1 1 ft in front of a wall), not by its front foot.
-            lift = int(19 * ky) if back_foot else 0
+            lift = int(19 * ky * float(back_foot))     # back_foot=0.5 places the stand by the middle of its base
             if shadow: s.shadow_target(x, y - lift / (s.U(x, y)[1] - s.U(x, y + 1)[1]))   # the shadow moves with the stand
             by += lift
             if outline:                                # a thin dark edge so the gray stand reads against a gray wall behind it

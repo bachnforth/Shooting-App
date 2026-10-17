@@ -58,7 +58,7 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
         elif kind == 't':
             dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -12 if s.S < 15 else -72, 'T2': -14 if s.S < 15 else 0}.get(v, 0)
             if v == 'T2' and T2MODE == 'C': edge_on(s, T[v][0], T[v][1], v, dx=dx)
-            else: s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx=dx, back_foot=(v == 'T1'), outline=(v == 'T1'))   # T1's measured (right) leg is its back foot
+            else: s.target(T[v][0], T[v][1], v, cover=T[v][2], cant=CANT.get(v), dx=dx, back_foot=(0.5 if v == 'T1' else 0), outline=(v == 'T1'))   # T1's 1 ft runs to the middle of its stand base
         else: s.popper(0, 68, 'P1')
 # ---------------- whole stage ----------------
 o = Scene(800, 10, 210, 705)
@@ -110,7 +110,7 @@ base(u, ('T1', 'T2', 'T3', 'T4'), walls=W_L, popper=False, aim=False, pre=pre_u)
 # T2 faces across the range: a short arrow from T2 toward the shooting-area side
 (fx0, fy0), (fx1, fy1) = u.U(XL + 1.3, 23.2), u.U(XL + 4.6, 23.2); u.d.line((fx0, fy0, fx1, fy1), fill=light, width=3); u.head((fx1, fy1), (fx0, fy0), light, 12)
 tag(u, (XL + 5.0, 23.2), 'T2 faces this way', 'lm', size=14)
-# distances measured from the far-left barrier's left side (its base line, y = 15.5): T1's right leg 1 ft toward the shooting area, T2's near leg 3 ft and T3's left leg 12 ft away from it
+# distances measured from the far-left barrier's left side (its base line, y = 15.5): the middle of T1's stand base 1 ft toward the shooting area, T2's near leg 3 ft and T3's left leg 12 ft away from it
 u.dashed((-14, 15.5), (-20.0, 15.5)); u.dashed((XL, 14.5), (-17.0, 14.5)); u.dashed((XL, 18.5), (-17.8, 18.5)); u.dashed((XL, 27.5), (-20.0, 27.5))
 # 1 ft toward the shooting area and 3 ft away from it share one line, meeting at the barrier's left-side line
 u.arrow((-17.4, 14.55), (-17.4, 15.45), w=2, sz=6); tag(u, (-17.8, 14.8), '1 ft', 'rm', size=16)
