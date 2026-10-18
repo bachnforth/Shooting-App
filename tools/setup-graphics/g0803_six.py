@@ -30,7 +30,7 @@ for sx, row in ((-1, ROW_T1), (1, ROW_T2)):     # 6 ft from the centerline out t
     o.arrow((sx * 0.08, row - 2.0), (lx - sx * 0.08, row - 2.0)); o.label((sx * 3.0, row - 2.9), '6 ft', size=18)
 o.arrow((4.2, ROW_USP + 0.3), (4.2, ROW_PP - 0.3)); o.label((4.7, 33), '6 ft', 'lm')
 o.arrow((10.6, ROW_T2 + 0.3), (10.6, ROW_PP - 0.3)); o.label((11.1, 28.5), '15 ft', 'lm')
-o.arrow((-10.2, ROW_T1 + 0.3), (-10.2, ROW_PP - 0.3)); o.label((-10.7, 25.5), '21 ft', 'rm')
+o.arrow((-10.2, ROW_T1 + 0.3), (-10.2, ROW_PP - 0.3)); o.label((-9.7, 25.5), '21 ft', 'lm')
 o.arrow((-12.6, EDGE_A + 0.3), (-12.6, ROW_PP - 0.3)); o.label((-13.1, 10), '36 ft', 'rm')
 o.d.text((14, o.H - 16), 'Box A is 3 ft x 3 ft.', font=F(14), fill=gray, anchor='lm')
 stack([o.img], 'assets/ui/uspsa-08-03-setup.png')
