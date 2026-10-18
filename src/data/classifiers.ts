@@ -170,6 +170,16 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '08-03': {
+    description: 'USPSA classifier 08-03. A 6-round, 30-point Comstock stage started facing uprange in a 3×3-foot box: turn, draw and engage two USPSA targets with hard covers, a mini-popper and a pepper popper.',
+    rounds: 6,
+    points: 30,
+    bestHits: 2,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, turn, then draw and engage T1, T2, USP1 and PP1 as they become visible from Box A only (PCC: no turn).',
+    startPosition: 'Handgun: standing in Box A facing uprange, shoulders square to the back of the box and toes against its back edge, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'T1 and T2 are 5 feet high at the shoulders. T1 has a hard cover over everything left of its A zone, up to the left edge of its head; T2 has the mirror image, right of its A zone. USP1 is a mini-popper and PP1 a full-size pepper popper.',
+  },
   '08-02': {
     description: 'USPSA classifier 08-02. A 20-round, 100-point, three-string Virginia Count stage fired from a 3×3-foot box at four Classic targets, two of them with diagonal hard covers: freestyle, strong hand and weak hand.',
     rounds: 20,
