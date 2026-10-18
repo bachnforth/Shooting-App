@@ -29,7 +29,7 @@ for yy in (4, 12): o.dashed((10, yy), (7.2, yy))
 o.dashed((9, 20), (7.2, 20))
 o.arrow((7.6, 4.1), (7.6, 11.9)); o.label((8.0, 8), '8 ft', 'lm', size=20)
 o.arrow((7.6, 12.1), (7.6, 19.9)); o.label((8.0, 16), '8 ft', 'lm', size=20)
-o.d.text(o.U(19.4, 20), 'target row', font=F(14), fill=gray, anchor='lm')
+o.d.text(o.U(18.9, 19.5), 'target row', font=F(14), fill=gray, anchor='rt')
 # T5: 24 ft along the line up from the strip's right edge
 o.arrow((22, 4.3), (22, 27.7)); o.label((22.4, 21), '24 ft', 'lm')
 o.d.ellipse((*(c - 5 for c in o.U(22, 28)), *(c + 5 for c in o.U(22, 28))), fill=amber)

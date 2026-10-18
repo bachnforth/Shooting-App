@@ -51,4 +51,5 @@ d.text((14, s.H - 76), 'Dotted lines: every target is pointed at the front left 
 d.text((14, s.H - 56), 'Hard covers: T1 and T3 left of the A zone, T2 and T4 right of the A zone.', font=F(15), fill=gray, anchor='lm')
 d.text((14, s.H - 36), 'Dots mark the left stand leg each distance is measured to.', font=F(15), fill=gray, anchor='lm')
 d.text((14, s.H - 16), 'Shoot from inside Box A.', font=F(15), fill=gray, anchor='lm')
+for _c in check_overlaps(): print('OVERLAP WARNING:', _c)
 s.img.save('assets/ui/uspsa-25-09-setup.png'); print(s.img.size, round(s.img.size[0] / s.img.size[1], 3))

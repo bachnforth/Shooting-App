@@ -54,7 +54,7 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
     for _, kind, v in sorted(items, key=lambda i: -i[0]):
         if kind == 'w': s.wall(*v, h=6, a=(WALLA if v == (-14, 15.5, -6, 15.5) else 70), shadow=False)   # solid in the close-up, so T1 reads as standing in front of it
         elif kind == 't':
-            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -12 if s.S < 15 else -72, 'T2': -14 if s.S < 15 else 0}.get(v, 0)
+            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -12 if s.S < 15 else -72, 'T2': -14 if s.S < 15 else 0, 'T6': -30 if s.S < 15 else 0}.get(v, 0)
             if v == 'T2' and T2MODE == 'C': edge_on(s, T[v][0], T[v][1], v, dx=dx)
             else: s.target(T[v][0], T[v][1], '' if (v == 'T1' and s.S >= 15) else v, cover=T[v][2], cant=CANT.get(v), dx=dx, outline=(v == 'T1'), anchor={'T1': (104, 145), 'T3': (16, 157)}.get(v))   # T1 / T3: the right / left end of the stand base (where the base bar meets the leg) sits on its point
         else: s.popper(0, 68, 'P1')

@@ -26,4 +26,5 @@ s.dashed((-1.5, 0), (-1.5, -1.8)); s.dashed((1.5, 0), (1.5, -1.8)); s.arrow((-1.
 s.dashed((1.5, 0), (3.2, 0)); s.dashed((1.5, 3), (3.2, 3)); s.arrow((2.8, 0.1), (2.8, 2.9)); s.label((3.3, 1.5), '3 ft', 'lm', size=20)
 # no caption: the shoulder height, the no-shoot alignment and the start are all in the setup notes and start position
 img = s.img.crop((0, 0, s.img.width, s.img.height - 70)); s.img = img
+for _c in check_overlaps(): print('OVERLAP WARNING:', _c)
 s.img.save('assets/ui/uspsa-13-04-setup.png'); print(s.img.size, round(s.img.size[0] / s.img.size[1], 3))

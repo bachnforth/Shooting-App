@@ -11,3 +11,6 @@ Method: map the brief's perspective drawing to feet by fitting a homography to t
 
 ## House rules
 See `.claude/skills/chuting-depot-qc/SKILL.md` for the user's standing preferences (what every drawing must and must not include, the approved no-shoot look, wording, and the QC workflow).
+
+## Overlap check
+Every `Scene` records its labels, dimension arrows and dashed guide lines. `stack()` prints `overlap check: no line runs through a label`, or an `OVERLAP WARNING` for each line through a label and each pair of overlapping labels. Generators that save with `img.save` call `check_overlaps()` themselves. Fix every warning before a drawing goes to review.

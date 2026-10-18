@@ -331,6 +331,9 @@ def make_cant_sprite(cover=None, side='R', ns_dx=None):
     return out
 
 
+_SCENES = []
+
+
 class Scene:
     def __init__(s, H, S, OX, OY, title=None, YO=0, dep=DEP, zs=ZS, tw=None):
         s.H, s.S, s.OX, s.OY, s.YO, s.dep, s.zs, s.tw = H, S, OX, OY, YO, dep, zs, tw  # tw: target art width in feet (set when height is drawn at true scale, so the art is not stretched)
@@ -340,6 +343,18 @@ class Scene:
                 t = min(1, math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2)))
                 px[x, y] = (int(12 - 8 * t), int(30 - 17 * t), int(26 - 17 * t))
         s.d = ImageDraw.Draw(s.img, 'RGBA'); s.TH = int(5.2 * zs * S)
+        # overlap check (user, 2026-10-18): every text drawn and every dimension arrow / dashed guide is recorded, and stack() warns
+        # when a line runs through a label
+        # (a label set on its own filled box, drawn after the line, interrupts the line on purpose and is not flagged)
+        s._texts, s._segs, s._boxes, s._n = [], [], [], 0; _draw_text, _draw_rect = s.d.text, s.d.rectangle
+        def _text(xy, text, *a, **k):
+            try: s._texts.append((s.d.textbbox(xy, text, font=k.get('font'), anchor=k.get('anchor')), text, s._tick()))
+            except Exception: pass
+            return _draw_text(xy, text, *a, **k)
+        def _rect(xy, *a, **k):
+            if k.get('fill') is not None: s._boxes.append((tuple(xy), s._tick()))
+            return _draw_rect(xy, *a, **k)
+        s.d.text, s.d.rectangle = _text, _rect; _SCENES.append(s)
         if title:
             s.d.line((0, 1, W, 1), fill=line, width=2); s.d.text((14, 22), title, font=F(22), fill=amber, anchor='lm'); s.d.line((0, 40, W, 40), fill=line, width=2)
 
@@ -349,12 +364,16 @@ class Scene:
         if fill: s.d.polygon(P, fill=fill)
         if outline: s.d.line(P + [P[0]], fill=outline, width=w)
 
+    def _tick(s):
+        s._n += 1; return s._n
+
     def dashed(s, p0, p1, col=line, dash=12, gap=8, w=2):
         (x0, y0), (x1, y1) = s.U(*p0), s.U(*p1); L = math.hypot(x1 - x0, y1 - y0)
         if L == 0: return
         n = int(L // (dash + gap)) + 1; ux, uy = (x1 - x0) / L, (y1 - y0) / L
         for i in range(n):
             a = i * (dash + gap); b = min(L, a + dash); s.d.line((x0 + ux * a, y0 + uy * a, x0 + ux * b, y0 + uy * b), fill=col, width=w)
+        s._segs.append(((x0, y0), (x1, y1), 'dashed line', s._tick()))
 
     def head(s, tip, frm, col=amber, sz=11):
         (tx, ty), (fx, fy) = tip, frm; a = math.atan2(ty - fy, tx - fx)
@@ -362,6 +381,7 @@ class Scene:
 
     def arrow(s, p0, p1, w=3, sz=11):
         a, b = s.U(*p0), s.U(*p1); s.d.line((*a, *b), fill=amber, width=w); s.head(b, a, sz=sz); s.head(a, b, sz=sz)
+        s._segs.append((a, b, 'arrow', s._tick()))
 
     def label(s, p, t, anchor='mm', size=22, col=amber): s.d.text(s.U(*p), t, font=F(size), fill=col, anchor=anchor)
 
@@ -552,7 +572,37 @@ class Scene:
         s.d.text((bx, by + 18), 'X', font=F(20), fill=amber, anchor='mm')
 
 
+def _seg_hits_box(p, q, box, pad=1):
+    """True when the segment p-q passes through the box (shrunk by pad px so a line that only grazes a corner does not count)."""
+    l, t, r, b = box[0] + pad, box[1] + pad, box[2] - pad, box[3] - pad
+    if l >= r or t >= b: return False
+    (x0, y0), (x1, y1) = p, q
+    for i in range(41):                        # sample along the segment: plenty for label-sized boxes
+        x, y = x0 + (x1 - x0) * i / 40, y0 + (y1 - y0) * i / 40
+        if l <= x <= r and t <= y <= b: return True
+    n = int(math.hypot(x1 - x0, y1 - y0) // 3) + 1
+    return any(l <= x0 + (x1 - x0) * i / n <= r and t <= y0 + (y1 - y0) * i / n <= b for i in range(n + 1))
+
+
+def check_overlaps(scenes=None):
+    """Lists every label that a dimension arrow or dashed guide line runs through. Run on every drawing before it goes to the user."""
+    found = []
+    for k, sc in enumerate(scenes if scenes is not None else _SCENES):
+        for box, text, _ in sc._texts:
+            for p, q, kind, n in sc._segs:
+                masked = any(bn > n and bb[0] <= box[0] + 1 and bb[1] <= box[1] + 1 and bb[2] >= box[2] - 1 and bb[3] >= box[3] - 1 for bb, bn in sc._boxes)
+                if not masked and _seg_hits_box(p, q, box): found.append(f'panel {k + 1}: {kind} runs through the label "{text}"')
+        for i, (b1, t1, _) in enumerate(sc._texts):     # labels on top of each other
+            for b2, t2, _ in sc._texts[i + 1:]:
+                if t1.strip() and t2.strip() and min(b1[2], b2[2]) - max(b1[0], b2[0]) > 2 and min(b1[3], b2[3]) - max(b1[1], b2[1]) > 2:
+                    found.append(f'panel {k + 1}: the labels "{t1}" and "{t2}" overlap')
+    return found
+
+
 def stack(parts, out):
+    clashes = check_overlaps()
+    for c in clashes: print('OVERLAP WARNING:', c)
+    if not clashes: print('overlap check: no line runs through a label')
     final = Image.new('RGB', (W, sum(p.size[1] for p in parts))); y = 0
     for p in parts: final.paste(p, (0, y)); y += p.size[1]
     final.save(out); print(out, final.size, round(final.size[0] / final.size[1], 3))

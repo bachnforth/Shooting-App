@@ -21,7 +21,7 @@ o.dashed((-13.0, EDGE_A), (-1.5, EDGE_A), col=GUIDE)
 o.area([(-1.5, -3), (1.5, -3), (1.5, 0), (-1.5, 0)])
 o.label((2.0, -1.5), 'Box A', 'lm', size=17, col=light)
 o.popper(0, ROW_PP, 'PP1')
-o.popper(0, ROW_USP, 'USP1', mini=True)
+o.popper(0, ROW_USP, '', mini=True); o.label((-0.7, ROW_USP + 1.4), 'USP1', 'rm', size=22, col=light)   # left of the mini-popper, clear of the centerline
 o.target(TX, ROW_T2, 'T2', cover='rside')
 o.target(-TX, ROW_T1, 'T1', cover='left')
 for sx, row in ((-1, ROW_T1), (1, ROW_T2)):     # 6 ft from the centerline out to each target's inside leg
