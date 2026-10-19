@@ -455,6 +455,9 @@ class Scene:
         sp = art.resize((max(8, int(ww * squash * art.size[0] / tg.size[0])), hh), Image.LANCZOS)
         if drop:                                       # remove a slice from the middle of the legs, keeping the plate and the feet
             cut, foot = int(drop * s.zs * s.S), int(0.10 * s.TH); w_, h_ = sp.size
+            plate_bottom = int(0.535 * h_)             # the plate ends about halfway down the art; a big drop (09-10: 32 in shoulders) may
+            if h_ - cut - foot < plate_bottom:          # take the whole leg but never the plate, so shorten the kept foot instead
+                foot = max(2, h_ - cut - plate_bottom)
             short = Image.new('RGBA', (w_, h_ - cut), (0, 0, 0, 0))
             short.paste(sp.crop((0, 0, w_, h_ - cut - foot)), (0, 0)); short.paste(sp.crop((0, h_ - foot, w_, h_)), (0, h_ - cut - foot))
             sp = short
