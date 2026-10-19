@@ -170,6 +170,15 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '09-10': {
+    description: 'USPSA classifier 09-10. A 12-round, 60-point Comstock stage fired from a shooting area behind a U-shaped barricade with a low port, at six USPSA targets, one tilted and partly hidden behind a no-shoot.',
+    rounds: 12,
+    points: 60,
+    bestHits: 2,
+    courseOfFire: 'String 1: On the audible start signal, draw and engage the targets while remaining in the shooting area.',
+    startPosition: 'Handgun: standing in the shooting area with heels against the marks, hands relaxed at sides; gun loaded and holstered.\n\nPCC: standing with heels on the marks, facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'T3 and T4 are 32 inches high at the shoulders; the other targets are 5 feet high at the shoulders. T1 is tilted 45 degrees, head to the left, behind a free-standing no-shoot, and shows past that no-shoot\'s far edge; the 14 ft to T1 is measured to that edge. The no-shoot beside T5 overlaps its right side.',
+  },
   '08-03': {
     description: 'USPSA classifier 08-03. A 6-round, 30-point Comstock stage started facing uprange in a 3×3-foot box: turn, draw and engage two USPSA targets with hard covers, a mini-popper and a pepper popper.',
     rounds: 6,
