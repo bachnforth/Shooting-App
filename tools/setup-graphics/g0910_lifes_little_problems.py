@@ -6,8 +6,8 @@
 # T2 and T5 8 ft either side of the centerline; T1's no-shoot (far edge) and T6 14 ft either side of it; shoulders T3/T4 32 in, others 5 ft.
 # Interpretations (see QC_TRACKER.md): the barricade is a U: the 8 ft front wall plus the two 8 x 8 ft side walls running up-range from its
 # ends, so the T2-T5 row is level with the side walls' far ends (8 ft); the front wall is drawn 8 ft tall like the side walls; the shooting
-# area is the 8 ft x 4 ft strip in front of the wall with two heel marks 1 ft apart at its back; T3 and T4 stand 2 ft either side of the
-# centerline; the 8 ft and 14 ft run to inside stand legs (T6) or the no-shoot's far edge (T1); T1 is tilted 45 degrees (head to the left)
+# area is the 8 ft x 4 ft strip in front of the wall with two heel marks 1 ft apart at its back; T3 and T4 stand with their plate edges
+# 1 in inside the side walls; the 8 ft and 14 ft run to inside stand legs (T6) or the no-shoot's far edge (T1); T1 is tilted 45 degrees (head to the left)
 # on one stand with its no-shoot, which covers its right side (user, 2026-10-19); T5's no-shoot overlaps its right side with the C-zone lines together (as on 06-04).
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
@@ -78,7 +78,8 @@ o.ns_face(NS1, ROW11)
 tx_, ty_ = o.U(T1X, ROW11); o.d.text((tx_ - 40, ty_ - int(o.TH * 0.62)), 'T1', font=F(26), fill=light, anchor='mm')
 o.target(T6X, ROW11, 'T6')
 # near row: T2, T3, T4, T5 and T5's no-shoot
-o.target(T2X, ROW8, 'T2', dx=22); o.target(-2, ROW8, 'T3', drop=5 - 32 / 12); o.target(2, ROW8, 'T4', drop=5 - 32 / 12)
+o.target(T2X, ROW8, 'T2', dx=22); T34 = 4 - HALF - 1 / 12                      # T3 / T4: plate edges 1 in inside the side walls (user, 2026-10-19: nearly touching, as in the brief)
+o.target(-T34, ROW8, 'T3', drop=5 - 32 / 12, dx=32); o.target(T34, ROW8, 'T4', drop=5 - 32 / 12, dx=-16)   # labels kept off the wall panels
 o.target(T5X, ROW8, 'T5'); o.ns_face(T5X + 2 * C, ROW8)
 # the barricade: side walls, then the front wall with its port
 o.wall(-4, 0, -4, 8, h=8, a=150, shadow=False); o.wall(4, 0, 4, 8, h=8, a=150, shadow=False)
