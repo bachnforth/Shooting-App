@@ -59,17 +59,18 @@ def wall_with_port(s, h=8):
     s.img.paste(lay, (0, 0), lay)
     s.d.line(q + [q[0]], fill=(232, 234, 228), width=2); s.d.line(port + [port[0]], fill=(232, 234, 228), width=2)
 
-o = Scene(570, 18, 392, 530, YO=-5, zs=1.0, tw=1.9, dep=1.2)
+o = Scene(610, 18, 392, 570, YO=-5, zs=1.0, tw=1.9, dep=1.2)
 o.grid(-18, 18, -6, 16)
 o.area([(-4, -4), (4, -4), (4, 0), (-4, 0)])
 o.label((0, -2.3), 'Shooting area', size=16, col=gray)
 for xm in (-0.5, 0.5):                       # heel marks at the back of the shooting area
     px, py = o.U(xm, -4); o.d.text((px, py - 9), 'X', font=F(16), fill=amber, anchor='mm')
-o.dashed((0, 0.2), (0, ROW8 - 0.2), col=(150, 160, 154, 170)); o.dashed((0, ROW11 + 2.4), (0, ROW11 + 5.3), col=(150, 160, 154, 170))   # broken behind T3 and T4's labels
+o.dashed((0, 0.2), (0, ROW8 - 0.2), col=(150, 160, 154, 170)); o.dashed((0, ROW11 + 2.4), (0, ROW11 + 6.4), col=(150, 160, 154, 170))   # broken behind T3 and T4's labels
 o.dashed((-16.4, ROW11), (-3.6, ROW11), col=GUIDE); o.dashed((4.8, ROW11), (16.9, ROW11), col=GUIDE);   # broken behind T3 and T4's labels
 o.dashed((-12.6, ROW8), (16.9, ROW8), col=GUIDE)
 o.dashed((-16.4, 0), (-4.2, 0), col=GUIDE)
-for x_ in (-14.0, 14.0): o.dashed((x_, ROW11), (x_, ROW11 + 5.3))   # 14 ft guides, drawn first so they pass behind the targets
+for x_ in (-14.0, 14.0): o.dashed((x_, ROW11), (x_, ROW11 + 6.4))   # 14 ft guides, drawn first so they pass behind the targets
+for x_ in (-8.0, 8.0): o.dashed((x_, ROW8), (x_, ROW11 + 4.4))      # 8 ft guides, the same way (the arrows run above the barricade)
 # far row: T1 tilted behind its no-shoot, T6
 ST1 = (T1X + NS1) / 2                        # T1 and its no-shoot share one stand, centred between them
 tl, pad = tilted_sprite(shift=int((T1X - ST1) * 125 / 1.9)); paste(o, tl, ST1, ROW11, pad=pad)
@@ -77,17 +78,16 @@ o.ns_face(NS1, ROW11)
 tx_, ty_ = o.U(T1X, ROW11); o.d.text((tx_ - 40, ty_ - int(o.TH * 0.62)), 'T1', font=F(26), fill=light, anchor='mm')
 o.target(T6X, ROW11, 'T6')
 # near row: T2, T3, T4, T5 and T5's no-shoot
-o.target(T2X, ROW8, 'T2'); o.target(-2, ROW8, 'T3', drop=5 - 32 / 12); o.target(2, ROW8, 'T4', drop=5 - 32 / 12)
+o.target(T2X, ROW8, 'T2', dx=22); o.target(-2, ROW8, 'T3', drop=5 - 32 / 12); o.target(2, ROW8, 'T4', drop=5 - 32 / 12)
 o.target(T5X, ROW8, 'T5'); o.ns_face(T5X + 2 * C, ROW8)
 # the barricade: side walls, then the front wall with its port
 o.wall(-4, 0, -4, 8, h=8, a=150, shadow=False); o.wall(4, 0, 4, 8, h=8, a=150, shadow=False)
 wall_with_port(o)
 # dimensions
-o.arrow((-13.92, ROW11 + 4.9), (-0.08, ROW11 + 4.9)); o.label((-7.0, ROW11 + 5.7), '14 ft', size=18)
-o.arrow((0.08, ROW11 + 4.9), (13.92, ROW11 + 4.9)); o.label((7.0, ROW11 + 5.7), '14 ft', size=18)
-for x_ in (-8.0, 8.0): o.dashed((x_, ROW8), (x_, ROW8 - 2.0))
-o.arrow((-7.92, ROW8 - 1.6), (-0.08, ROW8 - 1.6)); o.label((-6.0, ROW8 - 2.6), '8 ft', size=18)
-o.arrow((0.08, ROW8 - 1.6), (7.92, ROW8 - 1.6)); o.label((6.6, ROW8 - 2.6), '8 ft', size=18)
+o.arrow((-13.92, ROW11 + 6.0), (-0.08, ROW11 + 6.0)); o.label((-10.0, ROW11 + 6.8), '14 ft', size=18)
+o.arrow((0.08, ROW11 + 6.0), (13.92, ROW11 + 6.0)); o.label((10.0, ROW11 + 6.8), '14 ft', size=18)
+o.arrow((-7.92, ROW11 + 4.0), (-0.08, ROW11 + 4.0)); o.label((-4.0, ROW11 + 4.8), '8 ft', size=18)
+o.arrow((0.08, ROW11 + 4.0), (7.92, ROW11 + 4.0)); o.label((4.0, ROW11 + 4.8), '8 ft', size=18)
 o.arrow((16.5, ROW8 + 0.15), (16.5, ROW11 - 0.15)); o.label((16.1, 9.5), '3 ft', 'rm', size=18)
 o.arrow((-16.0, 0.2), (-16.0, ROW11 - 0.2)); o.label((-16.4, 5.5), '11 ft', 'rm')
 o.dashed((-4, -4), (-6.0, -4))
