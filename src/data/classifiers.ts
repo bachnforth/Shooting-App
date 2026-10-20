@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '13-02': {
+    description: 'USPSA classifier 13-02. An 8-round, 40-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets set one behind another down the middle of the bay, each with hard cover on both sides of its A zone.',
+    rounds: 8,
+    points: 40,
+    method: 'Virginia Count',
+    bestHits: 2,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, engage each target with only two rounds from Box A only.',
+    startPosition: 'Handgun: standing inside Box A, facing downrange, hands naturally at sides; gun loaded and holstered.\n\nPCC: standing inside Box A, facing downrange, loaded carbine held in both hands with stock on belt, muzzle downrange, safety on.',
+    setupNotes: 'All targets are 5 feet high at the shoulders. Each target is set half a target width closer to the centerline than the one in front of it, and faces Box A, so no shot can pass through one target into another. The hard covers run edge to edge of the A zone.',
+  },
   '09-10': {
     description: 'USPSA classifier 09-10. A 12-round, 60-point Comstock stage fired from a shooting area behind a U-shaped barricade with a low port, at six USPSA targets, one tilted and partly hidden behind a no-shoot.',
     rounds: 12,
