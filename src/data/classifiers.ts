@@ -170,6 +170,18 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '13-05': {
+    description: 'USPSA classifier 13-05. A 16-round, 80-point Virginia Count stage started with an unloaded gun on a table: four USPSA targets clustered around a no-shoot, engaged twice each, a mandatory reload from the table, then twice each again.',
+    rounds: 16,
+    points: 80,
+    method: 'Virginia Count',
+    bestHits: 4,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, from within the fault lines, engage T1 through T4 with only two rounds each, make a mandatory reload using a magazine from the table only, then engage T1 through T4 with only two rounds each. All reloads must be made with a magazine from the table; magazines from mag pouches are not allowed.',
+    startPosition: 'Handgun: standing outside the fault lines with toes touching the marks, facing downrange, wrists above the respective shoulders. Gun unloaded, flat and unpropped on the table, muzzle downrange, trigger guard centered on the mark; all magazines to be used on the stage on the table.\n\nPCC: the same, with the carbine unloaded on the table.',
+    setupNotes: 'The no-shoot\'s edges touch the C-zone scoring lines of T1 and T3. The top of the no-shoot is 18 inches above the bottom edge of T2, with the no-shoot\'s non-scoring border covering T2\'s A-zone perforations. The top of T4 is 18 inches above the bottom edge of the no-shoot; mark it from the scoring side of the no-shoot to line it up. The table is standard height and can be any size.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (on the table)', rounds: 8 }, { label: 'Reload (from the table)', rounds: 8 }] }],
+  },
   '13-02': {
     description: 'USPSA classifier 13-02. An 8-round, 40-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets set one behind another down the middle of the bay, each with hard cover on both sides of its A zone.',
     rounds: 8,
