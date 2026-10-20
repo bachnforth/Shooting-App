@@ -57,12 +57,12 @@ def _below_line(x, y, p1, p2):
 def make_sprite(cover=None, inverted=False, ns_white=False):
     """Target art with an optional hard cover; or the upside-down T5 with the white upright no-shoot hanging over it.
     cover: True/'right' (right of the A zone, approved on 25-02), 'low' (below the A zone), 'diag' (25-08 T1: diagonal
-    from the right shoulder to the bottom-left of the base), 'diagm' (its mirror image: from the left shoulder to the bottom-right; 03-07 T2), 'left' (25-08 T3: left of the A zone, stopping at the head box's left edge), 'lowx' (everything below the bottom of the A zone, on the exact ring outline; 25-04 T1), 'highx' (everything below the top of the A zone; 25-01 T4), 'sides' (left AND right of the A zone, leaving only the centre strip; 25-07 T3), 'rside' (right of the A zone, stopping at the head box's right edge, on the exact ring outline; the older True/'right' cover used by 25-02 is looser at the shoulder)."""
+    from the right shoulder to the bottom-left of the base), 'diagm' (its mirror image: from the left shoulder to the bottom-right; 03-07 T2), 'left' (25-08 T3: left of the A zone, stopping at the head box's left edge), 'lowx' (everything below the bottom of the A zone, on the exact ring outline; 25-04 T1), 'highx' (everything below the top of the A zone; 25-01 T4), 'sides' (left AND right of the A zone, leaving only the centre strip; 25-07 T3), 'rside' (right of the A zone, stopping at the head box's right edge, on the exact ring outline; the older True/'right' cover used by 25-02 is looser at the shoulder), 'body' (the whole body below the head; only the head scores; 13-06 T3)."""
     key = (cover, inverted, ns_white)
     if key in _sprite_cache: return _sprite_cache[key]
     if cover is True or cover == 'right': art = cov_right
     elif cover == 'low': art = cov_low
-    elif cover in ('diag', 'diagm', 'left', 'rside', 'lowx', 'sides', 'highx'):
+    elif cover in ('diag', 'diagm', 'left', 'rside', 'lowx', 'sides', 'highx', 'body'):
         # The dark ring around the light face is the D zone, so a cover runs through it to the outer edge (as on 25-02's T4);
         # the head box, the two corner posts and the legs stay uncovered.
         import numpy as np
@@ -73,7 +73,7 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
         for y in range(art.size[1]):
             for x in range(art.size[0]):
                 if not mk[x, y] or px[x, y][3] <= 150: continue
-                hit = (y >= TOP_OF_A) if cover == 'highx' else (x <= STEM_LEFT - 1 or x >= STEM_RIGHT + 2) if cover == 'sides' else (x <= STEM_LEFT - 1) if cover == 'left' else (x >= STEM_RIGHT + 2) if cover == 'rside' else (y >= BOTTOM_OF_A) if cover == 'lowx' else _below_line(x, y, (96, 106), (5, 31)) if cover == 'diagm' else _below_line(x, y, (118, 31), (27, 106))
+                hit = (y >= 23) if cover == 'body' else (y >= TOP_OF_A) if cover == 'highx' else (x <= STEM_LEFT - 1 or x >= STEM_RIGHT + 2) if cover == 'sides' else (x <= STEM_LEFT - 1) if cover == 'left' else (x >= STEM_RIGHT + 2) if cover == 'rside' else (y >= BOTTOM_OF_A) if cover == 'lowx' else _below_line(x, y, (96, 106), (5, 31)) if cover == 'diagm' else _below_line(x, y, (118, 31), (27, 106))
                 if hit: px[x, y] = (6, 6, 6, 255); covered[y, x] = True
         # The art has a thin black outline around the whole target. Against a black cover that outline merges with the cover and
         # makes it look a few pixels bigger than the target, so remove the outline right next to the covered edges: the cover

@@ -170,6 +170,18 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '13-06': {
+    description: 'USPSA classifier 13-06. A 10-round, 50-point Virginia Count stage fired from a 3×3-foot box at five USPSA targets in three rows, one of them a head-only target: one round each, a mandatory reload, then one round each again.',
+    rounds: 10,
+    points: 50,
+    method: 'Virginia Count',
+    bestHits: 2,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, draw and engage T1 through T5 with only one round each from within the shooting box, make a mandatory reload, then engage T1 through T5 with only one round each from within the shooting box.',
+    startPosition: 'Handgun: standing in the shooting box facing downrange, hands relaxed at sides; gun loaded and holstered.\n\nPCC: standing in the shooting box facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'T3\'s hard cover covers its whole body up to the bottom of the head, so only the head can score.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] }],
+  },
   '13-05': {
     description: 'USPSA classifier 13-05. A 16-round, 80-point Virginia Count stage started with an unloaded gun on a table: four USPSA targets clustered around a no-shoot, engaged twice each, a mandatory reload from the table, then twice each again.',
     rounds: 16,

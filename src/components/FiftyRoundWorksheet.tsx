@@ -117,6 +117,7 @@ const classifier0305Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier0307Config: AssessmentConfig = { title: 'Riverdale Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }, { stage: 3, rounds: 4, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
 const classifier1302Config: AssessmentConfig = { ...classifier0307Config, title: 'Down The Middle', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const classifier1305Config: AssessmentConfig = { ...classifier0307Config, title: 'Tick-Tock', stages: [{ stage: 1, rounds: 16, label: '' }], totalRounds: 16, maxPoints: 80 };
+const classifier1306Config: AssessmentConfig = { ...classifier0307Config, title: 'Too Close For Comfort', stages: [{ stage: 1, rounds: 10, label: '' }], totalRounds: 10, maxPoints: 50 };
 const classifier0802Config: AssessmentConfig = { title: 'Steeler Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }, { stage: 3, rounds: 4, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
 const classifier0308Config: AssessmentConfig = { title: 'Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 14, label: '' }], totalRounds: 14, maxPoints: 70, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
 const classifier0318Config: AssessmentConfig = { title: 'High Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 24, maxPoints: 120, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
@@ -150,6 +151,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-09-10') return classifier0910Config;
   if (drill?.id === 'uspsa-classifier-13-02') return classifier1302Config;
   if (drill?.id === 'uspsa-classifier-13-05') return classifier1305Config;
+  if (drill?.id === 'uspsa-classifier-13-06') return classifier1306Config;
   if (drill?.id === 'uspsa-classifier-25-02') return classifier2502Config;
   if (drill?.id === 'uspsa-classifier-25-01') return classifier2501Config;
   if (drill?.id === 'uspsa-classifier-25-05') return classifier2505Config;
