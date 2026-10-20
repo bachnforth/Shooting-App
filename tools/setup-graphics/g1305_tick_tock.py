@@ -62,7 +62,10 @@ def cluster(s, x, y, labels=True, lsize=22, gap=10, shadow=True):
         px, py = s.U(x, y, T2_TOP); s.d.text((px, py - gap), 'T2', font=f, fill=light, anchor='mb')
         px, py = s.U(x - T13X - HALF, y, SH - 0.6); s.d.text((px - gap, py), 'T1', font=f, fill=light, anchor='rm')
         px, py = s.U(x + T13X + HALF, y, SH - 0.6); s.d.text((px + gap, py), 'T3', font=f, fill=light, anchor='lm')
-        px, py = s.U(x + HALF, y, T4_BOT + 0.9); s.d.text((px + gap, py), 'T4', font=f, fill=light, anchor='lm')
+        if s.dep == 0:                                             # front view: under T4, between its stand posts, below the crossbar
+            px, py = s.U(x, y, 0.3); s.d.text((px, py), 'T4', font=f, fill=light, anchor='mm')
+        else:                                                      # whole stage: under the cluster, left of the centerline
+            px, py = s.U(x, y, 0); s.d.text((px - 6, py + gap), 'T4', font=f, fill=light, anchor='rt')
 
 def table(s, x0, x1, y0, y1, h=2.5):
     col = (150, 140, 120)
