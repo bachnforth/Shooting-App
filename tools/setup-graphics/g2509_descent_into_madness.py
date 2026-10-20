@@ -40,7 +40,7 @@ for nm, lbl in (('T2', '2 ft'), ('T3', '3 ft 8 in'), ('T4', '5 ft')):
     lx, y = ROWS[nm]; ya = y - 1.5
     s.dashed((lx, y), (lx, ya - 0.3)); s.arrow((0.05, ya), (lx - 0.05, ya)); tag((lx / 2 if nm != 'T2' else 1.0, ya - 1.3), lbl)
 # 6 ft between the rows, measured on the right of the targets
-for yy in (21, 27, 33, 39): s.dashed((ROWS['T4'][0] + 1.9, yy), (9.0, yy))
+for yy in (21, 27, 33, 39): s.dashed((ROWS['T4'][0] + 2.9, yy), (9.0, yy))   # starts clear of T4's label
 for (y0_, y1_) in ((21, 27), (27, 33), (33, 39)):
     s.arrow((8.6, y0_ + 0.2), (8.6, y1_ - 0.2)); s.label((9.0, (y0_ + y1_) / 2), '6 ft', 'lm', size=20)
 # dots on the left legs the measurements use

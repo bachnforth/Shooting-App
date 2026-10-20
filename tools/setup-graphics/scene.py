@@ -575,8 +575,8 @@ class Scene:
         s.d.text((bx, by + 18), 'X', font=F(20), fill=amber, anchor='mm')
 
 
-def _seg_hits_box(p, q, box, pad=1):
-    """True when the segment p-q passes through the box (shrunk by pad px so a line that only grazes a corner does not count)."""
+def _seg_hits_box(p, q, box, pad=-3):
+    """True when the segment p-q passes through or touches the box (grown by 3 px for the line's own width; user, 2026-10-20: a label touching an arrow counts)."""
     l, t, r, b = box[0] + pad, box[1] + pad, box[2] - pad, box[3] - pad
     if l >= r or t >= b: return False
     (x0, y0), (x1, y1) = p, q

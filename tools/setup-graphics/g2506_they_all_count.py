@@ -35,7 +35,7 @@ for w in WALLS: o.wall(*w, h=6, a=70, shadow=False)
 draw_targets(o, ORDER)
 # 33 ft reference line (x = 0) from the bar's top edge to T4's row
 o.dashed((0, 16), (0, 49), col=(150, 160, 154, 150))
-o.dashed((-8, 49), (0, 49)); o.dashed((0, 16), (17.0, 16)); o.dashed((0, 49), (17.0, 49)); o.arrow((16.6, 16.3), (16.6, 48.7)); o.label((16.3, 33), '33 ft', 'rm', size=18)
+o.dashed((-8, 49), (0, 49)); o.dashed((0, 16), (17.0, 16)); o.dashed((0, 49), (17.0, 49)); o.arrow((16.6, 16.3), (16.6, 48.7)); o.label((16.0, 33), '33 ft', 'rm', size=18)
 o.dashed((-8, 29), (0, 29)); o.dashed((-8, 49), (0, 49))
 o.arrow((-12.4, 29.2), (-12.4, 48.8)); o.label((-12.8, 39), '20 ft', 'rm', size=18)
 o.dashed((-9.9, 29), (-12.7, 29)); o.dashed((-9.9, 49), (-12.7, 49))

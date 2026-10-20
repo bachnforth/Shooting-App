@@ -18,7 +18,7 @@ NSX = T1X + 2 * P - 2 * (P - C)            # no-shoot centre: its C-zone line on
 
 o = Scene(640, 30, 420, 590, YO=-4, zs=1.0, tw=1.9)
 o.grid(-12, 12, -4, 12)
-o.dashed((0, -3.0), (0, BACK + 0.8), col=(150, 160, 154, 170))
+o.dashed((0, -3.0), (0, BACK - 2.4), col=(150, 160, 154, 170)); o.dashed((0, BACK - 1.3), (0, BACK + 0.8), col=(150, 160, 154, 170))   # broken around the two 1 ft labels
 o.label((0.5, 0.8), 'centerline', 'lm', size=14, col=gray)
 o.dashed((-10.6, BACK), (8.5, BACK), col=GUIDE); o.dashed((-8.6, FRONT), (8.5, FRONT), col=GUIDE)
 o.dashed((-10.6, EDGE_A), (-1.5, EDGE_A), col=GUIDE)

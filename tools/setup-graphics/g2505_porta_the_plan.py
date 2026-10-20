@@ -31,7 +31,7 @@ def base(s, targets, poppers=True, aim=True, pre=None, back=True, front=True):
     if poppers:
         for nm, px, py, mini in POP: s.popper(px, py, nm, mini)
     for nm in ('T2', 'T3'):
-        if nm in targets: s.target(*T[nm][:2], nm, cover=T[nm][2], cant=CANT.get(nm))
+        if nm in targets: s.target(*T[nm][:2], nm, cover=T[nm][2], cant=CANT.get(nm), dx=(-10 if nm == 'T3' else 0))   # T3's label clear of the arrow beside it
     if back:
         for w in WALLS_FAR: s.wall(*w, h=6, a=70, shadow=False)
     for nm in ('T6', 'T5', 'T4', 'T1'):

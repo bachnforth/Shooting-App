@@ -16,7 +16,7 @@ XS = {n: HALF * (k + 1) for k, n in enumerate(ROWS)}   # T1 left edge on the cen
 o = Scene(900, 14, 300, 845, YO=-4, zs=1.0, tw=1.9, dep=1.3)   # seen a little more from above, so the rows do not overlap
 o.grid(-8, 12, -4, 38)
 o.dashed((0, 0.2), (0, 37.5), col=(150, 160, 154, 170))
-o.label((-0.5, 8), 'centerline', 'rm', size=14, col=gray)
+o.label((0.4, 8), 'centerline', 'lm', size=14, col=gray)   # right of the line, clear of the 36 ft arrow
 o.area([(-1.5, -3), (1.5, -3), (1.5, 0), (-1.5, 0)])
 o.label((2.0, -1.5), 'Box A', 'lm', size=17, col=light)
 o.dashed((-5.6, 0), (-1.6, 0), col=GUIDE)

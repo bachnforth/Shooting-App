@@ -12,7 +12,7 @@ XS = [(i - 2.5) * 2.0 for i in range(6)]
 
 o = Scene(800, 20, 420, 760, YO=-4, zs=1.0, tw=1.9)
 o.grid(-14, 14, -4, 40)
-o.dashed((0, -3.0), (0, ROW - 3.4), col=(150, 160, 154, 170)); o.dashed((0, ROW - 2.3), (0, ROW + 1.0), col=(150, 160, 154, 170))   # broken around the middle 2 ft
+o.dashed((0, -3.0), (0, ROW - 3.7), col=(150, 160, 154, 170)); o.dashed((0, ROW - 2.1), (0, ROW + 1.0), col=(150, 160, 154, 170))   # broken around the middle 2 ft
 o.label((0.55, 14), 'centerline', 'lm', size=14, col=gray)
 o.dashed((-12.0, ROW), (8.0, ROW), col=GUIDE); o.dashed((-12.0, EDGE_A), (-1.3, EDGE_A), col=GUIDE)
 o.area([(-1, -3), (1, -3), (1, 0), (-1, 0)])

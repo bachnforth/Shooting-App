@@ -25,7 +25,7 @@ s.dashed((-2, 12), (-2, 10.6)); s.dashed((0, 12), (0, 10.6)); s.arrow((-1.9, 10.
 s.dashed((0, 12), (0, 32)); s.arrow((0, 12.4), (0, 31.6)); s.label((-0.5, 22), '20 ft', 'rm')
 s.dashed((8, 12), (8, 10.2)); s.dashed((16, 12), (16, 10.2)); s.arrow((8.1, 10.5), (15.9, 10.5)); s.label((12, 9.2), '8 ft')
 s.dashed((16, 12), (18.3, 12)); s.dashed((16, 20), (18.3, 20)); s.arrow((17.9, 12.1), (17.9, 19.9)); s.label((18.6, 16), '8 ft', 'lm')
-s.dashed((8, 20), (8, 24.3)); s.dashed((7, 24), (7, 22.0)); s.arrow((7.04, 22.9), (7.96, 22.9)); s.label((6.7, 22.9), '1 ft', 'rm')
+s.dashed((8, 20), (8, 24.3)); s.dashed((7, 24), (7, 22.0)); s.arrow((7.04, 22.9), (7.96, 22.9)); s.label((6.45, 22.9), '1 ft', 'rm')
 s.dashed((8, 20), (3.2, 20)); s.dashed((7, 24), (3.2, 24)); s.arrow((3.6, 20.1), (3.6, 23.9)); s.label((3.2, 22), '4 ft', 'rm')
 d.text((14, s.H - 36), 'Gray panels are the vision barriers. T1 hard cover starts at the bottom of the A-zone.', font=F(15), fill=gray, anchor='lm')
 d.text((14, s.H - 16), 'Start anywhere inside either shooting area.', font=F(15), fill=gray, anchor='lm')
