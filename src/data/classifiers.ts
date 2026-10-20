@@ -177,7 +177,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     bestHits: 2,
     courseOfFire: 'String 1: On the audible start signal, draw and engage the targets while remaining in the shooting area.',
     startPosition: 'Handgun: standing in the shooting area with heels against the marks, hands relaxed at sides; gun loaded and holstered.\n\nPCC: standing with heels on the marks, facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
-    setupNotes: 'T3 and T4 are 32 inches high at the shoulders, standing between the side walls with their outer edges almost touching the walls; the other targets are 5 feet high at the shoulders. T1 is tilted 45 degrees, head to the left, and shares a stand with a no-shoot that covers its right side; the 14 ft to T1 is measured to the no-shoot\'s far edge, where T1 shows. The no-shoot beside T5 overlaps its right side.',
+    setupNotes: 'T3 and T4 are 32 inches high at the shoulders, standing between the side walls with their outer edges almost touching the walls; the other targets are 5 feet high at the shoulders. T1 is tilted 45 degrees, head to the left, and shares a stand with a no-shoot that covers its right side. The no-shoot beside T5 overlaps its right side.',
   },
   '08-03': {
     description: 'USPSA classifier 08-03. A 6-round, 30-point Comstock stage started facing uprange in a 3×3-foot box: turn, draw and engage two USPSA targets with hard covers, a mini-popper and a pepper popper.',
