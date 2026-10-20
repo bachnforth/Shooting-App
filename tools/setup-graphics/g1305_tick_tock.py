@@ -4,7 +4,7 @@
 # scoring lines of T1 and T3; the no-shoot's top is 18 in above T2's bottom edge; T4's top is 18 in above the no-shoot's bottom edge;
 # Box A 3 ft x 3 ft; standard-height table of any size.
 # Interpretations (see QC_TRACKER.md): the no-shoot's shoulders are level with T1's and T3's (the brief's enlarged picture); T2, the no-shoot
-# and T4 share one stand on the centerline; the black wedges on the no-shoot's shoulders in the brief's pictures are hard cover; the table
+# and T4 share one stand on the centerline; the table
 # stands just in front of Box A; the toe marks are on the back edge of Box A, 1 ft apart; plates are the app's metric art at true height.
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
@@ -41,12 +41,6 @@ def posts(s, x, y, top, bar=0.6):
         s.d.line((*s.U(x + dx, y, 0), *s.U(x + dx, y, top)), fill=col, width=w)
     s.d.line((*s.U(x - 0.73, y, bar), *s.U(x + 0.73, y, bar)), fill=col, width=w)
 
-def wedge(s, x, y, side):
-    """Black hard cover on the no-shoot's shoulder, from its shoulder corner down to the side of T4's head (the brief's picture)."""
-    A, B = (side * HALF, NS_TOP - 26 / PXV), (side * 50 / PXH, NS_TOP - HEAD)
-    C, D = (side * HEADX, T4_TOP), (side * HEADX, T4_TOP - 0.25)
-    s.d.polygon([s.U(x + px, y, pz) for px, pz in (A, B, C, D)], fill=(8, 8, 8, 255))
-
 def cluster(s, x, y, labels=True, lsize=22, gap=10, shadow=True):
     if shadow:
         for cx in (x - T13X, x, x + T13X): s.shadow_target(cx, y)
@@ -55,7 +49,6 @@ def cluster(s, x, y, labels=True, lsize=22, gap=10, shadow=True):
     put(s, pa, x, y, T2_TOP)                                       # T2 at the back
     put(s, pa, x - T13X, y, SH + HEAD); put(s, pa, x + T13X, y, SH + HEAD)
     put(s, ns_face_art(), x, y, NS_TOP)                            # the no-shoot over T1, T3 and T2's bottom
-    wedge(s, x, y, -1); wedge(s, x, y, 1)
     put(s, pa, x, y, T4_TOP)                                       # T4 in front
     if labels:
         f = F(lsize)
