@@ -80,7 +80,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Life's Little Problems (CM 09-10)
 - [x] Down The Middle (CM 13-02)
 - [x] Tick-Tock (CM 13-05)
-- [~] Too Close For Comfort (CM 13-06)
+- [x] Too Close For Comfort (CM 13-06)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -383,3 +383,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-20: 13-05 per user: removed the black wedges from the no-shoot (interpretation 3 withdrawn); it now matches every other no-shoot in the app. The user explained that the black wedges in USPSA build briefs are the briefs' symbol for a no-shoot, not hard cover; rule added to the QC skill. Awaiting user review.
 - 2026-10-20: User approved CM 13-05 Tick-Tock, including the no-shoot's shoulders level with T1's and T3's and the table in front of Box A. Marked QC-complete.
 - 2026-10-20: CM 13-06 Too Close For Comfort built for review (Virginia Count, 10 rounds, 50 points, 5 USPSA targets, best 2 hits per target, audible start; standing in the shooting box facing downrange, hands relaxed at sides; one round each, mandatory reload, one round each). Scorecard (10 rounds, a penalty counts as a round), course of fire, start positions, loadout (5 + reload of 5), setup notes, and one whole-stage drawing (`tools/setup-graphics/g1306_too_close_for_comfort.py`, drawn with dep=1.0 so the three rows stay apart; the side-to-side dimensions run above each row with their guides passing behind the targets). New in `scene.py`: hard cover 'body' (the whole body below the head). Printed numbers kept as printed: T1/T5 row 32 ft from the box, T2/T4 row 11 ft in front of it, T3 17 ft in front of it (21 ft and 15 ft from the box); T1 and T5 9 ft, T2 and T4 4 ft either side of the centerline; box 3 ft x 3 ft. Interpretations flagged for the user: (1) T3 is drawn black except its head in the brief, read as hard cover over its whole body, leaving only the head to score; (2) the 9 ft and 4 ft run to each target's inside stand leg; (3) T3 stands on the centerline; (4) the box is centered on the centerline, distances from its up-range edge; (5) target heights are not printed, so the standard art is used and no height is written; (6) no loadout printed, so 5 + a reload of 5 is shown. HHFs were already preloaded. Awaiting user review.
+- 2026-10-20: User approved CM 13-06 Too Close For Comfort, including T3 as a head-only target (body hard cover). Marked QC-complete. The 13-series (13-02, 13-04, 13-05, 13-06) is complete.
