@@ -170,6 +170,21 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '18-03': {
+    description: 'USPSA classifier 18-03. A 24-round, 120-point, two-string Virginia Count stage at six IPSC Classic targets, shot from three boxes: freestyle, then strong hand only, then freestyle, then weak hand only.',
+    rounds: 24,
+    points: 120,
+    method: 'Virginia Count',
+    bestHits: 4,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, from Box A, engage each target with only one round each, freestyle. Perform a mandatory reload, then engage each target with only one round each from Box B, strong hand only.\n\nString 2: On the audible start signal, from Box B, engage each target with only one round each, freestyle. Perform a mandatory reload, then engage each target with only one round each from Box C, weak hand only.',
+    startPosition: 'Handgun: standing inside the string\'s starting box (A for string 1, B for string 2), facing downrange, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing inside the string\'s starting box, facing downrange, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
+    setupNotes: 'All targets are 5 feet high at the top.',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1 (Box A)', rounds: 6 }, { label: 'Reload (Box B)', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1 (Box B)', rounds: 6 }, { label: 'Reload (Box C)', rounds: 6 }] },
+    ],
+  },
   '13-06': {
     description: 'USPSA classifier 13-06. A 10-round, 50-point Virginia Count stage fired from a 3×3-foot box at five USPSA targets in three rows, one of them a head-only target: one round each, a mandatory reload, then one round each again.',
     rounds: 10,
