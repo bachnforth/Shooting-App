@@ -3,7 +3,7 @@
 # Printed numbers kept as printed: target row 27 ft from Box A's up-range edge; Box B's and Box C's up-range edges 6 ft and 12 ft up-range of
 # that line; Box A's right edge 4.5 ft left of the centerline and Box C's left edge 4.5 ft right of it; boxes 3 ft x 3 ft; Classic targets
 # 5 ft high at the top; the outer pairs 4 in apart, 4 ft from the centre pair, the centre pair 2 ft apart with the centerline 1 ft from each.
-# Interpretations (see QC_TRACKER.md): all target spacings are plate edge to plate edge; Box B is centered on the centerline.
+# Interpretations (see QC_TRACKER.md): all target spacings are target edge to target edge; Box B is centered on the centerline.
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 W = 113 * 1.9 / 125                          # a Classic plate's width in feet (as drawn; the app draws it as wide as the metric plate)
@@ -36,7 +36,7 @@ o.d.text((14, o.H - 16), 'The target row is enlarged below.', font=F(14), fill=g
 # ---------------- target row, enlarged (front view) ----------------
 e = Scene(330, 27, 330, 270, 'Target row, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-11.6, 0, 0), *e.U(11.6, 0, 0)), fill=(120, 140, 132), width=2)
-e.d.line((*e.U(0, 0, 0), *e.U(0, 0, 7.0)), fill=(150, 160, 154, 170), width=1)
+e.d.line((*e.U(0, 0, 0), *e.U(0, 0, 5.95)), fill=(150, 160, 154, 170), width=1)   # the centerline, up to the 1 ft arrows
 for x in XS: e.classic(x, 0, '')
 def hdim(x0, x1, z, label, gz0=3.9, side=None):
     for xx in (x0, x1):
@@ -50,6 +50,7 @@ def hdim(x0, x1, z, label, gz0=3.9, side=None):
     else: e.d.text(((ax + bx) / 2, ay - 8), label, font=F(16), fill=amber, anchor='mb')
 hdim(-C3 + W / 2, -C2 - W / 2, 5.7, '4 in'); hdim(C2 + W / 2, C3 - W / 2, 5.7, '4 in')
 hdim(-C2 + W / 2, -C1 - W / 2, 5.7, '4 ft'); hdim(C1 + W / 2, C2 - W / 2, 5.7, '4 ft')
-hdim(-1.0, 1.0, 5.7, '2 ft', side='l'); hdim(0.0, 1.0, 6.5, '1 ft', gz0=5.9, side='r')   # labels beside their arrows, off the centerline
-e.d.text((14, e.H - 16), 'Front view. Spacings are plate edge to plate edge.', font=F(14), fill=gray, anchor='lm')
+# the centre gap: two 1 ft arrows meeting at the centerline, and the whole 2 ft gap above them
+hdim(-1.0, 0.0, 5.7, '1 ft', side='l'); hdim(0.0, 1.0, 5.7, '1 ft', side='r'); hdim(-1.0, 1.0, 6.6, '2 ft')
+e.d.text((14, e.H - 16), 'Front view. Spacings are target edge to target edge.', font=F(14), fill=gray, anchor='lm')
 stack([o.img, e.img], 'assets/ui/uspsa-18-03-setup.png')
