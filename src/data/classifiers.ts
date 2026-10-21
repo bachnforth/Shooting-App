@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '18-05': {
+    description: 'USPSA classifier 18-05. A 16-round, 80-point Comstock speed shoot from a 3×3-foot box: two arrays, two hard-covered targets with four mini-poppers or four targets two of them behind no-shoots, with a mandatory reload between them.',
+    rounds: 16,
+    points: 80,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, from within the box, engage T1, T2 and P1 through P4, or T3 through T6; perform a mandatory reload between the arrays, then engage the remaining targets. The arrays may be engaged in either order.',
+    startPosition: 'Handgun: standing inside the box, wrists below the belt; gun loaded and holstered.\n\nPCC: standing inside the box, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
+    setupNotes: 'All targets are 5 feet high at the top. T1\'s and T2\'s hard cover is set to both edges of the A zone. On T4 and T5 the no-shoot\'s left edge lines up with the left edge of the target\'s A zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (first array)', rounds: 8 }, { label: 'Reload (second array)', rounds: 8 }] }],
+  },
   '18-03': {
     description: 'USPSA classifier 18-03. A 24-round, 120-point, two-string Virginia Count stage at six IPSC Classic targets, shot from three boxes: freestyle, then strong hand only, then freestyle, then weak hand only.',
     rounds: 24,

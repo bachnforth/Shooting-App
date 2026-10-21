@@ -127,6 +127,7 @@ const classifier0604Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier0605Config: AssessmentConfig = { ...classifier2502Config, title: 'Fluffy\'s Revenge 2', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const classifier0610Config: AssessmentConfig = { ...classifier2502Config, title: 'Steely Speed VII', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30 };
 const classifier0803Config: AssessmentConfig = { ...classifier2502Config, title: 'Six', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30 };
+const classifier1805Config: AssessmentConfig = { ...classifier2502Config, title: 'No Need To Believe In Either Side', stages: [{ stage: 1, rounds: 16, label: '' }], totalRounds: 16, maxPoints: 80 };
 const classifier0910Config: AssessmentConfig = { ...classifier2502Config, title: 'Life\'s Little Problems', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier2501Config: AssessmentConfig = { ...classifier2502Config, title: 'Return to Monke', stages: [{ stage: 1, rounds: 19, label: '' }], totalRounds: 19, maxPoints: 95 };
 const classifier2503Config: AssessmentConfig = { ...classifier2502Config, title: 'Let Him Cook' };
@@ -154,6 +155,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-13-05') return classifier1305Config;
   if (drill?.id === 'uspsa-classifier-13-06') return classifier1306Config;
   if (drill?.id === 'uspsa-classifier-18-03') return classifier1803Config;
+  if (drill?.id === 'uspsa-classifier-18-05') return classifier1805Config;
   if (drill?.id === 'uspsa-classifier-25-02') return classifier2502Config;
   if (drill?.id === 'uspsa-classifier-25-01') return classifier2501Config;
   if (drill?.id === 'uspsa-classifier-25-05') return classifier2505Config;
