@@ -81,7 +81,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Down The Middle (CM 13-02)
 - [x] Tick-Tock (CM 13-05)
 - [x] Too Close For Comfort (CM 13-06)
-- [~] We Play Games (CM 18-03)
+- [x] We Play Games (CM 18-03)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -387,3 +387,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-20: User approved CM 13-06 Too Close For Comfort, including T3 as a head-only target (body hard cover). Marked QC-complete. The 13-series (13-02, 13-04, 13-05, 13-06) is complete.
 - 2026-10-20: CM 18-03 We Play Games built for review (Virginia Count, 24 rounds, 120 points, two strings of 12, 6 IPSC Classic targets, best 4 hits per target, audible start; string 1 freestyle from Box A, mandatory reload, strong hand from Box B; string 2 freestyle from Box B, mandatory reload, weak hand from Box C). Two-string scorecard (a penalty counts as a round), course of fire, start positions, loadout per string (6 + reload of 6), setup notes, and two drawings (`tools/setup-graphics/g1803_we_play_games.py`): the whole stage, then the target row enlarged as a front view so the 4 in gaps can be dimensioned. Printed numbers kept as printed: target row 27 ft from Box A's up-range edge; Box B's and Box C's up-range edges 6 ft and 12 ft up-range of that line; Box A's right edge 4.5 ft left of the centerline and Box C's left edge 4.5 ft right of it; boxes 3 ft x 3 ft; targets 5 ft high at the top; outer pairs 4 in apart and 4 ft from the centre pair; centre pair 2 ft apart, centerline 1 ft from each. Interpretations flagged for the user: (1) all target spacings are plate edge to plate edge (the brief's guide lines touch the plates' sides); (2) Box B is centered on the centerline; (3) the brief does not number the targets, so the drawing does not either; (4) PCC strong/weak-hand strings are not addressed in the brief, so no PCC change is written; (5) no loadout printed, so each string shows 6 + a reload of 6. HHFs were already preloaded. Awaiting user review.
 - 2026-10-21: 18-03 per user: the centre-gap dimensions made clearer in the enlarged row: two 1 ft arrows meet at the centerline (labels outside them), with one 2 ft arrow spanning the whole gap above; the centerline stops at the 1 ft arrows. Caption now says "target edge to target edge" ("plate edge" retired; wording rule added to the QC skill). Awaiting user review.
+- 2026-10-21: User approved CM 18-03 We Play Games. Marked QC-complete.
