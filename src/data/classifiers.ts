@@ -170,6 +170,21 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '18-09': {
+    description: 'USPSA classifier 18-09. A 24-round, 120-point, two-string Virginia Count stage from a long, narrow shooting area between four walls: any three targets twice each, a mandatory reload, then the other three twice each.',
+    rounds: 24,
+    points: 120,
+    method: 'Virginia Count',
+    bestHits: 4,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, from within the shooting area, engage any 3 targets with only 2 rounds each, perform a mandatory reload, and engage the remaining 3 targets with only 2 rounds each.\n\nString 2: The same as string 1.',
+    startPosition: 'Handgun: standing inside the shooting area, heels on the rear fault line for string 1 and toes on the front fault line for string 2, wrists below the belt; gun loaded and holstered.\n\nPCC: the same positions, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
+    setupNotes: 'All targets are 5 feet high at the top. The far pair of targets are 4 inches apart, centered on the centerline.',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
+    ],
+  },
   '18-08': {
     description: 'USPSA classifier 18-08. A 16-round, 80-point, two-string Virginia Count stage at two identical four-target arrays, each shot from its own box, with a mandatory reload between arrays.',
     rounds: 16,

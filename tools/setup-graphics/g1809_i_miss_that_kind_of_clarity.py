@@ -1,0 +1,47 @@
+# CM 18-09 I Miss That Kind of Clarity. Built on scene.py: one whole-stage drawing at true height.
+# Feet: x across the range with the centerline at 0, y up-range from the shooting area's rear fault line.
+# Printed numbers kept as printed (the brief's plan view): shooting area 4 ft wide x 16 ft deep; walls 4 ft wide (at least 6 ft tall): one
+# each side along the front fault line, from 4 ft out to the area's edge, and one each side running 4 ft back from the outer end; the near
+# pair of targets 3 ft up-range of the front line, in line with the walls' outer ends; the side targets 2 ft outside the side walls, level with
+# the front line; the far pair 24 ft up-range of the front line, 4 in apart on the centerline; targets 5 ft high at the top.
+# Interpretations (see QC_TRACKER.md): the near pair face the front centre of the shooting area and the side targets the rear centre (the
+# brief's dashed lines), drawn with the canted art; the side targets' 2 ft and the near pair's line-up are to the target's centre; walls 6 ft.
+import sys; sys.path.insert(0, 'tools/setup-graphics')
+from scene import *
+HALF = 56.5 / 125 * 1.9
+GUIDE = (150, 160, 154, 200)
+FRONT, NEAR, FAR = 16, 19, 40
+
+def aim(s, p, q):                            # dotted line from a turned target to the point it faces
+    (ax, ay), (bx, by) = s.U(*p), s.U(*q); L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
+    for i in range(int((L - 20) // 18) + 1):
+        px, py = ax + ux * (16 + i * 18), ay + uy * (16 + i * 18); s.d.ellipse((px - 2, py - 2, px + 2, py + 2), fill=(222, 224, 218, 170))
+    s.d.ellipse((bx - 4, by - 4, bx + 4, by + 4), fill=light)
+
+o = Scene(760, 17, 352, 715, YO=-3, zs=1.0, tw=1.9)
+o.grid(-12, 12, -3, 42)
+o.area([(-2, 0), (2, 0), (2, FRONT), (-2, FRONT)])
+o.label((0, 9.6), 'Shooting', size=15, col=gray); o.label((0, 8.3), 'area', size=15, col=gray)   # clear of the dotted lines
+o.dashed((0, FRONT + 0.2), (0, FAR - 0.4), col=(150, 160, 154, 170))
+for sx in (-1, 1):
+    aim(o, (sx * 6, NEAR), (0, FRONT)); aim(o, (sx * 8, FRONT), (0, 0))
+# guides drawn first so they pass behind the targets
+o.dashed((2.2, FRONT), (14.0, FRONT), col=GUIDE); o.dashed((6.6, NEAR), (11.0, NEAR), col=GUIDE); o.dashed((1.2, FAR), (14.0, FAR), col=GUIDE)
+o.dashed((2.2, 0), (11.0, 0), col=GUIDE)
+for x in (-(2 / 12 + HALF), 2 / 12 + HALF): o.target(x, FAR, '')
+o.target(-6, NEAR, '', cant='R'); o.target(6, NEAR, '', cant='L')
+for w in ((-6, 12, -6, FRONT), (6, 12, 6, FRONT), (-6, FRONT, -2, FRONT), (2, FRONT, 6, FRONT)): o.wall(*w, h=6, a=110, shadow=False)
+o.target(-8, FRONT, '', cant='R'); o.target(8, FRONT, '', cant='L')
+# dimensions
+o.arrow((10.6, 0.3), (10.6, FRONT - 0.3)); o.label((11.0, FRONT / 2), '16 ft', 'lm')
+o.arrow((10.6, FRONT + 0.15), (10.6, NEAR - 0.15), sz=8); o.label((11.4, (FRONT + NEAR) / 2), '3 ft', 'lm', size=17)
+o.arrow((13.6, FRONT + 0.3), (13.6, FAR - 0.3)); o.label((14.0, 28), '24 ft', 'lm')
+o.dashed((-2, 0), (-2, -1.8)); o.dashed((2, 0), (2, -1.8)); o.arrow((-1.92, -1.4), (1.92, -1.4)); o.label((0, -2.3), '4 ft', size=18)
+for sx in (-1, 1):
+    o.dashed((sx * 6, 12), (sx * 6, 10.4))
+    o.arrow((sx * 2.08, 10.8), (sx * 5.92, 10.8)); o.label((sx * 4, 10.0), '4 ft', size=18)
+    o.dashed((sx * 8, FRONT), (sx * 8, 13.0))
+    o.arrow((sx * 6.08, 13.4), (sx * 7.92, 13.4), sz=8); o.label((sx * 8.4, 13.4), '2 ft', 'rm' if sx < 0 else 'lm', size=16)
+o.d.text((14, o.H - 36), 'Walls are 4 ft wide and 6 ft tall. Dotted lines show where the turned targets point.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'The near targets stand in line with the walls’ outer ends.', font=F(14), fill=gray, anchor='lm')
+stack([o.img], 'assets/ui/uspsa-18-09-setup.png')
