@@ -170,6 +170,21 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '18-08': {
+    description: 'USPSA classifier 18-08. A 16-round, 80-point, two-string Virginia Count stage at two identical four-target arrays, each shot from its own box, with a mandatory reload between arrays.',
+    rounds: 16,
+    points: 80,
+    method: 'Virginia Count',
+    bestHits: 2,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, engage T1 through T4 from Box A with only one round per target, perform a mandatory reload, and engage T5 through T8 from Box B with only one round per target.\n\nString 2: On the audible start signal, engage T5 through T8 from Box B with only one round per target, perform a mandatory reload, and engage T1 through T4 from Box A with only one round per target.',
+    startPosition: 'Handgun: standing inside the string\'s starting box (A for string 1, B for string 2), facing uprange, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing inside the string\'s starting box, holding the loaded carbine, stock on belt, muzzle pointing downrange, safety on.',
+    setupNotes: 'All targets are 5 feet high at the top. The hard cover on T2, T3, T6 and T7 is set to the low corner and the low shoulder. On T4 and T8 the no-shoot\'s left edge lines up with the left edge of the target\'s A zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1 (Box A)', rounds: 4 }, { label: 'Reload (Box B)', rounds: 4 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1 (Box B)', rounds: 4 }, { label: 'Reload (Box A)', rounds: 4 }] },
+    ],
+  },
   '18-07': {
     description: 'USPSA classifier 18-07. An 8-round, 40-point Comstock speed shoot from a 3×3-foot box: three USPSA targets, one behind a no-shoot, and two mini-poppers, with a mandatory reload between the paper and the steel.',
     rounds: 8,
