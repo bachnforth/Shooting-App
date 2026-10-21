@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '18-07': {
+    description: 'USPSA classifier 18-07. An 8-round, 40-point Comstock speed shoot from a 3×3-foot box: three USPSA targets, one behind a no-shoot, and two mini-poppers, with a mandatory reload between the paper and the steel.',
+    rounds: 8,
+    points: 40,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, from within the box, engage T1 through T3 or P1 and P2, perform a mandatory reload, then engage the remaining targets.',
+    startPosition: 'Handgun: standing inside the box, facing downrange, wrists below the belt; gun loaded and holstered.\n\nPCC: standing inside the box, facing downrange, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
+    setupNotes: 'All targets are 5 feet high at the top. On T1 the no-shoot\'s left edge lines up with the left edge of the target\'s A zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Paper array', rounds: 6 }, { label: 'Steel array', rounds: 2 }] }],
+  },
   '18-05': {
     description: 'USPSA classifier 18-05. A 16-round, 80-point Comstock speed shoot from a 3×3-foot box: two arrays, two hard-covered targets with four mini-poppers or four targets two of them behind no-shoots, with a mandatory reload between them.',
     rounds: 16,
