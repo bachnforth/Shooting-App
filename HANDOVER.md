@@ -1,12 +1,16 @@
 # Shooting Repository App Handover
 
-Updated: 2026-10-17
+Updated: 2026-10-22
 
 ## Objective
 
 Continue building and quality-checking the offline-first shooting training app one drill, standard, or assessment at a time. Do not mark an item complete until the user explicitly approves it. Record every material revision and approval in `QC_TRACKER.md`.
 
 The next major design objective is to standardize range setup graphics across the entire app. Every drill, standard, and course of fire should ultimately have a setup presentation that resembles the approved assessment graphics described below.
+
+## Next session (start here)
+
+The classifier work goes in series order. Done: 03, 06, 08, 09, 13, 18 and 25. Next: the 19-series, starting with **19-01 HI Jinx**, then 19-02 and 19-04, then the 20-series (20-01, 20-02, 20-03), and on through the remaining 21-24 and 99 stages. For each stage: merge the branch into `main` (fast-forward) when the user says so, read the brief (`assets/resources/USPSA/NN-NN.pdf`, all pages: plan views and target/no-shoot detail pages often hold the measurements), build the drawing in `tools/setup-graphics/gNNNN_*.py`, add the `seriesDetails` entry, the scorecard config, the `SetupDiagram` entry and the `interactiveTrexAssessments` id, run the checks, publish the live copy, log in `QC_TRACKER.md`, and send the brief with the update. Read `.claude/skills/chuting-depot-qc/SKILL.md` first: it holds every rule the user has set (overlap check, notes only say what the drawing cannot, no-shoot wedges in briefs, measurements to stand legs or base bars, "target edge", and more).
 
 ## Current QC status
 
@@ -45,6 +49,17 @@ Forty-four items are approved and complete: thirteen non-classifier items plus 0
 - USPSA classifier 25-07 Absolute Cinema
 - USPSA classifier 25-08 We Lost Hero or Zero
 - USPSA classifier 25-09 Descent Into Madness
+- USPSA classifier 08-02 Steeler Standards
+- USPSA classifier 08-03 Six
+- USPSA classifier 09-10 Life's Little Problems
+- USPSA classifier 13-02 Down The Middle
+- USPSA classifier 13-05 Tick-Tock
+- USPSA classifier 13-06 Too Close For Comfort
+- USPSA classifier 18-03 We Play Games
+- USPSA classifier 18-05 No Need To Believe In Either Side
+- USPSA classifier 18-07 Someone Is Always Willing To Pay
+- USPSA classifier 18-08 The Condor
+- USPSA classifier 18-09 I Miss That Kind of Clarity
 
 P1T Elite Performance Standards, Raven Wing Limited Patch Standards, and IBX Pistol Standard have now been revised and are in review alongside Monsoon Tactical Mongolian Drill, AP Standards, and J3 Tactical Pistol Standards. Manzano Tactical 7-7-14 Drill remains in review while the user adds page 2 to its reference PDF. Do not mark any in-review item complete without explicit user approval. The Secondary Pistol source says 60 rounds in its header, but its written strings total 58. The user explicitly approved the app's written-string-based 58-round implementation; retain the discrepancy note for provenance.
 
