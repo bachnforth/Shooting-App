@@ -491,10 +491,14 @@ class Scene:
         s.d.line((cx - hw, cy - hh, cx + hw, cy + hh), fill=amber, width=6); s.d.line((cx + hw, cy - hh, cx - hw, cy + hh), fill=amber, width=6)
         if label: s.d.text((bx + label_dx, by - sp.height - 16), label, font=F(22), fill=amber, anchor='mm')
 
-    def ns_face(s, x, y, drop=0.0):
+    def ns_face(s, x, y, drop=0.0, inverted=False):
         """03-03: a white no-shoot stapled over two neighbouring targets. Only the face (head box and body) is drawn, with no stand,
-        at the same size and shoulder height as the target art standing at (x, y). Draw it after the two targets."""
+        at the same size and shoulder height as the target art standing at (x, y). Draw it after the two targets. inverted=True hangs it
+        upside down (19-01): the head box points down and the flat base becomes the top edge, at the height the head top would have had."""
         art = ns_face_art()
+        if inverted:                                              # flip only the plate (rows 5 to 106), so its top edge stays on row 5
+            flipped = Image.new('RGBA', art.size, (0, 0, 0, 0))
+            flipped.paste(art.crop((0, 5, art.width, 107)).transpose(Image.FLIP_TOP_BOTTOM), (0, 5)); art = flipped
         ww = int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)
         sp = art.resize((ww, s.TH), Image.LANCZOS)
         bx, by = s.U(x, y); by += int(drop * s.zs * s.S)          # drop: level with a target whose shoulders are lowered the same amount

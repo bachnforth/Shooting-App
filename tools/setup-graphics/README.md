@@ -5,7 +5,7 @@ Python scripts (Pillow) that draw the classifier setup graphics in `assets/ui/`.
 
 - `angled.py`: reusable angled views drawn from the same feet-based layout as the plan view. Use `render_oblique` (parallel projection: true-size shapes, solid wall slabs, tight crop; this is the clean look) for every stage that has walls or other vision barriers. `render_angled` (perspective camera) is kept for reference but looks busier.
 - `g2503_let_him_cook.py`: angled view, to-scale plan, and an enlarged numbered measurement panel. The best template for new stages.
-- `g1901_hi_jinx.py`: a single wall, one target row with stand-less no-shoots over the end targets, and a front-view enlargement for the edge-to-edge gaps; a compact template for open-floor stages.
+- `g1901_hi_jinx.py`: a single wall, one target row with upside-down stand-less no-shoots (`ns_face(..., inverted=True)`) over the end targets, and a front-view enlargement for the edge-to-edge gaps; a compact template for open-floor stages.
 - `g2502_look_at_me.py`, `g0309_on_the_move.py`: earlier graphics (25-02 builds its own plan and enlarged panel; 03-09 follows the brief's oblique layout).
 
 Method: map the brief's perspective drawing to feet by fitting a homography to the floor outline's known dimensions, then check every printed measurement against the result.

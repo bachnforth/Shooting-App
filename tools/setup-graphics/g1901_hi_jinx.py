@@ -6,6 +6,7 @@
 # Interpretations (see QC_TRACKER.md): the wall is 8 ft wide and 6 ft tall, centred on the centerline; the 4 ft gap is centred on the
 # centerline; the shooting area is centred on it and the 33 ft runs from its front edge; each no-shoot is centred on its target with its
 # top 1.25 ft below the target's top, as on 18-05 and 18-08 (the bottom of the target's lettering).
+# The no-shoots hang upside down, head box at the bottom (the brief's picture; user, 2026-10-22).
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 HALF = 56.5 / 125 * 1.9
@@ -17,7 +18,7 @@ NAMES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6']
 
 def row(s, y, labels=True):
     for x, n in zip(XS, NAMES): s.target(x, y, n if labels else '')
-    for x in (XS[0], XS[5]): s.ns_face(x, y, drop=1.25)
+    for x in (XS[0], XS[5]): s.ns_face(x, y, drop=1.25, inverted=True)
 
 # ---------------- whole stage ----------------
 o = Scene(735, 17, 352, 668, YO=-6, zs=1.0, tw=1.9)
