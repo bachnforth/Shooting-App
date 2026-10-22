@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '19-01': {
+    description: 'USPSA classifier 19-01. A 12-round, 60-point Comstock speed shoot from a wide shooting area: six USPSA targets in a row behind a single wall, the two end targets partly covered by no-shoots.',
+    rounds: 12,
+    points: 60,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
+    startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area, holding the loaded carbine, safety on, stock on belt, muzzle pointing downrange.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T1 and T6 the no-shoot\'s top lines up with the bottom of the letter "A" on the target.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 12 }] }],
+  },
   '18-09': {
     description: 'USPSA classifier 18-09. A 24-round, 120-point, two-string Virginia Count stage from a long, narrow shooting area between four walls: any three targets twice each, a mandatory reload, then the other three twice each.',
     rounds: 24,
