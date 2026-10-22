@@ -504,6 +504,21 @@ class Scene:
         bx, by = s.U(x, y); by += int(drop * s.zs * s.S)          # drop: level with a target whose shoulders are lowered the same amount
         s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
 
+    def classic_face(s, x, y, drop=0.0):
+        """19-02: a white Classic no-shoot stapled over a Classic target, with no stand of its own: the white Classic plate only, the same
+        size as the Classic art standing at (x, y), its top lowered by drop (ft). Draw it after the target it covers."""
+        import numpy as np
+        art = make_classic_sprite(white=True)
+        X0, PW, Y0, PH = 5, 113, 5, 87.6
+        P = lambda u, v: (X0 + u * PW, Y0 + v * PH)
+        m = Image.new('L', art.size, 0)
+        ImageDraw.Draw(m).polygon([P(.334, 0), P(.666, 0), P(1, .327), P(1, .666), P(.666, 1), P(.334, 1), P(0, .666), P(0, .327)], fill=255, outline=255)
+        face = art.copy(); a_ = np.array(face); a_[np.array(m) == 0] = 0; face = Image.fromarray(a_, 'RGBA')
+        ww = int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)
+        sp = face.resize((ww, s.TH), Image.LANCZOS)
+        bx, by = s.U(x, y); by += int(drop * s.zs * s.S)
+        s.img.paste(sp, (int(bx - sp.width / 2), int(by - sp.height)), sp)
+
     def wall(s, x0, y0, x1, y1, h=6, a=235, shadow=True):
         if shadow: s.shadow_wall(x0, y0, x1, y1)
         q = [s.U(x0, y0), s.U(x1, y1), s.U(x1, y1, h), s.U(x0, y0, h)]
