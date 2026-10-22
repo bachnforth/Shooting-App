@@ -86,7 +86,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Someone Is Always Willing To Pay (CM 18-07)
 - [x] The Condor (CM 18-08)
 - [x] I Miss That Kind of Clarity (CM 18-09)
-- [~] HI Jinx (CM 19-01)
+- [x] HI Jinx (CM 19-01)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -406,3 +406,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-22: 19-01 per user: the no-shoots over T1 and T6 now hang upside down (head box pointing down), as the brief's picture shows; their top edge (the no-shoot's flat base) stays 1.25 ft below the target's top. Added an `inverted` option to the shared stand-less no-shoot (`Scene.ns_face`). Awaiting user review.
 - 2026-10-22: 19-01 per user (grey showing behind the no-shoots' shoulders): that grey was T1's and T6's stand crossbar, which sat just under the upside-down no-shoot's body, beside its head box. Those two stands now have their crossbar lower, below the no-shoot (new `bar_low` option on `Scene.target`); presentation only. The grey above the no-shoot's angled top corners is the target behind it, as in the brief's picture. Awaiting user review.
 - 2026-10-22: 19-01 per user: crossbar change undone (the user had not realized the grey was the stand crossbar). T1's and T6's crossbars are back at the standard height; the drawing is the same as with the upside-down no-shoots. Awaiting user review.
+- 2026-10-22: User approved CM 19-01 HI Jinx, including the upside-down no-shoots over T1 and T6 and the 8 ft wide, 6 ft tall wall. Marked QC-complete.
