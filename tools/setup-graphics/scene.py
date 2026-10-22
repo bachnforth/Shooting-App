@@ -419,7 +419,7 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None, bar_low=False):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
         if cant:                                       # a turned target: the canted T.REX art ('R' faces right, 'L' faces left)
@@ -451,9 +451,6 @@ class Scene:
             return
         if shadow: s.shadow_target(x, y)
         art = make_stack_sprite() if cover == 'stack' else make_ns_sprite(cover[-1]) if cover in ('nsR', 'nsL') else make_sprite(cover, inverted, ns_white)
-        if bar_low:                                    # 19-01: the stand's crossbar moved down (art rows 132-151 -> 166-185), clear of an
-            art = art.copy(); bar = art.crop((23, 132, 101, 152))   # upside-down no-shoot hanging over the target
-            art.paste(Image.new('RGBA', bar.size, (0, 0, 0, 0)), (23, 132)); art.paste(bar, (23, 166))
         hh = int(s.TH * art.size[1] / tg.size[1])
         ww = (int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)) * 1.0
         sp = art.resize((max(8, int(ww * squash * art.size[0] / tg.size[0])), hh), Image.LANCZOS)

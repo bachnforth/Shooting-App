@@ -17,7 +17,7 @@ XS = [t1, t2, t3, -t3, -t2, -t1]
 NAMES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6']
 
 def row(s, y, labels=True):
-    for i, (x, n) in enumerate(zip(XS, NAMES)): s.target(x, y, n if labels else '', bar_low=i in (0, 5))   # crossbar below the no-shoot
+    for x, n in zip(XS, NAMES): s.target(x, y, n if labels else '')
     for x in (XS[0], XS[5]): s.ns_face(x, y, drop=1.25, inverted=True)
 
 # ---------------- whole stage ----------------
