@@ -436,7 +436,8 @@ class Scene:
             lift = int(19 * ky * float(back_foot))     # back_foot=0.5 places the stand by the middle of its base
             sx_, sy_ = 0.0, lift
             if anchor:                                 # anchor=(ax, ay): put this pixel of the (unmirrored, unpadded) canted art on (x, y)
-                sx_ = sp.width / 2 - (anchor[0] + CANT_PAD) * kx; sy_ = sp.height - anchor[1] * ky
+                ax_ = anchor[0] if cant != 'L' else cant_art.width - 1 - anchor[0]   # 'L' art is the mirror image
+                sx_ = sp.width / 2 - (ax_ + CANT_PAD) * kx; sy_ = sp.height - anchor[1] * ky
             if shadow:                                 # the shadow moves with the stand: (sx_, sy_) on screen back to feet on the floor
                 (ux0, uy0), (ux1, uy1), (ux2, uy2) = s.U(0, 0), s.U(1, 0), s.U(0, 1)
                 fy = sy_ / (uy0 - uy2); fx = (sx_ + fy * (ux2 - ux0)) / (ux1 - ux0)

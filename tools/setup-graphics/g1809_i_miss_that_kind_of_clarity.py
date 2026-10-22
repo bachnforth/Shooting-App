@@ -5,7 +5,8 @@
 # pair of targets 3 ft up-range of the front line, in line with the walls' outer ends; the side targets 2 ft outside the side walls, level with
 # the front line; the far pair 24 ft up-range of the front line, 4 in apart on the centerline; targets 5 ft high at the top.
 # Interpretations (see QC_TRACKER.md): the near pair face the front centre of the shooting area and the side targets the rear centre (the
-# brief's dashed lines), drawn with the canted art; the side targets' 2 ft and the near pair's line-up are to the target's centre; walls 6 ft.
+# brief's dashed lines), drawn with the canted art; walls 6 ft. The side targets' 2 ft is to their inside stand leg and the near pair's
+# outer leg stands on the line of the wall's end (user, 2026-10-22, from the plan view).
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 HALF = 56.5 / 125 * 1.9
@@ -29,9 +30,11 @@ for sx in (-1, 1):
 o.dashed((2.2, FRONT), (14.0, FRONT), col=GUIDE); o.dashed((6.6, NEAR), (11.0, NEAR), col=GUIDE); o.dashed((1.2, FAR), (14.0, FAR), col=GUIDE)
 o.dashed((2.2, 0), (11.0, 0), col=GUIDE)
 for x in (-(2 / 12 + HALF), 2 / 12 + HALF): o.target(x, FAR, '')
-o.target(-6, NEAR, '', cant='R'); o.target(6, NEAR, '', cant='L')
+# placed by their stand legs (the brief's plan view): the near pair's outer leg on the line of the wall's outer end, 3 ft past the front line;
+# the side targets' inner leg 2 ft outside the side wall, level with the front line ((104, 145) / (16, 157): the canted art's base-bar ends)
+o.target(-6, NEAR, '', cant='R', anchor=(16, 157)); o.target(6, NEAR, '', cant='L', anchor=(16, 157))
 for w in ((-6, 12, -6, FRONT), (6, 12, 6, FRONT), (-6, FRONT, -2, FRONT), (2, FRONT, 6, FRONT)): o.wall(*w, h=6, a=110, shadow=False)
-o.target(-8, FRONT, '', cant='R'); o.target(8, FRONT, '', cant='L')
+o.target(-8, FRONT, '', cant='R', anchor=(104, 145)); o.target(8, FRONT, '', cant='L', anchor=(104, 145))
 # dimensions
 o.arrow((10.6, 0.3), (10.6, FRONT - 0.3)); o.label((11.0, FRONT / 2), '16 ft', 'lm')
 o.arrow((10.6, FRONT + 0.15), (10.6, NEAR - 0.15), sz=8); o.label((11.4, (FRONT + NEAR) / 2), '3 ft', 'lm', size=17)
