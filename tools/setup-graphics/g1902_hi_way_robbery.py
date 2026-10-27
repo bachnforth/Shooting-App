@@ -62,5 +62,6 @@ def hdim(x0, x1, z, label):
     e.head((ax + 1, ay), (bx, by), amber, 8); e.head((bx - 1, by), (ax, ay), amber, 8)
     e.d.text(((ax + bx) / 2, ay - 8), label, font=F(16), fill=amber, anchor='mb')
 hdim(P1 + TAB, P2 - TAB, 2.9, '1 ft'); hdim(P2 + TAB, 0, 2.9, '1 ft')
-e.d.text((14, e.H - 16), 'Front view. Spacings are base edge to base edge; P3 and P4 mirror P2 and P1.', font=F(14), fill=gray, anchor='lm')
+hdim(0, -P2 - TAB, 2.9, '1 ft'); hdim(-P2 + TAB, -P1 - TAB, 2.9, '1 ft')          # the right side, mirrored
+e.d.text((14, e.H - 16), 'Front view. Spacings are base edge to base edge.', font=F(14), fill=gray, anchor='lm')
 stack([o.img, e.img], 'assets/ui/uspsa-19-02-setup.png')
