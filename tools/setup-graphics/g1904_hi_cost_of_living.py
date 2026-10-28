@@ -56,7 +56,7 @@ t67(o, X67, Y67)
 o.target(X3, Y34, '', cover='rside'); o.target(X4, Y34, '', cover='left')
 for x, n in ((X3, 'T3'), (X4, 'T4')):
     px, py = o.U(x, Y34, 5.2); o.d.text((px, py - 14), n, font=F(22), fill=light, anchor='mm')
-o.wall(FW0, FW_Y, *DW, h=6, a=215); o.wall(FW0, FW_Y, FW1, FW_Y, h=6, a=120); o.wall(4, 8.5, 8, 8.5, h=6, a=215)
+o.wall(FW0, FW_Y, *DW, h=6, a=215); o.wall(FW0, FW_Y, FW1, FW_Y, h=6, a=215); o.wall(4, 8.5, 8, 8.5, h=6, a=215)
 # dimensions
 o.arrow((-14.0, Y1 + 0.3), (-14.0, ROW2 - 0.3)); o.label((-14.4, (Y1 + ROW2) / 2), '12 ft', 'rm', size=18)
 o.arrow((-0.15, 25.5), (X1 + LEG + 0.1, 25.5)); o.label(((X1 + LEG) / 2, 24.2), '11 ft', size=18)
@@ -72,7 +72,7 @@ o.arrow((0.1, 4.3), (FW1 - 0.1, 4.3), sz=8); o.label((1.5, 3.1), '3 ft', size=16
 o.dashed((-8, -4), (-8, -6.0)); o.dashed((8, -4), (8, -6.0)); o.arrow((-7.9, -5.6), (7.9, -5.6)); o.label((3.6, -6.6), '16 ft', size=18)
 o.dashed((-8.2, -4), (-10.4, -4)); o.dashed((-8.2, 0), (-10.4, 0)); o.arrow((-10.0, -3.8), (-10.0, -0.2), sz=8); o.label((-10.6, -2), '4 ft', 'rm', size=18)
 o.d.text((14, o.H - 36), 'The front and angled walls are 8 ft long; the right wall is 4 ft.', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'The special targets are enlarged below.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'The wall corner and the special targets are enlarged below.', font=F(14), fill=gray, anchor='lm')
 # ---------------- special targets, enlarged (front view) ----------------
 e = Scene(390, 52, 330, 336, 'T1, T3, T4, T6 and T7, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-6.2, 0, 0), *e.U(6.2, 0, 0)), fill=(120, 140, 132), width=2)
@@ -83,4 +83,20 @@ for x, n in ((-4.6, 'T1'), (-HALF - 0.08, 'T3'), (HALF + 0.08, 'T4'), (4.6, 'T6'
     px, py = e.U(x, 0, 5.0); e.d.text((px, py - 12), n, font=F(22), fill=light, anchor='mb')
 px, py = e.U(4.6 + HALF + 0.15, 0, 5.0 - T7_DROP - 1.3); e.d.text((px, py), 'T7', font=F(22), fill=light, anchor='lm')
 e.d.text((14, e.H - 16), 'Front view. T3 and T4 stand either side of the angled wall’s far end.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img], 'assets/ui/uspsa-19-04-setup.png')
+# ---------------- the wall corner, seen from higher up ----------------
+w = Scene(560, 30, 200, 505, 'Wall corner, seen from higher up', YO=5.0, zs=0.75, tw=1.9, dep=1.0)
+w.U = lambda x, y, z=0: (w.OX + (x + 0.45 * y) * w.S, w.OY - ((y - w.YO) * w.dep + z * w.zs) * w.S)   # seen from the left, so the angled wall faces us
+w.grid(-8, 6, 4, 16)
+w.target(X3, Y34, 'T3', cover='rside', dx=-8); w.target(X4, Y34, 'T4', cover='left', dx=8)
+w.wall(FW0, FW_Y, *DW, h=6, a=215); w.wall(FW0, FW_Y, FW1, FW_Y, h=6, a=215)
+a_, b_ = w.U(FW1, FW_Y, 6), w.U(*DW, 6)                     # the 9.5 ft, between the two walls' top corners (the brief's page 2)
+for p_ in (a_, b_): w.d.line((p_[0] - 6, p_[1] - 6, p_[0] + 6, p_[1] + 6), fill=(230, 70, 60), width=3); w.d.line((p_[0] - 6, p_[1] + 6, p_[0] + 6, p_[1] - 6), fill=(230, 70, 60), width=3)
+L = math.hypot(b_[0] - a_[0], b_[1] - a_[1]); ux, uy = (b_[0] - a_[0]) / L, (b_[1] - a_[1]) / L
+p0, p1 = (a_[0] + ux * 12, a_[1] + uy * 12), (b_[0] - ux * 12, b_[1] - uy * 12)
+w.d.line((*p0, *p1), fill=amber, width=3); w.head(p1, p0); w.head(p0, p1); w._segs.append((p0, p1, 'arrow', w._tick()))
+w.d.text(((a_[0] + b_[0]) / 2 + 14, (a_[1] + b_[1]) / 2 - 12), '9.5 ft', font=F(20), fill=amber, anchor='lb')
+fx, fy = w.U((FW0 + FW1) / 2, FW_Y, 0); w.d.text((fx, fy + 10), 'front wall', font=F(15), fill=gray, anchor='mt')
+(gx0, gy0), (gx1, gy1) = w.U(FW0, FW_Y, 6), w.U(*DW, 6)      # left of the angled wall's top edge, on open floor
+w.d.text((gx0 + 0.45 * (gx1 - gx0) - 12, gy0 + 0.45 * (gy1 - gy0)), 'angled wall', font=F(15), fill=gray, anchor='rm')
+w.d.text((14, w.H - 16), 'The 9.5 ft runs between the two walls’ top corners (red marks).', font=F(14), fill=gray, anchor='lm')
+stack([o.img, w.img, e.img], 'assets/ui/uspsa-19-04-setup.png')

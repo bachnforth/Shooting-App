@@ -178,7 +178,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
     startPosition: 'Handgun: standing inside the shooting area, heels touching the mark, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine, safety on, stock on belt, muzzle pointing downrange.',
-    setupNotes: 'All targets except T7 are 5 feet high at the top of the head. On T1 and T6 the no-shoot\'s top lines up with the top of the letter A in the target\'s lower A zone. T7\'s head top lines up with the C/D line of the no-shoot above it. T3\'s and T4\'s hard cover runs to the A-zone line. To set the angled wall, square the front wall first; the angled wall\'s far top corner is then 9.5 feet from the front wall\'s top right corner.',
+    setupNotes: 'All targets except T7 are 5 feet high at the top of the head. On T1 and T6 the no-shoot\'s top lines up with the top of the letter A in the target\'s lower A zone. T7\'s head top lines up with the C/D line of the no-shoot above it. T3\'s and T4\'s hard cover runs to the A-zone line. Square the front wall to the shooting area before measuring the 9.5 feet that sets the angled wall.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 14 }] }],
   },
   '19-02': {
