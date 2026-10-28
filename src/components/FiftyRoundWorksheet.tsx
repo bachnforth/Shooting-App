@@ -131,6 +131,7 @@ const classifier0610Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier0803Config: AssessmentConfig = { ...classifier2502Config, title: 'Six', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30 };
 const classifier1901Config: AssessmentConfig = { ...classifier2502Config, title: 'HI Jinx', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier1902Config: AssessmentConfig = { ...classifier2502Config, title: 'HI Way Robbery', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
+const classifier1904Config: AssessmentConfig = { ...classifier2502Config, title: 'HI Cost of Living', stages: [{ stage: 1, rounds: 14, label: '' }], totalRounds: 14, maxPoints: 70 };
 const classifier1805Config: AssessmentConfig = { ...classifier2502Config, title: 'No Need To Believe In Either Side', stages: [{ stage: 1, rounds: 16, label: '' }], totalRounds: 16, maxPoints: 80 };
 const classifier1807Config: AssessmentConfig = { ...classifier2502Config, title: 'Someone Is Always Willing To Pay', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const classifier0910Config: AssessmentConfig = { ...classifier2502Config, title: 'Life\'s Little Problems', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
@@ -160,6 +161,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-13-05') return classifier1305Config;
   if (drill?.id === 'uspsa-classifier-13-06') return classifier1306Config;
   if (drill?.id === 'uspsa-classifier-18-03') return classifier1803Config;
+  if (drill?.id === 'uspsa-classifier-19-04') return classifier1904Config;
   if (drill?.id === 'uspsa-classifier-19-02') return classifier1902Config;
   if (drill?.id === 'uspsa-classifier-19-01') return classifier1901Config;
   if (drill?.id === 'uspsa-classifier-18-05') return classifier1805Config;
