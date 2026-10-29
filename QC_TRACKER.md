@@ -88,7 +88,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] I Miss That Kind of Clarity (CM 18-09)
 - [x] HI Jinx (CM 19-01)
 - [x] HI Way Robbery (CM 19-02)
-- [~] HI Cost of Living (CM 19-04)
+- [x] HI Cost of Living (CM 19-04)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -417,3 +417,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-10-29: 19-04 per user: the user expected the two left walls to be perpendicular. Explained that with both walls 8 ft long, the brief's 9.5 ft corner-to-corner measurement only fits an angled wall about 17 degrees in from straight downrange (about 73 degrees to the front wall); perpendicular walls would measure 11.3 ft. The user chose to keep the brief's 9.5 ft. The wall-corner close-up is now a true top-down plan ("Wall corner, from above"), so the angle is drawn as it is, with a dashed "straight downrange" line for comparison, the 9.5 ft between the red corner marks, and T3/T4 either side of the angled wall's far end; the earlier view from the left exaggerated the angle. Presentation only. Awaiting user review.
 - 2026-10-29: 19-04 per user (the 11 ft read as ambiguous: its end sat by the T1 label and its guide was hidden behind T1): the 11 ft arrow now sits a little further back, so a visible dashed guide runs from it down to T1's inside stand leg; the T1 label moved under T1's feet; the 3 ft label (T2) moved to the right of its arrow. Presentation only. Awaiting user review.
 - 2026-10-29: 19-04 T6/T7: showed the user a preview of the current layout (A: no-shoot top 1 ft below the target's top on T1 and T6, T7's head 0.4 ft below the no-shoot's top on its C/D line) against the brief's picture (B: no-shoot top two-thirds down, T7's head 30% down the no-shoot). The user chose to keep A. No change to the drawing. Awaiting user review of 19-04.
+- 2026-10-29: User approved CM 19-04 HI Cost of Living, including the 30 ft from the front fault line, T3 and T4 either side of the angled wall's far end, the 9.5 ft angled wall, and the T6/T7 no-shoot layout. Marked QC-complete. The 19-series (19-01, 19-02, 19-04) is complete.
