@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '20-01': {
+    description: 'USPSA classifier 20-01. A 12-round, 60-point Comstock speed shoot from a wide shooting area: five USPSA targets in a row behind two L-shaped walls, the middle one partly covered by an upside-down no-shoot, and two full-size poppers beyond.',
+    rounds: 12,
+    points: 60,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
+    startPosition: 'Handgun: standing inside the shooting area, feet touching the start marks, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine, safety on, stock touching the belt, muzzle pointing generally downrange.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. The no-shoot\'s top edge is 5 inches below the top of T3\'s A zone.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 12 }] }],
+  },
   '19-04': {
     description: 'USPSA classifier 19-04. A 14-round, 70-point Comstock stage from a wide shooting area: seven USPSA targets around three walls, two with hard cover, two with upside-down no-shoots, and one set low below another.',
     rounds: 14,

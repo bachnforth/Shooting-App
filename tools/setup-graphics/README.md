@@ -5,6 +5,7 @@ Python scripts (Pillow) that draw the classifier setup graphics in `assets/ui/`.
 
 - `angled.py`: reusable angled views drawn from the same feet-based layout as the plan view. Use `render_oblique` (parallel projection: true-size shapes, solid wall slabs, tight crop; this is the clean look) for every stage that has walls or other vision barriers. `render_angled` (perspective camera) is kept for reference but looks busier.
 - `g2503_let_him_cook.py`: angled view, to-scale plan, and an enlarged numbered measurement panel. The best template for new stages.
+- `g2001_wish_you_were_here.py`: two L-shaped walls (front and downrange 8 ft sections), a target row with a tight middle group under an upside-down no-shoot, full-size poppers beyond, start X marks, and a front-view enlargement for the 1 ft spacings.
 - `g1904_hi_cost_of_living.py`: an angled wall set by a corner-to-corner distance, hard covers each side of a wall end, a low target under an upside-down no-shoot (target `drop`), and a front-view enlargement of the special targets.
 - `g1902_hi_way_robbery.py`: walls along the front and side fault lines, Classic targets with stand-less Classic no-shoots (`classic_face`), and a front-view mini-popper enlargement.
 - `g1901_hi_jinx.py`: a single wall, one target row with upside-down stand-less no-shoots (`ns_face(..., inverted=True)`) over the end targets, and a front-view enlargement for the edge-to-edge gaps; a compact template for open-floor stages.
