@@ -1,0 +1,51 @@
+# CM 20-02 Deja Vu. Built on scene.py: one oblique drawing of the whole stage.
+# Feet: x across the range with the centerline at 0, y up-range from the shooting area's front fault line.
+# Printed numbers kept as printed: shooting area 16 ft x 4 ft; wall sections 8 ft; T1 2 ft from T2 and T2 2 ft from the left downrange wall;
+# T3 4 ft beyond that wall's far end; T4 and T5 4 ft behind the far wall, T4's right leg in line with its left end and T5's left leg with
+# its right end; T6 4 ft out from the far right corner; targets 5 ft to the top; no-shoots upside down, 5 inches below the A-zone perforation.
+# Interpretations (see QC_TRACKER.md): the walls, read from the brief's picture and its 2 ft floor grid: front wall along the left half of
+# the front fault line; left wall running 8 ft downrange from its left end; right wall running 8 ft downrange from the area's front right
+# corner; far wall running 8 ft left from the right wall's far end (so it starts on the centerline). T1 and T2 stand level with the left
+# wall's far end; T3 is turned to face the shooting area (about 30 degrees), its stand's left end 2 ft right of the left wall's line; T6 is
+# level with the far wall; walls drawn 6 ft tall (no height printed); spacings run to stand legs.
+import sys; sys.path.insert(0, 'tools/setup-graphics')
+from scene import *
+HALF = 56.5 / 125 * 1.9
+LEG = 0.73
+GUIDE = (150, 160, 154, 200)
+X2 = -8 - 2 - LEG; X1 = X2 - 2 * LEG - 2                    # T2's right leg 2 ft from the left wall, T1's right leg 2 ft from T2's left leg
+X3L, Y3 = -6.2, 12                                           # T3: left end of its stand base
+X4, X5, Y45 = -LEG, 8 + LEG, 12
+X6, Y6 = 8 + 4 + LEG, 8
+NS_DROP = (TOP_OF_A - 5) * 5.2 / 207 + 5 / 12               # top of the body A zone plus 5 inches
+
+o = Scene(540, 20, 370, 470, YO=-6, dep=1.0, zs=0.6)
+o.grid(-18, 14, -6, 16)
+o.area([(-8, -4), (8, -4), (8, 0), (-8, 0)])
+o.label((2.6, -2), 'Shooting area', size=16, col=gray)
+# guides first, so they pass behind targets and walls
+for x in (X1 + LEG, X2 - LEG, X2 + LEG): o.dashed((x, Y6 - 0.2), (x, 6.6), col=GUIDE)
+o.dashed((-7.35, 8), (-6.2, 8), col=GUIDE); o.dashed((X3L - 0.2, Y3), (-7.0, Y3), col=GUIDE)   # the 8 ft line starts where it comes out from behind the left wall
+o.dashed((-0.2, 8), (-3.0, 8), col=GUIDE); o.dashed((X4 - LEG - 0.2, Y45), (-3.0, Y45), col=GUIDE)
+o.dashed((X6 - LEG, Y6 + 0.2), (X6 - LEG, 6.6), col=GUIDE)
+# targets, far row first, then the walls in front of them
+o.target(X3L, Y3, 'T3', cant='R', anchor=(16, 157))
+for x, n in ((X4, 'T4'), (X5, 'T5')):
+    o.target(x, Y45, n); o.ns_face(x, Y45, drop=NS_DROP, inverted=True)
+o.target(X1, Y6, 'T1'); o.target(X2, Y6, 'T2'); o.ns_face(X2, Y6, drop=NS_DROP, inverted=True)
+o.target(X6, Y6, 'T6')
+o.wall(0, 8, 8, 8, h=6, a=215)                               # far wall
+o.wall(8, 0, 8, 8, h=6, a=215)                               # right wall
+o.wall(-8, 0, -8, 8, h=6, a=215)                             # left wall
+o.wall(-8, 0, 0, 0, h=6, a=215)                              # front wall, on the front fault line
+# dimensions
+o.arrow((X1 + LEG + 0.1, 7.0), (X2 - LEG - 0.1, 7.0), sz=8); o.label(((X1 + X2) / 2, 5.9), '2 ft', size=16)
+o.arrow((X2 + LEG + 0.1, 7.0), (-8.05, 7.0), sz=8); o.label((-9.0, 5.9), '2 ft', size=16)
+o.arrow((-6.6, 8.3), (-6.6, Y3 - 0.3), sz=9); o.label((-6.2, 10), '4 ft', 'lm', size=17)
+o.arrow((-2.6, 8.3), (-2.6, Y45 - 0.3), sz=9); o.label((-2.2, 10), '4 ft', 'lm', size=17)
+o.arrow((8.62, 7.0), (X6 - LEG - 0.1, 7.0), sz=9); o.label((10.3, 5.9), '4 ft', size=17)
+o.dashed((8.2, 7.0), (8.55, 7.0), col=GUIDE)
+o.dashed((-8, -4), (-8, -6.0)); o.dashed((8, -4), (8, -6.0)); o.arrow((-7.9, -5.6), (7.9, -5.6)); o.label((0, -6.8), '16 ft', size=18)
+o.dashed((-8.2, -4), (-10.4, -4)); o.dashed((-8.2, 0), (-10.4, 0)); o.arrow((-10.0, -3.8), (-10.0, -0.2), sz=8); o.label((-10.6, -2), '4 ft', 'rm', size=18)
+o.d.text((14, o.H - 16), 'Each wall section is 8 ft long.', font=F(14), fill=gray, anchor='lm')
+stack([o.img], 'assets/ui/uspsa-20-02-setup.png')
