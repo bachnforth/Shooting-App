@@ -28,6 +28,7 @@ for x in (X1 + LEG, X2 - LEG, X2 + LEG): o.dashed((x, Y6 - 0.2), (x, 6.6), col=G
 o.dashed((-7.35, 8), (-6.2, 8), col=GUIDE); o.dashed((X3L - 0.2, Y3), (-7.0, Y3), col=GUIDE)   # the 8 ft line starts where it comes out from behind the left wall
 o.dashed((-0.2, 8), (-3.0, 8), col=GUIDE); o.dashed((X4 - LEG - 0.2, Y45), (-3.0, Y45), col=GUIDE)
 o.dashed((X6 - LEG, Y6 + 0.2), (X6 - LEG, 6.6), col=GUIDE)
+o.dashed((8.62, 8), (11.0, 8), col=GUIDE); o.dashed((X5 + LEG + 0.2, Y45), (11.0, Y45), col=GUIDE)   # T5: the far wall's line (from where it clears the right wall) and T5's row
 # targets, far row first, then the walls in front of them
 o.target(X3L, Y3, 'T3', cant='R', anchor=(16, 157))
 for x, n in ((X4, 'T4'), (X5, 'T5')):
@@ -43,6 +44,7 @@ o.arrow((X1 + LEG + 0.1, 7.0), (X2 - LEG - 0.1, 7.0), sz=8); o.label(((X1 + X2) 
 o.arrow((X2 + LEG + 0.1, 7.0), (-8.05, 7.0), sz=8); o.label((-9.0, 5.9), '2 ft', size=16)
 o.arrow((-6.6, 8.3), (-6.6, Y3 - 0.3), sz=9); o.label((-6.2, 10), '4 ft', 'lm', size=17)
 o.arrow((-2.6, 8.3), (-2.6, Y45 - 0.3), sz=9); o.label((-2.2, 10), '4 ft', 'lm', size=17)
+o.arrow((10.6, 8.3), (10.6, Y45 - 0.3), sz=9); o.label((10.2, 10), '4 ft', 'rm', size=17)
 o.arrow((8.62, 7.0), (X6 - LEG - 0.1, 7.0), sz=9); o.label((10.3, 5.9), '4 ft', size=17)
 o.dashed((8.2, 7.0), (8.55, 7.0), col=GUIDE)
 o.dashed((-8, -4), (-8, -6.0)); o.dashed((8, -4), (8, -6.0)); o.arrow((-7.9, -5.6), (7.9, -5.6)); o.label((0, -6.8), '16 ft', size=18)
