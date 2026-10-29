@@ -45,12 +45,12 @@ o.dashed((X2 - 1.0, ROW2), (-14.4, ROW2), col=GUIDE); o.dashed((X2 + 1.0, ROW2),
 o.dashed((X1 - 1.0, Y1), (-14.4, Y1), col=GUIDE)
 o.dashed((X5 + 1.0, Y5), (8.0, Y5), col=GUIDE); o.dashed((X67 + 1.0, Y67), (12.6, Y67), col=GUIDE)
 o.dashed((8.2, 0), (14.8, 0), col=GUIDE); o.dashed((8.2, 8.5), (9.8, 8.5), col=GUIDE)
-o.dashed((X1 + LEG, Y1), (X1 + LEG, 25.1), col=GUIDE); o.dashed((X2 + LEG, ROW2), (X2 + LEG, 28.2), col=GUIDE)
+o.dashed((X1 + LEG, Y1), (X1 + LEG, 27.3), col=GUIDE); o.dashed((X2 + LEG, ROW2), (X2 + LEG, 28.5), col=GUIDE)
 o.dashed((X5 - LEG, Y5), (X5 - LEG, 18.1), col=GUIDE)
 o.dashed((FW0, FW_Y), (FW0 - 1.6, FW_Y), col=GUIDE)
 for x in (FW0, FW1): o.dashed((x, FW_Y - 0.2), (x, 3.9), col=GUIDE)
 # targets, then the walls in front of them
-o.target(X2, ROW2, 'T2'); o.target(X1, Y1, 'T1', dx=-28); o.ns_face(X1, Y1, drop=NS_DROP, inverted=True)
+o.target(X2, ROW2, 'T2'); o.target(X1, Y1, ''); o.ns_face(X1, Y1, drop=NS_DROP, inverted=True)
 o.target(X5, Y5, 'T5')
 t67(o, X67, Y67)
 o.target(X3, Y34, '', cover='rside'); o.target(X4, Y34, '', cover='left')
@@ -59,8 +59,9 @@ for x, n in ((X3, 'T3'), (X4, 'T4')):
 o.wall(FW0, FW_Y, *DW, h=6, a=215); o.wall(FW0, FW_Y, FW1, FW_Y, h=6, a=215); o.wall(4, 8.5, 8, 8.5, h=6, a=215)
 # dimensions
 o.arrow((-14.0, Y1 + 0.3), (-14.0, ROW2 - 0.3)); o.label((-14.4, (Y1 + ROW2) / 2), '12 ft', 'rm', size=18)
-o.arrow((-0.15, 25.5), (X1 + LEG + 0.1, 25.5)); o.label(((X1 + LEG) / 2, 24.2), '11 ft', size=18)
-o.arrow((-0.1, 28.6), (X2 + LEG + 0.1, 28.6), sz=8); o.label(((X2 + LEG) / 2, 27.4), '3 ft', size=16)
+o.arrow((-0.15, 26.9), (X1 + LEG + 0.1, 26.9)); o.label(((X1 + LEG) / 2, 25.6), '11 ft', size=18)
+t1x, t1y = o.U(X1, Y1); o.d.text((t1x, t1y + 10), 'T1', font=F(24), fill=light, anchor='mt')   # under its feet, clear of the 11 ft guide
+o.arrow((-0.1, 28.9), (X2 + LEG + 0.1, 28.9), sz=8); o.label((0.5, 28.9), '3 ft', 'lm', size=16)
 o.arrow((0.1, 18.5), (X5 - LEG - 0.1, 18.5), sz=8); o.label(((X5 - LEG) / 2, 17.3), '4 ft', size=16)
 o.arrow((7.6, Y5 + 0.3), (7.6, ROW2 - 0.3), sz=9); o.label((8.0, 27.5), '10 ft', 'lm', size=18)
 o.arrow((12.2, Y67 + 0.3), (12.2, ROW2 - 0.3)); o.label((11.8, 26), '15 ft', 'rm', size=18)
