@@ -84,19 +84,29 @@ for x, n in ((-4.6, 'T1'), (-HALF - 0.08, 'T3'), (HALF + 0.08, 'T4'), (4.6, 'T6'
 px, py = e.U(4.6 + HALF + 0.15, 0, 5.0 - T7_DROP - 1.3); e.d.text((px, py), 'T7', font=F(22), fill=light, anchor='lm')
 e.d.text((14, e.H - 16), 'Front view. T3 and T4 stand either side of the angled wall’s far end.', font=F(14), fill=gray, anchor='lm')
 # ---------------- the wall corner, seen from higher up ----------------
-w = Scene(560, 30, 200, 505, 'Wall corner, seen from higher up', YO=5.0, zs=0.75, tw=1.9, dep=1.0)
-w.U = lambda x, y, z=0: (w.OX + (x + 0.45 * y) * w.S, w.OY - ((y - w.YO) * w.dep + z * w.zs) * w.S)   # seen from the left, so the angled wall faces us
+w = Scene(470, 34, 330, 425, 'Wall corner, from above', YO=4.6, zs=0.0, dep=1.0)
+w.U = lambda x, y, z=0: (w.OX + (x + 1.0) * w.S, w.OY - (y - w.YO) * w.S)      # a true plan: no slant, so the wall angle is drawn as it is
 w.grid(-8, 6, 4, 16)
-w.target(X3, Y34, 'T3', cover='rside', dx=-8); w.target(X4, Y34, 'T4', cover='left', dx=8)
-w.wall(FW0, FW_Y, *DW, h=6, a=215); w.wall(FW0, FW_Y, FW1, FW_Y, h=6, a=215)
-a_, b_ = w.U(FW1, FW_Y, 6), w.U(*DW, 6)                     # the 9.5 ft, between the two walls' top corners (the brief's page 2)
-for p_ in (a_, b_): w.d.line((p_[0] - 6, p_[1] - 6, p_[0] + 6, p_[1] + 6), fill=(230, 70, 60), width=3); w.d.line((p_[0] - 6, p_[1] + 6, p_[0] + 6, p_[1] - 6), fill=(230, 70, 60), width=3)
+def bar(p, q, half, fill, outline):                         # a wall (or target plate) seen from above: a thin bar from p to q
+    L = math.hypot(q[0] - p[0], q[1] - p[1]); nx, ny = -(q[1] - p[1]) / L * half, (q[0] - p[0]) / L * half
+    w.poly([(p[0] + nx, p[1] + ny), (q[0] + nx, q[1] + ny), (q[0] - nx, q[1] - ny), (p[0] - nx, p[1] - ny)], fill=fill, outline=outline)
+w.dashed((FW0, FW_Y + 0.3), (FW0, 14.6), col=(150, 160, 154, 170))
+sx_, sy_ = w.U(FW0, 14.75); w.d.text((sx_, sy_), 'straight downrange', font=F(14), fill=gray, anchor='mb')
+for x, n in ((X3, 'T3'), (X4, 'T4')):
+    bar((x - HALF, Y34), (x + HALF, Y34), 0.07, (110, 112, 106, 255), (40, 42, 40))
+    for lx in (x - LEG, x + LEG):
+        cx, cy = w.U(lx, Y34); w.d.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=light)
+    tx, ty = w.U(x, Y34 + 0.35); w.d.text((tx, ty), n, font=F(20), fill=light, anchor='mb')
+bar((FW0, FW_Y), (FW1, FW_Y), 0.18, (150, 153, 148, 255), (232, 234, 228))
+bar((FW0, FW_Y), DW, 0.18, (150, 153, 148, 255), (232, 234, 228))
+a_, b_ = w.U(FW1, FW_Y), w.U(*DW)                          # the 9.5 ft, between the walls' far corners (the brief's page 2 measures it at the top)
 L = math.hypot(b_[0] - a_[0], b_[1] - a_[1]); ux, uy = (b_[0] - a_[0]) / L, (b_[1] - a_[1]) / L
-p0, p1 = (a_[0] + ux * 12, a_[1] + uy * 12), (b_[0] - ux * 12, b_[1] - uy * 12)
+p0, p1 = (a_[0] + ux * 13, a_[1] + uy * 13), (b_[0] - ux * 13, b_[1] - uy * 13)
 w.d.line((*p0, *p1), fill=amber, width=3); w.head(p1, p0); w.head(p0, p1); w._segs.append((p0, p1, 'arrow', w._tick()))
-w.d.text(((a_[0] + b_[0]) / 2 + 14, (a_[1] + b_[1]) / 2 - 12), '9.5 ft', font=F(20), fill=amber, anchor='lb')
-fx, fy = w.U((FW0 + FW1) / 2, FW_Y, 0); w.d.text((fx, fy + 10), 'front wall', font=F(15), fill=gray, anchor='mt')
-(gx0, gy0), (gx1, gy1) = w.U(FW0, FW_Y, 6), w.U(*DW, 6)      # left of the angled wall's top edge, on open floor
-w.d.text((gx0 + 0.45 * (gx1 - gx0) - 12, gy0 + 0.45 * (gy1 - gy0)), 'angled wall', font=F(15), fill=gray, anchor='rm')
-w.d.text((14, w.H - 16), 'The 9.5 ft runs between the two walls’ top corners (red marks).', font=F(14), fill=gray, anchor='lm')
+for p_ in (a_, b_): w.d.line((p_[0] - 6, p_[1] - 6, p_[0] + 6, p_[1] + 6), fill=(230, 70, 60), width=3); w.d.line((p_[0] - 6, p_[1] + 6, p_[0] + 6, p_[1] - 6), fill=(230, 70, 60), width=3)
+w.d.text(((a_[0] + b_[0]) / 2 + 30, (a_[1] + b_[1]) / 2 - 2), '9.5 ft', font=F(20), fill=amber, anchor='lt')
+fx, fy = w.U((FW0 + FW1) / 2, FW_Y - 0.4); w.d.text((fx, fy), 'front wall', font=F(15), fill=gray, anchor='mt')
+gx, gy = w.U((FW0 + DW[0]) / 2 + 0.4, (FW_Y + DW[1]) / 2); w.d.text((gx, gy), 'angled wall', font=F(15), fill=gray, anchor='lm')
+w.d.text((14, w.H - 36), 'Seen from above, downrange at the top. The 9.5 ft runs between the walls’', font=F(14), fill=gray, anchor='lm')
+w.d.text((14, w.H - 16), 'top corners (red marks) and sets the angled wall a little in from straight downrange.', font=F(14), fill=gray, anchor='lm')
 stack([o.img, w.img, e.img], 'assets/ui/uspsa-19-04-setup.png')
