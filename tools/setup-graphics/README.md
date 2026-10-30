@@ -5,6 +5,7 @@ Python scripts (Pillow) that draw the classifier setup graphics in `assets/ui/`.
 
 - `angled.py`: reusable angled views drawn from the same feet-based layout as the plan view. Use `render_oblique` (parallel projection: true-size shapes, solid wall slabs, tight crop; this is the clean look) for every stage that has walls or other vision barriers. `render_angled` (perspective camera) is kept for reference but looks busier.
 - `g2503_let_him_cook.py`: angled view, to-scale plan, and an enlarged numbered measurement panel. The best template for new stages.
+- `g2101_trigger_freeze.py`: three rows of four targets beside wall ends, with front-view enlargements where each wall is seen end-on (`slab`), so the 1-2 ft gaps to a wall are drawn without crossing a wall panel.
 - `g2003_deja_vu_all_over_again.py`: the 20-02 walls with a far steel row (full and mini poppers mixed) and a front-view steel enlargement whose spacings sit below the ground line, clear of the plates.
 - `g2002_deja_vu.py`: four walls in a Z around the shooting area, measurements to wall ends placed on the visible side of each wall (a line that would cross a wall panel is moved or its alignment goes in a note), a canted target placed by its base bar, and a steeper view (`dep=1.0, zs=0.6`) so targets 4 ft behind a wall stay fully visible.
 - `g2001_wish_you_were_here.py`: two L-shaped walls (front and downrange 8 ft sections), a target row with a tight middle group under an upside-down no-shoot, full-size poppers beyond, start X marks, and a front-view enlargement for the 1 ft spacings.

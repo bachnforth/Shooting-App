@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '21-01': {
+    description: 'USPSA classifier 21-01. A 24-round, 120-point Comstock speed shoot from a large shooting area: twelve USPSA targets in three rows of four beside three walls, four of them partly covered by upside-down no-shoots.',
+    rounds: 24,
+    points: 120,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
+    startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine, safety on, stock on belt, muzzle pointing generally downrange.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T6, T8, T9 and T11 the no-shoot\'s top edge is 8 inches below the target\'s shoulders.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 24 }] }],
+  },
   '20-03': {
     description: 'USPSA classifier 20-03. A 12-round, 60-point Comstock speed shoot from a wide shooting area: four USPSA targets around four walls, two of them partly covered by upside-down no-shoots, and a row of two full-size poppers and two mini-poppers far downrange.',
     rounds: 12,
