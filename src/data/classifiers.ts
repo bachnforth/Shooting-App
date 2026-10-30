@@ -178,7 +178,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
     startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine, safety on, stock on belt, muzzle pointing generally downrange.',
-    setupNotes: 'All targets are 5 feet high at the top of the head. On T2 and T3 the no-shoot\'s top edge is 5 inches below the top of the target\'s A zone. T3\'s left leg lines up with the far wall\'s right end.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2 and T3 the no-shoot\'s top edge is 5 inches below the top of the target\'s A zone. Seen from the shooting area, T3\'s left stand leg lines up with the far wall\'s right end.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 12 }] }],
   },
   '20-02': {
