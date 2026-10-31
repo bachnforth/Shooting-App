@@ -31,7 +31,10 @@ def put(s, xs, names, y, small=None, shadow=True):
             px, py = s.U(x, y, 5.2); s.d.text((px, py - 4), n, font=F(small), fill=light, anchor='mb')
 
 # ---------------- whole stage ----------------
-o = Scene(560, 14.5, 325, 500, YO=-15, dep=1.0, zs=0.6)
+o = Scene(345, 14, 327, 180, YO=0, dep=0.6, zs=0.6)
+# Depth drawn at 60 percent and the view turned a little more than usual (user, 2026-10-31: the downrange wall looked much longer than
+# the cross wall at full depth), still steep enough that the centre row shows fully above the front wall.
+o.U = lambda x, y, z=0: (o.OX + (x - 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-22, 22, -15, 16)
 o.area([(-8, -12), (8, -12), (8, 0), (-8, 0)])
 o.label((-1.2, -6), 'Shooting area', size=16, col=gray)
@@ -45,12 +48,12 @@ o.wall(-8, 4, -8, 12, h=6, a=215)                            # left wall
 o.wall(-8, 4, 0, 4, h=6, a=215)                              # front wall
 o.wall(8, -8, 8, 0, h=6, a=215)                              # right wall, on the area's right edge
 # dimensions
-o.arrow((-10.0, -11.8), (-10.0, -0.2)); o.label((-10.5, -6), '12 ft', 'rm', size=18)
-o.arrow((-10.0, 0.2), (-10.0, 3.8), sz=8); o.label((-10.5, 2), '4 ft', 'rm', size=17)
-o.arrow((10.0, -11.8), (10.0, -8.2), sz=8); o.label((10.5, -10), '4 ft', 'lm', size=17)
-o.arrow((5.5, 0.2), (5.5, ROW - 0.3)); o.label((5.9, 6), '12 ft', 'lm', size=18)
-o.arrow((19.5, -11.8), (19.5, -0.3)); o.label((19.1, -6), '12 ft', 'rm', size=18)
-o.dashed((-8, -12), (-8, -14.0)); o.dashed((8, -12), (8, -14.0)); o.arrow((-7.9, -13.6), (7.9, -13.6)); o.label((0, -14.8), '16 ft', size=18)
+o.arrow((-10.0, -11.8), (-10.0, -0.2)); o.label((-11.1, -6), '12 ft', 'rm', size=18)
+o.arrow((-10.0, 0.2), (-10.0, 3.8), sz=8); o.label((-11.1, 2), '4 ft', 'rm', size=17)
+o.arrow((10.0, -11.8), (10.0, -8.2), sz=8); o.label((11.1, -10), '4 ft', 'lm', size=17)
+o.arrow((5.5, 0.2), (5.5, ROW - 0.3)); o.label((6.5, 6), '12 ft', 'lm', size=18)
+o.arrow((19.5, -11.8), (19.5, -0.3)); o.label((18.5, -6), '12 ft', 'rm', size=18)
+o.dashed((-8, -12), (-8, -14.0)); o.dashed((8, -12), (8, -14.0)); o.arrow((-7.9, -13.6), (7.9, -13.6)); o.label((0, -15.6), '16 ft', size=18)
 o.d.text((14, o.H - 16), 'Each wall is 8 ft long.', font=F(14), fill=gray, anchor='lm')
 
 def slab(s, x, h=6):                                         # a wall seen end-on in a front view
