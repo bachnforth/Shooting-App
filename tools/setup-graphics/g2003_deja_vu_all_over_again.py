@@ -9,7 +9,7 @@
 # the line of the walls' inside ends (the centerline); steel spacings base edge to base edge; walls drawn 6 ft tall (no height printed).
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
-LEG = 0.73
+LEG = 0.73 * (125 / 207 * 5.2 * 0.45) / 1.9                   # a stand leg's offset as drawn at this height scale
 GUIDE = (150, 160, 154, 200)
 TF, TM = 0.082 * 4.0, 0.082 * 4.0 * 0.675                  # half widths of a full and a mini popper's base
 X2 = -8 - 2 - LEG; X1 = X2 - 2 * LEG - 2
@@ -22,14 +22,17 @@ HW = {False: TF, True: TM}
 NS_DROP = (TOP_OF_A - 5) * 5.2 / 207 + 5 / 12               # top of the body A zone plus 5 inches
 
 # ---------------- whole stage ----------------
-o = Scene(735, 18, 311, 665, YO=-6, dep=1.0, zs=0.6)
+# Depth drawn at 75 percent, heights at 45 percent, and the view turned a little more than usual (user, 2026-10-31: walls running
+# downrange looked much longer than cross walls at full depth); still steep enough that targets 4 ft behind a wall show above it.
+o = Scene(600, 19, 340, 444, YO=0, dep=0.75, zs=0.45)
+o.U = lambda x, y, z=0: (o.OX + (x - 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-18, 18, -6, 30)
 o.area([(-8, -4), (8, -4), (8, 0), (-8, 0)])
 o.label((2.6, -2), 'Shooting area', size=16, col=gray)
 # guides first, so they pass behind targets and walls
 for x in (X1 + LEG, X2 - LEG, X2 + LEG): o.dashed((x, Y4 - 0.2), (x, 6.6), col=GUIDE)
 o.dashed((X4 - LEG, Y4 + 0.2), (X4 - LEG, 6.6), col=GUIDE)
-o.dashed((8.62, 8), (11.0, 8), col=GUIDE); o.dashed((X3 + LEG + 0.2, Y3), (11.0, Y3), col=GUIDE)
+o.dashed((8.92, 8), (11.0, 8), col=GUIDE); o.dashed((X3 + LEG + 0.2, Y3), (10.85, Y3), col=GUIDE)
 o.dashed((0, 8.2), (0, PP + 0.6), col=(150, 160, 154, 170))     # straight downrange from the far wall's left end: the steel's lateral reference
 o.dashed((P4 + TM, PP - 0.3), (P4 + TM, 24.3), col=GUIDE)
 o.dashed((8.2, 0), (15.9, 0), col=GUIDE); o.dashed((P4 + TM + 0.3, PP), (15.9, PP), col=GUIDE)
@@ -45,12 +48,12 @@ o.wall(-8, 0, 0, 0, h=6, a=215)                              # front wall, on th
 # dimensions
 o.arrow((X1 + LEG + 0.1, 7.0), (X2 - LEG - 0.1, 7.0), sz=8); o.label(((X1 + X2) / 2, 5.9), '2 ft', size=16)
 o.arrow((X2 + LEG + 0.1, 7.0), (-8.05, 7.0), sz=8); o.label((-9.3, 5.9), '2 ft', size=16)
-o.arrow((10.6, 8.3), (10.6, Y3 - 0.3), sz=9); o.label((10.2, 10), '4 ft', 'rm', size=17)
-o.arrow((8.62, 7.0), (X4 - LEG - 0.1, 7.0), sz=9); o.label((10.3, 5.9), '4 ft', size=17)
-o.dashed((8.2, 7.0), (8.55, 7.0), col=GUIDE)
+o.arrow((10.6, 8.3), (10.6, Y3 - 0.3), sz=9); o.label((11.15, 11.3), '4 ft', 'lm', size=16)
+o.arrow((8.92, 7.0), (X4 - LEG - 0.1, 7.0), sz=9); o.label((10.3, 5.9), '4 ft', size=17)
+o.dashed((8.2, 7.0), (8.85, 7.0), col=GUIDE)
 o.arrow((15.5, 0.3), (15.5, PP - 0.3)); o.label((15.9, 17), '26 ft', 'lm')
 o.arrow((P4 + TM + 0.08, 24.7), (-0.08, 24.7), sz=8); o.label((-1.45, 23.5), '2 ft', size=16)
-lx_, ly_ = o.U(0.4, 27.2); o.d.text((lx_, ly_), 'in line with the', font=F(13), fill=gray, anchor='lb'); o.d.text((lx_, ly_ + 2), 'far wall’s left end', font=F(13), fill=gray, anchor='lt')
+lx_, ly_ = o.U(0.5, 21.0); o.d.text((lx_, ly_), 'in line with the', font=F(13), fill=gray, anchor='lb'); o.d.text((lx_, ly_ + 2), 'far wall’s left end', font=F(13), fill=gray, anchor='lt')
 o.dashed((-8, -4), (-8, -6.0)); o.dashed((8, -4), (8, -6.0)); o.arrow((-7.9, -5.6), (7.9, -5.6)); o.label((0, -6.8), '16 ft', size=18)
 o.dashed((-8.2, -4), (-10.4, -4)); o.dashed((-8.2, 0), (-10.4, 0)); o.arrow((-10.0, -3.8), (-10.0, -0.2), sz=8); o.label((-10.6, -2), '4 ft', 'rm', size=18)
 o.d.text((14, o.H - 36), 'Each wall section is 8 ft long.', font=F(14), fill=gray, anchor='lm')
