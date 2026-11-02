@@ -170,6 +170,18 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '22-02': {
+    description: 'USPSA classifier 22-02. An 18-round, 90-point Comstock stage from a long shooting area between walls: nine USPSA targets, three beside each front corner and three downrange beyond a narrow opening, three of them partly covered by upside-down no-shoots. The last three targets engaged are shot weak hand only.',
+    rounds: 18,
+    points: 90,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets from within the shooting area. The last three targets engaged must be engaged weak hand only.',
+    startPosition: 'Handgun: both feet touching the start stick, facing downrange, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine in both hands, safety on, stock on belt.',
+    setupNotes: 'All targets are 5 feet high at the shoulders. On T1, T5 and T9 the no-shoot\'s top edge is 8 inches below the target\'s shoulders.',
+    extraRule: 'The weak-hand-only rule applies to the last three targets: steadying the gun with the other hand on a wall or other prop is penalized (USPSA 10.2.8.3).',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 18 }] }],
+  },
   '22-01': {
     description: 'USPSA classifier 22-01. An 18-round, 90-point Comstock stage from a long shooting area between walls: nine USPSA targets, three beside each front corner and three downrange beyond a narrow opening, three of them partly covered by upside-down no-shoots. The last three targets engaged are shot strong hand only.',
     rounds: 18,
