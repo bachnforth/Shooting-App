@@ -94,7 +94,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Deja Vu All Over Again (CM 20-03)
 - [x] 8 x 3 Trigger Freeze (CM 21-01)
 - [x] Righty Tighty (CM 22-01)
-- [~] Lefty Loosey (CM 22-02)
+- [x] Lefty Loosey (CM 22-02)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -441,3 +441,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-02: 22-01 per user: removed the caption sentence on the downrange targets' spacings (the drawing shows them); the caption now only gives the wall length. Presentation only. Awaiting user review.
 - 2026-11-02: User approved CM 22-01 Righty Tighty, including the wall layout, the side targets level with the forward wall, the downrange row, the no-shoots on T1, T5 and T9, and the strong-hand-only note. Marked QC-complete.
 - 2026-11-02: CM 22-02 Lefty Loosey built for review: the mirror image of 22-01 (Comstock, 18 rounds, 90 points, 9 USPSA targets, best 2 hits per target; both feet touching the start stick; the last three targets engaged weak hand only, with the brief's 10.2.8.3 note). Scorecard (18 rounds), course of fire, start positions, loadout (one magazine of 18), setup notes, and two drawings (`tools/setup-graphics/g2202_lefty_loosey.py`, 22-01 flipped left to right, the view leaning the other way so every dimension stays on the clear side of its wall). Printed numbers kept as printed (the same as 22-01). Interpretations flagged for the user: (1) the forward wall runs 8 ft from the right side wall, leaving the 4 ft forward fault line on the left (the brief's picture); (2) the first downrange target's left edge sits on the centre of that fault line, 2 ft from the LEFT side wall: the brief's note says "2 ft over from right side wall", copied from 22-01, but its picture and "centre of the forward 4 ft fault line" put it on the left; (3) the downrange row steps to the right (picture); (4) the rest as 22-01: side targets level with the forward wall, the X-marked targets (T1, T5, T9) carry the no-shoots, target names T1-T9 left to right (here the downrange row runs T4 nearest to T6 farthest), 90 points, walls drawn 6 ft tall, one magazine of 18. HHFs were already preloaded. Awaiting user review.
+- 2026-11-02: User approved CM 22-02 Lefty Loosey (the mirror of 22-01), including the first downrange target on the centre of the left-hand forward fault line and the weak-hand-only note. Marked QC-complete.
