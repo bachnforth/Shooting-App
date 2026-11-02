@@ -32,7 +32,7 @@ def tgt(s, x, y, n, label=True, shadow=True, size=17):
 
 # ---------------- whole stage ----------------
 # Shortened-depth view (skill rule, 2026-10-31): depth at 60 percent so the long side walls look their true length.
-o = Scene(670, 20, 372, 568, YO=0, dep=0.6, zs=0.6)
+o = Scene(650, 20, 372, 568, YO=0, dep=0.6, zs=0.6)
 o.U = lambda x, y, z=0: (o.OX + (x - 0.2 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-18, 12, -3, 40)
 o.area([(-6, 0), (6, 0), (6, FW), (-6, FW)])
@@ -65,8 +65,7 @@ o.arrow((-7.0, Y5 + 0.3), (-7.0, Y4 - 0.3), sz=8); o.label((-7.4, Y5 + 2), '4 ft
 o.arrow((X5 + HALF + 0.1, Y6 - 1.2), (X6 - HALF - 0.1, Y6 - 1.2), sz=7); o.label(((X5 + X6) / 2, Y6 - 2.4), '2 ft', size=14)
 o.arrow((X4 + HALF + 0.1, Y5 - 1.2), (X5 - HALF - 0.1, Y5 - 1.2), sz=7); o.label(((X4 + X5) / 2, Y5 - 2.4), '2 ft', size=14)
 o.dashed((-6, 0), (-6, -1.6)); o.dashed((6, 0), (6, -1.6)); o.arrow((-5.9, -1.2), (5.9, -1.2)); o.label((0, -2.4), '12 ft', size=18)
-o.d.text((14, o.H - 36), 'Each wall is 8 ft long. The downrange targets are 2 ft apart edge to edge', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'and 4 ft apart stand base to stand base.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Each wall is 8 ft long.', font=F(14), fill=gray, anchor='lm')
 
 def slab(s, x, h=6):
     q = [s.U(x - WT, 0, 0), s.U(x + WT, 0, 0), s.U(x + WT, 0, h), s.U(x - WT, 0, h)]
