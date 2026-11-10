@@ -9,6 +9,7 @@
 # centre array's no-shoot is upright and stapled between its two targets on one stand.
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
+from PIL import ImageFilter
 ZS, DEP = 0.7, 0.8                                # heights at 70 percent, depth at 80 percent: the chair's back stays clear of the shooting area
 LEG = 0.73
 HALF = 56.5 / 125 * 1.9
@@ -25,19 +26,49 @@ def table(s, x0, x1, y0, y1, h=2.5):
         s.d.line((*s.U(lx, ly, 0), *s.U(lx, ly, h)), fill=(110, 104, 92), width=3)
     s.d.polygon([s.U(x0, y0, h), s.U(x1, y0, h), s.U(x1, y1, h), s.U(x0, y1, h)], fill=col, outline=(220, 214, 196))
 
-def chair(s, x, y0, y1):                           # a folding chair facing downrange, seen from behind: seat from y0 (back) to y1 (front)
-    hw, seat, top = 0.75, 1.5, 3.0
-    for lx in (x - hw + 0.08, x + hw - 0.08):                                        # front legs
-        s.d.line((*s.U(lx, y1 - 0.1, 0), *s.U(lx, y1 - 0.1, seat)), fill=(96, 100, 98), width=3)
-    s.d.polygon([s.U(x - hw, y0, seat), s.U(x + hw, y0, seat), s.U(x + hw, y1, seat), s.U(x - hw, y1, seat)], fill=(62, 66, 64), outline=(160, 166, 162))
-    for lx in (x - hw + 0.08, x + hw - 0.08):                                        # rear legs, running up as the back's posts
-        s.d.line((*s.U(lx, y0, 0), *s.U(lx, y0, top)), fill=(120, 124, 122), width=4)
-    s.d.polygon([s.U(x - hw, y0, seat + 0.45), s.U(x + hw, y0, seat + 0.45), s.U(x + hw, y0, top), s.U(x - hw, y0, top)], fill=(48, 52, 50), outline=(170, 176, 172))
+def chair(s, x, y0, ss=4):
+    """A folding chair facing downrange, seen from behind (the shooter's start). y0: the line of its rear posts.
+    Drawn on a 4x layer and scaled down so the thin tubes and panel edges are smooth."""
+    hw, seat, depth = 0.72, 1.5, 1.35
+    def P(px, py, pz): return s.U(px, py, pz)
+    # bounding box of the chair on screen, padded
+    corners = [P(x + dx, y0 + dy, z) for dx in (-0.9, 0.9) for dy in (-0.3, depth + 0.4) for z in (0, 3.1)]
+    bx0 = int(min(c[0] for c in corners)) - 6; by0 = int(min(c[1] for c in corners)) - 6
+    bx1 = int(max(c[0] for c in corners)) + 6; by1 = int(max(c[1] for c in corners)) + 6
+    W, H = (bx1 - bx0) * ss, (by1 - by0) * ss
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    def Q(px, py, pz):
+        u, v = P(px, py, pz); return ((u - bx0) * ss, (v - by0) * ss)
+    tube, tube_hi, panel, panel_edge, seat_col = (128, 134, 132, 255), (176, 182, 178, 255), (38, 42, 41, 255), (150, 156, 152, 255), (84, 90, 88, 255)
+    def rod(a, b, w=2.2):
+        d.line((*Q(*a), *Q(*b)), fill=tube, width=int(w * ss))
+        d.line((*Q(*a), *Q(*b)), fill=tube_hi, width=max(1, int(0.8 * ss)))
+    # soft floor shadow
+    shl = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(shl).polygon([Q(x - hw, y0 - 0.1, 0), Q(x + hw + 0.1, y0 - 0.1, 0), Q(x + hw + 0.1, y0 + depth + 0.3, 0), Q(x - hw, y0 + depth + 0.3, 0)], fill=110)
+    shl = shl.filter(ImageFilter.GaussianBlur(3 * ss))
+    lay.paste((0, 0, 0, 255), (0, 0), shl)
+    # front legs (farthest), splaying forward to the floor, with a low stretcher
+    for sx in (-1, 1):
+        rod((x + sx * (hw - 0.06), y0 + depth - 0.1, seat), (x + sx * (hw - 0.06), y0 + depth + 0.2, 0))
+    rod((x - hw + 0.05, y0 + depth + 0.15, 0.35), (x + hw - 0.05, y0 + depth + 0.15, 0.35), w=1.8)
+    # seat: a panel with a thin rim, its front edge slightly rounded by a second, inset outline
+    seat_poly = [Q(x - hw, y0 + 0.05, seat), Q(x + hw, y0 + 0.05, seat), Q(x + hw, y0 + depth, seat), Q(x - hw, y0 + depth, seat)]
+    d.polygon(seat_poly, fill=seat_col, outline=panel_edge, width=int(1.2 * ss))
+    # rear posts: from the floor, leaning back slightly, up past the backrest
+    for sx in (-1, 1):
+        rod((x + sx * hw, y0 + 0.05, 0), (x + sx * hw, y0 - 0.12, 3.0), w=2.6)
+    rod((x - hw, y0 + 0.02, 0.45), (x + hw, y0 + 0.02, 0.45), w=1.8)          # rear stretcher
+    # backrest: a panel with rounded corners between the posts (it faces the viewer, so it is a plain rectangle on screen)
+    (l, t), (r, b) = Q(x - hw + 0.02, y0 - 0.1, 2.88), Q(x + hw - 0.02, y0 - 0.06, 2.12)
+    d.rounded_rectangle((min(l, r), min(t, b), max(l, r), max(t, b)), radius=int(3 * ss), fill=panel, outline=panel_edge, width=int(1.3 * ss))
+    lay = lay.resize((bx1 - bx0, by1 - by0), Image.LANCZOS)
+    s.img.paste(lay, (bx0, by0), lay)
 
 o = Scene(850, 26, 330, 790, YO=-4, dep=DEP, zs=ZS, tw=1.9)
 o.grid(-10, 8, -6, 28)
 o.area([(-1.5, 0), (1.5, 0), (1.5, 3), (-1.5, 3)])
-chair(o, 0, -3.2, -1.8)
+chair(o, 0, -3.2)
 lx_, ly_ = o.U(1.9, -2.6); o.d.text((lx_, ly_), 'chair', font=F(14), fill=gray, anchor='lm')
 o.dashed((0, 7.4), (0, ROW - 0.4), col=(150, 160, 154, 170))
 o.label((0.5, 13), 'centerline', 'lm', size=14, col=gray)
