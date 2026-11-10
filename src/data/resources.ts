@@ -11,6 +11,7 @@ export const trainingResources: TrainingResource[] = [
   { id: 'baer-cadence', title: 'Haselhuhn Cadence Drill Packet', publisher: 'BAER Solutions', kind: 'Packet', fileType: 'PDF', asset: require('../../assets/resources/BAER/Haselhuhn_Cadence+Drill+Packet+for+BAER.pdf') },
   { id: 'baer-warmup', title: 'Danny Warm-Up', publisher: 'BAER Solutions', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/BAER/UPDATED+Danny+Warm+Up+Upload.pdf') },
   { id: 'ibx-cold-start', title: 'IBX Tactical Cold Start', publisher: 'IBX Tactical', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/IBX/Cold-Start-V2.pdf') },
+  { id: 'wilson-5x5', title: 'Wilson 5x5 Skill Test', publisher: 'Bill Wilson', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/Wilson/Wilson-5x5-printable.pdf') },
   { id: 'ibx-standard', title: 'IBX Pistol Standard', publisher: 'IBX Tactical', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/IBX/IBX Pistol Standard.pdf') },
   { id: 'manzano-c-zone', title: '25-Yard C-Zone Target', publisher: 'Manzano Tactical', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Manzano Tactical/25 yard C-zone.pdf') },
   { id: 'manzano-seven', title: '7-7-14 Headbox Target', publisher: 'Manzano Tactical', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/Manzano Tactical/7-7-14 Headbox.pdf') },

@@ -44,6 +44,45 @@ PROCEDURAL PENALTIES
     loadout: [{ title: 'Pistol setup', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 3 }], note: 'For the rifle version, prepare the same round counts in rifle magazines.' }],
   },
   {
+    id: 'imported-wilson-5x5', name: 'Wilson 5x5 Skill Test', category: 'Draw',
+    description: 'Bill Wilson\'s 25-round skill test at 10 yards on an IDPA target: four timed strings from the holster, scored by total time plus a half second per point down.',
+    courseOfFire: `Start each string with hands at sides; concealment optional.
+
+String 1:
+1. Draw and fire 5 rounds to the body.
+
+String 2:
+1. Strong hand only: draw and fire 5 rounds to the body.
+
+String 3:
+1. Draw and fire 5 rounds to the body.
+2. Perform a slide-lock reload.
+3. Fire 5 more rounds to the body.
+
+String 4:
+1. Draw and fire 4 rounds to the body and 1 round to the head.
+
+Scoring: FORMAT
+• Add the times of all four strings
+• Add a half-second penalty for each point down on the target
+
+CLASSIFICATION
+• Grand Master: 15 seconds or less
+• Master: 15.01–20 seconds
+• Expert: 20.01–25 seconds
+• Sharpshooter: 25.01–32 seconds
+• Marksman: 32.01–41 seconds
+• Novice: 41.01–50 seconds
+• Needs work: more than 50 seconds`,
+    distanceYards: 10, rounds: 25, scoring: 'Time', builtIn: true, collection: 'Standard', targetFormat: 'IDPA', resourceId: 'wilson-5x5', source: 'Bill Wilson',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] },
+      { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 5 }] },
+    ],
+  },
+  {
     id: 'imported-ibx-cold-start', name: 'IBX Tactical Cold Start', category: 'Reload',
     description: 'A 14-round cold-start standard combining body hits, a slide-lock reload, and one-handed precision.',
     courseOfFire: `String 1:
@@ -586,5 +625,5 @@ const printableTargetIds = new Set([
 
 export const importedDrills: Drill[] = catalog.map((drill) => ({
   ...drill,
-  targetFormat: (printableTargetIds.has(drill.id) ? 'Printable 8.5×11' : 'USPSA/IPSC') as TargetFormat,
+  targetFormat: drill.targetFormat ?? ((printableTargetIds.has(drill.id) ? 'Printable 8.5×11' : 'USPSA/IPSC') as TargetFormat),
 }));

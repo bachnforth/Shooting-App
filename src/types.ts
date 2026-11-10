@@ -1,6 +1,6 @@
 export type DrillCategory = 'Accuracy' | 'Speed' | 'Draw' | 'Reload' | 'Movement' | 'Dry Fire';
 export type SkillArea = 'Accuracy' | 'Movement' | 'Recoil Control' | 'Stage Skills' | 'Transitions' | 'Trigger Control' | 'Vision';
-export type TargetFormat = 'Printable 8.5×11' | 'USPSA/IPSC';
+export type TargetFormat = 'Printable 8.5×11' | 'USPSA/IPSC' | 'IDPA';
 export type ClassifierMovement = 'Dynamic' | 'Static';
 export type ClassifierTargetType = 'Paper only' | 'Includes steel';
 
