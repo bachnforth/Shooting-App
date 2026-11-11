@@ -131,6 +131,7 @@ const classifier0610Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier0803Config: AssessmentConfig = { ...classifier2502Config, title: 'Six', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30 };
 const classifier1901Config: AssessmentConfig = { ...classifier2502Config, title: 'HI Jinx', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier1902Config: AssessmentConfig = { ...classifier2502Config, title: 'HI Way Robbery', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
+const classifier2301Config: AssessmentConfig = { ...classifier2502Config, title: 'THS Short Course', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier2207Config: AssessmentConfig = { ...classifier2502Config, title: 'Cross Road Blues', stages: [{ stage: 1, rounds: 14, label: '' }], totalRounds: 14, maxPoints: 70 };
 const classifier2206Config: AssessmentConfig = { ...classifier2502Config, title: 'Blues Don\'t Care', stages: [{ stage: 1, rounds: 7, label: '' }], totalRounds: 7, maxPoints: 35 };
 const classifier2204Config: AssessmentConfig = { ...classifier0307Config, title: 'Calm Before the Storm', stages: [{ stage: 1, rounds: 16, label: '' }], totalRounds: 16, maxPoints: 80 };
@@ -170,6 +171,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-13-05') return classifier1305Config;
   if (drill?.id === 'uspsa-classifier-13-06') return classifier1306Config;
   if (drill?.id === 'uspsa-classifier-18-03') return classifier1803Config;
+  if (drill?.id === 'uspsa-classifier-23-01') return classifier2301Config;
   if (drill?.id === 'uspsa-classifier-22-07') return classifier2207Config;
   if (drill?.id === 'uspsa-classifier-22-06') return classifier2206Config;
   if (drill?.id === 'uspsa-classifier-22-04') return classifier2204Config;
