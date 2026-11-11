@@ -96,7 +96,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] 8 x 3 Trigger Freeze (CM 21-01)
 - [x] Righty Tighty (CM 22-01)
 - [x] Lefty Loosey (CM 22-02)
-- [~] Calm Before the Storm (CM 22-04)
+- [x] Calm Before the Storm (CM 22-04)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -448,3 +448,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-10: 22-04 per user: (1) the chair is now drawn as a chair (seat, legs and back, seen from behind) instead of a floor outline; to keep it clear of the shooting area the drawing shows depth at 80 percent and heights at 70 percent, and the chair stands 1.8 ft behind the rear fault line (its position is an interpretation; the brief prints none), with the 3 ft width dimension moved behind it; (2) the 25 ft now ends on an amber dot at the centre of the shooting area, labelled "center of the shooting area". Presentation only. Awaiting user review.
 - 2026-11-10: Wilson 5x5 Skill Test added to Standards as a placeholder, from the Lucky Gunner printable the user chose (saved as `assets/resources/Wilson/Wilson-5x5-printable.pdf`, the entry's source document): 10 yards, IDPA silhouette, hands at sides, concealment optional; string 1 draw, 5 to the body; string 2 strong hand only, draw, 5 to the body; string 3 draw, 5 to the body, slide-lock reload, 5 more; string 4 draw, 4 to the body and 1 to the head; total time of all four strings plus 0.5 s per point down; Grand Master 15 s or less, Master 15.01-20, Expert 20.01-25, Sharpshooter 25.01-32, Marksman 32.01-41, Novice 41.01-50, Needs work over 50. Added an 'IDPA' target format (and filter pill) for it. Still to build: setup drawing and an interactive timed scorecard. Not yet reviewed.
 - 2026-11-10: 22-04 per user (the chair still looked odd): the chair is redrawn as a folding chair seen from behind, built part by part from the far side forward (front legs and cross-bar, seat, rear posts and cross-bar, then the backrest panel on its posts), drawn at four times the size and scaled down for smooth edges, with a soft blurred floor shadow. Presentation only. Awaiting user review.
+- 2026-11-11: User approved CM 22-04 Calm Before the Storm, including the folding chair behind the shooting area, the 25 ft to the marked center of the shooting area, the 3 ft table, the diagonal hard covers on T1 and T4, and the T2/no-shoot/T3 stack. Marked QC-complete.
