@@ -80,15 +80,20 @@ def hdim(s, x0, x1, z, label, size=14):
     s._segs.append(((ax, ay), (bx, by), 'arrow', s._tick()))
     s.d.text(((ax + bx) / 2, ay - 6), label, font=F(size), fill=amber, anchor='mb')
 
-# ---------------- targets, enlarged (front view) ----------------
-e = Scene(320, 22, 362, 266, 'Targets, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
-e.d.line((*e.U(-15.9, 0, 0), *e.U(10.9, 0, 0)), fill=(120, 140, 132), width=2)
-for x, n in ROW1 + ROW2:
-    tgt(e, x, 0, n, label=False, shadow=False); bx, by = e.U(x, 0, 0); e.d.text((bx, by + 5), n, font=F(16), fill=light, anchor='mt')
-slab(e, -10); slab(e, 0)
-for wx in (-10, 0):
-    gx, gy = e.U(wx, 0, 0); e.d.text((gx, gy + 5), 'wall', font=F(12), fill=gray, anchor='mt')
-hdim(e, X1 + HALF, X2 - HALF, 6.4, '1 ft'); hdim(e, X2 + HALF, -10 - WT, 6.4, '1 ft'); hdim(e, -10 + WT, X3 - HALF, 7.3, '1 ft'); hdim(e, X3 + HALF, X4 - HALF, 6.4, '1 ft')
-hdim(e, X5 + HALF, -WT, 6.4, '1 ft'); hdim(e, WT, X6 - HALF, 7.3, '1 ft'); hdim(e, X6 + HALF, X7 - HALF, 6.4, '6 ft')
-e.d.text((14, e.H - 16), 'Front view; the walls are seen end-on. T1-T4 stand 20 ft downrange, T5-T7 24 ft.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img], 'assets/ui/uspsa-22-07-setup.png')
+# ---------------- the two rows, enlarged (front views; each wall seen end-on) ----------------
+def row_view(title, row, walls, dims, cx, caption):
+    e = Scene(395, 42, 330 - cx * 42, 345, title, YO=0, zs=1.0, tw=1.9, dep=0.0)
+    x0, x1 = row[0][0] - HALF - 0.8, row[-1][0] + HALF + 0.8
+    e.d.line((*e.U(x0, 0, 0), *e.U(x1, 0, 0)), fill=(120, 140, 132), width=2)
+    for x, n in row:
+        tgt(e, x, 0, n, label=False, shadow=False); bx, by = e.U(x, 0, 0); e.d.text((bx, by + 6), n, font=F(17), fill=light, anchor='mt')
+    for wx in walls:
+        slab(e, wx); gx, gy = e.U(wx, 0, 0); e.d.text((gx, gy + 6), 'wall', font=F(13), fill=gray, anchor='mt')
+    for a, b, t in dims: hdim(e, a, b, 6.4, t, size=15)
+    e.d.text((14, e.H - 16), caption, font=F(14), fill=gray, anchor='lm')
+    return e
+e1 = row_view('T1 to T4, enlarged', ROW1, (-10,), ((X1 + HALF, X2 - HALF, '1 ft'), (X2 + HALF, -10 - WT, '1 ft'), (-10 + WT, X3 - HALF, '1 ft'), (X3 + HALF, X4 - HALF, '1 ft')),
+              -10, 'Front view, 20 ft downrange; the left wall is seen end-on.')
+e2 = row_view('T5 to T7, enlarged', ROW2, (0,), ((X5 + HALF, -WT, '1 ft'), (WT, X6 - HALF, '1 ft'), (X6 + HALF, X7 - HALF, '6 ft')),
+              (X5 + X7) / 2, 'Front view, 24 ft downrange; the center wall is seen end-on.')
+stack([o.img, e1.img, e2.img], 'assets/ui/uspsa-22-07-setup.png')
