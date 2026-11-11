@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '22-07': {
+    description: 'USPSA classifier 22-07. A 14-round, 70-point Comstock stage from a shooting area shaped by four walls: seven USPSA targets in two rows beyond the walls, two of them partly covered by upside-down no-shoots.',
+    rounds: 14,
+    points: 70,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets from within the shooting area.',
+    startPosition: 'Handgun: heels touching the marks, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, loaded carbine with safety on, stock on belt, muzzle pointing generally downrange.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2 and T5 the no-shoot\'s top edge is 8 inches below the target\'s shoulders.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 14 }] }],
+  },
   '22-06': {
     description: 'USPSA classifier 22-06. A 7-round, 35-point Comstock speed shoot from a 3-foot box: three IPSC Classic targets, the nearest partly covered by a no-shoot, and one mini-popper.',
     rounds: 7,
