@@ -312,11 +312,13 @@ def _warp_to_cant(img_up, dx=0):
     return img_up.transform((W_ + 2 * P, H_), Image.AFFINE, coeffs, resample=Image.BICUBIC)
 
 
-def make_cant_sprite(cover=None, side='R', ns_dx=None):
+def make_cant_sprite(cover=None, side='R', ns_dx=None, ns_inv=None):
     """The canted target on a padded canvas. cover: any make_sprite cover name, mapped onto the canted face. ns_dx: draw the app's white
-    no-shoot in front, shifted that many upright-art pixels along the plate (negative = to the target's left as seen in the brief)."""
+    no-shoot in front, shifted that many upright-art pixels along the plate (negative = to the target's left as seen in the brief).
+    ns_inv: an upside-down white no-shoot hung over the plate (23-02 T5), its top edge lowered that many upright-art pixels below the
+    target's head top, as Scene.ns_face(..., inverted=True, drop=...) does on an upright target."""
     import numpy as np
-    key = ('cant', cover, side, ns_dx)
+    key = ('cant', cover, side, ns_dx, ns_inv)
     if key in _sprite_cache: return _sprite_cache[key]
     W_, H_ = cant_art.size; P = CANT_PAD
     out = Image.new('RGBA', (W_ + 2 * P, H_), (0, 0, 0, 0)); out.alpha_composite(cant_art, (P, 0))
@@ -326,6 +328,10 @@ def make_cant_sprite(cover=None, side='R', ns_dx=None):
         arr = np.array(out); m &= arr[..., 3] > 0; arr[m] = (6, 6, 6, 255); out = Image.fromarray(arr, 'RGBA')
     if ns_dx is not None:
         out.alpha_composite(_warp_to_cant(ns_face_art(), ns_dx))
+    if ns_inv is not None:
+        art = ns_face_art(); flipped = Image.new('RGBA', art.size, (0, 0, 0, 0))
+        flipped.paste(art.crop((0, 5, art.width, 107)).transpose(Image.FLIP_TOP_BOTTOM), (0, 5 + int(round(ns_inv))))
+        out.alpha_composite(_warp_to_cant(flipped))
     if side == 'L': out = out.transpose(Image.FLIP_LEFT_RIGHT)
     _sprite_cache[key] = out
     return out
@@ -419,11 +425,11 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None, ns_inv=None):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
         if cant:                                       # a turned target: the canted T.REX art ('R' faces right, 'L' faces left)
-            art = make_cant_sprite(cover, cant, ns_dx)
+            art = make_cant_sprite(cover, cant, ns_dx, ns_inv)
             kx, ky = (s.tw * s.S if s.tw else tg.width * s.TH / tg.height) / tg.width, s.TH / tg.height
             sp = art.resize((int(art.width * kx), int(art.height * ky)), Image.LANCZOS)
             if drop:

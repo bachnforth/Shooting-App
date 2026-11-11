@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '23-02': {
+    description: 'USPSA classifier 23-02. A 12-round, 60-point Comstock stage from an L-shaped shooting area between walls: six USPSA targets, three in a row beside the far wall and three behind it, two of them partly covered by upside-down no-shoots.',
+    rounds: 12,
+    points: 60,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
+    startPosition: 'Handgun: anywhere in the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: anywhere in the shooting area, loaded carbine with safety on, stock on belt, muzzle pointing generally downrange.',
+    setupNotes: 'On T2 and T5 the no-shoot\'s top edge is 8 inches below the target\'s shoulders.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 12 }] }],
+  },
   '23-01': {
     description: 'USPSA classifier 23-01. A 12-round, 60-point Comstock stage from a 12-foot shooting area behind front and side walls: six IPSC Classic targets beside the wall ends, four of them partly covered by no-shoots.',
     rounds: 12,
