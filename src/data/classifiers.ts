@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '22-06': {
+    description: 'USPSA classifier 22-06. A 7-round, 35-point Comstock speed shoot from a 3-foot box: three IPSC Classic targets, the nearest partly covered by a no-shoot, and one mini-popper.',
+    rounds: 7,
+    points: 35,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets from within the shooting area.',
+    startPosition: 'Handgun: heels touching anywhere on the rear fault line, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, loaded carbine with safety on, stock on belt, muzzle pointing generally downrange.',
+    setupNotes: 'All targets are 5 feet high at the top. The no-shoot\'s top is 8 inches below the top of T2.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 7 }] }],
+  },
   '22-04': {
     description: 'USPSA classifier 22-04. A 16-round, 80-point Virginia Count speed shoot started seated, with the gun on a table: four USPSA targets, two with diagonal hard cover and two stacked on one stand around a no-shoot, engaged twice in pairs with a mandatory reload between.',
     rounds: 16,

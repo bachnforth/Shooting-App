@@ -5,6 +5,7 @@ Python scripts (Pillow) that draw the classifier setup graphics in `assets/ui/`.
 
 - `angled.py`: reusable angled views drawn from the same feet-based layout as the plan view. Use `render_oblique` (parallel projection: true-size shapes, solid wall slabs, tight crop; this is the clean look) for every stage that has walls or other vision barriers. `render_angled` (perspective camera) is kept for reference but looks busier.
 - `g2503_let_him_cook.py`: angled view, to-scale plan, and an enlarged numbered measurement panel. The best template for new stages.
+- `g2206_blues_dont_care.py`: an open-floor Comstock stage: Classic targets at three depths, a stand-less Classic no-shoot, and a mini-popper, with depths as totals from the shooting area.
 - `g2204_calm_before_the_storm.py`: an open-floor static stage: a 3 ft box, a table in front and a chair behind (drawn as a floor outline so it does not cover the box), diagonal hard covers, and two targets stacked on one stand around an upright no-shoot.
 - `g2202_lefty_loosey.py`: the mirror image of 22-01: every x negated and the view's shear reversed (+0.2), so each dimension keeps the clear side of its wall.
 - `g2201_righty_tighty.py`: a long shooting area between side walls with a forward wall and a narrow forward fault line, a start stick, a stepped downrange row, and a front-view enlargement of the side targets with the forward wall face-on.
