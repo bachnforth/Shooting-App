@@ -111,7 +111,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All paper targets are 5 feet high at the shoulders. Each no-shoot\'s scoring lines lie over its target\'s C-zone scoring lines.',
   },
   '06-03': {
-    description: 'USPSA classifier 06-03. A 20-round, 100-point, two-string Virginia Count stage fired from a 3×3-foot box at four USPSA targets in two rows, the front two angled and each with a no-shoot: five rounds on one target, a mandatory reload, five rounds on the next.',
+    description: 'USPSA classifier 06-03. A 20-round, 100-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets in two rows, the front two angled and each with a no-shoot, in two strings that include mandatory reloads.',
     rounds: 20,
     points: 100,
     method: 'Virginia Count',
@@ -127,7 +127,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '03-18': {
-    description: 'USPSA classifier 03-18. A 24-round, 120-point, two-string Virginia Count stage at three USPSA targets: freestyle then strong hand from the 15-yard line, freestyle then weak hand from the 10-yard line.',
+    description: 'USPSA classifier 03-18. A 24-round, 120-point Virginia Count stage at three USPSA targets from two fault lines, in two strings that include mandatory reloads, strong hand only and weak hand only.',
     rounds: 24,
     points: 120,
     method: 'Virginia Count',
@@ -143,7 +143,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '03-08': {
-    description: 'USPSA classifier 03-08. A 14-round, 70-point Virginia Count stage fired from a 3×3-foot box at a row of seven USPSA targets, with four no-shoots set between the middle five: one round each, a mandatory reload, then one round each again.',
+    description: 'USPSA classifier 03-08. A 14-round, 70-point Virginia Count stage fired from a 3×3-foot box at a row of seven USPSA targets and four no-shoots set between the middle five, with a mandatory reload.',
     rounds: 14,
     points: 70,
     method: 'Virginia Count',
@@ -155,7 +155,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 7 }, { label: 'Reload', rounds: 7 }] }],
   },
   '03-07': {
-    description: 'USPSA classifier 03-07. A 20-round, 100-point, three-string Virginia Count stage fired from a 3×3-foot box at four USPSA targets, two of them with diagonal hard covers: freestyle, strong hand and weak hand.',
+    description: 'USPSA classifier 03-07. A 20-round, 100-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets, two of them with diagonal hard covers, in three strings that include mandatory reloads, strong hand only and weak hand only.',
     rounds: 20,
     points: 100,
     method: 'Virginia Count',
@@ -198,7 +198,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 18 }] }],
   },
   '24-01': {
-    description: 'USPSA classifier 24-01. A 24-round, 120-point, two-string Virginia Count stage from a 3×3-foot box at four USPSA targets, two of them partly covered by upside-down no-shoots: freestyle, then strong hand only, then freestyle, then weak hand only.',
+    description: 'USPSA classifier 24-01. A 24-round, 120-point Virginia Count stage from a 3×3-foot box at four USPSA targets, two of them partly covered by upside-down no-shoots, in two strings that include mandatory reloads, strong hand only and weak hand only.',
     rounds: 24,
     points: 120,
     method: 'Virginia Count',
@@ -257,7 +257,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 7 }] }],
   },
   '22-04': {
-    description: 'USPSA classifier 22-04. A 16-round, 80-point Virginia Count speed shoot started seated, with the gun on a table: four USPSA targets, two with diagonal hard cover and two stacked on one stand around a no-shoot, engaged twice in pairs with a mandatory reload between.',
+    description: 'USPSA classifier 22-04. A 16-round, 80-point Virginia Count speed shoot started seated, with the gun on a table: four USPSA targets, two with diagonal hard cover and two stacked on one stand around a no-shoot, with a mandatory reload.',
     rounds: 16,
     points: 80,
     method: 'Virginia Count',
@@ -270,7 +270,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (on the table)', rounds: 8 }, { label: 'Reload (from the table)', rounds: 8 }] }],
   },
   '22-02': {
-    description: 'USPSA classifier 22-02. An 18-round, 90-point Comstock stage from a long shooting area between walls: nine USPSA targets, three beside each front corner and three downrange beyond a narrow opening, three of them partly covered by upside-down no-shoots. The last three targets engaged are shot weak hand only.',
+    description: 'USPSA classifier 22-02. An 18-round, 90-point Comstock stage from a long shooting area between walls: nine USPSA targets, three beside each front corner and three downrange beyond a narrow opening, three of them partly covered by upside-down no-shoots, finishing weak hand only.',
     rounds: 18,
     points: 90,
     bestHits: 2,
@@ -282,7 +282,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 18 }] }],
   },
   '22-01': {
-    description: 'USPSA classifier 22-01. An 18-round, 90-point Comstock stage from a long shooting area between walls: nine USPSA targets, three beside each front corner and three downrange beyond a narrow opening, three of them partly covered by upside-down no-shoots. The last three targets engaged are shot strong hand only.',
+    description: 'USPSA classifier 22-01. An 18-round, 90-point Comstock stage from a long shooting area between walls: nine USPSA targets, three beside each front corner and three downrange beyond a narrow opening, three of them partly covered by upside-down no-shoots, finishing strong hand only.',
     rounds: 18,
     points: 90,
     bestHits: 2,
@@ -371,7 +371,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 12 }] }],
   },
   '18-09': {
-    description: 'USPSA classifier 18-09. A 24-round, 120-point, two-string Virginia Count stage from a long, narrow shooting area between four walls: any three targets twice each, a mandatory reload, then the other three twice each.',
+    description: 'USPSA classifier 18-09. A 24-round, 120-point Virginia Count stage from a long, narrow shooting area between four walls at six USPSA targets, in two strings that include mandatory reloads.',
     rounds: 24,
     points: 120,
     method: 'Virginia Count',
@@ -386,7 +386,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '18-08': {
-    description: 'USPSA classifier 18-08. A 16-round, 80-point, two-string Virginia Count stage at two identical four-target arrays, each shot from its own box, with a mandatory reload between arrays.',
+    description: 'USPSA classifier 18-08. A 16-round, 80-point, two-string Virginia Count stage at two identical four-target arrays, each shot from its own box, with a mandatory reload.',
     rounds: 16,
     points: 80,
     method: 'Virginia Count',
@@ -401,7 +401,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '18-07': {
-    description: 'USPSA classifier 18-07. An 8-round, 40-point Comstock speed shoot from a 3×3-foot box: three USPSA targets, one behind a no-shoot, and two mini-poppers, with a mandatory reload between the paper and the steel.',
+    description: 'USPSA classifier 18-07. An 8-round, 40-point Comstock speed shoot from a 3×3-foot box: three USPSA targets, one behind a no-shoot, and two mini-poppers, with a mandatory reload.',
     rounds: 8,
     points: 40,
     bestHits: 2,
@@ -412,7 +412,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Paper array', rounds: 6 }, { label: 'Steel array', rounds: 2 }] }],
   },
   '18-05': {
-    description: 'USPSA classifier 18-05. A 16-round, 80-point Comstock speed shoot from a 3×3-foot box: two arrays, two hard-covered targets with four mini-poppers or four targets two of them behind no-shoots, with a mandatory reload between them.',
+    description: 'USPSA classifier 18-05. A 16-round, 80-point Comstock speed shoot from a 3×3-foot box: two arrays, two hard-covered targets with four mini-poppers or four targets two of them behind no-shoots, with a mandatory reload.',
     rounds: 16,
     points: 80,
     bestHits: 2,
@@ -423,7 +423,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (first array)', rounds: 8 }, { label: 'Reload (second array)', rounds: 8 }] }],
   },
   '18-03': {
-    description: 'USPSA classifier 18-03. A 24-round, 120-point, two-string Virginia Count stage at six IPSC Classic targets, shot from three boxes: freestyle, then strong hand only, then freestyle, then weak hand only.',
+    description: 'USPSA classifier 18-03. A 24-round, 120-point Virginia Count stage at six IPSC Classic targets, shot from three boxes, in two strings that include mandatory reloads, strong hand only and weak hand only.',
     rounds: 24,
     points: 120,
     method: 'Virginia Count',
@@ -438,7 +438,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '13-06': {
-    description: 'USPSA classifier 13-06. A 10-round, 50-point Virginia Count stage fired from a 3×3-foot box at five USPSA targets in three rows, one of them a head-only target: one round each, a mandatory reload, then one round each again.',
+    description: 'USPSA classifier 13-06. A 10-round, 50-point Virginia Count stage fired from a 3×3-foot box at five USPSA targets in three rows, one of them a head-only target, with a mandatory reload.',
     rounds: 10,
     points: 50,
     method: 'Virginia Count',
@@ -450,7 +450,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] }],
   },
   '13-05': {
-    description: 'USPSA classifier 13-05. A 16-round, 80-point Virginia Count stage started with an unloaded gun on a table: four USPSA targets clustered around a no-shoot, engaged twice each, a mandatory reload from the table, then twice each again.',
+    description: 'USPSA classifier 13-05. A 16-round, 80-point Virginia Count stage started with an unloaded gun on a table: four USPSA targets clustered around a no-shoot, with a mandatory reload from the table.',
     rounds: 16,
     points: 80,
     method: 'Virginia Count',
@@ -492,7 +492,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'T1 and T2 are 5 feet high at the shoulders. T1\'s hard cover covers everything left of its A zone, up to the left edge of its head; T2\'s is the mirror image on the right. USP1 is a mini-popper and PP1 a full-size pepper popper.',
   },
   '08-02': {
-    description: 'USPSA classifier 08-02. A 20-round, 100-point, three-string Virginia Count stage fired from a 3×3-foot box at four Classic targets, two of them with diagonal hard covers: freestyle, strong hand and weak hand.',
+    description: 'USPSA classifier 08-02. A 20-round, 100-point Virginia Count stage fired from a 3×3-foot box at four Classic targets, two of them with diagonal hard covers, in three strings that include mandatory reloads, strong hand only and weak hand only.',
     rounds: 20,
     points: 100,
     method: 'Virginia Count',
@@ -508,7 +508,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '03-05': {
-    description: 'USPSA classifier 03-05. A 10-round, 50-point Comstock stage fired from a 3×3-foot box at two USPSA targets and six pepper poppers, with a mandatory reload between the paper and steel arrays.',
+    description: 'USPSA classifier 03-05. A 10-round, 50-point Comstock stage fired from a 3×3-foot box at two USPSA targets and six pepper poppers, with a mandatory reload.',
     rounds: 10,
     points: 50,
     bestHits: 2,
@@ -556,7 +556,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All targets are 5 feet high at the shoulders. In the T1/T2 stack, the no-shoot\'s edge is 5-1/2 inches below the top of the upper target\'s A zone, and the hard cover on the bottom target lines up with the bottom of its A zone. The hard covers on T5, T6 and T7 also line up with the bottom of the A zone. Stage footprint: 27 ft wide by 49 ft deep; suggested minimum bay 30 ft by 50 ft.',
   },
   '25-09': {
-    description: 'USPSA classifier 25-09. A 12-round, 60-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets angled toward the box: two rounds each freestyle, a mandatory reload, then one round each weak hand only.',
+    description: 'USPSA classifier 25-09. A 12-round, 60-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets angled toward the box, with a mandatory reload and weak hand only.',
     rounds: 12,
     points: 60,
     method: 'Virginia Count',
