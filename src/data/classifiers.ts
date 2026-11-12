@@ -171,7 +171,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '24-04': {
-    description: 'USPSA classifier 24-04. An 18-round, 90-point, three-string Virginia Count stage from a 3×3-foot box at three USPSA targets 21 feet away: six rounds on T1; three rounds on T2, a mandatory reload and three more on T2; then the same on T3, with the last three strong hand only.',
+    description: 'USPSA classifier 24-04. An 18-round, 90-point Virginia Count stage from a 3×3-foot box at three USPSA targets 21 feet away, in three strings that include mandatory reloads and strong hand only.',
     rounds: 18,
     points: 90,
     method: 'Virginia Count',
