@@ -131,6 +131,7 @@ const classifier0610Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier0803Config: AssessmentConfig = { ...classifier2502Config, title: 'Six', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30 };
 const classifier1901Config: AssessmentConfig = { ...classifier2502Config, title: 'HI Jinx', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier1902Config: AssessmentConfig = { ...classifier2502Config, title: 'HI Way Robbery', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
+const classifier2402Config: AssessmentConfig = { ...classifier2502Config, title: 'This Is More Better Now', stages: [{ stage: 1, rounds: 18, label: '' }], totalRounds: 18, maxPoints: 90 };
 const classifier2401Config: AssessmentConfig = { ...classifier0307Config, title: 'Can You Strong and Weak Hand', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 24, maxPoints: 120 };
 const classifier2302Config: AssessmentConfig = { ...classifier2502Config, title: 'This Could Be the Greatest Night of Our Lives', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier2301Config: AssessmentConfig = { ...classifier2502Config, title: 'THS Short Course', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
@@ -173,6 +174,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-13-05') return classifier1305Config;
   if (drill?.id === 'uspsa-classifier-13-06') return classifier1306Config;
   if (drill?.id === 'uspsa-classifier-18-03') return classifier1803Config;
+  if (drill?.id === 'uspsa-classifier-24-02') return classifier2402Config;
   if (drill?.id === 'uspsa-classifier-24-01') return classifier2401Config;
   if (drill?.id === 'uspsa-classifier-23-02') return classifier2302Config;
   if (drill?.id === 'uspsa-classifier-23-01') return classifier2301Config;
