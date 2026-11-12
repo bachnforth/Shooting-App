@@ -170,6 +170,22 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '24-04': {
+    description: 'USPSA classifier 24-04. An 18-round, 90-point, three-string Virginia Count stage from a 3×3-foot box at three USPSA targets 21 feet away: six rounds on T1, three plus three on T2 around a mandatory reload, then three plus three strong hand only on T3.',
+    rounds: 18,
+    points: 90,
+    method: 'Virginia Count',
+    bestHits: 6,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, from within the shooting area, engage T1 with only six rounds.\n\nString 2: On the audible start signal, from within the shooting area, engage T2 with only three rounds. Perform a mandatory reload, then engage T2 with only three rounds.\n\nString 3: On the audible start signal, from within the shooting area, engage T3 with only three rounds. Perform a mandatory reload, then engage T3 with only three rounds, strong hand only (PCC: strong shoulder only).',
+    startPosition: 'Handgun: inside the shooting area, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: inside the shooting area, loaded carbine with safety on, stock touching the belt, weak hand holding the carbine, strong-side wrist above the shoulder.',
+    setupNotes: 'All targets are 5 feet high at the top of the head.',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Reload', rounds: 3 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Reload', rounds: 3 }] },
+    ],
+  },
   '24-02': {
     description: 'USPSA classifier 24-02. An 18-round, 90-point Comstock stage from a long shooting area between walls: nine USPSA targets, three beside each front corner and three downrange beyond a narrow opening, three of them partly covered by upside-down no-shoots.',
     rounds: 18,
