@@ -170,6 +170,21 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '24-01': {
+    description: 'USPSA classifier 24-01. A 24-round, 120-point, two-string Virginia Count stage from a 3×3-foot box at four USPSA targets, two of them partly covered by upside-down no-shoots: freestyle, then strong hand only, then freestyle, then weak hand only.',
+    rounds: 24,
+    points: 120,
+    method: 'Virginia Count',
+    bestHits: 6,
+    category: 'Accuracy',
+    courseOfFire: 'String 1: On the audible start signal, from within the shooting area, engage each target with only two rounds, freestyle. Perform a mandatory reload, then engage each target with only one round, strong hand only (PCC: strong shoulder only).\n\nString 2: On the audible start signal, from within the shooting area, engage each target with only two rounds, freestyle. Perform a mandatory reload, then engage each target with only one round, weak hand only (PCC: weak shoulder only).',
+    startPosition: 'Handgun: inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: inside the shooting area, loaded carbine with safety on, stock on belt, held with both hands.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2 and T3 the no-shoot\'s top edge is 8 inches below the target\'s shoulders.',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Reload', rounds: 4 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Reload', rounds: 4 }] },
+    ],
+  },
   '23-02': {
     description: 'USPSA classifier 23-02. A 12-round, 60-point Comstock stage from an L-shaped shooting area between walls: six USPSA targets, three in a row beside the far wall and three behind it, two of them partly covered by upside-down no-shoots.',
     rounds: 12,
