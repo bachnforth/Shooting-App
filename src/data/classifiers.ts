@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '24-06': {
+    description: 'USPSA classifier 24-06. An 18-round, 90-point Comstock stage from a 20-foot shooting area behind two pairs of angled walls: nine USPSA targets, five in a rear row (three with hard cover) and a pair beyond each wall, two of them partly covered by upside-down no-shoots.',
+    rounds: 18,
+    points: 90,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets from within the shooting area.',
+    startPosition: 'Handgun: completely outside the shooting area, straddling the start stick, toes touching the rear fault line, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, loaded carbine with safety on, stock on belt.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2 and T8 the no-shoot\'s top edge is 8 inches below the target\'s shoulders.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 18 }] }],
+  },
   '24-04': {
     description: 'USPSA classifier 24-04. An 18-round, 90-point Virginia Count stage from a 3×3-foot box at three USPSA targets 21 feet away, in three strings that include mandatory reloads and strong hand only.',
     rounds: 18,

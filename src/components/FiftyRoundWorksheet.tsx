@@ -131,6 +131,7 @@ const classifier0610Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier0803Config: AssessmentConfig = { ...classifier2502Config, title: 'Six', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30 };
 const classifier1901Config: AssessmentConfig = { ...classifier2502Config, title: 'HI Jinx', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier1902Config: AssessmentConfig = { ...classifier2502Config, title: 'HI Way Robbery', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
+const classifier2406Config: AssessmentConfig = { ...classifier2502Config, title: 'Surely You Can\'t Be Serious', stages: [{ stage: 1, rounds: 18, label: '' }], totalRounds: 18, maxPoints: 90 };
 const classifier2404Config: AssessmentConfig = { ...classifier0307Config, title: 'The Thrill of the Bill Drill', stages: [{ stage: 1, rounds: 6, label: '' }, { stage: 2, rounds: 6, label: '' }, { stage: 3, rounds: 6, label: '' }], totalRounds: 18, maxPoints: 90 };
 const classifier2402Config: AssessmentConfig = { ...classifier2502Config, title: 'This Is More Better Now', stages: [{ stage: 1, rounds: 18, label: '' }], totalRounds: 18, maxPoints: 90 };
 const classifier2401Config: AssessmentConfig = { ...classifier0307Config, title: 'Can You Strong and Weak Hand', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 24, maxPoints: 120 };
@@ -175,6 +176,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-13-05') return classifier1305Config;
   if (drill?.id === 'uspsa-classifier-13-06') return classifier1306Config;
   if (drill?.id === 'uspsa-classifier-18-03') return classifier1803Config;
+  if (drill?.id === 'uspsa-classifier-24-06') return classifier2406Config;
   if (drill?.id === 'uspsa-classifier-24-04') return classifier2404Config;
   if (drill?.id === 'uspsa-classifier-24-02') return classifier2402Config;
   if (drill?.id === 'uspsa-classifier-24-01') return classifier2401Config;
