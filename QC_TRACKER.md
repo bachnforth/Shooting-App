@@ -103,7 +103,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] This Could Be the Greatest Night of Our Lives (CM 23-02)
 - [x] Can You Strong and Weak Hand (CM 24-01)
 - [x] This Is More Better Now (CM 24-02)
-- [~] The Thrill of the Bill Drill (CM 24-04)
+- [x] The Thrill of the Bill Drill (CM 24-04)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -473,3 +473,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-12: 24-04 per user ("around a mandatory reload" read oddly): the description now reads "six rounds on T1; three rounds on T2, a mandatory reload and three more on T2; then the same on T3, with the last three strong hand only." Presentation only. Awaiting user review.
 - 2026-11-12: 24-04 per user (the description repeated the course of fire): the description is now a short summary, "An 18-round, 90-point Virginia Count stage from a 3×3-foot box at three USPSA targets 21 feet away, in three strings that include mandatory reloads and strong hand only." The rule is added to the skill file. Presentation only. Awaiting user review.
 - 2026-11-12: Per user, stage descriptions shortened to summaries on 18 already-approved classifiers (03-05, 03-07, 03-08, 03-18, 06-03, 08-02, 13-05, 13-06, 18-03, 18-05, 18-07, 18-08, 18-09, 22-01, 22-02, 22-04, 24-01, 25-09): the step-by-step engagement (e.g. "freestyle, then strong hand only, then freestyle, then weak hand only") is replaced with a short phrase such as "in two strings that include mandatory reloads, strong hand only and weak hand only" or "with a mandatory reload"; the course of fire is unchanged. Presentation only; approvals kept.
+- 2026-11-14: User approved CM 24-04 The Thrill of the Bill Drill, including the 21 ft from the front of the box to the stand bases, T2 on the box's centerline, 90 points, and the short description. Marked QC-complete.
