@@ -49,44 +49,56 @@ def hdim(s, x0, x1, y, z, label, size=13):                     # a spacing above
 ZO = 0.6
 HO, LO = geom(ZO)
 REAR, SIDE = xs(HO, LO)
-o = Scene(560, 18.5, 330, 488, YO=-6, dep=0.62, zs=ZO)
-o.U = lambda x, y, z=0: (o.OX + x * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
-o.grid(-17, 17, -6, 28)
+# The standard shortened-depth view (21-01): depth at 60 percent with the -0.25 shear every wall stage uses.
+o = Scene(510, 16, 345, 438, YO=-6, dep=0.6, zs=ZO)
+o.U = lambda x, y, z=0: (o.OX + (x - 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
+o.grid(-17, 21, -6, 28)
 o.area([(-10, -4), (10, -4), (10, 0), (-10, 0)])
 o.label((-5, -2), 'Shooting area', size=13, col=gray)
 sx0, sy0 = o.U(0, -4.15); sx1, sy1 = o.U(0, -5.6); o.d.line((sx0, sy0, sx1, sy1), fill=(214, 64, 52), width=5)
 o.label((0.5, -5.3), 'start stick', 'lm', size=12, col=gray)
 # guides first, so they pass behind targets and walls
-o.dashed((10.2, -4), (12.6, -4), col=GUIDE); o.dashed((10.2, 0), (12.6, 0), col=GUIDE)
-o.dashed((-10, -4.2), (-10, -6.4)); o.dashed((10, -4.2), (10, -6.4))
-o.dashed((-2.1, WY), (-0.9, WY), col=GUIDE); o.dashed((-LO - 0.15, RR), (-1.7, RR), col=GUIDE)
-o.dashed((REAR['T3'] - LO - 0.2, RR), (-9.9, RR), col=GUIDE)
+o.dashed((10.2, -4), (12.6, -4), col=GUIDE); o.dashed((10.2, 0), (16.9, 0), col=GUIDE)
+o.dashed((-10, -4.2), (-10, -7.2)); o.dashed((10, -4.2), (10, -7.2))
+o.dashed((REAR['T7'] + LO + 0.2, RR), (16.9, RR), col=GUIDE)
+o.dashed((2.1, WY), (0.6, WY), col=GUIDE); o.dashed((LO + 0.15, RR), (0.6, RR), col=GUIDE)
+o.dashed((SIDE['T2'] + LO + 0.2, PR), (-9.1, PR), col=GUIDE); o.dashed((REAR['T3'] - LO - 0.2, RR), (-9.9, RR), col=GUIDE)
 for n, x in REAR.items(): tgt(o, x, RR, n)
 for n, x in SIDE.items(): tgt(o, x, PR, n, below=True)
 for sx in (-1, 1):
     o.wall(sx * 2, WY, sx * 10, WY, h=6, a=215)                                     # cross wall
     o.wall(sx * 5, WY - WD, sx * 2, WY, h=6, a=215)                                 # angled wall
 # dimensions
-o.arrow((-9.9, -6.0), (9.9, -6.0)); o.label((0, -7.3), '20 ft', size=16)
-o.arrow((12.2, -3.8), (12.2, -0.2), sz=8); o.label((12.6, -2.0), '4 ft', 'lm', size=14)
-o.arrow((0, 0.3), (0, RR - 0.2)); o.label((0.35, 5.2), '25 ft', 'lm', size=16)
-o.arrow((-1.95, WY + 0.6), (1.95, WY + 0.6), sz=7); o.label((0.35, WY + 1.6), '4 ft', 'lm', size=13)
-o.arrow((-1.3, WY + 0.2), (-1.3, RR - 0.2), sz=8); o.label((-1.7, 17.0), '15 ft', 'rm', size=14)
-o.arrow((-9.5, PR + 0.05), (-9.5, RR - 0.2), sz=8); o.label((-9.1, 22.0), '6 ft', 'lm', size=14)
+o.arrow((-9.9, -6.8), (9.9, -6.8)); o.label((0, -8.4), '20 ft', size=16)
+o.arrow((12.2, -3.8), (12.2, -0.2), sz=8); o.label((13.3, -2.0), '4 ft', 'lm', size=14)
+o.arrow((16.5, 0.3), (16.5, RR - 0.3)); o.label((17.4, 12.5), '25 ft', 'lm', size=16)
+o.arrow((-1.95, WY + 0.4), (1.95, WY + 0.4), sz=7); o.label((-0.6, WY - 1.5), '4 ft', size=13)
+o.arrow((1.0, WY + 0.2), (1.0, RR - 0.2), sz=8); o.label((1.4, 17.4), '15 ft', 'lm', size=14)
+o.arrow((-9.5, PR + 0.2), (-9.5, RR - 0.2), sz=8); o.label((-9.1, 22.0), '6 ft', 'lm', size=14)
 for sx in (-1, 1):
     o.arrow((sx * 0.05, WY - WD), (sx * 4.9, WY - WD), sz=7); o.label((sx * 2.5, WY - WD - 1.2), '5 ft', size=13)
-    o.arrow((sx * 0.1, PR), (sx * (11 - 0.05), PR), sz=8); o.label((sx * 5.5, PR + 0.9), '11 ft', size=14)
-hdim(o, SIDE['T1'] + HO, SIDE['T2'] - HO, PR, 5.9, '1 ft'); hdim(o, SIDE['T8'] + HO, SIDE['T9'] - HO, PR, 5.9, '1 ft')
 o.d.text((14, o.H - 16), 'All walls 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 
-# ---------------- rear row, enlarged (front view) ----------------
+# ---------------- all targets, enlarged (front view) ----------------
 HE, LE = geom(1.0, 1.9)
-RE, _ = xs(HE, LE)
-r = Scene(330, 34, 330, 282, 'Rear targets, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
-r.d.line((*r.U(-9.4, 0, 0), *r.U(9.4, 0, 0)), fill=(120, 140, 132), width=2)
-for n, x in RE.items(): tgt(r, x, 0, n, size=17, below=True)
+RE, SE = xs(HE, LE)
+r = Scene(330, 20, 330, 230, 'Targets, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
+r.d.line((*r.U(-16.2, 0, 0), *r.U(16.2, 0, 0)), fill=(120, 140, 132), width=2)
+cx, cy0 = r.U(0, 0, -0.1); _, cy1 = r.U(0, 0, -1.6)
+for n, x in list(RE.items()) + list(SE.items()): tgt(r, x, 0, n, size=16, below=True)
 order = ['T3', 'T4', 'T5', 'T6', 'T7']
-for a, b, g in zip(order, order[1:], ('3 ft', '1 ft', '1 ft', '3 ft')):
-    hdim(r, RE[a] + HE, RE[b] - HE, 0, 6.0, g, size=15)
-r.d.text((14, r.H - 16), 'Front view, looking downrange.', font=F(14), fill=gray, anchor='lm')
+for a_, b_, g in zip(order, order[1:], ('3 ft', '1 ft', '1 ft', '3 ft')):
+    hdim(r, RE[a_] + HE, RE[b_] - HE, 0, 6.0, g, size=14)
+hdim(r, SE['T1'] + HE, SE['T2'] - HE, 0, 6.0, '1 ft', size=14); hdim(r, SE['T8'] + HE, SE['T9'] - HE, 0, 6.0, '1 ft', size=14)
+r.dashed((0, 0, -1.1), (0, 0, -2.3), col=(150, 160, 154, 200))
+fx, fy = r.U(0, 0, -2.75); r.d.text((fx, fy), 'centerline', font=F(12), fill=gray, anchor='mt')
+for sx in (-1, 1):
+    ax, ay = r.U(sx * 0.05, 0, -1.75); bx, by = r.U(sx * (11 - 0.05), 0, -1.75)
+    for xx in (sx * 11,):
+        gx, g0 = r.U(xx, 0, -0.1); _, g1 = r.U(xx, 0, -2.0)
+        for yy in range(int(g0), int(g1), 8): r.d.line((gx, yy, gx, min(yy + 4, g1)), fill=GUIDE, width=2)
+    r.d.line((ax, ay, bx, by), fill=amber, width=3); r.head((ax, ay), (bx, by), amber, 8); r.head((bx, by), (ax, ay), amber, 8)
+    r._segs.append(((ax, ay), (bx, by), 'arrow', r._tick()))
+    r.d.text(((ax + bx) / 2, ay + 5), '11 ft', font=F(14), fill=amber, anchor='mt')
+r.d.text((14, r.H - 16), 'Front view, looking downrange; the side pairs stand nearer than the rear row.', font=F(13), fill=gray, anchor='lm')
 stack([o.img, r.img], 'assets/ui/uspsa-24-06-setup.png')
