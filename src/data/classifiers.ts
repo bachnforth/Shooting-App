@@ -171,7 +171,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '24-08': {
-    description: 'USPSA classifier 24-08. A 24-round, 120-point Comstock stage from a long, zig-zag shooting area among seven walls set at right angles: twelve USPSA targets, two with hard cover and three partly covered by upside-down no-shoots.',
+    description: 'USPSA classifier 24-08. A 24-round, 120-point Comstock stage from a long, zig-zag shooting area among eight walls set at right angles: twelve USPSA targets, two with hard cover and three partly covered by upside-down no-shoots.',
     rounds: 24,
     points: 120,
     bestHits: 2,
