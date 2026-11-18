@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '24-08': {
+    description: 'USPSA classifier 24-08. A 24-round, 120-point Comstock stage from a long, zig-zag shooting area among seven walls set at right angles: twelve USPSA targets, two with hard cover and three partly covered by upside-down no-shoots.',
+    rounds: 24,
+    points: 120,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, engage the targets from within the shooting area.',
+    startPosition: 'Handgun: completely outside the shooting area, toes touching the rear fault line, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, loaded carbine with safety on, stock on belt.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2, T5 and T11 the no-shoot\'s top edge is 6 inches below the top of the A zone.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 24 }] }],
+  },
   '24-06': {
     description: 'USPSA classifier 24-06. An 18-round, 90-point Comstock stage from a 20-foot shooting area behind two pairs of angled walls: nine USPSA targets, five in a rear row (three with hard cover) and a pair beyond each wall, two of them partly covered by upside-down no-shoots.',
     rounds: 18,
