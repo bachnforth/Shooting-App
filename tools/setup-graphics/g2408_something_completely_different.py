@@ -1,4 +1,4 @@
-# CM 24-08 And Now for Something Completely Different. Built on scene.py: the whole stage, then T1-T2 and T6-T12 enlarged (front views).
+# CM 24-08 And Now for Something Completely Different. Built on scene.py: the whole stage, then T1-T2 and T7-T12 enlarged (front views).
 # Feet: u across the range, v downrange, from the corner where the middle walls meet (on the brief's red centerline).
 # Positions come from a homography fitted to the brief's floor (eight wall and fault-line corners on the 8 ft lattice, all within
 # about 1 ft), then snapped to the printed numbers: every wall 8 ft, set 8 ft apart at right angles; start box 3 ft x 3 ft with an 8 ft
@@ -6,7 +6,8 @@
 # of W4; T6 5 ft left of and 5 ft uprange of T7; T8-T9 2 ft apart; T10 1 ft left of the right wall's line; the right pair 1 ft apart and
 # 8 ft beyond the right fault line's end; T1-T2 1 ft apart and 1 ft from the wall; T3-T5 1 ft apart, each 1 ft farther uprange; T5's right
 # leg 14 ft from the centerline; targets 5 ft to the top of the head; no-shoots upside down, top edge 6 in below the top of the A zone.
-# Interpretations (see QC_TRACKER.md): T1-T2 stand on the left cross wall's line; T5 stands about 4 ft beyond the middle cross wall (read
+# Interpretations (see QC_TRACKER.md): T3-T6 are turned to face the shooting area (about 20-40 degrees in the picture), placed by the
+# measured end of their stand base (T3-T5 the right end, T6 the left end); T1-T2 stand on the left cross wall's line; T5 stands about 4 ft beyond the middle cross wall (read
 # from the picture, not printed); T8 and T9 stand 1 ft behind W4's line, T8's right leg in line with W4's right end (partly hidden by
 # W4, drawn in front so it stays visible); T11's left leg in line with the right wall's right end; hard covers from the picture (T8 below
 # a line from its left shoulder, T10 below a line from its right shoulder); walls drawn 6 ft tall (no height printed).
@@ -34,7 +35,21 @@ def place(h, l):
     p['T10'] = (7 - h, 16); p['T11'] = (16 + l, 16); p['T12'] = (p['T11'][0] + 2 * h + 1, 16)
     return p
 
-def tgt(s, n, x, y, label=True, size=14, below=False):
+RIGHT_END, LEFT_END = (104, 145), (16, 157)                  # canted art: where the base bar meets the right / left leg
+def turned(h):                                                # T3-T6 face the shooting area: placed by the measured end of the base
+    step = 2 * h + 1
+    return {'T5': ((-14, 4), RIGHT_END), 'T4': ((-14 - step, 3), RIGHT_END), 'T3': ((-14 - 2 * step, 2), RIGHT_END),
+            'T6': ((-14, 16), LEFT_END)}
+
+def tgt(s, n, x, y, label=True, size=14, below=False, turn=None):
+    if turn and n in turn:
+        (ax, ay), pix = turn[n]
+        s.target(ax, ay, '', cant='R', anchor=pix, ns_inv=(NS_DROP * 207 / 5.2 if n in NS else None), shadow=s.dep != 0)
+        if label:
+            lx = ax - 0.75 if pix == RIGHT_END else ax + 0.75
+            if below: bx, by = s.U(lx, ay, 0); s.d.text((bx, by + 5), n, font=F(size), fill=light, anchor='mt')
+            else: px, py = s.U(lx, ay, 3.9); s.d.text((px, py - 2), n, font=F(size), fill=light, anchor='mb')
+        return
     s.target(x, y, '', cover=COV.get(n))
     if n in NS: s.ns_face(x, y, drop=NS_DROP, inverted=True)
     if label:
@@ -45,7 +60,8 @@ def tgt(s, n, x, y, label=True, size=14, below=False):
 ZO = 0.6
 HO, LO = geom(ZO)
 T = place(HO, LO)
-o = Scene(640, 15, 342, 566, YO=-29, dep=0.6, zs=ZO)
+TURN = turned(HO)
+o = Scene(658, 15, 342, 566, YO=-29, dep=0.6, zs=ZO)
 o.U = lambda x, y, z=0: (o.OX + (x - 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-24, 24, -28, 24)
 o.area(AREA)
@@ -59,9 +75,9 @@ o.dashed((-5, -19.3), (-5, -20.6)); o.dashed((16, -0.3), (16, -1.6))
 # far to near
 for n in ('T9', 'T7'): tgt(o, n, *T[n])
 o.wall(*WALLS['W4'], h=6, a=215)
-for n in ('T8', 'T6', 'T10', 'T11', 'T12'): tgt(o, n, *T[n])
+for n in ('T8', 'T6', 'T10', 'T11', 'T12'): tgt(o, n, *T[n], turn=TURN)
 o.wall(*WALLS['middle side b'], h=6, a=215); o.wall(*WALLS['right'], h=6, a=215); o.wall(*WALLS['middle side a'], h=6, a=215)
-for n in ('T5', 'T4', 'T3'): tgt(o, n, *T[n])
+for n in ('T5', 'T4', 'T3'): tgt(o, n, *T[n], turn=TURN)
 o.wall(*WALLS['middle cross'], h=6, a=215)
 for n in ('T1', 'T2'): tgt(o, n, *T[n])
 o.wall(*WALLS['left cross'], h=6, a=215); o.wall(*WALLS['left side a'], h=6, a=215); o.wall(*WALLS['left side b'], h=6, a=215)
@@ -85,8 +101,9 @@ o.arrow((1.2, 16.2), (1.2, 20.8), sz=7); o.label((1.6, 18.5), '5 ft', 'lm', size
 o.arrow((T['T5'][0] + LO + 0.1, 4), (-0.15, 4)); o.label((-7.0, 4.9), '14 ft', size=14)
 o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO + 0.4, 18.5), '5 ft', 'lm', size=12)
 o.arrow((T['T6'][0] - LO + 0.1, 16), (T['T7'][0] + LO - 0.1, 16), sz=7); o.label((-11.5, 15.0), '5 ft', size=12)
-o.d.text((14, o.H - 34), 'All walls 8 ft long. T3 to T5 stand 1 ft apart edge to edge, each 1 ft farther uprange', font=F(13), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'than the target to its right. T8 stands just behind W4\'s right end, partly hidden by it.', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 52), 'All walls 8 ft long. T3 to T6 are turned to face the shooting area. T3 to T5 stand', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 34), '1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'T8 stands just behind W4\'s right end, partly hidden by it.', font=F(13), fill=gray, anchor='lm')
 
 def hdim(s, x0, x1, z, label, z0=(4.3, 4.3), size=14):
     for xx, zz in zip((x0, x1), z0):
@@ -113,10 +130,10 @@ face_wall(a, -16, -11, 'left cross wall')
 hdim(a, TE['T1'][0] + HE, TE['T2'][0] - HE, 6.4, '1 ft'); hdim(a, TE['T2'][0] + HE, -16, 6.4, '1 ft', (4.3, 6.08))
 a.d.text((14, a.H - 16), 'Front view, looking downrange.', font=F(14), fill=gray, anchor='lm')
 
-# ---------------- T6 to T12, enlarged ----------------
-b = Scene(290, 17, 285, 236, 'T6 to T12, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
-b.d.line((*b.U(-16.2, 0, 0), *b.U(21.8, 0, 0)), fill=(120, 140, 132), width=2)
-for n in ('T6', 'T7', 'T9', 'T10', 'T12'): tgt(b, n, TE[n][0], 0, size=14, below=True)
+# ---------------- T7 to T12, enlarged ----------------
+b = Scene(290, 18, 236, 236, 'T7 to T12, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
+b.d.line((*b.U(-12.0, 0, 0), *b.U(21.8, 0, 0)), fill=(120, 140, 132), width=2)
+for n in ('T7', 'T9', 'T10', 'T12'): tgt(b, n, TE[n][0], 0, size=14, below=True)
 face_wall(b, -8, 0, 'W4'); face_wall(b, 8, 16, 'right wall')
 for n in ('T8', 'T11'): tgt(b, n, TE[n][0], 0, size=14, below=True)          # partly behind a wall end: drawn in front
 hdim(b, TE['T7'][0] + LE, -8, 6.4, '1 ft', (1.0, 6.08), size=13)
