@@ -3,7 +3,7 @@
 # Printed numbers kept as printed: boxes 3 ft x 3 ft, their inside edges 8 ft each side of the centerline; T3 and T4 36 ft downrange,
 # 3 ft each side of the centerline; T2 and T5 3 ft nearer and 7 ft out; T1 and T6 6 ft nearer and 11 ft out; targets 5 ft at the shoulders.
 # Interpretations (see QC_TRACKER.md): the 36 ft runs from the boxes' front edges (the brief's lower dashed line) to T3-T4's row; the side
-# distances run from the centerline to each target's inside stand leg; the targets are the app's standard target art (Metric in the brief).
+# distances run from the centerline to each target's inside stand leg; the brief's Metric targets are the standard USPSA target (the app's standard art).
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 LEG = 0.73
