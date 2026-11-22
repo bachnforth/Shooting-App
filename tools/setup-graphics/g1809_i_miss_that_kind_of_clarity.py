@@ -34,6 +34,11 @@ for x in (-(2 / 12 + HALF), 2 / 12 + HALF): o.target(x, FAR, '')
 o.target(-6, NEAR, '', cant='R', anchor=(16, 157)); o.target(6, NEAR, '', cant='L', anchor=(16, 157))
 for w in ((-6, 12, -6, FRONT), (6, 12, 6, FRONT), (-6, FRONT, -2, FRONT), (2, FRONT, 6, FRONT)): o.wall(*w, h=6, a=110, shadow=False)
 o.target(-8, FRONT, '', cant='R', anchor=(104, 145)); o.target(8, FRONT, '', cant='L', anchor=(104, 145))
+# target names, left to right across the stage (the brief names none): T1/T6 the side targets, T2/T5 the near pair, T3/T4 the far pair
+def name(s, p, n):
+    px, py = s.U(*p); s.d.text((px, py - 2), n, font=F(16), fill=light, anchor='mb')
+for p_, n in (((-8.65, FRONT, 3.7), 'T1'), ((-5.3, NEAR, 4.6), 'T2'), ((-(2 / 12 + HALF), FAR, 5.4), 'T3'), ((2 / 12 + HALF, FAR, 5.4), 'T4'),
+              ((5.3, NEAR, 4.6), 'T5'), ((8.65, FRONT, 3.7), 'T6')): name(o, p_, n)
 # dimensions
 o.arrow((10.6, 0.3), (10.6, FRONT - 0.3)); o.label((11.0, FRONT / 2), '16 ft', 'lm')
 o.arrow((10.6, FRONT + 0.15), (10.6, NEAR - 0.15), sz=8); o.label((11.4, (FRONT + NEAR) / 2), '3 ft', 'lm', size=17)
@@ -45,7 +50,7 @@ o.arrow((-2.08, 10.8), (-5.92, 10.8)); o.label((-4, 10.0), '4 ft', size=18)
 o.dashed((-8, FRONT), (-8, 13.0))
 o.arrow((-6.08, 13.4), (-7.92, 13.4), sz=8); o.label((-8.4, 13.4), '2 ft', 'rm', size=16)
 o.d.text((14, o.H - 76), 'Walls are 4 ft wide and 6 ft tall.', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 56), 'The near targets face the front center of the shooting area; the side targets face its rear center.', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 36), 'The near targets stand in line with the walls’ outer ends.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 56), 'T2 and T5 face the front center of the shooting area; T1 and T6 face its rear center.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 36), 'T2 and T5 stand in line with the walls’ outer ends.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Targets and walls left and right of the centerline mirror each other.', font=F(14), fill=gray, anchor='lm')
 stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-18-09-setup.png')
