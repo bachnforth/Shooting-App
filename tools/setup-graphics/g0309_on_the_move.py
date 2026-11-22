@@ -62,9 +62,12 @@ arrow((308,190),(177,925)); d.text(T(262,560),'30 ft',font=F(28),fill=amber,anch
 arrow((458,190),(378,645)); d.text(T(424,330),'18 ft',font=F(28),fill=amber,anchor='rm')
 arrow((1197,193),(1153,430)); d.text(T(1210,313),'10 ft',font=F(28),fill=amber,anchor='lm')
 # mirrored stage (user, 2026-11-22): the barrier distances on the left barrier only; a caption says the right barrier matches
-for y,l in ((487,'4.75 ft'),(575,'3.75 ft')):
-    xl=583 if y==487 else 597; xc=805 if y==487 else 793
-    arrow((xl,y),(xc,y)); d.text(T((xl+xc)/2,y-18),l,font=F(26),fill=amber,anchor='mm')
+# Each barrier is angled: its far end (on T1's row, 10 ft) is 4.75 ft from the centerline, its near end (on the 18 ft line) 3.75 ft.
+# Each arrow runs along its own end's row from the barrier's foot (dot) to the centerline (user, 2026-11-22: show where each applies).
+cx=lambda y: 855-128*(y-187)/750
+for (bx,by),l in (((620,437),'4.75 ft'),((583,650),'3.75 ft')):
+    arrow((bx+4,by),(cx(by)-3,by)); d.text(T((bx+cx(by))/2,by-20),l,font=F(26),fill=amber,anchor='mm')
+    X,Y=T(bx,by); d.ellipse((X-5,Y-5,X+5,Y+5),fill=light)
 # captions (wall sizes go in a caption, not on the drawing)
 d.text((14,H-38),'Vision barriers are 8 ft by 8 ft.',font=F(19),fill=gray,anchor='lm')
 d.text((14,H-14),'The right barrier is set the same as the left.',font=F(19),fill=gray,anchor='lm')
