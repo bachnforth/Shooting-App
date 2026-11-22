@@ -55,7 +55,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-25-01': {
     asset: require('../../assets/ui/uspsa-25-01-setup.png'),
-    aspectRatio: 0.299,
+    aspectRatio: 0.316,
   },
   'uspsa-classifier-25-05': {
     asset: require('../../assets/ui/uspsa-25-05-setup.png'),
@@ -63,15 +63,15 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-25-07': {
     asset: require('../../assets/ui/uspsa-25-07-setup.png'),
-    aspectRatio: 0.468,
+    aspectRatio: 0.475,
   },
   'uspsa-classifier-25-06': {
     asset: require('../../assets/ui/uspsa-25-06-setup.png'),
-    aspectRatio: 0.386,
+    aspectRatio: 0.391,
   },
   'uspsa-classifier-25-09': {
     asset: require('../../assets/ui/uspsa-25-09-setup.png'),
-    aspectRatio: 0.496,
+    aspectRatio: 0.504,
   },
   'uspsa-classifier-25-08': {
     asset: require('../../assets/ui/uspsa-25-08-setup.png'),

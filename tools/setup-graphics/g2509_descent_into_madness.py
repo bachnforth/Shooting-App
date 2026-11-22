@@ -10,7 +10,7 @@ LEG = 0.9                                   # drawn distance from a stand's cent
 ROWS = {'T1': (0.0, 39), 'T2': (2.0, 33), 'T3': (11 / 3, 27), 'T4': (5.0, 21)}   # (left leg x, row y)
 COVER = {'T1': 'left', 'T2': 'rside', 'T3': 'left', 'T4': 'rside'}
 CORNER = (0, 3)
-s = Scene(1330, 30, 290, 1150)
+s = Scene(1310, 30, 290, 1150)
 s.grid(-6, 10, -4, 44)
 s.area([(0, 0), (3, 0), (3, 3), (0, 3)]); s.label((1.5, 1.5), 'Box A', size=20, col=gray)
 # where each target is pointed: round dots from its base to the box's front left corner, behind the targets
@@ -47,8 +47,7 @@ for (y0_, y1_) in ((21, 27), (27, 33), (33, 39)):
 for nm, (lx, y) in ROWS.items():
     c = s.U(lx, y); s.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber, outline=(10, 20, 17), width=2)
 d = s.d
-d.text((14, s.H - 76), 'Dotted lines: every target is pointed at the front left corner of Box A.', font=F(15), fill=gray, anchor='lm')
-d.text((14, s.H - 56), 'Hard covers: T1 and T3 left of the A zone, T2 and T4 right of the A zone.', font=F(15), fill=gray, anchor='lm')
+d.text((14, s.H - 56), 'Dotted lines: every target is pointed at the front left corner of Box A.', font=F(15), fill=gray, anchor='lm')
 d.text((14, s.H - 36), 'Dots mark the left stand leg each distance is measured to.', font=F(15), fill=gray, anchor='lm')
 d.text((14, s.H - 16), 'Shoot from inside Box A.', font=F(15), fill=gray, anchor='lm')
 for _c in check_overlaps(): print('OVERLAP WARNING:', _c)

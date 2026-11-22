@@ -590,7 +590,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     rounds: 14,
     points: 70,
     bestHits: 2,
-    setupNotes: 'All targets are 5 feet high at the shoulders. In the T6/T7 stack, the no-shoot\'s edge is 5-1/2 inches below the top of the upper target\'s A zone, and the hard cover on the bottom target lines up with the bottom of its A zone. Stage footprint: 28 ft wide by 26 ft deep; suggested minimum bay 30 ft by 30 ft.',
+    setupNotes: 'All targets are 5 feet high at the shoulders. In the T6/T7 stack, the no-shoot\'s edge is 5-1/2 inches below the top of the upper target\'s A zone, and the hard cover on the bottom target lines up with the bottom of its A zone. The hard covers on T3 cover both sides of the A zone, leaving a strip the width of the A zone. Stage footprint: 28 ft wide by 26 ft deep; suggested minimum bay 30 ft by 30 ft.',
   },
   '25-06': {
     description: 'USPSA classifier 25-06. A 14-round, 70-point Comstock stage fired from an odd-shaped shooting area at seven USPSA targets and a no-shoot, with hard covers on four targets and two hits scored per target.',
@@ -609,7 +609,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     distanceYards: 12,
     courseOfFire: 'String 1: On the audible start signal, from within Box A, engage T1 through T4 with only 2 rounds each, freestyle. Perform a mandatory reload, then engage T1 through T4 with only 1 round each, weak hand only.',
     startPosition: 'Handgun: standing inside Box A, wrists below belt; gun loaded and holstered.\n\nPCC: standing inside Box A; carbine loaded with stock on belt.\n\nThe make-ready position is inside Box A.',
-    setupNotes: 'All targets are 5 feet high at the shoulders. The hard covers line up with the lower A-zone perforation. Stage footprint: 7 ft wide by 39 ft deep; suggested minimum bay 15 ft by 45 ft.',
+    setupNotes: 'All targets are 5 feet high at the shoulders. The hard covers line up with the lower A-zone perforation: on T1 and T3 they cover the left side, on T2 and T4 the right side. Stage footprint: 7 ft wide by 39 ft deep; suggested minimum bay 15 ft by 45 ft.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Reload', rounds: 4 }] }],
   },
   '25-08': {
