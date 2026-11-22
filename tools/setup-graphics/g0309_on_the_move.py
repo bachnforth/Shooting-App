@@ -42,16 +42,18 @@ def place(cx,base_y,h,label=None,dim=1.0,ly=None):
     s=sprite(h,dim); x,y=T(cx,base_y); shadow(x,y,s.width*0.62); img.paste(s,(int(x-s.width/2),int(y-s.height)),s)
     if label: d.text((x,y-s.height-18),label,font=F(30),fill=light,anchor='mm')
 # T1 / T4 on the 10 ft line
-place(525,437,118,'T1'); place(1098,437,118,'T4')
+# the barriers run straight downrange 3.75 ft each side of the centerline; T1 and T4 stand 1 ft outside them, their inside legs
+# 4.75 ft from the centerline (user, 2026-11-22). 1 ft = 51.4 drawing units across; a stand leg is 36.9 units from the target centre.
+place(620-51.4-36.9,437,118,'T1'); place(812.3+4.75*51.4+36.9,437,118,'T4')
 # T2, no-shoot (center, on top), T3 on the 0 line
 place(812,187,128); place(922,187,128); d.text(T(740,115),'T2',font=F(30),fill=light,anchor='mm'); d.text(T(996,115),'T3',font=F(30),fill=light,anchor='mm')
 # the no-shoot: the app's standard white no-shoot face, the same size as the targets, in front of T2 and T3 (no stand of its own)
 sys.path.insert(0,'tools/setup-graphics'); from scene import ns_face_art
 ns=ns_face_art().resize(sprite(128).size,Image.LANCZOS); nx,ny=T(860,187); img.paste(ns,(int(nx-ns.width/2),int(ny-ns.height)),ns); d=ImageDraw.Draw(img)
 # vision barriers (oblique panels)
-for sh_ in ([(583,650),(620,437),(655,447),(620,662)],[(983,650),(1020,437),(1055,447),(1020,662)]):
+for sh_ in ([(583,650),(620,437),(655,447),(620,662)],[(969,650),(1005,437),(1040,447),(1005,662)]):
     lay=Image.new('RGBA',img.size,(0,0,0,0)); ImageDraw.Draw(lay).polygon(P(sh_),fill=(0,0,0,100)); img.paste(Image.alpha_composite(img.convert('RGBA'),lay).convert('RGB')); d=ImageDraw.Draw(img)
-for pts in ([(620,250),(620,437),(583,650),(583,437)],[(1007,250),(1020,437),(983,650),(983,437)]):
+for pts in ([(620,250),(620,437),(583,650),(583,437)],[(1005,250),(1005,437),(969,650),(969,437)]):
     d.polygon(P(pts),fill=(150,153,148),outline=(232,234,228))
     d.line(P([pts[0],pts[3]]),fill=(232,234,228),width=2)
 # centerline: a gray dashed guide with the app's standard gray label (user, 2026-11-22: no amber dashes, no 'CL')
@@ -62,15 +64,16 @@ arrow((308,190),(177,925)); d.text(T(262,560),'30 ft',font=F(28),fill=amber,anch
 arrow((458,190),(378,645)); d.text(T(424,330),'18 ft',font=F(28),fill=amber,anchor='rm')
 arrow((1197,193),(1153,430)); d.text(T(1210,313),'10 ft',font=F(28),fill=amber,anchor='lm')
 # mirrored stage (user, 2026-11-22): the barrier distances on the left barrier only; a caption says the right barrier matches
-# Each barrier is angled: its far end (on T1's row, 10 ft) is 4.75 ft from the centerline, its near end (on the 18 ft line) 3.75 ft.
-# Each arrow runs along its own end's row from the barrier's foot (dot) to the centerline (user, 2026-11-22: show where each applies).
+# The barrier runs straight downrange 3.75 ft from the centerline along its whole length; T1's inside leg stands 1 ft outside it
+# (4.75 ft from the centerline). Both measured on the left side only (mirrored stage).
 cx=lambda y: 855-128*(y-187)/750
-for (bx,by),l in (((620,437),'4.75 ft'),((583,650),'3.75 ft')):
-    arrow((bx+4,by),(cx(by)-3,by)); d.text(T((bx+cx(by))/2,by-20),l,font=F(26),fill=amber,anchor='mm')
-    X,Y=T(bx,by); d.ellipse((X-5,Y-5,X+5,Y+5),fill=light)
+bxm=lambda y: 620-37*(y-437)/213                       # the left barrier's foot line
+ym=545; arrow((bxm(ym)+3,ym),(cx(ym)-3,ym)); d.text(T((bxm(ym)+cx(ym))/2,ym-20),'3.75 ft',font=F(26),fill=amber,anchor='mm')
+legx=620-51.4                                            # T1's inside leg, on T1's row
+arrow((legx+2,437),(618,437),w=3); d.text(T(legx+8,437+30),'1 ft',font=F(22),fill=amber,anchor='rm')
 # captions (wall sizes go in a caption, not on the drawing)
 d.text((14,H-38),'Vision barriers are 8 ft by 8 ft.',font=F(19),fill=gray,anchor='lm')
-d.text((14,H-14),'The right barrier is set the same as the left.',font=F(19),fill=gray,anchor='lm')
+d.text((14,H-14),'The right barrier and T4 are set the same as the left barrier and T1.',font=F(19),fill=gray,anchor='lm')
 # shooting area (parallelogram) with its dimensions outside the box
 d.polygon(P([(600,937),(852,937),(832,1062),(580,1062)]),fill=(40,44,42),outline=(205,207,200))
 d.text(T(612,1040),'XX',font=F(24),fill=amber,anchor='lm')
