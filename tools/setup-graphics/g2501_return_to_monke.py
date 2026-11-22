@@ -59,7 +59,8 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
             else: s.target(T[v][0], T[v][1], '' if (v == 'T1' and s.S >= 15) else v, cover=T[v][2], cant=CANT.get(v), dx=dx, outline=(v == 'T1'), anchor={'T1': (104, 145), 'T3': (16, 157)}.get(v))   # T1 / T3: the right / left end of the stand base (where the base bar meets the leg) sits on its point
         else: s.popper(0, 68, 'P1')
 # ---------------- whole stage ----------------
-o = Scene(760, 10, 210, 705)
+INSET = os.environ.get('INSET', 'TR')                    # where the T1/T2 inset sits: TR top-right, BL bottom-left (comparing for the user)
+o = Scene(760 if INSET != 'BL' else 880, 10, 210, 705)   # BL: the panel grows so the inset sits below the drawing, clear of T1's dotted line
 o.YO = -4
 base(o, T, aim=True)                         # dotted lines kept: they show where T1, T3 and T9 point (user, 2026-11-22)
 o.dashed((23, 20), (23, 68), col=(150, 160, 154, 150))
@@ -74,8 +75,7 @@ o.dashed((20.0, 20), (22.2, 20)); o.dashed((20.0, 38), (22.0, 38)); o.arrow((20.
 o.dashed((0, 0), (0, -1.9)); o.dashed((25, 0), (25, -1.9)); o.arrow((0.1, -1.6), (24.9, -1.6)); tag(o, (12.5, -2.8), '25 ft', size=20)
 d = o.d
 # inset in the main drawing's empty top-right corner: T1 and T2 seen from above, so T2's 90-degree turn reads clearly (user, 2026-11-22)
-INSET = os.environ.get('INSET', 'TR')                    # where the inset sits: TR top-right, BR bottom-right (comparing for the user)
-IX, IY, IW, IH, K = (438, 66, 208, 196, 16.5) if INSET == 'TR' else (494, 548, 160, 172, 12.4)   # box (px) and scale (px per ft)
+IX, IY, IW, IH, K = {'TR': (438, 66, 208, 196, 16.5), 'BL': (6, 650, 192, 196, 15.2)}[INSET]   # box (px) and scale (px per ft)
 X0I, Y1I = -16.6, 21.4                                   # plan window: x from X0I, y down from Y1I
 MI = lambda x, y: (IX + 8 + (x - X0I) * K, IY + 30 + (Y1I - y) * K)
 o.d.rectangle((IX, IY, IX + IW, IY + IH), fill=(10, 22, 19), outline=(125, 135, 130), width=2)
