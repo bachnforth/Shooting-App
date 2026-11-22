@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '99-10': {
+    description: 'USPSA classifier 99-10. A 12-round, 60-point Comstock stage fired from two 3-foot boxes at six Metric targets in a stepped V, three engaged from each box.',
+    rounds: 12,
+    points: 60,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, from within the starting box, engage its targets with at least two rounds each. Move to the remaining box and, from within it, engage its targets with at least two rounds each. Engage T1 to T3 only from Box A and T4 to T6 only from Box B.',
+    startPosition: 'Handgun: standing in either Box A or Box B, facing downrange, hands relaxed at sides; gun loaded and holstered.\n\nPCC: standing in Box A, facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All targets are 5 feet high at the shoulders.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 12 }] }],
+  },
   '24-09': {
     description: 'USPSA classifier 24-09. An 18-round, 90-point Comstock stage from three 3-foot boxes behind two L-shaped walls: six USPSA targets, best three hits on each.',
     rounds: 18,
