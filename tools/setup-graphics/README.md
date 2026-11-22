@@ -5,6 +5,7 @@ Python scripts (Pillow) that draw the classifier setup graphics in `assets/ui/`.
 
 - `angled.py`: reusable angled views drawn from the same feet-based layout as the plan view. Use `render_oblique` (parallel projection: true-size shapes, solid wall slabs, tight crop; this is the clean look) for every stage that has walls or other vision barriers. `render_angled` (perspective camera) is kept for reference but looks busier.
 - `g2503_let_him_cook.py`: angled view, to-scale plan, and an enlarged numbered measurement panel. The best template for new stages.
+- `g2409_tres_cajas.py`: three boxes, two L-shaped walls, a homography fit to the box corners, and a front view of all targets with the side walls end-on.
 - `g2408_something_completely_different.py`: a large stage laid out from a homography fit of the brief's steep perspective picture (eight lattice corners), a zig-zag shooting area polygon, painter's order from far to near, and two front-view enlargements with targets that sit behind a wall end drawn in front.
 - `g2406_surely_you_cant_be_serious.py`: two angled 7-shaped wall pairs with a centre gap, a rear row with three hard covers and side pairs; drawn in the standard sheared view, plus a front view of all nine targets carrying the row spacings and the distances from the centerline.
 - `g2404_bill_drill.py`: the simplest open-floor static stage: a 3 ft box and one row of targets, with the edge-to-edge spacings drawn above the heads in the oblique view.

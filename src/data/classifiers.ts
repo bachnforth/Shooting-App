@@ -170,6 +170,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
+  '24-09': {
+    description: 'USPSA classifier 24-09. An 18-round, 90-point Comstock stage from three 3-foot boxes behind two L-shaped walls: six USPSA targets, best three hits on each.',
+    rounds: 18,
+    points: 90,
+    bestHits: 3,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, from within the shooting areas, engage each target with three rounds.',
+    startPosition: 'Handgun: in the center shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: in the center shooting area, loaded carbine with safety on, stock touching the belt.',
+    setupNotes: 'All targets are 5 feet high at the top of the head.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 18 }] }],
+  },
   '24-08': {
     description: 'USPSA classifier 24-08. A 24-round, 120-point Comstock stage from a long, zig-zag shooting area among eight walls set at right angles: twelve USPSA targets, two with hard cover and three partly covered by upside-down no-shoots.',
     rounds: 24,
@@ -623,7 +634,7 @@ const makeSeriesStage = (stage: string, name: string, paper: number, steel: numb
   scoringDetails: (detail.method === 'Virginia Count'
     ? `Virginia Count · ${detail.rounds} rounds · ${detail.points} points\nBest ${detail.bestHits ?? 2} hits score on each USPSA target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, extra shots, and extra hits are penalized under the current USPSA Handgun Competition Rules.`
     : paper > 0
-      ? `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest 2 hits score on each USPSA target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best 2 hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.`
+      ? `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest ${detail.bestHits ?? 2} hits score on each USPSA target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need; only the best ${detail.bestHits ?? 2} hits per target score. Penalties are applied under the current USPSA Handgun Competition Rules.`
       : `Comstock · ${detail.rounds} rounds · ${detail.points} points\nEach steel target must fall and scores as one A (1 knock-down = 1 A). Audible start; time stops on the last shot. Fire as many rounds as you need. Penalties are applied under the current USPSA Handgun Competition Rules.`) + (detail.extraRule ? ` ${detail.extraRule}` : ''),
   setupNotes: detail.setupNotes,
   loadout: detail.loadout ?? [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: detail.rounds }] }],
