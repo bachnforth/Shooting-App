@@ -19,7 +19,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 06-05 Fluffy's Revenge 2
 - [-] 08-02 Steeler Standards
 - [-] 09-10 Life's Little Problems
-- [~] 13-06 Too Close For Comfort
+- [c] 13-06 Too Close For Comfort
 - [ ] 18-09 I Miss That Kind of Clarity
 - [ ] 20-01 Wish You Were Here
 - [ ] 20-02 Deja Vu
@@ -59,3 +59,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 06-05 kept as is (user). 08-02 Steeler Standards shown.
 - 2026-11-22: 08-02 kept as is (user). 09-10 Life's Little Problems shown.
 - 2026-11-22: 09-10 kept as is (user; not truly mirrored: T1's 14 ft ends at its tilted no-shoot, T6's at its stand). 13-06 Too Close For Comfort shown.
+- 2026-11-22: 13-06: user asked for a side-by-side with the 9 ft lowered below T1. Proposed (not yet in the app): 9 ft just in front of T1's row, 4 ft above T2's row, both on the left only (a 4 ft in front of T2's row would cross T3's head); caption "Target placement is mirrored across the centerline."

@@ -18,18 +18,18 @@ o.area([(-1.5, -3), (1.5, -3), (1.5, 0), (-1.5, 0)])
 o.label((2.0, -1.5), 'Shooting box', 'lm', size=17, col=light)
 o.dashed((-15.0, R1), (14.6, R1), col=GUIDE); o.dashed((-6.2, R2), (14.6, R2), col=GUIDE); o.dashed((-12.4, R3), (1.4, R3), col=GUIDE)
 o.dashed((-15.0, EDGE), (-1.6, EDGE), col=GUIDE)
-# side-to-side dimensions run above each row; their guides rise from the inside legs and pass behind the targets (drawn first)
-for d, row in ((9.0, R1), (4.0, R2)):
-    for sx in (-1, 1): o.dashed((sx * d, row), (sx * d, row + (8.4 if d == 9 else 6.6)))
+# mirrored stage (user, 2026-11-22): side distances on the left only. The 9 ft runs just in front of T1's row (below the target);
+# the 4 ft stays above T2's row, as the 4 ft in front of it would cross T3's head
+o.dashed((-9.0, R1 - 0.2), (-9.0, R1 - 2.4)); o.dashed((-4.0, R2), (-4.0, R2 + 6.6))
 o.target(-(9 + LEG), R1, 'T1', dx=-34); o.target(9 + LEG, R1, 'T5', dx=34)
 o.target(-(4 + LEG), R2, 'T2', dx=-34); o.target(4 + LEG, R2, 'T4', dx=34)
 o.target(0, R3, '', cover='body')
 bx, by = o.U(0, R3, 0); o.d.text((bx + 22, by - int(o.TH * 0.72)), 'T3', font=F(26), fill=light, anchor='lm')   # beside the plate, clear of the lines
-for d, row, up in ((9.0, R1, 8.0), (4.0, R2, 6.2)):
-    for sx in (-1, 1):
-        o.arrow((sx * 0.08, row + up), (sx * (d - 0.08), row + up)); o.label((sx * d / 2, row + up + 0.9), '%d ft' % d, size=18)
+o.arrow((-0.08, R1 - 2.0), (-8.92, R1 - 2.0)); o.label((-6.6, R1 - 2.0 - 1.1), '9 ft', size=18)
+o.arrow((-0.08, R2 + 6.2), (-3.92, R2 + 6.2)); o.label((-2.0, R2 + 6.2 + 0.9), '4 ft', size=18)
 o.arrow((14.2, R2 + 0.3), (14.2, R1 - 0.3)); o.label((14.6, (R1 + R2) / 2), '11 ft', 'lm')
 o.arrow((-12.0, R3 + 0.3), (-12.0, R1 - 0.3)); o.label((-11.6, (R1 + R3) / 2), '17 ft', 'lm')
 o.arrow((-14.6, EDGE + 0.3), (-14.6, R1 - 0.3)); o.label((-15.1, 9), '32 ft', 'rm')
-o.d.text((14, o.H - 16), 'The shooting box is 3 ft x 3 ft.', font=F(14), fill=gray, anchor='lm')
-stack([o.img], 'assets/ui/uspsa-13-06-setup.png')
+o.d.text((14, o.H - 34), 'The shooting box is 3 ft x 3 ft.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Target placement is mirrored across the centerline.', font=F(14), fill=gray, anchor='lm')
+stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-13-06-setup.png')
