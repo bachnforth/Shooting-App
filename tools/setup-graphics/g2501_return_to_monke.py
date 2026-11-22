@@ -59,7 +59,7 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
             else: s.target(T[v][0], T[v][1], '' if (v == 'T1' and s.S >= 15) else v, cover=T[v][2], cant=CANT.get(v), dx=dx, outline=(v == 'T1'), anchor={'T1': (104, 145), 'T3': (16, 157)}.get(v))   # T1 / T3: the right / left end of the stand base (where the base bar meets the leg) sits on its point
         else: s.popper(0, 68, 'P1')
 # ---------------- whole stage ----------------
-INSET = os.environ.get('INSET', 'TR')                    # where the T1/T2 inset sits: TR top-right, BL bottom-left (comparing for the user)
+INSET = os.environ.get('INSET', 'BL')                    # where the T1/T2 inset sits: BL bottom-left (user's choice 2026-11-22), TR top-right
 o = Scene(760 if INSET != 'BL' else 880, 10, 210, 705)   # BL: the panel grows so the inset sits below the drawing, clear of T1's dotted line
 o.YO = -4
 base(o, T, aim=True)                         # dotted lines kept: they show where T1, T3 and T9 point (user, 2026-11-22)
