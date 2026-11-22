@@ -31,7 +31,7 @@ def place(h, l):
     p = {}
     p['T2'] = (-17 - h, -8); p['T1'] = (p['T2'][0] - 2 * h - 1, -8)
     p['T5'] = (-14 - l, 8); p['T4'] = (p['T5'][0] - 2 * h - 1, 7); p['T3'] = (p['T4'][0] - 2 * h - 1, 6)
-    p['T7'] = (-9 - l, 21); p['T6'] = (-14 + l, 16)
+    p['T7'] = (-9 - l, 21); p['T6'] = (-14 - l, 16)
     p['T8'] = (-h, 21); p['T9'] = (p['T8'][0] + 2 * h + 2, 21)
     p['T10'] = (7 - h, 16); p['T11'] = (16 + l, 16); p['T12'] = (p['T11'][0] + 2 * h + 1, 16)
     return p
@@ -40,7 +40,7 @@ RIGHT_END, LEFT_END = (104, 145), (16, 157)                  # canted art: where
 def turned(h):                                                # T3-T6 face the shooting area: placed by the measured end of the base
     step = 2 * h + 1
     return {'T5': ((-14, 8), RIGHT_END), 'T4': ((-14 - step, 7), RIGHT_END), 'T3': ((-14 - 2 * step, 6), RIGHT_END),
-            'T6': ((-14, 16), LEFT_END)}
+            'T6': ((-14, 16), RIGHT_END)}
 
 def tgt(s, n, x, y, label=True, size=14, below=False, turn=None):
     if turn and n in turn:
@@ -62,7 +62,7 @@ ZO = 0.6
 HO, LO = geom(ZO)
 T = place(HO, LO)
 TURN = turned(HO)
-o = Scene(658, 15, 342, 566, YO=-29, dep=0.6, zs=ZO)
+o = Scene(640, 15, 342, 566, YO=-29, dep=0.6, zs=ZO)
 o.U = lambda x, y, z=0: (o.OX + (x - 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-24, 24, -28, 24)
 o.area(AREA)
@@ -70,7 +70,7 @@ o.label((7.6, -2.6), 'Shooting', size=12, col=gray); o.label((7.6, -4.0), 'area'
 # guides first, so they pass behind targets and walls
 o.dashed((-4.8, -19), (-3.2, -19), col=GUIDE); o.dashed((-4.8, -27), (-3.2, -27), col=GUIDE)
 o.dashed((16.2, 8), (22.3, 8), col=GUIDE); o.dashed((T['T12'][0] + LO + 0.2, 16), (22.3, 16), col=GUIDE)
-o.dashed((0.2, 8), (1.6, 8), col=GUIDE); o.dashed((0.2, 16), (1.6, 16), col=GUIDE); o.dashed((0.2, 21), (1.6, 21), col=GUIDE)
+o.dashed((0.2, 8), (3.4, 8), col=GUIDE); o.dashed((0.2, 16), (3.4, 16), col=GUIDE); o.dashed((0.2, 21), (2.2, 21), col=GUIDE)
 o.dashed((T['T7'][0] + LO, 20.8), (T['T7'][0] + LO, 16.2), col=GUIDE)
 o.dashed((-5, -19.3), (-5, -20.6)); o.dashed((16, -0.3), (16, -1.6))
 # far to near
@@ -100,15 +100,14 @@ o.dashed((0.2, -8), (1.3, -8), col=GUIDE); o.dashed((0.2, 0), (1.3, 0), col=GUID
 o.arrow((-7.85, -9.0), (-0.15, -9.0), sz=8); o.label((-4.0, -10.1), '8 ft', size=13)
 o.dashed((0, -8.2), (0, -9.4), col=GUIDE)
 o.arrow((21.9, 8.2), (21.9, 15.8), sz=8); o.label((22.3, 12.0), '8 ft', 'lm', size=13)
-o.arrow((1.2, 8.2), (1.2, 15.8), sz=8); o.label((1.6, 12.0), '8 ft', 'lm', size=13)
-o.arrow((1.2, 16.2), (1.2, 20.8), sz=7); o.label((1.6, 18.5), '5 ft', 'lm', size=12)
+o.arrow((3.0, 8.2), (3.0, 15.8), sz=8); o.label((3.4, 12.0), '8 ft', 'lm', size=13)
+o.arrow((1.8, 16.2), (1.8, 20.8), sz=7); o.label((2.2, 18.5), '5 ft', 'lm', size=12)
 o.arrow((-13.9, 8), (-0.15, 8)); o.label((-7.0, 8.9), '14 ft', size=14)
 o.label((-1.2, 6.9), 'wall\'s far end', 'rm', size=11, col=gray)
 o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO + 0.4, 18.5), '5 ft', 'lm', size=12)
-o.arrow((T['T6'][0] - LO + 0.1, 16), (T['T7'][0] + LO - 0.1, 16), sz=7); o.label((-11.5, 15.0), '5 ft', size=12)
-o.d.text((14, o.H - 52), 'All walls 8 ft long. T3 to T6 are turned to face the shooting area. T3 to T5 stand', font=F(13), fill=gray, anchor='lm')
-o.d.text((14, o.H - 34), '1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.', font=F(13), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'T8, hidden behind W4, has a hard cover below a line from its left shoulder.', font=F(13), fill=gray, anchor='lm')
+o.arrow((-13.9, 16), (T['T7'][0] + LO - 0.1, 16), sz=7); o.label((-11.5, 15.0), '5 ft', size=12)
+o.d.text((14, o.H - 34), 'All walls 8 ft long. T3 to T6 are turned to face the shooting area. T3 to T5 stand', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), '1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.', font=F(13), fill=gray, anchor='lm')
 
 def hdim(s, x0, x1, z, label, z0=(4.3, 4.3), size=14):
     for xx, zz in zip((x0, x1), z0):
@@ -136,7 +135,7 @@ hdim(a, TE['T1'][0] + HE, TE['T2'][0] - HE, 6.4, '1 ft'); hdim(a, TE['T2'][0] + 
 a.d.text((14, a.H - 16), 'Front view, looking downrange.', font=F(14), fill=gray, anchor='lm')
 
 # ---------------- T7 to T12, enlarged ----------------
-b = Scene(290, 18, 236, 236, 'T7 to T12, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
+b = Scene(308, 18, 236, 236, 'T7 to T12, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 b.d.line((*b.U(-12.0, 0, 0), *b.U(21.8, 0, 0)), fill=(120, 140, 132), width=2)
 for n in ('T7', 'T9', 'T10', 'T12'): tgt(b, n, TE[n][0], 0, size=14, below=True)
 for n in ('T8', 'T11'): tgt(b, n, TE[n][0], 0, size=14, below=True)          # behind a wall end: drawn first, the wall covers its edge
@@ -145,5 +144,6 @@ hdim(b, TE['T7'][0] + LE, -8, 6.4, '1 ft', (1.0, 6.08), size=13)
 hdim(b, TE['T8'][0] + HE, TE['T9'][0] - HE, 6.4, '2 ft', size=13)
 hdim(b, TE['T10'][0] + HE, 8, 6.4, '1 ft', (4.3, 6.08), size=13)
 hdim(b, TE['T11'][0] + HE, TE['T12'][0] - HE, 6.4, '1 ft', size=13)
-b.d.text((14, b.H - 16), 'Front view, looking downrange; the middle walls are left out.', font=F(14), fill=gray, anchor='lm')
+b.d.text((14, b.H - 34), 'Front view, looking downrange; the middle walls are left out.', font=F(14), fill=gray, anchor='lm')
+b.d.text((14, b.H - 16), 'T8, hidden behind W4, has a hard cover below a line from its left shoulder.', font=F(14), fill=gray, anchor='lm')
 stack([o.img, a.img, b.img], 'assets/ui/uspsa-24-08-setup.png')
