@@ -15,8 +15,8 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 03-07 Riverdale Standards
 - [x] 03-09 On the Move
 - [-] 06-03 Can You Count
-- [~] 06-04 Fluffy's Revenge 1
-- [ ] 06-05 Fluffy's Revenge 2
+- [-] 06-04 Fluffy's Revenge 1
+- [~] 06-05 Fluffy's Revenge 2
 - [ ] 08-02 Steeler Standards
 - [ ] 09-10 Life's Little Problems
 - [ ] 13-06 Too Close For Comfort
@@ -55,3 +55,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 03-09 correction approved by the user and put in the app (3.75 ft along the left barrier, 1 ft from the right barrier to T4's inside leg); the caption wording is still being chosen.
 - 2026-11-22: 03-09 caption now "Targets and barriers left and right of the centerline mirror each other." (user). Default mirrored-stage caption set to "Target placement is mirrored across the centerline." (skill file). 06-03 shown again (resumed).
 - 2026-11-22: 06-03 kept as is (user). 06-04 Fluffy's Revenge 1 shown.
+- 2026-11-22: 06-04 kept as is (user). 06-05 Fluffy's Revenge 2 shown.
