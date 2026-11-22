@@ -105,7 +105,6 @@ o.arrow((21.9, 8.2), (21.9, 15.8), sz=8); o.label((22.3, 12.0), '8 ft', 'lm', si
 o.arrow((3.0, 8.2), (3.0, 15.8), sz=8); o.label((3.4, 12.0), '8 ft', 'lm', size=13)
 o.arrow((1.8, 16.2), (1.8, 20.8), sz=7); o.label((2.2, 18.5), '5 ft', 'lm', size=12)
 o.arrow((-13.9, 8), (-0.15, 8)); o.label((-7.0, 8.9), '14 ft', size=14)
-o.label((-1.2, 6.9), 'wall\'s far end', 'rm', size=11, col=gray)
 o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO - 0.5, 18.5), '5 ft', 'rm', size=12)
 o.arrow((-12.9, 15.0), (-8.1, 15.0), sz=7); o.label((-10.5, 13.7), '5 ft', size=12)
 o.d.text((14, o.H - 34), 'All walls 8 ft long. T3 to T6 are turned to face the shooting area. T3 to T5 stand', font=F(13), fill=gray, anchor='lm')
