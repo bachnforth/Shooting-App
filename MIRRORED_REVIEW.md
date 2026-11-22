@@ -1,0 +1,46 @@
+# Mirrored-stage layout review
+
+Started 2026-11-22. The 99-10 layout is now a standing rule for mirrored stages (see `.claude/skills/chuting-depot-qc/SKILL.md`):
+one drawing at the standard viewpoint, side distances on one side only (each just in front of its row), the depth steps between
+rows on the other side only, and one caption line saying the other side matches.
+
+This tracker covers approved stages that were drawn before the rule. Each one is shown to the user one at a time; the user decides
+whether to change it. A change to an approved stage is presentation only and is also logged in `QC_TRACKER.md`.
+
+Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]` change requested (in progress or in review),
+`[x]` changed and approved, `[-]` keep as is (user's decision).
+
+## Clearly mirrored (the same measurements repeated on both sides)
+- [~] 03-05 Paper Poppers
+- [ ] 03-07 Riverdale Standards
+- [ ] 03-09 On the Move
+- [ ] 06-03 Can You Count
+- [ ] 06-04 Fluffy's Revenge 1
+- [ ] 06-05 Fluffy's Revenge 2
+- [ ] 08-02 Steeler Standards
+- [ ] 09-10 Life's Little Problems
+- [ ] 13-06 Too Close For Comfort
+- [ ] 18-09 I Miss That Kind of Clarity
+- [ ] 20-01 Wish You Were Here
+- [ ] 20-02 Deja Vu
+- [ ] 23-01 THS Short Course
+- [ ] 24-01 Can You Strong and Weak Hand
+- [ ] 24-06 Surely You Can't Be Serious
+- [ ] 24-09 Tres Cajas
+
+## One symmetric row (a single matching pair of arrows; the rule would save one or two labels)
+- [ ] 03-03 Take 'em Down
+- [ ] 03-08 Madness
+- [ ] 03-18 High Standards
+- [ ] 06-10 Steely Speed VII
+- [ ] 13-04 The Roscoe Rattle
+- [ ] 18-03 We Play Games
+- [ ] 19-01 HI Jinx
+- [ ] 22-04 Calm Before the Storm
+- [ ] 24-04 The Thrill of the Bill Drill
+
+## Already follows the rule
+- [x] 99-10 Times Two (the source of the rule)
+
+## Log
+- 2026-11-22: Tracker started. 03-05 Paper Poppers shown to the user.
