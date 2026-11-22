@@ -2,7 +2,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 import glob, math
 OX,OY,SC=150,-45,0.74
-W,H=int((1330-OX)*SC),int((1185-OY)*SC)
+W,H=int((1330-OX)*SC),int((1185-OY)*SC)+56
 img=Image.new('RGB',(W,H)); px=img.load()
 for y in range(H):
     for x in range(W):
@@ -29,7 +29,6 @@ def arrow(p0,p1,col=amber,both=True,w=3):
     if both: arrowhead(a,b,col)
 # reference lines (dash-dot style)
 dashed((300,187),(1260,187),line); dashed((565,437),(1170,437),line); dashed((340,650),(1090,650),line); dashed((165,937),(1170,937),line)
-d.text(T(268,187),'0',font=F(22),fill=gray,anchor='rm')
 # targets
 tg=Image.open('assets/ui/uspsa-target-trex-standard.png').crop((14,10,139,217))
 def sprite(h,dim=1.0):
@@ -55,21 +54,20 @@ for sh_ in ([(583,650),(620,437),(655,447),(620,662)],[(983,650),(1020,437),(105
 for pts in ([(620,250),(620,437),(583,650),(583,437)],[(1007,250),(1020,437),(983,650),(983,437)]):
     d.polygon(P(pts),fill=(150,153,148),outline=(232,234,228))
     d.line(P([pts[0],pts[3]]),fill=(232,234,228),width=2)
-# center line (amber dashed) and CL mark
-dashed((855,187),(727,937),amber,w=3)
-d.text(T(800,690),'CL',font=F(26),fill=gray,anchor='mm')
+# centerline: a gray dashed guide with the app's standard gray label (user, 2026-11-22: no amber dashes, no 'CL')
+dashed((855,187),(727,937),line)
+d.text(T(735,800),'centerline',font=F(19),fill=gray,anchor='rm')
 # dimensions
 arrow((308,190),(177,925)); d.text(T(262,560),'30 ft',font=F(28),fill=amber,anchor='lm')
 arrow((458,190),(378,645)); d.text(T(424,330),'18 ft',font=F(28),fill=amber,anchor='rm')
 arrow((1197,193),(1153,430)); d.text(T(1210,313),'10 ft',font=F(28),fill=amber,anchor='lm')
+# mirrored stage (user, 2026-11-22): the barrier distances on the left barrier only; a caption says the right barrier matches
 for y,l in ((487,'4.75 ft'),(575,'3.75 ft')):
-    xl=583 if y==487 else 597; xr=983
-    arrow((xl,y),(805 if y==487 else 793,y)); arrow((805 if y==487 else 793,y),(xr,y),both=False)
-    d.text(T((xl+(805 if y==487 else 793))/2,y-18),l,font=F(26),fill=amber,anchor='mm')
-    d.text(T(((805 if y==487 else 793)+xr)/2,y-18),l,font=F(26),fill=amber,anchor='mm')
-# barrier labels
-d.text(T(560,712),'8-ft-by-8-ft\nvision barrier',font=F(26),fill=gray,anchor='mm',align='center')
-d.text(T(1040,712),'8-ft-by-8-ft\nvision barrier',font=F(26),fill=gray,anchor='mm',align='center')
+    xl=583 if y==487 else 597; xc=805 if y==487 else 793
+    arrow((xl,y),(xc,y)); d.text(T((xl+xc)/2,y-18),l,font=F(26),fill=amber,anchor='mm')
+# captions (wall sizes go in a caption, not on the drawing)
+d.text((14,H-38),'Vision barriers are 8 ft by 8 ft.',font=F(19),fill=gray,anchor='lm')
+d.text((14,H-14),'The right barrier is set the same as the left.',font=F(19),fill=gray,anchor='lm')
 # shooting area (parallelogram) with its dimensions outside the box
 d.polygon(P([(600,937),(852,937),(832,1062),(580,1062)]),fill=(40,44,42),outline=(205,207,200))
 d.text(T(612,1040),'XX',font=F(24),fill=amber,anchor='lm')
@@ -80,4 +78,4 @@ arrow((580,1105),(832,1105)); d.text(T(706,1148),'8 ft',font=F(26),fill=amber,an
 # 4 ft along the right edge
 dashed((852,937),(912,937),line); dashed((832,1062),(892,1062),line)
 arrow((902,945),(882,1054)); d.text(T(930,1000),'4 ft',font=F(26),fill=amber,anchor='lm')
-img.save('assets/ui/uspsa-03-09-setup.png'); print(img.size, round(img.size[0]/img.size[1],3))
+img.save(sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-03-09-setup.png'); print(img.size, round(img.size[0]/img.size[1],3))

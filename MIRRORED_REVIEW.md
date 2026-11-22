@@ -13,7 +13,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 ## Clearly mirrored (the same measurements repeated on both sides)
 - [-] 03-05 Paper Poppers
 - [-] 03-07 Riverdale Standards
-- [~] 03-09 On the Move
+- [c] 03-09 On the Move
 - [ ] 06-03 Can You Count
 - [ ] 06-04 Fluffy's Revenge 1
 - [ ] 06-05 Fluffy's Revenge 2
@@ -46,3 +46,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: Tracker started. 03-05 Paper Poppers shown to the user.
 - 2026-11-22: 03-05 kept as is (user). 03-07 Riverdale Standards shown.
 - 2026-11-22: 03-07 kept as is (user). 03-09 On the Move shown.
+- 2026-11-22: 03-09: user asked to try the rule. Proposed version drawn (not yet in the app): barrier distances on the left barrier only with a caption that the right matches; per user also removed the "0" line marker, the "CL" label and the on-drawing barrier labels (barrier size now in a caption), and the amber dashed centerline is now gray with the standard "centerline" label (no amber dashes, as on every other stage). Shown side by side with the approved drawing.
