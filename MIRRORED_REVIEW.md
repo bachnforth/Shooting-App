@@ -16,8 +16,8 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [x] 03-09 On the Move
 - [-] 06-03 Can You Count
 - [-] 06-04 Fluffy's Revenge 1
-- [~] 06-05 Fluffy's Revenge 2
-- [ ] 08-02 Steeler Standards
+- [-] 06-05 Fluffy's Revenge 2
+- [~] 08-02 Steeler Standards
 - [ ] 09-10 Life's Little Problems
 - [ ] 13-06 Too Close For Comfort
 - [ ] 18-09 I Miss That Kind of Clarity
@@ -56,3 +56,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 03-09 caption now "Targets and barriers left and right of the centerline mirror each other." (user). Default mirrored-stage caption set to "Target placement is mirrored across the centerline." (skill file). 06-03 shown again (resumed).
 - 2026-11-22: 06-03 kept as is (user). 06-04 Fluffy's Revenge 1 shown.
 - 2026-11-22: 06-04 kept as is (user). 06-05 Fluffy's Revenge 2 shown.
+- 2026-11-22: 06-05 kept as is (user). 08-02 Steeler Standards shown.
