@@ -94,7 +94,7 @@ for xx, yy in ((25, 17.4), (27, 15.8)): e.dashed((xx, 20), (xx, yy))
 dim_h(e, 23, 25, 18.8, '2 ft', off=-0.9, size=14)
 dim_h(e, 23, 27, 17.2, '4 ft', off=-0.9, size=14)
 # ---------------- left side, enlarged ----------------
-u = Scene(720, 25, 690, 665, 'Left side, enlarged', YO=3.5)
+u = Scene(700, 25, 690, 665, 'Left side, enlarged', YO=3.5)
 W_L = [w for w in WALLS if w[0] < 9 and w != (0, 4, 4, 4)]
 def pre_u(s):
     # 6 ft between the right end of the far-left wall and the left edge of the wall at the shooting area (drawn in front of T4's feet)
@@ -103,14 +103,40 @@ def pre_u(s):
     s.dashed((-1, 8), (-1, 6.2)); s.dashed((0, 8), (0, 6.2)); s.arrow((-0.9, 6.9), (-0.1, 6.9), sz=6); tag(s, (-1.25, 6.9), '1 ft', 'rm', size=14)
 base(u, ('T1', 'T2', 'T3', 'T4'), walls=W_L, popper=False, aim=False, pre=pre_u)
 tx_, ty_ = u.U(XL, 14.5); u.d.text((tx_ - 66, ty_ - 42), 'T1', font=F(26), fill=light, anchor='mm')   # left of T1's plate, clear of the guide lines
-# T2 faces across the range: a short arrow from T2 toward the shooting-area side
-(fx0, fy0), (fx1, fy1) = u.U(XL + 1.3, 23.2), u.U(XL + 4.6, 23.2); u.d.line((fx0, fy0, fx1, fy1), fill=light, width=3); u.head((fx1, fy1), (fx0, fy0), light, 12)
-tag(u, (XL + 5.0, 23.2), 'T2 faces this way', 'lm', size=14)
 # distances measured from the far-left barrier's left side (its base line, y = 15.5): T1's crossbar-and-right-leg joint 1 ft toward the shooting area, T2's near leg 3 ft and T3's left leg 12 ft away from it
 u.dashed((-14, 15.5), (-20.0, 15.5)); u.dashed((XL, 14.5), (-17.0, 14.5)); u.dashed((XL, 18.5), (-17.8, 18.5)); u.dashed((XL, 27.5), (-20.0, 27.5))
 # 1 ft toward the shooting area and 3 ft away from it share one line, meeting at the barrier's left-side line
 u.arrow((-17.4, 14.55), (-17.4, 15.45), w=2, sz=6); tag(u, (-17.8, 14.8), '1 ft', 'rm', size=16)
 u.arrow((-17.4, 15.6), (-17.4, 18.4), sz=8); tag(u, (-17.8, 17.0), '3 ft', 'rm', size=16)
 u.arrow((-19.6, 15.7), (-19.6, 27.3)); tag(u, (-20.0, 21.5), '12 ft', 'rm', size=18)
-u.d.text((14, u.H - 16), 'T2 faces across the range, square to its long axis, toward the shooting area.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img, u.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-01-setup.png')
+# ---------------- left side, from above (user, 2026-11-22: shows which way T1 to T4 face, T2 turned straight across the range) -------------
+p = Scene(640, 17, 0, 0, 'Left side, from above', YO=0, zs=0.0, dep=1.0)
+X0P, Y1P = -17.5, 30.5                                  # plan window: x from X0P, y down to Y1P at the top
+p.U = lambda x, y, z=0: (p.OX + (x - X0P) * p.S, 52 + (Y1P - y) * p.S)    # a true plan, downrange at the top
+p.grid(-20, 16, 0, 32)
+p.area(AREA)
+def pbar(a, b, half, fill, outline):                     # a wall or target plate seen from above
+    L = math.hypot(b[0] - a[0], b[1] - a[1]); nx, ny = -(b[1] - a[1]) / L * half, (b[0] - a[0]) / L * half
+    p.poly([(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)], fill=fill, outline=outline)
+for w_ in W_L + [(0, 4, 4, 4)]: pbar((w_[0], w_[1]), (w_[2], w_[3]), 0.2, (150, 153, 148, 255), (232, 234, 228))
+PW = 1.5                                                 # plate width (ft)
+def face(c, f):                                          # a target plate centred at c facing the unit direction f: bar across f, arrow along f
+    q = (-f[1], f[0]); a_ = (c[0] - q[0] * PW / 2, c[1] - q[1] * PW / 2); b_ = (c[0] + q[0] * PW / 2, c[1] + q[1] * PW / 2)
+    pbar(a_, b_, 0.12, (120, 122, 116, 255), (230, 232, 226))
+    s0, s1 = p.U(c[0] + f[0] * 0.35, c[1] + f[1] * 0.35), p.U(c[0] + f[0] * 2.6, c[1] + f[1] * 2.6)
+    p.d.line((*s0, *s1), fill=light, width=3); p.head(s1, s0, light, 11)
+def unit(dx, dy):
+    L = math.hypot(dx, dy); return (dx / L, dy / L)
+f1 = unit(AIM['T1'][0] - XL, AIM['T1'][1] - 14.5); q1 = (-f1[1], f1[0])
+f3 = unit(AIM['T3'][0] - XL, AIM['T3'][1] - 27.5); q3 = (-f3[1], f3[0])
+c1 = (XL + q1[0] * PW / 2 * (1 if q1[0] < 0 else -1), 14.5 + q1[1] * PW / 2 * (1 if q1[0] < 0 else -1))   # T1: its right end on its point
+c3 = (XL + q3[0] * PW / 2 * (1 if q3[0] > 0 else -1), 27.5 + q3[1] * PW / 2 * (1 if q3[0] > 0 else -1))   # T3: its left end on its point
+targets_p = [('T1', c1, f1), ('T2', (XL, 18.5 + 0.73), (1.0, 0.0)), ('T3', c3, f3), ('T4', (-1 - LEG, 8), (0.0, -1.0))]
+for n_, c_, f_ in targets_p: face(c_, f_)
+for n_, c_, f_ in targets_p:
+    off = {'T1': (-1.0, -0.2), 'T2': (-1.0, 0.4), 'T3': (-1.0, 0.6), 'T4': (-1.0, 0.6)}[n_]
+    tx_, ty_ = p.U(c_[0] + off[0], c_[1] + off[1]); p.d.text((tx_, ty_), n_, font=F(18), fill=light, anchor='rm')
+lx_, ly_ = p.U(-10.0, 15.9); p.d.text((lx_, ly_), 'far-left wall', font=F(14), fill=gray, anchor='mb')
+ax_, ay_ = p.U(10.5, 2.0); p.d.text((ax_, ay_), 'shooting area', font=F(14), fill=gray, anchor='mm')
+p.d.text((14, p.H - 16), 'Seen from above, downrange at the top. Arrows show which way each target faces.', font=F(14), fill=gray, anchor='lm')
+stack([o.img, e.img, u.img, p.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-01-setup.png')
