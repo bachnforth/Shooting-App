@@ -4,7 +4,7 @@
 # about 1 ft), then snapped to the printed numbers: every wall 8 ft, set 8 ft apart at right angles; start box 3 ft x 3 ft with an 8 ft
 # right side; the 28 ft diagonal fault line; 8 ft fault segments; W4's right end 8 ft beyond the centerline wall's far end, on the centerline (user,
 # 2026-11-22); T8 5 ft behind W4, its right edge in line with W4's right edge; T7's right leg 1 ft left
-# of W4; T6 5 ft left of and 5 ft uprange of T7; T8-T9 2 ft apart; T10 1 ft left of the right wall's line; the right pair 1 ft apart and
+# of W4; T6's inside leg 5 ft left of W4's left edge, level with W4 (user, 2026-11-22); T7 5 ft behind W4; T8-T9 2 ft apart; T10 1 ft left of the right wall's line; the right pair 1 ft apart and
 # 8 ft beyond the right fault line's end; T1-T2 1 ft apart and 1 ft from the wall; T3-T5 1 ft apart, each 1 ft farther uprange; T5's right
 # leg 14 ft from the centerline; targets 5 ft to the top of the head; no-shoots upside down, top edge 6 in below the top of the A zone.
 # Interpretations (see QC_TRACKER.md): T3-T6 are turned to face the shooting area (about 20-40 degrees in the picture), placed by the
@@ -31,7 +31,7 @@ def place(h, l):
     p = {}
     p['T2'] = (-17 - h, -8); p['T1'] = (p['T2'][0] - 2 * h - 1, -8)
     p['T5'] = (-14 - l, 8); p['T4'] = (p['T5'][0] - 2 * h - 1, 7); p['T3'] = (p['T4'][0] - 2 * h - 1, 6)
-    p['T7'] = (-9 - l, 21); p['T6'] = (-14 - l, 16)
+    p['T7'] = (-9 - l, 21); p['T6'] = (-13 - l, 16)
     p['T8'] = (-h, 21); p['T9'] = (p['T8'][0] + 2 * h + 2, 21)
     p['T10'] = (7 - h, 16); p['T11'] = (16 + l, 16); p['T12'] = (p['T11'][0] + 2 * h + 1, 16)
     return p
@@ -40,7 +40,7 @@ RIGHT_END, LEFT_END = (104, 145), (16, 157)                  # canted art: where
 def turned(h):                                                # T3-T6 face the shooting area: placed by the measured end of the base
     step = 2 * h + 1
     return {'T5': ((-14, 8), RIGHT_END), 'T4': ((-14 - step, 7), RIGHT_END), 'T3': ((-14 - 2 * step, 6), RIGHT_END),
-            'T6': ((-14, 16), RIGHT_END)}
+            'T6': ((-13, 16), RIGHT_END)}
 
 def tgt(s, n, x, y, label=True, size=14, below=False, turn=None):
     if turn and n in turn:
@@ -72,7 +72,8 @@ o.dashed((-4.8, -19), (-3.2, -19), col=GUIDE); o.dashed((-4.8, -27), (-3.2, -27)
 o.dashed((16.2, 8), (22.3, 8), col=GUIDE); o.dashed((T['T12'][0] + LO + 0.2, 16), (22.3, 16), col=GUIDE)
 o.dashed((0, 8.2), (0, 15.8), col=(200, 204, 196, 230), dash=8, gap=6)          # W4's right end is in line with the centerline wall
 o.dashed((0.2, 8), (3.4, 8), col=GUIDE); o.dashed((0.2, 16), (3.4, 16), col=GUIDE); o.dashed((0.2, 21), (2.2, 21), col=GUIDE)
-o.dashed((T['T7'][0] + LO, 20.8), (T['T7'][0] + LO, 16.2), col=GUIDE)
+o.dashed((-8.2, 16), (T['T7'][0] + LO - 0.4, 16), col=GUIDE)                      # W4's line, where T7's 5 ft starts
+o.dashed((-8, 15.8), (-8, 14.6), col=GUIDE); o.dashed((-13, 15.8), (-13, 14.6), col=GUIDE)   # W4's left edge, T6's inside leg
 o.dashed((-5, -19.3), (-5, -20.6)); o.dashed((16, -0.3), (16, -1.6))
 # far to near
 for n in ('T9', 'T7'): tgt(o, n, *T[n])
@@ -105,8 +106,8 @@ o.arrow((3.0, 8.2), (3.0, 15.8), sz=8); o.label((3.4, 12.0), '8 ft', 'lm', size=
 o.arrow((1.8, 16.2), (1.8, 20.8), sz=7); o.label((2.2, 18.5), '5 ft', 'lm', size=12)
 o.arrow((-13.9, 8), (-0.15, 8)); o.label((-7.0, 8.9), '14 ft', size=14)
 o.label((-1.2, 6.9), 'wall\'s far end', 'rm', size=11, col=gray)
-o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO + 0.4, 18.5), '5 ft', 'lm', size=12)
-o.arrow((-13.9, 16), (T['T7'][0] + LO - 0.1, 16), sz=7); o.label((-11.5, 15.0), '5 ft', size=12)
+o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO - 0.5, 18.5), '5 ft', 'rm', size=12)
+o.arrow((-12.9, 15.0), (-8.1, 15.0), sz=7); o.label((-10.5, 13.7), '5 ft', size=12)
 o.d.text((14, o.H - 34), 'All walls 8 ft long. T3 to T6 are turned to face the shooting area. T3 to T5 stand', font=F(13), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), '1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.', font=F(13), fill=gray, anchor='lm')
 

@@ -105,7 +105,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] This Is More Better Now (CM 24-02)
 - [x] The Thrill of the Bill Drill (CM 24-04)
 - [x] Surely You Can't Be Serious (CM 24-06)
-- [x] And Now for Something Completely Different (CM 24-08)
+- [~] And Now for Something Completely Different (CM 24-08)
 - [x] Tres Cajas (CM 24-09)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
@@ -496,3 +496,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-22: 24-08 per user: a light gray dashed line along the centerline from the centerline wall's far end to W4's right end, labeled "in line", shows that W4's right end lines up with the centerline wall. Presentation only. Still in review.
 - 2026-11-22: 24-08 per user: removed the "in line" label (the dashed guide stays). Presentation only.
 - 2026-11-22: User approved CM 24-08 And Now for Something Completely Different (re-approval after the corrections), including one 8 ft centerline wall attached to the middle cross wall, W4's right end 8 ft past it on the centerline, T8 5 ft behind W4 with its right edge in line with W4's right edge, T3-T5 at the centerline wall's far end, T6 measured to its inside leg, and the T8 note under the close-up. Marked QC-complete. The 24-series is complete.
+- 2026-11-22: 24-08 correction per user (the 5 ft to T6 looked as if it ran from T7's right leg): T6's inside leg now stands 5 ft left of W4's left edge, level with W4's line (it was 5 ft left of T7's right leg, 1 ft farther left). The 5 ft runs from W4's left edge to T6's inside leg, just in front of W4's line, with dashed guides from both points; T7's 5 ft (behind W4) starts from a dashed guide on W4's line, its label moved to the outside. Set back to in review for the user's re-approval.
