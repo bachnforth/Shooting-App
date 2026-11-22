@@ -70,6 +70,8 @@ o.label((7.6, -2.6), 'Shooting', size=12, col=gray); o.label((7.6, -4.0), 'area'
 # guides first, so they pass behind targets and walls
 o.dashed((-4.8, -19), (-3.2, -19), col=GUIDE); o.dashed((-4.8, -27), (-3.2, -27), col=GUIDE)
 o.dashed((16.2, 8), (22.3, 8), col=GUIDE); o.dashed((T['T12'][0] + LO + 0.2, 16), (22.3, 16), col=GUIDE)
+o.dashed((0, 8.2), (0, 15.8), col=(200, 204, 196, 230), dash=8, gap=6)          # W4's right end is in line with the centerline wall
+o.label((-0.5, 12.0), 'in line', 'rm', size=12, col=gray)
 o.dashed((0.2, 8), (3.4, 8), col=GUIDE); o.dashed((0.2, 16), (3.4, 16), col=GUIDE); o.dashed((0.2, 21), (2.2, 21), col=GUIDE)
 o.dashed((T['T7'][0] + LO, 20.8), (T['T7'][0] + LO, 16.2), col=GUIDE)
 o.dashed((-5, -19.3), (-5, -20.6)); o.dashed((16, -0.3), (16, -1.6))
