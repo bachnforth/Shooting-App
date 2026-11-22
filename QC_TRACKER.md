@@ -107,7 +107,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Surely You Can't Be Serious (CM 24-06)
 - [x] And Now for Something Completely Different (CM 24-08)
 - [x] Tres Cajas (CM 24-09)
-- [~] Times Two (CM 99-10)
+- [x] Times Two (CM 99-10)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -506,3 +506,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-22: 99-10 per user: side distances (3/7/11 ft) on the left side only, each just in front of its row; the 3 ft and 6 ft row steps on the right side only, between T4 and T5 on open floor (no guide passes a target); caption "T4 to T6 follow the same spacing as T1 to T3." Presentation only. Awaiting user review.
 - 2026-11-22: Per user, the 99-10 layout is now a standing rule for mirrored stages (added to the skill file): one drawing at the standard viewpoint, side distances on one side only beside their rows, depth steps on the other side only on open floor, and a caption that the other side matches.
 - 2026-11-22: Per user, the descriptions of 03-09, 13-04 and 99-10 now say "USPSA targets" instead of "Metric targets" (the same standard USPSA cardboard target), matching every other classifier. Wording only; 03-09 and 13-04 stay approved, 99-10 stays in review.
+- 2026-11-22: User approved CM 99-10 Times Two, including the 36 ft along the centerline, side distances on the left beside their rows, row steps on the right, and the caption that T4 to T6 match T1 to T3. Marked QC-complete.
