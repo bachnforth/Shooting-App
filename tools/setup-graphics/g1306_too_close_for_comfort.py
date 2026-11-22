@@ -10,9 +10,9 @@ LEG = 0.73                       # centre of a stand leg from the target centre 
 GUIDE = (150, 160, 154, 200)
 R1, R2, R3, EDGE = 32, 21, 15, 0
 
-o = Scene(800, 15, 360, 735, YO=-4, zs=1.0, tw=1.9, dep=1.0)   # seen a little more from above, so the three rows stay apart
+o = Scene(745, 15, 360, 680, YO=-4, zs=1.0, tw=1.9, dep=1.0)   # seen a little more from above, so the three rows stay apart
 o.grid(-16, 16, -4, 40)
-o.dashed((0, 0.2), (0, R1 + 8.6), col=(150, 160, 154, 170))
+o.dashed((0, 0.2), (0, R1), col=(150, 160, 154, 170))          # ends at T1-T5's row (the 9 ft now runs below it)
 o.label((0.5, 7), 'centerline', 'lm', size=14, col=gray)
 o.area([(-1.5, -3), (1.5, -3), (1.5, 0), (-1.5, 0)])
 o.label((2.0, -1.5), 'Shooting box', 'lm', size=17, col=light)
