@@ -73,6 +73,32 @@ o.arrow((26.0, 38.3), (26.0, 52.7)); tag(o, (26.5, 45.5), '15 ft', 'lm', size=18
 o.dashed((20.0, 20), (22.2, 20)); o.dashed((20.0, 38), (22.0, 38)); o.arrow((20.4, 20.3), (20.4, 37.7)); tag(o, (19.9, 29), '18 ft', 'rm', size=18)
 o.dashed((0, 0), (0, -1.9)); o.dashed((25, 0), (25, -1.9)); o.arrow((0.1, -1.6), (24.9, -1.6)); tag(o, (12.5, -2.8), '25 ft', size=20)
 d = o.d
+# inset in the main drawing's empty top-right corner: T1 and T2 seen from above, so T2's 90-degree turn reads clearly (user, 2026-11-22)
+IX, IY, IW, IH, K = 438, 66, 208, 196, 16.5              # box (px) and scale (px per ft)
+X0I, Y1I = -16.6, 21.4                                   # plan window: x from X0I, y down from Y1I
+MI = lambda x, y: (IX + 8 + (x - X0I) * K, IY + 30 + (Y1I - y) * K)
+o.d.rectangle((IX, IY, IX + IW, IY + IH), fill=(10, 22, 19), outline=(125, 135, 130), width=2)
+o.d.text((IX + 10, IY + 14), 'T1 and T2, from above', font=F(14), fill=amber, anchor='lm')
+def ibar(a, b, half, fill, outline):
+    L = math.hypot(b[0] - a[0], b[1] - a[1]); nx, ny = -(b[1] - a[1]) / L * half, (b[0] - a[0]) / L * half
+    pts = [MI(a[0] + nx, a[1] + ny), MI(b[0] + nx, b[1] + ny), MI(b[0] - nx, b[1] - ny), MI(a[0] - nx, a[1] - ny)]
+    o.d.polygon(pts, fill=fill, outline=outline)
+ibar((-14, 15.5), (-6, 15.5), 0.18, (150, 153, 148, 255), (232, 234, 228)); ibar((-6, 15.5), (-6, 12.6), 0.18, (150, 153, 148, 255), (232, 234, 228))
+PW = 1.5
+def unit(dx, dy):
+    L = math.hypot(dx, dy); return (dx / L, dy / L)
+def iface(c, f):
+    q = (-f[1], f[0]); ibar((c[0] - q[0] * PW / 2, c[1] - q[1] * PW / 2), (c[0] + q[0] * PW / 2, c[1] + q[1] * PW / 2), 0.13, (120, 122, 116, 255), (230, 232, 226))
+    s0, s1 = MI(c[0] + f[0] * 0.35, c[1] + f[1] * 0.35), MI(c[0] + f[0] * 2.7, c[1] + f[1] * 2.7)
+    o.d.line((*s0, *s1), fill=light, width=3); o.head(s1, s0, light, 10)
+f1 = unit(AIM['T1'][0] - XL, AIM['T1'][1] - 14.5); q1 = (-f1[1], f1[0]); sg = 1 if q1[0] < 0 else -1
+c1 = (XL + q1[0] * PW / 2 * sg, 14.5 + q1[1] * PW / 2 * sg)                    # T1: its right end on its point
+c2 = (XL, 18.5 + 0.73)                                                          # T2: its near leg 3 ft from the wall line
+iface(c1, f1); iface(c2, (1.0, 0.0))
+for n_, c_ in (('T1', c1), ('T2', c2)):
+    tx_, ty_ = MI(c_[0] - 1.1, c_[1]); o.d.text((tx_, ty_), n_, font=F(16), fill=light, anchor='rm')
+wx_, wy_ = MI(-9.6, 14.9); o.d.text((wx_, wy_), 'far-left wall', font=F(12), fill=gray, anchor='mt')
+dx_, dy_ = MI(-8.4, 20.6); o.d.text((dx_, dy_), 'downrange ↑', font=F(12), fill=gray, anchor='mm')
 d.text((14, o.H - 16), 'Dotted lines show where T1, T3 and T9 point.', font=F(14), fill=gray, anchor='lm')
 # ---------------- shooting area, enlarged ----------------
 e = Scene(630, 19, 90, 590, 'Shooting area, enlarged', YO=-4)
@@ -109,34 +135,4 @@ u.dashed((-14, 15.5), (-20.0, 15.5)); u.dashed((XL, 14.5), (-17.0, 14.5)); u.das
 u.arrow((-17.4, 14.55), (-17.4, 15.45), w=2, sz=6); tag(u, (-17.8, 14.8), '1 ft', 'rm', size=16)
 u.arrow((-17.4, 15.6), (-17.4, 18.4), sz=8); tag(u, (-17.8, 17.0), '3 ft', 'rm', size=16)
 u.arrow((-19.6, 15.7), (-19.6, 27.3)); tag(u, (-20.0, 21.5), '12 ft', 'rm', size=18)
-# ---------------- left side, from above (user, 2026-11-22: shows which way T1 to T4 face, T2 turned straight across the range) -------------
-p = Scene(640, 17, 0, 0, 'Left side, from above', YO=0, zs=0.0, dep=1.0)
-X0P, Y1P = -17.5, 30.5                                  # plan window: x from X0P, y down to Y1P at the top
-p.U = lambda x, y, z=0: (p.OX + (x - X0P) * p.S, 52 + (Y1P - y) * p.S)    # a true plan, downrange at the top
-p.grid(-20, 16, 0, 32)
-p.area(AREA)
-def pbar(a, b, half, fill, outline):                     # a wall or target plate seen from above
-    L = math.hypot(b[0] - a[0], b[1] - a[1]); nx, ny = -(b[1] - a[1]) / L * half, (b[0] - a[0]) / L * half
-    p.poly([(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)], fill=fill, outline=outline)
-for w_ in W_L + [(0, 4, 4, 4)]: pbar((w_[0], w_[1]), (w_[2], w_[3]), 0.2, (150, 153, 148, 255), (232, 234, 228))
-PW = 1.5                                                 # plate width (ft)
-def face(c, f):                                          # a target plate centred at c facing the unit direction f: bar across f, arrow along f
-    q = (-f[1], f[0]); a_ = (c[0] - q[0] * PW / 2, c[1] - q[1] * PW / 2); b_ = (c[0] + q[0] * PW / 2, c[1] + q[1] * PW / 2)
-    pbar(a_, b_, 0.12, (120, 122, 116, 255), (230, 232, 226))
-    s0, s1 = p.U(c[0] + f[0] * 0.35, c[1] + f[1] * 0.35), p.U(c[0] + f[0] * 2.6, c[1] + f[1] * 2.6)
-    p.d.line((*s0, *s1), fill=light, width=3); p.head(s1, s0, light, 11)
-def unit(dx, dy):
-    L = math.hypot(dx, dy); return (dx / L, dy / L)
-f1 = unit(AIM['T1'][0] - XL, AIM['T1'][1] - 14.5); q1 = (-f1[1], f1[0])
-f3 = unit(AIM['T3'][0] - XL, AIM['T3'][1] - 27.5); q3 = (-f3[1], f3[0])
-c1 = (XL + q1[0] * PW / 2 * (1 if q1[0] < 0 else -1), 14.5 + q1[1] * PW / 2 * (1 if q1[0] < 0 else -1))   # T1: its right end on its point
-c3 = (XL + q3[0] * PW / 2 * (1 if q3[0] > 0 else -1), 27.5 + q3[1] * PW / 2 * (1 if q3[0] > 0 else -1))   # T3: its left end on its point
-targets_p = [('T1', c1, f1), ('T2', (XL, 18.5 + 0.73), (1.0, 0.0)), ('T3', c3, f3), ('T4', (-1 - LEG, 8), (0.0, -1.0))]
-for n_, c_, f_ in targets_p: face(c_, f_)
-for n_, c_, f_ in targets_p:
-    off = {'T1': (-1.0, -0.2), 'T2': (-1.0, 0.4), 'T3': (-1.0, 0.6), 'T4': (-1.0, 0.6)}[n_]
-    tx_, ty_ = p.U(c_[0] + off[0], c_[1] + off[1]); p.d.text((tx_, ty_), n_, font=F(18), fill=light, anchor='rm')
-lx_, ly_ = p.U(-10.0, 15.9); p.d.text((lx_, ly_), 'far-left wall', font=F(14), fill=gray, anchor='mb')
-ax_, ay_ = p.U(10.5, 2.0); p.d.text((ax_, ay_), 'shooting area', font=F(14), fill=gray, anchor='mm')
-p.d.text((14, p.H - 16), 'Seen from above, downrange at the top. Arrows show which way each target faces.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img, u.img, p.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-01-setup.png')
+stack([o.img, e.img, u.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-01-setup.png')
