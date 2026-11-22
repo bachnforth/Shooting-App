@@ -20,7 +20,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 08-02 Steeler Standards
 - [-] 09-10 Life's Little Problems
 - [x] 13-06 Too Close For Comfort
-- [c] 18-09 I Miss That Kind of Clarity
+- [x] 18-09 I Miss That Kind of Clarity
 - [ ] 20-01 Wish You Were Here
 - [ ] 20-02 Deja Vu
 - [ ] 23-01 THS Short Course
@@ -65,3 +65,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 13-06 new version approved by the user and put in the app. 18-09 I Miss That Kind of Clarity shown.
 - 2026-11-22: 18-09 proposed (not yet in the app): the 2 ft and 4 ft on the left only; per user the dotted aim lines removed, where the turned targets point now a caption ("The near targets face the front center of the shooting area; the side targets face its rear center."); caption "Targets and walls left and right of the centerline mirror each other."; "Shooting area" label made smaller so it sits inside the area. (Dotted aim lines are still used on seven 25-series stages.)
 - 2026-11-22: 18-09 proposed, per user: targets labeled T1-T6 left to right (T1/T6 side targets, T2/T5 near pair, T3/T4 far pair); captions name them ("T2 and T5 face the front center of the shooting area; T1 and T6 face its rear center.", "T2 and T5 stand in line with the walls' outer ends.").
+- 2026-11-22: 18-09 new version approved by the user and put in the app; setup note now "T3 and T4 are 4 inches apart, centered on the centerline."
