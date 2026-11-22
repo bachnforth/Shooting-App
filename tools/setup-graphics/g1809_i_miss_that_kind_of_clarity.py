@@ -19,13 +19,12 @@ def aim(s, p, q):                            # dotted line from a turned target 
         px, py = ax + ux * (16 + i * 18), ay + uy * (16 + i * 18); s.d.ellipse((px - 2, py - 2, px + 2, py + 2), fill=(222, 224, 218, 170))
     s.d.ellipse((bx - 4, by - 4, bx + 4, by + 4), fill=light)
 
-o = Scene(760, 17, 352, 715, YO=-3, zs=1.0, tw=1.9)
+o = Scene(800, 17, 352, 715, YO=-3, zs=1.0, tw=1.9)
 o.grid(-12, 12, -3, 42)
 o.area([(-2, 0), (2, 0), (2, FRONT), (-2, FRONT)])
-o.label((0, 9.6), 'Shooting', size=15, col=gray); o.label((0, 8.3), 'area', size=15, col=gray)   # clear of the dotted lines
+o.label((-0.1, 8.6), 'Shooting', size=13, col=gray); o.label((-0.1, 7.4), 'area', size=13, col=gray)
 o.dashed((0, FRONT + 0.2), (0, FAR - 0.4), col=(150, 160, 154, 170))
-for sx in (-1, 1):
-    aim(o, (sx * 6, NEAR), (0, FRONT)); aim(o, (sx * 8, FRONT), (0, 0))
+# where the turned targets point is given in a caption, not drawn as dotted lines (user, 2026-11-22)
 # guides drawn first so they pass behind the targets
 o.dashed((2.2, FRONT), (14.0, FRONT), col=GUIDE); o.dashed((6.6, NEAR), (11.0, NEAR), col=GUIDE); o.dashed((1.2, FAR), (14.0, FAR), col=GUIDE)
 o.dashed((2.2, 0), (11.0, 0), col=GUIDE)
@@ -40,11 +39,13 @@ o.arrow((10.6, 0.3), (10.6, FRONT - 0.3)); o.label((11.0, FRONT / 2), '16 ft', '
 o.arrow((10.6, FRONT + 0.15), (10.6, NEAR - 0.15), sz=8); o.label((11.4, (FRONT + NEAR) / 2), '3 ft', 'lm', size=17)
 o.arrow((13.6, FRONT + 0.3), (13.6, FAR - 0.3)); o.label((14.0, 28), '24 ft', 'lm')
 o.dashed((-2, 0), (-2, -1.8)); o.dashed((2, 0), (2, -1.8)); o.arrow((-1.92, -1.4), (1.92, -1.4)); o.label((0, -2.3), '4 ft', size=18)
-for sx in (-1, 1):
-    o.dashed((sx * 6, 12), (sx * 6, 10.4))
-    o.arrow((sx * 2.08, 10.8), (sx * 5.92, 10.8)); o.label((sx * 4, 10.0), '4 ft', size=18)
-    o.dashed((sx * 8, FRONT), (sx * 8, 13.0))
-    o.arrow((sx * 6.08, 13.4), (sx * 7.92, 13.4), sz=8); o.label((sx * 8.4, 13.4), '2 ft', 'rm' if sx < 0 else 'lm', size=16)
-o.d.text((14, o.H - 36), 'Walls are 4 ft wide and 6 ft tall. Dotted lines show where the turned targets point.', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'The near targets stand in line with the walls’ outer ends.', font=F(14), fill=gray, anchor='lm')
-stack([o.img], 'assets/ui/uspsa-18-09-setup.png')
+# mirrored stage (user, 2026-11-22): the wall and side-target distances on the left only
+o.dashed((-6, 12), (-6, 10.4))
+o.arrow((-2.08, 10.8), (-5.92, 10.8)); o.label((-4, 10.0), '4 ft', size=18)
+o.dashed((-8, FRONT), (-8, 13.0))
+o.arrow((-6.08, 13.4), (-7.92, 13.4), sz=8); o.label((-8.4, 13.4), '2 ft', 'rm', size=16)
+o.d.text((14, o.H - 76), 'Walls are 4 ft wide and 6 ft tall.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 56), 'The near targets face the front center of the shooting area; the side targets face its rear center.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 36), 'The near targets stand in line with the walls’ outer ends.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Targets and walls left and right of the centerline mirror each other.', font=F(14), fill=gray, anchor='lm')
+stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-18-09-setup.png')

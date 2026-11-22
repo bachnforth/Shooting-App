@@ -20,7 +20,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 08-02 Steeler Standards
 - [-] 09-10 Life's Little Problems
 - [x] 13-06 Too Close For Comfort
-- [~] 18-09 I Miss That Kind of Clarity
+- [c] 18-09 I Miss That Kind of Clarity
 - [ ] 20-01 Wish You Were Here
 - [ ] 20-02 Deja Vu
 - [ ] 23-01 THS Short Course
@@ -63,3 +63,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 13-06 proposed, per user: the centerline now stops at T1-T5's row, and the empty band above the drawing is trimmed.
 - 2026-11-22: 13-06 proposed, per user: the 4 ft now runs just in front of T2's row (0.6 ft), passing just above T3's head.
 - 2026-11-22: 13-06 new version approved by the user and put in the app. 18-09 I Miss That Kind of Clarity shown.
+- 2026-11-22: 18-09 proposed (not yet in the app): the 2 ft and 4 ft on the left only; per user the dotted aim lines removed, where the turned targets point now a caption ("The near targets face the front center of the shooting area; the side targets face its rear center."); caption "Targets and walls left and right of the centerline mirror each other."; "Shooting area" label made smaller so it sits inside the area. (Dotted aim lines are still used on seven 25-series stages.)
