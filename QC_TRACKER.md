@@ -105,7 +105,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] This Is More Better Now (CM 24-02)
 - [x] The Thrill of the Bill Drill (CM 24-04)
 - [x] Surely You Can't Be Serious (CM 24-06)
-- [~] And Now for Something Completely Different (CM 24-08)
+- [x] And Now for Something Completely Different (CM 24-08)
 - [x] Tres Cajas (CM 24-09)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
@@ -494,3 +494,5 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-22: 24-08 correction per user: from the far end of the 8 ft centerline wall there is an 8 ft gap to W4's right end (on the centerline); T8 stands 5 ft behind W4 with its right edge in line with W4's right edge. W4 moved from 21 to 16 ft past the middle cross wall; T8 and T9 now 5 ft behind W4 (T9 still 2 ft right of T8); T7 stays level with T8 (21 ft), its right leg 1 ft left of W4's left end. The drawing shows the 8 ft (wall end to W4) and the 5 ft (W4 to T8) along the centerline; the "centerline end" mark is gone (the post at the top of the brief's red line is W4's right end). Still in review.
 - 2026-11-22: 24-08 per user: (1) the caption sentence on T8's hard cover moved from the whole-stage drawing (where T8 now shows) to the "T7 to T12" close-up (where W4 hides it); (2) correction: T6's 5 ft runs to its inside leg (the right leg, nearer T7), so T6 is now placed by the right end of its stand base, 5 ft left of T7's right leg; (3) the centre measurements cleaned up: the 8 ft (centerline wall's far end to W4's line) and the 5 ft (W4's line to the T8 row) moved clear of the wall ends and staggered so their arrowheads no longer meet. Still in review.
 - 2026-11-22: 24-08 per user: a light gray dashed line along the centerline from the centerline wall's far end to W4's right end, labeled "in line", shows that W4's right end lines up with the centerline wall. Presentation only. Still in review.
+- 2026-11-22: 24-08 per user: removed the "in line" label (the dashed guide stays). Presentation only.
+- 2026-11-22: User approved CM 24-08 And Now for Something Completely Different (re-approval after the corrections), including one 8 ft centerline wall attached to the middle cross wall, W4's right end 8 ft past it on the centerline, T8 5 ft behind W4 with its right edge in line with W4's right edge, T3-T5 at the centerline wall's far end, T6 measured to its inside leg, and the T8 note under the close-up. Marked QC-complete. The 24-series is complete.
