@@ -7,7 +7,8 @@
 # 8 ft beyond the right fault line's end; T1-T2 1 ft apart and 1 ft from the wall; T3-T5 1 ft apart, each 1 ft farther uprange; T5's right
 # leg 14 ft from the centerline; targets 5 ft to the top of the head; no-shoots upside down, top edge 6 in below the top of the A zone.
 # Interpretations (see QC_TRACKER.md): T3-T6 are turned to face the shooting area (about 20-40 degrees in the picture), placed by the
-# measured end of their stand base (T3-T5 the right end, T6 the left end); T1-T2 stand on the left cross wall's line; T5 stands about 4 ft beyond the middle cross wall (read
+# measured end of their stand base (T3-T5 the right end, T6 the left end); T1-T2 stand on the left cross wall's line; T5's right leg is level with the joint between the middle side wall's two 8 ft sections, 8 ft
+# beyond the middle cross wall: the brief's 14 ft line runs from that leg to the wall's joint foot (corrected 2026-11-22; was about 4 ft, read
 # from the picture, not printed); T8 and T9 stand 1 ft behind W4's line, T8's right leg on the centerline (W4's right end), so W4
 # hides it from straight downrange (user, 2026-11-18); T11's left leg in line with the right wall's right end; hard covers from the picture (T8 below
 # a line from its left shoulder, T10 below a line from its right shoulder); walls drawn 6 ft tall (no height printed).
@@ -29,7 +30,7 @@ def geom(zs, tw=None):
 def place(h, l):
     p = {}
     p['T2'] = (-17 - h, -8); p['T1'] = (p['T2'][0] - 2 * h - 1, -8)
-    p['T5'] = (-14 - l, 4); p['T4'] = (p['T5'][0] - 2 * h - 1, 3); p['T3'] = (p['T4'][0] - 2 * h - 1, 2)
+    p['T5'] = (-14 - l, 8); p['T4'] = (p['T5'][0] - 2 * h - 1, 7); p['T3'] = (p['T4'][0] - 2 * h - 1, 6)
     p['T7'] = (-9 - l, 21); p['T6'] = (-14 + l, 16)
     p['T8'] = (-l, 22); p['T9'] = (p['T8'][0] + 2 * h + 2, 22)
     p['T10'] = (7 - h, 16); p['T11'] = (16 + l, 16); p['T12'] = (p['T11'][0] + 2 * h + 1, 16)
@@ -38,7 +39,7 @@ def place(h, l):
 RIGHT_END, LEFT_END = (104, 145), (16, 157)                  # canted art: where the base bar meets the right / left leg
 def turned(h):                                                # T3-T6 face the shooting area: placed by the measured end of the base
     step = 2 * h + 1
-    return {'T5': ((-14, 4), RIGHT_END), 'T4': ((-14 - step, 3), RIGHT_END), 'T3': ((-14 - 2 * step, 2), RIGHT_END),
+    return {'T5': ((-14, 8), RIGHT_END), 'T4': ((-14 - step, 7), RIGHT_END), 'T3': ((-14 - 2 * step, 6), RIGHT_END),
             'T6': ((-14, 16), LEFT_END)}
 
 def tgt(s, n, x, y, label=True, size=14, below=False, turn=None):
@@ -100,7 +101,8 @@ o.arrow((-7.85, -9.0), (-0.15, -9.0), sz=8); o.label((-4.0, -10.1), '8 ft', size
 o.dashed((0, -8.2), (0, -9.4), col=GUIDE)
 o.arrow((21.9, 8.2), (21.9, 15.8), sz=8); o.label((22.3, 12.0), '8 ft', 'lm', size=13)
 o.arrow((1.2, 16.2), (1.2, 20.8), sz=7); o.label((1.6, 18.5), '5 ft', 'lm', size=12)
-o.arrow((T['T5'][0] + LO + 0.1, 4), (-0.15, 4)); o.label((-7.0, 4.9), '14 ft', size=14)
+o.arrow((-13.9, 8), (-0.15, 8)); o.label((-7.0, 8.9), '14 ft', size=14)
+o.label((-1.2, 6.9), 'side wall joint', 'rm', size=11, col=gray)
 o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO + 0.4, 18.5), '5 ft', 'lm', size=12)
 o.arrow((T['T6'][0] - LO + 0.1, 16), (T['T7'][0] + LO - 0.1, 16), sz=7); o.label((-11.5, 15.0), '5 ft', size=12)
 o.d.text((14, o.H - 52), 'All walls 8 ft long. T3 to T6 are turned to face the shooting area. T3 to T5 stand', font=F(13), fill=gray, anchor='lm')
