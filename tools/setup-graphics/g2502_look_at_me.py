@@ -9,7 +9,7 @@ def aim(s):
         if i_ % 2 == 0: s.d.line((ax0 + ux_ * i_ * 9, ay0 + uy_ * i_ * 9, ax0 + ux_ * (i_ * 9 + 5), ay0 + uy_ * (i_ * 9 + 5)), fill=light, width=3)
     s.head((ax1, ay1), (ax0, ay0), light, 11)
 # ---------------- whole stage ----------------
-o = Scene(1190, 26, 447, 1015)
+o = Scene(1170, 26, 447, 1015)
 o.grid(-12, 12, -4, 44)
 o.area(AREA); o.label((-3, 10), 'Shooting area', size=18, col=gray)
 o.dashed((-8, 12), (-8, 42)); aim(o)
@@ -24,9 +24,8 @@ for yy in (0, 4, 12, 20): o.dashed((4, yy), (1.9, yy))
 o.arrow((2.5, 0.1), (2.5, 3.9)); o.label((2.1, 2), '4 ft', 'rm', size=20)
 o.arrow((2.5, 4.1), (2.5, 11.9)); o.label((2.1, 8), '8 ft', 'rm', size=20)
 o.arrow((2.5, 12.1), (2.5, 19.9)); o.label((2.1, 16), '8 ft', 'rm', size=20)
-o.d.text((14, o.H - 56), 'T2 (dotted line) is aimed at the front left corner. T1 is 30 ft past that corner.', font=F(15), fill=gray, anchor='lm')
-o.d.text((14, o.H - 36), 'Gray panels are the vision barriers (long wall: two panels end to end; T2 wall: one panel).', font=F(15), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'The target area is enlarged below.', font=F(15), fill=gray, anchor='lm')
+o.d.text((14, o.H - 36), 'T2 (dotted line) is aimed at the front left corner. T1 is 30 ft past that corner.', font=F(15), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Gray panels are the vision barriers (long wall: two panels end to end; T2 wall: one panel).', font=F(15), fill=gray, anchor='lm')
 # ---------------- target row, enlarged ----------------
 e = Scene(790, 38, 378, 760, 'Target area, enlarged', YO=13, dep=0.8, zs=1.0, tw=1.9)
 ya = e.U(0, 24)[1] - e.TH - 70

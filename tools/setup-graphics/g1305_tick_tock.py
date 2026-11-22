@@ -67,7 +67,7 @@ def table(s, x0, x1, y0, y1, h=2.5):
     s.d.polygon([s.U(x0, y0, h), s.U(x1, y0, h), s.U(x1, y1, h), s.U(x0, y1, h)], fill=col, outline=(220, 214, 196))
 
 # ---------------- whole stage ----------------
-o = Scene(700, 22, 330, 650, YO=-5, zs=1.0, tw=1.9)
+o = Scene(680, 22, 330, 650, YO=-5, zs=1.0, tw=1.9)
 o.grid(-8, 8, -5, 24)
 o.dashed((0, 0.2), (0, ROW - 0.4), col=(150, 160, 154, 170))
 o.label((0.5, 8), 'centerline', 'lm', size=14, col=gray)
@@ -79,8 +79,7 @@ o.dashed((-6.4, 0), (-1.6, 0)); o.dashed((-6.4, ROW), (-2.6, ROW))
 cluster(o, 0, ROW, lsize=20, gap=6)
 table(o, -1.5, 1.5, 0.2, 2.2)
 o.arrow((-6.0, 0.3), (-6.0, ROW - 0.3)); o.label((-6.5, ROW / 2), '21 ft', 'rm')
-o.d.text((14, o.H - 36), 'Box A is 3 ft x 3 ft. X = toe marks. The table stands in front of Box A.', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'The targets are enlarged below.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Box A is 3 ft x 3 ft. X = toe marks. The table stands in front of Box A.', font=F(14), fill=gray, anchor='lm')
 # ---------------- targets, enlarged (front view) ----------------
 e = Scene(560, 72, 330, 470, 'Targets, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-3.6, 0, 0), *e.U(3.6, 0, 0)), fill=(120, 140, 132), width=2)   # the ground

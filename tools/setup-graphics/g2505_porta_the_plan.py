@@ -39,7 +39,7 @@ def base(s, targets, poppers=True, aim=True, pre=None, back=True, front=True):
     if front:
         for w in WALLS: s.wall(*w, h=6, a=70, shadow=False)
 # ---------------- whole stage ----------------
-o = Scene(790, 13.5, 190, 730)
+o = Scene(770, 13.5, 190, 730)
 o.YO = -14
 base(o, T)
 # fault line 51 ft on the left, 5 ft left of A... (reference line, gray) and the 51 ft depth
@@ -49,11 +49,10 @@ o.dashed((-2, -12), (-4.6, -12)); o.dashed((-2, 39), (-4.6, 39)); o.arrow((-4.2,
 o.dashed((16, 8), (18.0, 8)); o.dashed((16, 39), (18.0, 39)); o.arrow((17.6, 8.3), (17.6, 38.7)); tag(o, (17.9, 24), '31 ft', 'lm', size=18)
 o.dashed((12, 18), (12, 39), col=(150, 160, 154, 150)); o.arrow((12, 18.4), (12, 38.6)); tag(o, (12.0, 35.0), '21 ft', size=16)
 d = o.d
-d.text((14, o.H - 56), 'Dotted lines show where T1, T4, T5 and T6 point.', font=F(14), fill=gray, anchor='lm')
-d.text((14, o.H - 36), 'P1 and P4 are mini-poppers. T2 and T3 each have a no-shoot.', font=F(14), fill=gray, anchor='lm')
-d.text((14, o.H - 16), 'The shooting area and the targets are enlarged below.', font=F(14), fill=gray, anchor='lm')
+d.text((14, o.H - 36), 'Dotted lines show where T1, T4, T5 and T6 point.', font=F(14), fill=gray, anchor='lm')
+d.text((14, o.H - 16), 'P1 and P4 are mini-poppers. T2 and T3 each have a no-shoot.', font=F(14), fill=gray, anchor='lm')
 # ---------------- shooting area and right-hand targets, enlarged ----------------
-e = Scene(640, 17, 70, 570, 'Shooting area, enlarged', YO=-14)
+e = Scene(620, 17, 70, 570, 'Shooting area, enlarged', YO=-14)
 base(e, ('T4', 'T5', 'T6'), poppers=False, back=False)
 def dim_h(s, x0, x1, y, label, off=-1.3, size=18, **k):   # horizontal arrow between x0 and x1 on row y, number under it
     s.arrow((x0 + 0.1, y), (x1 - 0.1, y), **k); tag(s, ((x0 + x1) / 2, y + off), label, size=size)
@@ -77,7 +76,6 @@ e.dashed((28, 8), (28, 12)); dim_v(e, 27.4, 8, 12, '4 ft', 'l', size=16)
 e.dashed((32, 4), (32, 8)); dim_v(e, 31.4, 4, 8, '4 ft', 'l', size=16)
 e.dashed((16, 4), (31.6, 4), col=(150, 160, 154, 150)); dim_h(e, 16, 32, 2.6, '16 ft', off=-0.9)
 e.dashed((13, 8), (13, 6.6)); dim_h(e, 13, 16, 6.9, '3 ft', off=-0.9, size=16)
-e.d.text((14, e.H - 16), 'The upper targets and the back wall are enlarged below.', font=F(15), fill=gray, anchor='lm')
 # ---------------- upper area, enlarged ----------------
 u = Scene(600, 19, 250, 545, 'Upper targets, enlarged', YO=14)
 base(u, ('T1', 'T2', 'T3'), aim=False, front=False)

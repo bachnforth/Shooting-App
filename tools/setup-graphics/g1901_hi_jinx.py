@@ -21,7 +21,7 @@ def row(s, y, labels=True):
     for x in (XS[0], XS[5]): s.ns_face(x, y, drop=1.25, inverted=True)
 
 # ---------------- whole stage ----------------
-o = Scene(735, 17, 352, 668, YO=-6, zs=1.0, tw=1.9)
+o = Scene(715, 17, 352, 668, YO=-6, zs=1.0, tw=1.9)
 o.grid(-12, 16, -6, 34)
 o.area([(-8, -4), (8, -4), (8, 0), (-8, 0)])
 o.label((0, -2), 'Shooting area', size=16, col=gray)
@@ -34,8 +34,7 @@ o.arrow((15.8, 0.3), (15.8, ROW - 0.3)); o.label((16.2, ROW / 2), '33 ft', 'lm')
 o.arrow((13.2, WALL + 0.3), (13.2, ROW - 0.3)); o.label((12.7, (WALL + ROW) / 2), "12 ft", "rm", size=18)
 o.dashed((-8, -4), (-8, -5.6)); o.dashed((8, -4), (8, -5.6)); o.arrow((-7.9, -5.2), (7.9, -5.2)); o.label((0, -6.2), '16 ft', size=18)
 o.dashed((-8.2, -4), (-10.4, -4)); o.dashed((-8.2, 0), (-10.4, 0)); o.arrow((-10.0, -3.8), (-10.0, -0.2), sz=8); o.label((-10.6, -2), '4 ft', 'rm', size=18)
-o.d.text((14, o.H - 36), 'The wall is 8 ft wide and 6 ft tall.', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'The targets are enlarged below.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'The wall is 8 ft wide and 6 ft tall.', font=F(14), fill=gray, anchor='lm')
 # ---------------- target row, enlarged (front view) ----------------
 e = Scene(300, 26, 330, 232, 'Targets, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-12, 0, 0), *e.U(12, 0, 0)), fill=(120, 140, 132), width=2)

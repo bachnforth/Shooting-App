@@ -55,19 +55,19 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-25-01': {
     asset: require('../../assets/ui/uspsa-25-01-setup.png'),
-    aspectRatio: 0.300,
+    aspectRatio: 0.313,
   },
   'uspsa-classifier-25-05': {
     asset: require('../../assets/ui/uspsa-25-05-setup.png'),
-    aspectRatio: 0.325,
+    aspectRatio: 0.332,
   },
   'uspsa-classifier-25-07': {
     asset: require('../../assets/ui/uspsa-25-07-setup.png'),
-    aspectRatio: 0.462,
+    aspectRatio: 0.468,
   },
   'uspsa-classifier-25-06': {
     asset: require('../../assets/ui/uspsa-25-06-setup.png'),
-    aspectRatio: 0.382,
+    aspectRatio: 0.386,
   },
   'uspsa-classifier-25-09': {
     asset: require('../../assets/ui/uspsa-25-09-setup.png'),
@@ -83,7 +83,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-25-03': {
     asset: require('../../assets/ui/uspsa-25-03-setup.png'),
-    aspectRatio: 0.52,
+    aspectRatio: 0.528,
   },
   'uspsa-classifier-99-10': {
     asset: require('../../assets/ui/uspsa-99-10-setup.png'),
@@ -159,7 +159,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-19-04': {
     asset: require('../../assets/ui/uspsa-19-04-setup.png'),
-    aspectRatio: 0.422,
+    aspectRatio: 0.427,
   },
   'uspsa-classifier-19-02': {
     asset: require('../../assets/ui/uspsa-19-02-setup.png'),
@@ -167,7 +167,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-19-01': {
     asset: require('../../assets/ui/uspsa-19-01-setup.png'),
-    aspectRatio: 0.638,
+    aspectRatio: 0.65,
   },
   'uspsa-classifier-18-09': {
     asset: require('../../assets/ui/uspsa-18-09-setup.png'),
@@ -183,11 +183,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-18-05': {
     asset: require('../../assets/ui/uspsa-18-05-setup.png'),
-    aspectRatio: 0.412,
+    aspectRatio: 0.418,
   },
   'uspsa-classifier-18-03': {
     asset: require('../../assets/ui/uspsa-18-03-setup.png'),
-    aspectRatio: 0.647,
+    aspectRatio: 0.66,
   },
   'uspsa-classifier-13-06': {
     asset: require('../../assets/ui/uspsa-13-06-setup.png'),
@@ -195,7 +195,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-13-05': {
     asset: require('../../assets/ui/uspsa-13-05-setup.png'),
-    aspectRatio: 0.524,
+    aspectRatio: 0.532,
   },
   'uspsa-classifier-13-02': {
     asset: require('../../assets/ui/uspsa-13-02-setup.png'),
@@ -251,7 +251,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-25-02': {
     asset: require('../../assets/ui/uspsa-25-02-setup.png'),
-    aspectRatio: 0.333,
+    aspectRatio: 0.337,
   },
   'imported-pmm-warmup': {
     asset: require('../../assets/ui/pmm-warmup-setup.png'),

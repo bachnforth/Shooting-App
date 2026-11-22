@@ -16,7 +16,7 @@ XS = [-C3, -C2, -C1, C1, C2, C3]
 BOXES = {'A': (-7.5, -4.5, -3, 0), 'B': (-1.5, 1.5, 3, 6), 'C': (4.5, 7.5, 9, 12)}
 
 # ---------------- whole stage ----------------
-o = Scene(690, 18, 335, 620, YO=-6, zs=1.0, tw=1.9)
+o = Scene(670, 18, 335, 620, YO=-6, zs=1.0, tw=1.9)
 o.grid(-14, 14, -6, 28)
 o.dashed((0, -4.6), (0, ROW - 0.4), col=(150, 160, 154, 170))
 o.label((0.45, 18), 'centerline', 'lm', size=14, col=gray)
@@ -31,8 +31,7 @@ o.arrow((10.2, 0.2), (10.2, 11.8)); o.label((10.6, 6.0), '12 ft', 'lm', size=18)
 o.dashed((-4.5, -3), (-4.5, -5.0)); o.dashed((4.5, 9), (4.5, -5.0))
 o.arrow((-4.42, -4.6), (-0.08, -4.6)); o.label((-2.25, -5.4), '4.5 ft', size=18)
 o.arrow((0.08, -4.6), (4.42, -4.6)); o.label((2.25, -5.4), '4.5 ft', size=18)
-o.d.text((14, o.H - 36), 'Boxes are 3 ft x 3 ft. Targets are IPSC Classic targets.', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'The target row is enlarged below.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Boxes are 3 ft x 3 ft. Targets are IPSC Classic targets.', font=F(14), fill=gray, anchor='lm')
 # ---------------- target row, enlarged (front view) ----------------
 e = Scene(330, 27, 330, 270, 'Target row, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-11.6, 0, 0), *e.U(11.6, 0, 0)), fill=(120, 140, 132), width=2)

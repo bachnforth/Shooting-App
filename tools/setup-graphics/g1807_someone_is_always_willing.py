@@ -34,7 +34,7 @@ targets(o, labels=False)
 o.arrow((-12.0, 0.3), (-12.0, R1 - 0.3)); o.label((-12.9, R1 / 2), '36 ft', 'rm')
 o.arrow((14.0, 0.3), (14.0, R2 - 0.3)); o.label((14.9, R2 / 2), '30 ft', 'lm')
 o.arrow((12.2, 0.3), (12.2, R3 - 0.3)); o.label((11.3, R3 / 2), '21 ft', 'rm')
-o.d.text((14, o.H - 16), 'The box is 3 ft x 3 ft. The targets are enlarged below.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'The box is 3 ft x 3 ft.', font=F(14), fill=gray, anchor='lm')
 # ---------------- targets, enlarged ----------------
 a = Scene(650, 22, 469, 600, 'Targets, enlarged', YO=17.0, zs=1.0, tw=1.9, dep=1.0)
 a.grid(-10, 8, 17, 38)

@@ -37,7 +37,7 @@ def base(s, aim=True, right=True, pre=None):
     for w in WALLS[1:]: s.wall(*w, h=6, a=70, shadow=False)
     s.target(*T['T1'][:2], 'T1'); s.target(*T['T2'][:2], 'T2'); s.target(T['T3'][0], T['T3'][1], 'T3', cover='sides', cant='R')
 # ---------------- whole stage ----------------
-o = Scene(660, 19, 200, 540)
+o = Scene(640, 19, 200, 540)
 base(o)
 def area_dims(s):
     s.dashed((0, 0), (0, -1.9)); s.dashed((20, 0), (20, -1.9)); s.arrow((0.1, -1.6), (19.9, -1.6)); tag(s, (10, -2.7), '20 ft', size=20)
@@ -48,9 +48,8 @@ def area_dims(s):
     s.arrow((8.1, 2.5), (15.9, 2.5), sz=9); tag(s, (12, 1.5), '8 ft', size=18)
 area_dims(o)
 o.dashed((12, 12), (12, 10.4)); o.dashed((13, 12), (13, 10.4)); o.arrow((12.05, 10.8), (12.95, 10.8), sz=6); tag(o, (12.5, 9.7), '1 ft', size=14)
-o.d.text((14, o.H - 56), "Dotted lines: T3 points at the front wall's right end; T4 and T5 point at the back right corner.", font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 36), 'Hard covers: T3 (left and right of the A zone) and T7 (bottom target of the T6/T7 stack).', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'The left side is enlarged below.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 36), "Dotted lines: T3 points at the front wall's right end; T4 and T5 point at the back right corner.", font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Hard covers: T3 (left and right of the A zone) and T7 (bottom target of the T6/T7 stack).', font=F(14), fill=gray, anchor='lm')
 # ---------------- left side, enlarged ----------------
 def pre(e):
     e.dashed((LINE, 12.9), (LINE, 24), col=(150, 160, 154, 150))

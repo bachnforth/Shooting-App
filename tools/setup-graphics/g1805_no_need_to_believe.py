@@ -37,9 +37,9 @@ o.target(X['T1'], R1, '', cover='sides'); o.target(X['T2'], R1, '', cover='sides
 o.arrow((-14.2, 0.3), (-14.2, R1 - 0.3)); o.label((-14.9, R1 / 2), '32 ft', 'rm')
 o.arrow((14.0, 0.3), (14.0, R2 - 0.3)); o.label((13.2, R2 / 2), '36 ft', 'rm')
 o.arrow((15.6, 0.3), (15.6, R3 - 0.3)); o.label((16.3, R3 / 2 - 4), '40 ft', 'lm')
-o.d.text((14, o.H - 16), 'The box is 3 ft x 3 ft. The target area is enlarged below.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'The box is 3 ft x 3 ft.', font=F(14), fill=gray, anchor='lm')
 # ---------------- target area, enlarged ----------------
-a = Scene(660, 22, 461, 590, 'Target area, enlarged', YO=29.0, zs=1.0, tw=1.9, dep=1.6)   # seen from higher up so the rows 4 ft apart stay apart
+a = Scene(640, 22, 461, 590, 'Target area, enlarged', YO=29.0, zs=1.0, tw=1.9, dep=1.6)   # seen from higher up so the rows 4 ft apart stay apart
 a.grid(-12, 12, 29, 41)
 a.dashed((0, 29.2), (0, R3 - 0.4), col=(150, 160, 154, 170))
 a.dashed((-9.0, R1), (-9.0, R1 - 2.0)); a.dashed((-8.0, R2), (-8.0, R2 - 1.6)); a.dashed((-6.0, R2), (-6.0, R2 - 1.6))
@@ -49,8 +49,7 @@ a.target(X['T1'], R1, 'T1', cover='sides'); a.target(X['T2'], R1, 'T2', cover='s
 a.arrow((-8.92, R1 - 1.6), (-0.08, R1 - 1.6)); a.label((-4.5, R1 - 2.4), '9 ft', size=18)
 a.arrow((-7.92, R2 - 1.2), (-6.08, R2 - 1.2), sz=8); a.label((-7.0, R2 - 2.0), '2 ft', size=16)
 a.arrow((-5.92, R2 - 1.2), (-0.08, R2 - 1.2)); a.label((-3.0, R2 - 2.0), '6 ft', size=18)
-a.d.text((14, a.H - 36), 'P1 to P4 are mini-poppers.', font=F(14), fill=gray, anchor='lm')
-a.d.text((14, a.H - 16), 'The back row is enlarged below.', font=F(14), fill=gray, anchor='lm')
+a.d.text((14, a.H - 16), 'P1 to P4 are mini-poppers.', font=F(14), fill=gray, anchor='lm')
 # ---------------- back row, enlarged (front view) ----------------
 e = Scene(400, 40, 330, 310, 'Back row, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-7.6, 0, 0), *e.U(7.6, 0, 0)), fill=(120, 140, 132), width=2)

@@ -4,7 +4,7 @@ from scene import *
 AREA = [(0, 0), (22, 0), (22, 4), (4, 4), (4, 12), (0, 12)]
 START = (2, 12)
 WALLS = [(4, 4, 4, 12), (4, 12, 4, 20), (10, 4, 18, 4), (10, 12, 18, 12)]
-o = Scene(800, 20.5, 130, 640)
+o = Scene(780, 20.5, 130, 640)
 o.grid(-4, 28, -4, 32)
 o.area(AREA); o.label((2, 5.6), 'Shooting\narea', size=15, col=gray)
 # T5: its left leg sits directly up-range of the right edge of the shooting area, 24 ft from the strip's back edge
@@ -35,10 +35,9 @@ o.arrow((22, 4.3), (22, 27.7)); o.label((22.4, 21), '24 ft', 'lm')
 o.d.ellipse((*(c - 5 for c in o.U(22, 28)), *(c + 5 for c in o.U(22, 28))), fill=amber)
 for xm in (1.25, 2.75): o.label((xm, 12), 'X', size=22)
 d = o.d
-d.text((14, o.H - 74), 'Gray panels are the vision barriers; the long wall is two panels end to end.', font=F(15), fill=gray, anchor='lm')
-d.text((14, o.H - 54), "T5's left leg (dot) lines up with the right edge of the shooting area.", font=F(15), fill=gray, anchor='lm')
-d.text((14, o.H - 34), 'Start marks: 18 in apart, centered on the up-range line (X).', font=F(15), fill=gray, anchor='lm')
-d.text((14, o.H - 14), 'The target row is enlarged below.', font=F(15), fill=gray, anchor='lm')
+d.text((14, o.H - 54), 'Gray panels are the vision barriers; the long wall is two panels end to end.', font=F(15), fill=gray, anchor='lm')
+d.text((14, o.H - 34), "T5's left leg (dot) lines up with the right edge of the shooting area.", font=F(15), fill=gray, anchor='lm')
+d.text((14, o.H - 14), 'Start marks: 18 in apart, centered on the up-range line (X).', font=F(15), fill=gray, anchor='lm')
 # ---------------- target row, enlarged ----------------
 e = Scene(470, 34, 105, 410, 'Target row, enlarged', YO=14)
 e.dashed((1, 20), (19.4, 20), col=(150, 160, 154, 200))
