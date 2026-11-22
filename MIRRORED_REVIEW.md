@@ -19,8 +19,8 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 06-05 Fluffy's Revenge 2
 - [-] 08-02 Steeler Standards
 - [-] 09-10 Life's Little Problems
-- [c] 13-06 Too Close For Comfort
-- [ ] 18-09 I Miss That Kind of Clarity
+- [x] 13-06 Too Close For Comfort
+- [~] 18-09 I Miss That Kind of Clarity
 - [ ] 20-01 Wish You Were Here
 - [ ] 20-02 Deja Vu
 - [ ] 23-01 THS Short Course
@@ -62,3 +62,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 13-06: user asked for a side-by-side with the 9 ft lowered below T1. Proposed (not yet in the app): 9 ft just in front of T1's row, 4 ft above T2's row, both on the left only (a 4 ft in front of T2's row would cross T3's head); caption "Target placement is mirrored across the centerline."
 - 2026-11-22: 13-06 proposed, per user: the centerline now stops at T1-T5's row, and the empty band above the drawing is trimmed.
 - 2026-11-22: 13-06 proposed, per user: the 4 ft now runs just in front of T2's row (0.6 ft), passing just above T3's head.
+- 2026-11-22: 13-06 new version approved by the user and put in the app. 18-09 I Miss That Kind of Clarity shown.
