@@ -12,9 +12,13 @@ The next major design objective is to standardize range setup graphics across th
 
 The classifier work goes in series order. Done: 03, 06, 08, 09, 13, 18, 19, 20, 21, 22, 23 and 25 (22-series approved 2026-11-02 to 11-11; 23-series 2026-11-11 to 11-12). 24-01 Can You Strong and Weak Hand approved 2026-11-12; 24-02 approved 2026-11-12 (same layout as 22-01). 24-04 approved 2026-11-14; 24-06 approved 2026-11-18; 24-08 approved 2026-11-22; 24-09 approved 2026-11-22 (24-08 approved 2026-11-22 after corrections; 24-series complete). 99-10 Times Two approved 2026-11-22. Next: then the 99 stages. Wall stages use the shortened-depth view from 21-01 (see the skill file). For each stage: merge the branch into `main` (fast-forward) when the user says so, read the brief (`assets/resources/USPSA/NN-NN.pdf`, all pages: plan views and target/no-shoot detail pages often hold the measurements), build the drawing in `tools/setup-graphics/gNNNN_*.py`, add the `seriesDetails` entry, the scorecard config, the `SetupDiagram` entry and the `interactiveTrexAssessments` id, run the checks, publish the live copy, log in `QC_TRACKER.md`, and send the brief with the update. Read `.claude/skills/chuting-depot-qc/SKILL.md` first: it holds every rule the user has set (overlap check, notes only say what the drawing cannot, no-shoot wedges in briefs, measurements to stand legs or base bars, "target edge", and more).
 
+## Dotted aim-line cleanup
+
+In progress before the mirrored review resumes: `DOTTED_LINES_REVIEW.md` lists the stages whose drawings still use dotted aim lines; each is cleaned up one at a time (aim info into the setup notes).
+
 ## Mirrored-stage review
 
-Approved mirrored stages are being shown to the user one at a time against the new mirrored-stage rule; progress is in `MIRRORED_REVIEW.md`. Resume with the first `[ ]` or `[~]` item there.
+Approved mirrored stages are being shown to the user one at a time against the new mirrored-stage rule; progress is in `MIRRORED_REVIEW.md`. Resume with the first `[ ]` or `[~]` item there (next: 20-01), after the dotted aim-line cleanup.
 
 ## Current QC status
 

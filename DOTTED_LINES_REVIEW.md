@@ -1,0 +1,24 @@
+# Dotted aim-line cleanup
+
+Started 2026-11-22. Per user (18-09): drawings no longer use dotted aim lines to show where a turned target points. Where each turned
+target stands and which way it faces goes in the stage's setup notes, one bullet per target or target pair; the drawing keeps only
+what it must show. Each stage is shown to the user one at a time (current and proposed side by side); a change to an approved stage is
+presentation only and is also logged in `QC_TRACKER.md`.
+
+Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]` change in progress, `[x]` changed and approved,
+`[-]` keep as is (user's decision).
+
+## Stages with dotted aim lines
+- [c] 25-01 Return to Monke
+- [ ] 25-02 Look at Me I Am the Captain Now
+- [ ] 25-05 It's All Porta the Plan
+- [ ] 25-06 They All Count
+- [ ] 25-07 Absolute Cinema
+- [ ] 25-08 We Lost Hero or Zero
+- [ ] 25-09 Descent Into Madness
+
+## Already done
+- [x] 18-09 I Miss That Kind of Clarity (2026-11-22, during the mirrored-stage review)
+
+## Log
+- 2026-11-22: Checklist started. 25-01 proposed (not yet in the app): dotted lines and their caption removed from the top panel; setup notes to add where T1, T3 and T9 face.
