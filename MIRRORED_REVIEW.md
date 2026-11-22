@@ -13,7 +13,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 ## Clearly mirrored (the same measurements repeated on both sides)
 - [-] 03-05 Paper Poppers
 - [-] 03-07 Riverdale Standards
-- [c] 03-09 On the Move
+- [x] 03-09 On the Move
 - [~] 06-03 Can You Count
 - [ ] 06-04 Fluffy's Revenge 1
 - [ ] 06-05 Fluffy's Revenge 2
@@ -52,3 +52,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 06-03 paused before a decision; the user asked to go back to 03-09.
 - 2026-11-22: 03-09 reopened by the user: 3.75 ft applies along the whole barrier (barriers parallel to the centerline) and 4.75 ft is from the centerline to T1's and T4's inside legs. Proposed: one 3.75 ft arrow along the barrier, a 1 ft arrow from the barrier to T1's inside leg on T1's row, caption "The right barrier and T4 are set the same as the left barrier and T1."; T1 moved 0.13 ft right and the right barrier 0.28 ft in so the drawing matches 3.75/4.75 exactly.
 - 2026-11-22: 03-09 proposed, per user: the 1 ft moved to T4 (barrier to T4's inside leg, on open floor, no panel crossing); 3.75 ft stays on the left; caption "Both sides are set the same."
+- 2026-11-22: 03-09 correction approved by the user and put in the app (3.75 ft along the left barrier, 1 ft from the right barrier to T4's inside leg); the caption wording is still being chosen.
