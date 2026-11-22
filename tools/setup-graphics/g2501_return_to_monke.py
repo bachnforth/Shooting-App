@@ -74,11 +74,12 @@ o.dashed((20.0, 20), (22.2, 20)); o.dashed((20.0, 38), (22.0, 38)); o.arrow((20.
 o.dashed((0, 0), (0, -1.9)); o.dashed((25, 0), (25, -1.9)); o.arrow((0.1, -1.6), (24.9, -1.6)); tag(o, (12.5, -2.8), '25 ft', size=20)
 d = o.d
 # inset in the main drawing's empty top-right corner: T1 and T2 seen from above, so T2's 90-degree turn reads clearly (user, 2026-11-22)
-IX, IY, IW, IH, K = 438, 66, 208, 196, 16.5              # box (px) and scale (px per ft)
+INSET = os.environ.get('INSET', 'TR')                    # where the inset sits: TR top-right, BR bottom-right (comparing for the user)
+IX, IY, IW, IH, K = (438, 66, 208, 196, 16.5) if INSET == 'TR' else (494, 548, 160, 172, 12.4)   # box (px) and scale (px per ft)
 X0I, Y1I = -16.6, 21.4                                   # plan window: x from X0I, y down from Y1I
 MI = lambda x, y: (IX + 8 + (x - X0I) * K, IY + 30 + (Y1I - y) * K)
 o.d.rectangle((IX, IY, IX + IW, IY + IH), fill=(10, 22, 19), outline=(125, 135, 130), width=2)
-o.d.text((IX + 10, IY + 14), 'T1 and T2, from above', font=F(14), fill=amber, anchor='lm')
+o.d.text((IX + 10, IY + 14), 'T1 and T2, from above', font=F(14 if INSET == 'TR' else 12), fill=amber, anchor='lm')
 def ibar(a, b, half, fill, outline):
     L = math.hypot(b[0] - a[0], b[1] - a[1]); nx, ny = -(b[1] - a[1]) / L * half, (b[0] - a[0]) / L * half
     pts = [MI(a[0] + nx, a[1] + ny), MI(b[0] + nx, b[1] + ny), MI(b[0] - nx, b[1] - ny), MI(a[0] - nx, a[1] - ny)]
