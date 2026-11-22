@@ -22,11 +22,10 @@ for x0, n in ((-11, 'Box A'), (8, 'Box B')):
     o.area([(x0, -3), (x0 + 3, -3), (x0 + 3, 0), (x0, 0)]); o.label((x0 + 1.5, -1.5), n, size=13, col=gray)
 # guides first, so they pass behind the targets
 o.dashed((8.2, 0), (0.25, 0), col=GUIDE)
-# row steps on the left, outside T1, as the brief draws them: the row lines run behind the nearer targets
-o.dashed((X['T3'] - LEG - 0.2, R0), (-16.0, R0), col=GUIDE); o.dashed((X['T2'] - LEG - 0.2, R3), (-14.8, R3), col=GUIDE)
-o.dashed((X['T1'] - LEG - 0.2, R6), (-16.0, R6), col=GUIDE)
-for d, ry in SIDE.items():
-    for sx in (-1, 1): o.dashed((sx * d, ry - 0.2), (sx * d, ry - AHEAD - 0.5), col=GUIDE)
+# side distances on the left only (T1-T3); row steps on the right only (T4-T6), between T4 and T5 on open floor (user, 2026-11-22)
+for d, ry in SIDE.items(): o.dashed((-d, ry - 0.2), (-d, ry - AHEAD - 0.5), col=GUIDE)
+o.dashed((X['T4'] + LEG + 0.2, R0), (6.6, R0), col=GUIDE); o.dashed((X['T5'] - LEG - 0.2, R3), (5.6, R3), col=GUIDE)
+o.dashed((X['T6'] - LEG - 0.2, R6), (6.6, R6), col=GUIDE)
 for n in ORDER:
     o.target(X[n], Y[n], '')
     px, py = o.U(X[n], Y[n], 5.3); o.d.text((px, py - 2), n, font=F(15), fill=light, anchor='mb')
@@ -34,13 +33,12 @@ for n in ORDER:
 o.arrow((0, 0.3), (0, R0 - 0.2)); o.label((0.4, 16), '36 ft', 'lm', size=17)
 o.label((-0.5, 8), 'centerline', 'rm', size=13, col=gray)
 for d, ry in SIDE.items():
-    for sx in (-1, 1):
-        o.arrow((sx * 0.1, ry - AHEAD), (sx * (d - 0.05), ry - AHEAD), sz=7 if d == 3 else 8)
-        o.label((sx * d / 2, ry - AHEAD - 1.3), f'{d} ft', size=13)
-o.arrow((-14.4, R3 + 0.15), (-14.4, R0 - 0.15), sz=7); o.label((-14.0, 34.6), '3 ft', 'lm', size=13)
-o.arrow((-15.6, R6 + 0.15), (-15.6, R0 - 0.15), sz=8); o.label((-16.0, 33.0), '6 ft', 'rm', size=13)
+    o.arrow((-0.1, ry - AHEAD), (-(d - 0.05), ry - AHEAD), sz=7 if d == 3 else 8)
+    o.label((-d / 2, ry - AHEAD - 1.3), f'{d} ft', size=13)
+o.arrow((5.0, R3 + 0.15), (5.0, R0 - 0.15), sz=7); o.label((4.6, 34.5), '3 ft', 'rm', size=13)
+o.arrow((6.2, R6 + 0.15), (6.2, R0 - 0.15), sz=8); o.label((6.6, 31.2), '6 ft', 'lm', size=13)
 for sx in (-1, 1):
     o.arrow((sx * 0.1, -1.5), (sx * 7.95, -1.5), sz=9); o.label((sx * 4, -2.6), '8 ft', size=14)
-o.d.text((14, o.H - 34), 'Boxes 3 ft square.', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 34), 'Boxes 3 ft square. T4 to T6 follow the same spacing as T1 to T3.', font=F(13), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Side distances run from the centerline to each target\'s inside leg.', font=F(13), fill=gray, anchor='lm')
 stack([o.img], 'assets/ui/uspsa-99-10-setup.png')
