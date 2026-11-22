@@ -73,6 +73,8 @@ o.arrow((26.0, 38.3), (26.0, 52.7)); tag(o, (26.5, 45.5), '15 ft', 'lm', size=18
 o.dashed((20.0, 20), (22.2, 20)); o.dashed((20.0, 38), (22.0, 38)); o.arrow((20.4, 20.3), (20.4, 37.7)); tag(o, (19.9, 29), '18 ft', 'rm', size=18)
 o.dashed((0, 0), (0, -1.9)); o.dashed((25, 0), (25, -1.9)); o.arrow((0.1, -1.6), (24.9, -1.6)); tag(o, (12.5, -2.8), '25 ft', size=20)
 d = o.d
+# T2 faces across the range: the same short arrow as in the left-side close-up, at head height (user, 2026-11-22)
+(gx0, gy0), (gx1, gy1) = o.U(XL + 0.8, 18.5, 5.0), o.U(XL + 5.6, 18.5, 5.0); o.d.line((gx0, gy0, gx1, gy1), fill=light, width=2); o.head((gx1, gy1), (gx0, gy0), light, 9)
 d.text((14, o.H - 16), 'Dotted lines show where T1, T3 and T9 point.', font=F(14), fill=gray, anchor='lm')
 # ---------------- shooting area, enlarged ----------------
 e = Scene(630, 19, 90, 590, 'Shooting area, enlarged', YO=-4)

@@ -30,3 +30,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 25-01: the 'T1 and T2, from above' inset approved in the bottom-left corner of the main drawing (the panel grew 120 px to fit it) and put in the app; the 'T2 faces this way' arrow and caption removed from the left-side close-up. 25-01 stays kept with its dotted lines.
 - 2026-11-22: 25-01 per user: the T1/T2 inset moved from the main drawing to the empty top-right corner of the 'Left side, enlarged' panel (main drawing back to its earlier size). Setup notes checked: no change needed. Hard-cover captions removed from 25-06, 25-07 and 25-09 (facts moved into their setup notes where missing).
 - 2026-11-22: 25-01 per user: the 'T2 faces this way' arrow restored in the left-side close-up, alongside the top-down inset.
+- 2026-11-22: 25-01 per user: the T2 arrow also added to the whole-stage drawing, from T2's head across the range.
