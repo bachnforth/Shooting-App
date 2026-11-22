@@ -4,7 +4,8 @@
 # 26 ft from the centre box, 3 in each side of the centerline (6 in gap); the walls' inside ends 2 ft each side of the centerline; T6
 # 18 ft from the right box; the outside targets 1 ft from the side walls; T2 and T5 3 ft from the side walls and 2 ft farther downrange;
 # targets 5 ft to the top of the head.
-# Interpretations (see QC_TRACKER.md), from a homography fitted to the twelve box corners (within 0.1 ft): boxes 3 ft square (23 - 7 - 7
+# Interpretations (see QC_TRACKER.md): T2 and T5 turned to face the opposite side's shooting area (user); the 10 ft from the boxes to the
+# cross walls' front is read from the fit (9.4-10.0 ft), not printed. From a homography fitted to the twelve box corners (within 0.1 ft): boxes 3 ft square (23 - 7 - 7
 # = 9 ft across three boxes; depth not printed); two L-shaped walls, each an 8 ft cross wall 10 ft downrange (from 2 to 10 ft off the
 # centerline) and an 8 ft side wall running downrange from its outer end to the outside targets' row; spacings run to target edges; the
 # "2 ft down range" is from the outside targets' row (the side walls' far ends); walls drawn 6 ft tall (no height printed).
@@ -20,8 +21,16 @@ def geom(zs, tw=None):
 def place(h):
     return {'T1': (-11 - h, OR), 'T2': (-7 + h, IR), 'T3': (-0.25 - h, BR), 'T4': (0.25 + h, BR), 'T5': (7 - h, IR), 'T6': (11 + h, OR)}
 
+TURN = {'T2': 'R', 'T5': 'L'}                                 # each faces the shooting area on the opposite side (user, 2026-11-22)
+BASE_END, LOW_FOOT = (16, 157), (26, 211)                     # canted art: base bar at the wall-side leg / the lowest foot (front view)
+
 def tgt(s, n, x, y, size=14, below=False):
-    s.target(x, y, '')
+    if n in TURN:                                             # placed by the wall-side end of its base, 3 ft from the side wall
+        wx = -7 if n == 'T2' else 7
+        s.target(wx, y, '', cant=TURN[n], anchor=BASE_END if s.dep else LOW_FOOT, shadow=bool(s.dep))
+        x = wx + (0.75 if n == 'T2' else -0.75)
+    else:
+        s.target(x, y, '')
     if below: bx, by = s.U(x, y, 0); s.d.text((bx, by + 5), n, font=F(size), fill=light, anchor='mt')
     else: px, py = s.U(x, y, 5.3); s.d.text((px, py - 2), n, font=F(size), fill=light, anchor='mb')
 
@@ -50,8 +59,9 @@ o.arrow((0, 0.2), (0, BR - 0.1)); o.label((1.2, 4.0), '26 ft', 'lm', size=16)
 o.arrow((-0.05, WY - 0.7), (-1.95, WY - 0.7), sz=7); o.arrow((0.05, WY - 0.7), (1.95, WY - 0.7), sz=7)
 o.label((-1.05, WY - 1.6), '2 ft', size=12); o.label((1.05, WY - 1.6), '2 ft', size=12)
 o.arrow((13.7, 0.2), (13.7, OR - 0.2)); o.label((14.1, 9.0), '18 ft', 'lm', size=15)
+o.arrow((-9.5, 0.2), (-9.5, WY - 0.1), sz=8); o.label((-9.9, 5.0), '10 ft', 'rm', size=14)
 o.arrow((8.5, OR + 0.1), (8.5, IR - 0.1), sz=6); o.label((8.9, 19.0), '2 ft', 'lm', size=12)
-o.d.text((14, o.H - 16), 'Boxes 3 ft square; walls 8 ft long.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Boxes 3 ft square; walls 8 ft long. T2 and T5 face the shooting area on the opposite side.', font=F(14), fill=gray, anchor='lm')
 
 def slab(s, x, h=6, wt=0.1):                                  # a side wall seen end-on
     q = [s.U(x - wt, 0, 0), s.U(x + wt, 0, 0), s.U(x + wt, 0, h), s.U(x - wt, 0, h)]
