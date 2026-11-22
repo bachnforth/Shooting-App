@@ -73,7 +73,7 @@ legx=1005+51.4                                           # T4's inside leg, on T
 arrow((1007,437),(legx-2,437),w=3); d.text(T((1005+legx)/2,437+28),'1 ft',font=F(22),fill=amber,anchor='mm')
 # captions (wall sizes go in a caption, not on the drawing)
 d.text((14,H-38),'Vision barriers are 8 ft by 8 ft.',font=F(19),fill=gray,anchor='lm')
-d.text((14,H-14),'Both sides are set the same.',font=F(19),fill=gray,anchor='lm')
+d.text((14,H-14),'Targets and barriers left and right of the centerline mirror each other.',font=F(19),fill=gray,anchor='lm')
 # shooting area (parallelogram) with its dimensions outside the box
 d.polygon(P([(600,937),(852,937),(832,1062),(580,1062)]),fill=(40,44,42),outline=(205,207,200))
 d.text(T(612,1040),'XX',font=F(24),fill=amber,anchor='lm')

@@ -2,7 +2,7 @@
 
 Started 2026-11-22. The 99-10 layout is now a standing rule for mirrored stages (see `.claude/skills/chuting-depot-qc/SKILL.md`):
 one drawing at the standard viewpoint, side distances on one side only (each just in front of its row), the depth steps between
-rows on the other side only, and one caption line saying the other side matches.
+rows on the other side only, and one caption line saying the other side matches (default: "Target placement is mirrored across the centerline."; with mirrored barriers: "Targets and barriers left and right of the centerline mirror each other.").
 
 This tracker covers approved stages that were drawn before the rule. Each one is shown to the user one at a time; the user decides
 whether to change it. A change to an approved stage is presentation only and is also logged in `QC_TRACKER.md`.
@@ -53,3 +53,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 03-09 reopened by the user: 3.75 ft applies along the whole barrier (barriers parallel to the centerline) and 4.75 ft is from the centerline to T1's and T4's inside legs. Proposed: one 3.75 ft arrow along the barrier, a 1 ft arrow from the barrier to T1's inside leg on T1's row, caption "The right barrier and T4 are set the same as the left barrier and T1."; T1 moved 0.13 ft right and the right barrier 0.28 ft in so the drawing matches 3.75/4.75 exactly.
 - 2026-11-22: 03-09 proposed, per user: the 1 ft moved to T4 (barrier to T4's inside leg, on open floor, no panel crossing); 3.75 ft stays on the left; caption "Both sides are set the same."
 - 2026-11-22: 03-09 correction approved by the user and put in the app (3.75 ft along the left barrier, 1 ft from the right barrier to T4's inside leg); the caption wording is still being chosen.
+- 2026-11-22: 03-09 caption now "Targets and barriers left and right of the centerline mirror each other." (user). Default mirrored-stage caption set to "Target placement is mirrored across the centerline." (skill file). 06-03 shown again (resumed).
