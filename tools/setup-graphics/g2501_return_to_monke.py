@@ -61,7 +61,7 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
 # ---------------- whole stage ----------------
 o = Scene(800, 10, 210, 705)
 o.YO = -4
-base(o, T, aim=False)                        # where T1, T3 and T9 point is in the setup notes (dotted lines removed, user 2026-11-22)
+base(o, T, aim=True)                         # dotted lines kept: they show where T1, T3 and T9 point (user, 2026-11-22)
 o.dashed((23, 20), (23, 68), col=(150, 160, 154, 150))
 def row(s, x0, x1, y, ext=1.5): s.dashed((x0, y), (x1, y))
 o.dashed((41, 20), (41, 17.8)); o.arrow((23.1, 18.2), (40.9, 18.2)); tag(o, (32, 17.0), '18 ft', size=18)
@@ -73,6 +73,7 @@ o.arrow((26.0, 38.3), (26.0, 52.7)); tag(o, (26.5, 45.5), '15 ft', 'lm', size=18
 o.dashed((20.0, 20), (22.2, 20)); o.dashed((20.0, 38), (22.0, 38)); o.arrow((20.4, 20.3), (20.4, 37.7)); tag(o, (19.9, 29), '18 ft', 'rm', size=18)
 o.dashed((0, 0), (0, -1.9)); o.dashed((25, 0), (25, -1.9)); o.arrow((0.1, -1.6), (24.9, -1.6)); tag(o, (12.5, -2.8), '25 ft', size=20)
 d = o.d
+d.text((14, o.H - 56), 'Dotted lines show where T1, T3 and T9 point.', font=F(14), fill=gray, anchor='lm')
 d.text((14, o.H - 36), 'Hard covers: T2 and T8 (both sides), T4 (below the top of the A zone), T6 (below the A zone).', font=F(14), fill=gray, anchor='lm')
 d.text((14, o.H - 16), 'The shooting area and the left side are enlarged below.', font=F(14), fill=gray, anchor='lm')
 # ---------------- shooting area, enlarged ----------------

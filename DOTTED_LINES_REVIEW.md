@@ -9,7 +9,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 `[-]` keep as is (user's decision).
 
 ## Stages with dotted aim lines
-- [c] 25-01 Return to Monke
+- [-] 25-01 Return to Monke
 - [ ] 25-02 Look at Me I Am the Captain Now
 - [ ] 25-05 It's All Porta the Plan
 - [ ] 25-06 They All Count
@@ -22,3 +22,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 
 ## Log
 - 2026-11-22: Checklist started. 25-01 proposed (not yet in the app): dotted lines and their caption removed from the top panel; setup notes to add where T1, T3 and T9 face.
+- 2026-11-22: 25-01 kept as is (user: the dotted lines are useful on this stage). Generator restored; it reproduces the app image exactly.
