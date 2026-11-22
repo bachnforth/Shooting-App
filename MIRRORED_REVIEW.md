@@ -13,8 +13,8 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 ## Clearly mirrored (the same measurements repeated on both sides)
 - [-] 03-05 Paper Poppers
 - [-] 03-07 Riverdale Standards
-- [c] 03-09 On the Move
-- [ ] 06-03 Can You Count
+- [x] 03-09 On the Move
+- [~] 06-03 Can You Count
 - [ ] 06-04 Fluffy's Revenge 1
 - [ ] 06-05 Fluffy's Revenge 2
 - [ ] 08-02 Steeler Standards
@@ -48,3 +48,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 03-07 kept as is (user). 03-09 On the Move shown.
 - 2026-11-22: 03-09: user asked to try the rule. Proposed version drawn (not yet in the app): barrier distances on the left barrier only with a caption that the right matches; per user also removed the "0" line marker, the "CL" label and the on-drawing barrier labels (barrier size now in a caption), and the amber dashed centerline is now gray with the standard "centerline" label (no amber dashes, as on every other stage). Shown side by side with the approved drawing.
 - 2026-11-22: 03-09 proposed version, per user (hard to tell where 3.75 and 4.75 apply): each arrow now runs along its own end's row from the barrier's foot to the centerline, 4.75 ft on T1's row (far end), 3.75 ft on the 18 ft line (near end), with a dot at each measured end.
+- 2026-11-22: 03-09 new version approved by the user and put in the app; the diagram note under it (it named the removed "0 line" and repeated what the drawing shows) was removed, as no other classifier has one. 06-03 Can You Count shown.
