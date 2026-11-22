@@ -64,16 +64,16 @@ arrow((308,190),(177,925)); d.text(T(262,560),'30 ft',font=F(28),fill=amber,anch
 arrow((458,190),(378,645)); d.text(T(424,330),'18 ft',font=F(28),fill=amber,anchor='rm')
 arrow((1197,193),(1153,430)); d.text(T(1210,313),'10 ft',font=F(28),fill=amber,anchor='lm')
 # mirrored stage (user, 2026-11-22): the barrier distances on the left barrier only; a caption says the right barrier matches
-# The barrier runs straight downrange 3.75 ft from the centerline along its whole length; T1's inside leg stands 1 ft outside it
-# (4.75 ft from the centerline). Both measured on the left side only (mirrored stage).
+# The barrier runs straight downrange 3.75 ft from the centerline along its whole length; T1's and T4's inside legs stand 1 ft
+# outside them (4.75 ft from the centerline). Mirrored stage: 3.75 ft on the left, 1 ft on the right (T4, open floor; user).
 cx=lambda y: 855-128*(y-187)/750
 bxm=lambda y: 620-37*(y-437)/213                       # the left barrier's foot line
 ym=545; arrow((bxm(ym)+3,ym),(cx(ym)-3,ym)); d.text(T((bxm(ym)+cx(ym))/2,ym-20),'3.75 ft',font=F(26),fill=amber,anchor='mm')
-legx=620-51.4                                            # T1's inside leg, on T1's row
-arrow((legx+2,437),(618,437),w=3); d.text(T(legx+8,437+30),'1 ft',font=F(22),fill=amber,anchor='rm')
+legx=1005+51.4                                           # T4's inside leg, on T4's row: the gap to the right barrier is open floor
+arrow((1007,437),(legx-2,437),w=3); d.text(T((1005+legx)/2,437+28),'1 ft',font=F(22),fill=amber,anchor='mm')
 # captions (wall sizes go in a caption, not on the drawing)
 d.text((14,H-38),'Vision barriers are 8 ft by 8 ft.',font=F(19),fill=gray,anchor='lm')
-d.text((14,H-14),'The right barrier and T4 are set the same as the left barrier and T1.',font=F(19),fill=gray,anchor='lm')
+d.text((14,H-14),'Both sides are set the same.',font=F(19),fill=gray,anchor='lm')
 # shooting area (parallelogram) with its dimensions outside the box
 d.polygon(P([(600,937),(852,937),(832,1062),(580,1062)]),fill=(40,44,42),outline=(205,207,200))
 d.text(T(612,1040),'XX',font=F(24),fill=amber,anchor='lm')
