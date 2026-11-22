@@ -23,3 +23,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 ## Log
 - 2026-11-22: Checklist started. 25-01 proposed (not yet in the app): dotted lines and their caption removed from the top panel; setup notes to add where T1, T3 and T9 face.
 - 2026-11-22: 25-01 kept as is (user: the dotted lines are useful on this stage). Generator restored; it reproduces the app image exactly.
+- 2026-11-22: 25-01 caption cleanup per user (dotted lines kept): proposed removing "Hard covers: ..." (already in the setup notes), "The shooting area and the left side are enlarged below.", "The left side is enlarged below." and "T2 stands behind the wall; T1 is in front of it."; empty bands trimmed. Not yet in the app.

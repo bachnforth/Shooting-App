@@ -59,7 +59,7 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
             else: s.target(T[v][0], T[v][1], '' if (v == 'T1' and s.S >= 15) else v, cover=T[v][2], cant=CANT.get(v), dx=dx, outline=(v == 'T1'), anchor={'T1': (104, 145), 'T3': (16, 157)}.get(v))   # T1 / T3: the right / left end of the stand base (where the base bar meets the leg) sits on its point
         else: s.popper(0, 68, 'P1')
 # ---------------- whole stage ----------------
-o = Scene(800, 10, 210, 705)
+o = Scene(760, 10, 210, 705)
 o.YO = -4
 base(o, T, aim=True)                         # dotted lines kept: they show where T1, T3 and T9 point (user, 2026-11-22)
 o.dashed((23, 20), (23, 68), col=(150, 160, 154, 150))
@@ -73,11 +73,9 @@ o.arrow((26.0, 38.3), (26.0, 52.7)); tag(o, (26.5, 45.5), '15 ft', 'lm', size=18
 o.dashed((20.0, 20), (22.2, 20)); o.dashed((20.0, 38), (22.0, 38)); o.arrow((20.4, 20.3), (20.4, 37.7)); tag(o, (19.9, 29), '18 ft', 'rm', size=18)
 o.dashed((0, 0), (0, -1.9)); o.dashed((25, 0), (25, -1.9)); o.arrow((0.1, -1.6), (24.9, -1.6)); tag(o, (12.5, -2.8), '25 ft', size=20)
 d = o.d
-d.text((14, o.H - 56), 'Dotted lines show where T1, T3 and T9 point.', font=F(14), fill=gray, anchor='lm')
-d.text((14, o.H - 36), 'Hard covers: T2 and T8 (both sides), T4 (below the top of the A zone), T6 (below the A zone).', font=F(14), fill=gray, anchor='lm')
-d.text((14, o.H - 16), 'The shooting area and the left side are enlarged below.', font=F(14), fill=gray, anchor='lm')
+d.text((14, o.H - 16), 'Dotted lines show where T1, T3 and T9 point.', font=F(14), fill=gray, anchor='lm')
 # ---------------- shooting area, enlarged ----------------
-e = Scene(660, 19, 90, 590, 'Shooting area, enlarged', YO=-4)
+e = Scene(630, 19, 90, 590, 'Shooting area, enlarged', YO=-4)
 TT = ('T4', 'T7', 'T8')
 W_A = [w for w in WALLS if w[0] >= 0]
 base(e, TT, walls=W_A, aim=False, popper=False)
@@ -95,9 +93,8 @@ e.dashed((23, 12), (21.4, 12)); e.dashed((23, 20), (21.4, 20)); dim_v(e, 21.8, 1
 for xx, yy in ((25, 17.4), (27, 15.8)): e.dashed((xx, 20), (xx, yy))
 dim_h(e, 23, 25, 18.8, '2 ft', off=-0.9, size=14)
 dim_h(e, 23, 27, 17.2, '4 ft', off=-0.9, size=14)
-e.d.text((14, e.H - 16), 'The left side is enlarged below.', font=F(14), fill=gray, anchor='lm')
 # ---------------- left side, enlarged ----------------
-u = Scene(740, 25, 690, 665, 'Left side, enlarged', YO=3.5)
+u = Scene(720, 25, 690, 665, 'Left side, enlarged', YO=3.5)
 W_L = [w for w in WALLS if w[0] < 9 and w != (0, 4, 4, 4)]
 def pre_u(s):
     # 6 ft between the right end of the far-left wall and the left edge of the wall at the shooting area (drawn in front of T4's feet)
@@ -115,6 +112,5 @@ u.dashed((-14, 15.5), (-20.0, 15.5)); u.dashed((XL, 14.5), (-17.0, 14.5)); u.das
 u.arrow((-17.4, 14.55), (-17.4, 15.45), w=2, sz=6); tag(u, (-17.8, 14.8), '1 ft', 'rm', size=16)
 u.arrow((-17.4, 15.6), (-17.4, 18.4), sz=8); tag(u, (-17.8, 17.0), '3 ft', 'rm', size=16)
 u.arrow((-19.6, 15.7), (-19.6, 27.3)); tag(u, (-20.0, 21.5), '12 ft', 'rm', size=18)
-u.d.text((14, u.H - 36), 'T2 faces across the range, square to its long axis, toward the shooting area.', font=F(14), fill=gray, anchor='lm')
-u.d.text((14, u.H - 16), 'T2 stands behind the wall; T1 is in front of it.', font=F(14), fill=gray, anchor='lm')
+u.d.text((14, u.H - 16), 'T2 faces across the range, square to its long axis, toward the shooting area.', font=F(14), fill=gray, anchor='lm')
 stack([o.img, e.img, u.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-01-setup.png')
