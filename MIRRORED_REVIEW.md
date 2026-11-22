@@ -17,8 +17,8 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 06-03 Can You Count
 - [-] 06-04 Fluffy's Revenge 1
 - [-] 06-05 Fluffy's Revenge 2
-- [~] 08-02 Steeler Standards
-- [ ] 09-10 Life's Little Problems
+- [-] 08-02 Steeler Standards
+- [~] 09-10 Life's Little Problems
 - [ ] 13-06 Too Close For Comfort
 - [ ] 18-09 I Miss That Kind of Clarity
 - [ ] 20-01 Wish You Were Here
@@ -57,3 +57,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 06-03 kept as is (user). 06-04 Fluffy's Revenge 1 shown.
 - 2026-11-22: 06-04 kept as is (user). 06-05 Fluffy's Revenge 2 shown.
 - 2026-11-22: 06-05 kept as is (user). 08-02 Steeler Standards shown.
+- 2026-11-22: 08-02 kept as is (user). 09-10 Life's Little Problems shown.
