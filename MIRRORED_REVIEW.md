@@ -11,8 +11,8 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 `[x]` changed and approved, `[-]` keep as is (user's decision).
 
 ## Clearly mirrored (the same measurements repeated on both sides)
-- [~] 03-05 Paper Poppers
-- [ ] 03-07 Riverdale Standards
+- [-] 03-05 Paper Poppers
+- [~] 03-07 Riverdale Standards
 - [ ] 03-09 On the Move
 - [ ] 06-03 Can You Count
 - [ ] 06-04 Fluffy's Revenge 1
@@ -44,3 +44,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 
 ## Log
 - 2026-11-22: Tracker started. 03-05 Paper Poppers shown to the user.
+- 2026-11-22: 03-05 kept as is (user). 03-07 Riverdale Standards shown.
