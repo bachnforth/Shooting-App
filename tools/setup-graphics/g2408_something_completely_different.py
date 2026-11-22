@@ -2,16 +2,15 @@
 # Feet: u across the range, v downrange, from the corner where the middle walls meet (on the brief's red centerline).
 # Positions come from a homography fitted to the brief's floor (eight wall and fault-line corners on the 8 ft lattice, all within
 # about 1 ft), then snapped to the printed numbers: every wall 8 ft, set 8 ft apart at right angles; start box 3 ft x 3 ft with an 8 ft
-# right side; the 28 ft diagonal fault line; 8 ft fault segments; W4 5 ft beyond the end of the middle side wall; T7's right leg 1 ft left
+# right side; the 28 ft diagonal fault line; 8 ft fault segments; W4's right end 8 ft beyond the centerline wall's far end, on the centerline (user,
+# 2026-11-22); T8 5 ft behind W4, its right edge in line with W4's right edge; T7's right leg 1 ft left
 # of W4; T6 5 ft left of and 5 ft uprange of T7; T8-T9 2 ft apart; T10 1 ft left of the right wall's line; the right pair 1 ft apart and
 # 8 ft beyond the right fault line's end; T1-T2 1 ft apart and 1 ft from the wall; T3-T5 1 ft apart, each 1 ft farther uprange; T5's right
 # leg 14 ft from the centerline; targets 5 ft to the top of the head; no-shoots upside down, top edge 6 in below the top of the A zone.
 # Interpretations (see QC_TRACKER.md): T3-T6 are turned to face the shooting area (about 20-40 degrees in the picture), placed by the
 # measured end of their stand base (T3-T5 the right end, T6 the left end); T1-T2 stand on the left cross wall's line; T5's right leg is level with the far end of the single 8 ft centerline wall, which runs 8 ft downrange
-# from the middle cross wall's left end (an L, like the left walls); the brief's red centerline runs on 8 ft past it to a post, and the 5 ft to
-# W4 starts at that post. The brief's 14 ft line runs from T5's right leg to the wall's far foot (corrected 2026-11-22; was about 4 ft, read
-# from the picture, not printed); T8 and T9 stand 1 ft behind W4's line, T8's right leg on the centerline (W4's right end), so W4
-# hides it from straight downrange (user, 2026-11-18); T11's left leg in line with the right wall's right end; hard covers from the picture (T8 below
+# from the middle cross wall's left end (an L, like the left walls). The brief's 14 ft line runs from T5's right leg to the wall's far foot (corrected 2026-11-22; was about 4 ft, read
+# from the picture, not printed); T7, T8 and T9 stand in one row 5 ft behind W4 (T7 level with T8); T11's left leg in line with the right wall's right end; hard covers from the picture (T8 below
 # a line from its left shoulder, T10 below a line from its right shoulder); walls drawn 6 ft tall (no height printed).
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
@@ -22,7 +21,7 @@ NS = {'T2', 'T5', 'T11'}
 AREA = [(-8, -24), (-8, -27), (-5, -27), (-5, -19), (16, 0), (16, 8), (8, 8), (8, 0), (0, 0), (0, -8), (-8, -8)]
 WALLS = {'left cross': (-16, -8, -8, -8), 'left side a': (-8, -16, -8, -8), 'left side b': (-8, -24, -8, -16),
          'middle cross': (0, 0, 8, 0), 'middle side': (0, 0, 0, 8),
-         'W4': (-8, 21, 0, 21), 'right': (8, 8, 16, 8)}
+         'W4': (-8, 16, 0, 16), 'right': (8, 8, 16, 8)}
 
 def geom(zs, tw=None):
     art = tw if tw else 125 / 207 * 5.2 * zs
@@ -33,7 +32,7 @@ def place(h, l):
     p['T2'] = (-17 - h, -8); p['T1'] = (p['T2'][0] - 2 * h - 1, -8)
     p['T5'] = (-14 - l, 8); p['T4'] = (p['T5'][0] - 2 * h - 1, 7); p['T3'] = (p['T4'][0] - 2 * h - 1, 6)
     p['T7'] = (-9 - l, 21); p['T6'] = (-14 + l, 16)
-    p['T8'] = (-l, 22); p['T9'] = (p['T8'][0] + 2 * h + 2, 22)
+    p['T8'] = (-h, 21); p['T9'] = (p['T8'][0] + 2 * h + 2, 21)
     p['T10'] = (7 - h, 16); p['T11'] = (16 + l, 16); p['T12'] = (p['T11'][0] + 2 * h + 1, 16)
     return p
 
@@ -71,9 +70,7 @@ o.label((7.6, -2.6), 'Shooting', size=12, col=gray); o.label((7.6, -4.0), 'area'
 # guides first, so they pass behind targets and walls
 o.dashed((-4.8, -19), (-3.2, -19), col=GUIDE); o.dashed((-4.8, -27), (-3.2, -27), col=GUIDE)
 o.dashed((16.2, 8), (22.3, 8), col=GUIDE); o.dashed((T['T12'][0] + LO + 0.2, 16), (22.3, 16), col=GUIDE)
-o.dashed((0, 8.3), (0, 16), col=(150, 160, 154, 200)); cx0, cy0 = o.U(-0.5, 16); cx1, cy1 = o.U(0.5, 16); o.d.line((cx0, cy0, cx1, cy1), fill=light, width=3)
-o.label((-0.7, 16.3), 'centerline end', 'rm', size=11, col=gray)
-o.dashed((0.7, 16), (1.6, 16), col=GUIDE); o.dashed((0.2, 21), (1.6, 21), col=GUIDE)
+o.dashed((0.2, 8), (1.6, 8), col=GUIDE); o.dashed((0.2, 16), (1.6, 16), col=GUIDE); o.dashed((0.2, 21), (1.6, 21), col=GUIDE)
 o.dashed((T['T7'][0] + LO, 20.8), (T['T7'][0] + LO, 16.2), col=GUIDE)
 o.dashed((-5, -19.3), (-5, -20.6)); o.dashed((16, -0.3), (16, -1.6))
 # far to near
@@ -103,6 +100,7 @@ o.dashed((0.2, -8), (1.3, -8), col=GUIDE); o.dashed((0.2, 0), (1.3, 0), col=GUID
 o.arrow((-7.85, -9.0), (-0.15, -9.0), sz=8); o.label((-4.0, -10.1), '8 ft', size=13)
 o.dashed((0, -8.2), (0, -9.4), col=GUIDE)
 o.arrow((21.9, 8.2), (21.9, 15.8), sz=8); o.label((22.3, 12.0), '8 ft', 'lm', size=13)
+o.arrow((1.2, 8.2), (1.2, 15.8), sz=8); o.label((1.6, 12.0), '8 ft', 'lm', size=13)
 o.arrow((1.2, 16.2), (1.2, 20.8), sz=7); o.label((1.6, 18.5), '5 ft', 'lm', size=12)
 o.arrow((-13.9, 8), (-0.15, 8)); o.label((-7.0, 8.9), '14 ft', size=14)
 o.label((-1.2, 6.9), 'wall\'s far end', 'rm', size=11, col=gray)
