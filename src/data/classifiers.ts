@@ -423,7 +423,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Accuracy',
     courseOfFire: 'String 1: On the audible start signal, from within the shooting area, engage any 3 targets with only 2 rounds each, perform a mandatory reload, and engage the remaining 3 targets with only 2 rounds each.\n\nString 2: The same as string 1.',
     startPosition: 'Handgun: standing inside the shooting area, heels on the rear fault line for string 1 and toes on the front fault line for string 2, wrists below the belt; gun loaded and holstered.\n\nPCC: the same positions, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
-    setupNotes: 'All targets are 5 feet high at the top. T3 and T4 are 4 inches apart, centered on the centerline.',
+    setupNotes: 'All targets are 5 feet high at the top.\n\nT1 and T6 stand level with the front fault line, inside leg 2 ft outside the side wall, turned to face the rear center of the shooting area.\n\nT2 and T5 stand 3 ft downrange of the front fault line, outer leg in line with the outer end of the front wall, turned to face the front center of the shooting area.\n\nT3 and T4 are 4 inches apart, centered on the centerline.',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
       { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
