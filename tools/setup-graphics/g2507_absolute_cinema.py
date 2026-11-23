@@ -23,12 +23,7 @@ def base(s, aim=True, right=True, pre=None):
     if aim:
         s.label((18, 7.6), 'Shooting', size=12, col=gray); s.label((18, 6.2), 'area', size=12, col=gray)
         for nm, (tx, ty) in AIM.items():
-            cx0, cy0 = T[nm][0], T[nm][1]
-            (ax0, ay0), (ax1, ay1) = s.U(cx0, cy0), s.U(tx, ty); L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
-            for i_ in range(int((L_ - 24) // 22) + 1):
-                px_, py_ = ax0 + ux_ * (20 + i_ * 22), ay0 + uy_ * (20 + i_ * 22)
-                s.d.ellipse((px_ - 2.1, py_ - 2.1, px_ + 2.1, py_ + 2.1), fill=(222, 224, 218, 170))
-            s.d.ellipse((ax1 - 4, ay1 - 4, ax1 + 4, ay1 + 4), fill=light)
+            s.aim_line((T[nm][0], T[nm][1]), (tx, ty), start=20, step=22)   # aim lines end in an arrowhead (user, 2026-11-23)
     if pre: pre(s)          # measurement lines that should pass behind the targets
     s.target(*T['T5'][:2], 'T5', cant='R'); s.target(*T['T4'][:2], 'T4', cant='R')
     s.barrels(LINE, 12.9)

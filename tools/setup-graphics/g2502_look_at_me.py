@@ -4,10 +4,7 @@ from scene import *
 AREA = [(0, 0), (4, 0), (4, 12), (-8, 12), (-8, 8), (0, 8)]
 START = (2, 1.6)
 def aim(s):
-    (ax0, ay0), (ax1, ay1) = s.U(-2, 24), s.U(-8, 12.3); L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
-    for i_ in range(int(L_ // 9)):
-        if i_ % 2 == 0: s.d.line((ax0 + ux_ * i_ * 9, ay0 + uy_ * i_ * 9, ax0 + ux_ * (i_ * 9 + 5), ay0 + uy_ * (i_ * 9 + 5)), fill=light, width=3)
-    s.head((ax1, ay1), (ax0, ay0), light, 11)
+    s.aim_line((-2, 24), (-8, 12.3))   # the same dotted aim line as every stage, ending in an arrowhead (user, 2026-11-23)
 # ---------------- whole stage ----------------
 o = Scene(1150, 26, 447, 1015)
 o.grid(-12, 12, -4, 44)

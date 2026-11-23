@@ -18,10 +18,7 @@ def tag(s, p, text, anchor='mm', size=18):
     x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
     s.d.rectangle((l - 4, t_ - 2, r + 4, b + 2), fill=(10, 22, 19, 225)); s.d.text((x, y), text, font=f, fill=amber, anchor=anchor)
 def aim(s, x, y):
-    (ax0, ay0), (ax1, ay1) = s.U(x, y), s.U(*CORNER); L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
-    for i_ in range(int((L_ - 30) // 24) + 1):
-        cx_, cy_ = ax0 + ux_ * (22 + i_ * 24), ay0 + uy_ * (22 + i_ * 24)
-        s.d.ellipse((cx_ - 2.1, cy_ - 2.1, cx_ + 2.1, cy_ + 2.1), fill=(222, 224, 218, 170))
+    s.aim_line((x, y), CORNER, start=22, step=24)   # aim lines end in an arrowhead (user, 2026-11-23)
 def draw_targets(s, names):
     for nm in names:   # farthest first
         x, y, c = T[nm]

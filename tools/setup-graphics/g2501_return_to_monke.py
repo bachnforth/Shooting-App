@@ -38,10 +38,7 @@ def dim_v(s, x, y0, y1, label, side='r', size=18):
     s.arrow((x, y0 + 0.2), (x, y1 - 0.2)); tag(s, (x + (0.4 if side == 'r' else -0.4), (y0 + y1) / 2), label, 'lm' if side == 'r' else 'rm', size=size)
 def aim_dots(s, names):
     for nm in names:
-        tx, ty = AIM[nm]; (ax0, ay0), (ax1, ay1) = s.U(T[nm][0], T[nm][1]), s.U(tx, ty); L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
-        for i_ in range(int((L_ - 24) // 22) + 1):
-            px_, py_ = ax0 + ux_ * (18 + i_ * 22), ay0 + uy_ * (18 + i_ * 22); s.d.ellipse((px_ - 2.1, py_ - 2.1, px_ + 2.1, py_ + 2.1), fill=(222, 224, 218, 170))
-        s.d.ellipse((ax1 - 4, ay1 - 4, ax1 + 4, ay1 + 4), fill=light)
+        s.aim_line((T[nm][0], T[nm][1]), AIM[nm], start=18, step=22)   # aim lines end in an arrowhead (user, 2026-11-23)
 def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
     s.grid(-20, 48, -6, 72)
     s.area(AREA)

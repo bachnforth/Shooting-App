@@ -15,12 +15,7 @@ s.grid(-6, 10, -4, 44)
 s.area([(0, 0), (3, 0), (3, 3), (0, 3)]); s.label((1.5, 1.5), 'Box A', size=20, col=gray)
 # where each target is pointed: round dots from its base to the box's front left corner, behind the targets
 for nm, (lx, y) in ROWS.items():
-    (ax0, ay0), (ax1, ay1) = s.U(lx + LEG, y), s.U(*CORNER)
-    L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
-    for i_ in range(int((L_ - 30) // 24) + 1):
-        cx_, cy_ = ax0 + ux_ * (22 + i_ * 24), ay0 + uy_ * (22 + i_ * 24)
-        s.d.ellipse((cx_ - 2.1, cy_ - 2.1, cx_ + 2.1, cy_ + 2.1), fill=(222, 224, 218, 170))
-c0 = s.U(*CORNER); s.d.ellipse((c0[0] - 5, c0[1] - 5, c0[0] + 5, c0[1] + 5), fill=light)
+    s.aim_line((lx + LEG, y), CORNER, start=22, step=24)   # aim lines end in an arrowhead (user, 2026-11-23)
 def tag(p, text, anchor='mm', size=20):
     # amber label on a dark plate so it stays readable over the dotted lines
     x, y = s.U(*p); f = F(size); l, t, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)

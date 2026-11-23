@@ -430,6 +430,20 @@ class Scene:
         (tx, ty), (fx, fy) = tip, frm; a = math.atan2(ty - fy, tx - fx)
         s.d.polygon([(tx, ty), (tx - sz * math.cos(a - 0.4), ty - sz * math.sin(a - 0.4)), (tx - sz * math.cos(a + 0.4), ty - sz * math.sin(a + 0.4))], fill=col)
 
+    def aim_line(s, p0, p1, start=20, step=22, sz=11, screen=False):
+        """Where a turned target points (user, 2026-11-23: every aim line looks the same and ends in an arrowhead): faint round dots
+        from the target's base p0 toward its aim point p1, and a light arrowhead whose tip is on p1. start/step (screen pixels): where
+        the first dot sits and the spacing; stages approved with dotted lines keep their own so the dots do not move. screen=True:
+        p0 and p1 are already screen points."""
+        (ax0, ay0), (ax1, ay1) = (p0, p1) if screen else (s.U(*p0), s.U(*p1))
+        L_ = math.hypot(ax1 - ax0, ay1 - ay0); ux_, uy_ = (ax1 - ax0) / L_, (ay1 - ay0) / L_
+        t = start
+        while t <= L_ - sz - 6:                   # no dot under the arrowhead
+            cx_, cy_ = ax0 + ux_ * t, ay0 + uy_ * t
+            s.d.ellipse((cx_ - 2.1, cy_ - 2.1, cx_ + 2.1, cy_ + 2.1), fill=(222, 224, 218, 170))
+            t += step
+        s.head((ax1, ay1), (ax0, ay0), light, sz)
+
     def arrow(s, p0, p1, w=3, sz=11):
         a, b = s.U(*p0), s.U(*p1); s.d.line((*a, *b), fill=amber, width=w); s.head(b, a, sz=sz); s.head(a, b, sz=sz)
         s._segs.append((a, b, 'arrow', s._tick()))
