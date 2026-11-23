@@ -718,7 +718,7 @@ function DrillDetail({
           )}
           {resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
-              <SecondaryButton label={`Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
+              <SecondaryButton label={isClassifier ? 'Open the official stage brief (PDF)' : `Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
               <Text style={styles.sourceText}>Source: {resource.publisher}</Text>
             </View>
           ) : drill.sourceUrl ? (
@@ -793,7 +793,7 @@ function DrillDetail({
           )}
           <SectionTitle title="Your progress" />
           {history.length ? <ProgressChart drill={drill} sessions={history} /> : (
-            <Card><Text style={styles.emptyInline}>Log this drill twice to begin seeing a trend.</Text></Card>
+            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save two results to see a trend.' : 'Log this drill twice to begin seeing a trend.'}</Text></Card>
           )}
           <SafetyNote compact />
         </ScrollView>
