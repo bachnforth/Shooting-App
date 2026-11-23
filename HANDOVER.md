@@ -14,7 +14,10 @@ The classifier work goes in series order. Done: 03, 06, 08, 09, 13, 18, 19, 20, 
 
 ## Dotted aim-line cleanup
 
-In progress before the mirrored review resumes: `DOTTED_LINES_REVIEW.md` lists the stages whose drawings still use dotted aim lines; each is cleaned up one at a time (aim info into the setup notes).
+In progress (`DOTTED_LINES_REVIEW.md`). The user decided to KEEP the dotted aim lines on the 25-series stages (they are useful there) and use
+this pass to tidy each stage: captions that repeat the drawing removed, caption wording "Dotted line(s) show(s) where ... point(s).", labels
+kept inside their shapes, turned targets drawn with the canted art. Done: 25-01, 25-02, 25-05, 25-06 (and 18-09, whose dotted lines were
+removed). Next: 25-07, then 25-08, 25-09. After that, resume the mirrored-stage review at 20-01.
 
 ## Mirrored-stage review
 
