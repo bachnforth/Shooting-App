@@ -452,7 +452,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     const a = aOf(entry, config.stages[index]!.rounds); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns); const pen = numberOf(entry.pen);
     const time = numberOf(entry.time);
     const shots = a + c + d + m;
-    const points = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0) - pen * (config.proceduralPenalty ?? 0);
+    const raw = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0) - pen * (config.proceduralPenalty ?? 0);
+    // USPSA rule 9.5.6: a string or course of fire never scores below zero.
+    const points = config.classifier ? Math.max(0, raw) : raw;
     return { stage: index + 1, a, c, d, m, ns, pen, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
   }), [entries, values.a, values.c, values.d, values.m]);
 
@@ -477,7 +479,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     m: endM,
     ns: endNs,
     pen: endPen,
-    points: endA * values.a + endC * values.c + endD * values.d + endM * values.m - endNs * (config.noShootPenalty ?? 0) - endPen * (config.proceduralPenalty ?? 0),
+    points: (config.classifier ? (raw: number) => Math.max(0, raw) : (raw: number) => raw)(endA * values.a + endC * values.c + endD * values.d + endM * values.m - endNs * (config.noShootPenalty ?? 0) - endPen * (config.proceduralPenalty ?? 0)),
     shots: endShots,
   };
   const overallHitFactor = totals.time ? totals.points / totals.time : 0;

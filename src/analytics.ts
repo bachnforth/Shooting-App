@@ -1,6 +1,8 @@
 import { Drill, TrainingSession } from './types';
 
 export function netPoints(session: TrainingSession) {
+  // Classifier results (they carry a division) keep the scorecard's own total, which already applies the zero floor per string.
+  if (session.division && session.points !== undefined) return Math.max(0, session.points);
   const values = session.drillId === 'imported-trex-intermediate-carbine'
     ? { a: 10, c: 6, d: 2, m: -10 }
     : session.powerFactor === 'Major'

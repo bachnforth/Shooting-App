@@ -151,7 +151,7 @@ export function ScoringCard({ drill }: { drill: Drill }) {
             <Bullets lines={guide.everyStage} />
           </SubSection>
           <SubSection title="Using the scorecard">
-            <Bullets lines={["A fills itself in: the string's rounds minus C, D and M. Type a number in A to set it yourself; clear it to go back", 'NS and PEN do not count toward the rounds']} />
+            <Bullets lines={["A fills itself in: the string's rounds minus C, D and M. Type a number in A to set it yourself; clear it to go back", 'NS and PEN do not count toward the rounds', "A string's score never goes below zero (rule 9.5.6)"]} />
           </SubSection>
         </>
       ) : null}
