@@ -61,7 +61,8 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   minor columns. A major shooter's hit factor and class percentage come out too low. Recommendation: a Major / Minor choice next
   to Division (shown only for divisions that allow major), saved like the division.
 - [~] **D2a. Penalty boxes (user 2026-11-23, built, in review):** separate NS (no-shoot hits) and PEN (procedural penalties) boxes on every classifier scorecard, −10 each, neither counting toward a string's rounds (fixes the Virginia Count rule that a penalty counted as a round, which the rulebook's 9.4.2, 9.4.4 and 9.4.5 contradict).
-- [ ] **D2. The PEN box is only explained on multi-string stages.** (User 2026-11-23: add an explanation of every penalty that should be recorded. Waiting for the current USPSA rulebook PDF: uspsa.org is blocked from this environment.) The line "PEN is a penalty (−10 each) and counts as one of the
+- [~] **D2b. Page layout and penalty list (user 2026-11-23, built, in review):** start position and course of fire in one tile; the Scoring card moved right above a new Scorecard tile and now lists what to record as M, NS and PEN for that stage (USPSA Competition Rules, September 2026); Division and Power factor are drop-downs in the Scorecard tile; the separate reload line on 03-08, 06-03 and 22-04 replaced by the list (D4).
+- [x] **D2. The PEN box is only explained on multi-string stages.** (Superseded by D2a and D2b.) (User 2026-11-23: add an explanation of every penalty that should be recorded. Waiting for the current USPSA rulebook PDF: uspsa.org is blocked from this environment.) The line "PEN is a penalty (−10 each) and counts as one of the
   string's rounds" sits in the "How do you want to score?" card, which only appears when a stage has two or more strings. The 41
   one-string stages (all Comstock stages and six Virginia Count stages) show a PEN box with no explanation, and Comstock stages
   only say "count missing hits as M" after the numbers fail to add up. Recommendation: one short line above the boxes on every
@@ -69,7 +70,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
 - [~] **D3. The scorecard starts out showing a perfect score.** (Recommendation approved 2026-11-23 and built: on every classifier scorecard an empty A box fills itself in; in review.) A is pre-filled with every round, so before you enter anything it
   reads "19/19 scored hits, 95 pts, 100%". To record one C you must also lower A by hand. Recommendation: A fills itself in as
   "rounds minus C, D, M (and PEN on Virginia Count)" until you type in A yourself.
-- [ ] **D4. Failure-to-reload rule.** (Recommendation approved 2026-11-23: list it on all 18 mandatory-reload stages, in the rulebook's wording, as part of the D2 penalty list, and remove the separate Scoring line on 03-08, 06-03 and 22-04 so it is not said twice. Waiting on D2 and the rulebook.) It is now stated (one wording) on 03-08, 06-03 and 22-04. 22-04's brief does not state it
+- [~] **D4. Failure-to-reload rule.** (Built with D2b, in review.) (Recommendation approved 2026-11-23: list it on all 18 mandatory-reload stages, in the rulebook's wording, as part of the D2 penalty list, and remove the separate Scoring line on 03-08, 06-03 and 22-04 so it is not said twice. Waiting on D2 and the rulebook.) It is now stated (one wording) on 03-08, 06-03 and 22-04. 22-04's brief does not state it
   (it is a USPSA rule, which is why it was added). The other 15 stages with a mandatory reload do not mention it. Options: state it
   on every mandatory-reload stage, or only where the brief does (remove it from 22-04).
 

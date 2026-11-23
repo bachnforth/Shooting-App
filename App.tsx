@@ -29,7 +29,7 @@ import {
   SecondaryButton,
   SectionTitle,
 } from './src/components/Ui';
-import { ClassifierInfo } from './src/components/ClassifierInfo';
+import { ScoringCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
 import { FiftyRoundWorksheet, InlineFiftyRoundWorksheet, InlineParTimeWorksheet } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
@@ -725,25 +725,30 @@ function DrillDetail({
           ) : null}
           {isClassifier ? (
             <>
-              <View style={styles.classifierInfo}><ClassifierInfo drill={drill} /></View>
-              {drill.startPosition ? (
-                <>
-                  <SectionTitle title="Start position" />
-                  <Card><Text style={styles.courseText}>{drill.startPosition}</Text></Card>
-                </>
-              ) : null}
+              {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
               <SectionTitle title={pairedCourse ? 'Stage procedure & loadout' : 'Stage procedure'} />
+              {/* Start position and course of fire share one tile; the scorecard follows below the Scoring card. */}
+              <Card style={styles.procedureCard}>
+                {drill.startPosition ? (
+                  <View style={styles.stringCourseContent}>
+                    <Text style={styles.stringTitle}>Start position</Text>
+                    <Text style={styles.courseText}>{drill.startPosition}</Text>
+                  </View>
+                ) : null}
+                {pairedCourse ? pairedCourse.strings.map((string, index) => (
+                  <View key={`${string.title}-${index}`} style={[styles.procedureString, (index > 0 || drill.startPosition) && styles.procedureDivider]}>
+                    <View style={styles.stringCourseContent}>
+                      <Text style={styles.stringTitle}>{string.title}</Text>
+                      <Text style={styles.courseText}>{string.instructions}</Text>
+                    </View>
+                    <CompactMagazineLoadout group={string.loadout} />
+                  </View>
+                )) : <Text style={styles.courseText}>{drill.courseOfFire}</Text>}
+              </Card>
+              <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
               {pairedCourse && interactiveTrexAssessments.includes(drill.id)
                 ? <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
-                : pairedCourse ? pairedCourse.strings.map((string, index) => (
-                <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>
-                  <View style={styles.stringCourseContent}>
-                    <Text style={styles.stringTitle}>{string.title}</Text>
-                    <Text style={styles.courseText}>{string.instructions}</Text>
-                  </View>
-                  <CompactMagazineLoadout group={string.loadout} />
-                </Card>
-              )) : <Card><Text style={styles.courseText}>{drill.courseOfFire}</Text></Card>}
+                : null}
             </>
           ) : pairedCourse ? (
             <>
@@ -1270,6 +1275,10 @@ const styles = StyleSheet.create({
   classifierDetailValue: { color: colors.text, fontSize: 15, fontWeight: '800' },
   classifierSetupNote: { color: colors.muted, fontSize: 12, lineHeight: 18, paddingTop: 12 },
   stringCombinedCard: { alignItems: 'stretch', flexDirection: 'row', gap: 10, marginBottom: 8 },
+  procedureCard: { gap: 14 },
+  procedureString: { alignItems: 'stretch', flexDirection: 'row', gap: 10 },
+  procedureDivider: { borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 14 },
+  scoringCardGap: { marginBottom: 10, marginTop: 10 },
   stringCourseContent: { flex: 1, gap: 7 },
   stringTitle: { color: colors.accent, fontSize: 15, fontWeight: '900' },
   emptyInline: { color: colors.muted, fontSize: 13, textAlign: 'center' },

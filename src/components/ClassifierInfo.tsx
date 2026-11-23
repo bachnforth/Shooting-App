@@ -50,50 +50,94 @@ function Expandable({ title, summary, children }: { title: string; summary?: Rea
   );
 }
 
-// Setup notes and scoring for a classifier, each folded into a card the reader opens with a tap.
-export function ClassifierInfo({ drill }: { drill: Drill }) {
+// What to write in each scorecard box, listing only the penalties that can happen on this stage.
+// Values and rule numbers from the USPSA Competition Rules (September 2026): misses 9.4.4, no-shoots 9.4.2,
+// procedurals 10.1.2 (each -10 where an A is worth 5).
+function recordGuide(drill: Drill) {
+  const details = drill.scoringDetails ?? '';
+  const virginia = details.startsWith('Virginia Count');
+  const best = details.match(/Best (\d+) hits/)?.[1] ?? '2';
+  const course = drill.courseOfFire.toLowerCase();
+  const misses: string[] = [];
+  if ((drill.paperTargets ?? 0) > 0) misses.push(virginia ? 'Each required hit that is not on its target' : `Each hit short of the best ${best} on a paper target`);
+  if ((drill.steelTargets ?? 0) > 0) misses.push('Each popper that does not fall');
+  // Every stage with no-shoots names them in its description or setup notes.
+  const noShoots = `${drill.description} ${drill.setupNotes ?? ''}`.toLowerCase().includes('no-shoot')
+    ? ['Each hit on a no-shoot (rule 9.4.2). A shot that hits only the no-shoot is also an M on its target']
+    : [];
+  const strong = course.includes('strong hand only');
+  const weak = course.includes('weak hand only');
+  const procedurals = [
+    'Each time you fire while touching the ground outside the shooting area; one per shot instead if it gave you an advantage on a target (rule 10.2.1)',
+    'Each time you break the stage procedure, such as shooting a target from the wrong box or side; one per shot instead if it gave you an advantage (rule 10.2.2)',
+    ...(course.includes('mandatory reload') ? ['Each shot fired after a mandatory reload was due, until you reload (rule 10.2.4)'] : []),
+    ...(strong || weak ? [`Each shot fired ${strong && weak ? 'strong or weak hand only' : strong ? 'strong hand only' : 'weak hand only'} while touching the gun with the other hand, supporting the gun, wrist or arm with it, or bracing it on a wall or prop (rule 10.2.8)`] : []),
+    ...(virginia ? [
+      'Each shot beyond the number the stage allows; only the allowed number of best hits score (rule 9.4.5.1)',
+      'Each hit on a target beyond the number the stage allows (rule 9.4.5.2)',
+      'Each transition saved by firing extra rounds at one target and fewer at another (rule 9.4.5.3)',
+    ] : []),
+    'Each target you do not shoot at, on top of its misses (rule 10.2.7)',
+    'Moving your hands or body toward a better position at the start signal: one (rule 10.2.6)',
+  ];
+  return { misses, noShoots, procedurals };
+}
+
+// Setup notes for a classifier, folded into a card the reader opens with a tap.
+export function SetupNotesCard({ drill }: { drill: Drill }) {
+  if (!drill.setupNotes) return null;
+  return (
+    <Expandable title="Setup notes">
+      <Bullets lines={toBullets(drill.setupNotes)} />
+    </Expandable>
+  );
+}
+
+// Scoring rules and what to record in each scorecard box, folded into a card; it sits right above the scorecard.
+export function ScoringCard({ drill }: { drill: Drill }) {
   const [headline, ...rest] = (drill.scoringDetails ?? drill.scoring).split('\n');
   const chips = (headline ?? '').split(' · ').filter(Boolean);
   const rules = toBullets(rest.join(' '));
+  const scored = drill.rounds > 0;
+  const guide = recordGuide(drill);
   return (
-    <View style={styles.stack}>
-      {drill.setupNotes ? (
-        <Expandable title="Setup notes">
-          <Bullets lines={toBullets(drill.setupNotes)} />
-        </Expandable>
+    <Expandable
+      title="Scoring"
+      summary={
+        <View style={styles.chips}>
+          {chips.map((chip) => (
+            <View key={chip} style={styles.chip}><Text style={styles.chipText}>{chip}</Text></View>
+          ))}
+        </View>
+      }
+    >
+      <Text style={styles.groupLabel}>Targets</Text>
+      <Text style={styles.groupValue}>
+        {[drill.paperTargets ? `${drill.paperTargets} paper` : '', drill.steelTargets ? `${drill.steelTargets} steel` : ''].filter(Boolean).join(' · ')}
+      </Text>
+      {rules.length ? (
+        <>
+          <Text style={styles.groupLabel}>Rules</Text>
+          <Bullets lines={rules} />
+        </>
       ) : null}
-      <Expandable
-        title="Scoring"
-        summary={
-          <View style={styles.chips}>
-            {chips.map((chip) => (
-              <View key={chip} style={styles.chip}><Text style={styles.chipText}>{chip}</Text></View>
-            ))}
-          </View>
-        }
-      >
-        <Text style={styles.groupLabel}>Targets</Text>
-        <Text style={styles.groupValue}>
-          {[drill.paperTargets ? `${drill.paperTargets} paper` : '', drill.steelTargets ? `${drill.steelTargets} steel` : ''].filter(Boolean).join(' · ')}
-        </Text>
-        {rules.length ? (
-          <>
-            <Text style={styles.groupLabel}>Rules</Text>
-            <Bullets lines={rules} />
-          </>
-        ) : null}
-        {drill.rounds > 0 ? (
-          <>
-            <Text style={styles.groupLabel}>On the scorecard</Text>
-            <Bullets lines={[
-              'Choose your division and power factor under Classification: major scores C 4 and D 2, minor C 3 and D 1',
-              "A fills itself in: the string's rounds minus C, D and M. Type a number in A to set it yourself; clear it to go back",
-              'NS is each hit on a no-shoot and PEN each procedural penalty, −10 each. Neither counts toward the rounds',
-            ]} />
-          </>
-        ) : null}
-      </Expandable>
-    </View>
+      {scored ? (
+        <>
+          <Text style={styles.groupLabel}>Record as M (−10 each)</Text>
+          <Bullets lines={guide.misses} />
+          {guide.noShoots.length ? (
+            <>
+              <Text style={styles.groupLabel}>Record as NS (−10 each)</Text>
+              <Bullets lines={guide.noShoots} />
+            </>
+          ) : null}
+          <Text style={styles.groupLabel}>Record as PEN (−10 each)</Text>
+          <Bullets lines={guide.procedurals} />
+          <Text style={styles.groupLabel}>On the scorecard</Text>
+          <Bullets lines={["A fills itself in: the string's rounds minus C, D and M. Type a number in A to set it yourself; clear it to go back", 'NS and PEN do not count toward the rounds']} />
+        </>
+      ) : null}
+    </Expandable>
   );
 }
 

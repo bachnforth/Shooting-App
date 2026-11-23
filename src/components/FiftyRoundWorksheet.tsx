@@ -504,6 +504,170 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     setScoreMode(mode);
   };
 
+  const resultCards = (
+    <>
+      <Card style={styles.totalsCard}>
+        <Text style={styles.totalsTitle}>{config.classifier ? 'Stage totals' : 'Assessment totals'}</Text>
+        <View style={styles.totalZones}>
+          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
+        </View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>
+        {config.passHitFactor ? (
+          <View style={styles.totalLine}>
+            <Text style={styles.totalLabel}>Assessment result</Text>
+            <Text style={overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? styles.passResult : styles.failResult}>
+              {!totals.time ? 'Pending' : overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? 'PASS' : 'FAIL'}
+            </Text>
+          </View>
+        ) : null}
+      </Card>
+      {config.classifier ? (
+        <Card style={styles.guidanceCard}>
+          <Text style={styles.totalsTitle}>Classification</Text>
+          <Text style={styles.scoreModeHint}>Your class is your hit factor as a percentage of this stage’s High Hit Factor (HHF) for your division.</Text>
+          <WorksheetField label={`${division} HHF for this stage`} placeholder="e.g. 9.8835" value={hhfText} onChangeText={(value) => updateClassifierSettings(division, { ...hhfs, [hhfKey]: value })} />
+          <Text style={styles.scoreModeHint}>{usingDefault ? `Preloaded: ${classifierHhfSourceByStage[drill.stageNumber ?? ''] ?? classifierHhfSource}. Type a different value if USPSA has updated it.` : defaultHhf === undefined ? 'No preloaded HHF for this stage. Enter it from uspsa.org/classifiers.' : 'Using your entered HHF.'}</Text>
+          {customHhf !== undefined && defaultHhf !== undefined ? (
+            <Pressable onPress={() => { const next = { ...hhfs }; delete next[hhfKey]; updateClassifierSettings(division, next); }}><Text style={styles.linkText}>Reset to the preloaded {defaultHhf}</Text></Pressable>
+          ) : null}
+          <Pressable onPress={() => Linking.openURL('https://uspsa.org/classifiers')}><Text style={styles.linkText}>Check the current HHF on uspsa.org/classifiers</Text></Pressable>
+          <View style={styles.totalLine}><Text style={styles.totalLabel}>Percent of HHF</Text><Text style={styles.totalValue}>{percent === undefined ? '—' : `${percent.toFixed(2)}%`}</Text></View>
+          <View style={styles.totalLine}><Text style={styles.totalLabel}>Class</Text><Text style={achievedClass ? styles.totalAccent : styles.totalValue}>{achievedClass ? `${achievedClass.label} · ${achievedClass.name}` : highHitFactor > 0 ? 'Enter a raw time' : 'Enter the HHF'}</Text></View>
+          {classCutoffs.map((cutoff) => <Text key={cutoff.label} style={[styles.guidanceText, achievedClass?.label === cutoff.label && styles.activeClass]}>{cutoff.label}: {cutoff.range}</Text>)}
+        </Card>
+      ) : null}
+      {drill.id === 'imported-ibx-standard' ? (
+        <Card style={styles.guidanceCard}>
+          <Text style={styles.totalsTitle}>Performance classification</Text>
+          <View style={styles.totalLine}><Text style={styles.totalLabel}>Current result</Text><Text style={ibxClassification ? styles.passResult : styles.totalValue}>{ibxClassification ?? 'Pending'}</Text></View>
+          <Text style={styles.guidanceText}>Expert: 5.50+ hit factor</Text>
+          <Text style={styles.guidanceText}>Advanced: 4.50–5.49 hit factor</Text>
+          <Text style={styles.guidanceText}>Intermediate: 3.00–4.49 hit factor</Text>
+          <Text style={styles.guidanceText}>Novice: below 3.00 hit factor</Text>
+        </Card>
+      ) : null}
+      {config.passHitFactor ? (
+        <Card style={styles.guidanceCard}>
+          <Text style={styles.totalsTitle}>Assessment standard</Text>
+          <Text style={styles.guidanceText}>Pass: {config.passHitFactor.toFixed(1)} hit factor or higher</Text>
+          {config.missIsAutomaticFailure ? <Text style={styles.guidanceText}>Any miss is an automatic failure.</Text> : null}
+        </Card>
+      ) : null}
+      {guidance ? (
+        <>
+          <Card style={styles.guidanceCard}>
+            <Text style={styles.totalsTitle}>Performance classifications</Text>
+            <Text style={styles.guidanceHeading}>Day standards</Text>
+            {guidance.day.map((standard) => <Text key={standard} style={styles.guidanceText}>{standard}</Text>)}
+            <Text style={styles.guidanceHeading}>Night standards</Text>
+            {guidance.night.map((standard) => <Text key={standard} style={styles.guidanceText}>{standard}</Text>)}
+          </Card>
+          <Card style={styles.guidanceCard}>
+            <Text style={styles.totalsTitle}>Course options</Text>
+            <Text style={styles.guidanceHeading}>Easy mode</Text>
+            <Text style={styles.guidanceText}>{guidance.easy}</Text>
+            <Text style={styles.guidanceHeading}>Hard mode</Text>
+            <Text style={styles.guidanceText}>{guidance.hard}</Text>
+          </Card>
+        </>
+      ) : null}
+      <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
+      <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
+      {!complete ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a raw time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
+      <PrimaryButton disabled={!complete} label={config.classifier ? 'Save stage result' : 'Save assessment'} onPress={() => onSave({
+        drillId: drill.id,
+        timeSeconds: totals.time,
+        points: totals.points,
+        penalties: totals.ns * (config.noShootPenalty ?? 0) + totals.pen * (config.proceduralPenalty ?? 0),
+        hits: totals.a + totals.c + totals.d,
+        shots: totals.shots,
+        firearm,
+        notes: achievedClass && percent !== undefined ? [`Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})`, notes].filter(Boolean).join(' · ') : notes,
+        scoringMode: scoreMode,
+        ...(config.classifier ? { division, powerFactor } : {}),
+        zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
+        stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
+      })} />
+    </>
+  );
+
+  // Boxes for one string, or for the whole course in end-of-course scoring.
+  const zoneBoxes = (entry: Entry, rounds: number, change: (key: keyof Entry, value: string) => void) => (
+    <View style={styles.zoneRow}>
+      {(['a', 'c', 'd', 'm'] as const).map((zone) => (
+        <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, rounds)} onChangeText={(value) => change(zone, value)} />
+      ))}
+      {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={entry.ns} onChangeText={(value) => change('ns', value)} /> : null}
+      {config.proceduralPenalty ? <WorksheetField compact label="PEN" placeholder="0" value={entry.pen} onChangeText={(value) => change('pen', value)} /> : null}
+    </View>
+  );
+  const multiString = config.stages.length > 1;
+
+  if (config.classifier) {
+    return (
+      <View style={styles.inlineWorksheet}>
+        <Card style={styles.scorecardCard}>
+          <Text style={styles.totalsTitle}>Scorecard</Text>
+          <View style={styles.dropdownRow}>
+            <Dropdown label="Division" value={division} options={[...classifierDivisions]} onChange={(option) => updateClassifierSettings(option, hhfs)} />
+            <Dropdown label="Power factor" value={powerFactor} options={majorAllowed ? ['Major', 'Minor'] : ['Minor']} onChange={(option) => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option as PowerFactor })} />
+          </View>
+          <Text style={styles.scoreModeHint}>{majorAllowed ? '' : `${division} scores minor only. `}Points: A {values.a} · C {values.c} · D {values.d}.</Text>
+          {multiString ? (
+            <>
+              <Text style={styles.guidanceHeading}>How do you want to score?</Text>
+              <View style={styles.scoreModeRow}>
+                {(['String by string', 'End of course'] as const).map((mode) => (
+                  <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
+                ))}
+              </View>
+              <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.</Text>
+            </>
+          ) : null}
+          {strings.map((string, index) => {
+            const stage = config.stages[index]!;
+            const row = calculated[index]!;
+            const entry = entries[index]!;
+            const roundMismatch = row.shots !== stage.rounds;
+            return (
+              <View key={`${string.title}-${index}`} style={styles.scorecardString}>
+                {multiString ? <Text style={styles.inlineStringTitle}>{string.title} · {stage.rounds} rounds</Text> : null}
+                <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+                {scoreMode === 'String by string' ? (
+                  <>
+                    {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value))}
+                    <View style={styles.stageMetrics}>
+                      <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} {config.countLabel ?? 'shots'}</Text>
+                      <Text style={styles.stageMetric}>{row.points} pts</Text>
+                      <Text style={styles.stageMetric}>HF {row.timeSeconds ? row.hitFactor.toFixed(3) : '—'}</Text>
+                    </View>
+                    {roundMismatch ? <Text style={styles.warningText}>A, C, D and M must total {stage.rounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
+                  </>
+                ) : <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text>}
+              </View>
+            );
+          })}
+          {scoreMode === 'End of course' ? (
+            <View style={styles.scorecardString}>
+              <Text style={styles.inlineStringTitle}>All {config.totalRounds} rounds</Text>
+              <Text style={styles.scoreModeHint}>Enter the combined totals from all strings.</Text>
+              {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })))}
+              <View style={styles.stageMetrics}>
+                <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? 'shots'}</Text>
+                <Text style={styles.stageMetric}>{totals.points} pts</Text>
+                <Text style={styles.stageMetric}>HF {totals.time ? overallHitFactor.toFixed(3) : '—'}</Text>
+              </View>
+              {endShots !== config.totalRounds ? <Text style={styles.warningText}>A, C, D and M must total {config.totalRounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
+            </View>
+          ) : null}
+        </Card>
+        {resultCards}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.inlineWorksheet}>
       {config.stages.length > 1 ? (
@@ -575,105 +739,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         </Card>
       ) : null}
 
-      <Card style={styles.totalsCard}>
-        <Text style={styles.totalsTitle}>{config.classifier ? 'Stage totals' : 'Assessment totals'}</Text>
-        <View style={styles.totalZones}>
-          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
-        </View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>
-        {config.passHitFactor ? (
-          <View style={styles.totalLine}>
-            <Text style={styles.totalLabel}>Assessment result</Text>
-            <Text style={overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? styles.passResult : styles.failResult}>
-              {!totals.time ? 'Pending' : overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? 'PASS' : 'FAIL'}
-            </Text>
-          </View>
-        ) : null}
-      </Card>
-      {config.classifier ? (
-        <Card style={styles.guidanceCard}>
-          <Text style={styles.totalsTitle}>Classification</Text>
-          <Text style={styles.scoreModeHint}>Your class is your hit factor as a percentage of this stage’s High Hit Factor (HHF) for your division.</Text>
-          <Text style={styles.guidanceHeading}>Division</Text>
-          <View style={styles.scoreModeRow}>
-            {classifierDivisions.map((option) => (
-              <Pressable key={option} onPress={() => updateClassifierSettings(option, hhfs)}><Pill active={division === option}>{option}</Pill></Pressable>
-            ))}
-          </View>
-          <Text style={styles.guidanceHeading}>Power factor</Text>
-          {majorAllowed ? (
-            <View style={styles.scoreModeRow}>
-              {(['Major', 'Minor'] as const).map((option) => (
-                <Pressable key={option} onPress={() => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option })}><Pill active={powerFactor === option}>{option}</Pill></Pressable>
-              ))}
-            </View>
-          ) : null}
-          <Text style={styles.scoreModeHint}>{majorAllowed ? '' : `${division} scores minor only. `}Points: A {values.a} · C {values.c} · D {values.d}. The strings above update when you change these.</Text>
-          <WorksheetField label={`${division} HHF for this stage`} placeholder="e.g. 9.8835" value={hhfText} onChangeText={(value) => updateClassifierSettings(division, { ...hhfs, [hhfKey]: value })} />
-          <Text style={styles.scoreModeHint}>{usingDefault ? `Preloaded: ${classifierHhfSourceByStage[drill.stageNumber ?? ''] ?? classifierHhfSource}. Type a different value if USPSA has updated it.` : defaultHhf === undefined ? 'No preloaded HHF for this stage. Enter it from uspsa.org/classifiers.' : 'Using your entered HHF.'}</Text>
-          {customHhf !== undefined && defaultHhf !== undefined ? (
-            <Pressable onPress={() => { const next = { ...hhfs }; delete next[hhfKey]; updateClassifierSettings(division, next); }}><Text style={styles.linkText}>Reset to the preloaded {defaultHhf}</Text></Pressable>
-          ) : null}
-          <Pressable onPress={() => Linking.openURL('https://uspsa.org/classifiers')}><Text style={styles.linkText}>Check the current HHF on uspsa.org/classifiers</Text></Pressable>
-          <View style={styles.totalLine}><Text style={styles.totalLabel}>Percent of HHF</Text><Text style={styles.totalValue}>{percent === undefined ? '—' : `${percent.toFixed(2)}%`}</Text></View>
-          <View style={styles.totalLine}><Text style={styles.totalLabel}>Class</Text><Text style={achievedClass ? styles.totalAccent : styles.totalValue}>{achievedClass ? `${achievedClass.label} · ${achievedClass.name}` : highHitFactor > 0 ? 'Enter a raw time' : 'Enter the HHF'}</Text></View>
-          {classCutoffs.map((cutoff) => <Text key={cutoff.label} style={[styles.guidanceText, achievedClass?.label === cutoff.label && styles.activeClass]}>{cutoff.label}: {cutoff.range}</Text>)}
-        </Card>
-      ) : null}
-      {drill.id === 'imported-ibx-standard' ? (
-        <Card style={styles.guidanceCard}>
-          <Text style={styles.totalsTitle}>Performance classification</Text>
-          <View style={styles.totalLine}><Text style={styles.totalLabel}>Current result</Text><Text style={ibxClassification ? styles.passResult : styles.totalValue}>{ibxClassification ?? 'Pending'}</Text></View>
-          <Text style={styles.guidanceText}>Expert: 5.50+ hit factor</Text>
-          <Text style={styles.guidanceText}>Advanced: 4.50–5.49 hit factor</Text>
-          <Text style={styles.guidanceText}>Intermediate: 3.00–4.49 hit factor</Text>
-          <Text style={styles.guidanceText}>Novice: below 3.00 hit factor</Text>
-        </Card>
-      ) : null}
-      {config.passHitFactor ? (
-        <Card style={styles.guidanceCard}>
-          <Text style={styles.totalsTitle}>Assessment standard</Text>
-          <Text style={styles.guidanceText}>Pass: {config.passHitFactor.toFixed(1)} hit factor or higher</Text>
-          {config.missIsAutomaticFailure ? <Text style={styles.guidanceText}>Any miss is an automatic failure.</Text> : null}
-        </Card>
-      ) : null}
-      {guidance ? (
-        <>
-          <Card style={styles.guidanceCard}>
-            <Text style={styles.totalsTitle}>Performance classifications</Text>
-            <Text style={styles.guidanceHeading}>Day standards</Text>
-            {guidance.day.map((standard) => <Text key={standard} style={styles.guidanceText}>{standard}</Text>)}
-            <Text style={styles.guidanceHeading}>Night standards</Text>
-            {guidance.night.map((standard) => <Text key={standard} style={styles.guidanceText}>{standard}</Text>)}
-          </Card>
-          <Card style={styles.guidanceCard}>
-            <Text style={styles.totalsTitle}>Course options</Text>
-            <Text style={styles.guidanceHeading}>Easy mode</Text>
-            <Text style={styles.guidanceText}>{guidance.easy}</Text>
-            <Text style={styles.guidanceHeading}>Hard mode</Text>
-            <Text style={styles.guidanceText}>{guidance.hard}</Text>
-          </Card>
-        </>
-      ) : null}
-      <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
-      <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
-      {!complete ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a raw time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label={config.classifier ? 'Save stage result' : 'Save assessment'} onPress={() => onSave({
-        drillId: drill.id,
-        timeSeconds: totals.time,
-        points: totals.points,
-        penalties: totals.ns * (config.noShootPenalty ?? 0) + totals.pen * (config.proceduralPenalty ?? 0),
-        hits: totals.a + totals.c + totals.d,
-        shots: totals.shots,
-        firearm,
-        notes: achievedClass && percent !== undefined ? [`Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})`, notes].filter(Boolean).join(' · ') : notes,
-        scoringMode: scoreMode,
-        ...(config.classifier ? { division, powerFactor } : {}),
-        zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
-        stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
-      })} />
+      {resultCards}
     </View>
   );
 }
@@ -825,6 +891,29 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
   );
 }
 
+function Dropdown({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (option: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const fixed = options.length < 2;
+  return (
+    <View style={styles.dropdown}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open, disabled: fixed }} disabled={fixed} onPress={() => setOpen((current) => !current)} style={[styles.input, styles.dropdownBox]}>
+        <Text style={styles.dropdownValue}>{value}</Text>
+        {fixed ? null : <Ionicons color={colors.accent} name={open ? 'chevron-up' : 'chevron-down'} size={18} />}
+      </Pressable>
+      {open ? (
+        <View style={styles.dropdownList}>
+          {options.map((option) => (
+            <Pressable key={option} onPress={() => { onChange(option); setOpen(false); }} style={({ pressed }) => [styles.dropdownOption, pressed && styles.dropdownPressed]}>
+              <Text style={[styles.dropdownOptionText, option === value && styles.accent]}>{option}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function WorksheetField({ label, compact = false, textKeyboard = false, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
   return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={textKeyboard ? 'default' : 'decimal-pad'} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
 }
@@ -856,6 +945,16 @@ const styles = StyleSheet.create({
   scoring: { color: colors.muted, fontSize: 11, fontWeight: '800', textAlign: 'center' },
   stageCard: { gap: 12 }, stageHeader: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   inlineWorksheet: { gap: 10 },
+  scorecardCard: { gap: 10 },
+  scorecardString: { borderTopColor: colors.border, borderTopWidth: 1, gap: 10, marginTop: 4, paddingTop: 12 },
+  dropdownRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 10 },
+  dropdown: { flex: 1, gap: 5 },
+  dropdownBox: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  dropdownValue: { color: colors.text, fontSize: 15 },
+  dropdownList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
+  dropdownOption: { paddingHorizontal: 11, paddingVertical: 10 },
+  dropdownPressed: { backgroundColor: colors.accentSoft },
+  dropdownOptionText: { color: colors.text, fontSize: 15 },
   inlineStageCard: { gap: 0, padding: 0, overflow: 'hidden' },
   inlineCourseRow: { alignItems: 'stretch', flexDirection: 'row', gap: 10, padding: 14 },
   inlineCourseContent: { flex: 1, gap: 7 },
