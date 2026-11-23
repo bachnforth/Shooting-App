@@ -13,8 +13,7 @@ New to programming: explain jargon in plain words, do all the work, and ask only
 
 ## Where things stand (2026-11-23)
 - Classifiers: 65 items approved (see `HANDOVER.md`). The 03, 06, 08, 09, 13, 18-25 series and 99-10 are done; 11 classifier stages are
-  still to rebuild (the remaining 99 stages: 99-08, 99-11, 99-12, 99-13, 99-19, 99-42, 99-46, 99-57, 99-62, and any others listed as not
-  rebuilt in `HANDOVER.md`).
+  still to rebuild, all in the 99-series: 99-08, 99-11, 99-12, 99-13, 99-19, 99-28, 99-42, 99-46, 99-53, 99-57, 99-62.
 - Open checklist 1, `DOTTED_LINES_REVIEW.md` (do this first): dotted aim lines are KEPT on the 25-series; each stage is tidied.
   Done: 18-09, 25-01, 25-02, 25-05, 25-06. Next: 25-07, then 25-08, 25-09.
 - Open checklist 2, `MIRRORED_REVIEW.md` (resume after checklist 1): mirrored stages shown one at a time against the mirrored-stage rule.
