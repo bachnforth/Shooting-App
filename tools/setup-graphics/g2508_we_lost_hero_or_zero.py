@@ -44,7 +44,9 @@ whole = s.img.crop((0, 0, s.img.width, s.H - 40))
 # ---- enlarged: T1, T2, T3 at the wall ----
 e = Scene(565, 52, 393, 400, 'Targets at the wall, enlarged', YO=18)
 e.dashed((-3.4, 20), (5.6, 20), col=(150, 160, 154, 200))
-e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.8, 2, 20); e.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=T3_BACK)
+e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2')
+t3 = dict(cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=T3_BACK)
+e.target(3, 20, 'T3', **t3); e.wall(2, 14.8, 2, 20); e.target(3, 20, None, shadow=False, **t3)   # the wall hides the part of T3's shadow behind it
 for x_ in (-1,): e.dashed((x_, 19.9), (x_, 16.6))
 e.dashed((1, 19.9), (1, 18.3))
 # T3's legs run straight down to the row line like T1's and T2's (user, 2026-11-23), so its guide starts at its left leg's foot.
