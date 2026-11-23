@@ -29,7 +29,7 @@ ORDER = ['T4', 'T3', 'T7', 'T6', 'T5', 'T1/T2']
 # ---------------- whole stage ----------------
 o = Scene(840, 16, 415, 780)
 o.grid(-12, 16, -4, 52)
-o.area(AREA); o.label((2, 7.2), 'Shooting', size=12, col=gray); o.label((2, 5.4), 'area', size=12, col=gray)
+o.area(AREA); o.label((2.0, 2.8), 'Shooting', size=11, col=gray); o.label((2.0, 1.1), 'area', size=11, col=gray)   # below the left wall, fully inside the area
 aim(o, T['T1/T2'][0], 12)
 for w in WALLS: o.wall(*w, h=6, a=70, shadow=False)
 draw_targets(o, ORDER)
@@ -40,11 +40,11 @@ o.dashed((-8, 29), (0, 29)); o.dashed((-8, 49), (0, 49))
 o.arrow((-12.4, 29.2), (-12.4, 48.8)); o.label((-12.8, 39), '20 ft', 'rm', size=18)
 o.dashed((-9.9, 29), (-12.7, 29)); o.dashed((-9.9, 49), (-12.7, 49))
 o.dashed((-8, 29), (-8, 27.3)); o.dashed((0, 29), (0, 27.3)); o.arrow((-7.9, 27.6), (-0.1, 27.6)); o.label((-4, 26.6), '8 ft', size=18)
-o.d.text((14, o.H - 16), 'Dotted line: the T1/T2 stack points at the front left corner.', font=F(15), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Dotted line shows where the T1/T2 stack points.', font=F(15), fill=gray, anchor='lm')
 # ---------------- near area, enlarged ----------------
-e = Scene(850, 22, 345, 780, 'Near area, enlarged', YO=-3)
+e = Scene(830, 22, 345, 780, 'Near area, enlarged', YO=-3)
 e.grid(-14, 16, -4, 28)
-e.area(AREA); e.label((2, 7.2), 'Shooting', size=14, col=gray); e.label((2, 5.4), 'area', size=14, col=gray)
+e.area(AREA); e.label((2.3, 2.6), 'Shooting', size=14, col=gray); e.label((2.3, 1.4), 'area', size=14, col=gray)
 aim(e, T['T1/T2'][0], 12)
 for w in WALLS: e.wall(*w, h=6, a=70, shadow=False)
 e.dashed((5, 24), (5, 26.0)); e.dashed((13, 24), (13, 26.0)); e.arrow((5.1, 25.6), (12.9, 25.6)); 
@@ -65,5 +65,4 @@ e.dashed((-8, 12), (-8, 10.2)); e.dashed((-10, 12), (-10, 10.2)); e.arrow((-9.9,
 for xx in (3, 5, 7): e.dashed((xx, 24), (xx, 23.2))
 e.arrow((3.1, 23.6), (4.9, 23.6), sz=8); tag(e, (4.0, 24.7), '2 ft', size=16)
 e.arrow((5.1, 23.6), (6.9, 23.6), sz=8); tag(e, (6.0, 24.7), '2 ft', size=16)
-e.d.text((14, e.H - 16), 'Dimensions to T3 and T4 (and the 33 ft line) are on the drawing above.', font=F(15), fill=gray, anchor='lm')
-stack([o.img, e.img], 'assets/ui/uspsa-25-06-setup.png')
+stack([o.img, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-06-setup.png')
