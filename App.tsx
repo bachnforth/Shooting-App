@@ -19,8 +19,7 @@ import {
   View,
 } from 'react-native';
 
-import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionDivision, sessionMetric } from './src/analytics';
-import { classifierDivisions } from './src/classification';
+import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest } from './src/analytics';
 import {
   Card,
   Eyebrow,
@@ -31,6 +30,7 @@ import {
   SectionTitle,
 } from './src/components/Ui';
 import { ScoringCard, SetupNotesCard } from './src/components/ClassifierInfo';
+import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
 import { FiftyRoundWorksheet, InlineFiftyRoundWorksheet, InlineParTimeWorksheet } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
@@ -792,7 +792,7 @@ function DrillDetail({
             </>
           )}
           <SectionTitle title="Your progress" />
-          {history.length ? <ProgressChart drill={drill} sessions={history} /> : (
+          {history.length ? <ProgressTrend drill={drill} sessions={history} /> : (
             <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save two results to see a trend.' : 'Log this drill twice to begin seeing a trend.'}</Text></Card>
           )}
           <SafetyNote compact />
@@ -1006,52 +1006,6 @@ function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onCl
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
-  );
-}
-
-// Bars for up to the last eight results, scaled to their own best.
-function ChartBars({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
-  const visible = sessions.slice(-8);
-  const metrics = visible.map((session) => sessionMetric(session, drill));
-  const max = Math.max(...metrics, 1);
-  return (
-    <>
-      <View style={styles.chart}>
-        {visible.map((session, index) => {
-          const metric = metrics[index] ?? 0;
-          return (
-            <View key={session.id} style={styles.chartColumn}>
-              <Text style={styles.chartValue}>{drill.scoring === 'Time' ? metric.toFixed(1) : drill.scoring === 'Hit Factor' ? metric.toFixed(2) : metric.toFixed(0)}</Text>
-              <View style={[styles.chartBar, { height: Math.max(10, (metric / max) * 100) }]} />
-              <Text style={styles.chartDate}>{formatShortDate(session.completedAt)}</Text>
-            </View>
-          );
-        })}
-      </View>
-      <Text style={styles.chartHint}>{drill.scoring === 'Time' ? 'Lower is better' : 'Higher is better'} · Last {visible.length} {visible.length === 1 ? 'result' : 'results'}</Text>
-    </>
-  );
-}
-
-// Classifier results get one row of bars per division, since hit factors from different divisions do not compare.
-function ProgressChart({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
-  if (drill.collection !== 'Classifier') return <Card><ChartBars drill={drill} sessions={sessions} /></Card>;
-  const order = (division: string) => { const index = (classifierDivisions as readonly string[]).indexOf(division); return index < 0 ? 99 : index; };
-  const groups = new Map<string, TrainingSession[]>();
-  sessions.forEach((session) => {
-    const division = sessionDivision(session) ?? 'Division not saved';
-    groups.set(division, [...(groups.get(division) ?? []), session]);
-  });
-  const rows = [...groups.entries()].sort((x, y) => order(x[0]) - order(y[0]));
-  return (
-    <Card style={styles.chartGroups}>
-      {rows.map(([division, divisionSessions], index) => (
-        <View key={division} style={index > 0 ? styles.chartGroupDivider : undefined}>
-          <Text style={styles.chartGroupTitle}>{division}</Text>
-          <ChartBars drill={drill} sessions={divisionSessions} />
-        </View>
-      ))}
-    </Card>
   );
 }
 
@@ -1325,13 +1279,4 @@ const styles = StyleSheet.create({
   targetPreview: { borderRadius: 14, height: 210, marginBottom: 12, width: '100%' },
   choiceLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 8 },
   choiceWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
-  chart: { alignItems: 'flex-end', flexDirection: 'row', gap: 7, height: 145, justifyContent: 'space-around' },
-  chartColumn: { alignItems: 'center', flex: 1, justifyContent: 'flex-end' },
-  chartValue: { color: colors.muted, fontSize: 9, marginBottom: 4 },
-  chartBar: { backgroundColor: colors.accent, borderRadius: 5, maxWidth: 28, minWidth: 12, width: '75%' },
-  chartDate: { color: colors.muted, fontSize: 8, marginTop: 6 },
-  chartHint: { color: colors.muted, fontSize: 10, marginTop: 15, textAlign: 'center' },
-  chartGroups: { gap: 16 },
-  chartGroupDivider: { borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 14 },
-  chartGroupTitle: { color: colors.accent, fontSize: 11, fontWeight: '900', letterSpacing: 0.8, marginBottom: 8, textTransform: 'uppercase' },
 });

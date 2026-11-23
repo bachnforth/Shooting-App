@@ -1,0 +1,217 @@
+import { useState } from 'react';
+import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { formatShortDate, sessionDivision, sessionMetric } from '../analytics';
+import { classCutoffs, classFromPercent, classifierDivisions } from '../classification';
+import { classifierHhf } from '../data/classifierHhf';
+import { colors } from '../theme';
+import { Drill, TrainingSession } from '../types';
+
+// "Your progress": a small table (latest, best, last-five average) and a line chart of the results over time.
+// Classifiers plot percent of HHF, one line per division, with hairlines where each class starts; other entries
+// plot their own measure. Drawn with plain views (no chart library), so it works the same on the web and the phone.
+
+// Chart-palette blue, orange and aqua (then yellow, magenta, green, violet, red), stepped for a dark surface and
+// checked for colorblind separation on the app's card color. Divisions take them in division order on each stage.
+const seriesColors = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#0ca30c', '#9085e9', '#e66767'];
+const MAX_RUNS = 15;
+const CHART_HEIGHT = 210;
+const PAD = { left: 38, right: 28, top: 10, bottom: 22 };
+
+type Point = { session: TrainingSession; value: number; series: string; hhf?: number };
+type Series = { name: string; color: string; points: Point[] };
+
+// The HHF a classifier result was measured against: the one saved in its class note, else the preloaded value.
+function hhfFor(session: TrainingSession, drill: Drill, division: string) {
+  const saved = Number(session.notes.match(/HHF ([\d.]+)/)?.[1]);
+  return saved > 0 ? saved : classifierHhf[drill.stageNumber ?? '']?.[division];
+}
+
+function buildSeries(drill: Drill, sessions: TrainingSession[]): Series[] {
+  const isClassifier = drill.collection === 'Classifier';
+  const points: Point[] = [];
+  sessions.forEach((session) => {
+    const metric = sessionMetric(session, drill);
+    if (!isClassifier) { points.push({ session, value: metric, series: drill.name }); return; }
+    const division = sessionDivision(session);
+    const hhf = division ? hhfFor(session, drill, division) : undefined;
+    if (division && hhf && session.timeSeconds) points.push({ session, value: (metric / hhf) * 100, series: division, hhf });
+  });
+  const order = (name: string) => { const index = (classifierDivisions as readonly string[]).indexOf(name); return index < 0 ? 99 : index; };
+  const names = [...new Set(points.map((point) => point.series))].sort((a, b) => order(a) - order(b));
+  return names.map((name, index) => ({ name, color: seriesColors[index % seriesColors.length]!, points: points.filter((point) => point.series === name) }));
+}
+
+export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
+  const [width, setWidth] = useState(0);
+  const [selected, setSelected] = useState<string>();
+  const isClassifier = drill.collection === 'Classifier';
+  const lowerIsBetter = drill.scoring === 'Time';
+  const series = buildSeries(drill, sessions);
+  const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : drill.scoring === 'Time' ? `${value.toFixed(2)}s` : drill.scoring === 'Hit Factor' ? value.toFixed(2) : drill.scoring === 'Pass/Fail' ? (value === 1 ? 'Pass' : 'Needs work') : `${Math.round(value)} pts`;
+  const better = (a: number, b: number) => lowerIsBetter ? (a < b ? a : b) : (a > b ? a : b);
+
+  const summary = series.map((line) => {
+    const values = line.points.map((point) => point.value);
+    const lastFive = values.slice(-5);
+    return {
+      line,
+      latest: values[values.length - 1]!,
+      best: values.reduce(better),
+      average: lastFive.reduce((sum, value) => sum + value, 0) / lastFive.length,
+      passes: lastFive.filter((value) => value === 1).length,
+      lastFiveCount: lastFive.length,
+    };
+  });
+  const classLetter = (percent: number) => isClassifier ? classFromPercent(percent).label : '';
+
+  // Runs are spaced evenly in the order they were shot (dates are on the axis and in the tap box).
+  const shown = series.flatMap((line) => line.points).sort((a, b) => a.session.completedAt.localeCompare(b.session.completedAt)).slice(-MAX_RUNS);
+  const shownIds = new Set(shown.map((point) => point.session.id));
+  const values = shown.map((point) => point.value);
+  const plotWidth = Math.max(0, width - PAD.left - PAD.right);
+  const plotHeight = CHART_HEIGHT - PAD.top - PAD.bottom;
+  let low = Math.min(...values); let high = Math.max(...values);
+  if (isClassifier) { low = Math.min(30, Math.floor(low / 10) * 10); high = Math.max(100, Math.ceil(high / 10) * 10); }
+  else { const span = Math.max(high - low, Math.abs(high) * 0.1, 0.5); low = Math.max(0, low - span * 0.25); high += span * 0.25; }
+  const xOf = (point: Point) => PAD.left + (shown.length > 1 ? (shown.indexOf(point) / (shown.length - 1)) * plotWidth : plotWidth / 2);
+  const yOf = (value: number) => PAD.top + ((high - value) / (high - low)) * plotHeight;
+  const ticks = isClassifier
+    ? [...classCutoffs].filter((cutoff) => cutoff.minimum > 0).reverse().map((cutoff) => ({ value: cutoff.minimum, left: `${cutoff.minimum}%`, right: cutoff.label }))
+    : [high - (high - low) * 0.2, (high + low) / 2, low + (high - low) * 0.2].map((value) => ({ value, left: drill.scoring === 'Time' ? value.toFixed(1) : drill.scoring === 'Hit Factor' ? value.toFixed(1) : String(Math.round(value)), right: '' }));
+  const pick = shown.find((point) => point.session.id === selected);
+  const pickLine = pick ? series.find((line) => line.name === pick.series) : undefined;
+  const passFail = drill.scoring === 'Pass/Fail';
+
+  const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
+
+  return (
+    <View style={styles.card}>
+      {isClassifier ? <Text style={styles.eyebrow}>Percent of HHF</Text> : null}
+      <View style={styles.table}>
+        <View style={styles.row}>
+          {isClassifier ? <Text style={[styles.head, styles.nameCell]}>Division</Text> : null}
+          <Text style={styles.head}>Latest</Text>
+          <Text style={styles.head}>{passFail ? 'Passes (last 5)' : 'Best'}</Text>
+          {passFail ? null : <Text style={styles.head}>Last 5 avg</Text>}
+        </View>
+        {summary.map(({ line, latest, best, average, passes, lastFiveCount }) => (
+          <View key={line.name} style={[styles.row, styles.rowLine]}>
+            {isClassifier ? (
+              <View style={[styles.nameCell, styles.nameRow]}>
+                <View style={[styles.key, { backgroundColor: line.color }]} />
+                <Text style={styles.cellText}>{line.name}</Text>
+              </View>
+            ) : null}
+            <Text style={styles.cell}>{format(latest)}{isClassifier ? <Text style={styles.classText}> {classLetter(latest)}</Text> : null}</Text>
+            <Text style={styles.cell}>{passFail ? `${passes} of ${lastFiveCount}` : format(best)}{isClassifier ? <Text style={styles.classText}> {classLetter(best)}</Text> : null}</Text>
+            {passFail ? null : <Text style={styles.cell}>{format(average)}</Text>}
+          </View>
+        ))}
+      </View>
+
+      {passFail ? null : (
+        <View onLayout={onLayout} style={styles.chart}>
+          {width > 0 ? (
+            <>
+              {ticks.map((tick) => (
+                <View key={tick.left} pointerEvents="none" style={[styles.gridLine, { left: PAD.left, top: yOf(tick.value), width: plotWidth }]}>
+                  <Text style={[styles.tick, styles.tickLeft]}>{tick.left}</Text>
+                  {tick.right ? <Text style={[styles.tick, styles.tickRight]}>{tick.right}</Text> : null}
+                </View>
+              ))}
+              <View pointerEvents="none" style={[styles.baseLine, { left: PAD.left, top: PAD.top + plotHeight, width: plotWidth }]} />
+              <Text style={[styles.tick, { left: PAD.left - 10, top: PAD.top + plotHeight + 6 }]}>{formatShortDate(shown[0]!.session.completedAt)}</Text>
+              {shown.length > 1 ? <Text style={[styles.tick, styles.dateRight, { right: PAD.right - 10, top: PAD.top + plotHeight + 6 }]}>{formatShortDate(shown[shown.length - 1]!.session.completedAt)}</Text> : null}
+              {pick ? <View pointerEvents="none" style={[styles.guide, { left: xOf(pick), top: PAD.top, height: plotHeight }]} /> : null}
+              {series.map((line) => {
+                const points = line.points.filter((point) => shownIds.has(point.session.id)).map((point) => shown.find((item) => item.session.id === point.session.id)!);
+                return points.slice(1).map((point, index) => {
+                  const from = points[index]!;
+                  const x1 = xOf(from); const y1 = yOf(from.value); const x2 = xOf(point); const y2 = yOf(point.value);
+                  const length = Math.hypot(x2 - x1, y2 - y1);
+                  return (
+                    <View
+                      key={`${line.name}-${point.session.id}`}
+                      pointerEvents="none"
+                      style={[styles.segment, { backgroundColor: line.color, left: (x1 + x2) / 2 - length / 2, top: (y1 + y2) / 2 - 1, width: length, transform: [{ rotate: `${Math.atan2(y2 - y1, x2 - x1)}rad` }] }]}
+                    />
+                  );
+                });
+              })}
+              {series.map((line) => line.points.filter((point) => shownIds.has(point.session.id)).map((point) => {
+                const shownPoint = shown.find((item) => item.session.id === point.session.id)!;
+                const active = selected === point.session.id;
+                return (
+                  <Pressable
+                    accessibilityLabel={`${formatShortDate(point.session.completedAt)}, ${isClassifier ? line.name + ', ' : ''}${format(point.value)}`}
+                    accessibilityRole="button"
+                    hitSlop={10}
+                    key={point.session.id}
+                    onPress={() => setSelected(active ? undefined : point.session.id)}
+                    style={[styles.dot, { backgroundColor: line.color, left: xOf(shownPoint) - 6, top: yOf(point.value) - 6 }, active && styles.dotActive]}
+                  />
+                );
+              }))}
+              {pick && pickLine ? (
+                <View pointerEvents="none" style={[styles.tip, { left: Math.min(Math.max(xOf(pick) - 80, 0), Math.max(0, width - 164)), top: Math.max(0, yOf(pick.value) - 92) }]}>
+                  <Text style={styles.tipTitle}>{formatShortDate(pick.session.completedAt)}{isClassifier ? ` · ${pickLine.name}` : ''}</Text>
+                  <Text style={styles.tipText}>{format(pick.value)}{isClassifier ? ` · Class ${classLetter(pick.value)}` : ''}</Text>
+                  {isClassifier ? <Text style={styles.tipMuted}>HF {sessionMetric(pick.session, drill).toFixed(2)}{pick.session.timeSeconds ? ` · ${pick.session.timeSeconds.toFixed(2)} s` : ''}</Text> : null}
+                </View>
+              ) : null}
+            </>
+          ) : null}
+        </View>
+      )}
+
+      {series.length > 1 ? (
+        <View style={styles.legend}>
+          {series.map((line) => (
+            <View key={line.name} style={styles.nameRow}>
+              <View style={[styles.key, { backgroundColor: line.color }]} />
+              <Text style={styles.legendText}>{line.name}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <Text style={styles.caption}>
+        {passFail ? 'Your latest result and how many of your last five passed.'
+          : `${isClassifier ? 'Each line is where a class starts. ' : lowerIsBetter ? 'Lower is better. ' : ''}Tap a dot to see that run.${shown.length < sessions.length ? ` Showing the last ${MAX_RUNS} runs.` : ''}`}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 16, borderWidth: 1, padding: 14 },
+  eyebrow: { color: colors.accent, fontSize: 10, fontWeight: '900', letterSpacing: 0.8, marginBottom: 8, textTransform: 'uppercase' },
+  table: { gap: 0 },
+  row: { alignItems: 'center', flexDirection: 'row', paddingVertical: 6 },
+  rowLine: { borderTopColor: colors.border, borderTopWidth: 1 },
+  head: { color: colors.muted, flex: 1, fontSize: 10, fontWeight: '800', letterSpacing: 0.6, textAlign: 'right', textTransform: 'uppercase' },
+  nameCell: { flex: 1.2, textAlign: 'left' },
+  nameRow: { alignItems: 'center', flexDirection: 'row', gap: 7 },
+  key: { borderRadius: 2, height: 3, width: 14 },
+  cellText: { color: colors.text, fontSize: 13, fontWeight: '800' },
+  cell: { color: colors.text, flex: 1, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '800', textAlign: 'right' },
+  classText: { color: colors.muted, fontSize: 11, fontWeight: '700' },
+  chart: { height: CHART_HEIGHT, marginTop: 12, position: 'relative' },
+  gridLine: { backgroundColor: colors.border, height: 1, position: 'absolute' },
+  baseLine: { backgroundColor: colors.border, height: 1, position: 'absolute' },
+  tick: { color: colors.muted, fontSize: 10, position: 'absolute' },
+  tickLeft: { right: '100%', marginRight: 6, top: -7 },
+  tickRight: { left: '100%', marginLeft: 6, top: -7 },
+  dateRight: { textAlign: 'right' },
+  guide: { backgroundColor: colors.muted, opacity: 0.5, position: 'absolute', width: 1 },
+  segment: { borderRadius: 1, height: 2, position: 'absolute' },
+  dot: { borderColor: colors.surface, borderRadius: 6, borderWidth: 2, height: 12, position: 'absolute', width: 12 },
+  dotActive: { borderColor: colors.text },
+  tip: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 10, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 8, position: 'absolute', width: 160 },
+  tipTitle: { color: colors.text, fontSize: 12.5, fontWeight: '800' },
+  tipText: { color: colors.text, fontSize: 11.5, marginTop: 2 },
+  tipMuted: { color: colors.muted, fontSize: 11.5, marginTop: 2 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 6 },
+  legendText: { color: colors.text, fontSize: 12 },
+  caption: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 10 },
+});
