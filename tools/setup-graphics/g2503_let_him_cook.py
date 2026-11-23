@@ -32,7 +32,7 @@ o.arrow((7.6, 12.1), (7.6, 19.9)); o.label((8.0, 16), '8 ft', 'lm', size=20)
 o.d.text(o.U(18.9, 19.5), 'target row', font=F(14), fill=gray, anchor='rt')
 # T5: 24 ft along the line up from the strip's right edge
 o.arrow((22, 4.3), (22, 27.7)); o.label((22.4, 21), '24 ft', 'lm')
-o.d.ellipse((*(c - 5 for c in o.U(22, 28)), *(c + 5 for c in o.U(22, 28))), fill=amber)
+# No leg dot at T5 (user, 2026-11-23): the 24 ft arrow ends at its left leg, and the setup notes say which leg lines up.
 for xm in (1.25, 2.75): o.label((xm, 12), 'X', size=22)
 d = o.d
 # Caption: only what the drawing cannot show (T5's alignment is in the setup notes). Two lines, so the empty band is trimmed.
@@ -50,7 +50,6 @@ e.arrow((3.05, 18.7), (3.95, 18.7), sz=7); e.label((2.6, 18.7), '1 ft', 'rm', si
 e.arrow((4.05, 18.7), (4.95, 18.7), sz=7); e.label((5.4, 18.7), '1 ft', 'lm', size=20)
 e.arrow((4.05, 17.4), (7.95, 17.4)); e.label((6.6, 16.6), '4 ft')
 e.arrow((4.05, 16.1), (15.95, 16.1)); e.label((10, 15.2), '12 ft')
-for lx in (3, 5, 8, 16):  # the stand leg each measurement uses
-    c = e.U(lx, 20); e.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber)
-e.d.text((14, e.H - 16), 'Dots mark the stand leg each measurement starts or ends on.', font=F(15), fill=gray, anchor='lm')
+# No leg dots (user, 2026-11-23): the guides start at the measured legs, and the caption names which leg.
+e.d.text((14, e.H - 16), "Spacings run from the wall to each target's nearer stand leg.", font=F(15), fill=gray, anchor='lm')
 stack([o.img, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-03-setup.png')
