@@ -46,8 +46,15 @@ export function formatMetric(session: TrainingSession, drill: Drill) {
   }
 }
 
-export function personalBest(sessions: TrainingSession[], drill: Drill) {
-  const candidates = sessions.filter((session) => session.drillId === drill.id);
+// The division a classifier result was shot in. Results saved before divisions were stored carry it in their class note
+// ("Class C (47.17% of Limited HHF 7.6527)"); a result with neither counts for every division.
+export function sessionDivision(session: TrainingSession) {
+  return session.division ?? session.notes.match(/% of (.+?) HHF/)?.[1];
+}
+
+export function personalBest(sessions: TrainingSession[], drill: Drill, division?: string) {
+  const candidates = sessions.filter((session) => session.drillId === drill.id
+    && (!division || drill.collection !== 'Classifier' || !sessionDivision(session) || sessionDivision(session) === division));
   if (!candidates.length) return undefined;
   return candidates.reduce((best, current) => {
     const bestMetric = sessionMetric(best, drill);

@@ -77,7 +77,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
 ### Saving and History
 - [~] **D5. No confirmation after "Save stage result".** (Built 2026-11-23, in review: "Saved" message and cleared boxes.) Nothing on screen changes except the progress chart, and every box keeps
   its numbers, so it is easy to save the same run twice. Recommendation: a short "Saved" message and clear the boxes.
-- [ ] **D6. Personal best mixes divisions.** "Best 3.61" on the list and the Personal best tile compare hit factors from any
+- [~] **D6. Personal best mixes divisions.** (Built 2026-11-23, in review: best shown for the division chosen on the scorecard.) "Best 3.61" on the list and the Personal best tile compare hit factors from any
   division. The class and division are saved, but only as text in the result's notes. Recommendation: store the division with each
   result and show the best per division.
 - [~] **D7. Progress chart rounds hit factors to whole numbers** (Built 2026-11-23, in review: two decimals.) (3.61 shows as "4"). Recommendation: two decimals, as in History.
