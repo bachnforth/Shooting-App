@@ -86,7 +86,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   the official stage brief (PDF)".
 
 ### Classifiers list
-- [ ] **D9. Two different "Targets" controls sit one above the other:** "Group by: Targets" groups by how many targets, the
+- [x] **D9. Two different "Targets" controls sit one above the other:** (Done 2026-11-23: renamed "Target count".) "Group by: Targets" groups by how many targets, the
   "Targets" filter picks paper only or steel. Recommendation: rename the group option "Target count".
 - [-] **D10. The 11 stages not rebuilt yet** (User 2026-11-23: leave them as they are; the app will not go to new users until the design is finished.) (99-08, 99-11, 99-12, 99-13, 99-19, 99-28, 99-42, 99-46, 99-53, 99-57, 99-62)
   open to "Use the official USPSA stage diagram ...", "Scoring: Hit Factor" and a generic "Log a result" form with no round

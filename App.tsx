@@ -50,7 +50,7 @@ const skillAreas: Array<'All' | SkillArea> = ['All', 'Vision', 'Transitions', 'M
 const targetFormats: Array<'All targets' | TargetFormat> = ['All targets', 'Printable 8.5×11', 'USPSA/IPSC', 'IDPA'];
 const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as const;
 const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
-const classifierGroupings = ['Series', 'Movement', 'Targets'] as const;
+const classifierGroupings = ['Series', 'Movement', 'Target count'] as const;
 const interactiveTrexAssessments = [
   'uspsa-classifier-03-03',
   'uspsa-classifier-03-05',
@@ -470,7 +470,7 @@ function ClassifierLibrary({
       const movementName = drill.classifierMovement ?? 'Unclassified';
       return { key: movementName, label: `${movementName} stages`, order: movementName === 'Dynamic' ? 0 : 1 };
     }
-    if (grouping === 'Targets') {
+    if (grouping === 'Target count') {
       const total = drill.totalTargets ?? 0;
       return { key: String(total), label: `${total} targets`, order: total };
     }
