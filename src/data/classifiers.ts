@@ -621,7 +621,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     description: 'USPSA classifier 25-08. A 10-round, 50-point Comstock stage fired from inside a shooting area at five USPSA targets behind a long wall, with a hard cover on T1 and T3 and an upside-down T5 carrying a no-shoot.',
     rounds: 10,
     points: 50,
-    setupNotes: 'All targets except T5 are 5 feet high at the shoulders. T3\'s hard cover covers everything left of its A zone. Stage footprint: 18 ft wide by 35 ft deep; suggested minimum bay 20 ft by 40 ft.',
+    setupNotes: 'All targets except T5 are 5 feet high at the shoulders. T5 is upside down, with its shoulders 3 feet off the ground and the white no-shoot 7 inches above them. T1\'s and T2\'s stands touch. T3\'s hard cover covers everything left of its A zone. Stage footprint: 18 ft wide by 35 ft deep; suggested minimum bay 20 ft by 40 ft.',
   },
 };
 
