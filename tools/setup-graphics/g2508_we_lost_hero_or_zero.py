@@ -21,7 +21,10 @@ s.head((ax1, ay1), (ax0, ay0), light, 12)
 # guides behind the stands
 s.dashed((2, 20), (2, 29)); s.dashed((2, 29), (10, 29)); s.dashed((2, 29), (2, 34)); s.dashed((2, 34), (6, 34))
 s.target(7, 34, 'T4'); s.target(11, 29, 'T5', inverted=True, ns_white=True)
-s.target(-2, 20, 'T1', cover='diag'); s.target(0, 20, 'T2'); s.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=True)   # left leg 1 ft from the wall; crossbar even with T1's and T2's; legs straight down to the row line
+# T3 is turned to face the front right corner (12, 4) from (4, 20). Its stand (2 ft leg to leg, like T2's legs at -1 and +1) runs at right
+# angles to that, so its right (back) leg lands 2 x 8 / sqrt(8^2 + 16^2) = 0.89 ft further down range than its left leg (user, 2026-11-23).
+T3_BACK = 2 * 8 / math.hypot(8, 16)
+s.target(-2, 20, 'T1', cover='diag'); s.target(0, 20, 'T2'); s.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=T3_BACK)   # left leg 1 ft from the wall; crossbar even with T1's and T2's; front leg on the row line, back leg further down range
 s.wall(2, 4, 2, 20); s.wall(2, 4, 10, 4)
 # dimensions
 s.dashed((0, 0), (0, -1.9)); s.dashed((12, 0), (12, -1.9)); s.arrow((0.1, -1.6), (11.9, -1.6)); s.label((6, -3.2), '12 ft')
@@ -41,7 +44,7 @@ whole = s.img.crop((0, 0, s.img.width, s.H - 40))
 # ---- enlarged: T1, T2, T3 at the wall ----
 e = Scene(565, 52, 393, 400, 'Targets at the wall, enlarged', YO=18)
 e.dashed((-3.4, 20), (5.6, 20), col=(150, 160, 154, 200))
-e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.8, 2, 20); e.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=True)
+e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.8, 2, 20); e.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=T3_BACK)
 for x_ in (-1,): e.dashed((x_, 19.9), (x_, 16.6))
 e.dashed((1, 19.9), (1, 18.3))
 # T3's legs run straight down to the row line like T1's and T2's (user, 2026-11-23), so its guide starts at its left leg's foot.
