@@ -15,7 +15,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [x] 25-06 They All Count (dotted line kept; captions trimmed; T1/T2 stack canted)
 - [x] 25-07 Absolute Cinema (dotted lines kept; captions trimmed, barrel note moved to the setup notes)
 - [x] 25-08 We Lost Hero or Zero (dotted line kept; captions trimmed, leg dots removed, T3 with straight legs and turned)
-- [ ] 25-09 Descent Into Madness
+- [x] 25-09 Descent Into Madness (dotted lines kept; leg dots removed, captions in the usual form)
 
 ## Already done
 - [x] 18-09 I Miss That Kind of Clarity (2026-11-22, during the mirrored-stage review)
@@ -42,3 +42,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-23: 25-07 approved by the user and put in the app: caption "Dotted lines show where T3, T4 and T5 point."; the barrel caption moved into the setup notes ("The barrel stack only has to block the view of T3 from where T4 and T5 are shot."), empty band trimmed. Next: 25-08.
 - 2026-11-23: 25-08 approved by the user and put in the app: caption "Dotted line shows where T3 points."; stand-leg dots removed (close-up caption "Spacings run from the wall to each target's nearer stand leg."); T3's feet removed, legs straight, crossbar level with T1's and T2's, right leg further down range; T5's height and "T1's and T2's stands touch." moved into the setup notes. Next: 25-03 (remove its leg dots), then 25-09.
 - 2026-11-23: 25-03 (no dotted aim lines; leg dots only) approved by the user and put in the app: the four close-up dots and T5's leg dot removed, caption "Spacings run from the wall to each target's nearer stand leg.". Next: 25-09.
+- 2026-11-23: 25-09 approved by the user and put in the app: dotted lines kept; leg dots removed; captions "Dotted lines show where T1, T2, T3 and T4 point." and "Distances run to each target's left stand leg."; "Shoot from inside Box A." dropped. Checklist done. Next, per user: every aim line ends with an arrowhead.
