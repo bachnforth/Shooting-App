@@ -63,7 +63,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-25-07': {
     asset: require('../../assets/ui/uspsa-25-07-setup.png'),
-    aspectRatio: 0.475,
+    aspectRatio: 0.485,
   },
   'uspsa-classifier-25-06': {
     asset: require('../../assets/ui/uspsa-25-06-setup.png'),

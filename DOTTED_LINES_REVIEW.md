@@ -13,7 +13,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [x] 25-02 Look at Me I Am the Captain Now (dotted line kept; captions trimmed)
 - [x] 25-05 It's All Porta the Plan (dotted lines kept; captions trimmed)
 - [x] 25-06 They All Count (dotted line kept; captions trimmed; T1/T2 stack canted)
-- [ ] 25-07 Absolute Cinema
+- [x] 25-07 Absolute Cinema (dotted lines kept; captions trimmed, barrel note moved to the setup notes)
 - [ ] 25-08 We Lost Hero or Zero
 - [ ] 25-09 Descent Into Madness
 
@@ -39,3 +39,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-23: 25-06 proposed (not yet in the app): dotted line kept, caption reworded to "Dotted line shows where the T1/T2 stack points."; the close-up's cross-reference caption removed; "Shooting area" labels moved fully inside the area in both views (they crossed the left wall's edge).
 - 2026-11-23: 25-06 per user: the T1/T2 stack now uses the canted art facing the shooting area (new `make_cant_sprite('stack')` in scene.py: the upper target and its inverted no-shoot mapped onto the canted lower target), placed by the right end of its base 2 ft from the wall. Not yet in the app.
 - 2026-11-23: 25-06 approved by the user and put in the app. Next: 25-07.
+- 2026-11-23: 25-07 approved by the user and put in the app: caption "Dotted lines show where T3, T4 and T5 point."; the barrel caption moved into the setup notes ("The barrel stack only has to block the view of T3 from where T4 and T5 are shot."), empty band trimmed. Next: 25-08.
