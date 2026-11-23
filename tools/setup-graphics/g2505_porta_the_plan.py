@@ -50,7 +50,7 @@ o.dashed((16, 8), (18.0, 8)); o.dashed((16, 39), (18.0, 39)); o.arrow((17.6, 8.3
 o.dashed((12, 18), (12, 39), col=(150, 160, 154, 150)); o.arrow((12, 18.4), (12, 38.6)); tag(o, (12.0, 35.0), '21 ft', size=16)
 d = o.d
 d.text((14, o.H - 36), 'Dotted lines show where T1, T4, T5 and T6 point.', font=F(14), fill=gray, anchor='lm')
-d.text((14, o.H - 16), 'P1 and P4 are mini-poppers. T2 and T3 each have a no-shoot.', font=F(14), fill=gray, anchor='lm')
+d.text((14, o.H - 16), 'P1 and P4 are mini-poppers.', font=F(14), fill=gray, anchor='lm')
 # ---------------- shooting area and right-hand targets, enlarged ----------------
 e = Scene(620, 17, 70, 570, 'Shooting area, enlarged', YO=-14)
 base(e, ('T4', 'T5', 'T6'), poppers=False, back=False)
@@ -77,7 +77,7 @@ e.dashed((32, 4), (32, 8)); dim_v(e, 31.4, 4, 8, '4 ft', 'l', size=16)
 e.dashed((16, 4), (31.6, 4), col=(150, 160, 154, 150)); dim_h(e, 16, 32, 2.6, '16 ft', off=-0.9)
 e.dashed((13, 8), (13, 6.6)); dim_h(e, 13, 16, 6.9, '3 ft', off=-0.9, size=16)
 # ---------------- upper area, enlarged ----------------
-u = Scene(600, 19, 250, 545, 'Upper targets, enlarged', YO=14)
+u = Scene(580, 19, 250, 545, 'Upper targets, enlarged', YO=14)
 base(u, ('T1', 'T2', 'T3'), aim=False, front=False)
 for xx, yy in ((-7, 18), (8, 18), (16, 18)): u.dashed((xx, yy), (xx, 16.0))
 dim_h(u, -7, 8, 16.6, '15 ft', off=-1.0); dim_h(u, 8, 16, 16.6, '8 ft', off=-1.0)
@@ -85,5 +85,4 @@ u.dashed((16, 18), (17.8, 18)); u.dashed((16, 26), (17.8, 26)); u.arrow((17.4, 1
 # popper row
 for xx in (4, 7, 16, 19, 22): u.dashed((xx, 39), (xx, 37.0))
 dim_h(u, 4, 7, 37.4, '3 ft', off=-1.0, size=16); dim_h(u, 7, 16, 37.4, '9 ft', off=-1.0); dim_h(u, 16, 19, 37.4, '3 ft', off=-1.0, size=16); dim_h(u, 19, 22, 37.4, '3 ft', off=-1.0, size=16)
-u.d.text((14, u.H - 16), 'T2 and T3 stand behind the back wall.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img, u.img], 'assets/ui/uspsa-25-05-setup.png')
+stack([o.img, e.img, u.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-05-setup.png')
