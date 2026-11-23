@@ -31,6 +31,9 @@ New to programming: explain jargon in plain words, do all the work, and ask only
    `scratchpad/live`, `sed -i 's#"/assets/#"assets/#g'` on the JS, update the script src in `scratchpad/live/index.html`, publish with a
    `files` map that nulls the old bundle and image), log in `QC_TRACKER.md` and the checklist, commit and push.
 4. If `node_modules` is missing in a fresh container: `pnpm install --frozen-lockfile`.
+5. The live copy's working folder (`scratchpad/live`) does not carry over to a new session. Make a new one with `index.html`
+   (title "Chuting Depot", the root div and one script tag pointing at `appjs/static/js/web/<bundle>.js`) plus the new bundle and image;
+   the artifact keeps every file published earlier. Read the artifact first (`Artifact` read action) to see the current bundle name to null.
 
 ## Rules added in this session (all in the skill file)
 - Mirrored stages: one drawing at the standard viewpoint; side distances on one side only, each just in front of its row; depth steps on
