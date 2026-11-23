@@ -43,12 +43,12 @@ for nm, lbl in (('T2', '2 ft'), ('T3', '3 ft 8 in'), ('T4', '5 ft')):
 for yy in (21, 27, 33, 39): s.dashed((ROWS['T4'][0] + 2.9, yy), (9.0, yy))   # starts clear of T4's label
 for (y0_, y1_) in ((21, 27), (27, 33), (33, 39)):
     s.arrow((8.6, y0_ + 0.2), (8.6, y1_ - 0.2)); s.label((9.0, (y0_ + y1_) / 2), '6 ft', 'lm', size=20)
-# dots on the left legs the measurements use
-for nm, (lx, y) in ROWS.items():
-    c = s.U(lx, y); s.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber, outline=(10, 20, 17), width=2)
+# No leg dots (user, 2026-11-23): the guides start at the measured legs, and the caption names which leg.
 d = s.d
-d.text((14, s.H - 56), 'Dotted lines: every target is pointed at the front left corner of Box A.', font=F(15), fill=gray, anchor='lm')
-d.text((14, s.H - 36), 'Dots mark the left stand leg each distance is measured to.', font=F(15), fill=gray, anchor='lm')
-d.text((14, s.H - 16), 'Shoot from inside Box A.', font=F(15), fill=gray, anchor='lm')
+# Captions in the app's usual form (the lines' ends show the aim point); "Shoot from inside Box A." is in the start position.
+d.text((14, s.H - 56), 'Dotted lines show where T1, T2, T3 and T4 point.', font=F(15), fill=gray, anchor='lm')
+d.text((14, s.H - 36), "Distances run to each target's left stand leg.", font=F(15), fill=gray, anchor='lm')
 for _c in check_overlaps(): print('OVERLAP WARNING:', _c)
-s.img.save('assets/ui/uspsa-25-09-setup.png'); print(s.img.size, round(s.img.size[0] / s.img.size[1], 3))
+s.img = s.img.crop((0, 0, s.img.width, s.H - 20))   # two caption lines, so the empty band is trimmed
+out = sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-09-setup.png'
+s.img.save(out); print(out, s.img.size, round(s.img.size[0] / s.img.size[1], 3))
