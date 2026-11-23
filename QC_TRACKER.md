@@ -521,3 +521,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-22: 25-01 per user: the 'T2 faces this way' arrow restored in the left-side close-up (the inset stays; the old caption sentence does not). Presentation only. Stays approved.
 - 2026-11-22: 25-01 per user: the same short arrow showing which way T2 faces added to the whole-stage drawing, from T2's head across the range. Presentation only. Stays approved.
 - 2026-11-22: 25-01 per user: the 'T2 faces this way' label removed from the left-side close-up; the arrow stays. Presentation only. Stays approved; the user considers 25-01 done.
+- 2026-11-23: 25-02 per user (dotted-line review): dotted line kept; the two captions reduced to "Dotted line shows where T2 points." ("T1 is 30 ft past that corner" and the vision-barrier caption repeated the drawing); "8 ft wide" / "8 ft deep" shortened to "8 ft". Presentation only. Stays approved.

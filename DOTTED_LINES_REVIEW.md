@@ -10,8 +10,8 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 
 ## Stages with dotted aim lines
 - [x] 25-01 Return to Monke (dotted lines kept; captions trimmed, T2 arrows and a top-down inset added)
-- [c] 25-02 Look at Me I Am the Captain Now
-- [ ] 25-05 It's All Porta the Plan
+- [x] 25-02 Look at Me I Am the Captain Now (dotted line kept; captions trimmed)
+- [~] 25-05 It's All Porta the Plan
 - [ ] 25-06 They All Count
 - [ ] 25-07 Absolute Cinema
 - [ ] 25-08 We Lost Hero or Zero
@@ -33,3 +33,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 25-01 per user: the T2 arrow also added to the whole-stage drawing, from T2's head across the range.
 - 2026-11-22: 25-01 per user: the 'T2 faces this way' label removed (the arrow stays). 25-01 done: dotted lines kept, T2 arrows in both views, top-down T1/T2 inset in the left-side close-up.
 - 2026-11-22: 25-02 shown. Proposed (not yet in the app): dotted line kept; captions reduced to "Dotted line shows where T2 points." (the old "T1 is 30 ft past that corner" and the vision-barrier caption repeat the drawing); "8 ft wide" / "8 ft deep" shortened to "8 ft".
+- 2026-11-23: 25-02 approved by the user and put in the app. 25-05 shown.
