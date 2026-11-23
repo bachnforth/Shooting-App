@@ -88,7 +88,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
 ### Classifiers list
 - [ ] **D9. Two different "Targets" controls sit one above the other:** "Group by: Targets" groups by how many targets, the
   "Targets" filter picks paper only or steel. Recommendation: rename the group option "Target count".
-- [ ] **D10. The 11 stages not rebuilt yet** (99-08, 99-11, 99-12, 99-13, 99-19, 99-28, 99-42, 99-46, 99-53, 99-57, 99-62)
+- [-] **D10. The 11 stages not rebuilt yet** (User 2026-11-23: leave them as they are; the app will not go to new users until the design is finished.) (99-08, 99-11, 99-12, 99-13, 99-19, 99-28, 99-42, 99-46, 99-53, 99-57, 99-62)
   open to "Use the official USPSA stage diagram ...", "Scoring: Hit Factor" and a generic "Log a result" form with no round
   count. Recommendation: a "Not rebuilt yet: use the stage brief" line on those pages (and in the list) until each is rebuilt.
 - [ ] **D11. 18-09 is listed as Static** although its two strings start at opposite fault lines of a long shooting area between
