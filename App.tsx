@@ -1011,7 +1011,7 @@ function ProgressChart({ drill, sessions }: { drill: Drill; sessions: TrainingSe
           const metric = metrics[index] ?? 0;
           return (
             <View key={session.id} style={styles.chartColumn}>
-              <Text style={styles.chartValue}>{drill.scoring === 'Time' ? metric.toFixed(1) : metric.toFixed(0)}</Text>
+              <Text style={styles.chartValue}>{drill.scoring === 'Time' ? metric.toFixed(1) : drill.scoring === 'Hit Factor' ? metric.toFixed(2) : metric.toFixed(0)}</Text>
               <View style={[styles.chartBar, { height: Math.max(10, (metric / max) * 100) }]} />
               <Text style={styles.chartDate}>{formatShortDate(session.completedAt)}</Text>
             </View>
