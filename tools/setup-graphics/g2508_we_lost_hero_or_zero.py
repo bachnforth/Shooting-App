@@ -21,7 +21,7 @@ s.head((ax1, ay1), (ax0, ay0), light, 12)
 # guides behind the stands
 s.dashed((2, 20), (2, 29)); s.dashed((2, 29), (10, 29)); s.dashed((2, 29), (2, 34)); s.dashed((2, 34), (6, 34))
 s.target(7, 34, 'T4'); s.target(11, 29, 'T5', inverted=True, ns_white=True)
-s.target(-2, 20, 'T1', cover='diag'); s.target(0, 20, 'T2'); s.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True)   # left leg 1 ft from the wall; crossbar even with T1's and T2's
+s.target(-2, 20, 'T1', cover='diag'); s.target(0, 20, 'T2'); s.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=True)   # left leg 1 ft from the wall; crossbar even with T1's and T2's; legs straight down to the row line
 s.wall(2, 4, 2, 20); s.wall(2, 4, 10, 4)
 # dimensions
 s.dashed((0, 0), (0, -1.9)); s.dashed((12, 0), (12, -1.9)); s.arrow((0.1, -1.6), (11.9, -1.6)); s.label((6, -3.2), '12 ft')
@@ -41,17 +41,11 @@ whole = s.img.crop((0, 0, s.img.width, s.H - 40))
 # ---- enlarged: T1, T2, T3 at the wall ----
 e = Scene(565, 52, 393, 400, 'Targets at the wall, enlarged', YO=18)
 e.dashed((-3.4, 20), (5.6, 20), col=(150, 160, 154, 200))
-e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.8, 2, 20); e.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True)
+e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.8, 2, 20); e.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=True)
 for x_ in (-1,): e.dashed((x_, 19.9), (x_, 16.6))
 e.dashed((1, 19.9), (1, 18.3))
-# T3's guide starts under its front foot (art pixel (24, 211); the stand is placed with its crossbar level with T1's and T2's),
-# so it does not run over the leg: the floor point whose screen position is that foot, found by inverting the floor-to-screen map.
-(ux0, uy0), (ux1, uy1), (ux2, uy2) = e.U(0, 0), e.U(1, 0), e.U(0, 1)
-kx3 = e.TH / tg.height                                   # the canted art is drawn at the standard art's pixel scale
-jx, jy = e.U(3, 20); jx += (24 - 16) * kx3; jy += (211 - 157 - STD_BAR_RISE) * kx3 + 4
-det = (ux1 - ux0) * (uy2 - uy0) - (ux2 - ux0) * (uy1 - uy0)
-fx = ((jx - ux0) * (uy2 - uy0) - (ux2 - ux0) * (jy - uy0)) / det; fy = ((ux1 - ux0) * (jy - uy0) - (jx - ux0) * (uy1 - uy0)) / det
-e.dashed((fx, fy), (3, 17.4))
+# T3's legs run straight down to the row line like T1's and T2's (user, 2026-11-23), so its guide starts at its left leg's foot.
+e.dashed((3, 19.9), (3, 17.4))
 e.arrow((1.04, 18.5), (1.96, 18.5), sz=8); e.label((0.8, 18.5), '1 ft', 'rm', size=20)      # T2's right leg to the wall
 e.arrow((2.04, 17.6), (2.96, 17.6), sz=8); e.label((3.2, 17.6), '1 ft', 'lm', size=20)      # the wall to T3's left leg
 e.arrow((-0.95, 16.7), (1.95, 16.7)); e.label((0.5, 16.0), '3 ft', size=22)                 # T2's left leg to the wall
