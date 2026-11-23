@@ -648,10 +648,10 @@ const makeSeriesStage = (stage: string, name: string, paper: number, steel: numb
   totalTargets: paper + steel,
   startPosition: detail.startPosition ?? 'Handgun: standing anywhere inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
   scoringDetails: (detail.method === 'Virginia Count'
-    ? `Virginia Count · ${detail.rounds} rounds · ${detail.points} points\nBest ${detail.bestHits ?? 2} hits score on each ${detail.classic ? 'IPSC Classic' : 'USPSA'} target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, extra shots, and extra hits are penalized under the current USPSA Handgun Competition Rules.`
+    ? `Virginia Count · ${detail.rounds} rounds · ${detail.points} points\nBest ${detail.bestHits ?? 2} hits score on each ${detail.classic ? 'IPSC Classic' : 'USPSA'} target. Audible start; time stops on the last shot.`
     : paper > 0
-      ? `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest ${detail.bestHits ?? 2} hits score on each ${detail.classic ? 'IPSC Classic' : 'USPSA'} target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need. Penalties are applied under the current USPSA Handgun Competition Rules.`
-      : `Comstock · ${detail.rounds} rounds · ${detail.points} points\nEach steel target must fall and scores as one A (1 knock-down = 1 A). Audible start; time stops on the last shot. Fire as many rounds as you need. Penalties are applied under the current USPSA Handgun Competition Rules.`) + (detail.extraRule ? ` ${detail.extraRule}` : ''),
+      ? `Comstock · ${detail.rounds} rounds · ${detail.points} points\nBest ${detail.bestHits ?? 2} hits score on each ${detail.classic ? 'IPSC Classic' : 'USPSA'} target${steel > 0 ? '; each steel target must fall and scores as one A (1 knock-down = 1 A)' : ''}. Audible start; time stops on the last shot. Fire as many rounds as you need.`
+      : `Comstock · ${detail.rounds} rounds · ${detail.points} points\nEach steel target must fall and scores as one A (1 knock-down = 1 A). Audible start; time stops on the last shot. Fire as many rounds as you need.`) + (detail.extraRule ? ` ${detail.extraRule}` : ''),
   setupNotes: detail.setupNotes,
   loadout: detail.loadout ?? [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: detail.rounds }] }],
 });
@@ -683,7 +683,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       steelTargets: 0,
       totalTargets: 3,
       startPosition: 'Handgun: standing in Area A, facing uprange, fingers touching the head above the ears; gun loaded and holstered.\n\nPCC: standing in Area A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
-      scoringDetails: 'Virginia Count · 18 rounds · 90 points\nBest 6 hits score on each USPSA target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, extra shots, and extra hits are penalized under the current USPSA Handgun Competition Rules.',
+      scoringDetails: 'Virginia Count · 18 rounds · 90 points\nBest 6 hits score on each USPSA target. Audible start; time stops on the last shot.',
       setupNotes: 'All targets are 5 feet high at the shoulders. Align the inner edges of the two no-shoots with the edges of T2’s C zone.',
       loadout: [
         {
@@ -723,7 +723,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       steelTargets: 0,
       totalTargets: 4,
       startPosition: 'Handgun: standing at either end of the shooting area for string 1 and at the opposite end for string 2, heels touching the X marks, facing downrange with hands hanging naturally at sides; gun loaded and holstered.\n\nPCC: same positions, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
-      scoringDetails: 'Virginia Count · 16 rounds · 80 points\nBest 4 hits score on each USPSA target. Audible start; time stops on the last shot. Procedurals, no-shoot hits, extra shots, and extra hits are penalized under the current USPSA Handgun Competition Rules.',
+      scoringDetails: 'Virginia Count · 16 rounds · 80 points\nBest 4 hits score on each USPSA target. Audible start; time stops on the last shot.',
       setupNotes: 'All targets are 5 feet high at the shoulders. The no-shoot\'s border perforations overlay the perforations of the lower A zones on T2 and T3.',
       loadout: [
         { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 8 }] },
@@ -754,7 +754,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       steelTargets: 0,
       totalTargets: 5,
       startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
-      scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need. Penalties are applied under the current USPSA Handgun Competition Rules.',
+      scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need.',
       setupNotes: 'All targets are 5 feet high at the shoulders. The hard cover on T4 aligns with the perforation on the right side of the lower A-zone. Stage footprint: 15 ft wide by 42 ft deep; suggested minimum bay 20 ft by 45 ft.',
       loadout: [
         { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
@@ -784,7 +784,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       steelTargets: 0,
       totalTargets: 5,
       startPosition: 'Handgun: standing inside the shooting area, toes touching the start marks, wrists below the belt; gun loaded and holstered.\n\nPCC: standing inside the shooting area, toes touching the start marks; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
-      scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need. Penalties are applied under the current USPSA Handgun Competition Rules.',
+      scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need.',
       setupNotes: 'All targets are 5 feet high at the shoulders. T5\'s left stand leg lines up with the right edge of the shooting area. Stage footprint: 24 ft wide by 28 ft deep; suggested minimum bay 25 ft by 30 ft.',
       loadout: [
         { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
@@ -814,7 +814,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       steelTargets: 0,
       totalTargets: 5,
       startPosition: 'Handgun: standing anywhere inside either shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: standing anywhere inside either shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
-      scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need. Penalties are applied under the current USPSA Handgun Competition Rules.',
+      scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need.',
       setupNotes: 'All targets are 5 feet high at the shoulders. T1\'s hard cover starts at the bottom of the A zone and covers everything below it. The 5 ft between T4 and T5 is measured center to center. Stage footprint: 27 ft wide by 32 ft deep; suggested minimum bay 30 ft by 35 ft.',
       loadout: [
         { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
