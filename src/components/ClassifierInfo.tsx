@@ -50,6 +50,25 @@ function Expandable({ title, summary, children }: { title: string; summary?: Rea
   );
 }
 
+function SubSection({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={styles.sub}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((value) => !value)}
+        style={({ pressed }) => [styles.subHeader, pressed && styles.pressed]}
+      >
+        <Text style={styles.subTitle}>{title}</Text>
+        {note ? <Text style={styles.subNote}>{note}</Text> : null}
+        <Ionicons color={colors.accent} name={open ? 'chevron-up' : 'chevron-down'} size={18} />
+      </Pressable>
+      {open ? <View style={styles.subBody}>{children}</View> : null}
+    </View>
+  );
+}
+
 // What to write in each scorecard box, listing only the penalties that can happen on this stage.
 // Values and rule numbers from the USPSA Competition Rules (September 2026): misses 9.4.4, no-shoots 9.4.2,
 // procedurals 10.1.2 (each -10 where an A is worth 5).
@@ -67,9 +86,7 @@ function recordGuide(drill: Drill) {
     : [];
   const strong = course.includes('strong hand only');
   const weak = course.includes('weak hand only');
-  const procedurals = [
-    'Each time you fire while touching the ground outside the shooting area; one per shot instead if it gave you an advantage on a target (rule 10.2.1)',
-    'Each time you break the stage procedure, such as shooting a target from the wrong box or side; one per shot instead if it gave you an advantage (rule 10.2.2)',
+  const stagePenalties = [
     ...(course.includes('mandatory reload') ? ['Each shot fired after a mandatory reload was due, until you reload (rule 10.2.4)'] : []),
     ...(strong || weak ? [`Each shot fired ${strong && weak ? 'strong or weak hand only' : strong ? 'strong hand only' : 'weak hand only'} while touching the gun with the other hand, supporting the gun, wrist or arm with it, or bracing it on a wall or prop (rule 10.2.8)`] : []),
     ...(virginia ? [
@@ -77,10 +94,14 @@ function recordGuide(drill: Drill) {
       'Each hit on a target beyond the number the stage allows (rule 9.4.5.2)',
       'Each transition saved by firing extra rounds at one target and fewer at another (rule 9.4.5.3)',
     ] : []),
+  ];
+  const everyStage = [
+    'Each time you fire while touching the ground outside the shooting area; one per shot instead if it gave you an advantage on a target (rule 10.2.1)',
+    'Each time you break the stage procedure, such as shooting a target from the wrong box or side; one per shot instead if it gave you an advantage (rule 10.2.2)',
     'Each target you do not shoot at, on top of its misses (rule 10.2.7)',
     'Moving your hands or body toward a better position at the start signal: one (rule 10.2.6)',
   ];
-  return { misses, noShoots, procedurals };
+  return { misses, noShoots, stagePenalties, everyStage };
 }
 
 // Setup notes for a classifier, folded into a card the reader opens with a tap.
@@ -111,30 +132,27 @@ export function ScoringCard({ drill }: { drill: Drill }) {
         </View>
       }
     >
-      <Text style={styles.groupLabel}>Targets</Text>
-      <Text style={styles.groupValue}>
-        {[drill.paperTargets ? `${drill.paperTargets} paper` : '', drill.steelTargets ? `${drill.steelTargets} steel` : ''].filter(Boolean).join(' · ')}
+      <Text style={styles.targetsLine}>
+        Targets: {[drill.paperTargets ? `${drill.paperTargets} paper` : '', drill.steelTargets ? `${drill.steelTargets} steel` : ''].filter(Boolean).join(' · ')}
       </Text>
-      {rules.length ? (
-        <>
-          <Text style={styles.groupLabel}>Rules</Text>
-          <Bullets lines={rules} />
-        </>
-      ) : null}
+      {rules.length ? <SubSection title="Rules"><Bullets lines={rules} /></SubSection> : null}
       {scored ? (
         <>
-          <Text style={styles.groupLabel}>Record as M (−10 each)</Text>
-          <Bullets lines={guide.misses} />
-          {guide.noShoots.length ? (
-            <>
-              <Text style={styles.groupLabel}>Record as NS (−10 each)</Text>
-              <Bullets lines={guide.noShoots} />
-            </>
-          ) : null}
-          <Text style={styles.groupLabel}>Record as PEN (−10 each)</Text>
-          <Bullets lines={guide.procedurals} />
-          <Text style={styles.groupLabel}>On the scorecard</Text>
-          <Bullets lines={["A fills itself in: the string's rounds minus C, D and M. Type a number in A to set it yourself; clear it to go back", 'NS and PEN do not count toward the rounds']} />
+          <SubSection title="Misses (M)" note="−10 each"><Bullets lines={guide.misses} /></SubSection>
+          {guide.noShoots.length ? <SubSection title="No-shoots (NS)" note="−10 each"><Bullets lines={guide.noShoots} /></SubSection> : null}
+          <SubSection title="Penalties (PEN)" note="−10 each">
+            {guide.stagePenalties.length ? (
+              <>
+                <Text style={styles.groupLabel}>On this stage</Text>
+                <Bullets lines={guide.stagePenalties} />
+              </>
+            ) : null}
+            <Text style={styles.groupLabel}>On every stage</Text>
+            <Bullets lines={guide.everyStage} />
+          </SubSection>
+          <SubSection title="Using the scorecard">
+            <Bullets lines={["A fills itself in: the string's rounds minus C, D and M. Type a number in A to set it yourself; clear it to go back", 'NS and PEN do not count toward the rounds']} />
+          </SubSection>
         </>
       ) : null}
     </Expandable>
@@ -151,9 +169,15 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { backgroundColor: colors.accentSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   chipText: { color: colors.accent, fontSize: 12, fontWeight: '800' },
-  body: { borderTopColor: colors.border, borderTopWidth: 1, gap: 6, paddingBottom: 16, paddingHorizontal: 16, paddingTop: 12 },
+  body: { borderTopColor: colors.border, borderTopWidth: 1, gap: 8, paddingBottom: 16, paddingHorizontal: 16, paddingTop: 12 },
   groupLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 0.8, marginTop: 6, textTransform: 'uppercase' },
   groupValue: { color: colors.text, fontSize: 15, fontWeight: '800' },
+  targetsLine: { color: colors.text, fontSize: 14, fontWeight: '800', marginBottom: 4 },
+  sub: { borderColor: colors.border, borderRadius: 12, borderWidth: 1, overflow: 'hidden' },
+  subHeader: { alignItems: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 11 },
+  subTitle: { color: colors.text, flex: 1, fontSize: 15, fontWeight: '800' },
+  subNote: { color: colors.accent, fontSize: 12, fontWeight: '800' },
+  subBody: { borderTopColor: colors.border, borderTopWidth: 1, gap: 6, paddingBottom: 12, paddingHorizontal: 12, paddingTop: 8 },
   bullets: { gap: 8 },
   bulletRow: { flexDirection: 'row', gap: 10 },
   bulletDot: { backgroundColor: colors.accent, borderRadius: 3, height: 6, marginTop: 7, width: 6 },
