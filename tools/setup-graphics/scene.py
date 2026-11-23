@@ -300,6 +300,8 @@ def _affine(src, dst):
 
 
 _CA_TO_UP = _affine(_CA, _UP)          # PIL's transform wants output (canted) -> input (upright)
+# The standard art's crossbar runs across rows 132 to 151 of its 207 rows: its center sits 65.5 art pixels above the feet.
+STD_BAR_RISE = 207 - (132 + 151) / 2
 CANT_PAD = 60                          # canvas padding each side, so a no-shoot beside the target fits
 
 
@@ -436,7 +438,7 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None, ns_inv=None):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None, ns_inv=None, level_bar=False):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
         if cant:                                       # a turned target: the canted T.REX art ('R' faces right, 'L' faces left)
@@ -455,6 +457,8 @@ class Scene:
             if anchor:                                 # anchor=(ax, ay): put this pixel of the (unmirrored, unpadded) canted art on (x, y)
                 ax_ = anchor[0] if cant != 'L' else cant_art.width - 1 - anchor[0]   # 'L' art is the mirror image
                 sx_ = sp.width / 2 - (ax_ + CANT_PAD) * kx; sy_ = sp.height - anchor[1] * ky
+                if level_bar:                          # the anchored crossbar point sits level with a square-on target's crossbar on the same row
+                    sy_ -= STD_BAR_RISE * ky           # (user, 2026-11-23, 25-08 T3: the turned stand's crossbar is even with T1's and T2's)
             if shadow:                                 # the shadow moves with the stand: (sx_, sy_) on screen back to feet on the floor
                 (ux0, uy0), (ux1, uy1), (ux2, uy2) = s.U(0, 0), s.U(1, 0), s.U(0, 1)
                 fy = sy_ / (uy0 - uy2); fx = (sx_ + fy * (ux2 - ux0)) / (ux1 - ux0)
