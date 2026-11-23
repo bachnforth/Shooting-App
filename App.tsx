@@ -627,7 +627,7 @@ function History({
                       </Text>
                     ) : null}
                     {session.firearm ? <Meta icon="construct-outline" text={session.firearm} /> : null}
-                    {session.penalties ? <Meta icon="warning-outline" text={`${session.penalties} penalty`} /> : null}
+                    {session.penalties ? <Meta icon="warning-outline" text={penaltyText(session)} /> : null}
                   </View>
                   {session.notes ? <Text style={styles.historyNotes}>{session.notes}</Text> : null}
                   {session.photoUri ? <Image source={{ uri: session.photoUri }} style={styles.targetThumb} /> : null}
@@ -648,6 +648,13 @@ function History({
       )}
     </ScrollView>
   );
+}
+
+// "1 NS · 1 PEN (−20 pts)"; results saved before the counts were kept show only the points.
+function penaltyText(session: TrainingSession) {
+  const counts = session.penaltyCounts;
+  const parts = counts ? [counts.ns ? `${counts.ns} NS` : '', counts.pen ? `${counts.pen} PEN` : ''].filter(Boolean) : [];
+  return parts.length ? `${parts.join(' · ')} (−${session.penalties} pts)` : `−${session.penalties} pts in penalties`;
 }
 
 function DrillDetail({

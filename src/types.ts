@@ -62,6 +62,8 @@ export type TrainingSession = {
     m: number;
   };
   penalties: number;
+  // How many no-shoot hits (NS) and procedural penalties (PEN) the penalty points came from; older results lack it.
+  penaltyCounts?: { ns: number; pen: number };
   hits: number;
   shots: number;
   firearm: string;
