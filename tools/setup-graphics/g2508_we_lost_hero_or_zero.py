@@ -47,7 +47,6 @@ e.dashed((1, 19.9), (1, 18.3)); e.dashed((3, 19.9), (3, 17.4))
 e.arrow((1.04, 18.5), (1.96, 18.5), sz=8); e.label((0.8, 18.5), '1 ft', 'rm', size=20)      # T2's right leg to the wall
 e.arrow((2.04, 17.6), (2.96, 17.6), sz=8); e.label((3.2, 17.6), '1 ft', 'lm', size=20)      # the wall to T3's left leg
 e.arrow((-0.95, 16.7), (1.95, 16.7)); e.label((0.5, 16.0), '3 ft', size=22)                 # T2's left leg to the wall
-for lx in (-1, 1, 3):
-    c = e.U(lx, 20); e.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber, outline=(10, 20, 17), width=2)
-e.d.text((14, e.H - 16), 'Dots mark the stand leg each measurement uses.', font=F(15), fill=gray, anchor='lm')
+# No leg dots (user, 2026-11-23): the guides start at the measured legs, and the caption names which leg.
+e.d.text((14, e.H - 16), "Spacings run from the wall to each target's nearer stand leg.", font=F(15), fill=gray, anchor='lm')
 stack([whole, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-08-setup.png')
