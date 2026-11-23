@@ -21,7 +21,7 @@ s.head((ax1, ay1), (ax0, ay0), light, 12)
 # guides behind the stands
 s.dashed((2, 20), (2, 29)); s.dashed((2, 29), (10, 29)); s.dashed((2, 29), (2, 34)); s.dashed((2, 34), (6, 34))
 s.target(7, 34, 'T4'); s.target(11, 29, 'T5', inverted=True, ns_white=True)
-s.target(-2, 20, 'T1', cover='diag'); s.target(0, 20, 'T2'); s.target(4, 20, 'T3', cover='left', cant='R')
+s.target(-2, 20, 'T1', cover='diag'); s.target(0, 20, 'T2'); s.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157))   # T3 placed by its measured point: where the crossbar meets the left leg
 s.wall(2, 4, 2, 20); s.wall(2, 4, 10, 4)
 # dimensions
 s.dashed((0, 0), (0, -1.9)); s.dashed((12, 0), (12, -1.9)); s.arrow((0.1, -1.6), (11.9, -1.6)); s.label((6, -3.2), '12 ft')
@@ -41,7 +41,7 @@ whole = s.img.crop((0, 0, s.img.width, s.H - 40))
 # ---- enlarged: T1, T2, T3 at the wall ----
 e = Scene(565, 52, 393, 400, 'Targets at the wall, enlarged', YO=18)
 e.dashed((-3.4, 20), (5.6, 20), col=(150, 160, 154, 200))
-e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.8, 2, 20); e.target(4, 20, 'T3', cover='left', cant='R')
+e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2'); e.wall(2, 14.8, 2, 20); e.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157))
 for x_ in (-1,): e.dashed((x_, 19.9), (x_, 16.6))
 e.dashed((1, 19.9), (1, 18.3)); e.dashed((3, 19.9), (3, 17.4))
 e.arrow((1.04, 18.5), (1.96, 18.5), sz=8); e.label((0.8, 18.5), '1 ft', 'rm', size=20)      # T2's right leg to the wall
