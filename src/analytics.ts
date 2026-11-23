@@ -1,3 +1,4 @@
+import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
 
 export function netPoints(session: TrainingSession) {
@@ -47,14 +48,13 @@ export function formatMetric(session: TrainingSession, drill: Drill) {
 }
 
 // The division a classifier result was shot in. Results saved before divisions were stored carry it in their class note
-// ("Class C (47.17% of Limited HHF 7.6527)"); a result with neither counts for every division.
+// ("Class C (47.17% of Limited HHF 7.6527)").
 export function sessionDivision(session: TrainingSession) {
   return session.division ?? session.notes.match(/% of (.+?) HHF/)?.[1];
 }
 
-export function personalBest(sessions: TrainingSession[], drill: Drill, division?: string) {
-  const candidates = sessions.filter((session) => session.drillId === drill.id
-    && (!division || drill.collection !== 'Classifier' || !sessionDivision(session) || sessionDivision(session) === division));
+export function personalBest(sessions: TrainingSession[], drill: Drill) {
+  const candidates = sessions.filter((session) => session.drillId === drill.id);
   if (!candidates.length) return undefined;
   return candidates.reduce((best, current) => {
     const bestMetric = sessionMetric(best, drill);
@@ -69,4 +69,16 @@ export function personalBest(sessions: TrainingSession[], drill: Drill, division
 
 export function formatShortDate(iso: string) {
   return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(iso));
+}
+
+// A classifier's best result in each division shot, in the usual division order.
+export function bestsByDivision(sessions: TrainingSession[], drill: Drill) {
+  const best = new Map<string, TrainingSession>();
+  sessions.filter((session) => session.drillId === drill.id).forEach((session) => {
+    const division = sessionDivision(session) ?? 'Division not saved';
+    const current = best.get(division);
+    if (!current || sessionMetric(session, drill) > sessionMetric(current, drill)) best.set(division, session);
+  });
+  const order = (division: string) => { const index = (classifierDivisions as readonly string[]).indexOf(division); return index < 0 ? 99 : index; };
+  return [...best.entries()].map(([division, session]) => ({ division, session })).sort((a, b) => order(a.division) - order(b.division));
 }

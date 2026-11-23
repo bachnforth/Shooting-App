@@ -19,7 +19,7 @@ import {
   View,
 } from 'react-native';
 
-import { formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionMetric } from './src/analytics';
+import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionMetric } from './src/analytics';
 import {
   Card,
   Eyebrow,
@@ -38,7 +38,7 @@ import { importedDrills } from './src/data/importedDrills';
 import { skillBuilderDrills } from './src/data/skillBuilderDrills';
 import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
-import { loadClassifierHhf, loadCustomDrills, loadSessions, saveCustomDrills, saveSessions } from './src/storage';
+import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions } from './src/storage';
 import { colors } from './src/theme';
 import { Drill, DrillCategory, NewSession, SkillArea, TargetFormat, TrainingResource, TrainingSession } from './src/types';
 
@@ -126,8 +126,6 @@ export default function App() {
   const [loggingDrill, setLoggingDrill] = useState<Drill>();
   const [creatingDrill, setCreatingDrill] = useState(false);
   const [ready, setReady] = useState(false);
-  // The division chosen on the classifier scorecards; personal bests on classifier pages are shown for it.
-  const [classifierDivision, setClassifierDivision] = useState('Limited');
 
   const drills = useMemo(() => [...importedDrills, ...skillBuilderDrills, ...classifiers, ...customDrills], [customDrills]);
   const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
@@ -138,7 +136,6 @@ export default function App() {
       setCustomDrills(savedDrills);
       setReady(true);
     });
-    loadClassifierHhf().then((store) => { if (store.division) setClassifierDivision(store.division); });
   }, []);
 
   const addSession = async (input: NewSession) => {
@@ -192,7 +189,6 @@ export default function App() {
               <TrainHub
                 drills={drills}
                 sessions={sessions}
-                classifierDivision={classifierDivision}
                 onOpen={setSelectedDrill}
                 onCreate={() => setCreatingDrill(true)}
               />
@@ -209,8 +205,6 @@ export default function App() {
       <DrillDetail
         drill={selectedDrill}
         sessions={sessions}
-        classifierDivision={classifierDivision}
-        onDivisionChange={setClassifierDivision}
         onSave={addSession}
         onClose={() => setSelectedDrill(undefined)}
         onLog={(drill) => {
@@ -269,13 +263,11 @@ function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
 function TrainHub({
   drills,
   sessions,
-  classifierDivision,
   onOpen,
   onCreate,
 }: {
   drills: Drill[];
   sessions: TrainingSession[];
-  classifierDivision: string;
   onOpen: (drill: Drill) => void;
   onCreate: () => void;
 }) {
@@ -297,7 +289,6 @@ function TrainHub({
         <ClassifierLibrary
           drills={drills.filter((drill) => drill.collection === 'Classifier')}
           sessions={sessions}
-          division={classifierDivision}
           onOpen={onOpen}
           onBack={() => setSection(undefined)}
         />
@@ -447,13 +438,11 @@ function DrillLibrary({
 function ClassifierLibrary({
   drills,
   sessions,
-  division,
   onOpen,
   onBack,
 }: {
   drills: Drill[];
   sessions: TrainingSession[];
-  division: string;
   onOpen: (drill: Drill) => void;
   onBack: () => void;
 }) {
@@ -557,7 +546,7 @@ function ClassifierLibrary({
           <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text>
           <View style={styles.cardList}>
             {group.items.map((drill) => {
-              const best = personalBest(sessions, drill, division);
+              const bests = bestsByDivision(sessions, drill);
               const rebuilt = interactiveTrexAssessments.includes(drill.id);
               return (
                 <Pressable key={drill.id} onPress={() => onOpen(drill)}>
@@ -571,7 +560,7 @@ function ClassifierLibrary({
                         <Meta icon="swap-horizontal-outline" text={drill.classifierMovement ?? 'Unclassified'} />
                         <Meta icon="layers-outline" text={`${drill.paperTargets ?? 0} paper · ${drill.steelTargets ?? 0} steel · ${drill.totalTargets ?? 0} total`} />
                         {rebuilt ? <Meta icon="checkmark-circle-outline" text="Full scorecard" accent /> : null}
-                        {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)} (${division})`} accent /> : null}
+                        {bests.length ? <Meta icon="trophy-outline" text={`Best: ${bests.map(({ division, session }) => `${division} ${formatMetric(session, drill)}`).join(' · ')}`} accent /> : null}
                       </View>
                     </View>
                     <Ionicons color={colors.muted} name="chevron-forward" size={20} />
@@ -671,23 +660,20 @@ function penaltyText(session: TrainingSession) {
 function DrillDetail({
   drill,
   sessions,
-  classifierDivision,
-  onDivisionChange,
   onClose,
   onLog,
   onSave,
 }: {
   drill?: Drill;
   sessions: TrainingSession[];
-  classifierDivision: string;
-  onDivisionChange: (division: string) => void;
   onClose: () => void;
   onLog: (drill: Drill) => void;
   onSave: (session: NewSession) => void;
 }) {
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
-  const best = personalBest(sessions, drill, classifierDivision);
+  const best = personalBest(sessions, drill);
+  const divisionBests = bestsByDivision(sessions, drill);
   const isClassifier = drill.collection === 'Classifier';
   const resource = [...trainingResources, ...classifierResources].find((item) => item.id === drill.resourceId);
   const pairedCourse = pairCourseStringsWithLoadouts(drill);
@@ -719,7 +705,7 @@ function DrillDetail({
               <DetailStat icon="document-text" label="Stage" value={drill.stageNumber ?? '—'} />
               <DetailStat icon="layers" label="Targets" value={`${drill.totalTargets ?? 0} total`} />
               <DetailStat icon="podium" label="Scoring" value={drill.scoring} />
-              <DetailStat icon="trophy" label={`Best · ${classifierDivision}`} value={best ? formatMetric(best, drill) : 'Not set'} />
+              <DetailStat icon="trophy" label="Personal best" multiline value={divisionBests.length ? divisionBests.map(({ division, session }) => `${division} ${formatMetric(session, drill)}`).join('\n') : 'Not set'} />
             </View>
           ) : (
             <View style={styles.detailMetaGrid}>
@@ -769,7 +755,7 @@ function DrillDetail({
               </Card>
               <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
               {pairedCourse && interactiveTrexAssessments.includes(drill.id)
-                ? <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} onDivisionChange={onDivisionChange} />
+                ? <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
                 : null}
             </>
           ) : pairedCourse ? (
@@ -1141,12 +1127,12 @@ function ResultRow({ drill, session }: { drill: Drill; session: TrainingSession 
   );
 }
 
-function DetailStat({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string }) {
+function DetailStat({ icon, label, value, multiline = false }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string; multiline?: boolean }) {
   return (
     <Card style={styles.detailStat}>
       <Ionicons color={colors.accent} name={icon} size={19} />
       <Text style={styles.detailStatLabel}>{label}</Text>
-      <Text numberOfLines={1} style={styles.detailStatValue}>{value}</Text>
+      <Text numberOfLines={multiline ? undefined : 1} style={styles.detailStatValue}>{value}</Text>
     </Card>
   );
 }

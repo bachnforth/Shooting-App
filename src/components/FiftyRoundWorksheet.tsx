@@ -395,7 +395,7 @@ const assessmentGuidance: Record<string, {
   },
 };
 
-export function InlineFiftyRoundWorksheet({ drill, strings, onSave, onDivisionChange }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; onDivisionChange?: (division: string) => void }) {
+export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
   const config = configFor(drill);
   const guidance = assessmentGuidance[drill.id];
   // Classifier scorecards: an empty A box fills itself in as the rounds minus C, D and M. NS and PEN never count toward the rounds.
@@ -431,7 +431,6 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, onDivisionCh
   const usingDefault = customHhf === undefined && defaultHhf !== undefined;
   const updateClassifierSettings = (nextDivision: string, nextHhfs: Record<string, string>, nextPowerFactors: Record<string, PowerFactor> = powerFactors) => {
     setDivision(nextDivision);
-    onDivisionChange?.(nextDivision);
     setHhfs(nextHhfs);
     setPowerFactors(nextPowerFactors);
     saveClassifierHhf({ division: nextDivision, hhf: nextHhfs, powerFactor: nextPowerFactors });
