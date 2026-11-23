@@ -24,7 +24,9 @@ def aim(s, x, y):
         s.d.ellipse((cx_ - 2.1, cy_ - 2.1, cx_ + 2.1, cy_ + 2.1), fill=(222, 224, 218, 170))
 def draw_targets(s, names):
     for nm in names:   # farthest first
-        x, y, c = T[nm]; s.target(x, y, nm, cover=c, squash=1.0)
+        x, y, c = T[nm]
+        if nm == 'T1/T2': s.target(-10, y, nm, cover=c, cant='R', anchor=(104, 145))   # canted toward the shooting area (user, 2026-11-22); its right base end 2 ft from the wall
+        else: s.target(x, y, nm, cover=c, squash=1.0)
 ORDER = ['T4', 'T3', 'T7', 'T6', 'T5', 'T1/T2']
 # ---------------- whole stage ----------------
 o = Scene(840, 16, 415, 780)

@@ -320,6 +320,17 @@ def make_cant_sprite(cover=None, side='R', ns_dx=None, ns_inv=None):
     import numpy as np
     key = ('cant', cover, side, ns_dx, ns_inv)
     if key in _sprite_cache: return _sprite_cache[key]
+    if cover == 'stack':                                 # 25-06 T1/T2: the stack (upper target and its inverted no-shoot) mapped onto the
+        st = make_stack_sprite(); SPAD = st.height - tg.height   # canted lower target, which carries the hard cover and the stand
+        upper = st.copy(); a_ = np.array(upper); a_[SPAD:][np.array(make_sprite('lowx'))[..., 3] > 0] = 0; upper = Image.fromarray(a_, 'RGBA')
+        a, b, c, d, e, f = _CA_TO_UP; W_, H_ = cant_art.size; P = CANT_PAD
+        coeffs = (a, b, c - a * P - b * SPAD, d, e, f - d * P - e * SPAD + SPAD)
+        out = Image.new('RGBA', (W_ + 2 * P, H_ + SPAD), (0, 0, 0, 0))
+        out.alpha_composite(upper.transform(out.size, Image.AFFINE, coeffs, resample=Image.BICUBIC))
+        out.alpha_composite(make_cant_sprite('lowx', 'R'), (0, SPAD))
+        if side == 'L': out = out.transpose(Image.FLIP_LEFT_RIGHT)
+        _sprite_cache[key] = out
+        return out
     W_, H_ = cant_art.size; P = CANT_PAD
     out = Image.new('RGBA', (W_ + 2 * P, H_), (0, 0, 0, 0)); out.alpha_composite(cant_art, (P, 0))
     if cover:
