@@ -9,15 +9,12 @@ s.area(LOW); s.area(UP)
 s.label((4, 6.3), 'Shooting area', size=16, col=gray); s.label((12, 16), 'Shooting\narea', size=18, col=gray)
 # guides drawn behind the stands
 s.dashed((16, 20), (24.4, 20)); s.dashed((16, 28), (24.4, 28)); s.arrow((24, 20.2), (24, 27.8)); s.label((23.6, 24), '8 ft', 'rm')
-bx4, by4 = s.U(17, 28); bx5, by5 = s.U(22, 28); ya = by4 - s.TH - 16 - 18 - 26
-for bx in (bx4, bx5):
-    for k in range(3): s.d.line((bx, ya + 26 + k * 10, bx, ya + 26 + k * 10 + 6), fill=line, width=2)
+# T4 to T5: 5 ft between stand centers, measured on the floor in front of the targets (center to center is in the setup notes)
+s.dashed((17, 28), (17, 26.5)); s.dashed((22, 28), (22, 26.5)); s.arrow((17.1, 26.8), (21.9, 26.8)); s.label((19.5, 25.6), '5 ft')
 s.target(1, 32, 'T2'); s.target(17, 28, 'T4'); s.target(22, 28, 'T5'); s.target(6, 24, 'T3')
 s.wall(8, 20, 16, 20); s.wall(8, 12, 8, 20)
 s.target(-3, 12, 'T1', cover='lowx'); s.wall(0, 4, 0, 12)
 d = s.d
-d.line((bx4, ya, bx5, ya), fill=amber, width=3); s.head((bx5, ya), (bx4, ya)); s.head((bx4, ya), (bx5, ya))
-d.text(((bx4 + bx5) / 2, ya - 16), '5 ft, center to center', font=F(22), fill=amber, anchor='mm')
 s.dashed((0, 0), (-2.2, 0)); s.dashed((0, 4), (-2.2, 4)); s.arrow((-1.8, 0.1), (-1.8, 3.9)); s.label((-2.3, 2), '4 ft', 'rm')
 s.dashed((0, 0), (0, -1.9)); s.dashed((8, 0), (8, -1.9)); s.arrow((0.1, -1.6), (7.9, -1.6)); s.label((4, -3.3), '8 ft')
 s.dashed((8, 0), (10.2, 0)); s.dashed((8, 8), (10.2, 8)); s.arrow((9.8, 0.1), (9.8, 7.9)); s.label((10.5, 4), '8 ft', 'lm')
