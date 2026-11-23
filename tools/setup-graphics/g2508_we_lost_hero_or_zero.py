@@ -35,10 +35,9 @@ s.arrow((2.1, 29.0), (9.9, 29.0)); s.label((6, 28.0), '8 ft', size=20)
 s.arrow((2.0, 29.4), (2.0, 33.6)); s.label((2.4, 31.5), '5 ft', 'lm', size=20)
 s.arrow((2.1, 34.0), (5.9, 34.0)); s.label((4, 33.0), '4 ft', size=20)
 d = s.d
-d.text((14, s.H - 56), 'T3 (dotted line) is pointed at the front right corner of the shooting area.', font=F(15), fill=gray, anchor='lm')
-d.text((14, s.H - 36), 'T5 is upside down: shoulders 3 ft off the ground, white no-shoot 7 in above them.', font=F(15), fill=gray, anchor='lm')
-d.text((14, s.H - 16), 'Gray panels are the vision barriers. Start anywhere inside the shooting area.', font=F(15), fill=gray, anchor='lm')
-whole = s.img
+# T5's height and the T1/T2 stands are in the setup notes; one caption line, so the empty band is trimmed.
+d.text((14, s.H - 56), 'Dotted line shows where T3 points.', font=F(15), fill=gray, anchor='lm')
+whole = s.img.crop((0, 0, s.img.width, s.H - 40))
 # ---- enlarged: T1, T2, T3 at the wall ----
 e = Scene(565, 52, 393, 400, 'Targets at the wall, enlarged', YO=18)
 e.dashed((-3.4, 20), (5.6, 20), col=(150, 160, 154, 200))
@@ -50,5 +49,5 @@ e.arrow((2.04, 17.6), (2.96, 17.6), sz=8); e.label((3.2, 17.6), '1 ft', 'lm', si
 e.arrow((-0.95, 16.7), (1.95, 16.7)); e.label((0.5, 16.0), '3 ft', size=22)                 # T2's left leg to the wall
 for lx in (-1, 1, 3):
     c = e.U(lx, 20); e.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber, outline=(10, 20, 17), width=2)
-e.d.text((14, e.H - 16), "Dots mark the stand leg each measurement uses. T1's and T2's stands touch.", font=F(15), fill=gray, anchor='lm')
-stack([whole, e.img], 'assets/ui/uspsa-25-08-setup.png')
+e.d.text((14, e.H - 16), 'Dots mark the stand leg each measurement uses.', font=F(15), fill=gray, anchor='lm')
+stack([whole, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-08-setup.png')
