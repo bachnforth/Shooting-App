@@ -410,6 +410,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const [firearm, setFirearm] = useState('');
   const [notes, setNotes] = useState('');
   const [division, setDivision] = useState<string>('Limited');
+  const [saved, setSaved] = useSavedNote();
   const [hhfs, setHhfs] = useState<Record<string, string>>({});
   const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
 
@@ -494,6 +495,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const complete = timesComplete && scoresComplete;
 
   const update = (index: number, key: keyof Entry, value: string) => {
+    setSaved(false);
     setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, [key]: value } : entry));
   };
 
@@ -575,8 +577,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
       ) : null}
       <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
-      {!complete ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a raw time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label={config.classifier ? 'Save stage result' : 'Save assessment'} onPress={() => onSave({
+      {!complete && !saved ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a raw time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
+      <PrimaryButton disabled={!complete} label={config.classifier ? 'Save stage result' : 'Save assessment'} onPress={() => { onSave({
         drillId: drill.id,
         timeSeconds: totals.time,
         points: totals.points,
@@ -589,7 +591,11 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         ...(config.classifier ? { division, powerFactor } : {}),
         zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
         stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
-      })} />
+      });
+      // Clear the boxes for the next run (division, power factor and HHF stay) and confirm the save.
+      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setSaved(true);
+      }} />
+      {saved ? <SavedNote /> : null}
     </>
   );
 
@@ -810,6 +816,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
   const [times, setTimes] = useState<string[]>(() => stages.map(() => ''));
   const [firearm, setFirearm] = useState('');
   const [notes, setNotes] = useState('');
+  const [saved, setSaved] = useSavedNote();
 
   useEffect(() => {
     setTimes(stages.map(() => ''));
@@ -826,6 +833,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
   const totalTime = numericTimes.reduce((sum, time) => sum + time, 0);
 
   const updateTime = (index: number, value: string) => {
+    setSaved(false);
     setTimes((current) => current.map((time, timeIndex) => timeIndex === index ? value : time));
   };
 
@@ -875,8 +883,8 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
       </Card>
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
-      {!complete ? <Text style={styles.footerHint}>{tier ? 'Enter a raw time for every string.' : 'Enter an adjusted time for every stage.'}</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save standard" onPress={() => onSave({
+      {!complete && !saved ? <Text style={styles.footerHint}>{tier ? 'Enter a raw time for every string.' : 'Enter an adjusted time for every stage.'}</Text> : null}
+      <PrimaryButton disabled={!complete} label="Save standard" onPress={() => { onSave({
         drillId: drill.id,
         timeSeconds: totalTime,
         points: passedStages,
@@ -886,7 +894,30 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
         firearm,
         notes: tier ? [tier.label, notes].filter(Boolean).join(' · ') : notes,
         stageResults: stages.map((stage, index) => ({ stage: index + 1, timeSeconds: numericTimes[index] ?? 0, a: 0, c: 0, d: 0, m: 0, points: (numericTimes[index] ?? 0) > 0 && (numericTimes[index] ?? 0) <= stage.par ? 1 : 0, hitFactor: 0 })),
-      })} />
+      });
+      setTimes(stages.map(() => '')); setFirearm(''); setNotes(''); setSaved(true);
+      }} />
+      {saved ? <SavedNote /> : null}
+    </View>
+  );
+}
+
+// Shown under the save button right after a result is saved; it hides itself after a few seconds.
+function useSavedNote() {
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 6000);
+    return () => clearTimeout(timer);
+  }, [saved]);
+  return [saved, setSaved] as const;
+}
+
+function SavedNote() {
+  return (
+    <View style={styles.savedNote}>
+      <Ionicons color={colors.accent} name="checkmark-circle" size={18} />
+      <Text style={styles.savedText}>Saved. You will find it in History.</Text>
     </View>
   );
 }
@@ -946,6 +977,8 @@ const styles = StyleSheet.create({
   stageCard: { gap: 12 }, stageHeader: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   inlineWorksheet: { gap: 10 },
   scorecardCard: { gap: 10 },
+  savedNote: { alignItems: 'center', flexDirection: 'row', gap: 6, justifyContent: 'center', paddingVertical: 4 },
+  savedText: { color: colors.accent, fontSize: 13, fontWeight: '800' },
   scorecardString: { borderTopColor: colors.border, borderTopWidth: 1, gap: 10, marginTop: 4, paddingTop: 12 },
   dropdownRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 10 },
   dropdown: { flex: 1, gap: 5 },

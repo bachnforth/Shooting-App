@@ -75,7 +75,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   on every mandatory-reload stage, or only where the brief does (remove it from 22-04).
 
 ### Saving and History
-- [ ] **D5. No confirmation after "Save stage result".** Nothing on screen changes except the progress chart, and every box keeps
+- [~] **D5. No confirmation after "Save stage result".** (Built 2026-11-23, in review: "Saved" message and cleared boxes.) Nothing on screen changes except the progress chart, and every box keeps
   its numbers, so it is easy to save the same run twice. Recommendation: a short "Saved" message and clear the boxes.
 - [ ] **D6. Personal best mixes divisions.** "Best 3.61" on the list and the Personal best tile compare hit factors from any
   division. The class and division are saved, but only as text in the result's notes. Recommendation: store the division with each
