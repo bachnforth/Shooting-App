@@ -9,7 +9,9 @@ export type ClassifierDivision = (typeof classifierDivisions)[number];
 // Power factor: major scores more for C and D hits than minor (A and steel score the same).
 // Values as printed on the stage briefs' scoresheets (A x5/x5, C x4/x3, D x2/x1).
 export type PowerFactor = 'Major' | 'Minor';
-export const majorDivisions: readonly string[] = ['Open', 'Limited', 'Limited Optics', 'Single Stack', 'Revolver'];
+// USPSA Competition Rules (September 2026), Appendix D: major is available in Open, Limited, Limited-10, Single-Stack and Revolver;
+// Production, Carry Optics, Limited Optics and PCC are minor only. (Limited-10 is not an app division yet.)
+export const majorDivisions: readonly string[] = ['Open', 'Limited', 'Single Stack', 'Revolver'];
 export const powerFactorPoints: Record<PowerFactor, { a: number; c: number; d: number }> = {
   Major: { a: 5, c: 4, d: 2 },
   Minor: { a: 5, c: 3, d: 1 },

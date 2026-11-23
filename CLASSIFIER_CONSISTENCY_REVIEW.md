@@ -56,7 +56,7 @@ No wrong number was found. The differences are wording that drifted between stag
 Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep as is.
 
 ### Scoring
-- [~] **D1. Major and minor scoring.** (Built 2026-11-23, in review: a "Division and power factor" card at the top of every classifier scorecard; Major / Minor shown for Open, Limited, Limited Optics, Single Stack and Revolver and remembered per division; C 4 / D 2 for major; saved results and History use it. The list of divisions that may shoot major is to be confirmed against the rulebook.) Every classifier scorecard scores C = 3 and D = 1 (minor). Shooters in Open, Limited,
+- [~] **D1. Major and minor scoring.** (Built 2026-11-23, in review. Division and Power factor sit in the Classification card, the approved layout (a first version had moved Division to the top of the scorecard; moved back at the user's question). Major / Minor offered for Open, Limited, Single Stack and Revolver per the rulebook's Appendix D (Limited Optics is minor only), remembered per division; saved results and History use it.) Every classifier scorecard scores C = 3 and D = 1 (minor). Shooters in Open, Limited,
   Limited Optics, Single Stack and Revolver usually shoot major (C = 4, D = 2), and the briefs' own scoresheets have MAJOR and
   minor columns. A major shooter's hit factor and class percentage come out too low. Recommendation: a Major / Minor choice next
   to Division (shown only for divisions that allow major), saved like the division.

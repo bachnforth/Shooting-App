@@ -505,27 +505,6 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
 
   return (
     <View style={styles.inlineWorksheet}>
-      {config.classifier ? (
-        <Card style={styles.scoreModeCard}>
-          <Text style={styles.scoreModeTitle}>Division and power factor</Text>
-          <Text style={styles.guidanceHeading}>Division</Text>
-          <View style={styles.scoreModeRow}>
-            {classifierDivisions.map((option) => (
-              <Pressable key={option} onPress={() => updateClassifierSettings(option, hhfs)}><Pill active={division === option}>{option}</Pill></Pressable>
-            ))}
-          </View>
-          {majorAllowed ? <Text style={styles.guidanceHeading}>Power factor</Text> : null}
-          {majorAllowed ? (
-            <View style={styles.scoreModeRow}>
-              {(['Major', 'Minor'] as const).map((option) => (
-                <Pressable key={option} onPress={() => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option })}><Pill active={powerFactor === option}>{option}</Pill></Pressable>
-              ))}
-            </View>
-          ) : null}
-          <Text style={styles.scoreModeHint}>{majorAllowed ? '' : `${division} scores minor only. `}Points: A {values.a} · C {values.c} · D {values.d} · M −{Math.abs(values.m)}{config.noShootPenalty ? ` · ${config.penaltyLabel ?? 'NS'} −${config.noShootPenalty}` : ''}. Steel that falls scores as one A.</Text>
-          <Text style={styles.scoreModeHint}>A fills itself in: the string's rounds minus C, D and M{config.penaltyCountsAsRound ? ' and PEN' : ''}. Type a number in A to set it yourself; clear it to go back.</Text>
-        </Card>
-      ) : null}
       {config.stages.length > 1 ? (
         <Card style={styles.scoreModeCard}>
           <Text style={styles.scoreModeTitle}>How do you want to score?</Text>
@@ -614,6 +593,21 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>Classification</Text>
           <Text style={styles.scoreModeHint}>Your class is your hit factor as a percentage of this stage’s High Hit Factor (HHF) for your division.</Text>
+          <Text style={styles.guidanceHeading}>Division</Text>
+          <View style={styles.scoreModeRow}>
+            {classifierDivisions.map((option) => (
+              <Pressable key={option} onPress={() => updateClassifierSettings(option, hhfs)}><Pill active={division === option}>{option}</Pill></Pressable>
+            ))}
+          </View>
+          <Text style={styles.guidanceHeading}>Power factor</Text>
+          {majorAllowed ? (
+            <View style={styles.scoreModeRow}>
+              {(['Major', 'Minor'] as const).map((option) => (
+                <Pressable key={option} onPress={() => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option })}><Pill active={powerFactor === option}>{option}</Pill></Pressable>
+              ))}
+            </View>
+          ) : null}
+          <Text style={styles.scoreModeHint}>{majorAllowed ? '' : `${division} scores minor only. `}Points: A {values.a} · C {values.c} · D {values.d}. The strings above update when you change these.</Text>
           <WorksheetField label={`${division} HHF for this stage`} placeholder="e.g. 9.8835" value={hhfText} onChangeText={(value) => updateClassifierSettings(division, { ...hhfs, [hhfKey]: value })} />
           <Text style={styles.scoreModeHint}>{usingDefault ? `Preloaded: ${classifierHhfSourceByStage[drill.stageNumber ?? ''] ?? classifierHhfSource}. Type a different value if USPSA has updated it.` : defaultHhf === undefined ? 'No preloaded HHF for this stage. Enter it from uspsa.org/classifiers.' : 'Using your entered HHF.'}</Text>
           {customHhf !== undefined && defaultHhf !== undefined ? (
