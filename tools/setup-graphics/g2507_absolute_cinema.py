@@ -48,7 +48,7 @@ def area_dims(s):
     s.arrow((8.1, 2.5), (15.9, 2.5), sz=9); tag(s, (12, 1.5), '8 ft', size=18)
 area_dims(o)
 o.dashed((12, 12), (12, 10.4)); o.dashed((13, 12), (13, 10.4)); o.arrow((12.05, 10.8), (12.95, 10.8), sz=6); tag(o, (12.5, 9.7), '1 ft', size=14)
-o.d.text((14, o.H - 16), "Dotted lines: T3 points at the front wall's right end; T4 and T5 point at the back right corner.", font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Dotted lines show where T3, T4 and T5 point.', font=F(14), fill=gray, anchor='lm')
 # ---------------- left side, enlarged ----------------
 def pre(e):
     e.dashed((LINE, 12.9), (LINE, 24), col=(150, 160, 154, 150))
@@ -63,5 +63,6 @@ e.arrow((0.1, 9.9), (LINE - 0.1, 9.9)); tag(e, (2.4, 10.75), '5 ft', size=20)
 e.arrow((-1.9, 11.6), (-0.1, 11.6), sz=8); tag(e, (-1.0, 10.75), '2 ft', size=16)
 e.arrow((0.1, 11.6), (0.9, 11.6), sz=6); tag(e, (0.5, 10.75), '1 ft', size=14)
 e.dashed((8, 4), (9.8, 4)); e.dashed((12, 12), (9.8, 12)); e.arrow((9.4, 4.2), (9.4, 11.8)); tag(e, (9.9, 8), '8 ft', 'lm', size=20)
-e.d.text((14, e.H - 16), 'The blue barrels keep T3 out of sight from where T4 and T5 are shot.', font=F(15), fill=gray, anchor='lm')
-stack([o.img, e.img], 'assets/ui/uspsa-25-07-setup.png')
+# The barrels' purpose is in the setup notes, so this panel has no caption; its empty band is trimmed.
+e.img = e.img.crop((0, 0, e.img.width, e.H - 28))
+stack([o.img, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-07-setup.png')
