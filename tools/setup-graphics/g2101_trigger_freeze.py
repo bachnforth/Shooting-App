@@ -54,7 +54,7 @@ o.arrow((10.0, -11.8), (10.0, -8.2), sz=8); o.label((11.1, -10), '4 ft', 'lm', s
 o.arrow((5.5, 0.2), (5.5, ROW - 0.3)); o.label((6.5, 6), '12 ft', 'lm', size=18)
 o.arrow((19.5, -11.8), (19.5, -0.3)); o.label((18.5, -6), '12 ft', 'rm', size=18)
 o.dashed((-8, -12), (-8, -14.0)); o.dashed((8, -12), (8, -14.0)); o.arrow((-7.9, -13.6), (7.9, -13.6)); o.label((0, -15.6), '16 ft', size=18)
-o.d.text((14, o.H - 16), 'Each wall is 8 ft long.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Each wall is 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 
 def slab(s, x, h=6):                                         # a wall seen end-on in a front view
     q = [s.U(x - WT, 0, 0), s.U(x + WT, 0, 0), s.U(x + WT, 0, h), s.U(x - WT, 0, h)]

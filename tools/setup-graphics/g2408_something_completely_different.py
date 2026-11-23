@@ -107,7 +107,7 @@ o.arrow((1.8, 16.2), (1.8, 20.8), sz=7); o.label((2.2, 18.5), '5 ft', 'lm', size
 o.arrow((-13.9, 8), (-0.15, 8)); o.label((-7.0, 8.9), '14 ft', size=14)
 o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO - 0.5, 18.5), '5 ft', 'rm', size=12)
 o.arrow((-12.9, 15.0), (-8.1, 15.0), sz=7); o.label((-10.5, 13.7), '5 ft', size=12)
-o.d.text((14, o.H - 34), 'All walls 8 ft long. T3 to T6 are turned to face the shooting area. T3 to T5 stand', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 34), 'Each wall is 8 ft wide. T3 to T6 are turned to face the shooting area. T3 to T5 stand', font=F(13), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), '1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.', font=F(13), fill=gray, anchor='lm')
 
 def hdim(s, x0, x1, z, label, z0=(4.3, 4.3), size=14):

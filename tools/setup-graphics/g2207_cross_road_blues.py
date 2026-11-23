@@ -64,7 +64,7 @@ o.label((-1.0 + nx * 2.6, (4 + YC) / 2 + ny * 2.6), '4 ft', size=13)
 o.dashed((-10, 0), (-10, -1.8)); o.dashed((10, 0), (10, -1.8)); o.dashed((0, -0.2), (0, -1.8))
 o.arrow((-9.9, -1.4), (-0.1, -1.4)); o.label((-5, -2.6), '10 ft', size=16)
 o.arrow((0.1, -1.4), (9.9, -1.4)); o.label((5, -2.6), '10 ft', size=16)
-o.d.text((14, o.H - 16), 'Each wall is 8 ft long. X = heel marks.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Each wall is 8 ft wide. X = heel marks.', font=F(14), fill=gray, anchor='lm')
 
 def slab(s, x, h=6):
     q = [s.U(x - WT, 0, 0), s.U(x + WT, 0, 0), s.U(x + WT, 0, h), s.U(x - WT, 0, h)]

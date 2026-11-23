@@ -107,7 +107,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   "P1 to P4 are mini-poppers." (18-05, 19-02), "P1 and P2 are mini-poppers." (18-07) and "P1 is a mini-popper." (22-06) repeat
   the description where every popper is a mini-popper; the box size is in both the description ("3×3-foot box") and the caption
   ("Box A is 3 ft x 3 ft.") on most box stages. 08-03 puts its popper types in the setup notes instead of a caption.
-- [ ] **D15. Size captions use several wordings:** "Box A is 3 ft x 3 ft." / "The box is 3 ft x 3 ft." / "The shooting box is 3 ft
+- [x] **D15. Size captions use several wordings:** (Done 2026-11-23 on all 21 drawings that differed: one wording for boxes and walls.) "Box A is 3 ft x 3 ft." / "The box is 3 ft x 3 ft." / "The shooting box is 3 ft
   x 3 ft." / "Boxes are 3 ft x 3 ft." / "Boxes 3 ft square"; walls "8 ft wide" / "8 ft long" / "Each wall section is 8 ft long."
   / "All walls 8 ft wide." / "Wall widths: ...". Recommendation: one form for each ("Box A is 3 ft x 3 ft.", "Each wall is 8 ft
   wide.") applied as each stage is next regenerated.

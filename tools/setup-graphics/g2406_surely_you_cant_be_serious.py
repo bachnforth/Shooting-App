@@ -77,7 +77,7 @@ o.arrow((1.0, WY + 0.2), (1.0, RR - 0.2), sz=8); o.label((1.4, 17.4), '15 ft', '
 o.arrow((-9.5, PR + 0.2), (-9.5, RR - 0.2), sz=8); o.label((-9.1, 22.0), '6 ft', 'lm', size=14)
 for sx in (-1, 1):
     o.arrow((sx * 0.05, WY - WD), (sx * 4.9, WY - WD), sz=7); o.label((sx * 2.5, WY - WD - 1.2), '5 ft', size=13)
-o.d.text((14, o.H - 16), 'All walls 8 ft wide.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Each wall is 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 
 # ---------------- all targets, enlarged (front view) ----------------
 HE, LE = geom(1.0, 1.9)

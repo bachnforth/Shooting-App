@@ -39,6 +39,6 @@ o.arrow((5.0, R3 + 0.15), (5.0, R0 - 0.15), sz=7); o.label((4.6, 34.5), '3 ft', 
 o.arrow((6.2, R6 + 0.15), (6.2, R0 - 0.15), sz=8); o.label((6.6, 31.2), '6 ft', 'lm', size=13)
 for sx in (-1, 1):
     o.arrow((sx * 0.1, -1.5), (sx * 7.95, -1.5), sz=9); o.label((sx * 4, -2.6), '8 ft', size=14)
-o.d.text((14, o.H - 34), 'Boxes 3 ft square. T4 to T6 follow the same spacing as T1 to T3.', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 34), 'Boxes A and B are 3 ft x 3 ft. T4 to T6 follow the same spacing as T1 to T3.', font=F(13), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Side distances run from the centerline to each target\'s inside leg.', font=F(13), fill=gray, anchor='lm')
 stack([o.img], 'assets/ui/uspsa-99-10-setup.png')

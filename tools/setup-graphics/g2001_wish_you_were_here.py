@@ -56,7 +56,7 @@ o.arrow((-0.15, 29.5), (-10.9, 29.5)); o.label((-5.5, 31.0), '11 ft', size=18)
 o.arrow((0.15, 29.5), (10.9, 29.5)); o.label((5.5, 31.0), '11 ft', size=18)
 o.dashed((-10, -4), (-10, -6.0)); o.dashed((10, -4), (10, -6.0)); o.arrow((-9.9, -5.6), (9.9, -5.6)); o.label((4.6, -7.2), '20 ft', size=18)
 o.dashed((10.2, -4), (12.4, -4)); o.arrow((12.0, -3.8), (12.0, -0.2), sz=8); o.label((12.5, -2), '4 ft', 'lm', size=18)
-o.d.text((14, o.H - 16), 'Each wall section is 8 ft long.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Each wall section is 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 # ---------------- T2 to T4, enlarged (front view) ----------------
 e = Scene(330, 40, 330, 296, 'T2, T3 and T4, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-4.6, 0, 0), *e.U(4.6, 0, 0)), fill=(120, 140, 132), width=2)

@@ -55,7 +55,7 @@ o.arrow((-9.9, 0.3), (-9.9, ROW - 0.3)); o.label((-10.3, 4.0), '8 ft', 'rm', siz
 o.arrow((9.9, 0.3), (9.9, ROW - 0.3)); o.label((10.3, 4.0), '8 ft', 'lm', size=16)
 o.arrow((0, 0.3), (0, BW - 0.3)); o.label((0.4, 8.5), '16 ft', 'lm', size=17)
 o.arrow((-5.9, BW + 0.2), (-5.9, BACK - 0.2), sz=7); o.label((-6.3, BW + 1.5), '3 ft', 'rm', size=14)
-o.d.text((14, o.H - 16), 'Wall widths: front 4 ft, side 8 ft, back 4 ft.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'The front and back walls are 4 ft wide; the side walls are 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 
 def slab(s, x, h=6):                                     # a wall seen end-on in a front view
     q = [s.U(x - WT, 0, 0), s.U(x + WT, 0, 0), s.U(x + WT, 0, h), s.U(x - WT, 0, h)]

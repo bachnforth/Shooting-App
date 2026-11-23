@@ -72,7 +72,7 @@ o.arrow((FW0 + 0.1, 4.3), (-0.1, 4.3), sz=9); o.label((-2.5, 3.1), '5 ft', size=
 o.arrow((0.1, 4.3), (FW1 - 0.1, 4.3), sz=8); o.label((1.5, 3.1), '3 ft', size=16)
 o.dashed((-8, -4), (-8, -6.0)); o.dashed((8, -4), (8, -6.0)); o.arrow((-7.9, -5.6), (7.9, -5.6)); o.label((3.6, -6.6), '16 ft', size=18)
 o.dashed((-8.2, -4), (-10.4, -4)); o.dashed((-8.2, 0), (-10.4, 0)); o.arrow((-10.0, -3.8), (-10.0, -0.2), sz=8); o.label((-10.6, -2), '4 ft', 'rm', size=18)
-o.d.text((14, o.H - 16), 'The front and angled walls are 8 ft long; the right wall is 4 ft.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'The front and angled walls are 8 ft wide; the right wall is 4 ft wide.', font=F(14), fill=gray, anchor='lm')
 # ---------------- special targets, enlarged (front view) ----------------
 e = Scene(390, 52, 330, 336, 'T1, T3, T4, T6 and T7, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-6.2, 0, 0), *e.U(6.2, 0, 0)), fill=(120, 140, 132), width=2)

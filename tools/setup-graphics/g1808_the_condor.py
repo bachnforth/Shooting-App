@@ -38,7 +38,7 @@ array(o, CL[1], ('T1', 'T2', 'T3', 'T4'), ROW); array(o, CL[2], ('T5', 'T6', 'T7
 o.arrow((-19.0, 0.3), (-19.0, ROW - 0.3)); o.label((-19.5, ROW / 2), '36 ft', 'rm')
 o.arrow((-3.0, YB + 0.3), (-3.0, ROW - 0.3)); o.label((-2.5, (ROW + YB) / 2), '24 ft', 'lm')
 o.arrow((CL[1] + 0.08, -4.8), (CL[2] - 0.08, -4.8)); o.label((0, -5.7), '16 ft', size=18)
-o.d.text((14, o.H - 36), 'Boxes are 3 ft x 3 ft. T5 to T8 are set the same way as T1 to T4,', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 36), 'Boxes A and B are 3 ft x 3 ft. T5 to T8 are set the same way as T1 to T4,', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'around their own centerline.', font=F(14), fill=gray, anchor='lm')
 # ---------------- one array, enlarged (front view) ----------------
 e = Scene(380, 40, 330, 310, 'T1 to T4, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)

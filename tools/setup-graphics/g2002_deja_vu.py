@@ -52,5 +52,5 @@ o.arrow((8.92, 7.0), (X6 - LEG - 0.1, 7.0), sz=9); o.label((10.3, 5.9), '4 ft', 
 o.dashed((8.2, 7.0), (8.85, 7.0), col=GUIDE)
 o.dashed((-8, -4), (-8, -6.0)); o.dashed((8, -4), (8, -6.0)); o.arrow((-7.9, -5.6), (7.9, -5.6)); o.label((0, -6.8), '16 ft', size=18)
 o.dashed((-8.2, -4), (-10.4, -4)); o.dashed((-8.2, 0), (-10.4, 0)); o.arrow((-10.0, -3.8), (-10.0, -0.2), sz=8); o.label((-10.6, -2), '4 ft', 'rm', size=18)
-o.d.text((14, o.H - 16), 'Each wall section is 8 ft long.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Each wall section is 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 stack([o.img], 'assets/ui/uspsa-20-02-setup.png')

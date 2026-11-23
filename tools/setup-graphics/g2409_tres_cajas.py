@@ -61,7 +61,7 @@ o.label((-1.05, WY - 1.6), '2 ft', size=12); o.label((1.05, WY - 1.6), '2 ft', s
 o.arrow((13.7, 0.2), (13.7, OR - 0.2)); o.label((14.1, 9.0), '18 ft', 'lm', size=15)
 o.arrow((-9.5, 0.2), (-9.5, WY - 0.1), sz=8); o.label((-9.9, 5.0), '10 ft', 'rm', size=14)
 o.arrow((8.5, OR + 0.1), (8.5, IR - 0.1), sz=6); o.label((8.9, 19.0), '2 ft', 'lm', size=12)
-o.d.text((14, o.H - 16), 'Boxes 3 ft square; walls 8 ft long. T2 and T5 face the shooting area on the opposite side.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Each box is 3 ft x 3 ft and each wall 8 ft wide. T2 and T5 face the shooting area on the opposite side.', font=F(13), fill=gray, anchor='lm')
 
 def slab(s, x, h=6, wt=0.1):                                  # a side wall seen end-on
     q = [s.U(x - wt, 0, 0), s.U(x + wt, 0, 0), s.U(x + wt, 0, h), s.U(x - wt, 0, h)]

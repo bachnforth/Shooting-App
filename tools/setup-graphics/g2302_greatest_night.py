@@ -70,7 +70,7 @@ o.arrow((-2.0, 0.2), (-2.0, 3.8), sz=8); o.label((-2.4, 2.0), '4 ft', 'rm', size
 o.arrow((-0.5, 4.3), (-0.5, FL - 0.3)); o.label((-0.9, 12.0), '16 ft', 'rm', size=17)
 o.arrow((14.0, 0.3), (14.0, FL - 0.3)); o.label((14.4, 10.0), '20 ft', 'lm', size=17)
 o.arrow((8.1, FL - 1.0), (11.9, FL - 1.0), sz=8); o.label((10.0, FL - 2.3), '4 ft', size=15)
-o.d.text((14, o.H - 16), 'Walls: near and far 8 ft, side 16 ft.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'The near and far walls are 8 ft wide; the side wall is 16 ft wide.', font=F(14), fill=gray, anchor='lm')
 
 def hdim(s, x0, x1, z, label, z0=(4.3, 4.3), size=15):
     for xx, zz in zip((x0, x1), z0):

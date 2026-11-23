@@ -27,5 +27,5 @@ for x in XS: o.dashed((x, ROW - 1.0), (x, ROW - 2.4))           # 2 ft on center
 for a, b in zip(XS, XS[1:]):
     o.arrow((a + 0.05, ROW - 2.0), (b - 0.05, ROW - 2.0), sz=7); o.label(((a + b) / 2, ROW - 2.8), '2 ft', size=14)
 o.arrow((-12.0, EDGE_A + 0.3), (-12.0, ROW - 0.3)); o.label((-12.5, 14), '36 ft', 'rm')
-o.d.text((14, o.H - 14), 'Barricade 2 ft x 6 ft; Box A 2 ft x 3 ft behind it.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 14), 'Box A is 2 ft x 3 ft. The barricade in front of it is 2 ft x 6 ft.', font=F(14), fill=gray, anchor='lm')
 stack([o.img], 'assets/ui/uspsa-06-10-setup.png')

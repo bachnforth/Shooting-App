@@ -94,6 +94,6 @@ o.arrow((16.5, ROW8 + 0.15), (16.5, ROW11 - 0.15)); o.label((16.1, 9.5), '3 ft',
 o.arrow((-16.0, 0.2), (-16.0, ROW11 - 0.2)); o.label((-16.4, 5.5), '11 ft', 'rm')
 o.dashed((-4, -4), (-6.0, -4))
 o.arrow((-5.6, -3.85), (-5.6, -0.15)); o.label((-6.0, -2), '4 ft', 'rm', size=18)
-o.d.text((14, o.H - 36), 'Side walls 8 ft x 8 ft. Port 18 in wide x 21 in tall, 14 in above the ground,', font=F(14), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'centered in the 8 ft front wall. X = heel marks.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 36), 'Each side wall is 8 ft wide and 8 ft tall. The port is 18 in wide and 21 in tall,', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), '14 in above the ground, centered in the 8 ft front wall. X = heel marks.', font=F(14), fill=gray, anchor='lm')
 stack([o.img], 'assets/ui/uspsa-09-10-setup.png')

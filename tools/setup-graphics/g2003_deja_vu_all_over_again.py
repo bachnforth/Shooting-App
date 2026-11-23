@@ -56,7 +56,7 @@ o.arrow((P4 + TM + 0.08, 24.7), (-0.08, 24.7), sz=8); o.label((-1.45, 23.5), '2 
 lx_, ly_ = o.U(0.5, 21.0); o.d.text((lx_, ly_), 'in line with the', font=F(13), fill=gray, anchor='lb'); o.d.text((lx_, ly_ + 2), 'far wall’s left end', font=F(13), fill=gray, anchor='lt')
 o.dashed((-8, -4), (-8, -6.0)); o.dashed((8, -4), (8, -6.0)); o.arrow((-7.9, -5.6), (7.9, -5.6)); o.label((0, -6.8), '16 ft', size=18)
 o.dashed((-8.2, -4), (-10.4, -4)); o.dashed((-8.2, 0), (-10.4, 0)); o.arrow((-10.0, -3.8), (-10.0, -0.2), sz=8); o.label((-10.6, -2), '4 ft', 'rm', size=18)
-o.d.text((14, o.H - 36), 'Each wall section is 8 ft long.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 36), 'Each wall section is 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'P1 and P3 are full-size poppers; P2 and P4 are mini-poppers.', font=F(14), fill=gray, anchor='lm')
 # ---------------- steel, enlarged (front view) ----------------
 e = Scene(340, 40, 470, 250, 'Steel, enlarged', YO=0, zs=1.0, dep=0.0)
