@@ -20,6 +20,9 @@ New to programming: explain jargon in plain words, do all the work, and ask only
   Done: 03-05, 03-07, 06-03, 06-04, 06-05, 08-02, 09-10 kept as is; 03-09, 13-06, 18-09 changed. Next: 20-01, then 20-02, 23-01,
   24-01, 24-06, 24-09, then the "one symmetric row" section.
 
+- Open checklist 3, `CLASSIFIER_CONSISTENCY_REVIEW.md` (2026-11-23): a whole-section consistency review. Text-only fixes are done
+  and logged; decisions D1 to D16 (major/minor scoring, scorecard hints, saving, list labels, caption cleanups) await the user.
+
 ## How each review item goes
 1. Show the brief (`assets/resources/USPSA/NN-NN.pdf`, render with `pdftoppm -r 110`) and the current app drawing side by side
    (`assets/ui/uspsa-NN-NN-setup.png`), say what the rule would change and give a recommendation.
