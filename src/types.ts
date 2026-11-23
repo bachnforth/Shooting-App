@@ -67,6 +67,8 @@ export type TrainingSession = {
   firearm: string;
   notes: string;
   scoringMode?: 'String by string' | 'End of course';
+  division?: string;
+  powerFactor?: 'Major' | 'Minor';
   photoUri?: string;
   stageResults?: Array<{
     stage: number;

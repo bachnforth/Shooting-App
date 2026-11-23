@@ -35,9 +35,10 @@ o.arrow((22, 4.3), (22, 27.7)); o.label((22.4, 21), '24 ft', 'lm')
 o.d.ellipse((*(c - 5 for c in o.U(22, 28)), *(c + 5 for c in o.U(22, 28))), fill=amber)
 for xm in (1.25, 2.75): o.label((xm, 12), 'X', size=22)
 d = o.d
-d.text((14, o.H - 54), 'Gray panels are the vision barriers; the long wall is two panels end to end.', font=F(15), fill=gray, anchor='lm')
-d.text((14, o.H - 34), "T5's left leg (dot) lines up with the right edge of the shooting area.", font=F(15), fill=gray, anchor='lm')
-d.text((14, o.H - 14), 'Start marks: 18 in apart, centered on the up-range line (X).', font=F(15), fill=gray, anchor='lm')
+# Caption: only what the drawing cannot show (T5's alignment is in the setup notes). Two lines, so the empty band is trimmed.
+d.text((14, o.H - 54), 'The long wall is two panels end to end.', font=F(15), fill=gray, anchor='lm')
+d.text((14, o.H - 34), 'Start marks: 18 in apart, centered on the up-range line (X).', font=F(15), fill=gray, anchor='lm')
+o.img = o.img.crop((0, 0, o.img.width, o.H - 20))
 # ---------------- target row, enlarged ----------------
 e = Scene(470, 34, 105, 410, 'Target row, enlarged', YO=14)
 e.dashed((1, 20), (19.4, 20), col=(150, 160, 154, 200))
@@ -52,4 +53,4 @@ e.arrow((4.05, 16.1), (15.95, 16.1)); e.label((10, 15.2), '12 ft')
 for lx in (3, 5, 8, 16):  # the stand leg each measurement uses
     c = e.U(lx, 20); e.d.ellipse((c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6), fill=amber)
 e.d.text((14, e.H - 16), 'Dots mark the stand leg each measurement starts or ends on.', font=F(15), fill=gray, anchor='lm')
-stack([o.img, e.img], 'assets/ui/uspsa-25-03-setup.png')
+stack([o.img, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-25-03-setup.png')

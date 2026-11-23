@@ -3,7 +3,9 @@ import { Drill, TrainingSession } from './types';
 export function netPoints(session: TrainingSession) {
   const values = session.drillId === 'imported-trex-intermediate-carbine'
     ? { a: 10, c: 6, d: 2, m: -10 }
-    : { a: 5, c: 3, d: 1, m: -10 };
+    : session.powerFactor === 'Major'
+      ? { a: 5, c: 4, d: 2, m: -10 }
+      : { a: 5, c: 3, d: 1, m: -10 };
   const scoredPoints = session.zoneHits
     ? session.zoneHits.a * values.a + session.zoneHits.c * values.c + session.zoneHits.d * values.d + session.zoneHits.m * values.m
     : (session.points ?? session.hits);

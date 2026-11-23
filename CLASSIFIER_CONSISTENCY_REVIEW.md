@@ -56,11 +56,11 @@ No wrong number was found. The differences are wording that drifted between stag
 Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep as is.
 
 ### Scoring
-- [ ] **D1. Major and minor scoring.** Every classifier scorecard scores C = 3 and D = 1 (minor). Shooters in Open, Limited,
+- [~] **D1. Major and minor scoring.** (Built 2026-11-23, in review: a "Division and power factor" card at the top of every classifier scorecard; Major / Minor shown for Open, Limited, Limited Optics, Single Stack and Revolver and remembered per division; C 4 / D 2 for major; saved results and History use it. The list of divisions that may shoot major is to be confirmed against the rulebook.) Every classifier scorecard scores C = 3 and D = 1 (minor). Shooters in Open, Limited,
   Limited Optics, Single Stack and Revolver usually shoot major (C = 4, D = 2), and the briefs' own scoresheets have MAJOR and
   minor columns. A major shooter's hit factor and class percentage come out too low. Recommendation: a Major / Minor choice next
   to Division (shown only for divisions that allow major), saved like the division.
-- [ ] **D2. The PEN box is only explained on multi-string stages.** The line "PEN is a penalty (−10 each) and counts as one of the
+- [ ] **D2. The PEN box is only explained on multi-string stages.** (User 2026-11-23: add an explanation of every penalty that should be recorded. Waiting for the current USPSA rulebook PDF: uspsa.org is blocked from this environment.) The line "PEN is a penalty (−10 each) and counts as one of the
   string's rounds" sits in the "How do you want to score?" card, which only appears when a stage has two or more strings. The 41
   one-string stages (all Comstock stages and six Virginia Count stages) show a PEN box with no explanation, and Comstock stages
   only say "count missing hits as M" after the numbers fail to add up. Recommendation: one short line above the boxes on every
@@ -93,7 +93,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   walls. Question only: should it be Dynamic?
 
 ### Drawing captions (each needs the drawing regenerated and a side-by-side review)
-- [ ] **D12. 25-03 and 25-04** still have captions the later rules removed elsewhere: "Gray panels are the vision barriers"
+- [~] **D12. 25-03 and 25-04** (user 2026-11-23: one at a time. 25-03 proposed: "Gray panels are the vision barriers;" removed, T5's alignment moved to the setup notes, empty caption line trimmed; not yet in the app.) still have captions the later rules removed elsewhere: "Gray panels are the vision barriers"
   (25-03, 25-04, also 25-08), "Start anywhere inside either shooting area." (25-04; repeats the start position), and 25-04's
   hard-cover caption "T1 hard cover starts at the bottom of the A-zone." (hard covers go in setup notes). Neither stage is on the
   dotted-line or mirrored checklist. (25-07, 25-08 and 25-09 captions are already queued on the dotted-line checklist.)

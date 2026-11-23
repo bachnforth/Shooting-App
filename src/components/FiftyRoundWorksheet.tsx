@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent } from '../classification';
+import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent, majorDivisions, PowerFactor, powerFactorPoints } from '../classification';
 import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
@@ -405,12 +405,14 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const [notes, setNotes] = useState('');
   const [division, setDivision] = useState<string>('Limited');
   const [hhfs, setHhfs] = useState<Record<string, string>>({});
+  const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
 
   useEffect(() => {
     if (!config.classifier) return;
     loadClassifierHhf().then((store) => {
       if (store.division) setDivision(store.division);
       setHhfs(store.hhf ?? {});
+      setPowerFactors(store.powerFactor ?? {});
     });
   }, [config.classifier]);
 
@@ -419,11 +421,16 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const customHhf = hhfs[hhfKey];
   const hhfText = customHhf ?? (defaultHhf ? String(defaultHhf) : '');
   const usingDefault = customHhf === undefined && defaultHhf !== undefined;
-  const updateClassifierSettings = (nextDivision: string, nextHhfs: Record<string, string>) => {
+  const updateClassifierSettings = (nextDivision: string, nextHhfs: Record<string, string>, nextPowerFactors: Record<string, PowerFactor> = powerFactors) => {
     setDivision(nextDivision);
     setHhfs(nextHhfs);
-    saveClassifierHhf({ division: nextDivision, hhf: nextHhfs });
+    setPowerFactors(nextPowerFactors);
+    saveClassifierHhf({ division: nextDivision, hhf: nextHhfs, powerFactor: nextPowerFactors });
   };
+  // Classifiers score C and D by power factor; divisions that cannot shoot major always score minor.
+  const majorAllowed = majorDivisions.includes(division);
+  const powerFactor: PowerFactor = majorAllowed ? (powerFactors[division] ?? 'Minor') : 'Minor';
+  const values = config.classifier ? { ...valuesFor(config), ...powerFactorPoints[powerFactor] } : valuesFor(config);
 
   useEffect(() => {
     setEntries(initialEntries(config.stages));
@@ -437,10 +444,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     const a = numberOf(entry.a); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns);
     const time = numberOf(entry.time);
     const shots = a + c + d + m + (config.penaltyCountsAsRound ? ns : 0);
-    const values = valuesFor(config);
     const points = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0);
     return { stage: index + 1, a, c, d, m, ns, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
-  }), [entries]);
+  }), [entries, values.a, values.c, values.d, values.m]);
 
   const stringTotals = calculated.reduce((sum, row) => ({
     time: sum.time + row.timeSeconds,
@@ -461,7 +467,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     d: endD,
     m: endM,
     ns: endNs,
-    points: endA * valuesFor(config).a + endC * valuesFor(config).c + endD * valuesFor(config).d + endM * valuesFor(config).m - endNs * (config.noShootPenalty ?? 0),
+    points: endA * values.a + endC * values.c + endD * values.d + endM * values.m - endNs * (config.noShootPenalty ?? 0),
     shots: endShots,
   };
   const overallHitFactor = totals.time ? totals.points / totals.time : 0;
@@ -492,6 +498,26 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
 
   return (
     <View style={styles.inlineWorksheet}>
+      {config.classifier ? (
+        <Card style={styles.scoreModeCard}>
+          <Text style={styles.scoreModeTitle}>Division and power factor</Text>
+          <Text style={styles.guidanceHeading}>Division</Text>
+          <View style={styles.scoreModeRow}>
+            {classifierDivisions.map((option) => (
+              <Pressable key={option} onPress={() => updateClassifierSettings(option, hhfs)}><Pill active={division === option}>{option}</Pill></Pressable>
+            ))}
+          </View>
+          {majorAllowed ? <Text style={styles.guidanceHeading}>Power factor</Text> : null}
+          {majorAllowed ? (
+            <View style={styles.scoreModeRow}>
+              {(['Major', 'Minor'] as const).map((option) => (
+                <Pressable key={option} onPress={() => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option })}><Pill active={powerFactor === option}>{option}</Pill></Pressable>
+              ))}
+            </View>
+          ) : null}
+          <Text style={styles.scoreModeHint}>{majorAllowed ? '' : `${division} scores minor only. `}Points: A {values.a} · C {values.c} · D {values.d} · M −{Math.abs(values.m)}{config.noShootPenalty ? ` · ${config.penaltyLabel ?? 'NS'} −${config.noShootPenalty}` : ''}. Steel that falls scores as one A.</Text>
+        </Card>
+      ) : null}
       {config.stages.length > 1 ? (
         <Card style={styles.scoreModeCard}>
           <Text style={styles.scoreModeTitle}>How do you want to score?</Text>
@@ -580,12 +606,6 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>Classification</Text>
           <Text style={styles.scoreModeHint}>Your class is your hit factor as a percentage of this stage’s High Hit Factor (HHF) for your division.</Text>
-          <Text style={styles.guidanceHeading}>Division</Text>
-          <View style={styles.scoreModeRow}>
-            {classifierDivisions.map((option) => (
-              <Pressable key={option} onPress={() => updateClassifierSettings(option, hhfs)}><Pill active={division === option}>{option}</Pill></Pressable>
-            ))}
-          </View>
           <WorksheetField label={`${division} HHF for this stage`} placeholder="e.g. 9.8835" value={hhfText} onChangeText={(value) => updateClassifierSettings(division, { ...hhfs, [hhfKey]: value })} />
           <Text style={styles.scoreModeHint}>{usingDefault ? `Preloaded: ${classifierHhfSourceByStage[drill.stageNumber ?? ''] ?? classifierHhfSource}. Type a different value if USPSA has updated it.` : defaultHhf === undefined ? 'No preloaded HHF for this stage. Enter it from uspsa.org/classifiers.' : 'Using your entered HHF.'}</Text>
           {customHhf !== undefined && defaultHhf !== undefined ? (
@@ -643,8 +663,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         hits: totals.a + totals.c + totals.d,
         shots: totals.shots,
         firearm,
-        notes: achievedClass && percent !== undefined ? [`Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor})`, notes].filter(Boolean).join(' · ') : notes,
+        notes: achievedClass && percent !== undefined ? [`Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})`, notes].filter(Boolean).join(' · ') : notes,
         scoringMode: scoreMode,
+        ...(config.classifier ? { division, powerFactor } : {}),
         zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
         stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, points: 0, hitFactor: 0 })),
       })} />
