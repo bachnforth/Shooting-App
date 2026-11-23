@@ -95,7 +95,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   walls. Question only: should it be Dynamic?
 
 ### Drawing captions (each needs the drawing regenerated and a side-by-side review)
-- [~] **D12. 25-03 and 25-04** (user 2026-11-23: one at a time. 25-03 approved 2026-11-23 and in the app: "Gray panels are the vision barriers;" removed, T5's alignment moved to the setup notes, empty caption line trimmed. Next: 25-04.) still have captions the later rules removed elsewhere: "Gray panels are the vision barriers"
+- [x] **D12. 25-03 and 25-04** (user 2026-11-23: one at a time. 25-03 approved 2026-11-23 and in the app: "Gray panels are the vision barriers;" removed, T5's alignment moved to the setup notes, empty caption line trimmed. 25-04 approved 2026-11-23 and in the app: captions removed, T4-T5 dimension moved in front of the targets, hard cover and "center to center" in the setup notes, "either shooting area" in the start position.) still have captions the later rules removed elsewhere: "Gray panels are the vision barriers"
   (25-03, 25-04, also 25-08), "Start anywhere inside either shooting area." (25-04; repeats the start position), and 25-04's
   hard-cover caption "T1 hard cover starts at the bottom of the A-zone." (hard covers go in setup notes). Neither stage is on the
   dotted-line or mirrored checklist. (25-07, 25-08 and 25-09 captions are already queued on the dotted-line checklist.)
