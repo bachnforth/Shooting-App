@@ -398,9 +398,16 @@ const assessmentGuidance: Record<string, {
 export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
   const config = configFor(drill);
   const guidance = assessmentGuidance[drill.id];
-  const [entries, setEntries] = useState<Entry[]>(() => initialEntries(config.stages));
+  // Classifier scorecards: an empty A box fills itself in as the rounds minus C, D, M (and PEN where a penalty counts as a round).
+  const startEntries = () => initialEntries(config.stages).map((entry) => config.classifier ? { ...entry, a: '' } : entry);
+  const startEnd = (): Entry => ({ time: '', a: config.classifier ? '' : String(config.totalRounds), c: '', d: '', m: '', ns: '' });
+  const autoA = (entry: Entry, rounds: number) => Math.max(0, rounds - numberOf(entry.c) - numberOf(entry.d) - numberOf(entry.m) - (config.penaltyCountsAsRound ? numberOf(entry.ns) : 0));
+  const isAuto = (entry: Entry) => Boolean(config.classifier) && entry.a.trim() === '';
+  const aOf = (entry: Entry, rounds: number) => isAuto(entry) ? autoA(entry, rounds) : numberOf(entry.a);
+  const shownZone = (entry: Entry, zone: 'a' | 'c' | 'd' | 'm', rounds: number) => zone === 'a' && isAuto(entry) ? String(autoA(entry, rounds)) : entry[zone];
+  const [entries, setEntries] = useState<Entry[]>(startEntries);
   const [scoreMode, setScoreMode] = useState<'String by string' | 'End of course'>('String by string');
-  const [endScore, setEndScore] = useState<Entry>({ time: '', a: String(config.totalRounds), c: '', d: '', m: '', ns: '' });
+  const [endScore, setEndScore] = useState<Entry>(startEnd);
   const [firearm, setFirearm] = useState('');
   const [notes, setNotes] = useState('');
   const [division, setDivision] = useState<string>('Limited');
@@ -433,15 +440,15 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const values = config.classifier ? { ...valuesFor(config), ...powerFactorPoints[powerFactor] } : valuesFor(config);
 
   useEffect(() => {
-    setEntries(initialEntries(config.stages));
+    setEntries(startEntries());
     setScoreMode('String by string');
-    setEndScore({ time: '', a: String(config.totalRounds), c: '', d: '', m: '', ns: '' });
+    setEndScore(startEnd());
     setFirearm('');
     setNotes('');
   }, [drill.id, config]);
 
   const calculated = useMemo(() => entries.map((entry, index) => {
-    const a = numberOf(entry.a); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns);
+    const a = aOf(entry, config.stages[index]!.rounds); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns);
     const time = numberOf(entry.time);
     const shots = a + c + d + m + (config.penaltyCountsAsRound ? ns : 0);
     const points = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0);
@@ -458,7 +465,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     ns: sum.ns + row.ns,
     shots: sum.shots + row.shots,
   }), { time: 0, a: 0, c: 0, d: 0, m: 0, ns: 0, points: 0, shots: 0 });
-  const endA = numberOf(endScore.a); const endC = numberOf(endScore.c); const endD = numberOf(endScore.d); const endM = numberOf(endScore.m); const endNs = numberOf(endScore.ns);
+  const endA = aOf(endScore, config.totalRounds); const endC = numberOf(endScore.c); const endD = numberOf(endScore.d); const endM = numberOf(endScore.m); const endNs = numberOf(endScore.ns);
   const endShots = endA + endC + endD + endM + (config.penaltyCountsAsRound ? endNs : 0);
   const totals = scoreMode === 'String by string' ? stringTotals : {
     ...stringTotals,
@@ -491,7 +498,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
 
   const chooseScoreMode = (mode: 'String by string' | 'End of course') => {
     if (mode === 'End of course') {
-      setEndScore({ time: '', a: String(stringTotals.a), c: stringTotals.c ? String(stringTotals.c) : '', d: stringTotals.d ? String(stringTotals.d) : '', m: stringTotals.m ? String(stringTotals.m) : '', ns: stringTotals.ns ? String(stringTotals.ns) : '' });
+      setEndScore({ time: '', a: config.classifier ? '' : String(stringTotals.a), c: stringTotals.c ? String(stringTotals.c) : '', d: stringTotals.d ? String(stringTotals.d) : '', m: stringTotals.m ? String(stringTotals.m) : '', ns: stringTotals.ns ? String(stringTotals.ns) : '' });
     }
     setScoreMode(mode);
   };
@@ -516,6 +523,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
             </View>
           ) : null}
           <Text style={styles.scoreModeHint}>{majorAllowed ? '' : `${division} scores minor only. `}Points: A {values.a} · C {values.c} · D {values.d} · M −{Math.abs(values.m)}{config.noShootPenalty ? ` · ${config.penaltyLabel ?? 'NS'} −${config.noShootPenalty}` : ''}. Steel that falls scores as one A.</Text>
+          <Text style={styles.scoreModeHint}>A fills itself in: the string's rounds minus C, D and M{config.penaltyCountsAsRound ? ' and PEN' : ''}. Type a number in A to set it yourself; clear it to go back.</Text>
         </Card>
       ) : null}
       {config.stages.length > 1 ? (
@@ -549,7 +557,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
                 <>
                   <View style={styles.zoneRow}>
                     {(['a', 'c', 'd', 'm'] as const).map((zone) => (
-                      <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={entry[zone]} onChangeText={(value) => update(index, zone, value)} />
+                      <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, stage.rounds)} onChangeText={(value) => update(index, zone, value)} />
                     ))}
                     {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} placeholder="0" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
                   </View>
@@ -572,7 +580,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
           <Text style={styles.scoreModeHint}>Enter the combined scoring-zone totals from all strings.</Text>
           <View style={styles.zoneRow}>
             {(['a', 'c', 'd', 'm'] as const).map((zone) => (
-              <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={endScore[zone]} onChangeText={(value) => setEndScore((current) => ({ ...current, [zone]: value }))} />
+              <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={shownZone(endScore, zone, config.totalRounds)} onChangeText={(value) => setEndScore((current) => ({ ...current, [zone]: value }))} />
             ))}
             {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} placeholder="0" value={endScore.ns} onChangeText={(value) => setEndScore((current) => ({ ...current, ns: value }))} /> : null}
           </View>

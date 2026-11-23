@@ -65,10 +65,10 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   one-string stages (all Comstock stages and six Virginia Count stages) show a PEN box with no explanation, and Comstock stages
   only say "count missing hits as M" after the numbers fail to add up. Recommendation: one short line above the boxes on every
   stage (Comstock: "Enter your best hits on each target; count missing hits as M. PEN is a penalty, −10 each.").
-- [ ] **D3. The scorecard starts out showing a perfect score.** A is pre-filled with every round, so before you enter anything it
+- [~] **D3. The scorecard starts out showing a perfect score.** (Recommendation approved 2026-11-23 and built: on every classifier scorecard an empty A box fills itself in; in review.) A is pre-filled with every round, so before you enter anything it
   reads "19/19 scored hits, 95 pts, 100%". To record one C you must also lower A by hand. Recommendation: A fills itself in as
   "rounds minus C, D, M (and PEN on Virginia Count)" until you type in A yourself.
-- [ ] **D4. Failure-to-reload rule.** It is now stated (one wording) on 03-08, 06-03 and 22-04. 22-04's brief does not state it
+- [ ] **D4. Failure-to-reload rule.** (Recommendation approved 2026-11-23: list it on all 18 mandatory-reload stages, in the rulebook's wording, as part of the D2 penalty list, and remove the separate Scoring line on 03-08, 06-03 and 22-04 so it is not said twice. Waiting on D2 and the rulebook.) It is now stated (one wording) on 03-08, 06-03 and 22-04. 22-04's brief does not state it
   (it is a USPSA rule, which is why it was added). The other 15 stages with a mandatory reload do not mention it. Options: state it
   on every mandatory-reload stage, or only where the brief does (remove it from 22-04).
 
@@ -93,7 +93,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   walls. Question only: should it be Dynamic?
 
 ### Drawing captions (each needs the drawing regenerated and a side-by-side review)
-- [~] **D12. 25-03 and 25-04** (user 2026-11-23: one at a time. 25-03 proposed: "Gray panels are the vision barriers;" removed, T5's alignment moved to the setup notes, empty caption line trimmed; not yet in the app.) still have captions the later rules removed elsewhere: "Gray panels are the vision barriers"
+- [~] **D12. 25-03 and 25-04** (user 2026-11-23: one at a time. 25-03 approved 2026-11-23 and in the app: "Gray panels are the vision barriers;" removed, T5's alignment moved to the setup notes, empty caption line trimmed. Next: 25-04.) still have captions the later rules removed elsewhere: "Gray panels are the vision barriers"
   (25-03, 25-04, also 25-08), "Start anywhere inside either shooting area." (25-04; repeats the start position), and 25-04's
   hard-cover caption "T1 hard cover starts at the bottom of the A-zone." (hard covers go in setup notes). Neither stage is on the
   dotted-line or mirrored checklist. (25-07, 25-08 and 25-09 captions are already queued on the dotted-line checklist.)

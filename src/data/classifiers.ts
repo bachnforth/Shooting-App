@@ -787,7 +787,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       totalTargets: 5,
       startPosition: 'Handgun: standing inside the shooting area, toes touching the start marks, wrists below the belt; gun loaded and holstered.\n\nPCC: standing inside the shooting area, toes touching the start marks; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
       scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need. Penalties are applied under the current USPSA Handgun Competition Rules.',
-      setupNotes: 'All targets are 5 feet high at the shoulders. Stage footprint: 24 ft wide by 28 ft deep; suggested minimum bay 25 ft by 30 ft.',
+      setupNotes: 'All targets are 5 feet high at the shoulders. T5\'s left stand leg lines up with the right edge of the shooting area. Stage footprint: 24 ft wide by 28 ft deep; suggested minimum bay 25 ft by 30 ft.',
       loadout: [
         { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
       ],

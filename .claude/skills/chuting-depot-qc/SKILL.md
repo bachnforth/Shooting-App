@@ -46,6 +46,8 @@ The user is new to programming: define jargon, do the work yourself, and only as
 ## Scorecards and input
 - Every single-line input uses `Field` / `WorksheetField` (select on tap). Never store a typed zero as a default: empty box with a "0" placeholder.
 - Classifier scorecard config lives in `src/components/FiftyRoundWorksheet.tsx` (`classifierNNNNConfig`, `configFor`) and App.tsx `interactiveTrexAssessments`. Virginia Count stages count a penalty as a round (`penaltyCountsAsRound`); Comstock stages count missing hits as M. Class cutoffs GM 95, M 85, A 75, B 60, C 40, D below, from the preloaded HHF (`src/data/classifierHhf.ts`).
+- Classifier scorecards open with a "Division and power factor" card (user, 2026-11-23): Major / Minor for divisions that may shoot major (Open, Limited, Limited Optics, Single Stack, Revolver; to be confirmed against the rulebook), remembered per division; major C 4 / D 2, minor C 3 / D 1, A 5 and steel one A either way. Saved results carry division and power factor, and History scores with them.
+- On classifier scorecards an empty A box fills itself in as the string's rounds minus C, D, M (and PEN where a penalty counts as a round); typing in A overrides it, clearing it goes back (user approved, 2026-11-23).
 - Remove the "Score your run" box and the first generic sentence under Setup if they come back; the source button sits above Setup.
 
 ## Live review copy (Artifact)
