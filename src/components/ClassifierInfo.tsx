@@ -87,7 +87,8 @@ export function ClassifierInfo({ drill }: { drill: Drill }) {
             <Text style={styles.groupLabel}>On the scorecard</Text>
             <Bullets lines={[
               'Choose your division and power factor under Classification: major scores C 4 and D 2, minor C 3 and D 1',
-              `A fills itself in: the string's rounds minus C, D and M${(drill.scoringDetails ?? '').startsWith('Virginia Count') ? ' and PEN' : ''}. Type a number in A to set it yourself; clear it to go back`,
+              "A fills itself in: the string's rounds minus C, D and M. Type a number in A to set it yourself; clear it to go back",
+              'NS is each hit on a no-shoot and PEN each procedural penalty, −10 each. Neither counts toward the rounds',
             ]} />
           </>
         ) : null}

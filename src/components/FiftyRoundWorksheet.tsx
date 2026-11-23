@@ -93,8 +93,7 @@ type AssessmentConfig = {
   passHitFactor?: number;
   missIsAutomaticFailure?: boolean;
   classifier?: boolean;
-  penaltyLabel?: string;
-  penaltyCountsAsRound?: boolean;
+  proceduralPenalty?: number;
   countLabel?: string;
 };
 
@@ -106,25 +105,25 @@ const scramblerConfig: AssessmentConfig = { title: 'Scrambler Assessment', firea
 const secondaryPistolConfig: AssessmentConfig = { title: 'Secondary Pistol Assessment', firearmPlaceholder: 'e.g. AR-15 / Glock 19', stages: secondaryPistolStages, totalRounds: 58, maxPoints: 290, noShootPenalty: 20 };
 const intermediateCarbineConfig: AssessmentConfig = { title: 'Intermediate Carbine Assessment', firearmPlaceholder: 'e.g. AR-15', stages: intermediateCarbineStages, totalRounds: 40, maxPoints: 400, pointValues: { a: 10, c: 6, d: 2, m: -10 } };
 const apStandardsConfig: AssessmentConfig = { title: 'AP Standards', firearmPlaceholder: 'e.g. Glock 17', stages: apStandardsStages, totalRounds: 24, maxPoints: 120, passHitFactor: 6, missIsAutomaticFailure: true };
-const classifier0309Config: AssessmentConfig = { title: 'On the Move', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }], totalRounds: 16, maxPoints: 80, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
-const classifier1304Config: AssessmentConfig = { title: 'The Roscoe Rattle', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 6, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 18, maxPoints: 90, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
-const classifier2502Config: AssessmentConfig = { title: 'Look at Me I Am the Captain Now', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 10, label: '' }], totalRounds: 10, maxPoints: 50, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', countLabel: 'scored hits' };
+const classifier0309Config: AssessmentConfig = { title: 'On the Move', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }], totalRounds: 16, maxPoints: 80, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
+const classifier1304Config: AssessmentConfig = { title: 'The Roscoe Rattle', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 6, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 18, maxPoints: 90, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
+const classifier2502Config: AssessmentConfig = { title: 'Look at Me I Am the Captain Now', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 10, label: '' }], totalRounds: 10, maxPoints: 50, noShootPenalty: 10, classifier: true, proceduralPenalty: 10, countLabel: 'scored hits' };
 const classifier2506Config: AssessmentConfig = { ...classifier2502Config, title: 'They All Count', stages: [{ stage: 1, rounds: 14, label: '' }], totalRounds: 14, maxPoints: 70 };
 const classifier2507Config: AssessmentConfig = { ...classifier2506Config, title: 'Absolute Cinema' };
 const classifier2505Config: AssessmentConfig = { ...classifier2502Config, title: 'It\'s All Porta the Plan', stages: [{ stage: 1, rounds: 16, label: '' }], totalRounds: 16, maxPoints: 80 };
 const classifier0303Config: AssessmentConfig = { ...classifier2502Config, title: 'Take \'em Down', stages: [{ stage: 1, rounds: 11, label: '' }], totalRounds: 11, maxPoints: 55 };
 const classifier0305Config: AssessmentConfig = { ...classifier2502Config, title: 'Paper Poppers', stages: [{ stage: 1, rounds: 10, label: '' }], totalRounds: 10, maxPoints: 50 };
-const classifier0307Config: AssessmentConfig = { title: 'Riverdale Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }, { stage: 3, rounds: 4, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
+const classifier0307Config: AssessmentConfig = { title: 'Riverdale Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }, { stage: 3, rounds: 4, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
 const classifier1302Config: AssessmentConfig = { ...classifier0307Config, title: 'Down The Middle', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const classifier1305Config: AssessmentConfig = { ...classifier0307Config, title: 'Tick-Tock', stages: [{ stage: 1, rounds: 16, label: '' }], totalRounds: 16, maxPoints: 80 };
 const classifier1306Config: AssessmentConfig = { ...classifier0307Config, title: 'Too Close For Comfort', stages: [{ stage: 1, rounds: 10, label: '' }], totalRounds: 10, maxPoints: 50 };
 const classifier1803Config: AssessmentConfig = { ...classifier0307Config, title: 'We Play Games', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 24, maxPoints: 120 };
 const classifier1808Config: AssessmentConfig = { ...classifier0307Config, title: 'The Condor', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }], totalRounds: 16, maxPoints: 80 };
 const classifier1809Config: AssessmentConfig = { ...classifier0307Config, title: 'I Miss That Kind of Clarity', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 24, maxPoints: 120 };
-const classifier0802Config: AssessmentConfig = { title: 'Steeler Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }, { stage: 3, rounds: 4, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
-const classifier0308Config: AssessmentConfig = { title: 'Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 14, label: '' }], totalRounds: 14, maxPoints: 70, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
-const classifier0318Config: AssessmentConfig = { title: 'High Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 24, maxPoints: 120, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
-const classifier0603Config: AssessmentConfig = { title: 'Can You Count', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 10, label: '' }, { stage: 2, rounds: 10, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
+const classifier0802Config: AssessmentConfig = { title: 'Steeler Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }, { stage: 3, rounds: 4, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
+const classifier0308Config: AssessmentConfig = { title: 'Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 14, label: '' }], totalRounds: 14, maxPoints: 70, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
+const classifier0318Config: AssessmentConfig = { title: 'High Standards', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 24, maxPoints: 120, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
+const classifier0603Config: AssessmentConfig = { title: 'Can You Count', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 10, label: '' }, { stage: 2, rounds: 10, label: '' }], totalRounds: 20, maxPoints: 100, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
 const classifier0604Config: AssessmentConfig = { ...classifier2502Config, title: 'Fluffy\'s Revenge 1', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const classifier0605Config: AssessmentConfig = { ...classifier2502Config, title: 'Fluffy\'s Revenge 2', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const classifier0610Config: AssessmentConfig = { ...classifier2502Config, title: 'Steely Speed VII', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30 };
@@ -156,7 +155,7 @@ const classifier0910Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier2501Config: AssessmentConfig = { ...classifier2502Config, title: 'Return to Monke', stages: [{ stage: 1, rounds: 19, label: '' }], totalRounds: 19, maxPoints: 95 };
 const classifier2503Config: AssessmentConfig = { ...classifier2502Config, title: 'Let Him Cook' };
 const classifier2508Config: AssessmentConfig = { ...classifier2502Config, title: 'We Lost Hero or Zero' };
-const classifier2509Config: AssessmentConfig = { title: 'Descent Into Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, noShootPenalty: 10, classifier: true, penaltyLabel: 'PEN', penaltyCountsAsRound: true };
+const classifier2509Config: AssessmentConfig = { title: 'Descent Into Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
 const classifier2504Config: AssessmentConfig = { ...classifier2502Config, title: 'We Did Our Homework' };
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
@@ -226,9 +225,9 @@ function configFor(drill?: Drill) {
 
 const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c: 3, d: 1, m: -10 };
 
-type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string };
+type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string; pen: string };
 
-const initialEntries = (stages: AssessmentConfig['stages']): Entry[] => stages.map((stage) => ({ time: '', a: String(stage.rounds), c: '', d: '', m: '', ns: '' }));
+const initialEntries = (stages: AssessmentConfig['stages']): Entry[] => stages.map((stage) => ({ time: '', a: String(stage.rounds), c: '', d: '', m: '', ns: '', pen: '' }));
 const numberOf = (value: string) => Math.max(0, Number(value) || 0);
 
 export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill; onClose: () => void; onSave: (session: NewSession) => void }) {
@@ -398,10 +397,10 @@ const assessmentGuidance: Record<string, {
 export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
   const config = configFor(drill);
   const guidance = assessmentGuidance[drill.id];
-  // Classifier scorecards: an empty A box fills itself in as the rounds minus C, D, M (and PEN where a penalty counts as a round).
+  // Classifier scorecards: an empty A box fills itself in as the rounds minus C, D and M. NS and PEN never count toward the rounds.
   const startEntries = () => initialEntries(config.stages).map((entry) => config.classifier ? { ...entry, a: '' } : entry);
-  const startEnd = (): Entry => ({ time: '', a: config.classifier ? '' : String(config.totalRounds), c: '', d: '', m: '', ns: '' });
-  const autoA = (entry: Entry, rounds: number) => Math.max(0, rounds - numberOf(entry.c) - numberOf(entry.d) - numberOf(entry.m) - (config.penaltyCountsAsRound ? numberOf(entry.ns) : 0));
+  const startEnd = (): Entry => ({ time: '', a: config.classifier ? '' : String(config.totalRounds), c: '', d: '', m: '', ns: '', pen: '' });
+  const autoA = (entry: Entry, rounds: number) => Math.max(0, rounds - numberOf(entry.c) - numberOf(entry.d) - numberOf(entry.m));
   const isAuto = (entry: Entry) => Boolean(config.classifier) && entry.a.trim() === '';
   const aOf = (entry: Entry, rounds: number) => isAuto(entry) ? autoA(entry, rounds) : numberOf(entry.a);
   const shownZone = (entry: Entry, zone: 'a' | 'c' | 'd' | 'm', rounds: number) => zone === 'a' && isAuto(entry) ? String(autoA(entry, rounds)) : entry[zone];
@@ -448,11 +447,11 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   }, [drill.id, config]);
 
   const calculated = useMemo(() => entries.map((entry, index) => {
-    const a = aOf(entry, config.stages[index]!.rounds); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns);
+    const a = aOf(entry, config.stages[index]!.rounds); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns); const pen = numberOf(entry.pen);
     const time = numberOf(entry.time);
-    const shots = a + c + d + m + (config.penaltyCountsAsRound ? ns : 0);
-    const points = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0);
-    return { stage: index + 1, a, c, d, m, ns, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
+    const shots = a + c + d + m;
+    const points = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0) - pen * (config.proceduralPenalty ?? 0);
+    return { stage: index + 1, a, c, d, m, ns, pen, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
   }), [entries, values.a, values.c, values.d, values.m]);
 
   const stringTotals = calculated.reduce((sum, row) => ({
@@ -463,10 +462,11 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     m: sum.m + row.m,
     points: sum.points + row.points,
     ns: sum.ns + row.ns,
+    pen: sum.pen + row.pen,
     shots: sum.shots + row.shots,
-  }), { time: 0, a: 0, c: 0, d: 0, m: 0, ns: 0, points: 0, shots: 0 });
-  const endA = aOf(endScore, config.totalRounds); const endC = numberOf(endScore.c); const endD = numberOf(endScore.d); const endM = numberOf(endScore.m); const endNs = numberOf(endScore.ns);
-  const endShots = endA + endC + endD + endM + (config.penaltyCountsAsRound ? endNs : 0);
+  }), { time: 0, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, shots: 0 });
+  const endA = aOf(endScore, config.totalRounds); const endC = numberOf(endScore.c); const endD = numberOf(endScore.d); const endM = numberOf(endScore.m); const endNs = numberOf(endScore.ns); const endPen = numberOf(endScore.pen);
+  const endShots = endA + endC + endD + endM;
   const totals = scoreMode === 'String by string' ? stringTotals : {
     ...stringTotals,
     a: endA,
@@ -474,7 +474,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     d: endD,
     m: endM,
     ns: endNs,
-    points: endA * values.a + endC * values.c + endD * values.d + endM * values.m - endNs * (config.noShootPenalty ?? 0),
+    pen: endPen,
+    points: endA * values.a + endC * values.c + endD * values.d + endM * values.m - endNs * (config.noShootPenalty ?? 0) - endPen * (config.proceduralPenalty ?? 0),
     shots: endShots,
   };
   const overallHitFactor = totals.time ? totals.points / totals.time : 0;
@@ -498,7 +499,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
 
   const chooseScoreMode = (mode: 'String by string' | 'End of course') => {
     if (mode === 'End of course') {
-      setEndScore({ time: '', a: config.classifier ? '' : String(stringTotals.a), c: stringTotals.c ? String(stringTotals.c) : '', d: stringTotals.d ? String(stringTotals.d) : '', m: stringTotals.m ? String(stringTotals.m) : '', ns: stringTotals.ns ? String(stringTotals.ns) : '' });
+      setEndScore({ time: '', a: config.classifier ? '' : String(stringTotals.a), c: stringTotals.c ? String(stringTotals.c) : '', d: stringTotals.d ? String(stringTotals.d) : '', m: stringTotals.m ? String(stringTotals.m) : '', ns: stringTotals.ns ? String(stringTotals.ns) : '', pen: stringTotals.pen ? String(stringTotals.pen) : '' });
     }
     setScoreMode(mode);
   };
@@ -513,7 +514,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
               <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
             ))}
           </View>
-          <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.{config.classifier && config.penaltyCountsAsRound ? ' PEN is a penalty (−10 each) and counts as one of the string’s rounds. A miss also scores −10.' : ''}</Text>
+          <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.{config.proceduralPenalty ? ' NS (each hit on a no-shoot) and PEN (each procedural penalty) are −10 each and do not count toward a string’s rounds.' : ''}</Text>
         </Card>
       ) : null}
       {strings.map((string, index) => {
@@ -538,7 +539,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
                     {(['a', 'c', 'd', 'm'] as const).map((zone) => (
                       <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, stage.rounds)} onChangeText={(value) => update(index, zone, value)} />
                     ))}
-                    {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} placeholder="0" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
+                    {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
+                    {config.proceduralPenalty ? <WorksheetField compact label="PEN" placeholder="0" value={entry.pen} onChangeText={(value) => update(index, 'pen', value)} /> : null}
                   </View>
                   <View style={styles.stageMetrics}>
                     <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} {config.countLabel ?? 'shots'}</Text>
@@ -561,7 +563,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
             {(['a', 'c', 'd', 'm'] as const).map((zone) => (
               <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={shownZone(endScore, zone, config.totalRounds)} onChangeText={(value) => setEndScore((current) => ({ ...current, [zone]: value }))} />
             ))}
-            {config.noShootPenalty ? <WorksheetField compact label={config.penaltyLabel ?? 'NS'} placeholder="0" value={endScore.ns} onChangeText={(value) => setEndScore((current) => ({ ...current, ns: value }))} /> : null}
+            {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={endScore.ns} onChangeText={(value) => setEndScore((current) => ({ ...current, ns: value }))} /> : null}
+            {config.proceduralPenalty ? <WorksheetField compact label="PEN" placeholder="0" value={endScore.pen} onChangeText={(value) => setEndScore((current) => ({ ...current, pen: value }))} /> : null}
           </View>
           <View style={styles.stageMetrics}>
             <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? 'shots'}</Text>
@@ -575,7 +578,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
       <Card style={styles.totalsCard}>
         <Text style={styles.totalsTitle}>{config.classifier ? 'Stage totals' : 'Assessment totals'}</Text>
         <View style={styles.totalZones}>
-          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label={config.penaltyLabel ?? 'NS'} value={totals.ns} /> : null}
+          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
         </View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
@@ -661,7 +664,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         drillId: drill.id,
         timeSeconds: totals.time,
         points: totals.points,
-        penalties: totals.ns * (config.noShootPenalty ?? 0),
+        penalties: totals.ns * (config.noShootPenalty ?? 0) + totals.pen * (config.proceduralPenalty ?? 0),
         hits: totals.a + totals.c + totals.d,
         shots: totals.shots,
         firearm,
@@ -669,7 +672,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         scoringMode: scoreMode,
         ...(config.classifier ? { division, powerFactor } : {}),
         zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
-        stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, points: 0, hitFactor: 0 })),
+        stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
       })} />
     </View>
   );

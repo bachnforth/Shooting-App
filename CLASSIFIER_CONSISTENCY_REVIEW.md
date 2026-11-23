@@ -60,6 +60,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   Limited Optics, Single Stack and Revolver usually shoot major (C = 4, D = 2), and the briefs' own scoresheets have MAJOR and
   minor columns. A major shooter's hit factor and class percentage come out too low. Recommendation: a Major / Minor choice next
   to Division (shown only for divisions that allow major), saved like the division.
+- [~] **D2a. Penalty boxes (user 2026-11-23, built, in review):** separate NS (no-shoot hits) and PEN (procedural penalties) boxes on every classifier scorecard, −10 each, neither counting toward a string's rounds (fixes the Virginia Count rule that a penalty counted as a round, which the rulebook's 9.4.2, 9.4.4 and 9.4.5 contradict).
 - [ ] **D2. The PEN box is only explained on multi-string stages.** (User 2026-11-23: add an explanation of every penalty that should be recorded. Waiting for the current USPSA rulebook PDF: uspsa.org is blocked from this environment.) The line "PEN is a penalty (−10 each) and counts as one of the
   string's rounds" sits in the "How do you want to score?" card, which only appears when a stage has two or more strings. The 41
   one-string stages (all Comstock stages and six Virginia Count stages) show a PEN box with no explanation, and Comstock stages

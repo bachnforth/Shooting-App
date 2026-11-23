@@ -78,6 +78,7 @@ export type TrainingSession = {
     d: number;
     m: number;
     ns?: number;
+    pen?: number;
     points: number;
     hitFactor: number;
   }>;
