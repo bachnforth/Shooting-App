@@ -320,14 +320,15 @@ CANT_BAR_RISE = 20
 CANT_POSTS = 90
 
 
-def _straight_leg_art():
+def _straight_leg_art(back_extra=0):
     """The canted art with its splayed feet taken off and both posts run straight down, like the square-on art's legs (user, 2026-11-23,
     25-08 T3: "remove the feet from T3 and extend the legs down to the same grid line that the legs of T1 and T2 rest on").
     The left post (columns 10-23) and right post (columns 100-112) are rebuilt from one clean row of each. The left (front) post runs
     down to row 222: the crossbar's left end (row 157) plus the square-on art's 65.5-pixel crossbar-to-floor drop, so with
     level_bar=True it ends on the target row's line. The right (back) post is the same length below the crossbar, so it stops
     CANT_BAR_RISE pixels higher. The slanted foot bar that crosses the left post, and the right leg's outward bend, are erased.
-    Scene.target can then tilt the whole stand so the back leg lands where the floor puts it (straight_legs=ft)."""
+    Scene.target can then tilt the whole stand so the back leg lands where the floor puts it (straight_legs=ft). back_extra (art pixels)
+    runs the back post further down (25-08 T3: the user's "extend T3's right leg half the distance ... to where its left leg is")."""
     import numpy as np
     src = np.array(cant_art); W_, H_ = cant_art.size
     END = int(round(157 + STD_BAR_RISE))                 # 222: the last row of the front post
@@ -336,20 +337,20 @@ def _straight_leg_art():
     a[166:, :40] = 0                                     # ... and below the crossbar
     a[150:, 113:] = 0                                    # the right leg's outward bend below the crossbar
     a[166:, 40:100] = 0
-    for (c0, c1), r0, end in (((10, 24), 119, END), ((100, 113), 123, END - CANT_BAR_RISE)):
+    for (c0, c1), r0, end in (((10, 24), 119, END), ((100, 113), 123, END - CANT_BAR_RISE + int(round(back_extra)))):
         a[r0:, c0:c1] = 0
         a[r0:end + 1, c0:c1] = src[r0, c0:c1]            # one clean row of the post, repeated down to the floor
         a[end, c0:c1, :3] = (a[end, c0:c1, :3] * 0.35).astype(np.uint8)   # a dark bottom edge, like the square-on legs' ends
     return Image.fromarray(a, 'RGBA')
 
 
-def make_cant_sprite(cover=None, side='R', ns_dx=None, ns_inv=None, straight_legs=False):
+def make_cant_sprite(cover=None, side='R', ns_dx=None, ns_inv=None, straight_legs=False, back_extra=0):
     """The canted target on a padded canvas. cover: any make_sprite cover name, mapped onto the canted face. ns_dx: draw the app's white
     no-shoot in front, shifted that many upright-art pixels along the plate (negative = to the target's left as seen in the brief).
     ns_inv: an upside-down white no-shoot hung over the plate (23-02 T5), its top edge lowered that many upright-art pixels below the
     target's head top, as Scene.ns_face(..., inverted=True, drop=...) does on an upright target."""
     import numpy as np
-    key = ('cant', cover, side, ns_dx, ns_inv, straight_legs)
+    key = ('cant', cover, side, ns_dx, ns_inv, straight_legs, back_extra)
     if key in _sprite_cache: return _sprite_cache[key]
     if cover == 'stack':                                 # 25-06 T1/T2: the stack (upper target and its inverted no-shoot) mapped onto the
         st = make_stack_sprite(); SPAD = st.height - tg.height   # canted lower target, which carries the hard cover and the stand
@@ -363,7 +364,7 @@ def make_cant_sprite(cover=None, side='R', ns_dx=None, ns_inv=None, straight_leg
         _sprite_cache[key] = out
         return out
     W_, H_ = cant_art.size; P = CANT_PAD
-    base = _straight_leg_art() if straight_legs else cant_art     # straight posts make the canvas taller; covers map onto the top rows
+    base = _straight_leg_art(back_extra) if straight_legs else cant_art     # straight posts make the canvas taller; covers map onto the top rows
     out = Image.new('RGBA', (W_ + 2 * P, base.height), (0, 0, 0, 0)); out.alpha_composite(base, (P, 0))
     if cover:
         cov = (np.array(make_sprite(cover))[..., :3] <= 8).all(axis=2) & ~(np.array(tg)[..., :3] <= 8).all(axis=2)
@@ -469,15 +470,19 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None, ns_inv=None, level_bar=False, straight_legs=False):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None, ns_inv=None, level_bar=False, straight_legs=False, back_leg_ft=None):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
         if cant:                                       # a turned target: the canted T.REX art ('R' faces right, 'L' faces left)
             # straight_legs=d (ft): straight posts (see _straight_leg_art), and the whole stand tilted so its back leg lands d ft further down
             # range than its front leg, as the floor puts it (user, 2026-11-23, 25-08 T3). The crossbar, the plate and the back leg all
             # rise together, so both legs keep the same length; the anchored point does not move.
+            # back_leg_ft: where the back foot lands instead (ft down range of the front foot); its post is lengthened to reach it.
             back_ft = float(straight_legs or 0)
-            art = make_cant_sprite(cover, cant, ns_dx, ns_inv, bool(straight_legs))
+            leg_ft = back_ft if back_leg_ft is None else float(back_leg_ft)
+            ky0 = s.TH / tg.height
+            back_extra = round((back_ft - leg_ft) * s.dep * s.S / ky0, 1) if straight_legs else 0
+            art = make_cant_sprite(cover, cant, ns_dx, ns_inv, bool(straight_legs), back_extra)
             kx, ky = (s.tw * s.S if s.tw else tg.width * s.TH / tg.height) / tg.width, s.TH / tg.height
             sp = art.resize((int(art.width * kx), int(art.height * ky)), Image.LANCZOS)
             if drop:
@@ -497,7 +502,7 @@ class Scene:
             if shadow:                                 # the shadow moves with the stand: (sx_, sy_) on screen back to feet on the floor
                 (ux0, uy0), (ux1, uy1), (ux2, uy2) = s.U(0, 0), s.U(1, 0), s.U(0, 1)
                 fy = sy_ / (uy0 - uy2); fx = (sx_ + fy * (ux2 - ux0)) / (ux1 - ux0)
-                s.shadow_target(x + fx, y - fy + back_ft / 2)   # straight legs: centered between the front and back feet
+                s.shadow_target(x + fx, y - fy + leg_ft / 2)    # straight legs: centered between the front and back feet
             bx += sx_; by += sy_
             top = by - sp.height                       # where the label goes, above the untilted art
             if back_ft:
