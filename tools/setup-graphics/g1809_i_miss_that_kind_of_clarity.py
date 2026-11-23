@@ -13,18 +13,15 @@ HALF = 56.5 / 125 * 1.9
 GUIDE = (150, 160, 154, 200)
 FRONT, NEAR, FAR = 16, 19, 40
 
-def aim(s, p, q):                            # dotted line from a turned target to the point it faces
-    (ax, ay), (bx, by) = s.U(*p), s.U(*q); L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
-    for i in range(int((L - 20) // 18) + 1):
-        px, py = ax + ux * (16 + i * 18), ay + uy * (16 + i * 18); s.d.ellipse((px - 2, py - 2, px + 2, py + 2), fill=(222, 224, 218, 170))
-    s.d.ellipse((bx - 4, by - 4, bx + 4, by + 4), fill=light)
-
-o = Scene(760, 17, 352, 715, YO=-3, zs=1.0, tw=1.9)
+o = Scene(780, 17, 352, 715, YO=-3, zs=1.0, tw=1.9)   # 20 px taller for the aim-line caption; the drawing does not move
 o.grid(-12, 12, -3, 42)
 o.area([(-2, 0), (2, 0), (2, FRONT), (-2, FRONT)])
 o.label((-0.1, 8.6), 'Shooting', size=13, col=gray); o.label((-0.1, 7.4), 'area', size=13, col=gray)
 o.dashed((0, FRONT + 0.2), (0, FAR - 0.4), col=(150, 160, 154, 170))
-# where the turned targets point is given in a caption, not drawn as dotted lines (user, 2026-11-22)
+# where the turned targets point: aim lines back, in the shared style (user, 2026-11-23, reversing 2026-11-22), drawn first so they pass
+# behind the targets. T5 (placed by its outer leg) faces the front center of the shooting area; T6 (inner leg) its rear center. Mirrored
+# stage: the lines are drawn on the right only (T1 and T2 mirror them), as the distances are drawn on the left only.
+o.aim_line((6, NEAR), (0, FRONT)); o.aim_line((8, FRONT), (0, 0))
 # guides drawn first so they pass behind the targets
 o.dashed((2.2, FRONT), (14.0, FRONT), col=GUIDE); o.dashed((6.6, NEAR), (11.0, NEAR), col=GUIDE); o.dashed((1.2, FAR), (14.0, FAR), col=GUIDE)
 o.dashed((2.2, 0), (11.0, 0), col=GUIDE)
@@ -50,6 +47,7 @@ o.arrow((-2.08, 10.8), (-5.92, 10.8)); o.label((-4, 10.0), '4 ft', size=18)
 o.dashed((-8, FRONT), (-8, 13.0))
 o.arrow((-6.08, 13.4), (-7.92, 13.4), sz=8); o.label((-8.4, 13.4), '2 ft', 'rm', size=16)
 # where each turned target stands and faces is in the setup notes, not on the drawing (user, 2026-11-22)
+o.d.text((14, o.H - 56), 'Dotted lines show where T5 and T6 point.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 36), 'Each wall is 4 ft wide and 6 ft tall.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Targets and walls left and right of the centerline mirror each other.', font=F(14), fill=gray, anchor='lm')
 stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-18-09-setup.png')
