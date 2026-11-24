@@ -95,6 +95,7 @@ const interactiveTrexAssessments = [
   'uspsa-classifier-99-10',
   'uspsa-classifier-99-08',
   'uspsa-classifier-99-11',
+  'uspsa-classifier-99-12',
   'uspsa-classifier-03-09',
   'uspsa-classifier-13-04',
   'uspsa-classifier-25-02',
