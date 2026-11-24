@@ -30,7 +30,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 
 ## One symmetric row (a single matching pair of arrows; the rule would save one or two labels)
 - [x] 03-03 Take 'em Down
-- [ ] 03-08 Madness
+- [~] 03-08 Madness
 - [ ] 03-18 High Standards
 - [ ] 06-10 Steely Speed VII
 - [ ] 13-04 The Roscoe Rattle
@@ -82,3 +82,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-24: 24-09 kept as is (user); the proposal was reverted so the generator reproduces the app image. The 'clearly mirrored' group is finished. Next group: 'one symmetric row', starting with 03-03 Take 'em Down.
 - 2026-11-24: 03-03 shown (proposal, not yet in the app): one 10 ft between T2's and T3's inside stand legs in place of the two printed 5 ft (as on 24-06; interpretation: their sum), the centerline broken around its label; caption "Target placement is mirrored across the centerline." (image 20 px taller). Popper close-up unchanged. The generator's pre-existing difference from the app image is invisible (no pixel off by more than 4 of 255).
 - 2026-11-24: 03-03 approved by the user and put in the app (aspect ratio 0.537 to 0.528) and the review copy (version 266). Checked in a phone-sized browser. Next: 03-08 Madness.
+- 2026-11-24: 03-08 shown (proposal, not yet in the app): the 1 ft between T6 and T7 removed, the 1 ft between T1 and T2 kept (the pair sits at opposite ends of the row, so it cannot be one arrow across the centerline); caption "Target placement is mirrored across the centerline." (image 20 px taller). The generator reproduced the app image exactly; it now takes an output path.

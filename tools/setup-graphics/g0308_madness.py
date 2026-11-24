@@ -20,7 +20,7 @@ NS = [(t2 + t3) / 2, (t3 + C - A) / 2, -(t3 + C - A) / 2, -(t2 + t3) / 2]
 GUIDE = (150, 160, 154, 200)
 ROW, EDGE_A = 30, 0
 
-o = Scene(900, 24, 440, 850, YO=-4, zs=1.0, tw=1.9)
+o = Scene(920, 24, 440, 850, YO=-4, zs=1.0, tw=1.9)
 o.grid(-14, 14, -4, 32)
 o.dashed((0, -3.0), (0, 31.0), col=(150, 160, 154, 170))
 o.label((-0.55, 12), 'centerline', 'rm', size=14, col=gray)
@@ -29,11 +29,13 @@ o.area([(-1.5, -3), (1.5, -3), (1.5, 0), (-1.5, 0)])
 o.label((2.0, -1.5), 'Box A', 'lm', size=17, col=light)
 for nm in ('T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'): o.target(X[nm], ROW, nm)
 for nx in NS: o.ns_face(nx, ROW)             # no-shoots in front of the targets they overlap
-# 1 ft from T1's right edge to T2's left edge, and from T6's right edge to T7's left edge
-for l, r in ((t1 + P, t2 - P), (-t2 + P, -t1 - P)):
+# 1 ft from T1's right edge to T2's left edge; mirrored stage (user, 2026-11-22, the 99-10 rule): T6 to T7 is not drawn, the caption says
+# the sides match
+for l, r in ((t1 + P, t2 - P),):
     o.dashed((l, ROW), (l, ROW - 2.4)); o.dashed((r, ROW), (r, ROW - 2.4))
     o.arrow((l + 0.03, ROW - 1.9), (r - 0.03, ROW - 1.9), sz=7); o.label(((l + r) / 2, ROW - 3.1), '1 ft', size=18)
 o.arrow((-11.0, EDGE_A + 0.3), (-11.0, ROW - 0.3)); o.label((-11.5, 12), '30 ft', 'rm')
+o.d.text((14, o.H - 36), 'Target placement is mirrored across the centerline.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Box A is 3 ft x 3 ft.', font=F(14), fill=gray, anchor='lm')
-stack([o.img], 'assets/ui/uspsa-03-08-setup.png')
+stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-03-08-setup.png')
 print({k: round(v, 2) for k, v in X.items()}, [round(n, 2) for n in NS])
