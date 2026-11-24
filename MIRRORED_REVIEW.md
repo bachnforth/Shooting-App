@@ -36,7 +36,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 13-04 The Roscoe Rattle
 - [-] 18-03 We Play Games
 - [-] 19-01 HI Jinx
-- [~] 22-04 Calm Before the Storm
+- [-] 22-04 Calm Before the Storm
 - [-] 24-04 The Thrill of the Bill Drill
 
 ## Already follows the rule
@@ -88,3 +88,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-24: 18-03 shown (proposal, not yet in the app): one 9 ft from Box A's right edge to Box C's left edge in place of the two printed 4.5 ft from the centerline (interpretation: their sum); caption "Boxes A and C sit the same distance either side of the centerline." (the boxes are at different depths, so not "mirrored"); image 20 px taller. Close-up unchanged. The generator reproduced the app image exactly; it now takes an output path.
 - 2026-11-24: 18-03 kept as is (user); the proposal was reverted (the generator keeps its output-path option and reproduces the app image). Next: 22-04 Calm Before the Storm, the last one.
 - 2026-11-24: 22-04 shown (proposal, not yet in the app): one 6 ft between T1's and T4's inside stand legs in place of the two printed 3 ft from the centerline (interpretation: their sum), the centerline broken around its label; caption "Target placement is mirrored across the centerline." (image 20 px taller). The generator reproduced the app image exactly; it now takes an output path.
+- 2026-11-24: 22-04 kept as is (user); the proposal was reverted (the generator keeps its output-path option and reproduces the app image). The mirrored-stage review is finished: changed 03-03, 03-09, 13-06, 18-09, 20-01, 23-01, 24-06; every other stage kept as is.

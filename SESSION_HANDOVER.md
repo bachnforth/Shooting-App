@@ -100,8 +100,10 @@ Every aim-point argument came from a brief that has no aim line.
    the app now has straight legs (25-08 keeps its approved extra tilt).
 3. DONE 2026-11-24: 24-02. Its generator reuses 22-01's; D15 changed 22-01's caption ("8 ft long" to "8 ft wide") but 24-02 was not
    redrawn. Redrawn with the user's approval (version 262); it is now identical to 22-01's image.
-4. NEXT. Mirrored-stage review (20-01, 23-01 done and 20-02 kept, 2026-11-24), 'clearly mirrored' group finished; 'one symmetric row' group: 03-03 done, 03-08 kept, next 03-18 (`MIRRORED_REVIEW.md`).
-5. Open decisions D11, D14, D16 (`CLASSIFIER_CONSISTENCY_REVIEW.md`).
+4. DONE 2026-11-24: mirrored-stage review finished (MIRRORED_REVIEW.md). Changed this session: 20-01, 23-01, 24-06, 03-03 (review copy
+   versions 263-266). The user keeps a stage as is unless a pair can become one arrow across the centerline or a whole measurement repeats;
+   enlarged views always keep both sides.
+5. NEXT. Open decisions D11, D14, D16 (`CLASSIFIER_CONSISTENCY_REVIEW.md`).
 6. The 11 unbuilt 99-series stages: the user said leave them until the design is finished.
 
 ## How each review item goes
