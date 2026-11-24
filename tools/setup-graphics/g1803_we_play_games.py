@@ -31,7 +31,7 @@ o.arrow((10.2, 0.2), (10.2, 11.8)); o.label((10.6, 6.0), '12 ft', 'lm', size=18)
 o.dashed((-4.5, -3), (-4.5, -5.0)); o.dashed((4.5, 9), (4.5, -5.0))
 o.arrow((-4.42, -4.6), (-0.08, -4.6)); o.label((-2.25, -5.4), '4.5 ft', size=18)
 o.arrow((0.08, -4.6), (4.42, -4.6)); o.label((2.25, -5.4), '4.5 ft', size=18)
-o.d.text((14, o.H - 16), 'Boxes A, B and C are 3 ft x 3 ft. Targets are IPSC Classic targets.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Boxes A, B and C are 3 ft x 3 ft.', font=F(14), fill=gray, anchor='lm')
 # ---------------- target row, enlarged (front view) ----------------
 e = Scene(330, 27, 330, 270, 'Target row, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-11.6, 0, 0), *e.U(11.6, 0, 0)), fill=(120, 140, 132), width=2)
