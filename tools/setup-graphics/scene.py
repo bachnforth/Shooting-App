@@ -358,9 +358,10 @@ def make_cant_sprite(cover=None, side='R', ns_dx=None, ns_inv=None, straight_leg
         upper = st.copy(); a_ = np.array(upper); a_[SPAD:][np.array(make_sprite('lowx'))[..., 3] > 0] = 0; upper = Image.fromarray(a_, 'RGBA')
         a, b, c, d, e, f = _CA_TO_UP; W_, H_ = cant_art.size; P = CANT_PAD
         coeffs = (a, b, c - a * P - b * SPAD, d, e, f - d * P - e * SPAD + SPAD)
-        out = Image.new('RGBA', (W_ + 2 * P, H_ + SPAD), (0, 0, 0, 0))
+        lower = make_cant_sprite('lowx', 'R', None, None, straight_legs, back_extra)   # straight legs: the lower target's posts run to the floor
+        out = Image.new('RGBA', (W_ + 2 * P, lower.height + SPAD), (0, 0, 0, 0))
         out.alpha_composite(upper.transform(out.size, Image.AFFINE, coeffs, resample=Image.BICUBIC))
-        out.alpha_composite(make_cant_sprite('lowx', 'R'), (0, SPAD))
+        out.alpha_composite(lower, (0, SPAD))
         if side == 'L': out = out.transpose(Image.FLIP_LEFT_RIGHT)
         _sprite_cache[key] = out
         return out
@@ -512,6 +513,8 @@ class Scene:
                 # the measured leg may be the back one). The front foot is the bottom of the front post (crossbar's left end, row 157, plus
                 # the square-on art's 65.5-pixel crossbar-to-floor drop); the back foot is CANT_BAR_RISE higher, plus its lengthening.
                 anchor = (16, 157 + STD_BAR_RISE) if foot == 'front' else (106, 157 + STD_BAR_RISE - CANT_BAR_RISE + back_extra)
+                if cover == 'stack':                   # the stack's canvas has the upper target above the lower one: count its rows too
+                    anchor = (anchor[0], anchor[1] + make_stack_sprite().height - tg.height)
                 level_bar = False
             bx, by = s.U(x, y)
             # The canted stand is seen at an angle: its back foot sits 19 art pixels higher than its front foot. back_foot=True places the

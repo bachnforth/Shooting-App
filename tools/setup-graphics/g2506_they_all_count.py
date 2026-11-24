@@ -17,12 +17,15 @@ def tag(s, p, text, anchor='mm', size=18):
     # amber number on a dark plate so it stays readable over walls and guides
     x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
     s.d.rectangle((l - 4, t_ - 2, r + 4, b + 2), fill=(10, 22, 19, 225)); s.d.text((x, y), text, font=f, fill=amber, anchor=anchor)
+# The T1/T2 stack: straight legs at the cant first approved (user, 2026-11-24, the 18-09 rule), its right (back) leg's foot 2 ft left of the
+# near wall's left end, on the bar's top line (y = 12). It faces the shooting area's corner, so its right leg is the back one.
+STACK = dict(cover='stack', cant='R', straight_legs=True, foot='back')
 def aim(s, x, y):
-    s.aim_line((x, y), CORNER, start=22, step=24)   # aim lines end in an arrowhead (user, 2026-11-23)
+    s.aim_line(s.target(-10, 12, None, dry=True, **STACK), CORNER, start=22, step=24)   # from the middle of the stand (user, 2026-11-24)
 def draw_targets(s, names):
     for nm in names:   # farthest first
         x, y, c = T[nm]
-        if nm == 'T1/T2': s.target(-10, y, nm, cover=c, cant='R', anchor=(104, 145))   # canted toward the shooting area (user, 2026-11-22); its right base end 2 ft from the wall
+        if nm == 'T1/T2': s.target(-10, y, nm, **STACK)   # canted toward the shooting area (user, 2026-11-22)
         else: s.target(x, y, nm, cover=c, squash=1.0)
 ORDER = ['T4', 'T3', 'T7', 'T6', 'T5', 'T1/T2']
 # ---------------- whole stage ----------------
