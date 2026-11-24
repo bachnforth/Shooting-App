@@ -332,12 +332,13 @@ def _straight_leg_art(back_extra=0):
     import numpy as np
     src = np.array(cant_art); W_, H_ = cant_art.size
     END = int(round(157 + STD_BAR_RISE))                 # 222: the last row of the front post
-    a = np.zeros((END + 1, W_, 4), np.uint8); a[:H_] = src
+    BACK_END = END - CANT_BAR_RISE + int(round(back_extra))   # a steeply turned stand's back post can run below the front foot's row
+    a = np.zeros((max(END, BACK_END) + 1, W_, 4), np.uint8); a[:H_] = src
     a[108:, :10] = 0                                     # the slanted left foot bar, above and beside the post
     a[166:, :40] = 0                                     # ... and below the crossbar
     a[150:, 113:] = 0                                    # the right leg's outward bend below the crossbar
     a[166:, 40:100] = 0
-    for (c0, c1), r0, end in (((10, 24), 119, END), ((100, 113), 123, END - CANT_BAR_RISE + int(round(back_extra)))):
+    for (c0, c1), r0, end in (((10, 24), 119, END), ((100, 113), 123, BACK_END)):
         a[r0:, c0:c1] = 0
         a[r0:end + 1, c0:c1] = src[r0, c0:c1]            # one clean row of the post, repeated down to the floor
         a[end, c0:c1, :3] = (a[end, c0:c1, :3] * 0.35).astype(np.uint8)   # a dark bottom edge, like the square-on legs' ends
@@ -484,7 +485,7 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
-    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None, ns_inv=None, level_bar=False, straight_legs=False, back_leg_ft=None):
+    def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None, ns_inv=None, level_bar=False, straight_legs=False, back_leg_ft=None, foot=None):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""
         if cant:                                       # a turned target: the canted T.REX art ('R' faces right, 'L' faces left)
@@ -503,6 +504,11 @@ class Scene:
                 cut, foot = int(drop * s.zs * s.S), int(0.10 * s.TH); w_, h_ = sp.size
                 short = Image.new('RGBA', (w_, h_ - cut), (0, 0, 0, 0))
                 short.paste(sp.crop((0, 0, w_, h_ - cut - foot)), (0, 0)); short.paste(sp.crop((0, h_ - foot, w_, h_)), (0, h_ - cut - foot)); sp = short
+            if straight_legs and foot:                 # foot='front'/'back': put that straight leg's foot on (x, y) (user, 2026-11-24, 18-09:
+                # the measured leg may be the back one). The front foot is the bottom of the front post (crossbar's left end, row 157, plus
+                # the square-on art's 65.5-pixel crossbar-to-floor drop); the back foot is CANT_BAR_RISE higher, plus its lengthening.
+                anchor = (16, 157 + STD_BAR_RISE) if foot == 'front' else (106, 157 + STD_BAR_RISE - CANT_BAR_RISE + back_extra)
+                level_bar = False
             bx, by = s.U(x, y)
             # The canted stand is seen at an angle: its back foot sits 19 art pixels higher than its front foot. back_foot=True places the
             # stand by its back foot (when the measured leg is the back one, e.g. 25-01 T1 1 ft in front of a wall), not by its front foot.
@@ -516,7 +522,10 @@ class Scene:
             if shadow:                                 # the shadow moves with the stand: (sx_, sy_) on screen back to feet on the floor
                 (ux0, uy0), (ux1, uy1), (ux2, uy2) = s.U(0, 0), s.U(1, 0), s.U(0, 1)
                 fy = sy_ / (uy0 - uy2); fx = (sx_ + fy * (ux2 - ux0)) / (ux1 - ux0)
-                s.shadow_target(x + fx, y - fy + leg_ft / 2)    # straight legs: centered between the front and back feet
+                if straight_legs and foot:             # placed by a foot: centered between the feet, leg_ft apart front to back
+                    s.shadow_target(x + sx_ / (ux1 - ux0), y + (leg_ft if foot == 'front' else -leg_ft) / 2)
+                else:
+                    s.shadow_target(x + fx, y - fy + leg_ft / 2)    # straight legs: centered between the front and back feet
             bx += sx_; by += sy_
             top = by - sp.height                       # where the label goes, above the untilted art
             if back_ft:
