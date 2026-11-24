@@ -459,7 +459,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Paper array', rounds: 6 }, { label: 'Steel array', rounds: 2 }] }],
   },
   '18-05': {
-    description: 'USPSA classifier 18-05. A 16-round, 80-point Comstock speed shoot from a 3×3-foot box at two arrays with a mandatory reload between them: two USPSA targets with hard cover and four mini-poppers, and four USPSA targets, two of them behind no-shoots.',
+    description: 'USPSA classifier 18-05. A 16-round, 80-point Comstock speed shoot from a box at two arrays with a mandatory reload between them: two USPSA targets with hard cover and four mini-poppers, and four USPSA targets, two of them behind no-shoots.',
     rounds: 16,
     points: 80,
     bestHits: 2,
