@@ -136,7 +136,7 @@ hdim(a, TE['T1'][0] + HE, TE['T2'][0] - HE, 6.4, '1 ft'); hdim(a, TE['T2'][0] + 
 a.d.text((14, a.H - 16), 'Front view, looking downrange.', font=F(14), fill=gray, anchor='lm')
 
 # ---------------- T7 to T12, enlarged ----------------
-b = Scene(308, 18, 236, 236, 'T7 to T12, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
+b = Scene(290, 18, 236, 236, 'T7 to T12, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)   # one caption line (T8's hard cover is in the setup notes, user 2026-11-24)
 b.d.line((*b.U(-12.0, 0, 0), *b.U(21.8, 0, 0)), fill=(120, 140, 132), width=2)
 for n in ('T7', 'T9', 'T10', 'T12'): tgt(b, n, TE[n][0], 0, size=14, below=True)
 for n in ('T8', 'T11'): tgt(b, n, TE[n][0], 0, size=14, below=True)          # behind a wall end: drawn first, the wall covers its edge
@@ -145,6 +145,5 @@ hdim(b, TE['T7'][0] + LE, -8, 6.4, '1 ft', (1.0, 6.08), size=13)
 hdim(b, TE['T8'][0] + HE, TE['T9'][0] - HE, 6.4, '2 ft', size=13)
 hdim(b, TE['T10'][0] + HE, 8, 6.4, '1 ft', (4.3, 6.08), size=13)
 hdim(b, TE['T11'][0] + HE, TE['T12'][0] - HE, 6.4, '1 ft', size=13)
-b.d.text((14, b.H - 34), 'Front view, looking downrange; the middle walls are left out.', font=F(14), fill=gray, anchor='lm')
-b.d.text((14, b.H - 16), 'T8, hidden behind W4, has a hard cover below a line from its left shoulder.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, a.img, b.img], 'assets/ui/uspsa-24-08-setup.png')
+b.d.text((14, b.H - 16), 'Front view, looking downrange; the middle walls are left out.', font=F(14), fill=gray, anchor='lm')
+stack([o.img, a.img, b.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-24-08-setup.png')

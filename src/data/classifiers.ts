@@ -201,7 +201,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets from within the shooting area.',
     startPosition: 'Handgun: completely outside the shooting area, toes touching the rear fault line, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, loaded carbine with safety on, stock on belt.',
-    setupNotes: 'All targets are 5 feet high at the top of the head. On T2, T5 and T11 the no-shoot\'s top edge is 6 inches below the top of the A zone.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2, T5 and T11 the no-shoot\'s top edge is 6 inches below the top of the A zone. T8\'s hard cover, hidden behind W4 in the drawing, covers everything below a line from its left shoulder.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 24 }] }],
   },
   '24-06': {
