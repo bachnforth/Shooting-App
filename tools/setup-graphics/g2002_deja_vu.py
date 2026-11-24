@@ -33,7 +33,8 @@ o.dashed((-0.2, 8), (-3.0, 8), col=GUIDE); o.dashed((X4 - LEG - 0.2, Y45), (-3.0
 o.dashed((X6 - LEG, Y6 + 0.2), (X6 - LEG, 6.6), col=GUIDE)
 o.dashed((8.92, 8), (11.0, 8), col=GUIDE); o.dashed((X5 + LEG + 0.2, Y45), (11.0, Y45), col=GUIDE)   # T5: the far wall's line (from where it clears the right wall) and T5's row
 # targets, far row first, then the walls in front of them
-o.target(X3L, Y3, 'T3', cant='R', anchor=(16, 157))
+# T3: straight legs, its left (front) leg's foot on the measured spot, the cant first approved (user, 2026-11-24, the 18-09 rule)
+o.target(X3L, Y3, 'T3', cant='R', straight_legs=True, foot='front')
 for x, n in ((X4, 'T4'), (X5, 'T5')):
     o.target(x, Y45, n); o.ns_face(x, Y45, drop=NS_DROP, inverted=True)
 o.target(X1, Y6, 'T1'); o.target(X2, Y6, 'T2'); o.ns_face(X2, Y6, drop=NS_DROP, inverted=True)
@@ -53,4 +54,4 @@ o.dashed((8.2, 7.0), (8.85, 7.0), col=GUIDE)
 o.dashed((-8, -4), (-8, -6.0)); o.dashed((8, -4), (8, -6.0)); o.arrow((-7.9, -5.6), (7.9, -5.6)); o.label((0, -6.8), '16 ft', size=18)
 o.dashed((-8.2, -4), (-10.4, -4)); o.dashed((-8.2, 0), (-10.4, 0)); o.arrow((-10.0, -3.8), (-10.0, -0.2), sz=8); o.label((-10.6, -2), '4 ft', 'rm', size=18)
 o.d.text((14, o.H - 16), 'Each wall section is 8 ft wide.', font=F(14), fill=gray, anchor='lm')
-stack([o.img], 'assets/ui/uspsa-20-02-setup.png')
+stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-20-02-setup.png')
