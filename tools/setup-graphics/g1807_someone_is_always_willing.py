@@ -51,5 +51,6 @@ a.label((-1.4, R2 - 1.2), '1 ft', 'rm', size=16); a.label((1.4, R2 - 1.2), '1 ft
 a.arrow((-0.95, R2 - 2.2), (0.95, R2 - 2.2), sz=8); a.label((1.4, R2 - 2.2), '2 ft', 'lm', size=16)
 # T3: 3 ft from the centerline to its left edge
 a.arrow((0.05, R3 - 1.8), (X['T3'] - HALF - 0.05, R3 - 1.8)); a.label((1.5, R3 - 2.5), '3 ft', size=18)
-a.d.text((14, a.H - 16), 'P1 and P2 are mini-poppers.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, a.img], 'assets/ui/uspsa-18-07-setup.png')
+# the poppers' type is in the description (D14, user, 2026-11-24): no caption here, the empty band trimmed
+a.img = a.img.crop((0, 0, a.img.width, a.H - 28))
+stack([o.img, a.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-18-07-setup.png')
