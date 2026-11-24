@@ -13,13 +13,18 @@ WALLS = [(16, 0, 16, 8), (8, 0, 16, 0)]
 T = {'T1': (-7 - LEG, 18, None), 'T2': (8 + LEG, 26, 'nsR'), 'T3': (16 - LEG, 26, 'nsL'), 'T4': (13 - LEG, 8, None), 'T5': (28 + LEG, 12, None), 'T6': (32 + LEG, 4, None)}
 AIM = {'T1': (0, 0), 'T4': (0, 0), 'T5': (16, -8), 'T6': (24, -8)}
 CANT = {'T1': 'R', 'T4': 'L', 'T5': 'L', 'T6': 'L'}      # turned targets use the canted art
+# straight legs at the cant first approved (user, 2026-11-24, the 18-09 rule): each measured leg's foot on its spot. T1's measured right leg
+# and T5's/T6's left legs are their back legs; T4's right leg is its front leg.
+FOOT = {'T1': (-7, 18, 'back'), 'T4': (13, 8, 'front'), 'T5': (28, 12, 'back'), 'T6': (32, 4, 'back')}
+def turned(s, nm, name=None, dry=False):
+    x, y, f = FOOT[nm]; return s.target(x, y, name, cant=CANT[nm], straight_legs=True, foot=f, dry=dry)
 POP = [('P1', 4, 39, True), ('P2', 7, 39, False), ('P3', 19, 39, False), ('P4', 22, 39, True)]
 def tag(s, p, text, anchor='mm', size=18):
     x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
     s.d.rectangle((l - 4, t_ - 2, r + 4, b + 2), fill=(10, 22, 19, 225)); s.d.text((x, y), text, font=f, fill=amber, anchor=anchor)
 def aim_dots(s, names):
     for nm in names:
-        s.aim_line((T[nm][0], T[nm][1]), AIM[nm], start=18, step=22)   # aim lines end in an arrowhead (user, 2026-11-23)
+        s.aim_line(turned(s, nm, dry=True), AIM[nm], start=18, step=22)   # from the middle of the stand; arrowhead (user, 2026-11-23)
 def base(s, targets, poppers=True, aim=True, pre=None, back=True, front=True):
     s.grid(-12, 36, -16, 44)
     s.area(AREA)
@@ -32,7 +37,7 @@ def base(s, targets, poppers=True, aim=True, pre=None, back=True, front=True):
     if back:
         for w in WALLS_FAR: s.wall(*w, h=6, a=70, shadow=False)
     for nm in ('T6', 'T5', 'T4', 'T1'):
-        if nm in targets: s.target(*T[nm][:2], nm, cant=CANT.get(nm))
+        if nm in targets: turned(s, nm, nm)
     if front:
         for w in WALLS: s.wall(*w, h=6, a=70, shadow=False)
 # ---------------- whole stage ----------------
