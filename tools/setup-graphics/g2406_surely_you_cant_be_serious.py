@@ -75,9 +75,9 @@ o.arrow((16.5, 0.3), (16.5, RR - 0.3)); o.label((17.4, 12.5), '25 ft', 'lm', siz
 o.arrow((-1.95, WY + 0.4), (1.95, WY + 0.4), sz=7); o.label((-0.6, WY - 1.5), '4 ft', size=13)
 o.arrow((1.0, WY + 0.2), (1.0, RR - 0.2), sz=8); o.label((1.4, 17.4), '15 ft', 'lm', size=14)
 o.arrow((-9.5, PR + 0.2), (-9.5, RR - 0.2), sz=8); o.label((-9.1, 22.0), '6 ft', 'lm', size=14)
-# mirrored stage (user, 2026-11-22, the 99-10 rule): the 5 ft to the angled wall on the left only; the close-up keeps both sides (user, 2026-11-24)
-o.arrow((-0.05, WY - WD), (-4.9, WY - WD), sz=7); o.label((-2.5, WY - WD - 1.2), '5 ft', size=13)
-o.dashed((0, WY - WD - 1.6), (0, WY - 2.4), col=(150, 160, 154, 170)); o.label((0.35, WY - WD - 1.3), 'centerline', 'lm', size=12, col=gray)   # where the 5 ft starts
+# mirrored stage (user, 2026-11-22, the 99-10 rule; 2026-11-24 per user): one 10 ft arrow between the angled walls' near edges in place of
+# the two printed 5 ft (centerline to each wall); the mirror caption says it is centred. The close-up keeps both sides.
+o.arrow((-4.9, WY - WD), (4.9, WY - WD), sz=8); o.label((0, WY - WD - 1.2), '10 ft', size=14)
 o.d.text((14, o.H - 36), 'Targets and walls left and right of the centerline mirror each other.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Each wall is 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 
