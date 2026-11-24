@@ -427,14 +427,11 @@ class Scene:
             a = i * (dash + gap); b = min(L, a + dash); s.d.line((x0 + ux * a, y0 + uy * a, x0 + ux * b, y0 + uy * b), fill=col, width=w)
         s._segs.append(((x0, y0), (x1, y1), 'dashed line', s._tick()))
 
-    def head(s, tip, frm, col=amber, sz=11, edge=None, ew=2):
-        """edge: a thin outline colour, for a light arrowhead over a light wall (20-02 T3's aim point is a wall's end)."""
+    def head(s, tip, frm, col=amber, sz=11):
         (tx, ty), (fx, fy) = tip, frm; a = math.atan2(ty - fy, tx - fx)
-        pts = [(tx, ty), (tx - sz * math.cos(a - 0.4), ty - sz * math.sin(a - 0.4)), (tx - sz * math.cos(a + 0.4), ty - sz * math.sin(a + 0.4))]
-        if edge: s.d.polygon(pts, fill=col, outline=edge, width=ew)
-        else: s.d.polygon(pts, fill=col)
+        s.d.polygon([(tx, ty), (tx - sz * math.cos(a - 0.4), ty - sz * math.sin(a - 0.4)), (tx - sz * math.cos(a + 0.4), ty - sz * math.sin(a + 0.4))], fill=col)
 
-    def aim_line(s, p0, p1, start=20, step=22, sz=11, screen=False, avoid=(), edge=None):
+    def aim_line(s, p0, p1, start=20, step=22, sz=11, screen=False, avoid=()):
         """Where a turned target points (user, 2026-11-23: every aim line looks the same and ends in an arrowhead): faint round dots
         from the target's base p0 toward its aim point p1, and a light arrowhead whose tip is on p1. start/step (screen pixels): where
         the first dot sits and the spacing; stages approved with dotted lines keep their own so the dots do not move. screen=True:
@@ -447,8 +444,7 @@ class Scene:
             if not any(l - 5 <= cx_ <= r + 5 and t_ - 5 <= cy_ <= b + 5 for l, t_, r, b in avoid):
                 s.d.ellipse((cx_ - 2.1, cy_ - 2.1, cx_ + 2.1, cy_ + 2.1), fill=(222, 224, 218, 170))
             t += step
-        s.head((ax1, ay1), (ax0, ay0), light, sz, edge=edge, ew=1)
-        return (ax1, ay1), (ax0, ay0)              # tip and start on screen, to redraw the head over something drawn later
+        s.head((ax1, ay1), (ax0, ay0), light, sz)
 
     def arrow(s, p0, p1, w=3, sz=11):
         a, b = s.U(*p0), s.U(*p1); s.d.line((*a, *b), fill=amber, width=w); s.head(b, a, sz=sz); s.head(a, b, sz=sz)
