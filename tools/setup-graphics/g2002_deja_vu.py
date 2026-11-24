@@ -21,16 +21,14 @@ NS_DROP = (TOP_OF_A - 5) * 5.2 / 207 + 5 / 12               # top of the body A 
 
 # Depth drawn at 75 percent, heights at 45 percent, and the view turned a little more than usual (user, 2026-10-31: walls running
 # downrange looked much longer than cross walls at full depth); still steep enough that targets 4 ft behind a wall show above it.
-o = Scene(430, 20, 365, 269, YO=0, dep=0.75, zs=0.45)   # 20 px taller for the aim-line caption; the drawing does not move
+o = Scene(410, 20, 365, 269, YO=0, dep=0.75, zs=0.45)
 o.U = lambda x, y, z=0: (o.OX + (x - 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-18, 14, -6, 16)
 o.area([(-8, -4), (8, -4), (8, 0), (-8, 0)])
 o.label((2.6, -2), 'Shooting area', size=16, col=gray)
-# T3 turned toward the shooting area (the brief's picture: its stand about 30 degrees; no point named). Aim line to the center of the front
-# fault line (user, 2026-11-24), from the middle of T3's stand; drawn first, so like every aim line it passes behind the walls: the
-# dots and the arrowhead both fade behind the front wall (user: faded dots with a crisp arrowhead on top looked wrong).
+# T3 turned toward the shooting area (the brief's picture only: its stand about 30 degrees; no point named, so no aim line: D17,
+# user, 2026-11-24; the setup notes say it faces the shooting area).
 T3_ = dict(cant='R', straight_legs=True, foot='front')
-o.aim_line(o.target(X3L, Y3, None, dry=True, **T3_), (0, 0), avoid=[o.d.textbbox(o.U(-5.6, 10), '4 ft', font=F(17), anchor='lm')])   # no dots on T3's 4 ft label; hairline edges so dots and head read alike over the wall
 # guides first, so they pass behind targets and walls
 for x in (X1 + LEG, X2 - LEG, X2 + LEG): o.dashed((x, Y6 - 0.2), (x, 6.6), col=GUIDE)
 o.dashed((-7.05, 8), (-6.2, 8), col=GUIDE); o.dashed((X3L - 0.15, Y3), (-6.4, Y3), col=GUIDE)   # the 8 ft line starts where it comes out from behind the left wall
@@ -58,6 +56,5 @@ o.arrow((8.92, 7.0), (X6 - LEG - 0.1, 7.0), sz=9); o.label((10.3, 5.9), '4 ft', 
 o.dashed((8.2, 7.0), (8.85, 7.0), col=GUIDE)
 o.dashed((-8, -4), (-8, -6.0)); o.dashed((8, -4), (8, -6.0)); o.arrow((-7.9, -5.6), (7.9, -5.6)); o.label((0, -6.8), '16 ft', size=18)
 o.dashed((-8.2, -4), (-10.4, -4)); o.dashed((-8.2, 0), (-10.4, 0)); o.arrow((-10.0, -3.8), (-10.0, -0.2), sz=8); o.label((-10.6, -2), '4 ft', 'rm', size=18)
-o.d.text((14, o.H - 36), 'Dotted line shows where T3 points.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Each wall section is 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-20-02-setup.png')

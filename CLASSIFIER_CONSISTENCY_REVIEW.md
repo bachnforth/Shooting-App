@@ -115,7 +115,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   walls". Recommendation: "Walls are 4 ft wide and at least 6 ft tall."
 
 ### Turned targets
-- [ ] **D17. When does a turned target get an aim line?** (opened 2026-11-24 after the user's second thoughts on 23-02.) The 25-series
+- [x] **D17. When does a turned target get an aim line?** (Decided 2026-11-24: A, follow the brief, with no exception for 06-03. Applied stage by stage: 20-02, 24-08, 24-09, 06-03.) (opened 2026-11-24 after the user's second thoughts on 23-02.) The 25-series
   briefs draw and name their aim lines and 18-09's plan view draws dashed ones; 06-03, 20-02, 23-02, 24-01, 24-08 and 24-09 do not.
   Options (details and a stage-by-stage table in `SESSION_HANDOVER.md`): A, follow the brief (recommended; removes the user-picked lines on
   20-02, 24-08, 24-09, and maybe 06-03); B, keep what is approved and add no new ones; C, lines everywhere with a user-picked point.
