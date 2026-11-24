@@ -251,7 +251,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Accuracy',
     courseOfFire: 'String 1: On the audible start signal, from within the shooting area, engage each target with only two rounds, freestyle. Perform a mandatory reload, then engage each target with only one round, strong hand only (PCC: strong shoulder only).\n\nString 2: On the audible start signal, from within the shooting area, engage each target with only two rounds, freestyle. Perform a mandatory reload, then engage each target with only one round, weak hand only (PCC: weak shoulder only).',
     startPosition: 'Handgun: inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: inside the shooting area, loaded carbine with safety on, stock on belt, held with both hands.',
-    setupNotes: 'All targets are 5 feet high at the top of the head. On T2 and T3 the no-shoot\'s top edge is 8 inches below the target\'s shoulders.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2 and T3 the no-shoot\'s top edge is 8 inches below the target\'s shoulders. T1 and T4 are turned to face the shooting area.',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Reload', rounds: 4 }] },
       { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Reload', rounds: 4 }] },
