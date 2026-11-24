@@ -65,12 +65,12 @@ def chair(s, x, y0, ss=4):
     lay = lay.resize((bx1 - bx0, by1 - by0), Image.LANCZOS)
     s.img.paste(lay, (bx0, by0), lay)
 
-o = Scene(850, 26, 330, 790, YO=-4, dep=DEP, zs=ZS, tw=1.9)
+o = Scene(870, 26, 330, 790, YO=-4, dep=DEP, zs=ZS, tw=1.9)
 o.grid(-10, 8, -6, 28)
 o.area([(-1.5, 0), (1.5, 0), (1.5, 3), (-1.5, 3)])
 chair(o, 0, -3.2)
 lx_, ly_ = o.U(1.9, -2.6); o.d.text((lx_, ly_), 'chair', font=F(14), fill=gray, anchor='lm')
-o.dashed((0, 7.4), (0, ROW - 0.4), col=(150, 160, 154, 170))
+o.dashed((0, 7.4), (0, ROW - 3.9), col=(150, 160, 154, 170)); o.dashed((0, ROW - 1.9), (0, ROW - 0.4), col=(150, 160, 154, 170))   # broken around the 6 ft label
 o.label((0.5, 13), 'centerline', 'lm', size=14, col=gray)
 # guides first, so they pass behind targets and the table
 o.dashed((-0.12, MID), (-7.4, MID), col=GUIDE); o.dashed((-XS - LEG - 0.2, ROW), (-7.4, ROW), col=GUIDE)
@@ -88,7 +88,9 @@ cx_, cy_ = o.U(0, MID); o.d.ellipse((cx_ - 5, cy_ - 5, cx_ + 5, cy_ + 5), fill=a
 lx_, ly_ = o.U(-4.4, MID + 0.45); o.d.text((lx_, ly_ - 15), 'center of the', font=F(13), fill=gray, anchor='mb'); o.d.text((lx_, ly_), 'shooting area', font=F(13), fill=gray, anchor='mb')
 o.arrow((3.0, 3.08), (3.0, 3.92), sz=6); o.label((3.8, 3.5), '1 ft', 'lm', size=16)
 o.arrow((3.0, 0.1), (3.0, 2.9), sz=7); o.label((3.8, 1.5), '3 ft', 'lm', size=17)
-for sx in (-1, 1):
-    o.arrow((sx * 0.08, ROW - 2.2), (sx * 2.92, ROW - 2.2), sz=8); o.label((sx * 1.5, ROW - 3.3), '3 ft', size=17)
+# mirrored stage (user, 2026-11-24, as on 24-06 and 03-03): one 6 ft between T1's and T4's inside stand legs in place of the two printed
+# 3 ft from the centerline; the caption says the placement is mirrored
+o.arrow((-2.92, ROW - 2.2), (2.92, ROW - 2.2), sz=8); o.label((0, ROW - 3.3), '6 ft', size=17)
 o.dashed((-1.5, 0), (-1.5, -4.9)); o.dashed((1.5, 0), (1.5, -4.9)); o.arrow((-1.42, -4.5), (1.42, -4.5), sz=8); o.label((0, -5.6), '3 ft', size=17)
-stack([o.img], 'assets/ui/uspsa-22-04-setup.png')
+o.d.text((14, o.H - 16), 'Target placement is mirrored across the centerline.', font=F(14), fill=gray, anchor='lm')
+stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-22-04-setup.png')
