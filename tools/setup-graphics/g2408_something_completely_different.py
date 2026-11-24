@@ -36,6 +36,7 @@ def place(h, l):
     p['T10'] = (7 - h, 16); p['T11'] = (16 + l, 16); p['T12'] = (p['T11'][0] + 2 * h + 1, 16)
     return p
 
+TLZ = 5.6                                                     # turned targets' label height (ft): straight legs stand them taller (measured)
 RIGHT_END, LEFT_END = (104, 145), (16, 157)                  # canted art: where the base bar meets the right / left leg
 def turned(h):                                                # T3-T6 face the shooting area: placed by the measured end of the base
     step = 2 * h + 1
@@ -45,11 +46,12 @@ def turned(h):                                                # T3-T6 face the s
 def tgt(s, n, x, y, label=True, size=14, below=False, turn=None):
     if turn and n in turn:
         (ax, ay), pix = turn[n]
-        s.target(ax, ay, '', cant='R', anchor=pix, ns_inv=(NS_DROP * 207 / 5.2 if n in NS else None), shadow=s.dep != 0)
+        # straight legs at the cant first approved (user, 2026-11-24, the 18-09 rule): the measured right (back) leg's foot on its spot
+        s.target(ax, ay, '', cant='R', straight_legs=True, foot='back', ns_inv=(NS_DROP * 207 / 5.2 if n in NS else None), shadow=s.dep != 0)
         if label:
             lx = ax - 0.75 if pix == RIGHT_END else ax + 0.75
             if below: bx, by = s.U(lx, ay, 0); s.d.text((bx, by + 5), n, font=F(size), fill=light, anchor='mt')
-            else: px, py = s.U(lx, ay, 3.9); s.d.text((px, py - 2), n, font=F(size), fill=light, anchor='mb')
+            else: px, py = s.U(lx, ay, TLZ); s.d.text((px, py - 2), n, font=F(size), fill=light, anchor='mb')
         return
     s.target(x, y, '', cover=COV.get(n))
     if n in NS: s.ns_face(x, y, drop=NS_DROP, inverted=True)
