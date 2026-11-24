@@ -77,22 +77,8 @@ o.dashed((0.2, 8), (3.4, 8), col=GUIDE); o.dashed((0.2, 16), (3.4, 16), col=GUID
 o.dashed((-8.2, 16), (T['T7'][0] + LO - 0.4, 16), col=GUIDE)                      # W4's line, where T7's 5 ft starts
 o.dashed((-8, 15.8), (-8, 14.6), col=GUIDE); o.dashed((-13, 15.8), (-13, 14.6), col=GUIDE)   # W4's left edge, T6's inside leg
 o.dashed((-5, -19.3), (-5, -20.6)); o.dashed((16, -0.3), (16, -1.6))
-# aim lines (user, 2026-11-24): T3 to T6 face the shooting area's corner where the fault line steps up toward the middle walls, (0, -8)
-# (the brief names no point; its picture shows them turned about 20-40 degrees). From the middle of each stand, before the walls and targets.
-MID = {n: o.target(*TURN[n][0], None, cant='R', straight_legs=True, foot='back', dry=True) for n in ('T3', 'T4', 'T5', 'T6')}
-# T3 to T5 point the same way: one aim line for the group, from the middle of a bracket on the floor in front of their feet (user,
-# 2026-11-24); T6 keeps its own line.
-BR_L = (MID['T3'][0] - 0.9, MID['T3'][1] - 1.0); BR_R = (MID['T5'][0] + 0.9, MID['T5'][1] - 1.0)
-BR_C = ((BR_L[0] + BR_R[0]) / 2, (BR_L[1] + BR_R[1]) / 2 - 0.9)          # the bracket's point, toward the shooting area
-o.aim_line(BR_C, (0, -8), start=14)
-o.aim_line(MID['T6'], (0, -8))
-def bracket(s):
-    """A plain bracket on the floor in front of T3 to T5: a bar with its ends turned back toward the targets, and a short stem from its
-    middle to where the group's aim line starts."""
-    col, w = (222, 224, 218, 235), 3
-    mid = ((BR_L[0] + BR_R[0]) / 2, (BR_L[1] + BR_R[1]) / 2)
-    s.d.line([s.U(BR_L[0], BR_L[1] + 0.7), s.U(*BR_L), s.U(*BR_R), s.U(BR_R[0], BR_R[1] + 0.7)], fill=col, width=w, joint='curve')
-    s.d.line([s.U(*mid), s.U(*BR_C)], fill=col, width=w)
+# T3 to T6 are turned to face the shooting area (the brief's picture only, no point named): no aim lines (D17, user, 2026-11-24); the
+# facing is in the setup notes.
 # far to near
 for n in ('T9', 'T7'): tgt(o, n, *T[n])
 tgt(o, 'T8', *T['T8'], label=False)                              # behind W4's right end: the wall covers its left part
@@ -101,7 +87,6 @@ px_, py_ = o.U(T['T8'][0], T['T8'][1], 6.4); o.d.text((px_, py_ - 2), 'T8', font
 for n in ('T6', 'T10', 'T11', 'T12'): tgt(o, n, *T[n], turn=TURN)
 o.wall(*WALLS['middle side'], h=6, a=215); o.wall(*WALLS['right'], h=6, a=215)
 for n in ('T5', 'T4', 'T3'): tgt(o, n, *T[n], turn=TURN)
-bracket(o)                                                      # over their shadows, in front of their feet
 o.wall(*WALLS['middle cross'], h=6, a=215)
 for n in ('T1', 'T2'): tgt(o, n, *T[n])
 o.wall(*WALLS['left cross'], h=6, a=215); o.wall(*WALLS['left side a'], h=6, a=215); o.wall(*WALLS['left side b'], h=6, a=215)
@@ -126,7 +111,7 @@ o.arrow((1.8, 16.2), (1.8, 20.8), sz=7); o.label((2.2, 18.5), '5 ft', 'lm', size
 o.arrow((-13.9, 8), (-0.15, 8)); o.label((-7.0, 8.9), '14 ft', size=14)
 o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO - 0.5, 18.5), '5 ft', 'rm', size=12)
 o.arrow((-12.9, 15.0), (-8.1, 15.0), sz=7); o.label((-10.5, 13.7), '5 ft', size=12)
-o.d.text((14, o.H - 34), 'Dotted lines show where T3 to T5 (bracketed) and T6 point. Each wall is 8 ft wide.', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 34), 'Each wall is 8 ft wide.', font=F(13), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'T3 to T5 stand 1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.', font=F(13), fill=gray, anchor='lm')
 
 def hdim(s, x0, x1, z, label, z0=(4.3, 4.3), size=14):
