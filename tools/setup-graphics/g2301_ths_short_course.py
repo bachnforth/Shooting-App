@@ -39,8 +39,8 @@ o.area([(-6, -4), (6, -4), (6, 0), (-6, 0)])
 o.label((0, -3.2), 'Shooting area', size=14, col=gray)
 # guides first, so they pass behind targets and walls
 o.dashed((-6, -4.2), (-6, -6.0)); o.dashed((6, -4.2), (6, -6.0))
-# mirrored stage (user, 2026-11-22, the 99-10 rule): each measurement repeated on both sides is drawn once (the side targets' 8 ft on the
-# right, the spacings in the close-ups on the left); one caption line says the sides match
+# mirrored stage (user, 2026-11-22, the 99-10 rule): each measurement repeated on both sides is drawn once in the whole-stage view (the
+# side targets' 8 ft on the right); one caption line says the sides match. The close-ups keep both sides (user, 2026-11-24)
 o.dashed((6.2, -4), (8.3, -4), col=GUIDE); o.dashed((6.2, 0), (10.3, 0), col=GUIDE)
 o.dashed((X['T6'] + LO + 0.2, ROW), (10.3, ROW), col=GUIDE)
 o.dashed((-2.2, BW), (-6.3, BW), col=GUIDE); o.dashed((X['T3'] - LO - 0.2, BACK), (-6.3, BACK), col=GUIDE)
@@ -93,6 +93,7 @@ e.d.line((*e.U(-9.4, 0, 0), *e.U(9.4, 0, 0)), fill=(120, 140, 132), width=2)
 for n in ('T1', 'T2', 'T5', 'T6'): tgt(e, XE[n], 0, n, label=False); base(e, n, XE[n])
 slab(e, -6); slab(e, 6)
 hdim(e, XE['T1'] + HE, -6 - WT, 6.4, '1 ft', (4.3, 6.08)); hdim(e, -6 + WT, XE['T2'] - HE, 6.4, '1 ft', (6.08, 4.3))
+hdim(e, XE['T5'] + HE, 6 - WT, 6.4, '1 ft', (4.3, 6.08)); hdim(e, 6 + WT, XE['T6'] - HE, 6.4, '1 ft', (6.08, 4.3))
 e.d.text((14, e.H - 16), 'Front view; the side walls are seen end-on.', font=F(14), fill=gray, anchor='lm')
 
 # ---------------- back targets, enlarged (front view) ----------------
@@ -101,7 +102,7 @@ b.d.line((*b.U(-9.4, 0, 0), *b.U(9.4, 0, 0)), fill=(120, 140, 132), width=2)
 for n in ('T3', 'T4'): tgt(b, XE[n], 0, n, size=17)
 q = [b.U(-2, 0, 0), b.U(2, 0, 0), b.U(2, 0, 6), b.U(-2, 0, 6)]                    # the back wall, face on, 3 ft in front of the targets
 b.d.polygon(q, fill=(150, 153, 148, 235)); b.d.line(q + [q[0]], fill=(232, 234, 228), width=2)
-ldim(b, XE['T3'] + LE, -2, -0.9, '1 ft')
+ldim(b, XE['T3'] + LE, -2, -0.9, '1 ft'); ldim(b, 2, XE['T4'] - LE, -0.9, '1 ft')
 fx, fy = b.U(0, 0, 3); b.d.text((fx, fy), 'back wall', font=F(15), fill=(40, 44, 42), anchor='mm')
 b.d.text((14, b.H - 16), 'Front view, looking downrange.', font=F(14), fill=gray, anchor='lm')
 stack([o.img, e.img, b.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-23-01-setup.png')
