@@ -293,7 +293,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
   },
   '22-06': {
     classic: true,
-    description: 'USPSA classifier 22-06. A 7-round, 35-point Comstock speed shoot from a 3×3-foot box: three IPSC Classic targets, the nearest partly covered by a no-shoot, and one mini-popper.',
+    description: 'USPSA classifier 22-06. A 7-round, 35-point Comstock speed shoot from a box: three IPSC Classic targets, the nearest partly covered by a no-shoot, and one mini-popper.',
     rounds: 7,
     points: 35,
     bestHits: 2,
