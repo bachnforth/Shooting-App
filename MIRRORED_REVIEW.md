@@ -23,7 +23,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [x] 18-09 I Miss That Kind of Clarity
 - [x] 20-01 Wish You Were Here
 - [-] 20-02 Deja Vu
-- [~] 23-01 THS Short Course
+- [x] 23-01 THS Short Course
 - [ ] 24-01 Can You Strong and Weak Hand
 - [ ] 24-06 Surely You Can't Be Serious
 - [ ] 24-09 Tres Cajas
@@ -72,3 +72,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-24: 20-02 kept as is (user; not truly mirrored: the front and far walls each cover only one half). 23-01 THS Short Course next.
 - 2026-11-24: 23-01 shown (proposal, not yet in the app): the left 8 ft (front line to the side targets' row) removed, the right one kept beside the 4 ft; in the close-ups the 1 ft spacings kept on the left only (T1/T2 around the left wall, T3 to the back wall); caption "Targets and walls left and right of the centerline mirror each other." (image 20 px taller). The generator reproduced the app image exactly before the change.
 - 2026-11-24: 23-01 proposal revised per user ("include the guidelines for both sides of the stage in the enlarged photos"): the close-ups keep their 1 ft spacings on both sides (identical to the app); only the whole-stage view drops the left 8 ft and gains the mirror caption. Skill rule updated: the one-side rule is for the whole-stage drawing only.
+- 2026-11-24: 23-01 approved by the user and put in the app (aspect ratio 0.5 to 0.493) and the review copy (version 264). Checked in a phone-sized browser. Next: 24-01 Can You Strong and Weak Hand.
