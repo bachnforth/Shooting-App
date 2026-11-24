@@ -493,7 +493,10 @@ class Scene:
             # range than its front leg, as the floor puts it (user, 2026-11-23, 25-08 T3). The crossbar, the plate and the back leg all
             # rise together, so both legs keep the same length; the anchored point does not move.
             # back_leg_ft: where the back foot lands instead (ft down range of the front foot); its post is lengthened to reach it.
-            back_ft = float(straight_legs or 0)
+            # straight_legs=True: straight posts but no extra tilt, the art's own turn (user, 2026-11-24, 18-09 T1/T6: "the same cant as
+            # originally approved"); the back foot then sits CANT_BAR_RISE art pixels higher, which is that depth on the floor.
+            if straight_legs is True: back_ft = CANT_BAR_RISE * (s.TH / tg.height) / (s.dep * s.S)
+            else: back_ft = float(straight_legs or 0)
             leg_ft = back_ft if back_leg_ft is None else float(back_leg_ft)
             ky0 = s.TH / tg.height
             back_extra = round((back_ft - leg_ft) * s.dep * s.S / ky0, 1) if straight_legs else 0
@@ -528,7 +531,7 @@ class Scene:
                     s.shadow_target(x + fx, y - fy + leg_ft / 2)    # straight legs: centered between the front and back feet
             bx += sx_; by += sy_
             top = by - sp.height                       # where the label goes, above the untilted art
-            if back_ft:
+            if back_ft and straight_legs is not True:
                 need = back_ft * s.dep * s.S                                   # the back foot's rise on screen
                 tilt = (need - CANT_BAR_RISE * ky) / (CANT_POSTS * kx)         # extra rise per screen pixel toward the back leg
                 if cant == 'L': tilt = -tilt                                   # mirrored: the back leg is on the left
