@@ -19,9 +19,11 @@ o.area([(-2, 0), (2, 0), (2, FRONT), (-2, FRONT)])
 o.label((-0.1, 8.6), 'Shooting', size=13, col=gray); o.label((-0.1, 7.4), 'area', size=13, col=gray)
 o.dashed((0, FRONT + 0.2), (0, FAR - 0.4), col=(150, 160, 154, 170))
 # where the turned targets point: aim lines back, in the shared style (user, 2026-11-23, reversing 2026-11-22), drawn first so they pass
-# behind the targets. T5 (placed by its outer leg) faces the front center of the shooting area; T6 (inner leg) its rear center. Mirrored
-# stage: the lines are drawn on the right only (T1 and T2 mirror them), as the distances are drawn on the left only.
-o.aim_line((6, NEAR), (0, FRONT)); o.aim_line((8, FRONT), (0, 0))
+# behind the targets. T5 faces the front center of the shooting area; T6 its rear center. Mirrored stage: the lines are drawn on the
+# right only (T1 and T2 mirror them), as the distances are drawn on the left only. Each line starts at the middle of its stand (user,
+# 2026-11-24), found with the same placement as the target itself (dry=True), not at the measured leg.
+T5_ = dict(cant='L', straight_legs=True, foot='front'); T6_ = dict(cant='L', straight_legs=True, foot='back')
+o.aim_line(o.target(6, NEAR, None, dry=True, **T5_), (0, FRONT)); o.aim_line(o.target(8, FRONT, None, dry=True, **T6_), (0, 0))
 # guides drawn first so they pass behind the targets
 o.dashed((2.2, FRONT), (14.0, FRONT), col=GUIDE); o.dashed((6.6, NEAR), (11.0, NEAR), col=GUIDE); o.dashed((1.2, FAR), (14.0, FAR), col=GUIDE)
 o.dashed((2.2, 0), (11.0, 0), col=GUIDE)
@@ -31,10 +33,10 @@ for x in (-(2 / 12 + HALF), 2 / 12 + HALF): o.target(x, FAR, '')
 # Straight legs, as on 25-08 (user, 2026-11-24): feet removed, the measured leg's foot on its spot. All four keep the cant first approved
 # (no extra tilt): tilting them to their turn, as on 25-08, made them lean and look stretched (user, 2026-11-24).
 # T2/T5 also keep the cant first approved (user, 2026-11-24: the extra tilt made them look stretched next to T1/T6).
-o.target(-6, NEAR, '', cant='R', straight_legs=True, foot='front'); o.target(6, NEAR, '', cant='L', straight_legs=True, foot='front')
+o.target(-6, NEAR, '', cant='R', straight_legs=True, foot='front'); o.target(6, NEAR, '', **T5_)
 for w in ((-6, 12, -6, FRONT), (6, 12, 6, FRONT), (-6, FRONT, -2, FRONT), (2, FRONT, 6, FRONT)): o.wall(*w, h=6, a=110, shadow=False)
 # T1/T6 keep the cant first approved (user, 2026-11-24: "T1 and T6 are canted too much"): straight legs, no extra tilt.
-o.target(-8, FRONT, '', cant='R', straight_legs=True, foot='back'); o.target(8, FRONT, '', cant='L', straight_legs=True, foot='back')
+o.target(-8, FRONT, '', cant='R', straight_legs=True, foot='back'); o.target(8, FRONT, '', **T6_)
 # target names, left to right across the stage (the brief names none): T1/T6 the side targets, T2/T5 the near pair, T3/T4 the far pair
 def name(s, p, n):
     px, py = s.U(*p); s.d.text((px, py - 2), n, font=F(16), fill=light, anchor='mb')
