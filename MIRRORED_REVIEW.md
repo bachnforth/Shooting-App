@@ -29,7 +29,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 24-09 Tres Cajas
 
 ## One symmetric row (a single matching pair of arrows; the rule would save one or two labels)
-- [ ] 03-03 Take 'em Down
+- [~] 03-03 Take 'em Down
 - [ ] 03-08 Madness
 - [ ] 03-18 High Standards
 - [ ] 06-10 Steely Speed VII
@@ -80,3 +80,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-24: 24-06 approved by the user and put in the app (aspect ratio 0.786 to 0.767) and the review copy (version 265). Checked in a phone-sized browser. Next: 24-09 Tres Cajas (the last in the 'clearly mirrored' group).
 - 2026-11-24: 24-09 shown (proposal, not yet in the app): the right 7 ft (between shooting areas) and the right 2 ft (wall end to centerline) removed; the left 2 ft ends on the 26 ft arrow, which runs along the centerline (one 4 ft across would have crossed that arrow); caption "Targets and walls left and right of the centerline mirror each other." (image 20 px taller). Close-up unchanged. The generator reproduced the app image exactly before the change.
 - 2026-11-24: 24-09 kept as is (user); the proposal was reverted so the generator reproduces the app image. The 'clearly mirrored' group is finished. Next group: 'one symmetric row', starting with 03-03 Take 'em Down.
+- 2026-11-24: 03-03 shown (proposal, not yet in the app): one 10 ft between T2's and T3's inside stand legs in place of the two printed 5 ft (as on 24-06; interpretation: their sum), the centerline broken around its label; caption "Target placement is mirrored across the centerline." (image 20 px taller). Popper close-up unchanged. The generator's pre-existing difference from the app image is invisible (no pixel off by more than 4 of 255).

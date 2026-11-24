@@ -15,9 +15,9 @@ PAIRS = [(('T1', T2X - 2.0), ('T2', T2X)), (('T3', T3X), ('T4', T3X + 2.0))]
 ROW_PP, ROW_T, EDGE_B, EDGE_A = 45, 25, 10, 0
 
 # ---------------- whole stage ----------------
-o = Scene(810, 16.5, 435, 770, YO=-4, zs=1.0, tw=1.9)
+o = Scene(830, 16.5, 435, 770, YO=-4, zs=1.0, tw=1.9)
 o.grid(-16, 16, -4, 48)
-o.dashed((0, -3.0), (0, 46.5), col=(150, 160, 154, 170))
+o.dashed((0, -3.0), (0, ROW_T - 5.2), col=(150, 160, 154, 170)); o.dashed((0, ROW_T - 3.6), (0, 46.5), col=(150, 160, 154, 170))   # broken around the 10 ft label
 o.label((0.55, 32.5), 'centerline', 'lm', size=14, col=gray)
 for yy, x0, x1 in ((ROW_PP, -13.0, 11.6), (ROW_T, -10.2, 11.6)): o.dashed((x0, yy), (x1, yy), col=GUIDE)
 o.dashed((-10.2, EDGE_B), (-1.3, EDGE_B), col=GUIDE); o.dashed((-12.2, EDGE_A), (-1.3, EDGE_A), col=GUIDE)
@@ -31,16 +31,16 @@ o.label((0, ROW_PP + 6.6), 'PP1  PP2  PP3', size=20, col=light)
 for (n1, x1), (n2, x2) in PAIRS:
     o.target(x1, ROW_T, n1, dx=-7); o.target(x2, ROW_T, n2, dx=7)
     o.ns_face((x1 + x2) / 2, ROW_T)
-# 5 ft from the centerline out to the inside stand leg of each pair
-for sx in (-1, 1):
-    lx = sx * 5.0
-    o.dashed((lx, ROW_T), (lx, ROW_T - 3.2))
-    o.arrow((lx - sx * 0.08, ROW_T - 2.8), (sx * 0.08, ROW_T - 2.8)); o.label((sx * 2.5, ROW_T - 4.4), '5 ft', size=18)
+# mirrored stage (user, 2026-11-22, the 99-10 rule; 2026-11-24 as on 24-06): one 10 ft between the pairs' inside stand legs in place of
+# the two printed 5 ft (centerline to each inside leg); the mirror caption says it is centred
+for sx in (-1, 1): o.dashed((sx * 5.0, ROW_T), (sx * 5.0, ROW_T - 3.2))
+o.arrow((-4.92, ROW_T - 2.8), (4.92, ROW_T - 2.8)); o.label((0, ROW_T - 4.4), '10 ft', size=18)
 # distances from the popper row: 20 ft to the target row, 35 ft to Box B, 45 ft to Box A
 o.dashed((11.0, ROW_PP), (11.0, ROW_T)); o.arrow((11.0, ROW_T + 0.3), (11.0, ROW_PP - 0.3)); o.label((11.5, 35), '20 ft', 'lm')
 o.arrow((-10.2, EDGE_B + 0.3), (-10.2, ROW_PP - 0.3)); o.label((-9.7, 17), '35 ft', 'lm')
 o.arrow((-12.2, EDGE_A + 0.3), (-12.2, ROW_PP - 0.3)); o.label((-12.7, 12), '45 ft', 'rm')
 d = o.d
+d.text((14, o.H - 36), 'Target placement is mirrored across the centerline.', font=F(14), fill=gray, anchor='lm')
 d.text((14, o.H - 16), "Boxes A and B are 2 ft x 3 ft. Each 2 ft x 6 ft barricade stands at its box's up-range edge.", font=F(14), fill=gray, anchor='lm')
 
 # ---------------- popper row, enlarged ----------------
@@ -50,4 +50,4 @@ for gx in (-1.5, 0, 1.5): p.dashed((gx, ROW_PP - 0.9), (gx, ROW_PP - 2.0))
 p.arrow((-1.45, ROW_PP - 1.6), (-0.05, ROW_PP - 1.6)); p.label((-0.75, ROW_PP - 2.3), '18 in', size=20)
 p.arrow((0.05, ROW_PP - 1.6), (1.45, ROW_PP - 1.6)); p.label((0.75, ROW_PP - 2.3), '18 in', size=20)
 p.d.text((14, p.H - 16), 'PP2 stands on the centerline; spacing is center to center.', font=F(15), fill=gray, anchor='lm')
-stack([o.img, p.img], 'assets/ui/uspsa-03-03-setup.png')
+stack([o.img, p.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-03-03-setup.png')
