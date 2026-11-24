@@ -46,7 +46,8 @@ o.arrow((-0.15, ROW1 - 2.2), (T1 + LEG + 0.1, ROW1 - 2.2)); o.label(((T1 + LEG) 
 o.arrow((2.1, 6.8), (T4 - LEG - 0.1, 6.8)); o.label(((2 + T4 - LEG) / 2, 5.6), '10 ft', size=18)
 o.dashed((-2.2, FRONT), (-3.6, FRONT), col=GUIDE); o.arrow((-3.2, 0.3), (-3.2, FRONT - 0.3), sz=9); o.label((-3.6, 4.0), '16 ft', 'rm', size=18)
 o.dashed((-2, 0), (-2, -1.8)); o.dashed((2, 0), (2, -1.8)); o.arrow((-1.92, -1.4), (1.92, -1.4), sz=8); o.label((0, -2.5), '4 ft', size=18)
-o.d.text((14, o.H - 16), 'P1 to P4 are mini-poppers.', font=F(14), fill=gray, anchor='lm')
+# the poppers' type is in the description (D14, user, 2026-11-24): no caption here, the empty band trimmed
+o.img = o.img.crop((0, 0, o.img.width, o.H - 28))
 # ---------------- mini-poppers, enlarged (front view) ----------------
 e = Scene(345, 70, 330, 282, 'Mini-poppers, enlarged', YO=0, zs=1.0, dep=0.0)
 e.d.line((*e.U(-4.4, 0, 0), *e.U(4.4, 0, 0)), fill=(120, 140, 132), width=2)
@@ -64,4 +65,4 @@ def hdim(x0, x1, z, label):
 hdim(P1 + TAB, P2 - TAB, 2.9, '1 ft'); hdim(P2 + TAB, 0, 2.9, '1 ft')
 hdim(0, -P2 - TAB, 2.9, '1 ft'); hdim(-P2 + TAB, -P1 - TAB, 2.9, '1 ft')          # the right side, mirrored
 e.d.text((14, e.H - 16), 'Front view. Spacings are base edge to base edge.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img], 'assets/ui/uspsa-19-02-setup.png')
+stack([o.img, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-19-02-setup.png')
