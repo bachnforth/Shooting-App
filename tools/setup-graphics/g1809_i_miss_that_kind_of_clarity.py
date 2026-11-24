@@ -28,12 +28,10 @@ o.dashed((2.2, 0), (11.0, 0), col=GUIDE)
 for x in (-(2 / 12 + HALF), 2 / 12 + HALF): o.target(x, FAR, '')
 # placed by their stand legs (the brief's plan view): the near pair's outer leg on the line of the wall's outer end, 3 ft past the front line;
 # the side targets' inner leg 2 ft outside the side wall, level with the front line ((104, 145) / (16, 157): the canted art's base-bar ends)
-# Straight legs, as on 25-08 (user, 2026-11-24): feet removed, the measured leg's foot on its spot, the stand tilted to its turn and the
-# back leg run halfway down to the front leg's line, as the user chose on 25-08. T1/T6 face the rear center: a 2 ft stand turned that way
-# puts the back (inner) leg 2 x 16 / sqrt(8^2 + 16^2) = 0.89 ft down range. T2/T5 face the front center: 2 x 6 / sqrt(6^2 + 3^2) = 1.79 ft,
-# but tilting the art that far skews it heavily, so they are tilted like T1/T6 (proposed 2026-11-24, the true-angle tilt shown as an option).
-B16 = 2 * 16 / math.hypot(8, 16); B25 = B16
-o.target(-6, NEAR, '', cant='R', straight_legs=B25, back_leg_ft=B25 / 2, foot='front'); o.target(6, NEAR, '', cant='L', straight_legs=B25, back_leg_ft=B25 / 2, foot='front')
+# Straight legs, as on 25-08 (user, 2026-11-24): feet removed, the measured leg's foot on its spot. All four keep the cant first approved
+# (no extra tilt): tilting them to their turn, as on 25-08, made them lean and look stretched (user, 2026-11-24).
+# T2/T5 also keep the cant first approved (user, 2026-11-24: the extra tilt made them look stretched next to T1/T6).
+o.target(-6, NEAR, '', cant='R', straight_legs=True, foot='front'); o.target(6, NEAR, '', cant='L', straight_legs=True, foot='front')
 for w in ((-6, 12, -6, FRONT), (6, 12, 6, FRONT), (-6, FRONT, -2, FRONT), (2, FRONT, 6, FRONT)): o.wall(*w, h=6, a=110, shadow=False)
 # T1/T6 keep the cant first approved (user, 2026-11-24: "T1 and T6 are canted too much"): straight legs, no extra tilt.
 o.target(-8, FRONT, '', cant='R', straight_legs=True, foot='back'); o.target(8, FRONT, '', cant='L', straight_legs=True, foot='back')
@@ -41,7 +39,7 @@ o.target(-8, FRONT, '', cant='R', straight_legs=True, foot='back'); o.target(8, 
 def name(s, p, n):
     px, py = s.U(*p); s.d.text((px, py - 2), n, font=F(16), fill=light, anchor='mb')
 # label heights: the straight-legged turned stands stand at true height, so their labels sit above their heads (T2/T5 depend on their tilt)
-ZS, ZN = 5.3, 6.0   # measured: 5 px above each head
+ZS, ZN = 5.3, 5.8   # measured: 5 px above each head
 for p_, n in (((-8.65, FRONT, ZS), 'T1'), ((-5.3, NEAR, ZN), 'T2'), ((-(2 / 12 + HALF), FAR, 5.4), 'T3'), ((2 / 12 + HALF, FAR, 5.4), 'T4'),
               ((5.3, NEAR, ZN), 'T5'), ((8.65, FRONT, ZS), 'T6')): name(o, p_, n)
 # dimensions
