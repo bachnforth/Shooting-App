@@ -21,7 +21,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 09-10 Life's Little Problems
 - [x] 13-06 Too Close For Comfort
 - [x] 18-09 I Miss That Kind of Clarity
-- [ ] 20-01 Wish You Were Here
+- [~] 20-01 Wish You Were Here
 - [ ] 20-02 Deja Vu
 - [ ] 23-01 THS Short Course
 - [ ] 24-01 Can You Strong and Weak Hand
@@ -67,3 +67,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 18-09 proposed, per user: targets labeled T1-T6 left to right (T1/T6 side targets, T2/T5 near pair, T3/T4 far pair); captions name them ("T2 and T5 face the front center of the shooting area; T1 and T6 face its rear center.", "T2 and T5 stand in line with the walls' outer ends.").
 - 2026-11-22: 18-09 new version approved by the user and put in the app; setup note now "T3 and T4 are 4 inches apart, centered on the centerline."
 - 2026-11-22: 18-09 per user: where T1/T6 and T2/T5 stand and face moved from the drawing's captions into the setup notes (T1 and T6 added); the drawing keeps the wall size and the mirror line.
+- 2026-11-24: 20-01 shown (proposal, not yet in the app): the 10 ft (T4 to T5) and 11 ft (centerline to P2) removed from the right; the 20 ft moved from the left to the right, in line with the 10 ft to the poppers; caption "Targets and walls left and right of the centerline mirror each other." (image 20 px taller). The generator's tiny pre-existing difference from the app image (273 pixels off by at most 3 of 255 in color, from a shading change in scene.py) is invisible.
