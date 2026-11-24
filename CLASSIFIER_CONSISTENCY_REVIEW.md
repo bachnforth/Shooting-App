@@ -99,7 +99,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   (25-03, 25-04, also 25-08), "Start anywhere inside either shooting area." (25-04; repeats the start position), and 25-04's
   hard-cover caption "T1 hard cover starts at the bottom of the A-zone." (hard covers go in setup notes). Neither stage is on the
   dotted-line or mirrored checklist. (25-07, 25-08 and 25-09 captions are already queued on the dotted-line checklist.)
-- [ ] **D13. Hard cover or facing written on a drawing** (user 2026-11-24: setup notes win, hidden targets included. 24-08 done and in the app; 24-09 next.) instead of in the setup notes: 24-08 ("T8, hidden behind W4, has a hard
+- [x] **D13. Hard cover or facing written on a drawing** (user 2026-11-24: setup notes win, hidden targets included. 24-08 and 24-09 done and in the app.) instead of in the setup notes: 24-08 ("T8, hidden behind W4, has a hard
   cover below a line from its left shoulder.") and 24-09 ("T2 and T5 face the shooting area on the opposite side."). Note: the
   2026-11-18 rule (24-08) said a hidden hard cover goes in the caption; the 2026-11-22 rule says hard covers go in the setup
   notes. Which wins for a target hidden behind a wall?
