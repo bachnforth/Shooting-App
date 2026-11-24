@@ -34,7 +34,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [-] 03-18 High Standards
 - [-] 06-10 Steely Speed VII
 - [-] 13-04 The Roscoe Rattle
-- [~] 18-03 We Play Games
+- [-] 18-03 We Play Games
 - [-] 19-01 HI Jinx
 - [ ] 22-04 Calm Before the Storm
 - [-] 24-04 The Thrill of the Bill Drill
@@ -86,3 +86,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-24: 03-08 kept as is (user); the proposal was reverted (the generator keeps its output-path option and reproduces the app image). Next: 03-18 High Standards.
 - 2026-11-24: Per user, only stages where a matching pair meets at the centerline (so it can become one arrow across, as on 24-06 and 03-03) are proposed; the rest are kept as is. Kept: 03-18 (the 18 in gaps sit either side of T2), 06-10 (a chain of 2 ft popper spacings), 13-04 (the 6 ft gaps sit either side of T2), 19-01 (the pairs are only in the close-up), 24-04 (the 2 ft gaps sit either side of T2). To propose: 18-03 (4.5 ft + 4.5 ft) and 22-04 (3 ft + 3 ft).
 - 2026-11-24: 18-03 shown (proposal, not yet in the app): one 9 ft from Box A's right edge to Box C's left edge in place of the two printed 4.5 ft from the centerline (interpretation: their sum); caption "Boxes A and C sit the same distance either side of the centerline." (the boxes are at different depths, so not "mirrored"); image 20 px taller. Close-up unchanged. The generator reproduced the app image exactly; it now takes an output path.
+- 2026-11-24: 18-03 kept as is (user); the proposal was reverted (the generator keeps its output-path option and reproduces the app image). Next: 22-04 Calm Before the Storm, the last one.
