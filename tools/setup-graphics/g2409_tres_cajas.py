@@ -39,7 +39,7 @@ def tgt(s, n, x, y, size=14, below=False):
 ZO = 0.6
 HO, LO = geom(ZO)
 T = place(HO)
-o = Scene(580, 18, 372, 488, YO=-6, dep=0.6, zs=ZO)
+o = Scene(560, 18, 372, 488, YO=-6, dep=0.6, zs=ZO)
 o.U = lambda x, y, z=0: (o.OX + (x - 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-20, 16, -6, 28)
 for x0 in (-11.5, -1.5, 8.5): o.area([(x0, -3), (x0 + 3, -3), (x0 + 3, 0), (x0, 0)])
@@ -52,8 +52,7 @@ o.dashed((-LO - 0.15, BR), (-0.1, BR), col=GUIDE)
 # facing is in the setup notes.
 # the 2 ft from each wall's inside end to the centerline: extension lines from the wall ends, the two arrows staggered as in the brief so
 # their arrowheads do not meet on the 26 ft line (user, 2026-11-24)
-# mirrored stage (user, 2026-11-22, the 99-10 rule; 2026-11-24): the 2 ft and the 7 ft on the left only; the close-up keeps both sides
-o.dashed((-2, WY - 0.1), (-2, WY - 1.1))
+o.dashed((-2, WY - 0.1), (-2, WY - 1.1)); o.dashed((2, WY - 0.1), (2, WY - 2.3))
 for n in ('T3', 'T4', 'T2', 'T5', 'T1', 'T6'): tgt(o, n, *T[n])
 for sx in (-1, 1):
     o.wall(sx * 10, WY, sx * 10, OR, h=6, a=215)                                    # side wall
@@ -61,12 +60,13 @@ for sx in (-1, 1):
 # dimensions
 o.arrow((-11.4, -4.6), (11.4, -4.6)); o.label((0, -5.7), '23 ft', size=16)
 o.arrow((-8.4, -1.5), (-1.6, -1.5), sz=8); o.label((-5.0, -2.5), '7 ft', size=14)
+o.arrow((1.6, -1.5), (8.4, -1.5), sz=8); o.label((5.0, -2.5), '7 ft', size=14)
 o.arrow((0, 0.2), (0, BR - 0.1)); o.label((1.2, 4.0), '26 ft', 'lm', size=16)
-o.arrow((-0.05, WY - 0.7), (-1.95, WY - 0.7), sz=7); o.label((-1.05, WY - 1.6), '2 ft', size=12)
+o.arrow((-0.05, WY - 0.7), (-1.95, WY - 0.7), sz=7); o.arrow((0.05, WY - 1.9), (1.95, WY - 1.9), sz=7)
+o.label((-1.05, WY - 1.6), '2 ft', size=12); o.label((1.05, WY - 2.8), '2 ft', size=12)
 o.arrow((13.7, 0.2), (13.7, OR - 0.2)); o.label((14.1, 9.0), '18 ft', 'lm', size=15)
 o.arrow((-9.5, 0.2), (-9.5, WY - 0.1), sz=8); o.label((-9.9, 5.0), '10 ft', 'rm', size=14)
 o.arrow((8.5, OR + 0.1), (8.5, IR - 0.1), sz=6); o.label((8.9, 19.0), '2 ft', 'lm', size=12)
-o.d.text((14, o.H - 36), 'Targets and walls left and right of the centerline mirror each other.', font=F(13), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Each shooting area is 3 ft x 3 ft and each wall 8 ft wide.', font=F(13), fill=gray, anchor='lm')   # T2's and T5's facing is in the setup notes (user, 2026-11-24, D13)
 
 def slab(s, x, h=6, wt=0.1):                                  # a side wall seen end-on

@@ -26,7 +26,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [x] 23-01 THS Short Course
 - [-] 24-01 Can You Strong and Weak Hand
 - [x] 24-06 Surely You Can't Be Serious
-- [~] 24-09 Tres Cajas
+- [-] 24-09 Tres Cajas
 
 ## One symmetric row (a single matching pair of arrows; the rule would save one or two labels)
 - [ ] 03-03 Take 'em Down
@@ -79,3 +79,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-24: 24-06 proposal revised per user: one 10 ft arrow between the angled walls' near edges replaces the 5 ft and the centerline mark. Interpretation: the brief prints 5 ft from the centerline to each wall; 10 ft is their sum, and the mirror caption says the gap is centred.
 - 2026-11-24: 24-06 approved by the user and put in the app (aspect ratio 0.786 to 0.767) and the review copy (version 265). Checked in a phone-sized browser. Next: 24-09 Tres Cajas (the last in the 'clearly mirrored' group).
 - 2026-11-24: 24-09 shown (proposal, not yet in the app): the right 7 ft (between shooting areas) and the right 2 ft (wall end to centerline) removed; the left 2 ft ends on the 26 ft arrow, which runs along the centerline (one 4 ft across would have crossed that arrow); caption "Targets and walls left and right of the centerline mirror each other." (image 20 px taller). Close-up unchanged. The generator reproduced the app image exactly before the change.
+- 2026-11-24: 24-09 kept as is (user); the proposal was reverted so the generator reproduces the app image. The 'clearly mirrored' group is finished. Next group: 'one symmetric row', starting with 03-03 Take 'em Down.
