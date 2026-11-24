@@ -14,6 +14,13 @@ LINE = 4                                                                      # 
 T = {'T1': (-6 - LEG, 12, None), 'T2': (-2 - LEG, 12, None), 'T3': (1 + LEG, 12.4, 'sides'), 'T4': (LINE, 18, None), 'T5': (LINE, 24, None), 'T6/T7': (13 + LEG, 12, 'stack')}
 AIM = {'T3': (8, 4), 'T4': (20, 12), 'T5': (20, 12)}
 AREA_LBL = ((18, 7.6), (18, 6.2))
+# straight legs at the cant first approved (user, 2026-11-24, the 18-09 rule). T3 by its measured left (front) foot, 1 ft from the left
+# wall on the row line; T4 and T5 (no leg named) with the middle of the stand on their spot on the barrel line.
+SL = dict(cant='R', straight_legs=True, foot='front')
+def placed(s, nm):
+    if nm == 'T3': return (1, 12)
+    x, y = T[nm][:2]; mx, my = s.target(x, y, None, dry=True, **SL); return (2 * x - mx, 2 * y - my)
+def mid(s, nm): return s.target(*placed(s, nm), None, dry=True, cover=T[nm][2], **SL)
 def tag(s, p, text, anchor='mm', size=18):
     x, y = s.U(*p); f = F(size); l, t_, r, b = s.d.textbbox((x, y), text, font=f, anchor=anchor)
     s.d.rectangle((l - 4, t_ - 2, r + 4, b + 2), fill=(10, 22, 19, 225)); s.d.text((x, y), text, font=f, fill=amber, anchor=anchor)
@@ -23,14 +30,14 @@ def base(s, aim=True, right=True, pre=None):
     if aim:
         s.label((18, 7.6), 'Shooting', size=12, col=gray); s.label((18, 6.2), 'area', size=12, col=gray)
         for nm, (tx, ty) in AIM.items():
-            s.aim_line((T[nm][0], T[nm][1]), (tx, ty), start=20, step=22)   # aim lines end in an arrowhead (user, 2026-11-23)
+            s.aim_line(mid(s, nm), (tx, ty), start=20, step=22)   # from the middle of the stand; arrowhead (user, 2026-11-23)
     if pre: pre(s)          # measurement lines that should pass behind the targets
-    s.target(*T['T5'][:2], 'T5', cant='R'); s.target(*T['T4'][:2], 'T4', cant='R')
+    s.target(*placed(s, 'T5'), 'T5', **SL); s.target(*placed(s, 'T4'), 'T4', **SL)
     s.barrels(LINE, 12.9)
     s.wall(*WALLS[0], h=6, a=70, shadow=False)
     if right: s.target(*T['T6/T7'][:2], 'T6/T7', cover='stack')
     for w in WALLS[1:]: s.wall(*w, h=6, a=70, shadow=False)
-    s.target(*T['T1'][:2], 'T1'); s.target(*T['T2'][:2], 'T2'); s.target(T['T3'][0], T['T3'][1], 'T3', cover='sides', cant='R')
+    s.target(*T['T1'][:2], 'T1'); s.target(*T['T2'][:2], 'T2'); s.target(*placed(s, 'T3'), 'T3', cover='sides', **SL)
 # ---------------- whole stage ----------------
 o = Scene(620, 19, 200, 540)
 base(o)
