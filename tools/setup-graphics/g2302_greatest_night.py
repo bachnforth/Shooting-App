@@ -11,12 +11,14 @@
 # face the right, each stand's right foot 1 ft farther back; the X-marked targets (T2, T5) carry the no-shoots; walls drawn 6 ft tall.
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
+import math
 GUIDE = (150, 160, 154, 200)
 WT = 0.1
 FL = 20                                                      # forward line: far wall, forward fault line, left targets' row
 NS_DROP = (SHOULDER_Y - 5) * 5.2 / 207 + 8 / 12              # shoulders plus 8 inches
 NS_PX = NS_DROP * 207 / 5.2
-FOOT = (16, 157)                                             # canted art: where the base bar meets the front (left) leg
+TURNED = dict(cant='R', straight_legs=True, foot='front')
+LZ = 6.1                                                     # T4/T5 label height in the whole view (ft): straight legs stand them taller (measured)
 T4F, T5F = (1, FL + 4), (3, FL + 7)                          # front feet
 Y6 = FL + 10
 
@@ -39,16 +41,17 @@ def upright(s, x, y, n, label=True, size=17):
     if label: name(s, x, y, n, size=size)
 
 def behind(s, half, leg, size=17, above=False):
-    s.target(*T4F, '', cant='R', anchor=FOOT); s.target(*T5F, '', cant='R', anchor=FOOT, ns_inv=NS_PX)
+    # straight legs at the cant first approved, the measured front (left) foot on its spot (user, 2026-11-24, the 18-09 rule)
+    s.target(*T4F, '', **TURNED); s.target(*T5F, '', ns_inv=NS_PX, **TURNED)
     for (x, y), n in ((T4F, 'T4'), (T5F, 'T5')):
-        if above: name(s, x + 0.6, y, n, z=3.75, size=size)
+        if above: name(s, x + 0.6, y, n, z=LZ, size=size)
         else: side(s, x + 0.5, y - 0.9, n, size)
     s.target(8 - leg, Y6, ''); name(s, 8 - leg, Y6, 'T6', size=size)
 
 # ---------------- whole stage ----------------
 ZO = 0.45
 HO, LO = geom(ZO)
-o = Scene(760, 22, 132, 670, YO=0, dep=0.9, zs=ZO)
+o = Scene(780, 22, 132, 670, YO=0, dep=0.9, zs=ZO)   # 20 px taller for the aim-line caption; the drawing does not move
 o.U = lambda x, y, z=0: (o.OX + (x + 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-12, 16, -2, 32)
 o.area([(0, 0), (12, 0), (12, FL), (8, FL), (8, 4), (0, 4)])
@@ -59,6 +62,13 @@ o.dashed((-0.2, 0), (-2.4, 0), col=GUIDE); o.dashed((-0.2, 4), (-2.4, 4), col=GU
 o.dashed((12.2, 0), (14.4, 0), col=GUIDE); o.dashed((12.2, FL), (14.4, FL), col=GUIDE)
 o.dashed((0, -0.2), (0, -2.0)); o.dashed((12, -0.2), (12, -2.0))
 o.dashed((XL[2] + LO + 0.2, FL), (-0.45, FL), col=GUIDE)
+# aim lines (user, 2026-11-24): the brief's inset puts each stand's right foot 1 ft farther back than its left (4/5 ft, 7/8 ft), a 30 degree
+# turn; the lines follow it from the middle of each stand to the middle of the narrow strip (x = 10), passing behind the walls.
+def aim30(s, foot):
+    mx, my = s.target(*foot, None, dry=True, **TURNED); t = (10 - mx) / 0.5
+    s.aim_line((mx, my), (10, my - t * math.sqrt(3) / 2), avoid=[s.d.textbbox(s.U(10.0, DIM4 - 1.3), '4 ft', font=F(15), anchor='mm')])
+DIM4 = FL - 6                                                 # the strip's 4 ft width, below where the aim lines cross the strip
+aim30(o, T4F); aim30(o, T5F)
 behind(o, HO, LO, above=True)
 o.wall(0, FL, 8, FL, h=6, a=215)                                               # far wall
 for x, n in zip(XL, ('T1', 'T2', 'T3')): upright(o, x, FL, n)
@@ -69,7 +79,8 @@ o.arrow((0.1, -1.6), (11.9, -1.6)); o.label((6, -2.8), '12 ft', size=17)
 o.arrow((-2.0, 0.2), (-2.0, 3.8), sz=8); o.label((-2.4, 2.0), '4 ft', 'rm', size=15)
 o.arrow((-0.5, 4.3), (-0.5, FL - 0.3)); o.label((-0.9, 12.0), '16 ft', 'rm', size=17)
 o.arrow((14.0, 0.3), (14.0, FL - 0.3)); o.label((14.4, 10.0), '20 ft', 'lm', size=17)
-o.arrow((8.1, FL - 1.0), (11.9, FL - 1.0), sz=8); o.label((10.0, FL - 2.3), '4 ft', size=15)
+o.arrow((8.1, DIM4), (11.9, DIM4), sz=8); o.label((10.0, DIM4 - 1.3), '4 ft', size=15)
+o.d.text((14, o.H - 36), 'Dotted lines show where T4 and T5 point.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'The near and far walls are 8 ft wide; the side wall is 16 ft wide.', font=F(14), fill=gray, anchor='lm')
 
 def hdim(s, x0, x1, z, label, z0=(4.3, 4.3), size=15):
@@ -117,5 +128,5 @@ b.arrow((-3.6, FL + 0.2), (-3.6, Y6 - 0.2), sz=8); b.label((-3.8, FL + 8.5), '10
 b.arrow((0.05, FL - 1.0), (T4F[0] - 0.05, FL - 1.0), sz=7); b.label((1.25, FL - 1.0), '1 ft', 'lm', size=14)
 b.arrow((0.05, FL - 2.0), (T5F[0] - 0.05, FL - 2.0), sz=8); b.label((3.25, FL - 2.0), '3 ft', 'lm', size=14)
 b.arrow((0.05, FL - 3.0), (7.95, FL - 3.0)); b.label((4.0, FL - 3.9), '8 ft', size=15)
-b.d.text((14, b.H - 16), "T4 and T5 face the shooting area; each stand's right foot is 1 ft farther back.", font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img, b.img], 'assets/ui/uspsa-23-02-setup.png')
+b.d.text((14, b.H - 16), "Each turned stand's right foot is 1 ft farther back than its left.", font=F(14), fill=gray, anchor='lm')   # facing: the aim lines (D13)
+stack([o.img, e.img, b.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-23-02-setup.png')
