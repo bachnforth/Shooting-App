@@ -64,7 +64,7 @@ ZO = 0.6
 HO, LO = geom(ZO)
 T = place(HO, LO)
 TURN = turned(HO)
-o = Scene(640, 15, 342, 566, YO=-29, dep=0.6, zs=ZO)
+o = Scene(622, 15, 342, 566, YO=-29, dep=0.6, zs=ZO)
 o.U = lambda x, y, z=0: (o.OX + (x - 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-24, 24, -28, 24)
 o.area(AREA)
@@ -111,8 +111,7 @@ o.arrow((1.8, 16.2), (1.8, 20.8), sz=7); o.label((2.2, 18.5), '5 ft', 'lm', size
 o.arrow((-13.9, 8), (-0.15, 8)); o.label((-7.0, 8.9), '14 ft', size=14)
 o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO - 0.5, 18.5), '5 ft', 'rm', size=12)
 o.arrow((-12.9, 15.0), (-8.1, 15.0), sz=7); o.label((-10.5, 13.7), '5 ft', size=12)
-o.d.text((14, o.H - 34), 'Each wall is 8 ft wide.', font=F(13), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), 'T3 to T5 stand 1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Each wall is 8 ft wide.', font=F(13), fill=gray, anchor='lm')   # T3 to T5's spacing and T3 to T6's facing are in the setup notes (user, 2026-11-24)
 
 def hdim(s, x0, x1, z, label, z0=(4.3, 4.3), size=14):
     for xx, zz in zip((x0, x1), z0):
