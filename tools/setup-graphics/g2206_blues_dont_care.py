@@ -38,5 +38,7 @@ o.arrow((-0.1, Y3 - 2.0), (XP + TM + 0.1, Y3 - 2.0), sz=9); o.label((XP / 2, Y3 
 o.arrow((0.1, Y3 - 2.0), (X3 - LEG - 0.1, Y3 - 2.0), sz=9); o.label((X3 / 2, Y3 - 3.2), '5 ft', size=17)
 o.dashed((-1.5, -3), (-1.5, -5.0)); o.dashed((1.5, -3), (1.5, -5.0)); o.arrow((-1.42, -4.6), (1.42, -4.6), sz=8); o.label((0, -5.6), '3 ft', size=17)
 o.dashed((1.7, -3), (3.4, -3)); o.arrow((3.0, -2.9), (3.0, -0.1), sz=8); o.label((3.4, -1.5), '3 ft', 'lm', size=17)
-o.d.text((14, o.H - 16), 'P1 is a mini-popper.', font=F(14), fill=gray, anchor='lm')
-stack([o.img], 'assets/ui/uspsa-22-06-setup.png')
+# no caption (D14, user, 2026-11-24): the popper type is in the description and the area's size is dimensioned on the drawing; the
+# empty band trimmed
+o.img = o.img.crop((0, 0, o.img.width, o.H - 28))
+stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-22-06-setup.png')
