@@ -19,6 +19,14 @@ T2MODE = os.environ.get('T2MODE', 'B')            # user's choice 2026-10-17: B 
 WALLA = int(os.environ.get('WALLA', '215'))
 CANT = {'T1': 'R', 'T3': 'R', 'T9': 'L'}           # turned targets use the canted art
 if T2MODE == 'B': CANT['T2'] = 'R'
+# Straight legs at the first-approved cant (user, 2026-11-24, the 18-09 rule): each turned target's measured leg has its foot on the measured
+# spot. T1: its right (back) leg 1 ft toward the shooting area from the far-left barrier's line; T2 (turned a full 90 degrees, so both legs
+# are on the line x = XL) keeps its stand centered on that line, near foot 3 ft beyond the barrier's line, as first approved;
+# T3: its left (front) leg 12 ft beyond it, T1 to T3 on the line x = XL; T9: its left (back, as it faces left) leg 18 ft from the 16 ft wall.
+FOOT = {'T1': ('back', XL, 14.5), 'T2': (None, XL, 18.5), 'T3': ('front', XL, 27.5), 'T9': ('back', 41, 20)}
+def cant_at(s, nm, name='', dry=False, **k):
+    f, fx, fy = FOOT[nm]
+    return s.target(fx, fy, name, cover=T[nm][2], cant=CANT[nm], straight_legs=True, foot=f, dry=dry, **k)
 def edge_on(s, x, y, name, dx=0):
     """A target turned a full 90 degrees, seen side-on: the plate's thin edge on a single post (both legs line up), with its foot."""
     s.shadow_target(x, y)
@@ -38,7 +46,7 @@ def dim_v(s, x, y0, y1, label, side='r', size=18):
     s.arrow((x, y0 + 0.2), (x, y1 - 0.2)); tag(s, (x + (0.4 if side == 'r' else -0.4), (y0 + y1) / 2), label, 'lm' if side == 'r' else 'rm', size=size)
 def aim_dots(s, names):
     for nm in names:
-        s.aim_line((T[nm][0], T[nm][1]), AIM[nm], start=18, step=22)   # aim lines end in an arrowhead (user, 2026-11-23)
+        s.aim_line(cant_at(s, nm, dry=True), AIM[nm], start=18, step=22)   # from the middle of the stand (user, 2026-11-24)
 def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
     s.grid(-20, 48, -6, 72)
     s.area(AREA)
@@ -51,9 +59,10 @@ def base(s, targets, walls=WALLS, aim=True, popper=True, pre=None):
     for _, kind, v in sorted(items, key=lambda i: -i[0]):
         if kind == 'w': s.wall(*v, h=6, a=(WALLA if v == (-14, 15.5, -6, 15.5) else 70), shadow=False)   # solid in the close-up, so T1 reads as standing in front of it
         elif kind == 't':
-            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -12 if s.S < 15 else -72, 'T2': -14 if s.S < 15 else 0, 'T6': -30 if s.S < 15 else 0}.get(v, 0)
+            dx = {'T7': -14 if s.S < 15 else 0, 'T8': 14 if s.S < 15 else 0, 'T1': -20 if s.S < 15 else -72, 'T2': -14 if s.S < 15 else 0, 'T6': -30 if s.S < 15 else 0}.get(v, 0)
             if v == 'T2' and T2MODE == 'C': edge_on(s, T[v][0], T[v][1], v, dx=dx)
-            else: s.target(T[v][0], T[v][1], '' if (v == 'T1' and s.S >= 15) else v, cover=T[v][2], cant=CANT.get(v), dx=dx, outline=(v == 'T1'), anchor={'T1': (104, 145), 'T3': (16, 157)}.get(v))   # T1 / T3: the right / left end of the stand base (where the base bar meets the leg) sits on its point
+            elif v in FOOT: cant_at(s, v, '' if (v == 'T1' and s.S >= 15) else v, dx=dx, outline=(v == 'T1'))
+            else: s.target(T[v][0], T[v][1], v, cover=T[v][2], dx=dx)
         else: s.popper(0, 68, 'P1')
 # ---------------- whole stage ----------------
 o = Scene(760, 10, 210, 705)
