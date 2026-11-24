@@ -183,14 +183,14 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
   '24-09': {
-    description: 'USPSA classifier 24-09. An 18-round, 90-point Comstock stage from three 3×3-foot boxes behind two L-shaped walls: six USPSA targets, best three hits on each.',
+    description: 'USPSA classifier 24-09. An 18-round, 90-point Comstock stage from three 3×3-foot shooting areas behind two L-shaped walls: six USPSA targets, best three hits on each.',
     rounds: 18,
     points: 90,
     bestHits: 3,
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, from within the shooting areas, engage each target with three rounds.',
     startPosition: 'Handgun: in the center shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: in the center shooting area, loaded carbine with safety on, stock touching the belt.',
-    setupNotes: 'All targets are 5 feet high at the top of the head.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. T2 faces the right shooting area and T5 the left shooting area.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 18 }] }],
   },
   '24-08': {
