@@ -362,14 +362,14 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
   '20-02': {
-    description: 'USPSA classifier 20-02. A 12-round, 60-point Comstock stage from a wide shooting area: six USPSA targets around four walls, three of them partly covered by upside-down no-shoots and one turned toward the shooting area.',
+    description: 'USPSA classifier 20-02. A 12-round, 60-point Comstock stage from a wide shooting area: six USPSA targets around four walls, three of them partly covered by upside-down no-shoots.',
     rounds: 12,
     points: 60,
     bestHits: 2,
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
     startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine, safety on, stock touching the belt, muzzle pointing generally downrange.',
-    setupNotes: 'All targets are 5 feet high at the top of the head. On T2, T4 and T5 the no-shoot\'s top edge is 5 inches below the top of the target\'s A zone. Seen from the shooting area, T4\'s right stand leg lines up with the far wall\'s left end, and T5\'s left stand leg with its right end.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2, T4 and T5 the no-shoot\'s top edge is 5 inches below the top of the target\'s A zone. Seen from the shooting area, T4\'s right stand leg lines up with the far wall\'s left end, and T5\'s left stand leg with its right end. T3 is turned to face the shooting area.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
   '20-01': {
