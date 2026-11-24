@@ -96,7 +96,7 @@ Every aim-point argument came from a brief that has no aim line.
 ## Open items, in order
 1. DONE 2026-11-24: D17 decided, A (follow the brief), no exception. Aim lines removed and facing put in the setup notes on 20-02,
    24-09, 24-08 and 06-03 (review copy version 256). 24-09 now says "shooting area" instead of "box" (user).
-2. NEXT. Straight legs on 23-02, 24-01, 25-02, 25-05 and 25-07 (existing aim lines then start mid-stand; 23-02 and 24-01 get no aim
+2. NEXT. Straight legs (23-02 DONE 2026-11-24, version 257) on 24-01, 25-02, 25-05 and 25-07 (existing aim lines then start mid-stand; 23-02 and 24-01 get no aim
    lines under D17, their facing or foot offsets stay in the setup notes). A 23-02 proposal with straight legs
    and 30-degree lines was withdrawn pending D17; it is commit `11cc872` (reverted in the next commit), reusable for the legs part.
 3. 24-02: its generator no longer reproduces the app image (this predates this session); find out why before touching 24-02.

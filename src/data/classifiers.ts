@@ -265,7 +265,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
     startPosition: 'Handgun: anywhere in the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: anywhere in the shooting area, loaded carbine with safety on, stock on belt, muzzle pointing generally downrange.',
-    setupNotes: 'On T2 and T5 the no-shoot\'s top edge is 8 inches below the target\'s shoulders.',
+    setupNotes: 'On T2 and T5 the no-shoot\'s top edge is 8 inches below the target\'s shoulders. T4 and T5 are turned to face the shooting area: each stand\'s right foot is 1 ft farther back than its left.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
   '23-01': {
