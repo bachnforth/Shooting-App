@@ -81,7 +81,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   division. The class and division are saved, but only as text in the result's notes. Recommendation: store the division with each
   result and show the best per division.
 - [~] **D7. Progress chart rounds hit factors to whole numbers** (Built 2026-11-23, in review: two decimals.) (3.61 shows as "4"). Recommendation: two decimals, as in History.
-- [ ] **D8. Wording on classifier pages:** "Log this drill twice to begin seeing a trend.", History's "drills trained", and the
+- [ ] **D8. Wording on classifier pages:** (2026-11-24: the source button and trend wording are already done; "drills trained" kept open by the user, who is questioning whether the History summary is worth keeping and asked for improvement ideas.) "Log this drill twice to begin seeing a trend.", History's "drills trained", and the
   source button "Open PDF target / instructions". Recommendation: "Save two results to see a trend.", "stages and drills", "Open
   the official stage brief (PDF)".
 
