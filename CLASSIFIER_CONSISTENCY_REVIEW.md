@@ -103,7 +103,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   cover below a line from its left shoulder.") and 24-09 ("T2 and T5 face the shooting area on the opposite side."). Note: the
   2026-11-18 rule (24-08) said a hidden hard cover goes in the caption; the 2026-11-22 rule says hard covers go in the setup
   notes. Which wins for a target hidden behind a wall?
-- [ ] **D14. A fact shown twice on the page:** 18-03's caption "Targets are IPSC Classic targets." repeats the description;
+- [x] **D14. A fact shown twice on the page:** (Done 2026-11-24 per user: target types stay in the description, out of the captions (18-03, 18-05, 18-07, 19-02, 22-06); box sizes stay on the drawing, out of 19 descriptions; review copy versions 269-274.) 18-03's caption "Targets are IPSC Classic targets." repeats the description;
   "P1 to P4 are mini-poppers." (18-05, 19-02), "P1 and P2 are mini-poppers." (18-07) and "P1 is a mini-popper." (22-06) repeat
   the description where every popper is a mini-popper; the box size is in both the description ("3×3-foot box") and the caption
   ("Box A is 3 ft x 3 ft.") on most box stages. 08-03 puts its popper types in the setup notes instead of a caption.

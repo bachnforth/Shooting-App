@@ -92,7 +92,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
   },
   '06-05': {
     classic: true,
-    description: 'USPSA classifier 06-05. An 8-round, 40-point Comstock stage started facing uprange in a 3×3-foot box: turn, draw and engage three IPSC Classic targets set edge to edge with two no-shoots, and two mini-poppers.',
+    description: 'USPSA classifier 06-05. An 8-round, 40-point Comstock stage started facing uprange in a box: turn, draw and engage three IPSC Classic targets set edge to edge with two no-shoots, and two mini-poppers.',
     rounds: 8,
     points: 40,
     bestHits: 2,
@@ -102,7 +102,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All paper targets are 5 feet high at the top.',
   },
   '06-04': {
-    description: 'USPSA classifier 06-04. An 8-round, 40-point Comstock stage fired from a 3×3-foot box at three USPSA targets, each with a no-shoot on both sides, and two pepper poppers.',
+    description: 'USPSA classifier 06-04. An 8-round, 40-point Comstock stage fired from a box at three USPSA targets, each with a no-shoot on both sides, and two pepper poppers.',
     rounds: 8,
     points: 40,
     bestHits: 2,
@@ -112,7 +112,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All paper targets are 5 feet high at the shoulders. Each no-shoot\'s scoring lines lie over its target\'s C-zone scoring lines.',
   },
   '06-03': {
-    description: 'USPSA classifier 06-03. A 20-round, 100-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets in two rows, the front two angled and each with a no-shoot, in two strings that include mandatory reloads.',
+    description: 'USPSA classifier 06-03. A 20-round, 100-point Virginia Count stage fired from a box at four USPSA targets in two rows, the front two angled and each with a no-shoot, in two strings that include mandatory reloads.',
     rounds: 20,
     points: 100,
     method: 'Virginia Count',
@@ -144,7 +144,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '03-08': {
-    description: 'USPSA classifier 03-08. A 14-round, 70-point Virginia Count stage fired from a 3×3-foot box at a row of seven USPSA targets and four no-shoots set between the middle five, with a mandatory reload.',
+    description: 'USPSA classifier 03-08. A 14-round, 70-point Virginia Count stage fired from a box at a row of seven USPSA targets and four no-shoots set between the middle five, with a mandatory reload.',
     rounds: 14,
     points: 70,
     method: 'Virginia Count',
@@ -156,7 +156,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 7 }, { label: 'Reload', rounds: 7 }] }],
   },
   '03-07': {
-    description: 'USPSA classifier 03-07. A 20-round, 100-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets, two of them with diagonal hard covers, in three strings that include mandatory reloads, strong hand only and weak hand only.',
+    description: 'USPSA classifier 03-07. A 20-round, 100-point Virginia Count stage fired from a box at four USPSA targets, two of them with diagonal hard covers, in three strings that include mandatory reloads, strong hand only and weak hand only.',
     rounds: 20,
     points: 100,
     method: 'Virginia Count',
@@ -172,7 +172,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '99-10': {
-    description: 'USPSA classifier 99-10. A 12-round, 60-point Comstock stage fired from two 3×3-foot boxes at six USPSA targets in a stepped V, three engaged from each box.',
+    description: 'USPSA classifier 99-10. A 12-round, 60-point Comstock stage fired from two boxes at six USPSA targets in a stepped V, three engaged from each box.',
     rounds: 12,
     points: 60,
     bestHits: 2,
@@ -183,7 +183,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
   '24-09': {
-    description: 'USPSA classifier 24-09. An 18-round, 90-point Comstock stage from three 3×3-foot shooting areas behind two L-shaped walls: six USPSA targets, best three hits on each.',
+    description: 'USPSA classifier 24-09. An 18-round, 90-point Comstock stage from three shooting areas behind two L-shaped walls: six USPSA targets, best three hits on each.',
     rounds: 18,
     points: 90,
     bestHits: 3,
@@ -216,7 +216,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 18 }] }],
   },
   '24-04': {
-    description: 'USPSA classifier 24-04. An 18-round, 90-point Virginia Count stage from a 3×3-foot box at three USPSA targets 21 feet away, in three strings that include mandatory reloads and strong hand only.',
+    description: 'USPSA classifier 24-04. An 18-round, 90-point Virginia Count stage from a box at three USPSA targets 21 feet away, in three strings that include mandatory reloads and strong hand only.',
     rounds: 18,
     points: 90,
     method: 'Virginia Count',
@@ -243,7 +243,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 18 }] }],
   },
   '24-01': {
-    description: 'USPSA classifier 24-01. A 24-round, 120-point Virginia Count stage from a 3×3-foot box at four USPSA targets, two of them partly covered by upside-down no-shoots, in two strings that include mandatory reloads, strong hand only and weak hand only.',
+    description: 'USPSA classifier 24-01. A 24-round, 120-point Virginia Count stage from a box at four USPSA targets, two of them partly covered by upside-down no-shoots, in two strings that include mandatory reloads, strong hand only and weak hand only.',
     rounds: 24,
     points: 120,
     method: 'Virginia Count',
@@ -486,7 +486,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '13-06': {
-    description: 'USPSA classifier 13-06. A 10-round, 50-point Virginia Count stage fired from a 3×3-foot box at five USPSA targets in three rows, one of them a head-only target, with a mandatory reload.',
+    description: 'USPSA classifier 13-06. A 10-round, 50-point Virginia Count stage fired from a box at five USPSA targets in three rows, one of them a head-only target, with a mandatory reload.',
     rounds: 10,
     points: 50,
     method: 'Virginia Count',
@@ -510,7 +510,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (on the table)', rounds: 8 }, { label: 'Reload (from the table)', rounds: 8 }] }],
   },
   '13-02': {
-    description: 'USPSA classifier 13-02. An 8-round, 40-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets set one behind another down the middle of the bay, each with hard cover on both sides of its A zone.',
+    description: 'USPSA classifier 13-02. An 8-round, 40-point Virginia Count stage fired from a box at four USPSA targets set one behind another down the middle of the bay, each with hard cover on both sides of its A zone.',
     rounds: 8,
     points: 40,
     method: 'Virginia Count',
@@ -530,7 +530,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'T3 and T4 are 32 inches high at the shoulders; the other targets are 5 feet high at the shoulders. T1 is tilted 45 degrees, head to the left.',
   },
   '08-03': {
-    description: 'USPSA classifier 08-03. A 6-round, 30-point Comstock stage started facing uprange in a 3×3-foot box: turn, draw and engage two USPSA targets with hard covers, a mini-popper and a pepper popper.',
+    description: 'USPSA classifier 08-03. A 6-round, 30-point Comstock stage started facing uprange in a box: turn, draw and engage two USPSA targets with hard covers, a mini-popper and a pepper popper.',
     rounds: 6,
     points: 30,
     bestHits: 2,
@@ -541,7 +541,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
   },
   '08-02': {
     classic: true,
-    description: 'USPSA classifier 08-02. A 20-round, 100-point Virginia Count stage fired from a 3×3-foot box at four IPSC Classic targets, two of them with diagonal hard covers, in three strings that include mandatory reloads, strong hand only and weak hand only.',
+    description: 'USPSA classifier 08-02. A 20-round, 100-point Virginia Count stage fired from a box at four IPSC Classic targets, two of them with diagonal hard covers, in three strings that include mandatory reloads, strong hand only and weak hand only.',
     rounds: 20,
     points: 100,
     method: 'Virginia Count',
@@ -557,7 +557,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '03-05': {
-    description: 'USPSA classifier 03-05. A 10-round, 50-point Comstock stage fired from a 3×3-foot box at two USPSA targets and six pepper poppers, with a mandatory reload.',
+    description: 'USPSA classifier 03-05. A 10-round, 50-point Comstock stage fired from a box at two USPSA targets and six pepper poppers, with a mandatory reload.',
     rounds: 10,
     points: 50,
     bestHits: 2,
@@ -605,7 +605,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All targets are 5 feet high at the shoulders. In the T1/T2 stack, the no-shoot\'s edge is 5-1/2 inches below the top of the upper target\'s A zone, and the hard cover on the bottom target lines up with the bottom of its A zone. The hard covers on T5, T6 and T7 also line up with the bottom of the A zone. Stage footprint: 27 ft wide by 49 ft deep; suggested minimum bay 30 ft by 50 ft.',
   },
   '25-09': {
-    description: 'USPSA classifier 25-09. A 12-round, 60-point Virginia Count stage fired from a 3×3-foot box at four USPSA targets angled toward the box, with a mandatory reload and weak hand only.',
+    description: 'USPSA classifier 25-09. A 12-round, 60-point Virginia Count stage fired from a box at four USPSA targets angled toward the box, with a mandatory reload and weak hand only.',
     rounds: 12,
     points: 60,
     method: 'Virginia Count',
@@ -665,7 +665,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       id: 'uspsa-classifier-13-04',
       name: 'The Roscoe Rattle',
       category: 'Accuracy',
-      description: 'USPSA classifier 13-04. An 18-round, 90-point, two-string Virginia Count stage fired from a 3×3-foot box at three USPSA targets.',
+      description: 'USPSA classifier 13-04. An 18-round, 90-point, two-string Virginia Count stage fired from a box at three USPSA targets.',
       courseOfFire: 'String 1: On the audible start signal, from Area A only, turn and engage T2 with only six rounds (PCC: no turn).\n\nString 2: On the audible start signal, from Area A only, turn and engage T1 with only six rounds. Perform a mandatory reload, then engage T3 with only six rounds (PCC: no turn).',
       distanceYards: 9,
       rounds: 18,
