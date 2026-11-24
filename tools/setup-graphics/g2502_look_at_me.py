@@ -3,14 +3,20 @@ import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 AREA = [(0, 0), (4, 0), (4, 12), (-8, 12), (-8, 8), (0, 8)]
 START = (2, 1.6)
+T2_ = dict(cant='L', straight_legs=True, foot='front')
+def t2_foot(s):
+    # T2 straight legs at the cant first approved (user, 2026-11-24, the 18-09 rule). T2 is measured to its center, so place its front foot
+    # where the middle of the stand lands on (-2, 24).
+    mx, my = s.target(-2, 24, None, dry=True, **T2_)
+    return (-2 + (-2 - mx), 24 + (24 - my))
 def aim(s):
-    s.aim_line((-2, 24), (-8, 12.3))   # the same dotted aim line as every stage, ending in an arrowhead (user, 2026-11-23)
+    s.aim_line(s.target(*t2_foot(s), None, dry=True, **T2_), (-8, 12.3))   # from the middle of T2's stand (the shared style, user, 2026-11-23)
 # ---------------- whole stage ----------------
 o = Scene(1150, 26, 447, 1015)
 o.grid(-12, 12, -4, 44)
 o.area(AREA); o.label((-3, 10), 'Shooting area', size=18, col=gray)
 o.dashed((-8, 12), (-8, 42)); aim(o)
-o.target(-8, 42, 'T1'); o.target(-2, 24, 'T2', cant='L'); o.target(3, 24, 'T3'); o.wall(-3, 20, 1, 20)
+o.target(-8, 42, 'T1'); o.target(*t2_foot(o), 'T2', **T2_); o.target(3, 24, 'T3'); o.wall(-3, 20, 1, 20)
 o.target(8, 19.2, 'T5'); o.target(6, 19.2, 'T4', cover='rside'); o.wall(4, 12, 4, 20); o.wall(4, 4, 4, 12)
 o.dashed((-8, 12), (-9.9, 12)); o.dashed((-8, 42), (-9.9, 42)); o.arrow((-9.5, 12.2), (-9.5, 41.8)); o.label((-10.0, 27), '30 ft', 'rm')
 o.dashed((0, 0), (0, -1.9)); o.dashed((4, 0), (4, -1.9)); o.arrow((0.1, -1.6), (3.9, -1.6)); o.label((2, -3.3), '4 ft')
@@ -29,7 +35,7 @@ bxs = {k: e.U(k, 24)[0] for k in (-2, 1, 2)}
 for k in (-2, 1, 2):
     for t in range(0, int(e.U(0, 24)[1] - ya - 8), 20): e.d.line((bxs[k], ya + t, bxs[k], ya + t + 11), fill=line, width=2)
 e.wall(4, 15.4, 4, 20.0)
-e.target(-2, 24, 'T2', cant='L'); e.target(3, 24, 'T3'); e.wall(-3, 20, 1, 20, a=185)
+e.target(*t2_foot(e), 'T2', **T2_); e.target(3, 24, 'T3'); e.wall(-3, 20, 1, 20, a=185)
 e.target(8, 19.2, 'T5'); e.target(6, 19.2, 'T4', cover='rside')
 e.d.line((bxs[-2], ya, bxs[1], ya), fill=amber, width=3); e.head((bxs[1], ya), (bxs[-2], ya)); e.head((bxs[-2], ya), (bxs[1], ya))
 e.d.line((bxs[1], ya, bxs[2], ya), fill=amber, width=3); e.head((bxs[2], ya), (bxs[1], ya), sz=8); e.head((bxs[1], ya), (bxs[2], ya), sz=8)
