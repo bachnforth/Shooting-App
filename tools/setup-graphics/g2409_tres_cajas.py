@@ -61,7 +61,7 @@ o.label((-1.05, WY - 1.6), '2 ft', size=12); o.label((1.05, WY - 1.6), '2 ft', s
 o.arrow((13.7, 0.2), (13.7, OR - 0.2)); o.label((14.1, 9.0), '18 ft', 'lm', size=15)
 o.arrow((-9.5, 0.2), (-9.5, WY - 0.1), sz=8); o.label((-9.9, 5.0), '10 ft', 'rm', size=14)
 o.arrow((8.5, OR + 0.1), (8.5, IR - 0.1), sz=6); o.label((8.9, 19.0), '2 ft', 'lm', size=12)
-o.d.text((14, o.H - 16), 'Each box is 3 ft x 3 ft and each wall 8 ft wide. T2 and T5 face the shooting area on the opposite side.', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'Each box is 3 ft x 3 ft and each wall 8 ft wide.', font=F(13), fill=gray, anchor='lm')   # T2's and T5's facing is in the setup notes (user, 2026-11-24, D13)
 
 def slab(s, x, h=6, wt=0.1):                                  # a side wall seen end-on
     q = [s.U(x - wt, 0, 0), s.U(x + wt, 0, 0), s.U(x + wt, 0, h), s.U(x - wt, 0, h)]
@@ -88,4 +88,4 @@ hdim(e, TE['T1'][0] + HE, -10.1, 6.4, '1 ft', (4.3, 6.08)); hdim(e, 10.1, TE['T6
 hdim(e, -9.9, TE['T2'][0] - HE, 6.4, '3 ft', (6.08, 4.3)); hdim(e, TE['T5'][0] + HE, 9.9, 6.4, '3 ft', (4.3, 6.08))
 hdim(e, TE['T3'][0] + HE, TE['T4'][0] - HE, 6.4, '6 in')
 e.d.text((14, e.H - 16), 'Front view, looking downrange; the cross walls are left out, the side walls seen end-on.', font=F(13), fill=gray, anchor='lm')
-stack([o.img, e.img], 'assets/ui/uspsa-24-09-setup.png')
+stack([o.img, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-24-09-setup.png')
