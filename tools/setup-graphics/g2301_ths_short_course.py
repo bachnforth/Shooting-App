@@ -30,7 +30,7 @@ def tgt(s, x, y, n, label=True, size=17):
 
 # ---------------- whole stage ----------------
 # Shortened-depth view (skill rule, 2026-10-31), with the 20-02 proportions so the outer side targets stay clear of the side walls.
-o = Scene(660, 25, 336, 500, YO=0, dep=0.75, zs=ZO)
+o = Scene(680, 25, 336, 500, YO=0, dep=0.75, zs=ZO)
 K = 0.15
 o.U = lambda x, y, z=0: (o.OX + (x - K * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 X = xs(HO, LO)
@@ -39,8 +39,10 @@ o.area([(-6, -4), (6, -4), (6, 0), (-6, 0)])
 o.label((0, -3.2), 'Shooting area', size=14, col=gray)
 # guides first, so they pass behind targets and walls
 o.dashed((-6, -4.2), (-6, -6.0)); o.dashed((6, -4.2), (6, -6.0))
-o.dashed((6.2, -4), (8.3, -4), col=GUIDE); o.dashed((6.2, 0), (10.3, 0), col=GUIDE); o.dashed((-6.2, 0), (-10.3, 0), col=GUIDE)
-o.dashed((X['T1'] - LO - 0.2, ROW), (-10.3, ROW), col=GUIDE); o.dashed((X['T6'] + LO + 0.2, ROW), (10.3, ROW), col=GUIDE)
+# mirrored stage (user, 2026-11-22, the 99-10 rule): each measurement repeated on both sides is drawn once (the side targets' 8 ft on the
+# right, the spacings in the close-ups on the left); one caption line says the sides match
+o.dashed((6.2, -4), (8.3, -4), col=GUIDE); o.dashed((6.2, 0), (10.3, 0), col=GUIDE)
+o.dashed((X['T6'] + LO + 0.2, ROW), (10.3, ROW), col=GUIDE)
 o.dashed((-2.2, BW), (-6.3, BW), col=GUIDE); o.dashed((X['T3'] - LO - 0.2, BACK), (-6.3, BACK), col=GUIDE)
 for n in ('T3', 'T4'): tgt(o, X[n], BACK, n)
 o.wall(-2, BW, 2, BW, h=6, a=215)                                              # back wall
@@ -51,10 +53,10 @@ o.wall(-6, 0, -2, 0, h=6, a=215); o.wall(2, 0, 6, 0, h=6, a=215)                
 o.arrow((-5.9, -5.6), (5.9, -5.6)); o.label((0, -6.8), '12 ft', size=17)
 o.arrow((7.9, -3.8), (7.9, -0.2), sz=8); o.label((8.3, -2.0), '4 ft', 'lm', size=15)
 o.arrow((-1.9, -0.9), (1.9, -0.9), sz=8); o.label((0, -1.95), '4 ft', size=15)
-o.arrow((-9.9, 0.3), (-9.9, ROW - 0.3)); o.label((-10.3, 4.0), '8 ft', 'rm', size=16)
 o.arrow((9.9, 0.3), (9.9, ROW - 0.3)); o.label((10.3, 4.0), '8 ft', 'lm', size=16)
 o.arrow((0, 0.3), (0, BW - 0.3)); o.label((0.4, 8.5), '16 ft', 'lm', size=17)
 o.arrow((-5.9, BW + 0.2), (-5.9, BACK - 0.2), sz=7); o.label((-6.3, BW + 1.5), '3 ft', 'rm', size=14)
+o.d.text((14, o.H - 36), 'Targets and walls left and right of the centerline mirror each other.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'The front and back walls are 4 ft wide; the side walls are 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 
 def slab(s, x, h=6):                                     # a wall seen end-on in a front view
@@ -91,7 +93,6 @@ e.d.line((*e.U(-9.4, 0, 0), *e.U(9.4, 0, 0)), fill=(120, 140, 132), width=2)
 for n in ('T1', 'T2', 'T5', 'T6'): tgt(e, XE[n], 0, n, label=False); base(e, n, XE[n])
 slab(e, -6); slab(e, 6)
 hdim(e, XE['T1'] + HE, -6 - WT, 6.4, '1 ft', (4.3, 6.08)); hdim(e, -6 + WT, XE['T2'] - HE, 6.4, '1 ft', (6.08, 4.3))
-hdim(e, XE['T5'] + HE, 6 - WT, 6.4, '1 ft', (4.3, 6.08)); hdim(e, 6 + WT, XE['T6'] - HE, 6.4, '1 ft', (6.08, 4.3))
 e.d.text((14, e.H - 16), 'Front view; the side walls are seen end-on.', font=F(14), fill=gray, anchor='lm')
 
 # ---------------- back targets, enlarged (front view) ----------------
@@ -100,7 +101,7 @@ b.d.line((*b.U(-9.4, 0, 0), *b.U(9.4, 0, 0)), fill=(120, 140, 132), width=2)
 for n in ('T3', 'T4'): tgt(b, XE[n], 0, n, size=17)
 q = [b.U(-2, 0, 0), b.U(2, 0, 0), b.U(2, 0, 6), b.U(-2, 0, 6)]                    # the back wall, face on, 3 ft in front of the targets
 b.d.polygon(q, fill=(150, 153, 148, 235)); b.d.line(q + [q[0]], fill=(232, 234, 228), width=2)
-ldim(b, XE['T3'] + LE, -2, -0.9, '1 ft'); ldim(b, 2, XE['T4'] - LE, -0.9, '1 ft')
+ldim(b, XE['T3'] + LE, -2, -0.9, '1 ft')
 fx, fy = b.U(0, 0, 3); b.d.text((fx, fy), 'back wall', font=F(15), fill=(40, 44, 42), anchor='mm')
 b.d.text((14, b.H - 16), 'Front view, looking downrange.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img, b.img], 'assets/ui/uspsa-23-01-setup.png')
+stack([o.img, e.img, b.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-23-01-setup.png')

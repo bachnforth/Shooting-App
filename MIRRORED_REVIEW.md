@@ -22,8 +22,8 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [x] 13-06 Too Close For Comfort
 - [x] 18-09 I Miss That Kind of Clarity
 - [x] 20-01 Wish You Were Here
-- [ ] 20-02 Deja Vu
-- [ ] 23-01 THS Short Course
+- [-] 20-02 Deja Vu
+- [~] 23-01 THS Short Course
 - [ ] 24-01 Can You Strong and Weak Hand
 - [ ] 24-06 Surely You Can't Be Serious
 - [ ] 24-09 Tres Cajas
@@ -69,3 +69,5 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-22: 18-09 per user: where T1/T6 and T2/T5 stand and face moved from the drawing's captions into the setup notes (T1 and T6 added); the drawing keeps the wall size and the mirror line.
 - 2026-11-24: 20-01 shown (proposal, not yet in the app): the 10 ft (T4 to T5) and 11 ft (centerline to P2) removed from the right; the 20 ft moved from the left to the right, in line with the 10 ft to the poppers; caption "Targets and walls left and right of the centerline mirror each other." (image 20 px taller). The generator's tiny pre-existing difference from the app image (273 pixels off by at most 3 of 255 in color, from a shading change in scene.py) is invisible.
 - 2026-11-24: 20-01 new version approved by the user ("I like the change") and put in the app (aspect ratio 0.641 to 0.629) and the review copy (version 263). Checked in a phone-sized browser. Next: 20-02 Deja Vu.
+- 2026-11-24: 20-02 kept as is (user; not truly mirrored: the front and far walls each cover only one half). 23-01 THS Short Course next.
+- 2026-11-24: 23-01 shown (proposal, not yet in the app): the left 8 ft (front line to the side targets' row) removed, the right one kept beside the 4 ft; in the close-ups the 1 ft spacings kept on the left only (T1/T2 around the left wall, T3 to the back wall); caption "Targets and walls left and right of the centerline mirror each other." (image 20 px taller). The generator reproduced the app image exactly before the change.
