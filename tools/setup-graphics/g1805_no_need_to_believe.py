@@ -49,7 +49,8 @@ a.target(X['T1'], R1, 'T1', cover='sides'); a.target(X['T2'], R1, 'T2', cover='s
 a.arrow((-8.92, R1 - 1.6), (-0.08, R1 - 1.6)); a.label((-4.5, R1 - 2.4), '9 ft', size=18)
 a.arrow((-7.92, R2 - 1.2), (-6.08, R2 - 1.2), sz=8); a.label((-7.0, R2 - 2.0), '2 ft', size=16)
 a.arrow((-5.92, R2 - 1.2), (-0.08, R2 - 1.2)); a.label((-3.0, R2 - 2.0), '6 ft', size=18)
-a.d.text((14, a.H - 16), 'P1 to P4 are mini-poppers.', font=F(14), fill=gray, anchor='lm')
+# the poppers' type is in the description (D14, user, 2026-11-24): no caption here, the empty band trimmed
+a.img = a.img.crop((0, 0, a.img.width, a.H - 28))
 # ---------------- back row, enlarged (front view) ----------------
 e = Scene(400, 40, 330, 310, 'Back row, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
 e.d.line((*e.U(-7.6, 0, 0), *e.U(7.6, 0, 0)), fill=(120, 140, 132), width=2)
@@ -71,4 +72,4 @@ EDGE = 2 / 12                                # T4's and T5's inside edges, 2 in 
 hdim(X['T3'] + HALF, -EDGE - 2 * HALF, 5.5, '2 ft'); hdim(EDGE + 2 * HALF, X['T6'] - HALF, 5.5, '2 ft')
 hdim(-EDGE, 0.0, 5.5, '2 in', side='l'); hdim(0.0, EDGE, 5.5, '2 in', side='r'); hdim(-EDGE, EDGE, 6.3, '4 in')
 e.d.text((14, e.H - 16), 'Front view. Spacings are target edge to target edge.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, a.img, e.img], 'assets/ui/uspsa-18-05-setup.png')
+stack([o.img, a.img, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-18-05-setup.png')
