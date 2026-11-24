@@ -448,7 +448,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     ],
   },
   '18-07': {
-    description: 'USPSA classifier 18-07. An 8-round, 40-point Comstock speed shoot from a 3×3-foot box: three USPSA targets, one behind a no-shoot, and two mini-poppers, with a mandatory reload.',
+    description: 'USPSA classifier 18-07. An 8-round, 40-point Comstock speed shoot from a box: three USPSA targets, one behind a no-shoot, and two mini-poppers, with a mandatory reload.',
     rounds: 8,
     points: 40,
     bestHits: 2,
