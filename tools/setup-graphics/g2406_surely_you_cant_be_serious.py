@@ -50,7 +50,7 @@ ZO = 0.6
 HO, LO = geom(ZO)
 REAR, SIDE = xs(HO, LO)
 # The standard shortened-depth view (21-01): depth at 60 percent with the -0.25 shear every wall stage uses.
-o = Scene(510, 16, 345, 438, YO=-6, dep=0.6, zs=ZO)
+o = Scene(530, 16, 345, 438, YO=-6, dep=0.6, zs=ZO)
 o.U = lambda x, y, z=0: (o.OX + (x - 0.25 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
 o.grid(-17, 21, -6, 28)
 o.area([(-10, -4), (10, -4), (10, 0), (-10, 0)])
@@ -75,8 +75,10 @@ o.arrow((16.5, 0.3), (16.5, RR - 0.3)); o.label((17.4, 12.5), '25 ft', 'lm', siz
 o.arrow((-1.95, WY + 0.4), (1.95, WY + 0.4), sz=7); o.label((-0.6, WY - 1.5), '4 ft', size=13)
 o.arrow((1.0, WY + 0.2), (1.0, RR - 0.2), sz=8); o.label((1.4, 17.4), '15 ft', 'lm', size=14)
 o.arrow((-9.5, PR + 0.2), (-9.5, RR - 0.2), sz=8); o.label((-9.1, 22.0), '6 ft', 'lm', size=14)
-for sx in (-1, 1):
-    o.arrow((sx * 0.05, WY - WD), (sx * 4.9, WY - WD), sz=7); o.label((sx * 2.5, WY - WD - 1.2), '5 ft', size=13)
+# mirrored stage (user, 2026-11-22, the 99-10 rule): the 5 ft to the angled wall on the left only; the close-up keeps both sides (user, 2026-11-24)
+o.arrow((-0.05, WY - WD), (-4.9, WY - WD), sz=7); o.label((-2.5, WY - WD - 1.2), '5 ft', size=13)
+o.dashed((0, WY - WD - 1.6), (0, WY - 2.4), col=(150, 160, 154, 170)); o.label((0.35, WY - WD - 1.3), 'centerline', 'lm', size=12, col=gray)   # where the 5 ft starts
+o.d.text((14, o.H - 36), 'Targets and walls left and right of the centerline mirror each other.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Each wall is 8 ft wide.', font=F(14), fill=gray, anchor='lm')
 
 # ---------------- all targets, enlarged (front view) ----------------
@@ -101,4 +103,4 @@ for sx in (-1, 1):
     r._segs.append(((ax, ay), (bx, by), 'arrow', r._tick()))
     r.d.text(((ax + bx) / 2, ay + 5), '11 ft', font=F(14), fill=amber, anchor='mt')
 r.d.text((14, r.H - 16), 'Front view, looking downrange; the side pairs stand nearer than the rear row.', font=F(13), fill=gray, anchor='lm')
-stack([o.img, r.img], 'assets/ui/uspsa-24-06-setup.png')
+stack([o.img, r.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-24-06-setup.png')
