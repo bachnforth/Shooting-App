@@ -190,7 +190,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, from within the shooting areas, engage each target with three rounds.',
     startPosition: 'Handgun: in the center shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: in the center shooting area, loaded carbine with safety on, stock touching the belt.',
-    setupNotes: 'All targets are 5 feet high at the top of the head. T2 and T5 are turned to face the shooting area on the opposite side: T2 faces the right box and T5 the left box.',
+    setupNotes: 'All targets are 5 feet high at the top of the head.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 18 }] }],
   },
   '24-08': {
