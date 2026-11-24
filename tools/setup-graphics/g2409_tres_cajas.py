@@ -22,17 +22,18 @@ def place(h):
     return {'T1': (-11 - h, OR), 'T2': (-7 + h, IR), 'T3': (-0.25 - h, BR), 'T4': (0.25 + h, BR), 'T5': (7 - h, IR), 'T6': (11 + h, OR)}
 
 TURN = {'T2': 'R', 'T5': 'L'}                                 # each faces the shooting area on the opposite side (user, 2026-11-22)
-BASE_END, LOW_FOOT = (16, 157), (26, 211)                     # canted art: base bar at the wall-side leg / the lowest foot (front view)
+LZ = {'T2': 5.9, 'T5': 5.9}                                   # label heights (ft): the straight-legged turned stands stand taller (measured)
 
 def tgt(s, n, x, y, size=14, below=False):
     if n in TURN:                                             # placed by the wall-side end of its base, 3 ft from the side wall
         wx = -7 if n == 'T2' else 7
-        s.target(wx, y, '', cant=TURN[n], anchor=BASE_END if s.dep else LOW_FOOT, shadow=bool(s.dep))
+        # straight legs at the cant first approved, the wall-side (front) leg's foot on its spot (user, 2026-11-24, the 18-09 rule)
+        s.target(wx, y, '', cant=TURN[n], straight_legs=True, foot='front', shadow=bool(s.dep))
         x = wx + (0.75 if n == 'T2' else -0.75)
     else:
         s.target(x, y, '')
     if below: bx, by = s.U(x, y, 0); s.d.text((bx, by + 5), n, font=F(size), fill=light, anchor='mt')
-    else: px, py = s.U(x, y, 5.3); s.d.text((px, py - 2), n, font=F(size), fill=light, anchor='mb')
+    else: px, py = s.U(x, y, LZ.get(n, 5.3)); s.d.text((px, py - 2), n, font=F(size), fill=light, anchor='mb')
 
 # ---------------- whole stage ----------------
 ZO = 0.6

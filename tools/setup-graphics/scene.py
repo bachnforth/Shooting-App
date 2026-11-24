@@ -497,7 +497,7 @@ class Scene:
             # back_leg_ft: where the back foot lands instead (ft down range of the front foot); its post is lengthened to reach it.
             # straight_legs=True: straight posts but no extra tilt, the art's own turn (user, 2026-11-24, 18-09 T1/T6: "the same cant as
             # originally approved"); the back foot then sits CANT_BAR_RISE art pixels higher, which is that depth on the floor.
-            if straight_legs is True: back_ft = CANT_BAR_RISE * (s.TH / tg.height) / (s.dep * s.S)
+            if straight_legs is True: back_ft = CANT_BAR_RISE * (s.TH / tg.height) / (s.dep * s.S) if s.dep else 0.0   # a front view has no depth
             else: back_ft = float(straight_legs or 0)
             leg_ft = back_ft if back_leg_ft is None else float(back_leg_ft)
             ky0 = s.TH / tg.height
