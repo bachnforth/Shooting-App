@@ -11,15 +11,16 @@ T = {'T1': (-2, 20), 'T2': (0, 20), 'T3': (4, 20), 'T4': (7, 34), 'T5': (11, 29)
 s = Scene(1060, 24, 250, 850)
 s.grid(-8, 16, -4, 36)
 s.area(AREA); s.label((6, 0.9), 'Shooting area', size=17, col=gray)
-# T3 is pointed at the front right corner of the shooting area: the same dotted aim line as every stage, ending in an arrowhead
-s.aim_line(T['T3'], (12, 4), start=26)   # (user, 2026-11-23)
+# T3: straight legs, its left (front) leg's foot on the row line 1 ft right of the wall, which puts its crossbar's left end even with T1's
+# and T2's; the cant first approved, no extra tilt (user, 2026-11-24, as on 18-09: the extra tilt made the plate lean). Its right (back)
+# foot then lands 0.47 ft down range, where the user had put it on 2026-11-23 (0.45 ft) by lengthening that leg.
+t3 = dict(cover='left', cant='R', straight_legs=True, foot='front')
+# T3 is pointed at the front right corner of the shooting area: the shared aim line, from the middle of its stand (user, 2026-11-24)
+s.aim_line(s.target(3, 20, None, dry=True, **t3), (12, 4), start=26)
 # guides behind the stands
 s.dashed((2, 20), (2, 29)); s.dashed((2, 29), (10, 29)); s.dashed((2, 29), (2, 34)); s.dashed((2, 34), (6, 34))
 s.target(7, 34, 'T4'); s.target(11, 29, 'T5', inverted=True, ns_white=True)
-# T3 is turned to face the front right corner (12, 4) from (4, 20). Its stand (2 ft leg to leg, like T2's legs at -1 and +1) runs at right
-# angles to that, so its right (back) leg lands 2 x 8 / sqrt(8^2 + 16^2) = 0.89 ft further down range than its left leg (user, 2026-11-23).
-T3_BACK = 2 * 8 / math.hypot(8, 16)
-s.target(-2, 20, 'T1', cover='diag'); s.target(0, 20, 'T2'); s.target(3, 20, 'T3', cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=T3_BACK, back_leg_ft=T3_BACK / 2)   # left leg 1 ft from the wall; crossbar even with T1's and T2's; front leg on the row line, back leg further down range
+s.target(-2, 20, 'T1', cover='diag'); s.target(0, 20, 'T2'); s.target(3, 20, 'T3', **t3)
 s.wall(2, 4, 2, 20); s.wall(2, 4, 10, 4)
 # dimensions
 s.dashed((0, 0), (0, -1.9)); s.dashed((12, 0), (12, -1.9)); s.arrow((0.1, -1.6), (11.9, -1.6)); s.label((6, -3.2), '12 ft')
@@ -40,8 +41,6 @@ whole = s.img.crop((0, 0, s.img.width, s.H - 40))
 e = Scene(565, 52, 393, 400, 'Targets at the wall, enlarged', YO=18)
 e.dashed((-3.4, 20), (5.6, 20), col=(150, 160, 154, 200))
 e.target(-2, 20, 'T1', cover='diag'); e.target(0, 20, 'T2')
-# Its right leg is run down half the way from there to the left leg's line, which looks more natural (user, 2026-11-23).
-t3 = dict(cover='left', cant='R', anchor=(16, 157), level_bar=True, straight_legs=T3_BACK, back_leg_ft=T3_BACK / 2)
 e.target(3, 20, 'T3', **t3); e.wall(2, 14.8, 2, 20); e.target(3, 20, None, shadow=False, **t3)   # the wall hides the part of T3's shadow behind it
 for x_ in (-1,): e.dashed((x_, 19.9), (x_, 16.6))
 e.dashed((1, 19.9), (1, 18.3))
