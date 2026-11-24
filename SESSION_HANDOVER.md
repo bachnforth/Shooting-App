@@ -96,10 +96,9 @@ Every aim-point argument came from a brief that has no aim line.
 ## Open items, in order
 1. DONE 2026-11-24: D17 decided, A (follow the brief), no exception. Aim lines removed and facing put in the setup notes on 20-02,
    24-09, 24-08 and 06-03 (review copy version 256). 24-09 now says "shooting area" instead of "box" (user).
-2. NEXT. Straight legs (23-02, 24-01, 25-02, 25-05 DONE 2026-11-24, versions 257-260) on 25-07 (existing aim lines then start mid-stand; 23-02 and 24-01 get no aim
-   lines under D17, their facing or foot offsets stay in the setup notes). A 23-02 proposal with straight legs
-   and 30-degree lines was withdrawn pending D17; it is commit `11cc872` (reverted in the next commit), reusable for the legs part.
-3. 24-02: its generator no longer reproduces the app image (this predates this session); find out why before touching 24-02.
+2. DONE 2026-11-24: straight legs on 23-02, 24-01, 25-02, 25-05 and 25-07 (review copy versions 257-261). Every turned target in
+   the app now has straight legs (25-08 keeps its approved extra tilt).
+3. NEXT. 24-02: its generator no longer reproduces the app image (this predates this session); find out why before touching 24-02.
 4. Mirrored-stage review, next 20-01 (`MIRRORED_REVIEW.md`).
 5. Open decisions D11, D14, D16 (`CLASSIFIER_CONSISTENCY_REVIEW.md`).
 6. The 11 unbuilt 99-series stages: the user said leave them until the design is finished.
