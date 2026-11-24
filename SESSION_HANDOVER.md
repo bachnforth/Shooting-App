@@ -104,7 +104,7 @@ Every aim-point argument came from a brief that has no aim line.
    versions 263-266). The user keeps a stage as is unless a pair can become one arrow across the centerline or a whole measurement repeats;
    enlarged views always keep both sides.
 5. DONE 2026-11-24: D11 (18-09 is Dynamic), D14 (no fact twice: target types in the description, box sizes on the drawing), D16
-   ("at least 6 ft tall"). No open decisions remain in CLASSIFIER_CONSISTENCY_REVIEW.md. (`CLASSIFIER_CONSISTENCY_REVIEW.md`).
+   ("at least 6 ft tall"). Still open there: D8 (wording on classifier pages; it was not on the handover list). (`CLASSIFIER_CONSISTENCY_REVIEW.md`).
 6. The 11 unbuilt 99-series stages: the user said leave them until the design is finished.
 
 ## How each review item goes
