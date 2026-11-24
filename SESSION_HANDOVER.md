@@ -98,8 +98,9 @@ Every aim-point argument came from a brief that has no aim line.
    24-09, 24-08 and 06-03 (review copy version 256). 24-09 now says "shooting area" instead of "box" (user).
 2. DONE 2026-11-24: straight legs on 23-02, 24-01, 25-02, 25-05 and 25-07 (review copy versions 257-261). Every turned target in
    the app now has straight legs (25-08 keeps its approved extra tilt).
-3. NEXT. 24-02: its generator no longer reproduces the app image (this predates this session); find out why before touching 24-02.
-4. Mirrored-stage review, next 20-01 (`MIRRORED_REVIEW.md`).
+3. DONE 2026-11-24: 24-02. Its generator reuses 22-01's; D15 changed 22-01's caption ("8 ft long" to "8 ft wide") but 24-02 was not
+   redrawn. Redrawn with the user's approval (version 262); it is now identical to 22-01's image.
+4. NEXT. Mirrored-stage review, next 20-01 (`MIRRORED_REVIEW.md`).
 5. Open decisions D11, D14, D16 (`CLASSIFIER_CONSISTENCY_REVIEW.md`).
 6. The 11 unbuilt 99-series stages: the user said leave them until the design is finished.
 
