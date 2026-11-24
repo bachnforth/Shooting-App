@@ -121,7 +121,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     extraRule: 'Targets within a string may be engaged in any order without penalty.',
     courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1 with only five rounds. Perform a mandatory reload, then engage T2 with only five rounds.\n\nString 2: On the audible start signal, from Box A only, engage T3 with only five rounds. Perform a mandatory reload, then engage T4 with only five rounds.',
     startPosition: 'Handgun: standing erect in Box A facing downrange, arms hanging naturally at sides; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
-    setupNotes: 'T1 and T4 are 4 feet high at the shoulders and angled 45 degrees from the centerline; T2 and T3 are 5 feet high at the shoulders. The no-shoots on T1 and T4 overlay the targets\' C-zone scoring lines, with their bottoms level with the targets\' bottoms.',
+    setupNotes: 'T1 and T4 are 4 feet high at the shoulders; T2 and T3 are 5 feet high at the shoulders. The no-shoots on T1 and T4 overlay the targets\' C-zone scoring lines, with their bottoms level with the targets\' bottoms.',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] },
       { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] },

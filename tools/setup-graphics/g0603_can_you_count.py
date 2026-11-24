@@ -27,7 +27,7 @@ o.area([(-1.5, -3), (1.5, -3), (1.5, 0), (-1.5, 0)])
 # leg (they face in toward the centerline and downrange). Aim lines at exactly the brief's 45 degrees from the centerline, from the middle
 # of each stand to where they meet the centerline (user, 2026-11-24); drawn before the targets.
 T14 = {'T1': dict(cant='R', foot='back'), 'T4': dict(cant='L', foot='back')}
-LABELS = [o.d.textbbox(o.U(sx * 2.0, FRONT - 3.4), '4 ft', font=F(18), anchor='mm') for sx in (-1, 1)] + \
+LABELS = [o.d.textbbox(o.U(sx * 2.0, FRONT - 1.0), '4 ft', font=F(18), anchor='mm') for sx in (-1, 1)] + \
          [o.d.textbbox(o.U(0.5, 0.8), 'centerline', font=F(14), anchor='lm')]   # no aim dot on these labels
 for nm, sx in (('T1', -1), ('T4', 1)):
     mx, my = o.target(sx * 4.0, FRONT, None, drop=1.0, straight_legs=True, ns_dx=0, dry=True, **T14[nm])
@@ -43,12 +43,13 @@ NS_DX = -(NSX - T1X) / PX                  # no-shoot offset along the plate, in
 o.target(-4.0, FRONT, '', drop=1.0, straight_legs=True, ns_dx=NS_DX, **T14['T1'])
 o.target(4.0, FRONT, '', drop=1.0, straight_legs=True, ns_dx=NS_DX, **T14['T4'])
 o.label((-T1X + 1.0, FRONT + 6.0), 'T1', size=24, col=light); o.label((T1X + 0.9, FRONT + 6.0), 'T4', size=24, col=light)
+DIM4 = FRONT - 0.2                         # the 4 ft arrows just in front of the row, above where the aim lines start (user, 2026-11-24)
 for sx in (-1, 1):                         # 4 ft from the centerline to T1's / T4's inside leg
     lx = sx * 4.0
-    o.dashed((lx, FRONT), (lx, FRONT - 3.0))
-    o.arrow((sx * 0.06, FRONT - 2.6), (lx - sx * 0.06, FRONT - 2.6)); o.label((sx * 2.0, FRONT - 3.4), '4 ft', size=18)
+    o.dashed((lx, FRONT), (lx, DIM4 - 0.3))
+    o.arrow((sx * 0.06, DIM4), (lx - sx * 0.06, DIM4)); o.label((sx * 2.0, DIM4 - 0.8), '4 ft', size=18)
 o.arrow((-8.6, FRONT + 0.2), (-8.6, BACK - 0.2), sz=9); o.label((-9.0, 8), '4 ft', 'rm', size=18)
 o.arrow((-10.6, EDGE_A + 0.2), (-10.6, BACK - 0.2)); o.label((-11.0, 4), '10 ft', 'rm', size=18)
-o.d.text((14, o.H - 34), 'Dotted lines show where T1 and T4 point.', font=F(14), fill=gray, anchor='lm')
+o.d.text((14, o.H - 34), 'T1 and T4 are angled at 45 degrees from the centerline.', font=F(14), fill=gray, anchor='lm')   # the brief's wording (user, 2026-11-24)
 o.d.text((14, o.H - 14), 'Box A is 3 ft x 3 ft.', font=F(14), fill=gray, anchor='lm')
 stack([o.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-06-03-setup.png')
