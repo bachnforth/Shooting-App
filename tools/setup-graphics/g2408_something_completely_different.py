@@ -49,7 +49,7 @@ def tgt(s, n, x, y, label=True, size=14, below=False, turn=None):
         # straight legs at the cant first approved (user, 2026-11-24, the 18-09 rule): the measured right (back) leg's foot on its spot
         s.target(ax, ay, '', cant='R', straight_legs=True, foot='back', ns_inv=(NS_DROP * 207 / 5.2 if n in NS else None), shadow=s.dep != 0)
         if label:
-            lx = ax - 0.75 if pix == RIGHT_END else ax + 0.75
+            lx = (ax - 0.75 if pix == RIGHT_END else ax + 0.75) - (1.0 if n == 'T5' else 0)   # T5's label left of T6's 5 ft arrow
             if below: bx, by = s.U(lx, ay, 0); s.d.text((bx, by + 5), n, font=F(size), fill=light, anchor='mt')
             else: px, py = s.U(lx, ay, TLZ); s.d.text((px, py - 2), n, font=F(size), fill=light, anchor='mb')
         return
@@ -77,6 +77,11 @@ o.dashed((0.2, 8), (3.4, 8), col=GUIDE); o.dashed((0.2, 16), (3.4, 16), col=GUID
 o.dashed((-8.2, 16), (T['T7'][0] + LO - 0.4, 16), col=GUIDE)                      # W4's line, where T7's 5 ft starts
 o.dashed((-8, 15.8), (-8, 14.6), col=GUIDE); o.dashed((-13, 15.8), (-13, 14.6), col=GUIDE)   # W4's left edge, T6's inside leg
 o.dashed((-5, -19.3), (-5, -20.6)); o.dashed((16, -0.3), (16, -1.6))
+# aim lines (user, 2026-11-24): T3 to T6 face the shooting area's corner where the fault line steps up toward the middle walls, (0, -8)
+# (the brief names no point; its picture shows them turned about 20-40 degrees). From the middle of each stand, before the walls and targets.
+for n in ('T3', 'T4', 'T5', 'T6'):
+    (ax_, ay_), _ = TURN[n]
+    o.aim_line(o.target(ax_, ay_, None, cant='R', straight_legs=True, foot='back', dry=True), (0, -8))
 # far to near
 for n in ('T9', 'T7'): tgt(o, n, *T[n])
 tgt(o, 'T8', *T['T8'], label=False)                              # behind W4's right end: the wall covers its left part
@@ -109,8 +114,8 @@ o.arrow((1.8, 16.2), (1.8, 20.8), sz=7); o.label((2.2, 18.5), '5 ft', 'lm', size
 o.arrow((-13.9, 8), (-0.15, 8)); o.label((-7.0, 8.9), '14 ft', size=14)
 o.arrow((T['T7'][0] + LO, 16.2), (T['T7'][0] + LO, 20.8), sz=7); o.label((T['T7'][0] + LO - 0.5, 18.5), '5 ft', 'rm', size=12)
 o.arrow((-12.9, 15.0), (-8.1, 15.0), sz=7); o.label((-10.5, 13.7), '5 ft', size=12)
-o.d.text((14, o.H - 34), 'Each wall is 8 ft wide. T3 to T6 are turned to face the shooting area. T3 to T5 stand', font=F(13), fill=gray, anchor='lm')
-o.d.text((14, o.H - 16), '1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 34), 'Dotted lines show where T3 to T6 point. Each wall is 8 ft wide.', font=F(13), fill=gray, anchor='lm')
+o.d.text((14, o.H - 16), 'T3 to T5 stand 1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.', font=F(13), fill=gray, anchor='lm')
 
 def hdim(s, x0, x1, z, label, z0=(4.3, 4.3), size=14):
     for xx, zz in zip((x0, x1), z0):
