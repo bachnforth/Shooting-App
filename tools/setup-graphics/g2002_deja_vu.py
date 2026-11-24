@@ -27,9 +27,8 @@ o.grid(-18, 14, -6, 16)
 o.area([(-8, -4), (8, -4), (8, 0), (-8, 0)])
 o.label((2.6, -2), 'Shooting area', size=16, col=gray)
 # T3 turned toward the shooting area (the brief's picture: its stand about 30 degrees; no point named). Aim line to the center of the front
-# fault line (user, 2026-11-24), from the middle of T3's stand; drawn first, behind the walls.
+# fault line (user, 2026-11-24), from the middle of T3's stand.
 T3_ = dict(cant='R', straight_legs=True, foot='front')
-T3_AIM = o.aim_line(o.target(X3L, Y3, None, dry=True, **T3_), (0, 0), avoid=[o.d.textbbox(o.U(-5.6, 10), '4 ft', font=F(17), anchor='lm')])   # no dots on T3's 4 ft label
 # guides first, so they pass behind targets and walls
 for x in (X1 + LEG, X2 - LEG, X2 + LEG): o.dashed((x, Y6 - 0.2), (x, 6.6), col=GUIDE)
 o.dashed((-7.05, 8), (-6.2, 8), col=GUIDE); o.dashed((X3L - 0.15, Y3), (-6.4, Y3), col=GUIDE)   # the 8 ft line starts where it comes out from behind the left wall
@@ -47,7 +46,8 @@ o.wall(0, 8, 8, 8, h=6, a=215)                               # far wall
 o.wall(8, 0, 8, 8, h=6, a=215)                               # right wall
 o.wall(-8, 0, -8, 8, h=6, a=215)                             # left wall
 o.wall(-8, 0, 0, 0, h=6, a=215)                              # front wall, on the front fault line
-o.head(*T3_AIM, light, 12, edge=(10, 20, 17))                # T3's aim point is the front wall's right end: its arrowhead drawn over the wall, with a dark edge
+# T3's aim point is the front wall's right end, so behind the wall the line would vanish: it is drawn over the walls, like the dimensions
+o.aim_line(o.target(X3L, Y3, None, dry=True, **T3_), (0, 0), avoid=[o.d.textbbox(o.U(-5.6, 10), '4 ft', font=F(17), anchor='lm')], sz=14, edge=(10, 20, 17))   # no dots on T3's 4 ft label; a hairline edge so the head shows on the wall
 # dimensions
 o.arrow((X1 + LEG + 0.1, 7.0), (X2 - LEG - 0.1, 7.0), sz=8); o.label(((X1 + X2) / 2, 5.9), '2 ft', size=16)
 o.arrow((X2 + LEG + 0.1, 7.0), (-8.05, 7.0), sz=8); o.label((-9.0, 5.9), '2 ft', size=16)
