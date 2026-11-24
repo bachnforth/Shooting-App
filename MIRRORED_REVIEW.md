@@ -24,7 +24,7 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - [x] 20-01 Wish You Were Here
 - [-] 20-02 Deja Vu
 - [x] 23-01 THS Short Course
-- [~] 24-01 Can You Strong and Weak Hand
+- [-] 24-01 Can You Strong and Weak Hand
 - [ ] 24-06 Surely You Can't Be Serious
 - [ ] 24-09 Tres Cajas
 
@@ -74,3 +74,4 @@ Status key: `[ ]` not yet shown, `[~]` shown, awaiting the user's decision, `[c]
 - 2026-11-24: 23-01 proposal revised per user ("include the guidelines for both sides of the stage in the enlarged photos"): the close-ups keep their 1 ft spacings on both sides (identical to the app); only the whole-stage view drops the left 8 ft and gains the mirror caption. Skill rule updated: the one-side rule is for the whole-stage drawing only.
 - 2026-11-24: 23-01 approved by the user and put in the app (aspect ratio 0.5 to 0.493) and the review copy (version 264). Checked in a phone-sized browser. Next: 24-01 Can You Strong and Weak Hand.
 - 2026-11-24: 24-01 shown (proposal, not yet in the app): the left 1 ft (centerline to T2) and left 4 ft (centerline to T1) removed, the right ones kept; the 6 ft stays on the left and now ends on a short guide along T1's row from its inside foot; caption "Target placement is mirrored across the centerline." (image 20 px taller).
+- 2026-11-24: 24-01 kept as is (user); the proposal was reverted so the generator reproduces the app image. Next: 24-06 Surely You Can't Be Serious.
