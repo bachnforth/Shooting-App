@@ -16,9 +16,9 @@ XS = [-C3, -C2, -C1, C1, C2, C3]
 BOXES = {'A': (-7.5, -4.5, -3, 0), 'B': (-1.5, 1.5, 3, 6), 'C': (4.5, 7.5, 9, 12)}
 
 # ---------------- whole stage ----------------
-o = Scene(670, 18, 335, 620, YO=-6, zs=1.0, tw=1.9)
+o = Scene(690, 18, 335, 620, YO=-6, zs=1.0, tw=1.9)
 o.grid(-14, 14, -6, 28)
-o.dashed((0, -4.6), (0, ROW - 0.4), col=(150, 160, 154, 170))
+o.dashed((0, -4.2), (0, ROW - 0.4), col=(150, 160, 154, 170))   # stops above the 9 ft label
 o.label((0.45, 18), 'centerline', 'lm', size=14, col=gray)
 for nm, (x0, x1, y0, y1) in BOXES.items():
     o.area([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]); o.label(((x0 + x1) / 2 + (0.8 if nm == 'B' else 0), (y0 + y1) / 2), nm, size=20, col=light)   # B's label beside the centerline
@@ -29,8 +29,10 @@ o.arrow((-12.0, 0.3), (-12.0, ROW - 0.3)); o.label((-12.5, ROW / 2), '27 ft', 'r
 o.arrow((8.6, 0.2), (8.6, 5.8)); o.label((8.2, 3.0), '6 ft', 'rm', size=18)
 o.arrow((10.2, 0.2), (10.2, 11.8)); o.label((10.6, 6.0), '12 ft', 'lm', size=18)
 o.dashed((-4.5, -3), (-4.5, -5.0)); o.dashed((4.5, 9), (4.5, -5.0))
-o.arrow((-4.42, -4.6), (-0.08, -4.6)); o.label((-2.25, -5.4), '4.5 ft', size=18)
-o.arrow((0.08, -4.6), (4.42, -4.6)); o.label((2.25, -5.4), '4.5 ft', size=18)
+# one 9 ft from Box A's right edge to Box C's left edge in place of the two printed 4.5 ft from the centerline (user, 2026-11-24, as on
+# 24-06 and 03-03); the caption says the gap is centred
+o.arrow((-4.42, -4.6), (4.42, -4.6)); o.label((0, -5.4), '9 ft', size=18)
+o.d.text((14, o.H - 36), 'Boxes A and C sit the same distance either side of the centerline.', font=F(14), fill=gray, anchor='lm')
 o.d.text((14, o.H - 16), 'Boxes A, B and C are 3 ft x 3 ft. Targets are IPSC Classic targets.', font=F(14), fill=gray, anchor='lm')
 # ---------------- target row, enlarged (front view) ----------------
 e = Scene(330, 27, 330, 270, 'Target row, enlarged', YO=0, zs=1.0, tw=1.9, dep=0.0)
@@ -52,4 +54,4 @@ hdim(-C2 + W / 2, -C1 - W / 2, 5.7, '4 ft'); hdim(C1 + W / 2, C2 - W / 2, 5.7, '
 # the centre gap: two 1 ft arrows meeting at the centerline, and the whole 2 ft gap above them
 hdim(-1.0, 0.0, 5.7, '1 ft', side='l'); hdim(0.0, 1.0, 5.7, '1 ft', side='r'); hdim(-1.0, 1.0, 6.6, '2 ft')
 e.d.text((14, e.H - 16), 'Front view. Spacings are target edge to target edge.', font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img], 'assets/ui/uspsa-18-03-setup.png')
+stack([o.img, e.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-18-03-setup.png')
