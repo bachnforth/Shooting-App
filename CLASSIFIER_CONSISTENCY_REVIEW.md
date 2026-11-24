@@ -111,7 +111,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   x 3 ft." / "Boxes are 3 ft x 3 ft." / "Boxes 3 ft square"; walls "8 ft wide" / "8 ft long" / "Each wall section is 8 ft long."
   / "All walls 8 ft wide." / "Wall widths: ...". Recommendation: one form for each ("Box A is 3 ft x 3 ft.", "Each wall is 8 ft
   wide.") applied as each stage is next regenerated.
-- [ ] **D16. 18-09 caption** says "Walls are 4 ft wide and 6 ft tall."; the brief's materials list says "4 ft x 6 ft or more
+- [x] **D16. 18-09 caption** (Done 2026-11-24 per user: "Each wall is 4 ft wide and at least 6 ft tall."; in the app, version 268.) says "Walls are 4 ft wide and 6 ft tall."; the brief's materials list says "4 ft x 6 ft or more
   walls". Recommendation: "Walls are 4 ft wide and at least 6 ft tall."
 
 ### Turned targets
