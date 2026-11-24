@@ -100,7 +100,7 @@ Every aim-point argument came from a brief that has no aim line.
    the app now has straight legs (25-08 keeps its approved extra tilt).
 3. DONE 2026-11-24: 24-02. Its generator reuses 22-01's; D15 changed 22-01's caption ("8 ft long" to "8 ft wide") but 24-02 was not
    redrawn. Redrawn with the user's approval (version 262); it is now identical to 22-01's image.
-4. NEXT. Mirrored-stage review, next 20-01 (`MIRRORED_REVIEW.md`).
+4. NEXT. Mirrored-stage review (20-01 done 2026-11-24), next 20-02 (`MIRRORED_REVIEW.md`).
 5. Open decisions D11, D14, D16 (`CLASSIFIER_CONSISTENCY_REVIEW.md`).
 6. The 11 unbuilt 99-series stages: the user said leave them until the design is finished.
 

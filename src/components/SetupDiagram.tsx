@@ -155,7 +155,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'uspsa-classifier-20-01': {
     asset: require('../../assets/ui/uspsa-20-01-setup.png'),
-    aspectRatio: 0.641,
+    aspectRatio: 0.629,
   },
   'uspsa-classifier-19-04': {
     asset: require('../../assets/ui/uspsa-19-04-setup.png'),
