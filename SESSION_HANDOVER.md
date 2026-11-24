@@ -27,7 +27,7 @@ paper, steel, movement]` rows) with their High Hit Factors (`src/data/classifier
 
 | Stage | Name | Paper | Steel | Listed as |
 |---|---|---|---|---|
-| 99-08 | Melody Line | 6 | 0 | Static |
+| 99-08 | Melody Line | 6 | 0 | Static (DONE, approved 2026-11-24) |
 | 99-11 | El Presidente | 3 | 0 | Static |
 | 99-12 | Take Your Choice | 6 | 0 | Static |
 | 99-13 | Quicky II | 3 | 0 | Static |
