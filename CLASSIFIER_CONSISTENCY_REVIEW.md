@@ -114,6 +114,12 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
 - [ ] **D16. 18-09 caption** says "Walls are 4 ft wide and 6 ft tall."; the brief's materials list says "4 ft x 6 ft or more
   walls". Recommendation: "Walls are 4 ft wide and at least 6 ft tall."
 
+### Turned targets
+- [ ] **D17. When does a turned target get an aim line?** (opened 2026-11-24 after the user's second thoughts on 23-02.) The 25-series
+  briefs draw and name their aim lines and 18-09's plan view draws dashed ones; 06-03, 20-02, 23-02, 24-01, 24-08 and 24-09 do not.
+  Options (details and a stage-by-stage table in `SESSION_HANDOVER.md`): A, follow the brief (recommended; removes the user-picked lines on
+  20-02, 24-08, 24-09, and maybe 06-03); B, keep what is approved and add no new ones; C, lines everywhere with a user-picked point.
+
 ## Not changed, noted for the record
 - 25-06: the brief's page 5 caption says "T4 & T5 & T6 Stack with No Shoot" but its build diagram and prop list (8 targets: 7
   scoring plus 1 no-shoot) put hard covers on T5, T6 and T7 and one no-shoot on the T1/T2 stack. The app follows the diagram
