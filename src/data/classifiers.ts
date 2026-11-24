@@ -183,6 +183,18 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'T1, T3, T4 and T6 are 5 feet high at the shoulders. T2 and T5 are set so the top of the head A zone is level with the shoulders of T1 and T6. The hard covers on T3 and T4 reach up to the bottom perforation of the lower A zone.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
   },
+  '99-11': {
+    description: 'USPSA classifier 99-11. A 12-round, 60-point Virginia Count stage started facing uprange in a box: turn, draw and engage three USPSA targets, with a mandatory reload.',
+    rounds: 12,
+    points: 60,
+    method: 'Virginia Count',
+    bestHits: 4,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, turn, then draw and, from Box A only, engage T1 through T3 with only two rounds per target. Perform a mandatory reload, then engage T1 through T3 with only two rounds per target (PCC: no turn).',
+    startPosition: 'Handgun: standing in Box A facing uprange, toes of both feet against the back edge of the box, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All targets are 5 feet high at the shoulders.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
+  },
   '99-10': {
     description: 'USPSA classifier 99-10. A 12-round, 60-point Comstock stage fired from two boxes at six USPSA targets in a stepped V, three engaged from each box.',
     rounds: 12,
