@@ -103,7 +103,7 @@ Every aim-point argument came from a brief that has no aim line.
 4. DONE 2026-11-24: mirrored-stage review finished (MIRRORED_REVIEW.md). Changed this session: 20-01, 23-01, 24-06, 03-03 (review copy
    versions 263-266). The user keeps a stage as is unless a pair can become one arrow across the centerline or a whole measurement repeats;
    enlarged views always keep both sides.
-5. NEXT. Open decisions D11, D14, D16 (`CLASSIFIER_CONSISTENCY_REVIEW.md`).
+5. NEXT. Open decisions D14, D16 (D11 done 2026-11-24: 18-09 is Dynamic) (`CLASSIFIER_CONSISTENCY_REVIEW.md`).
 6. The 11 unbuilt 99-series stages: the user said leave them until the design is finished.
 
 ## How each review item goes

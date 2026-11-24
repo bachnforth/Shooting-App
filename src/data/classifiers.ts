@@ -49,7 +49,7 @@ const rows: ClassifierRow[] = [
   ['25-09', 'Descent Into Madness', 4, 0, 'Static'],
   ['99-19', "Payne's Pain", 4, 0, 'Static'],
   ['13-06', 'Too Close For Comfort', 5, 0, 'Static'],
-  ['18-09', 'I Miss That Kind of Clarity', 6, 0, 'Static'],
+  ['18-09', 'I Miss That Kind of Clarity', 6, 0, 'Dynamic'],
   ['99-08', 'Melody Line', 6, 0, 'Static'],
   ['99-12', 'Take Your Choice', 6, 0, 'Static'],
   ['03-08', 'Madness', 7, 0, 'Static'],

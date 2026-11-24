@@ -91,7 +91,7 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
 - [-] **D10. The 11 stages not rebuilt yet** (User 2026-11-23: leave them as they are; the app will not go to new users until the design is finished.) (99-08, 99-11, 99-12, 99-13, 99-19, 99-28, 99-42, 99-46, 99-53, 99-57, 99-62)
   open to "Use the official USPSA stage diagram ...", "Scoring: Hit Factor" and a generic "Log a result" form with no round
   count. Recommendation: a "Not rebuilt yet: use the stage brief" line on those pages (and in the list) until each is rebuilt.
-- [ ] **D11. 18-09 is listed as Static** although its two strings start at opposite fault lines of a long shooting area between
+- [x] **D11. 18-09 is listed as Static** (Decided 2026-11-24 by the user after reading the brief: Dynamic; in the app, version 267.) although its two strings start at opposite fault lines of a long shooting area between
   walls. Question only: should it be Dynamic?
 
 ### Drawing captions (each needs the drawing regenerated and a side-by-side review)
