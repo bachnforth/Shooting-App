@@ -526,6 +526,8 @@ class Scene:
                 sx_ = sp.width / 2 - (ax_ + CANT_PAD) * kx; sy_ = sp.height - anchor[1] * ky
                 if level_bar:                          # the anchored crossbar point sits level with a square-on target's crossbar on the same row
                     sy_ -= STD_BAR_RISE * ky           # (user, 2026-11-23, 25-08 T3: the turned stand's crossbar is even with T1's and T2's)
+                if drop and straight_legs and foot:    # shortened legs (drop): the slice taken out of the legs lifts the foot by that much
+                    sy_ += int(drop * s.zs * s.S)      # (06-03 T1/T4, 4 ft shoulders)
             # the middle of the stand on the floor: (sx_, sy_) on screen back to feet on the floor. The shadow goes there, and dry=True
             # returns it without drawing (user, 2026-11-24: an aim line starts at the middle of the stand, not at a measured leg).
             if dry or shadow:                          # only then: a front view (dep = 0) has no floor depth to work back to
