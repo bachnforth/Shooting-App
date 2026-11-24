@@ -16,7 +16,8 @@ WT = 0.1
 FL = 20                                                      # forward line: far wall, forward fault line, left targets' row
 NS_DROP = (SHOULDER_Y - 5) * 5.2 / 207 + 8 / 12              # shoulders plus 8 inches
 NS_PX = NS_DROP * 207 / 5.2
-FOOT = (16, 157)                                             # canted art: where the base bar meets the front (left) leg
+TURNED = dict(cant='R', straight_legs=True, foot='front')
+LZ = 6.1                                                     # T4/T5 label height in the whole view (ft): straight legs stand them taller (measured)
 T4F, T5F = (1, FL + 4), (3, FL + 7)                          # front feet
 Y6 = FL + 10
 
@@ -39,9 +40,10 @@ def upright(s, x, y, n, label=True, size=17):
     if label: name(s, x, y, n, size=size)
 
 def behind(s, half, leg, size=17, above=False):
-    s.target(*T4F, '', cant='R', anchor=FOOT); s.target(*T5F, '', cant='R', anchor=FOOT, ns_inv=NS_PX)
+    # straight legs at the cant first approved, the measured front (left) foot on its spot (user, 2026-11-24, the 18-09 rule)
+    s.target(*T4F, '', **TURNED); s.target(*T5F, '', ns_inv=NS_PX, **TURNED)
     for (x, y), n in ((T4F, 'T4'), (T5F, 'T5')):
-        if above: name(s, x + 0.6, y, n, z=3.75, size=size)
+        if above: name(s, x + 0.6, y, n, z=LZ, size=size)
         else: side(s, x + 0.5, y - 0.9, n, size)
     s.target(8 - leg, Y6, ''); name(s, 8 - leg, Y6, 'T6', size=size)
 
@@ -100,7 +102,7 @@ e.d.text((14, e.H - 16), 'Front view, looking downrange.', font=F(14), fill=gray
 # Steeper view (dep / zs = 2) so the floor guides behind each turned target pass above the target in front of it.
 ZB = 0.45
 HB, LB = geom(ZB)
-b = Scene(580, 32, 214, 546, 'Behind the far wall, enlarged', YO=FL - 4.5, dep=0.9, zs=ZB)
+b = Scene(560, 32, 214, 546, 'Behind the far wall, enlarged', YO=FL - 4.5, dep=0.9, zs=ZB)
 b.U = lambda x, y, z=0: (b.OX + (x + 0.25 * (y - FL)) * b.S, b.OY - ((y - b.YO) * b.dep + z * b.zs) * b.S)
 b.grid(-6, 14, FL - 4, Y6 + 2)
 b.poly([(0, FL - 0.15), (8, FL - 0.15), (8, FL + 0.15), (0, FL + 0.15)], fill=(150, 153, 148, 210), outline=(232, 234, 228))
@@ -117,5 +119,5 @@ b.arrow((-3.6, FL + 0.2), (-3.6, Y6 - 0.2), sz=8); b.label((-3.8, FL + 8.5), '10
 b.arrow((0.05, FL - 1.0), (T4F[0] - 0.05, FL - 1.0), sz=7); b.label((1.25, FL - 1.0), '1 ft', 'lm', size=14)
 b.arrow((0.05, FL - 2.0), (T5F[0] - 0.05, FL - 2.0), sz=8); b.label((3.25, FL - 2.0), '3 ft', 'lm', size=14)
 b.arrow((0.05, FL - 3.0), (7.95, FL - 3.0)); b.label((4.0, FL - 3.9), '8 ft', size=15)
-b.d.text((14, b.H - 16), "T4 and T5 face the shooting area; each stand's right foot is 1 ft farther back.", font=F(14), fill=gray, anchor='lm')
-stack([o.img, e.img, b.img], 'assets/ui/uspsa-23-02-setup.png')
+# T4's and T5's facing and foot offset are in the setup notes (D13; user, 2026-11-24)
+stack([o.img, e.img, b.img], sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/uspsa-23-02-setup.png')
