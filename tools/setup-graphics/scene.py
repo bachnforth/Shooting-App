@@ -528,14 +528,15 @@ class Scene:
                     sy_ -= STD_BAR_RISE * ky           # (user, 2026-11-23, 25-08 T3: the turned stand's crossbar is even with T1's and T2's)
             # the middle of the stand on the floor: (sx_, sy_) on screen back to feet on the floor. The shadow goes there, and dry=True
             # returns it without drawing (user, 2026-11-24: an aim line starts at the middle of the stand, not at a measured leg).
-            (ux0, uy0), (ux1, uy1), (ux2, uy2) = s.U(0, 0), s.U(1, 0), s.U(0, 1)
-            if straight_legs and foot:                 # placed by a foot: centered between the feet, leg_ft apart front to back
-                base = (x + sx_ / (ux1 - ux0), y + (leg_ft if foot == 'front' else -leg_ft) / 2)
-            else:
-                fy = sy_ / (uy0 - uy2); fx = (sx_ + fy * (ux2 - ux0)) / (ux1 - ux0)
-                base = (x + fx, y - fy + leg_ft / 2)   # straight legs: centered between the front and back feet
-            if dry: return base
-            if shadow: s.shadow_target(*base)
+            if dry or shadow:                          # only then: a front view (dep = 0) has no floor depth to work back to
+                (ux0, uy0), (ux1, uy1), (ux2, uy2) = s.U(0, 0), s.U(1, 0), s.U(0, 1)
+                if straight_legs and foot:             # placed by a foot: centered between the feet, leg_ft apart front to back
+                    base = (x + sx_ / (ux1 - ux0), y + (leg_ft if foot == 'front' else -leg_ft) / 2)
+                else:
+                    fy = sy_ / (uy0 - uy2) if uy0 != uy2 else 0.0; fx = (sx_ + fy * (ux2 - ux0)) / (ux1 - ux0)
+                    base = (x + fx, y - fy + leg_ft / 2)   # straight legs: centered between the front and back feet
+                if dry: return base
+                if shadow: s.shadow_target(*base)
             bx += sx_; by += sy_
             top = by - sp.height                       # where the label goes, above the untilted art
             if back_ft and straight_legs is not True:
