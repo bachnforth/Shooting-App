@@ -420,9 +420,19 @@ Scoring: PERFORMANCE STANDARD
   {
     id: 'imported-three-sevens', name: 'Three Sevens', category: 'Reload',
     description: 'Seven shots at 7 yards in 7 seconds from concealment, using four different target sizes.',
-    courseOfFire: 'Draw and fire 1 into the upper-left 1-inch circle, 2 into the upper-right 2-inch circle, reload, fire 3 into the lower-left 3-inch circle, then 1 into the lower-right 1-inch circle. Complete clean within 7 seconds.',
-    distanceYards: 7, rounds: 7, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 't1c-three-sevens', source: 'Tier 1 Concealed',
-    loadout: [{ magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 4 }] }],
+    courseOfFire: `String 1:
+1. Start at 7 yards with the handgun concealed.
+2. On the signal, draw and fire 1 round into the upper-left 1-inch circle.
+3. Fire 2 rounds into the upper-right 2-inch circle.
+4. Perform a slide-lock reload.
+5. Fire 3 rounds into the lower-left 3-inch circle.
+6. Fire 1 round into the lower-right 1-inch circle.
+
+Scoring: STANDARD
+• 7 seconds, with every shot inside its circle
+• A shot breaking the line counts as in`,
+    distanceYards: 7, rounds: 7, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 't1c-three-sevens', timeStandards: [{ label: 'Standard', seconds: 7 }], source: 'Tier 1 Concealed',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 4 }] }],
   },
   {
     id: 'imported-triple-ten', name: 'Triple Ten Drill', category: 'Accuracy',

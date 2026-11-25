@@ -23,7 +23,7 @@ export const trainingResources: TrainingResource[] = [
   { id: 'p1t-cold-final', title: 'Pistol Cold Standard', publisher: 'P1T', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/P1T/P1T-PISTOL-COLD-STANDARD-FINAL.pdf') },
   { id: 't1c-cold-start', title: 'Cold Start Drill', publisher: 'Tier 1 Concealed', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/T1C/T1C_Cold_Start_Drill.pdf') },
   { id: 't1c-dot-tracking', title: 'Dot Tracking & Acquisition Target', publisher: 'Tier 1 Concealed', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/T1C/T1C_Dot_tracking_aquisition_drill.pdf') },
-  { id: 't1c-three-sevens', title: 'Three Sevens', publisher: 'Tier 1 Concealed', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/T1C/Three_Sevens_2021.pdf') },
+  { id: 't1c-three-sevens', title: 'Three Sevens Target', publisher: 'Tier 1 Concealed', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/T1C/Three_Sevens_2021.pdf') },
   { id: 'trex-scorecard', title: '50-Round Pistol & Rifle Scorecard', publisher: 'T.REX ARMS', kind: 'Scorecard', fileType: 'XLSX', asset: require('../../assets/resources/TREX/50 Round COF.xlsx') },
   { id: 'trex-carry-pistol', title: 'Carry Pistol Assessment Scorecard', publisher: 'T.REX ARMS', kind: 'Scorecard', fileType: 'PNG', asset: require('../../assets/resources/TREX/Carry Pistol Assessment.png') },
   { id: 'trex-close-quarters-rifle', title: 'Close Quarters Rifle Assessment Scorecard', publisher: 'T.REX ARMS', kind: 'Scorecard', fileType: 'PNG', asset: require('../../assets/resources/TREX/Close Quarters Rifle Assessment.png') },
