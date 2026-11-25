@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatShortDate, sessionDivision, sessionMetric } from '../analytics';
 import { classCutoffs, classFromPercent, classifierDivisions } from '../classification';
 import { classifierHhf } from '../data/classifierHhf';
+import { hitLabels } from '../data/hitPatterns';
 import { colors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 
@@ -175,6 +176,13 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
           ))}
         </View>
       ) : null}
+      {/* the tapped run's target photo and hit pattern, when it has them (user, 2026-11-25) */}
+      {pick && (pick.session.photoUri || pick.session.hitPattern?.length) ? (
+        <View style={styles.pickDetail}>
+          {pick.session.hitPattern?.length ? <Text style={styles.pickText}>{formatShortDate(pick.session.completedAt)} · Pattern: {pick.session.hitPattern.map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
+          {pick.session.photoUri ? <Image resizeMode="contain" source={{ uri: pick.session.photoUri }} style={styles.pickPhoto} /> : null}
+        </View>
+      ) : null}
       <Text style={styles.caption}>
         {passFail ? 'Your latest result and how many of your last five passed.'
           : `${isClassifier ? 'Each line is where a class starts. ' : lowerIsBetter ? 'Lower is better. ' : ''}Tap a dot to see that run.${shown.length < sessions.length ? ` Showing the last ${MAX_RUNS} runs.` : ''}`}
@@ -212,6 +220,9 @@ const styles = StyleSheet.create({
   tipText: { color: colors.text, fontSize: 11.5, marginTop: 2 },
   tipMuted: { color: colors.muted, fontSize: 11.5, marginTop: 2 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 6 },
+  pickDetail: { gap: 8, marginTop: 10 },
+  pickText: { color: colors.text, fontSize: 12, fontWeight: '700' },
+  pickPhoto: { backgroundColor: colors.surfaceRaised, borderRadius: 12, height: 300, width: '100%' },
   legendText: { color: colors.text, fontSize: 12 },
   caption: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 10 },
 });

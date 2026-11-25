@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Asset } from 'expo-asset';
-import * as ImagePicker from 'expo-image-picker';
 import * as Sharing from 'expo-sharing';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
@@ -30,12 +29,14 @@ import {
   SectionTitle,
 } from './src/components/Ui';
 import { ScoringCard, SetupNotesCard } from './src/components/ClassifierInfo';
+import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
 import { FiftyRoundWorksheet, hasPointsDownScorecard, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
+import { hitLabels } from './src/data/hitPatterns';
 import { skillBuilderDrills } from './src/data/skillBuilderDrills';
 import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
@@ -668,6 +669,7 @@ function History({
                         A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}
                       </Text>
                     ) : null}
+                    {session.hitPattern?.length ? <Text style={styles.zoneSummary}>Pattern: {session.hitPattern.map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
                     {session.firearm ? <Meta icon="construct-outline" text={session.firearm} /> : null}
                     {session.penalties ? <Meta icon="warning-outline" text={penaltyText(session)} /> : null}
                   </View>
@@ -857,7 +859,12 @@ function DrillDetail({
             </>
           )}
           <SectionTitle title="Your progress" />
-          {history.length ? <ProgressTrend drill={drill} sessions={history} /> : (
+          {history.length ? (
+            <>
+              <ProgressTrend drill={drill} sessions={history} />
+              {drill.collection === 'Skill Builder' ? <HitPatternTrend sessions={history} /> : null}
+            </>
+          ) : (
             <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save two results to see a trend.' : 'Log this drill twice to begin seeing a trend.'}</Text></Card>
           )}
           <SafetyNote compact />
@@ -945,10 +952,6 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
     && Number(hits) >= 0
     && Number(shots) >= 0;
 
-  const pickPhoto = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.75 });
-    if (!result.canceled) setPhotoUri(result.assets[0]?.uri);
-  };
 
   return (
     <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
@@ -1012,8 +1015,8 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
             {isDrill ? null : <Field keyboardType="number-pad" label="Penalty points" onChangeText={setPenalties} placeholder="0" value={penalties} />}
             <Field autoCapitalize="words" label="Firearm (optional)" onChangeText={setFirearm} placeholder="e.g. Glock 19" value={firearm} />
             <Field label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What felt good? What should change next time?" value={notes} />
-            {photoUri ? <Image source={{ uri: photoUri }} style={styles.targetPreview} /> : null}
-            <SecondaryButton label={photoUri ? 'Change target photo' : 'Attach target photo'} onPress={pickPhoto} />
+            {/* the same photo buttons as the skill-builder scorecard: take one at the range or choose one; kept on the phone */}
+            <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
             <View style={styles.formSubmit}>
               <PrimaryButton
                 disabled={!valid}
@@ -1397,7 +1400,6 @@ const styles = StyleSheet.create({
   drillFail: { color: colors.danger },
   roundWarning: { color: colors.danger, fontSize: 11, marginBottom: 14, textAlign: 'center' },
   formSubmit: { marginTop: 22 },
-  targetPreview: { borderRadius: 14, height: 210, marginBottom: 12, width: '100%' },
   choiceLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 8 },
   choiceWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
 });

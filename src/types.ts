@@ -84,6 +84,8 @@ export type TrainingSession = {
   division?: string;
   powerFactor?: 'Major' | 'Minor';
   photoUri?: string;
+  // where the C, D and M hits went, as seen on the target (skill builders; see src/data/hitPatterns.ts)
+  hitPattern?: import('./data/hitPatterns').HitDirection[];
   stageResults?: Array<{
     stage: number;
     timeSeconds: number;

@@ -7,7 +7,7 @@ const CUSTOM_DRILL_KEY = '@shooting-progress/custom-drills-v1';
 const CLASSIFIER_HHF_KEY = '@shooting-progress/classifier-hhf-v1';
 
 // powerFactor is remembered per division (e.g. Limited major, Carry Optics minor).
-export type ClassifierHhfStore = { division?: string; hhf: Record<string, string>; powerFactor?: Record<string, 'Major' | 'Minor'>; skillPowerFactor?: 'Major' | 'Minor' };
+export type ClassifierHhfStore = { division?: string; hhf: Record<string, string>; powerFactor?: Record<string, 'Major' | 'Minor'>; skillPowerFactor?: 'Major' | 'Minor'; shootingHand?: 'Right' | 'Left' };
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
   try {

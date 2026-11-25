@@ -7,6 +7,8 @@ import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession } from '../types';
+import { HitDirection } from '../data/hitPatterns';
+import { HitPatternPicker, TargetPhotoField } from './HitPatterns';
 import { CompactMagazineLoadout } from './MagazineLoadout';
 import { Card, Pill, PrimaryButton, selectAllOnWeb } from './Ui';
 
@@ -443,6 +445,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const [hhfs, setHhfs] = useState<Record<string, string>>({});
   const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
   const [skillPowerFactor, setSkillPowerFactor] = useState<PowerFactor>('Minor');
+  const [photoUri, setPhotoUri] = useState<string>();
+  const [hitPattern, setHitPattern] = useState<HitDirection[]>([]);
   const floorAtZero = Boolean(config.classifier || config.skill);
 
   useEffect(() => {
@@ -485,6 +489,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     setEndScore(startEnd());
     setFirearm('');
     setNotes('');
+    setPhotoUri(undefined);
+    setHitPattern([]);
   }, [drill.id, config]);
 
   const calculated = useMemo(() => entries.map((entry, index) => {
@@ -617,6 +623,14 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
           </Card>
         </>
       ) : null}
+      {config.skill ? (
+        // Skill builders (user, 2026-11-25): a target photo and where the dropped points went, to track patterns over time.
+        <Card style={[styles.guidanceCard, styles.photoCard]}>
+          <Text style={styles.totalsTitle}>Target photo & hit pattern</Text>
+          {totals.c + totals.d + totals.m > 0 ? <HitPatternPicker value={hitPattern} onChange={setHitPattern} /> : null}
+          <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
+        </Card>
+      ) : null}
       <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a raw time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
@@ -631,12 +645,16 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         firearm,
         notes: achievedClass && percent !== undefined ? [`Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})`, notes].filter(Boolean).join(' · ') : notes,
         scoringMode: scoreMode,
-        ...(config.classifier ? { division, powerFactor } : config.skill ? { powerFactor } : {}),
+        ...(config.classifier ? { division, powerFactor } : config.skill ? {
+          powerFactor,
+          ...(photoUri ? { photoUri } : {}),
+          ...(hitPattern.length && totals.c + totals.d + totals.m > 0 ? { hitPattern } : {}),
+        } : {}),
         zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
         stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
       });
       // Clear the boxes for the next run (division, power factor and HHF stay) and confirm the save.
-      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setSaved(true);
+      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setHitPattern([]); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -1169,6 +1187,7 @@ const styles = StyleSheet.create({
   close: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
   content: { gap: 11, padding: 16, paddingBottom: 28 },
   guidanceCard: { gap: 4 },
+  photoCard: { gap: 12 },
   guidanceHeading: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },
   guidanceText: { color: colors.text, fontSize: 12, lineHeight: 18 },
   activeClass: { color: colors.accent, fontWeight: '900' },

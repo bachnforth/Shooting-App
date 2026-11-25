@@ -112,3 +112,6 @@ point1tactics.com refuses automated requests (406): ask the user for the text. Y
 - Pattern (user, 2026-11-25: Skills train USPSA proficiency): Scoring card (HIT FACTOR only; no par times: user, 2026-11-25, Skills are for tracking progress), numbered course + loadout, the shared hit-factor Scorecard with `skill: true` (Minor / Major switch; add the id to App.tsx `interactiveTrexAssessments` and a config in `configFor`), plus a setup drawing `tools/setup-graphics/k_*.py` in the standards look. Accelerator is the model (in review).
 - Coaching (Cues, Corrections, Evolution, Tips) stays out of the app; summarise it in `SKILL_BUILDER_COACHING.md`.
 - Training focus filter kept (user).
+- Target photos + hit patterns (user, 2026-11-25) come with `skill: true` automatically: `src/components/HitPatterns.tsx`, `src/data/hitPatterns.ts`, `src/photos.ts`. Offer them for classifiers/assessments only if the user asks.
+- Accelerator approval: the user asked to finish the photo feature first; ask again after they review it.
+

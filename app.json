@@ -22,7 +22,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Chuting Depot to attach target photos to training sessions."
+          "photosPermission": "Allow Chuting Depot to attach target photos to training sessions.",
+          "cameraPermission": "Allow Chuting Depot to take photos of your targets after a run."
         }
       ],
       "expo-status-bar",
