@@ -4,7 +4,7 @@ export const trainingResources: TrainingResource[] = [
   { id: 'achilles-man-card', title: 'Achilles Heel Tactical Man Card', publisher: 'Achilles Heel Tactical', kind: 'Standard', fileType: 'DOCX', asset: require('../../assets/resources/Achilles Heel Tachtical Man Card.docx') },
   { id: 'general-target-image', title: 'Imported Target Image', publisher: 'Uncategorized', kind: 'Target', fileType: 'PNG', asset: require('../../assets/resources/Screenshot 2023-04-13 at 08.18.18.png.png') },
   { id: 'ap-standards', title: 'AP Standards Written Stage Brief', publisher: 'Atrium Performance', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/Atrium Performance/AP Standards WSB.pdf') },
-  { id: 'baer-standards', title: 'BAER Standards', publisher: 'BAER Solutions', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/BAER/BAER+Standards.pdf') },
+  { id: 'baer-standards', title: 'BAER Standard Target', publisher: 'BAER Solutions', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/BAER/BAER+Standards.pdf') },
   { id: 'baer-dry-targets', title: 'Dry-Fire Target Pack', publisher: 'BAER Solutions', kind: 'Packet', fileType: 'PDF', asset: require('../../assets/resources/BAER/Dry+Fire+TGTs.pdf') },
   { id: 'baer-cadence', title: 'Haselhuhn Cadence Drill Packet', publisher: 'BAER Solutions', kind: 'Packet', fileType: 'PDF', asset: require('../../assets/resources/BAER/Haselhuhn_Cadence+Drill+Packet+for+BAER.pdf') },
   { id: 'baer-warmup', title: 'Danny Warm-Up', publisher: 'BAER Solutions', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/BAER/UPDATED+Danny+Warm+Up+Upload.pdf') },

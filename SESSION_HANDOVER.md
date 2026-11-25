@@ -4,10 +4,10 @@
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/99-series-classifiers-hs50ib.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
-> Standards (AP, J3, P1T Elite, Raven Wing, Norstar Tier 1, IBX) and all four drills (7-7-14, Mongolian, Three Sevens, Triple Ten) are approved; PMM Warm-Up was removed. Next: BAER, Wilson 5x5 or the 18 skill builders (ask the user).
+> Standards (AP, J3, P1T Elite, Raven Wing, Norstar Tier 1, IBX) and all four drills (7-7-14, Mongolian, Three Sevens, Triple Ten) are approved; PMM Warm-Up was removed. BAER (moved to Drills) is in review; then Wilson 5x5 or the 18 skill builders (ask the user).
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 319; current script
-`appjs/static/js/web/index-cbb67ae36c6135877c22051b771b21f9.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 320; current script
+`appjs/static/js/web/index-4cf25a46505c7e73a48836844ac3d9fe.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -60,7 +60,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
 6. Check, publish, send the source and drawing, log `[~]` in the tracker; `[x]` only after "approved", and add it to `HANDOVER.md`.
 
 ## Open items
-1. NEXT: not started: BAER, Wilson 5x5 (drawing and scorecard), the 18 skill builders. Ask the user which first.
+1. IN REVIEW: BAER Standard (moved to Drills). Not started: Wilson 5x5 (drawing and scorecard), the 18 skill builders.
 2. D18 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): the user may remove the classifier "category". On hold until the user brings it up.
 3. D8 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): History page label / whether the History summary is worth keeping. On hold.
 4. Not started: BAER, Wilson 5x5 (drawing and scorecard), Three Sevens, Triple Ten, 18 skill builders.

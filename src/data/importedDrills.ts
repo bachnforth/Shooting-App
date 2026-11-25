@@ -38,10 +38,21 @@ PROCEDURAL PENALTIES
   },
   {
     id: 'imported-baer-standard', name: 'BAER Standard', category: 'Reload',
-    description: 'A compact draw, target-transition, and slide-lock reload standard for pistol or rifle.',
-    courseOfFire: 'On signal, engage each rectangle with 5 rounds, perform a slide- or bolt-lock reload, then engage the circle with 3 rounds. Pistol begins holstered; rifle begins at high or low ready. Use 3, 5, or 7 meters for pistol and 5, 7, or 10 meters for rifle.',
-    distanceYards: 7, rounds: 13, scoring: 'Time', builtIn: true, collection: 'Standard', resourceId: 'baer-standards', source: 'BAER Solutions',
-    loadout: [{ title: 'Pistol setup', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 3 }], note: 'For the rifle version, prepare the same round counts in rifle magazines.' }],
+    description: 'A short draw, transition and slide-lock reload drill for pistol or rifle: 5 rounds on each rectangle, reload, 3 on the circle.',
+    courseOfFire: `String 1:
+1. Pistol: start with the pistol holstered and your hands not touching it. Rifle: start at low or high ready.
+2. On the signal, draw (pistol) or mount the rifle, and fire 5 rounds into each rectangle.
+3. Perform a slide-lock (pistol) or bolt-lock (rifle) reload.
+4. Fire 3 rounds into the circle.
+
+Scoring: TIME
+• Timed run; record your time and any misses
+
+DISTANCE
+• Pistol: 3, 5 or 7 meters
+• Rifle: 5, 7 or 10 meters`,
+    distanceYards: 0, rounds: 13, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'baer-standards', source: 'BAER Solutions',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 3 }], note: 'Rifle: the same round counts in rifle magazines.' }],
   },
   {
     id: 'imported-wilson-5x5', name: 'Wilson 5x5 Skill Test', category: 'Draw',
