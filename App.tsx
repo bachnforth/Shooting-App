@@ -860,9 +860,12 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
   const [firearm, setFirearm] = useState('');
   const [notes, setNotes] = useState('');
   const [photoUri, setPhotoUri] = useState<string>();
+  const [drillMisses, setDrillMisses] = useState('');
+  const [standardIndex, setStandardIndex] = useState(0);
 
   useEffect(() => {
     if (drill) {
+      setDrillMisses(''); setStandardIndex(0);
       setTime(''); setPoints(''); setAHits(drill.rounds ? String(drill.rounds) : ''); setCHits(''); setDHits(''); setMisses('');
       setPenalties(''); setHits(drill.rounds ? String(drill.rounds) : ''); setShots(drill.rounds ? String(drill.rounds) : '');
       setFirearm(''); setNotes(''); setPhotoUri(undefined);
@@ -870,6 +873,13 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
   }, [drill]);
 
   if (!drill) return null;
+  // Drills (user, 2026-11-26): total time and misses only, judged against the drill's printed time standard when it has one.
+  const isDrill = drill.collection === 'Drill';
+  const missCount = Math.max(0, Math.floor(Number(drillMisses) || 0));
+  const standard = drill.timeStandards?.[standardIndex];
+  const drillTime = Number(time) || 0;
+  const drillPassed = standard && drillTime > 0 ? (standard.under ? drillTime < standard.seconds : drillTime <= standard.seconds) && missCount === 0 : undefined;
+  const standardText = standard ? `${standard.under ? 'under' : 'within'} ${standard.seconds.toFixed(2)} s with no misses` : '';
   const timeRequired = drill.scoring === 'Time' || drill.scoring === 'Hit Factor';
   const pointsRequired = drill.scoring === 'Points';
   const usesZones = drill.scoring === 'Hit Factor';
@@ -900,9 +910,28 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
               <View><Eyebrow>New result</Eyebrow><Text style={styles.modalTitle}>{drill.name}</Text></View>
               <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             </View>
-            {timeRequired ? <Field keyboardType="decimal-pad" label="Total time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
-            {pointsRequired ? <Field keyboardType="decimal-pad" label="Points" onChangeText={setPoints} placeholder="28" value={points} /> : null}
-            {usesZones ? (
+            {isDrill ? (
+              <>
+                <Field keyboardType="decimal-pad" label="Total time (seconds)" onChangeText={setTime} placeholder="0.00" value={time} />
+                <Field keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
+                {drill.timeStandards && drill.timeStandards.length > 1 ? (
+                  <View style={styles.formRow}>
+                    {drill.timeStandards.map((option, index) => (
+                      <Pressable key={option.label} onPress={() => setStandardIndex(index)}><Pill active={standardIndex === index}>{`${option.label} (${option.seconds.toFixed(2)} s)`}</Pill></Pressable>
+                    ))}
+                  </View>
+                ) : null}
+                {standard ? (
+                  <Card style={styles.scorePreview}>
+                    <View><Text style={styles.previewLabel}>Standard</Text><Text style={styles.drillStandardText}>{standardText}</Text></View>
+                    <View><Text style={styles.previewLabel}>Result</Text><Text style={[styles.previewValue, drillPassed === true && styles.drillPass, drillPassed === false && styles.drillFail]}>{drillPassed === undefined ? '—' : drillPassed ? 'PASS' : 'FAIL'}</Text></View>
+                  </Card>
+                ) : null}
+              </>
+            ) : null}
+            {!isDrill && timeRequired ? <Field keyboardType="decimal-pad" label="Total time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
+            {!isDrill && pointsRequired ? <Field keyboardType="decimal-pad" label="Points" onChangeText={setPoints} placeholder="28" value={points} /> : null}
+            {isDrill ? null : usesZones ? (
               <>
                 <Text style={styles.choiceLabel}>Scoring-zone hits</Text>
                 <View style={styles.zoneGrid}>
@@ -924,7 +953,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                 <View style={styles.flexOne}><Field keyboardType="number-pad" label="Shots fired" onChangeText={setShots} value={shots} /></View>
               </View>
             )}
-            <Field keyboardType="number-pad" label="Penalty points" onChangeText={setPenalties} placeholder="0" value={penalties} />
+            {isDrill ? null : <Field keyboardType="number-pad" label="Penalty points" onChangeText={setPenalties} placeholder="0" value={penalties} />}
             <Field autoCapitalize="words" label="Firearm (optional)" onChangeText={setFirearm} placeholder="e.g. Glock 19" value={firearm} />
             <Field label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What felt good? What should change next time?" value={notes} />
             {photoUri ? <Image source={{ uri: photoUri }} style={styles.targetPreview} /> : null}
@@ -933,7 +962,16 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
               <PrimaryButton
                 disabled={!valid}
                 label="Save result"
-                onPress={() => onSave({
+                onPress={() => onSave(isDrill ? {
+                  drillId: drill.id,
+                  timeSeconds: drillTime || undefined,
+                  penalties: 0,
+                  hits: Math.max(0, drill.rounds - missCount),
+                  shots: drill.rounds,
+                  firearm: firearm.trim(),
+                  notes: [standard ? `${drillPassed ? 'Pass' : 'Fail'} (${standard.label.toLowerCase()} ${standardText})` : '', missCount ? `${missCount} miss${missCount === 1 ? '' : 'es'}` : '', notes.trim()].filter(Boolean).join(' · '),
+                  photoUri,
+                } : {
                   drillId: drill.id,
                   timeSeconds: time ? Number(time) : undefined,
                   points: points ? Number(points) : undefined,
@@ -1293,6 +1331,9 @@ const styles = StyleSheet.create({
   scorePreview: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 8, paddingVertical: 13 },
   previewLabel: { color: colors.muted, fontSize: 9, textAlign: 'center', textTransform: 'uppercase' },
   previewValue: { color: colors.accent, fontSize: 18, fontWeight: '900', marginTop: 3, textAlign: 'center' },
+  drillStandardText: { color: colors.text, fontSize: 13, fontWeight: '700', marginTop: 5, maxWidth: 170, textAlign: 'center' },
+  drillPass: { color: colors.success },
+  drillFail: { color: colors.danger },
   roundWarning: { color: colors.danger, fontSize: 11, marginBottom: 14, textAlign: 'center' },
   formSubmit: { marginTop: 22 },
   targetPreview: { borderRadius: 14, height: 210, marginBottom: 12, width: '100%' },

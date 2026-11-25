@@ -202,7 +202,7 @@ String 1:
 
 Scoring: STANDARD
 • Finish in less than 7 seconds`,
-    distanceYards: 7, rounds: 14, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'manzano-seven', extraResourceIds: ['manzano-a-zone'], source: 'Manzano Tactical',
+    distanceYards: 7, rounds: 14, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'manzano-seven', extraResourceIds: ['manzano-a-zone'], timeStandards: [{ label: 'Standard', seconds: 7, under: true }], source: 'Manzano Tactical',
     loadout: [{
       title: 'Course loadout',
       note: '9 in the magazine plus 1 in the chamber; the reload holds at least 4.',

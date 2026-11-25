@@ -20,6 +20,8 @@ export type Drill = {
   resourceId?: string;
   // further printable files for the same entry (e.g. a drill that needs two different targets), each with its own button
   extraResourceIds?: string[];
+  // printed time standards for a drill's Log a result form; under=true means strictly less than the time ("less than 7 seconds")
+  timeStandards?: Array<{ label: string; seconds: number; under?: boolean }>;
   source?: string;
   sourceUrl?: string;
   stageNumber?: string;
