@@ -48,4 +48,4 @@ Every `Scene` records its labels, dimension arrows and dashed guide lines. `stac
 - `s_raven_wing.py`: two titled panels (one per stage); a smaller slant (0.02) so left and right offsets of targets at different depths still read correctly.
 - `s_norstar_tier_one.py`: scoring cards (A6 on the head, A4 on the body) drawn at true paper size on the USPSA target, like J3 and P1T (user: scoring zones always go on a USPSA-style target); distances in metres as printed.
 - `s_ibx_pistol_standard.py`: barricades of stacked barrels (`Scene.barrels`) in the shortened-depth view (dep 0.6, zs 0.6) so the stacks do not cover side-to-side arrows.
-- `s_wilson_5x5.py`: an IDPA target, using `idpa-target.png` (traced from the Lucky Gunner sheet, USPSA face colour, 18 x 30 in), on a plain stand, with a labelled enlarged panel.
+- `s_wilson_5x5.py`: an IDPA target via `Scene.idpa` (art `idpa-target-stand.png`, built by `idpa_art.py` in the shared USPSA art's look: dark -3 rim, light -1 face, the USPSA stand; outline traced from the Lucky Gunner sheet), with a labelled enlarged panel.

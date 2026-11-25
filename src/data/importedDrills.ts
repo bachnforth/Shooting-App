@@ -681,7 +681,6 @@ const printableTargetIds = new Set([
   'imported-ibx-cold-start',
   'imported-manzano-7714',
   'imported-mongolian',
-  'imported-norstar-tier-one',
   'imported-p1t-cold-v2',
   'imported-p1t-cold',
   'imported-t1c-cold-start',

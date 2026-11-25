@@ -487,6 +487,15 @@ class Scene:
         s.poly([(x0 - 0.35, y0 - 0.35), (x1 - 0.35, y1 - 0.35), (x1 + 0.9, y1 - 0.2), (x0 + 0.9, y0 - 0.2)], fill=(0, 0, 0, 95))
 
     # ---- objects ----
+    def idpa(s, x, y, shadow=True):
+        """An IDPA target on its stand, in the look of the shared USPSA art (idpa-target-stand.png, built by idpa_art.py), placed
+        square-on the same way as target(): stand base centred on (x, y)."""
+        art = Image.open('tools/setup-graphics/idpa-target-stand.png')
+        ww = int(s.tw * s.S) if s.tw else int(tg.width * s.TH / tg.height)
+        if shadow: s.shadow_target(x, y)
+        sp = art.resize((ww, s.TH), Image.LANCZOS); bx, by = s.U(x, y)
+        s.img.paste(sp, (int(bx - ww / 2), int(by - s.TH)), sp)
+
     def target(s, x, y, name, cover=None, dx=0, shadow=True, inverted=False, ns_white=False, squash=1.0, drop=0.0, cant=None, ns_dx=None, back_foot=False, outline=False, anchor=None, ns_inv=None, level_bar=False, straight_legs=False, back_leg_ft=None, foot=None, dry=False):
         """squash < 1 narrows the art for a target turned away from square-on (angled targets). drop (ft) lowers the shoulders below
         the standard 5 ft by shortening the stand legs (03-07: 0.5 for 4 1/2 ft shoulders, 1.0 for 4 ft)."""

@@ -310,13 +310,14 @@ function TrainHub({
     return (
       <DrillLibrary
         drills={drills.filter((drill) => drill.collection === selected.collection)}
-        eyebrow="Choose your target format"
+        eyebrow="Train"
         title={section === 'Skills' ? 'Skill Builders' : section}
         sessions={sessions}
         onOpen={onOpen}
         onCreate={section === 'Drills' ? onCreate : undefined}
         onBack={() => setSection(undefined)}
-        filters={isSkills ? skillAreas : categories}
+        // Only Skill Builders keep a focus filter (user, 2026-11-26: every drill trains speed and accuracy, so those are no search criteria)
+        filters={isSkills ? skillAreas : undefined}
         filterValue={isSkills ? (drill) => drill.skillArea ?? drill.category : undefined}
       />
     );
@@ -326,7 +327,7 @@ function TrainHub({
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
       <Eyebrow>Choose what to train</Eyebrow>
       <Text style={styles.pageTitle}>Train</Text>
-      <Text style={styles.libraryIntro}>Select a collection, then choose printable 8.5×11 or USPSA/IPSC targets.</Text>
+      <Text style={styles.libraryIntro}>Select a collection to see its drills, standards and courses.</Text>
       <View style={styles.trainingSectionGrid}>
         {sections.map((item) => {
           const count = drills.filter((drill) => drill.collection === item.collection).length;
@@ -357,7 +358,7 @@ function DrillLibrary({
   onOpen,
   onCreate,
   onBack,
-  filters = categories,
+  filters,
   filterValue = (drill) => drill.category,
 }: {
   drills: Drill[];
@@ -372,8 +373,10 @@ function DrillLibrary({
 }) {
   const [category, setCategory] = useState('All');
   const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
+  // Offer only the target formats this section has; with one format there is nothing to choose (user, 2026-11-26)
+  const sectionFormats = targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
   const visible = drills.filter((drill) =>
-    (category === 'All' || filterValue(drill) === category)
+    (!filters || category === 'All' || filterValue(drill) === category)
     && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
   );
 
@@ -397,22 +400,30 @@ function DrillLibrary({
           </Pressable>
         ) : null}
       </View>
-      <Text style={styles.filterLabel}>Target format</Text>
-      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-        {targetFormats.map((item) => (
-          <Pressable key={item} onPress={() => setTargetFormat(item)}>
-            <Pill active={targetFormat === item}>{item}</Pill>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <Text style={styles.filterLabel}>Training focus</Text>
-      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-        {filters.map((item) => (
-          <Pressable key={item} onPress={() => setCategory(item)}>
-            <Pill active={category === item}>{item}</Pill>
-          </Pressable>
-        ))}
-      </ScrollView>
+      {sectionFormats.length > 1 ? (
+        <>
+          <Text style={styles.filterLabel}>Target format</Text>
+          <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
+            {(['All targets', ...sectionFormats] as const).map((item) => (
+              <Pressable key={item} onPress={() => setTargetFormat(item)}>
+                <Pill active={targetFormat === item}>{item}</Pill>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
+      {filters ? (
+        <>
+          <Text style={styles.filterLabel}>Training focus</Text>
+          <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
+            {filters.map((item) => (
+              <Pressable key={item} onPress={() => setCategory(item)}>
+                <Pill active={category === item}>{item}</Pill>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
       <Text style={styles.resultCount}>{visible.length} entries</Text>
       <View style={styles.cardList}>
         {visible.map((drill) => {
@@ -709,7 +720,7 @@ function DrillDetail({
             <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             <View style={styles.detailPills}>
               <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
-              <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drill.category}</Pill>
+              {drill.classifierMovement ?? drill.skillArea ? <Pill active>{drill.classifierMovement ?? drill.skillArea}</Pill> : null}
             </View>
           </View>
           <Text style={styles.detailTitle}>{drill.name}</Text>
