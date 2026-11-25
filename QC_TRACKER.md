@@ -44,7 +44,7 @@ Last updated: 2026-10-05
 
 - [x] AP Standards
 - [x] J3 Tactical Pistol Standards
-- [~] P1T Elite Performance Standards
+- [x] P1T Elite Performance Standards
 - [~] Raven Wing Limited Patch Standards
 - [x] Norstar Tier 1 Challenge
 - [~] PMM Warm-Up
@@ -679,3 +679,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-26: User approved J3 Tactical Pistol Standards with the holster/reload handicap scorecard (review copy version 294). Next standard: P1T Elite Performance Standards.
 - 2026-11-26: P1T Elite source per user: the app now links only the website (https://point1tactics.com/elite-performance-pistol-standards/; button "Open the source web page", then "Source: P1T"); the Word file is no longer linked (removed from the Resources list; the file stays in the repo). This session cannot open the site (point1tactics.com added to the environment with the user's approval, but the site refuses automated requests with a 406 error), so the user supplied a ChatGPT summary of the page as a PDF (not saved in the app, per user). It matches the app on stages, distances, rounds, par times, time breakdowns, passing rule, start positions, Stage 4 and holster/reload adjustments. Its only difference, "Retries: one per attempt; maximum two per stage (eight total)", was not adopted: the user checked and chose one mulligan per stage (unchanged). Non-classifier entries with a web source now show "Open the source web page" (App.tsx); classifiers keep their USPSA label. No course text changed. Review copy version 299; checked in a phone-sized browser. Still in review.
 - 2026-11-26: J3 Tactical Pistol Standards per user: the source button now opens the J3 web page (https://www.jugoshinjujutsu.com/j3-tactical-pistol-standards.html; "Open the source web page", then "Source: J3 Tactical"), the same as P1T, in place of the saved PDF; the PDF is no longer linked (removed from the Resources list; the file stays in the repo). Presentation only; J3 stays approved. Review copy version 300; checked in a phone-sized browser.
+- 2026-11-26: User approved P1T Elite Performance Standards (J3 layout, time breakdowns, J3 handicap scorecard, redrawn with the 4x4-inch head zone, website as the linked source; review copy version 300). Next standard: Raven Wing Limited Patch Standards.
