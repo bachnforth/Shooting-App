@@ -36,7 +36,7 @@ paper, steel, movement]` rows) with their High Hit Factors (`src/data/classifier
 | 99-42 | Fast'n Furious | 4 | 4 | Static (DONE, approved 2026-11-25) |
 | 99-46 | Close Quarter Standards | 3 | 0 | Static (DONE, approved 2026-11-25) |
 | 99-53 | Triple Play | 3 | 6 | Static (DONE, approved 2026-11-25) |
-| 99-57 | Bookout's Boogie | 4 | 4 | Dynamic |
+| 99-57 | Bookout's Boogie | 4 | 4 | Dynamic (DONE, approved 2026-11-25) |
 | 99-62 | Bang and Clang | 1 | 4 | Static |
 
 Earlier the user said to leave these "until the design is finished"; on 2026-11-24 they asked to complete the classifiers, so the design
