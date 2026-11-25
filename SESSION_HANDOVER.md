@@ -6,8 +6,8 @@
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
 > AP Standards, J3 Tactical Pistol Standards and P1T Elite Performance Standards are approved; Raven Wing Limited Patch Standards and Norstar Tier 1 Challenge (reopened) are in review.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 305; current script
-`appjs/static/js/web/index-23fab3256c66e726e5a83124c03ab104.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 306; current script
+`appjs/static/js/web/index-5827eb130dd8561ba8cc0311e897de81.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -35,7 +35,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
   - [~] Raven Wing Limited Patch Standards: in review (web page as the linked source, J3 layout, two-panel drawing `s_raven_wing.py`, a Misses box per stage (`countMisses`);
     the page's Rifle Standard not added, user: not now).
   - [~] Norstar Tier 1 Challenge: reopened by the user; source loadouts (one 15-rd + one empty magazine), J3 layout, Misses box,
-    redrawn with the A6 and A4 cards on a USPSA target (`s_norstar_tier_one.py`).
+    redrawn with the A6 and A4 cards on a USPSA target plus a "Target (enlarged)" panel (`s_norstar_tier_one.py`).
   - [ ] NEXT: PMM Warm-Up, IBX Pistol Standard, Manzano
     Tactical 7-7-14 Drill (the user was adding page 2 to its PDF), Monsoon Tactical Mongolian Drill.
 

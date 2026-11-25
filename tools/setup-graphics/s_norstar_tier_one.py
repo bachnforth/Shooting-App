@@ -27,8 +27,10 @@ for d, y in LINES.items():
 # the USPSA target with the two cards on it at true paper size: A6 on the head, A4 on the body
 o.target(0, ROW, '')
 A4W, A4H, A6W, A6H = 210 / 304.8, 297 / 304.8, 105 / 304.8, 148 / 304.8
-HEAD = 5.2 * (1 - 14 / 207)                   # head-box center, as on J3 and P1T
-A4T = HEAD - 0.45                              # A4 top about an inch below the shoulder line
+# measured on the target art (125 x 207 px crop, 5.2 ft tall): the head's light face runs from row 6 to row 28, so its center is row 17;
+# the shoulder line is row 29
+HEAD = 5.2 * (1 - 17 / 207)                   # A6 card centered on the head
+A4T = 5.2 * (1 - 29 / 207) - 1 / 12           # A4 top one inch below the shoulder line
 
 
 def card(w, zb, zt):
@@ -42,5 +44,19 @@ for d, y in LINES.items():
     o.arrow((AX[d], y + 0.4), (AX[d], ROW - 0.4), w=3, sz=10)
     inside = d == 3
     o.label((AX[d] + (0.4 if (AX[d] < 0) == inside else -0.4), (y + ROW) / 2), f'{d} m', 'lm' if (AX[d] < 0) == inside else 'rm', size=15)
-o.d.text((14, o.H - 16), 'The A6 card is on the head and the A4 card on the body.', font=F(14), fill=gray, anchor='lm')
-stack([o.img], out)
+
+# enlarged view of the target and its cards (at course scale the target is too small to show them cleanly)
+e = Scene(430, 66, 330, 410, title='Target (enlarged)', YO=0, dep=0.0, zs=1.0, tw=1.9)
+e.U = lambda x, y, z=0: (e.OX + x * e.S, e.OY - z * e.S)
+e.target(0, 0, '', shadow=False)
+
+
+def ecard(w, zb, zt):
+    (l, b), (r, t) = e.U(-w / 2, 0, zb), e.U(w / 2, 0, zt)
+    e.d.rectangle((round(l), round(t), round(r), round(b)), fill=(244, 244, 238), outline=(30, 34, 32), width=2)
+
+
+ecard(A6W, HEAD - A6H / 2, HEAD + A6H / 2); ecard(A4W, A4T - A4H, A4T)
+for z, name in ((HEAD, 'A6 card'), (A4T - A4H / 2, 'A4 card')):
+    lx_, ly_ = e.U(1.25, 0, z); e.d.text((lx_, ly_), name, font=F(16), fill=light, anchor='lm')
+stack([o.img, e.img], out)
