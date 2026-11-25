@@ -4,10 +4,10 @@
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/99-series-classifiers-hs50ib.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
-> AP, J3, P1T Elite, Raven Wing, Norstar Tier 1 and IBX are approved; PMM Warm-Up and Manzano 7-7-14 were removed; next is the Mongolian Drill.
+> AP, J3, P1T Elite, Raven Wing, Norstar Tier 1 and IBX are approved; PMM Warm-Up was removed; Manzano 7-7-14 was removed and then restored to the Drills section (not yet reviewed); next is the Mongolian Drill.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 312; current script
-`appjs/static/js/web/index-963e17e1247570de2989da210114059e.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 313; current script
+`appjs/static/js/web/index-1f4dc37ea26295fa7f77e8bc256550a9.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -38,7 +38,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
     redrawn with the A6 and A4 cards on a USPSA target plus a "Target (enlarged)" panel (`s_norstar_tier_one.py`).
   - PMM Warm-Up: removed from the app by the user (files kept in the repo, unlinked).
   - [x] IBX Pistol Standard: approved (PDF source, J3 layout, redrawn with stacked-barrel barricades `s_ibx_pistol_standard.py`).
-  - Manzano Tactical 7-7-14 Drill: removed from the app by the user (PDF kept in the repo, unlinked).
+  - [~] Manzano Tactical 7-7-14 Drill: removed, then restored by the user to the Drills section; not yet reviewed.
   - [ ] NEXT: Monsoon Tactical Mongolian Drill.
 
 ## How to review a standard (the pattern used for AP and J3)
