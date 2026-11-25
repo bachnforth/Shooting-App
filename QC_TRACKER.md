@@ -43,7 +43,7 @@ Last updated: 2026-10-05
 ### Multi-stage standards
 
 - [x] AP Standards
-- [~] J3 Tactical Pistol Standards
+- [x] J3 Tactical Pistol Standards
 - [~] P1T Elite Performance Standards
 - [~] Raven Wing Limited Patch Standards
 - [x] Norstar Tier 1 Challenge
@@ -673,3 +673,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-26: J3 per user ("make the app match the website"): the start-position rules from the old DOCX (hands relaxed / at sides / high thoracic, no prepping the garment) removed from all six stages; each stage now starts "Start at N yards with the handgun concealed." Review copy version 293; checked in a phone-sized browser. Still in review.
 - 2026-11-26: User approved J3 Tactical Pistol Standards (web page as the source; review copy version 293). Next standard: P1T Elite Performance Standards. Session handover written in SESSION_HANDOVER.md.
 - 2026-11-26: J3 per user: the scorecard now calculates the time handicaps. A holster choice (IWB concealed +0; OWB no retention +0.20; OWB ALS only +0.10; OWB ALS + SLS +0) adds to every stage, and a reload choice (from concealment +0; not from concealment +0.20) adds to the two reload stages (2 and 5). The shooter enters raw times; each stage shows its adjusted time beside the par and passes on the adjusted time; the saved result's notes record the choices. New `handicaps` option in `parTimeStandards` (FiftyRoundWorksheet.tsx). Interpretation: "added to overall time" applied to each stage's time (each stage is judged against its own par). Scoring text now says to enter raw times. Tested in a phone-sized browser (OWB no retention + reloads not concealed: 3.70 s on Stage 2 shows 4.10 s, over par; totals add up). Review copy version 294. Back in review ([~]) for this change.
+- 2026-11-26: User approved J3 Tactical Pistol Standards with the holster/reload handicap scorecard (review copy version 294). Next standard: P1T Elite Performance Standards.
