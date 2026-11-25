@@ -44,3 +44,4 @@ Every `Scene` records its labels, dimension arrows and dashed guide lines. `stac
 
 - `g2501_return_to_monke.py`: a boxed top-down inset (plates with facing arrows) for a target turned 90 degrees, which the oblique view cannot show clearly.
 - `s_ap_standards.py`: the first standard redrawn in the classifier style (s_ prefix for non-classifier drawings): firing lines as thin strips, distances in yards as printed.
+- `s_j3_pistol_standards.py`, `s_p1t_elite_standards.py`: one target at true height (`zs=1.0, tw=1.9`), firing lines with arrows alternating left and right; a small scoring zone (3x5 card, 4x4 head zone) drawn at true size on the head.

@@ -282,27 +282,59 @@ Scoring: PERFORMANCE STANDARDS
   {
     id: 'imported-p1t-elite', name: 'P1T Elite Performance Standards', category: 'Draw',
     description: 'Four concealment stages run twice, testing distance accuracy, head-box precision, reloads, and backward movement.',
-    courseOfFire: `Use a concealed handgun for all runs. Permitted starting hand positions are relaxed, at sides, or high thoracic; do not prep the cover garment. Each stage is run twice, back-to-back. One mulligan is permitted per stage.
+    courseOfFire: `String 1 · Stage 1, Run 1:
+1. Start at 15 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 5 rounds into the USPSA A-zone.
 
-String 1 · Stage 1, Run 1: At 15 yards, draw from concealment and fire 5 rounds into the USPSA A-zone. Par: 2.60 seconds.
+String 2 · Stage 1, Run 2:
+1. Shoot Stage 1 again, right after Run 1.
 
-String 2 · Stage 1, Run 2: Repeat Stage 1. Par: 2.60 seconds.
+String 3 · Stage 2, Run 1:
+1. Start at 10 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 2 rounds into the 4×4-inch head zone.
 
-String 3 · Stage 2, Run 1: At 10 yards, draw from concealment and fire 2 rounds into the 4×4-inch head zone. Par: 1.90 seconds.
+String 4 · Stage 2, Run 2:
+1. Shoot Stage 2 again, right after Run 1.
 
-String 4 · Stage 2, Run 2: Repeat Stage 2. Par: 1.90 seconds.
+String 5 · Stage 3, Run 1:
+1. Start at 7 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 2 rounds into the 4×4-inch head zone.
+3. Reload, then fire 4 rounds into the 4×4-inch head zone.
 
-String 5 · Stage 3, Run 1: At 7 yards, draw from concealment, fire 2 rounds into the 4×4-inch head zone, reload, and fire 4 more rounds into the head zone. Par: 4.99 seconds.
+String 6 · Stage 3, Run 2:
+1. Shoot Stage 3 again, right after Run 1.
 
-String 6 · Stage 3, Run 2: Repeat Stage 3. Par: 4.99 seconds.
+String 7 · Stage 4, Run 1:
+1. Start at 3 yards with the handgun concealed and your hands high thoracic (held high at the chest).
+2. On the signal, start walking backward, draw from concealment and fire 6 rounds into the USPSA A-zone.
+3. Keep walking backward until the course of fire is complete: no pausing, rolling or leaning.
 
-String 7 · Stage 4, Run 1: At 3 yards, start high thoracic. On the signal, draw from concealment, initiate continuous backward movement, and fire 6 rounds into the USPSA A-zone. Do not pause, roll, or lean; walk backward throughout the course. Par: 1.99 seconds.
+String 8 · Stage 4, Run 2:
+1. Shoot Stage 4 again, right after Run 1.
 
-String 8 · Stage 4, Run 2: Repeat Stage 4. Par: 1.99 seconds.
+Scoring: FORMAT
+• Pass/Fail using each stage's par time
+• Enter the raw time for each run; the scorecard adds the holster and reload time you choose
+• A run passes only when it is within par and every hit lands in the required scoring area
 
-Scoring: Pass at least 6 of 8 runs, including at least one passing run for every stage. All required hits must land in the specified scoring area.
+STAGE PAR TIMES
+• Stage 1: 2.60 seconds (draw 1.50, then 0.30, 0.30, 0.25, 0.25)
+• Stage 2: 1.90 seconds (draw 1.50, then 0.40)
+• Stage 3: 4.99 seconds (draw 1.50, then 0.40, reload 2.00, then 0.40, 0.35, 0.34)
+• Stage 4: 1.99 seconds (draw 1.00, then 0.20, 0.20, 0.20, 0.20, 0.19)
 
-Equipment adjustments: Add 0.20 seconds overall for an OWB holster with no retention; add 0.10 seconds for ALS; no adjustment for ALS + SLS. On Stage 3, add 0.20 seconds when the reload is not performed from concealment.`,
+COURSE RULES
+• Each stage is shot twice, back to back: 8 runs, 38 rounds
+• One mulligan is allowed at each stage
+• Stages 1 to 3 start with your hands relaxed, at your sides or high thoracic
+• Do not prep the cover garment
+
+EQUIPMENT ADJUSTMENTS
+• The standards are shot from concealment; if you must shoot from an OWB holster, adjust your time:
+• OWB holster without retention: add 0.20 seconds
+• OWB ALS holster: add 0.10 seconds
+• OWB ALS + SLS holster: no adjustment
+• Stage 3 reload not performed from concealment: add 0.20 seconds`,
     distanceYards: 15, rounds: 38, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'p1t-elite', source: 'P1T',
     loadout: [
       { title: 'Stage 1 · Run 1', magazines: [{ label: 'Magazine', rounds: 5 }] },

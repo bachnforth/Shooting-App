@@ -788,6 +788,8 @@ type ParTimeStandard = {
     holsters: Array<{ label: string; add: number }>;
     reloads: Array<{ label: string; add: number }>;
     reloadStages: number[];
+    // how the hint names the reload stages (default: "stages N and M")
+    reloadWhere?: string;
   };
 };
 
@@ -821,6 +823,20 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     minimumPasses: 6,
     requiredGroups: [[0, 1], [2, 3], [4, 5], [6, 7]],
     requirement: 'Pass 6 of 8 runs, including at least one pass on every stage.',
+    handicaps: {
+      holsters: [
+        { label: 'IWB (concealed)', add: 0 },
+        { label: 'OWB, no retention', add: 0.2 },
+        { label: 'OWB, ALS only', add: 0.1 },
+        { label: 'OWB, ALS + SLS', add: 0 },
+      ],
+      reloads: [
+        { label: 'From concealment', add: 0 },
+        { label: 'Not from concealment', add: 0.2 },
+      ],
+      reloadStages: [4, 5],
+      reloadWhere: 'both Stage 3 runs',
+    },
     stages: [
       { par: 2.60, label: 'Stage 1 · Run 1 · 15 yd · 5 A-zone' },
       { par: 2.60, label: 'Stage 1 · Run 2 · 15 yd · 5 A-zone' },
@@ -920,7 +936,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
             ))}
           </View>
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier ? 'Par times below include the selected tier\'s added time. Every shot must hit its target.' : handicaps ? `Enter each stage's raw time; the app adds the holster time to every stage and the reload time to stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}. Every required hit must land in its specified scoring area.` : 'Enter the adjusted time for each stage after applying the equipment and reload adjustments listed above. Every required hit must land in its specified scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier ? 'Par times below include the selected tier\'s added time. Every shot must hit its target.' : handicaps ? `Enter each stage's raw time; the app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. Every required hit must land in its specified scoring area.` : 'Enter the adjusted time for each stage after applying the equipment and reload adjustments listed above. Every required hit must land in its specified scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
       {strings.map((string, index) => {
