@@ -25,7 +25,7 @@ for d, y in LINES.items():
     o.dashed((sx * 3.2, y), (AX[d] + sx * 0.4, y), col=GUIDE)
 o.target(0, ROW, '')
 # the 4x4 in head zone: a square centered in the head box
-cx, cy = o.U(0, ROW, 5.2 * (1 - 14 / 207)); w = h = 4 / 12 / 2 * o.S
+cx, cy = o.U(0, ROW, 5.2 * (1 - 14 / 207) - 0.75 / 12); w = h = 4 / 12 / 2 * o.S   # lowered 0.75 in (user, 2026-11-26)
 o.d.rectangle((cx - w, cy - h, cx + w, cy + h), fill=(240, 240, 234), outline=(30, 34, 32), width=1)
 for d, y in LINES.items():
     o.arrow((AX[d], y + 0.4), (AX[d], ROW - 0.4), w=3, sz=10)

@@ -7,8 +7,8 @@
 > AP Standards is approved; J3 Tactical Pistol Standards is back in review for its new holster/reload handicap scorecard;
 > P1T Elite Performance Standards is in review.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 297; current script
-`appjs/static/js/web/index-b09924d2bc47719307d6cf15cb22097c.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 298; current script
+`appjs/static/js/web/index-f90bd13f4c537ce859ff07ed5e79e7fe.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
