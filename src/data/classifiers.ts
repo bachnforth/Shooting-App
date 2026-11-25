@@ -259,6 +259,23 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All paper targets are 5 feet high at the shoulders.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
   },
+  '99-46': {
+    description: 'USPSA classifier 99-46. A 24-round, 120-point Virginia Count stage fired from three boxes at three USPSA targets, in three strings that include a mandatory reload, strong hand only and weak hand only.',
+    rounds: 24,
+    points: 120,
+    method: 'Virginia Count',
+    bestHits: 8,
+    category: 'Accuracy',
+    extraRule: 'Jams may be cleared with both hands.',
+    courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1 through T3 with only two rounds each, freestyle. Perform a mandatory reload, then engage T1 through T3 with only two rounds each, freestyle.\n\nString 2: On the audible start signal, from Box B only, engage T1 through T3 with only two rounds each, strong hand only (PCC: strong shoulder only).\n\nString 3: On the audible start signal, transfer the gun to the weak hand and, from Box C only, engage T1 through T3 with only two rounds each, weak hand only (PCC: weak shoulder only).',
+    startPosition: 'Handgun: standing in the string\'s box (A, B or C) facing the targets, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in the string\'s box facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All targets are 5 feet high at the shoulders.',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 6 }] },
+    ],
+  },
   '99-10': {
     description: 'USPSA classifier 99-10. A 12-round, 60-point Comstock stage fired from two boxes at six USPSA targets in a stepped V, three engaged from each box.',
     rounds: 12,
