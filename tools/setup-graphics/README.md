@@ -43,3 +43,4 @@ See `.claude/skills/chuting-depot-qc/SKILL.md` for the user's standing preferenc
 Every `Scene` records its labels, dimension arrows and dashed guide lines. `stack()` prints `overlap check: no line runs through a label`, or an `OVERLAP WARNING` for each line through a label and each pair of overlapping labels. Generators that save with `img.save` call `check_overlaps()` themselves. Fix every warning before a drawing goes to review.
 
 - `g2501_return_to_monke.py`: a boxed top-down inset (plates with facing arrows) for a target turned 90 degrees, which the oblique view cannot show clearly.
+- `s_ap_standards.py`: the first standard redrawn in the classifier style (s_ prefix for non-classifier drawings): firing lines as thin strips, distances in yards as printed.

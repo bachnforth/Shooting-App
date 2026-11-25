@@ -316,8 +316,8 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'imported-ap-standards': {
     asset: require('../../assets/ui/ap-standards-setup.png'),
-    aspectRatio: 1.5,
-    note: 'Two USPSA targets placed shoulder to shoulder, with firing markers at 10 and 25 yards. String 2 advances from 25 to 10 yards before the static head-box engagement.',
+    aspectRatio: 1.031,
+    note: 'The targets may be placed shoulder to shoulder.',
   },
   'imported-trex-50-pistol': {
     asset: require('../../assets/ui/trex-50-pistol-setup.png'),
