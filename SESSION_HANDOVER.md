@@ -6,8 +6,8 @@
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
 > AP Standards, J3 Tactical Pistol Standards and P1T Elite Performance Standards are approved; Raven Wing Limited Patch Standards is in review.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 302; current script
-`appjs/static/js/web/index-fd2a85ba552dd9616d51cf965e75bf2b.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 303; current script
+`appjs/static/js/web/index-6ef67c9a26863065e854c9134cd977c3.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -58,6 +58,8 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
 2. D18 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): the user may remove the classifier "category". On hold until the user brings it up.
 3. D8 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): History page label / whether the History summary is worth keeping. On hold.
 4. Not started: BAER, Wilson 5x5 (drawing and scorecard), Three Sevens, Triple Ten, 18 skill builders.
+6. Misses box (`countMisses`): on for Raven Wing, J3 and P1T; the user wants it on every pass/fail par-time standard as it is
+   reviewed. Norstar Tier 1 (approved, same scorecard) does not have it yet; ask before changing it.
 5. 03-03 and 24-06 still use a combined 10 ft arrow across the centerline (the newer rule draws printed side distances on both sides);
    the user left them unchanged.
 

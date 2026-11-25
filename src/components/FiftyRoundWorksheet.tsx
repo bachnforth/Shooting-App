@@ -784,7 +784,8 @@ type ParTimeStandard = {
   tiers?: Array<{ label: string; add: number }>;
   // Time handicaps added to each stage's raw time (J3): one holster choice for every stage, plus a reload choice that adds time only on
   // the stages with a reload. The adjusted time is what is compared with par.
-  // a Misses box under each stage's time: a stage with any miss fails, whatever its time (Raven Wing, user 2026-11-26)
+  // a Misses box under each stage's time: a stage with any miss fails, whatever its time (Raven Wing, J3, P1T; user 2026-11-26:
+  // every pass/fail par-time standard gets it as it is reviewed)
   countMisses?: boolean;
   handicaps?: {
     holsters: Array<{ label: string; add: number }>;
@@ -798,6 +799,7 @@ type ParTimeStandard = {
 const parTimeStandards: Record<string, ParTimeStandard> = {
   'imported-j3-standard': {
     minimumPasses: 6,
+    countMisses: true,
     requirement: 'Pass every stage within its par time with all required hits.',
     handicaps: {
       holsters: [
@@ -823,6 +825,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   },
   'imported-p1t-elite': {
     minimumPasses: 6,
+    countMisses: true,
     requiredGroups: [[0, 1], [2, 3], [4, 5], [6, 7]],
     requirement: 'Pass 6 of 8 runs, including at least one pass on every stage.',
     handicaps: {
@@ -952,7 +955,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
             ))}
           </View>
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier ? 'Par times below include the selected tier\'s added time. Every shot must hit its target.' : handicaps ? `Enter each stage's raw time; the app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. Every required hit must land in its specified scoring area.` : countMisses ? 'Enter the time for each stage and any misses (hits outside the required zone). A stage with a miss fails.' : 'Enter the time for each stage. Every required hit must land in its specified scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier ? 'Par times below include the selected tier\'s added time. Every shot must hit its target.' : handicaps ? `Enter each stage's raw time${countMisses ? ' and any misses (hits outside the required zone)' : ''}; the app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? 'A stage with a miss fails.' : 'Every required hit must land in its specified scoring area.'}` : countMisses ? 'Enter the time for each stage and any misses (hits outside the required zone). A stage with a miss fails.' : 'Enter the time for each stage. Every required hit must land in its specified scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
       {strings.map((string, index) => {
