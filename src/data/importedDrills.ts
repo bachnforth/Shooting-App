@@ -6,20 +6,20 @@ const catalog: Drill[] = [
     description: 'A two-string handgun standard combining ordered engagements, a mandatory reload, and movement between 25 and 10 yards.',
     courseOfFire: `String 1:
 1. Start standing at 10 yards with the handgun loaded and holstered and wrists below the belt.
-2. On the signal, engage one target's body with 3 rounds, then its head box with 3 rounds.
+2. On the signal, engage T1's body with 3 rounds, then its head box with 3 rounds.
 3. Perform a mandatory reload.
-4. Engage the remaining target's head box with 3 rounds, then its body with 3 rounds. Maintain the prescribed engagement order.
+4. Engage T1's head box with 3 rounds, then its body with 3 rounds. Maintain the prescribed engagement order.
 
 String 2:
 1. Start standing at 25 yards with the handgun loaded and holstered and wrists below the belt.
-2. On the signal, engage each target's body with 3 rounds while moving toward the 10-yard line. All body shots must be fired while moving between the 25- and 10-yard lines.
+2. On the signal, engage T2's body with 6 rounds while moving toward the 10-yard line. All body shots must be fired while moving between the 25- and 10-yard lines.
 3. At the 10-yard line, perform a mandatory reload.
-4. From a static position at 10 yards, engage each target's head box with 3 rounds. Maintain the prescribed engagement order.
+4. From a static position at 10 yards, engage T2's head box with 6 rounds. Maintain the prescribed engagement order.
 
 Scoring: FORMAT
 • Hit Factor · Virginia Count
 • 24 rounds · 120 points
-• 2 USPSA targets; best 6 scoring hits per target across the body and head box
+• 2 USPSA targets, one per string (T1 for String 1, T2 for String 2); best 6 hits on each target's body and best 6 on its head box
 
 PERFORMANCE STANDARD
 • Pass: 6.0 hit factor or higher
