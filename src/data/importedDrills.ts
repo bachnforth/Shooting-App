@@ -119,30 +119,30 @@ Performance classifications: Expert 5.50+ · Advanced 4.50–5.49 · Intermediat
     id: 'imported-j3-standard', name: 'J3 Tactical Pistol Standards', category: 'Draw',
     description: 'Six concealment stages testing draws, movement, precision, and reloads from 3 to 15 yards.',
     courseOfFire: `String 1 · Stage 1:
-1. Start at 3 yards with the handgun concealed. Use one of the permitted hand positions: relaxed, at sides, or high thoracic. Do not prep the garment.
+1. Start at 3 yards with the handgun concealed.
 2. On the signal, draw from concealment.
 3. Fire 3 shots into the USPSA A-zone and 2 shots into the 3×5-inch target.
 
 String 2 · Stage 2:
-1. Start at 3 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+1. Start at 3 yards with the handgun concealed.
 2. On the signal, draw from concealment and move backward while firing 2 shots into the USPSA A-zone.
 3. Reload, then fire 1 shot into the 3×5-inch target. Keep moving backward until the reload is complete.
 
 String 3 · Stage 3:
-1. Start at 5 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+1. Start at 5 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 2 shots into the 3×5-inch target.
 
 String 4 · Stage 4:
-1. Start at 5 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+1. Start at 5 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 1 shot into the USPSA A-zone.
 
 String 5 · Stage 5:
-1. Start at 7 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+1. Start at 7 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 2 shots into the 3×5-inch target.
 3. Reload, then fire 4 additional shots into the 3×5-inch target.
 
 String 6 · Stage 6:
-1. Start at 15 yards with the handgun concealed and an approved hand position. Do not prep the garment.
+1. Start at 15 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 1 shot into the USPSA A-zone.
 
 Scoring: FORMAT
