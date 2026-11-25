@@ -147,7 +147,7 @@ String 6 · Stage 6:
 
 Scoring: FORMAT
 • Pass/Fail using the source-defined par time for each stage
-• Enter the adjusted time for each stage; all required hits must land in the specified scoring area
+• Enter the raw time for each stage; the scorecard adds the holster and reload time you choose; all required hits must land in the specified scoring area
 
 STAGE PAR TIMES
 • Stage 1: 1.99 seconds
@@ -314,7 +314,8 @@ String 8 · Stage 4, Run 2:
 
 Scoring: FORMAT
 • Pass/Fail using each stage's par time
-• Enter the adjusted time for each run; a run passes only when it is within par and every hit lands in the required scoring area
+• Enter the raw time for each run; the scorecard adds the holster and reload time you choose
+• A run passes only when it is within par and every hit lands in the required scoring area
 
 STAGE PAR TIMES
 • Stage 1: 2.60 seconds (draw 1.50, then 0.30, 0.30, 0.25, 0.25)
