@@ -19,10 +19,15 @@ Scoring: HIT FACTOR
   },
   {
     id: 'skill-distance-changeup', name: 'Distance Changeup', category: 'Accuracy', skillArea: 'Vision',
-    description: 'Change gears between close, forgiving targets and a more demanding distant target.',
-    courseOfFire: 'Place two targets at 5 yards and a head-box or similarly difficult target between them at 15 yards. Avoid shoot-throughs. On the signal, engage every target with 2 rounds. The source goal is a clean run within 5 seconds.',
-    distanceYards: 15, rounds: 6, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
+    description: 'Get used to "changing gears" between different target types.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each target.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 15, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
     id: 'skill-mxad', name: 'MXAD (Matt Xray Alpha Drill)', category: 'Speed', skillArea: 'Recoil Control',

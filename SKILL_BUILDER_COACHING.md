@@ -25,6 +25,15 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 - **Corrections:** focus on the target while transitioning, never the sight (hard with a very bright fiber or dot). Watch for
   over- or under-swinging; be critical of any excess movement.
 
+## Distance Changeup (pp. 109-110)
+- **Purpose:** get used to "changing gears" between different target types. **Par time (book):** 5 seconds (not in the app).
+- **Cues:** aim and confirm each shot; the tough far shot needs two distinct sight pictures, and you may need to watch the firing hand
+  so you do not push the gun off it. Close targets tempt dragging on and off them: keep attention in their center until done.
+- **Corrections:** watch your sights; the usual problem is inconsistent hits on the partial target. Develop discipline there: "take
+  your time in a hurry" (shoot quickly, do not rush; aim carefully, do not waste time).
+- **Evolution:** change the target order (left to right, right to left, near to far, far to near).
+- **Tips:** set the dot or fiber brightness so it does not pull your focus off the partial target.
+
 ## Source photos on file (`assets/resources/Practical Shooting Training/`)
 Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
 as each skill builder is built.

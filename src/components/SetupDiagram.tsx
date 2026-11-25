@@ -34,6 +34,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/skill-accelerator-setup.png'),
     aspectRatio: 0.767,
   },
+  'skill-distance-changeup': {
+    asset: require('../../assets/ui/skill-distance-changeup-setup.png'),
+    aspectRatio: 1.158,
+    note: 'Place the 15-yard target so no shot at one target can pass through into another.',
+  },
   'imported-wilson-5x5': {
     asset: require('../../assets/ui/wilson-5x5-setup.png'),
     aspectRatio: 0.742,
@@ -362,10 +367,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
 const trexUspsaTarget = require('../../assets/ui/uspsa-target-trex-standard.png');
 
 const diagrams: Record<string, Diagram> = {
-  'skill-distance-changeup': {
-    note: 'Near targets flank a smaller, more difficult target placed farther downrange.',
-    elements: [target(22, 48, '5 yd'), target(50, 19, '15 yd'), target(78, 48, '5 yd'), position(50, 82, 'Start')],
-  },
   'skill-mxad': {
     note: 'Keep lateral separation small so this functions primarily as a depth transition.',
     elements: [
