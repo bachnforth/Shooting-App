@@ -288,6 +288,18 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All paper targets are 5 feet high at the shoulders. The plates are 2 feet above the ground on a standard plate stand. All targets are set square to the shooter.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload 1', rounds: 4 }, { label: 'Reload 2', rounds: 4 }] }],
   },
+  '99-57': {
+    description: 'USPSA classifier 99-57. A 12-round, 60-point Comstock stage fired from two boxes at four USPSA targets with hard cover and four pepper poppers: the paper from one box and the steel from the other.',
+    rounds: 12,
+    points: 60,
+    bestHits: 2,
+    category: 'Movement',
+    extraRule: 'Targets engaged from one box may not be re-engaged from the other.',
+    courseOfFire: 'String 1: On the audible start signal, from Box A only, engage either T1 through T4 or PP1 through PP4. Move to Box B and, from Box B only, engage the remaining targets.',
+    startPosition: 'Handgun: standing in Box A facing the targets, arms hanging relaxed at sides; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All paper targets are 5 feet high at the shoulders. The hard cover on T3 reaches up to the center of the A zone. On T1 and T4 the hard-cover line runs from the top of the shoulder to the top of the hip. On T2 the hard cover reaches the edges of the A zone.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
+  },
   '99-10': {
     description: 'USPSA classifier 99-10. A 12-round, 60-point Comstock stage fired from two boxes at six USPSA targets in a stepped V, three engaged from each box.',
     rounds: 12,
