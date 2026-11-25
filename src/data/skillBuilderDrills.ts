@@ -18,27 +18,6 @@ Scoring: HIT FACTOR
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
   {
-    id: 'skill-transition-entry-exit', name: 'Transition Exit / Entry', category: 'Speed', skillArea: 'Transitions',
-    description: 'Break the target transition into its two basic parts: leaving one target and arriving on the next.',
-    courseOfFire: `String 1 - Exit:
-1. Start with the handgun aimed at one target, eyes on that target.
-2. On the signal, fire 1 round at that target.
-3. Move the gun to the other target and get a good sight picture. Do not fire.
-
-String 2 - Entry:
-1. Start with the handgun aimed at one target, eyes on that target.
-2. On the signal, move the gun to the other target.
-3. Get a good sight picture and fire 1 round.
-
-Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time`,
-    distanceYards: 10, rounds: 2, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [
-      { magazines: [{ label: 'Magazine', rounds: 1 }] },
-      { magazines: [{ label: 'Magazine', rounds: 1 }] },
-    ],
-  },
-  {
     id: 'skill-distance-changeup', name: 'Distance Changeup', category: 'Accuracy', skillArea: 'Vision',
     description: 'Change gears between close, forgiving targets and a more demanding distant target.',
     courseOfFire: 'Place two targets at 5 yards and a head-box or similarly difficult target between them at 15 yards. Avoid shoot-throughs. On the signal, engage every target with 2 rounds. The source goal is a clean run within 5 seconds.',
@@ -160,3 +139,31 @@ Scoring: HIT FACTOR
 ];
 
 export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));
+
+// Set aside, not shown in the app (user, 2026-11-25: hit factor does not fit this drill and the user has not chosen how to log it).
+// The book text below is checked against pp. 103-104; the setup drawing is tools/setup-graphics/k_transition_exit_entry.py
+// (assets/ui/skill-transition-exit-entry-setup.png, aspect 1.404). To bring it back: move it into the catalog above, add its
+// SetupDiagram imageDiagrams entry, and give it the logging the user chooses (options in QC_TRACKER.md, 2026-11-25).
+export const setAsideSkillBuilders: Drill[] = [
+  {
+    id: 'skill-transition-entry-exit', name: 'Transition Exit / Entry', category: 'Speed', skillArea: 'Transitions',
+    description: 'Break the target transition into its two basic parts: leaving one target and arriving on the next.',
+    courseOfFire: `String 1 - Exit:
+1. Start with the handgun aimed at one target, eyes on that target.
+2. On the signal, fire 1 round at that target.
+3. Move the gun to the other target and get a good sight picture. Do not fire.
+
+String 2 - Entry:
+1. Start with the handgun aimed at one target, eyes on that target.
+2. On the signal, move the gun to the other target.
+3. Get a good sight picture and fire 1 round.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 2, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [
+      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+    ],
+  },
+];

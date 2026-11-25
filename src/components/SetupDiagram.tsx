@@ -34,10 +34,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/skill-accelerator-setup.png'),
     aspectRatio: 0.767,
   },
-  'skill-transition-entry-exit': {
-    asset: require('../../assets/ui/skill-transition-exit-entry-setup.png'),
-    aspectRatio: 1.404,
-  },
   'imported-wilson-5x5': {
     asset: require('../../assets/ui/wilson-5x5-setup.png'),
     aspectRatio: 0.742,
