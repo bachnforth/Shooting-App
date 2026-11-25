@@ -6,8 +6,8 @@
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
 > Standards (AP, J3, P1T Elite, Raven Wing, Norstar Tier 1, IBX) and all four drills (7-7-14, Mongolian, Three Sevens, Triple Ten) are approved; PMM Warm-Up was removed. BAER (moved to Drills) is approved; the Wilson 5x5 is approved (Standards complete); next are the 18 skill builders.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 326; current script
-`appjs/static/js/web/index-e7ea6025c119b76337cd256cc8f35ca3.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 327; current script
+`appjs/static/js/web/index-65077c18462a9954fb2095f7cecb715d.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
