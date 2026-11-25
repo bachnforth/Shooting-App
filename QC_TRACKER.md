@@ -60,7 +60,7 @@ Last updated: 2026-10-05
 - [x] Manzano Tactical 7-7-14 Drill (Drills section)
 - [x] Monsoon Tactical Mongolian Drill (Drills section)
 - [x] Three Sevens (Drills section)
-- [~] Triple Ten Drill (Drills section)
+- [x] Triple Ten Drill (Drills section)
 
 ### Classifiers
 
@@ -704,3 +704,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-26: Three Sevens per user: the description said "four different target sizes", but the target has four circles in three sizes (1, 2, 3 and 1 inch). Now: "Seven shots at 7 yards in 7 seconds from concealment, on four circles in three sizes (1, 2 and 3 inches)." Review copy version 318. In review.
 - 2026-11-26: User approved Three Sevens (drills plan; review copy version 318). Next: Triple Ten Drill.
 - 2026-11-26: Triple Ten Drill rebuilt from its one-page T.REX ARMS sheet; the old entry was wrong in several places. Sheet: 7 yards; three 10-round magazines, one in the gun and two on the belt; on the start signal draw and fire 10 rounds into each circle in any order; Level 3 time 0 to 12.99 s, Level 2 13 to 29.99 s, Level 1 30+ s; each miss +0.50 s; Lucas's time 14.72 (13.72 + 1). Changes: (1) one 30-round string (was "three ten-round strings"); (2) any order (was "in order"); (3) the levels are time bands (was "the score level printed on the target"); (4) misses add 0.50 s each (missing); (5) description, course (two steps) and loadout (In gun 10, On belt 10, On belt 10; was three plain magazines) rewritten; (6) Log a result for time-band drills (new `missPenaltySeconds` and `timeLevels`): raw time and misses give the final time and the level; the saved result keeps the final time for the progress chart, notes "Level 2 (raw 12.20 s) · 2 misses"; the time box reads "Raw time" when misses add time; (7) button "Open Triple Ten Target (PDF)" (Resources title was "Triple Ten Drill"). Interpretations: the levels are judged on the final time (with miss penalties), which is how Lucas's 14.72 reads; "reloading as each magazine runs dry" is implied by the loadout; Lucas's time kept as printed. Tested in a phone-sized browser (12.00 s: Level 3; 12.20 s + 2 misses: 13.20 s, Level 2; History shows 13.20 s, 28/30 hits; no page errors). Review copy version 319. In review.
+- 2026-11-26: User approved Triple Ten Drill (rebuilt from its sheet; time-band levels with miss penalties; review copy version 319). All four drills (7-7-14, Mongolian, Three Sevens, Triple Ten) are now approved. Still not started: BAER, Wilson 5x5 (drawing and scorecard), 18 skill builders.
