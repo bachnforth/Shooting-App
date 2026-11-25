@@ -57,34 +57,28 @@ DISTANCE
   {
     id: 'imported-wilson-5x5', name: 'Wilson 5x5 Skill Test', category: 'Draw',
     description: 'Bill Wilson\'s 25-round skill test at 10 yards on an IDPA target: four timed strings from the holster, scored by total time plus a half second per point down.',
-    courseOfFire: `Start each string with hands at sides; concealment optional.
-
-String 1:
-1. Draw and fire 5 rounds to the body.
+    courseOfFire: `String 1:
+1. Start at 10 yards with your hands at your sides.
+2. On the signal, draw and fire 5 rounds into the body.
 
 String 2:
-1. Strong hand only: draw and fire 5 rounds to the body.
+1. Start at 10 yards with your hands at your sides.
+2. On the signal, draw and fire 5 rounds into the body, strong hand only.
 
 String 3:
-1. Draw and fire 5 rounds to the body.
-2. Perform a slide-lock reload.
-3. Fire 5 more rounds to the body.
+1. Start at 10 yards with your hands at your sides.
+2. On the signal, draw and fire 5 rounds into the body.
+3. Perform a slide-lock reload, then fire 5 more rounds into the body.
 
 String 4:
-1. Draw and fire 4 rounds to the body and 1 round to the head.
+1. Start at 10 yards with your hands at your sides.
+2. On the signal, draw and fire 4 rounds into the body and 1 round into the head.
 
 Scoring: FORMAT
-• Add the times of all four strings
-• Add a half-second penalty for each point down on the target
+• Final score: the total time of all four strings plus 0.50 seconds for each point down on the target
 
-CLASSIFICATION
-• Grand Master: 15 seconds or less
-• Master: 15.01–20 seconds
-• Expert: 20.01–25 seconds
-• Sharpshooter: 25.01–32 seconds
-• Marksman: 32.01–41 seconds
-• Novice: 41.01–50 seconds
-• Needs work: more than 50 seconds`,
+COURSE RULES
+• Concealment is optional`,
     distanceYards: 10, rounds: 25, scoring: 'Time', builtIn: true, collection: 'Standard', targetFormat: 'IDPA', resourceId: 'wilson-5x5', source: 'Bill Wilson',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 5 }] },

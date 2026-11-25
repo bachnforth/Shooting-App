@@ -942,6 +942,115 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
   );
 }
 
+// IDPA-style "time plus points down" scorecard (Wilson 5x5, user 2026-11-26). Each string: raw time and the hits in the -1 and -3 zones and
+// misses; the -0 count fills itself in. Final score = total time + secondsPerPointDown x points down (-1 hit 1, -3 hit 3, miss 5).
+type PointsDownStandard = { strings: number[]; secondsPerPointDown: number; levels: Array<{ label: string; range: string; atMost?: number }> };
+
+const pointsDownStandards: Record<string, PointsDownStandard> = {
+  'imported-wilson-5x5': {
+    strings: [5, 5, 10, 5],
+    secondsPerPointDown: 0.5,
+    levels: [
+      { label: 'Grand Master', range: '15 seconds or less', atMost: 15 },
+      { label: 'Master', range: '15.01–20 seconds', atMost: 20 },
+      { label: 'Expert', range: '20.01–25 seconds', atMost: 25 },
+      { label: 'Sharpshooter', range: '25.01–32 seconds', atMost: 32 },
+      { label: 'Marksman', range: '32.01–41 seconds', atMost: 41 },
+      { label: 'Novice', range: '41.01–50 seconds', atMost: 50 },
+      { label: 'Needs work', range: 'more than 50 seconds' },
+    ],
+  },
+};
+
+export const hasPointsDownScorecard = (drillId: string) => drillId in pointsDownStandards;
+
+type PdEntry = { time: string; zero: string; one: string; three: string; miss: string };
+
+export function InlinePointsDownWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
+  const standard = pointsDownStandards[drill.id]!;
+  const blank = () => standard.strings.map((): PdEntry => ({ time: '', zero: '', one: '', three: '', miss: '' }));
+  const [entries, setEntries] = useState<PdEntry[]>(blank);
+  const [firearm, setFirearm] = useState('');
+  const [notes, setNotes] = useState('');
+  const [saved, setSaved] = useSavedNote();
+  useEffect(() => { setEntries(blank()); setFirearm(''); setNotes(''); }, [drill.id]);
+
+  const rows = entries.map((entry, index) => {
+    const rounds = standard.strings[index]!;
+    const one = numberOf(entry.one); const three = numberOf(entry.three); const miss = numberOf(entry.miss);
+    const zero = entry.zero.trim() === '' ? Math.max(0, rounds - one - three - miss) : numberOf(entry.zero);
+    return { rounds, time: numberOf(entry.time), zero, one, three, miss, shots: zero + one + three + miss, down: one + three * 3 + miss * 5 };
+  });
+  const totalTime = rows.reduce((sum, row) => sum + row.time, 0);
+  const pointsDown = rows.reduce((sum, row) => sum + row.down, 0);
+  const penalty = pointsDown * standard.secondsPerPointDown;
+  const finalScore = Math.round((totalTime + penalty) * 100) / 100;
+  const complete = rows.every((row) => row.time > 0 && row.shots === row.rounds);
+  const level = complete ? standard.levels.find((band) => band.atMost === undefined || finalScore <= band.atMost) : undefined;
+  const update = (index: number, key: keyof PdEntry, value: string) => {
+    setSaved(false);
+    setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, [key]: value } : entry));
+  };
+
+  return (
+    <View style={styles.inlineWorksheet}>
+      <Card style={styles.scorecardCard}>
+        <Text style={styles.totalsTitle}>Scorecard</Text>
+        <Text style={styles.scoreModeHint}>Points down: −1 zone hit 1 · −3 zone hit 3 · miss 5. Each point down adds {standard.secondsPerPointDown.toFixed(2)} s. Leave −0 empty: it fills itself in.</Text>
+        {strings.map((string, index) => {
+          const row = rows[index]!;
+          const entry = entries[index]!;
+          return (
+            <View key={`${string.title}-${index}`} style={styles.scorecardString}>
+              <Text style={styles.inlineStringTitle}>{string.title} · {row.rounds} rounds</Text>
+              <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+              <View style={styles.zoneRow}>
+                <WorksheetField compact label="−0" placeholder="0" value={entry.zero.trim() === '' ? String(row.zero) : entry.zero} onChangeText={(value) => update(index, 'zero', value)} />
+                <WorksheetField compact label="−1" placeholder="0" value={entry.one} onChangeText={(value) => update(index, 'one', value)} />
+                <WorksheetField compact label="−3" placeholder="0" value={entry.three} onChangeText={(value) => update(index, 'three', value)} />
+                <WorksheetField compact label="Miss" placeholder="0" value={entry.miss} onChangeText={(value) => update(index, 'miss', value)} />
+              </View>
+              <View style={styles.stageMetrics}>
+                <Text style={[styles.stageMetric, row.shots !== row.rounds && styles.warning]}>{row.shots}/{row.rounds} shots</Text>
+                <Text style={styles.stageMetric}>{row.down} down</Text>
+              </View>
+              {row.shots !== row.rounds ? <Text style={styles.warningText}>−0, −1, −3 and misses must total {row.rounds} rounds.</Text> : null}
+            </View>
+          );
+        })}
+      </Card>
+      <Card style={styles.totalsCard}>
+        <Text style={styles.totalsTitle}>Results</Text>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Points down</Text><Text style={styles.totalValue}>{pointsDown} (+{penalty.toFixed(2)} sec)</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Final score</Text><Text style={styles.totalAccent}>{totalTime ? `${finalScore.toFixed(2)} sec` : '—'}</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Classification</Text><Text style={level ? styles.totalAccent : styles.totalValue}>{level?.label ?? 'Pending'}</Text></View>
+      </Card>
+      <Card style={styles.guidanceCard}>
+        <Text style={styles.totalsTitle}>Classification</Text>
+        {standard.levels.map((band) => <Text key={band.label} style={[styles.guidanceText, level?.label === band.label && styles.activeClass]}>{band.label}: {band.range}</Text>)}
+      </Card>
+      <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
+      <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
+      {!complete && !saved ? <Text style={styles.footerHint}>Enter a raw time for every string; each string's hits and misses must total its rounds.</Text> : null}
+      <PrimaryButton disabled={!complete} label="Save standard" onPress={() => { onSave({
+        drillId: drill.id,
+        timeSeconds: finalScore,
+        points: pointsDown,
+        penalties: 0,
+        hits: rows.reduce((sum, row) => sum + row.zero + row.one + row.three, 0),
+        shots: rows.reduce((sum, row) => sum + row.rounds, 0),
+        firearm,
+        notes: [level ? `${level.label} (raw ${totalTime.toFixed(2)} s, ${pointsDown} down)` : '', notes].filter(Boolean).join(' · '),
+        stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: row.zero, c: row.one, d: row.three, m: row.miss, points: row.down, hitFactor: 0 })),
+      });
+      setEntries(blank()); setFirearm(''); setNotes(''); setSaved(true);
+      }} />
+      {saved ? <SavedNote /> : null}
+    </View>
+  );
+}
+
 // Shown under the save button right after a result is saved; it hides itself after a few seconds.
 function useSavedNote() {
   const [saved, setSaved] = useState(false);

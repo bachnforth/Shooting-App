@@ -32,7 +32,7 @@ import {
 import { ScoringCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
-import { FiftyRoundWorksheet, InlineFiftyRoundWorksheet, InlineParTimeWorksheet } from './src/components/FiftyRoundWorksheet';
+import { FiftyRoundWorksheet, hasPointsDownScorecard, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -121,6 +121,7 @@ const interactiveTrexAssessments = [
   'imported-raven-wing',
   'imported-norstar-tier-one',
   'imported-ibx-standard',
+  'imported-wilson-5x5',
   'imported-trex-50-pistol',
   'imported-trex-50-carbine',
   'imported-trex-carry-pistol',
@@ -798,7 +799,9 @@ function DrillDetail({
                   </Card>
                 ))}
               {/* Hit-factor entries use the classifier scorecard below the course (user, 2026-11-26: one scorecard for USPSA-style scoring). */}
-              {interactiveTrexAssessments.includes(drill.id) && !['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id)
+              {hasPointsDownScorecard(drill.id)
+                ? <View style={styles.scoringCardGap}><InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
+                : interactiveTrexAssessments.includes(drill.id) && !['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id)
                 ? <View style={styles.scoringCardGap}><InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
                 : null}
             </>

@@ -30,6 +30,10 @@ const guide = (x: number, y: number, length: number): DiagramElement => ({ kind:
 const text = (x: number, y: number, label: string): DiagramElement => ({ kind: 'text', x, y, label });
 
 const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note?: string }> = {
+  'imported-wilson-5x5': {
+    asset: require('../../assets/ui/wilson-5x5-setup.png'),
+    aspectRatio: 0.742,
+  },
   'imported-p1t-elite': {
     asset: require('../../assets/ui/p1t-elite-standards-setup.png'),
     aspectRatio: 0.978,
