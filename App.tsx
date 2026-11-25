@@ -830,8 +830,8 @@ function pairCourseStringsWithLoadouts(drill: Drill) {
     strings: numberedStrings.map((paragraph, index) => {
       const separator = paragraph.indexOf(':');
       return {
-        // A classifier fired as one string is headed "Course of fire" rather than "String 1".
-        title: drill.collection === 'Classifier' && numberedStrings.length === 1 ? 'Course of fire' : separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
+        // A classifier or standard fired as one string is headed "Course of fire" rather than "String 1".
+        title: (drill.collection === 'Classifier' || drill.collection === 'Standard') && numberedStrings.length === 1 ? 'Course of fire' : separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
         instructions: separator >= 0 ? paragraph.slice(separator + 1).trim() : paragraph,
         loadout: drill.loadout![index] as NonNullable<Drill['loadout']>[number],
       };

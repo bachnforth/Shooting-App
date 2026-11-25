@@ -79,7 +79,7 @@ const apStandardsStages = [
 ];
 
 const ibxPistolStandardStages = [
-  { stage: 1, rounds: 9, label: '7–15 yd · Retreat · Reload at cover · Lateral movement' },
+  { stage: 1, rounds: 9, label: '7–15 yd · Retreat · Reload · Lateral movement' },
 ];
 
 type AssessmentConfig = {

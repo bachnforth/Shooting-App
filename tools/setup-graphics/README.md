@@ -47,3 +47,4 @@ Every `Scene` records its labels, dimension arrows and dashed guide lines. `stac
 - `s_j3_pistol_standards.py`, `s_p1t_elite_standards.py`: one target at true height (`zs=1.0, tw=1.9`), firing lines with arrows alternating left and right; a small scoring zone (3x5 card, 4x4 head zone) drawn at true size on the head.
 - `s_raven_wing.py`: two titled panels (one per stage); a smaller slant (0.02) so left and right offsets of targets at different depths still read correctly.
 - `s_norstar_tier_one.py`: scoring cards (A6 on the head, A4 on the body) drawn at true paper size on the USPSA target, like J3 and P1T (user: scoring zones always go on a USPSA-style target); distances in metres as printed.
+- `s_ibx_pistol_standard.py`: barricades of stacked barrels (`Scene.barrels`) in the shortened-depth view (dep 0.6, zs 0.6) so the stacks do not cover side-to-side arrows.

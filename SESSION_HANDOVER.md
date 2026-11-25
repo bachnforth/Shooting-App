@@ -4,10 +4,10 @@
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/99-series-classifiers-hs50ib.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
-> AP Standards, J3, P1T Elite, Raven Wing and Norstar Tier 1 are approved; PMM Warm-Up was removed; next is IBX Pistol Standard.
+> AP Standards, J3, P1T Elite, Raven Wing and Norstar Tier 1 are approved; PMM Warm-Up was removed; IBX Pistol Standard is in review.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 309; current script
-`appjs/static/js/web/index-0d23376deb17c8e57a6781e7ace16e04.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 310; current script
+`appjs/static/js/web/index-0a5d160bd77325b50ee9369901c5fda3.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -37,7 +37,8 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
   - [x] Norstar Tier 1 Challenge: re-approved; source loadouts (one 15-rd + one empty magazine), J3 layout, Misses box,
     redrawn with the A6 and A4 cards on a USPSA target plus a "Target (enlarged)" panel (`s_norstar_tier_one.py`).
   - PMM Warm-Up: removed from the app by the user (files kept in the repo, unlinked).
-  - [ ] NEXT: IBX Pistol Standard, Manzano
+  - [~] IBX Pistol Standard: in review (PDF source, J3 layout, redrawn with stacked-barrel barricades `s_ibx_pistol_standard.py`).
+  - [ ] NEXT: Manzano
     Tactical 7-7-14 Drill (the user was adding page 2 to its PDF), Monsoon Tactical Mongolian Drill.
 
 ## How to review a standard (the pattern used for AP and J3)
@@ -57,7 +58,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
 6. Check, publish, send the source and drawing, log `[~]` in the tracker; `[x]` only after "approved", and add it to `HANDOVER.md`.
 
 ## Open items
-1. NEXT: IBX Pistol Standard (then the rest of the standards above).
+1. IN REVIEW: IBX Pistol Standard; then Manzano Tactical 7-7-14 and the rest above.
 2. D18 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): the user may remove the classifier "category". On hold until the user brings it up.
 3. D8 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): History page label / whether the History summary is worth keeping. On hold.
 4. Not started: BAER, Wilson 5x5 (drawing and scorecard), Three Sevens, Triple Ten, 18 skill builders.

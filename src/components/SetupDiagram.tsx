@@ -40,8 +40,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'imported-ibx-standard': {
     asset: require('../../assets/ui/ibx-pistol-standard-setup.png'),
-    aspectRatio: 1.5,
-    note: 'T1 is centered at 7 yards; T2 is 3 yards left at 15 yards; T3 is 3 yards right at 10 yards. The paired-barrel cover positions are 3 yards forward of the start line.',
+    aspectRatio: 0.917,
   },
   'uspsa-classifier-03-09': {
     asset: require('../../assets/ui/uspsa-03-09-setup.png'),

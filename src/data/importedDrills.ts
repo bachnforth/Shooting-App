@@ -104,14 +104,21 @@ Scoring: PERFORMANCE STANDARDS
     id: 'imported-ibx-standard', name: 'IBX Pistol Standard', category: 'Movement',
     description: 'A retreat, reload, lateral-movement, and cover-use standard across three USPSA targets.',
     courseOfFire: `String 1:
-1. Load Magazine 1 with 3 rounds and Magazine 2 with 6 rounds. Begin walking from the start line toward T1.
-2. Start the timer when approximately 1–1.5 arm lengths from T1. Engage T1 with 3 rounds while retreating toward either cover position.
-3. At slide lock, reload behind cover and engage either T2 or T3 with 3 rounds.
-4. Move laterally to the opposite cover position and engage the remaining target with 3 rounds. T2 must be engaged from the left position and T3 from the right position.
+1. Load the 3-round magazine first; the 6-round magazine is the reload.
+2. Start at the start line and walk toward T1.
+3. When you are about 1 to 1.5 arm lengths from T1, the timer is started.
+4. Fire 3 rounds at T1 while retreating to the barricade of your choice.
+5. Perform a slide-lock reload, then fire 3 rounds at T2 or T3.
+6. Move laterally to the other barricade and fire the last 3 rounds at the remaining target.
 
-Scoring: Score 3 rounds per target with no makeup shots. The modified A-zone includes the full head box. A = 5, C = 3, D = 1, miss = -10. Divide total points by raw time.
+Scoring: FORMAT
+• Hit factor: total points divided by raw time
+• A = 5, C = 3, D = 1, miss = -10
+• Each target must have 3 rounds; no makeup shots
+• The A-zone is extended for this drill to include the entire head box
 
-Performance classifications: Expert 5.50+ · Advanced 4.50–5.49 · Intermediate 3.00–4.49 · Novice below 3.00.`,
+COURSE RULES
+• Engage T2 only from the outside (left) side of the left barricade, and T3 only from the outside (right) side of the right barricade`,
     distanceYards: 15, rounds: 9, scoring: 'Hit Factor', builtIn: true, collection: 'Standard', resourceId: 'ibx-standard', source: 'IBX Tactical',
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
