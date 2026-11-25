@@ -59,7 +59,7 @@ Last updated: 2026-10-05
 
 - [x] Manzano Tactical 7-7-14 Drill (Drills section)
 - [x] Monsoon Tactical Mongolian Drill (Drills section)
-- [ ] Three Sevens
+- [~] Three Sevens (Drills section)
 - [ ] Triple Ten Drill
 
 ### Classifiers
