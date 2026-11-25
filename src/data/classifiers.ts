@@ -235,6 +235,18 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All targets are 5 feet high at the shoulders.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload 1', rounds: 4 }, { label: 'Reload 2', rounds: 4 }] }],
   },
+  '99-28': {
+    description: 'USPSA classifier 99-28. A 12-round, 60-point Comstock stage fired from a box at three USPSA targets turned toward the box and six pepper poppers set around three no-shoots, with a mandatory reload.',
+    rounds: 12,
+    points: 60,
+    bestHits: 2,
+    category: 'Speed',
+    extraRule: 'Within each group, the targets may be engaged in any order.',
+    courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1 through T3. Perform a mandatory reload, then engage PP1 through PP6.',
+    startPosition: 'Handgun: standing in Box A facing the targets, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'All paper targets and no-shoots are 5 feet high at the shoulders. T1 through T3 are turned to face Box A.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Paper array', rounds: 6 }, { label: 'Steel array', rounds: 6 }] }],
+  },
   '99-10': {
     description: 'USPSA classifier 99-10. A 12-round, 60-point Comstock stage fired from two boxes at six USPSA targets in a stepped V, three engaged from each box.',
     rounds: 12,
