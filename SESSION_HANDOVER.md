@@ -109,6 +109,6 @@ point1tactics.com refuses automated requests (406): ask the user for the text. Y
 
 ## Update 2026-11-25 (Skills started)
 - Source: *Practical Shooting Training* (Stoeger & Park); the user sends phone photos of each drill's pages; save them in `assets/resources/Practical Shooting Training/`.
-- Pattern (user, 2026-11-25: Skills train USPSA proficiency): Scoring card (HIT FACTOR + the book's par time), numbered course + loadout, the shared hit-factor Scorecard with `skill: true` (Minor / Major switch, `parTime`; add the id to App.tsx `interactiveTrexAssessments` and a config in `configFor`), plus a setup drawing `tools/setup-graphics/k_*.py` in the standards look. Accelerator is the model (in review).
+- Pattern (user, 2026-11-25: Skills train USPSA proficiency): Scoring card (HIT FACTOR only; no par times: user, 2026-11-25, Skills are for tracking progress), numbered course + loadout, the shared hit-factor Scorecard with `skill: true` (Minor / Major switch; add the id to App.tsx `interactiveTrexAssessments` and a config in `configFor`), plus a setup drawing `tools/setup-graphics/k_*.py` in the standards look. Accelerator is the model (in review).
 - Coaching (Cues, Corrections, Evolution, Tips) stays out of the app; summarise it in `SKILL_BUILDER_COACHING.md`.
 - Training focus filter kept (user).

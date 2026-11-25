@@ -7,6 +7,7 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 
 ## Accelerator (pp. 105-106)
 - **Purpose:** use a different aiming scheme for each distance.
+- **Par time (book):** 8 seconds. Not in the app (user, 2026-11-25: skill builders track hit-factor progress, not par times).
 - **Cues:** on the close target, fire as soon as the gun arrives in its center; do not over-aim. On the far target, let the sight settle
   for each shot and press carefully; there is time for a controlled pair.
 - **Corrections:** if the 8 s par is out of reach, check draw (about 1.2 s) and reload (about 1.5 s) times first and dry-fire them if

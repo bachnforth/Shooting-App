@@ -95,10 +95,9 @@ type AssessmentConfig = {
   classifier?: boolean;
   proceduralPenalty?: number;
   countLabel?: string;
-  // Skill builders (user, 2026-11-25): the classifier scorecard without division and HHF, with a Minor / Major switch remembered
-  // between skill builders, points never below zero, and the book's par time (when it gives one) checked against the raw time.
+  // Skill builders (user, 2026-11-25): the classifier scorecard without division, HHF or par time (the point is tracking progress),
+  // with a Minor / Major switch remembered between skill builders and points never below zero.
   skill?: boolean;
-  parTime?: number;
 };
 
 const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
@@ -172,7 +171,7 @@ const classifier2503Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier2508Config: AssessmentConfig = { ...classifier2502Config, title: 'We Lost Hero or Zero' };
 const classifier2509Config: AssessmentConfig = { title: 'Descent Into Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
 const classifier2504Config: AssessmentConfig = { ...classifier2502Config, title: 'We Did Our Homework' };
-const skillAcceleratorConfig: AssessmentConfig = { title: 'Accelerator', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, skill: true, parTime: 8 };
+const skillAcceleratorConfig: AssessmentConfig = { title: 'Accelerator', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, skill: true };
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
 function configFor(drill?: Drill) {
@@ -559,12 +558,6 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>
-        {config.parTime ? (
-          <View style={styles.totalLine}>
-            <Text style={styles.totalLabel}>Par time ({config.parTime.toFixed(2)} sec)</Text>
-            <Text style={!totals.time ? styles.totalValue : totals.time <= config.parTime ? styles.passResult : styles.failResult}>{!totals.time ? 'Pending' : totals.time <= config.parTime ? 'MADE' : 'OVER'}</Text>
-          </View>
-        ) : null}
         {config.passHitFactor ? (
           <View style={styles.totalLine}>
             <Text style={styles.totalLabel}>Assessment result</Text>

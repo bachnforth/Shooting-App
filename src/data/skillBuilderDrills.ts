@@ -13,8 +13,7 @@ const catalog: Drill[] = [
 4. Fire 2 more rounds at each target.
 
 Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time
-• Par time: 8 seconds`,
+• Hit factor: total points divided by raw time`,
     distanceYards: 25, rounds: 12, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
