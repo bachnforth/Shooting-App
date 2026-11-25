@@ -31,14 +31,16 @@ A4W, A4H, A6W, A6H = 210 / 304.8, 297 / 304.8, 105 / 304.8, 148 / 304.8
 # the shoulder line is row 29
 HEAD = 5.2 * (1 - 17 / 207)                   # A6 card centered on the head
 A4T = 5.2 * (1 - 29 / 207) - 1 / 12           # A4 top one inch below the shoulder line
+# the art's head and body faces sit slightly left of the art's middle (measured on the enlarged panel: 2 px and 1 px at 66 px/ft)
+A6X, A4X = -2 / 66, -1 / 66
 
 
-def card(w, zb, zt):
-    (l, b), (r, t) = o.U(-w / 2, ROW, zb), o.U(w / 2, ROW, zt)
+def card(w, zb, zt, cx=0):
+    (l, b), (r, t) = o.U(cx - w / 2, ROW, zb), o.U(cx + w / 2, ROW, zt)
     o.d.rectangle((l, t, r, b), fill=(240, 240, 234), outline=(30, 34, 32), width=1)
 
 
-card(A6W, HEAD - A6H / 2, HEAD + A6H / 2); card(A4W, A4T - A4H, A4T)
+card(A6W, HEAD - A6H / 2, HEAD + A6H / 2, A6X); card(A4W, A4T - A4H, A4T, A4X)
 
 for d, y in LINES.items():
     o.arrow((AX[d], y + 0.4), (AX[d], ROW - 0.4), w=3, sz=10)
@@ -51,12 +53,12 @@ e.U = lambda x, y, z=0: (e.OX + x * e.S, e.OY - z * e.S)
 e.target(0, 0, '', shadow=False)
 
 
-def ecard(w, zb, zt):
-    (l, b), (r, t) = e.U(-w / 2, 0, zb), e.U(w / 2, 0, zt)
+def ecard(w, zb, zt, cx=0):
+    (l, b), (r, t) = e.U(cx - w / 2, 0, zb), e.U(cx + w / 2, 0, zt)
     e.d.rectangle((round(l), round(t), round(r), round(b)), fill=(244, 244, 238), outline=(30, 34, 32), width=2)
 
 
-ecard(A6W, HEAD - A6H / 2, HEAD + A6H / 2); ecard(A4W, A4T - A4H, A4T)
+ecard(A6W, HEAD - A6H / 2, HEAD + A6H / 2, A6X); ecard(A4W, A4T - A4H, A4T, A4X)
 for z, name in ((HEAD, 'A6 card'), (A4T - A4H / 2, 'A4 card')):
     lx_, ly_ = e.U(1.25, 0, z); e.d.text((lx_, ly_), name, font=F(16), fill=light, anchor='lm')
 stack([o.img, e.img], out)
