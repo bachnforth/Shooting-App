@@ -17,3 +17,24 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
   gun movement.
 - **Tips:** shoot with your eyes, not your ears: fast predictive shooting up close, disciplined shooting far away, seeing the sights
   return for the follow-up. Do not just "go fast" up close and "slow down" far away; stay process-focused.
+
+## Source photos on file (`assets/resources/Practical Shooting Training/`)
+Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
+as each skill builder is built.
+
+| Drill | Photos | In the app? |
+|---|---|---|
+| Accelerator | `accelerator-p105`, `-p106` | Yes (approved) |
+| Target Transitions | `target-transitions-p097`, `-p098`, `-p099` | No (not one of the 19 entries) |
+| Spot to Spot Transitions | `spot-to-spot-transitions-p101` (one page only) | Yes |
+| Transition Exit / Entry | `transition-exit-entry-p103`, `-p104` | Yes |
+| Distance Changeup | `distance-changeup-p109`, `-p110` | Yes |
+| MXAD (Matt Xray Alpha Drill) | `mxad-p113`, `-p114` | Yes |
+| Movement | `movement-p117`, `-p118` | Yes |
+| Mock Stage Training | `mock-stage-training-p121`, `-p122` | Yes |
+| Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible) | Yes |
+
+Still needed for the app: Moving Targets, Trigger Control at Speed, Practical Accuracy, Wide Transitions, Bar Hop, Unmounted Movement,
+Mounted Movement, Hitting the Spot, Shooting on the Move, Track the A Zone, Go / Stop (and the second Spot to Spot page, p102, if it
+has more).
+
