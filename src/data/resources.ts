@@ -15,7 +15,7 @@ export const trainingResources: TrainingResource[] = [
   { id: 'manzano-seven', title: '7-7-14 Head Zones & Setup', publisher: 'Manzano Tactical', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/Manzano Tactical/7-7-14 Headbox.pdf') },
   { id: 'manzano-a-zone', title: '7-7-14 A-Zone Target', publisher: 'Manzano Tactical', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Manzano Tactical/A Zone.pdf') },
   { id: 'manzano-cold', title: 'Cold Standards Scorecard', publisher: 'Manzano Tactical', kind: 'Scorecard', fileType: 'PDF', asset: require('../../assets/resources/Manzano Tactical/COLD STANDARDS.pdf') },
-  { id: 'mongolian', title: 'Mongolian Drill', publisher: 'Monsoon Tactical', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/Monsoon/Mongolian-Drill-v2.pdf') },
+  { id: 'mongolian', title: 'Mongolian Drill Target', publisher: 'Monsoon Tactical', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/Monsoon/Mongolian-Drill-v2.pdf') },
   { id: 'norstar-headbox', title: 'Norstar Headbox', publisher: 'Norstar Kinetics', kind: 'Target', fileType: 'DOCX', asset: require('../../assets/resources/Norstar Kinetics/Norstar Headbox.docx') },
   { id: 'norstar-tier-one', title: 'Tier 1 Challenge', publisher: 'Norstar Kinetics', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/Norstar Kinetics/Tier 1 Drill.pdf') },
   { id: 'p1t-headbox', title: '4×4 Headbox Target', publisher: 'P1T', kind: 'Target', fileType: 'DOCX', asset: require('../../assets/resources/P1T/4x4 headbox.docx') },

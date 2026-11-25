@@ -213,15 +213,15 @@ Scoring: STANDARD
     id: 'imported-mongolian', name: 'Monsoon Tactical Mongolian Drill', category: 'Reload',
     description: 'A 15-round draw-and-reload drill on the target circle at 10 yards.',
     courseOfFire: `String 1:
-1. Start at 10 yards and draw on the signal.
-2. Engage the circle with 5 rounds.
+1. Start at 10 yards with the handgun holstered.
+2. On the signal, draw and fire 5 rounds into the circle.
 3. Perform a speed reload.
-4. Re-engage the circle with 10 rounds.
+4. Fire 10 more rounds into the circle.
 
-Scoring: PERFORMANCE STANDARDS
-• From concealment: 6 seconds
-• From OWB: 5.50 seconds`,
-    distanceYards: 10, rounds: 15, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'mongolian', source: 'Monsoon Tactical',
+Scoring: STANDARDS
+• From concealment: 6.00 seconds
+• From an OWB holster: 5.50 seconds`,
+    distanceYards: 10, rounds: 15, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'mongolian', timeStandards: [{ label: 'From concealment', seconds: 6 }, { label: 'From OWB', seconds: 5.5 }], source: 'Monsoon Tactical',
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Magazine 2', rounds: 10 }] }],
   },
   {

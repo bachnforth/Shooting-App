@@ -4,10 +4,10 @@
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/99-series-classifiers-hs50ib.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
-> AP, J3, P1T Elite, Raven Wing, Norstar Tier 1 and IBX are approved; PMM Warm-Up was removed; Manzano 7-7-14 (Drills section) is approved; next is the Mongolian Drill.
+> AP, J3, P1T Elite, Raven Wing, Norstar Tier 1 and IBX are approved; PMM Warm-Up was removed; Manzano 7-7-14 (Drills section) is approved; the Mongolian Drill is in review.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 315; current script
-`appjs/static/js/web/index-059b8cb5fe5c0d6c50b64372deda7dd2.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 316; current script
+`appjs/static/js/web/index-48fb271a24c51cb11f0f105af89e582c.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 

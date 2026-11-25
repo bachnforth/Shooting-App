@@ -907,7 +907,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalHeader}>
-              <View><Eyebrow>New result</Eyebrow><Text style={styles.modalTitle}>{drill.name}</Text></View>
+              <View style={styles.modalHeaderText}><Eyebrow>New result</Eyebrow><Text style={styles.modalTitle}>{drill.name}</Text></View>
               <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             </View>
             {isDrill ? (
@@ -915,7 +915,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                 <Field keyboardType="decimal-pad" label="Total time (seconds)" onChangeText={setTime} placeholder="0.00" value={time} />
                 <Field keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
                 {drill.timeStandards && drill.timeStandards.length > 1 ? (
-                  <View style={styles.formRow}>
+                  <View style={styles.choiceWrap}>
                     {drill.timeStandards.map((option, index) => (
                       <Pressable key={option.label} onPress={() => setStandardIndex(index)}><Pill active={standardIndex === index}>{`${option.label} (${option.seconds.toFixed(2)} s)`}</Pill></Pressable>
                     ))}
@@ -1298,6 +1298,7 @@ const styles = StyleSheet.create({
   detailPills: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' },
   closeButton: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
   modalTitle: { color: colors.text, fontSize: 24, fontWeight: '900', marginTop: 3 },
+  modalHeaderText: { flex: 1, paddingRight: 12 },
   detailTitle: { color: colors.text, fontSize: 35, fontWeight: '900', letterSpacing: -1 },
   detailDescription: { color: colors.muted, fontSize: 16, lineHeight: 24, marginTop: 9 },
   detailMetaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 24 },
