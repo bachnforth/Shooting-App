@@ -4,7 +4,7 @@
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/99-series-classifiers-hs50ib.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
-> AP Standards, J3 Tactical Pistol Standards and P1T Elite Performance Standards are approved; Raven Wing Limited Patch Standards and Norstar Tier 1 Challenge are approved; next is PMM Warm-Up.
+> AP Standards, J3, P1T Elite, Raven Wing and Norstar Tier 1 are approved; next is PMM Warm-Up.
 
 Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 308; current script
 `appjs/static/js/web/index-d02b4885735ed688ee61c6fbec5b527d.js`). Everything is committed and pushed to
