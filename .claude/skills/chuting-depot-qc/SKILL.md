@@ -56,6 +56,7 @@ The user is new to programming: define jargon, do the work yourself, and only as
 - On classifier scorecards an empty A box fills itself in as the string's rounds minus C, D, M (and PEN where a penalty counts as a round); typing in A overrides it, clearing it goes back (user approved, 2026-11-23).
 - Remove the "Score your run" box and the first generic sentence under Setup if they come back; the source button sits above Setup.
 - Pass/fail par-time standards (`parTimeStandards` in `FiftyRoundWorksheet.tsx`) get a Misses box under each stage time (`countMisses: true`): a stage with any miss fails. Apply it to every standard with this type of scoring as it is reviewed (user, 2026-11-26; on for Raven Wing, J3, P1T, Norstar).
+- Scoring zones on a standard (a 3x5 card, a 4x4 box, A6 / A4 cards, and similar) are drawn at true size on the shared USPSA target art, never as loose cards on their own stand (user, 2026-11-26; J3, P1T, Norstar).
 
 ## Live review copy (Artifact)
 Build the web export, copy the new JS bundle and the new hashed image into `scratchpad/live`, `sed -i 's#"/assets/#"assets/#g'` on the JS, update the script src in `scratchpad/live/index.html`, then publish with a `files` map (new files, and `null` for files you published earlier this session). Use this session's scratchpad path explicitly (a glob matches other sessions' folders). The viewer cannot open PDFs or new tabs.

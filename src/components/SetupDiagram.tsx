@@ -303,7 +303,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'imported-norstar-tier-one': {
     asset: require('../../assets/ui/norstar-tier-one-setup.png'),
-    aspectRatio: 0.559,
+    aspectRatio: 0.75,
   },
   'imported-j3-standard': {
     asset: require('../../assets/ui/j3-pistol-standards-setup.png'),
