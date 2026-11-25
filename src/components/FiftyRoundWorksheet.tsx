@@ -782,12 +782,32 @@ type ParTimeStandard = {
   requiredGroups?: number[][];
   requirement: string;
   tiers?: Array<{ label: string; add: number }>;
+  // Time handicaps added to each stage's raw time (J3): one holster choice for every stage, plus a reload choice that adds time only on
+  // the stages with a reload. The adjusted time is what is compared with par.
+  handicaps?: {
+    holsters: Array<{ label: string; add: number }>;
+    reloads: Array<{ label: string; add: number }>;
+    reloadStages: number[];
+  };
 };
 
 const parTimeStandards: Record<string, ParTimeStandard> = {
   'imported-j3-standard': {
     minimumPasses: 6,
     requirement: 'Pass every stage within its par time with all required hits.',
+    handicaps: {
+      holsters: [
+        { label: 'IWB (concealed)', add: 0 },
+        { label: 'OWB, no retention', add: 0.2 },
+        { label: 'OWB, ALS only', add: 0.1 },
+        { label: 'OWB, ALS + SLS', add: 0 },
+      ],
+      reloads: [
+        { label: 'From concealment', add: 0 },
+        { label: 'Not from concealment', add: 0.2 },
+      ],
+      reloadStages: [1, 4],
+    },
     stages: [
     { par: 1.99, label: '3 yd · 3 A-zone + 2 card' },
     { par: 4.00, label: '3 yd · Moving A-zone · Reload · Card' },
@@ -838,6 +858,13 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
   const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
   const [tierIndex, setTierIndex] = useState(0);
   const tier = standard.tiers?.[tierIndex];
+  const [holsterIndex, setHolsterIndex] = useState(0);
+  const [reloadIndex, setReloadIndex] = useState(0);
+  const handicaps = standard.handicaps;
+  const holster = handicaps?.holsters[holsterIndex];
+  const reload = handicaps?.reloads[reloadIndex];
+  // the handicap added to one stage's raw time
+  const handicapFor = (index: number) => handicaps ? (holster?.add ?? 0) + (handicaps.reloadStages.includes(index) ? reload?.add ?? 0 : 0) : 0;
   const stages = standard.stages.map((stage) => ({ ...stage, par: Math.round((stage.par + (tier?.add ?? 0)) * 100) / 100 }));
   const [times, setTimes] = useState<string[]>(() => stages.map(() => ''));
   const [firearm, setFirearm] = useState('');
@@ -847,11 +874,15 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
   useEffect(() => {
     setTimes(stages.map(() => ''));
     setTierIndex(0);
+    setHolsterIndex(0);
+    setReloadIndex(0);
     setFirearm('');
     setNotes('');
   }, [drill.id]);
 
-  const numericTimes = times.map(numberOf);
+  const rawTimes = times.map(numberOf);
+  // raw time plus the stage's handicap (rounded to hundredths); with no handicaps this is the entered time
+  const numericTimes = rawTimes.map((time, index) => time > 0 ? Math.round((time + handicapFor(index)) * 100) / 100 : 0);
   const complete = numericTimes.length === stages.length && numericTimes.every((time) => time > 0);
   const passedStages = numericTimes.filter((time, index) => time > 0 && time <= stages[index]!.par).length;
   const requiredGroupsPassed = (standard.requiredGroups ?? []).every((group) => group.some((index) => numericTimes[index]! > 0 && numericTimes[index]! <= stages[index]!.par));
@@ -866,7 +897,22 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
   return (
     <View style={styles.inlineWorksheet}>
       <Card style={styles.scoreModeCard}>
-        <Text style={styles.scoreModeTitle}>{tier ? 'Choose a tier' : 'Stage scoring'}</Text>
+        <Text style={styles.scoreModeTitle}>{tier ? 'Choose a tier' : handicaps ? 'Choose your holster' : 'Stage scoring'}</Text>
+        {handicaps ? (
+          <>
+            <View style={styles.scoreModeRow}>
+              {handicaps.holsters.map((option, index) => (
+                <Pressable key={option.label} onPress={() => { setHolsterIndex(index); setSaved(false); }}><Pill active={holsterIndex === index}>{option.add ? `${option.label} (+${option.add.toFixed(2)}s)` : option.label}</Pill></Pressable>
+              ))}
+            </View>
+            <Text style={styles.scoreModeTitle}>Reloads</Text>
+            <View style={styles.scoreModeRow}>
+              {handicaps.reloads.map((option, index) => (
+                <Pressable key={option.label} onPress={() => { setReloadIndex(index); setSaved(false); }}><Pill active={reloadIndex === index}>{option.add ? `${option.label} (+${option.add.toFixed(2)}s)` : option.label}</Pill></Pressable>
+              ))}
+            </View>
+          </>
+        ) : null}
         {standard.tiers ? (
           <View style={styles.scoreModeRow}>
             {standard.tiers.map((option, index) => (
@@ -874,7 +920,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
             ))}
           </View>
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier ? 'Par times below include the selected tier\'s added time. Every shot must hit its target.' : 'Enter the adjusted time for each stage after applying the equipment and reload adjustments listed above. Every required hit must land in its specified scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier ? 'Par times below include the selected tier\'s added time. Every shot must hit its target.' : handicaps ? `Enter each stage's raw time; the app adds the holster time to every stage and the reload time to stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}. Every required hit must land in its specified scoring area.` : 'Enter the adjusted time for each stage after applying the equipment and reload adjustments listed above. Every required hit must land in its specified scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
       {strings.map((string, index) => {
@@ -892,9 +938,10 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
               <CompactMagazineLoadout group={string.loadout} />
             </View>
             <View style={styles.inlineScoreArea}>
-              <WorksheetField label={tier ? 'Raw time (seconds)' : 'Adjusted time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
+              <WorksheetField label={tier || handicaps ? 'Raw time (seconds)' : 'Adjusted time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
               <View style={styles.stageMetrics}>
                 <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} SEC</Text>
+                {handicaps && time > 0 && handicapFor(index) > 0 ? <Text style={styles.stageMetric}>ADJUSTED {time.toFixed(2)} SEC</Text> : null}
                 <Text style={!time ? styles.stageMetric : passed ? styles.passResult : styles.failResult}>{!time ? 'PENDING' : passed ? 'PASS' : 'OVER PAR'}</Text>
               </View>
             </View>
@@ -918,7 +965,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
         hits: passedStages,
         shots: stages.length,
         firearm,
-        notes: tier ? [tier.label, notes].filter(Boolean).join(' · ') : notes,
+        notes: tier ? [tier.label, notes].filter(Boolean).join(' · ') : handicaps ? [holster?.label, `reloads ${reload?.label.toLowerCase()}`, notes].filter(Boolean).join(' · ') : notes,
         stageResults: stages.map((stage, index) => ({ stage: index + 1, timeSeconds: numericTimes[index] ?? 0, a: 0, c: 0, d: 0, m: 0, points: (numericTimes[index] ?? 0) > 0 && (numericTimes[index] ?? 0) <= stage.par ? 1 : 0, hitFactor: 0 })),
       });
       setTimes(stages.map(() => '')); setFirearm(''); setNotes(''); setSaved(true);
