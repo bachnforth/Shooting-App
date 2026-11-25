@@ -36,8 +36,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'imported-raven-wing': {
     asset: require('../../assets/ui/raven-wing-limited-setup.png'),
-    aspectRatio: 1.5,
-    note: 'Unkindness uses one target at 5 yards. Treachery uses three targets: 7 yards center, 15 yards left, and 25 yards right.',
+    aspectRatio: 0.688,
   },
   'imported-ibx-standard': {
     asset: require('../../assets/ui/ibx-pistol-standard-setup.png'),

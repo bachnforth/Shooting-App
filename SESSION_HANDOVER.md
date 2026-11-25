@@ -4,10 +4,10 @@
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/99-series-classifiers-hs50ib.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
-> AP Standards, J3 Tactical Pistol Standards and P1T Elite Performance Standards are approved; next is Raven Wing Limited Patch Standards.
+> AP Standards, J3 Tactical Pistol Standards and P1T Elite Performance Standards are approved; Raven Wing Limited Patch Standards is in review.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 300; current script
-`appjs/static/js/web/index-74ed098183f4ed171fa840a4073eb79e.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 301; current script
+`appjs/static/js/web/index-ea04c60692dbcb2db2545c2d7349a8ca.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -32,7 +32,9 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
     magazines 13 + 5, OWB holster adjustments, no start-position rules). 3x5 card on the target's head (user's choice). Redrawn
     (`s_j3_pistol_standards.py`).
   - [x] P1T Elite Performance Standards: approved (J3 layout, time breakdowns, 4x4 head zone on the drawing, the J3 handicap scorecard; source is the P1T web page, linked only; `s_p1t_elite_standards.py`).
-  - [ ] NEXT: Raven Wing Limited Patch Standards, PMM Warm-Up, IBX Pistol Standard, Manzano
+  - [~] Raven Wing Limited Patch Standards: in review (web page as the linked source, J3 layout, two-panel drawing `s_raven_wing.py`;
+    the page's Rifle Standard not added, user: not now).
+  - [ ] NEXT: PMM Warm-Up, IBX Pistol Standard, Manzano
     Tactical 7-7-14 Drill (the user was adding page 2 to its PDF), Monsoon Tactical Mongolian Drill.
 
 ## How to review a standard (the pattern used for AP and J3)
@@ -52,7 +54,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
 6. Check, publish, send the source and drawing, log `[~]` in the tracker; `[x]` only after "approved", and add it to `HANDOVER.md`.
 
 ## Open items
-1. NEXT: Raven Wing Limited Patch Standards (then the rest of the standards above).
+1. IN REVIEW: Raven Wing Limited Patch Standards; then PMM Warm-Up and the rest above.
 2. D18 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): the user may remove the classifier "category". On hold until the user brings it up.
 3. D8 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): History page label / whether the History summary is worth keeping. On hold.
 4. Not started: BAER, Wilson 5x5 (drawing and scorecard), Three Sevens, Triple Ten, 18 skill builders.
@@ -60,7 +62,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
    the user left them unchanged.
 
 ## Network
-The environment "Chuting Depot" allows luckygunner.com, jugoshinjujutsu.com and point1tactics.com (the last refuses automated requests with a 406 error; ask the user for the text) (added 2026-11-26 with the user's approval). YouTube is
+The environment "Chuting Depot" allows luckygunner.com, jugoshinjujutsu.com and point1tactics.com and ravenwinglimited.com (point1tactics.com refuses automated requests with a 406 error; ask the user for the text) (added 2026-11-26 with the user's approval). YouTube is
 blocked, and a video's content cannot be read in any case: ask the user to describe what it shows. To read another site, call
 `get_environment`, then `update_environment` with `add_allowed_hosts` (the user approves a card).
 

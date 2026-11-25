@@ -384,12 +384,26 @@ Scoring: TIME STANDARDS (as printed)
   {
     id: 'imported-raven-wing', name: 'Raven Wing Limited Patch Standards', category: 'Reload',
     description: 'Two stages combining a close reload test and rapid transitions across 7-, 15-, and 25-yard targets.',
-    courseOfFire: `String 1 · Unkindness: At 5 yards, draw and fire 2 rounds into the A-zone and 2 rounds into the head box. Perform a slide-lock reload, then fire 2 rounds into the head box and 2 rounds into the A-zone. Par: 4.50 seconds.
+    courseOfFire: `String 1 · Unkindness:
+1. Start at 5 yards with the handgun holstered.
+2. On the timer's signal, draw and fire 2 rounds into the body A-zone, then 2 rounds into the head A-zone.
+3. Perform an in-battery or slide-lock reload.
+4. Fire 2 rounds into the head A-zone, then 2 rounds into the body A-zone.
 
-String 2 · Treachery: Set three targets at 7 yards, 15 yards on the left, and 25 yards on the right. From the draw, fire 2 A-zone rounds on each target in any order, but do not begin on the 7-yard target. Par: 3.75 seconds.
+String 2 · Treachery:
+1. Start at the firing position with the handgun holstered, and stay standing still for the whole string.
+2. On the timer's signal, draw and fire 2 rounds into the body A-zone of each target, in any order, but do not engage T1 first.
 
-Scoring: Each stage must be completed within its par time with every required hit in the specified scoring area.`,
-    distanceYards: 25, rounds: 14, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'raven-wing-standards', source: 'Raven Wing',
+Scoring: FORMAT
+• Pass/Fail using each stage's par time
+
+STAGE PAR TIMES
+• Unkindness: 4.50 seconds
+• Treachery: 3.75 seconds
+
+COURSE RULES
+• To earn the patch, both standards must be shot in person and witnessed by at least one Raven Wing member; video submissions do not qualify`,
+    distanceYards: 25, rounds: 14, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', sourceUrl: 'https://www.ravenwinglimited.com/standards', source: 'Raven Wing',
     loadout: [
       { title: 'Unkindness', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Magazine 2', rounds: 4 }] },
       { title: 'Treachery', magazines: [{ label: 'Magazine', rounds: 6 }] },

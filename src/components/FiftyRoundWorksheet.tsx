@@ -864,8 +864,8 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     minimumPasses: 2,
     requirement: 'Pass both stages within their par times with all required hits.',
     stages: [
-      { par: 4.50, label: 'Unkindness · 5 yd · Body/head · Reload · Head/body' },
-      { par: 3.75, label: 'Treachery · 7, 15, and 25 yd · 2 A-zone each' },
+      { par: 4.50, label: '5 yd · Body/head · Reload · Head/body' },
+      { par: 3.75, label: '7, 15 and 25 yd · 2 A-zone each' },
     ],
   },
 };
@@ -936,7 +936,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
             ))}
           </View>
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier ? 'Par times below include the selected tier\'s added time. Every shot must hit its target.' : handicaps ? `Enter each stage's raw time; the app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. Every required hit must land in its specified scoring area.` : 'Enter the adjusted time for each stage after applying the equipment and reload adjustments listed above. Every required hit must land in its specified scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier ? 'Par times below include the selected tier\'s added time. Every shot must hit its target.' : handicaps ? `Enter each stage's raw time; the app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. Every required hit must land in its specified scoring area.` : 'Enter the time for each stage. Every required hit must land in its specified scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
       {strings.map((string, index) => {
@@ -954,7 +954,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
               <CompactMagazineLoadout group={string.loadout} />
             </View>
             <View style={styles.inlineScoreArea}>
-              <WorksheetField label={tier || handicaps ? 'Raw time (seconds)' : 'Adjusted time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
+              <WorksheetField label={tier || handicaps ? 'Raw time (seconds)' : 'Time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
               <View style={styles.stageMetrics}>
                 <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} SEC</Text>
                 {handicaps && time > 0 && handicapFor(index) > 0 ? <Text style={styles.stageMetric}>ADJUSTED {time.toFixed(2)} SEC</Text> : null}
@@ -967,12 +967,12 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
       <Card style={styles.totalsCard}>
         <Text style={styles.totalsTitle}>Standard results</Text>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Stages passed</Text><Text style={styles.totalValue}>{passedStages} / {stages.length}</Text></View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>{tier ? 'Combined raw time' : 'Combined adjusted time'}</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>{tier ? 'Combined raw time' : handicaps ? 'Combined adjusted time' : 'Combined time'}</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall result</Text><Text style={!complete ? styles.totalValue : overallPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : overallPassed ? 'PASS' : 'NEEDS WORK'}</Text></View>
       </Card>
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
-      {!complete && !saved ? <Text style={styles.footerHint}>{tier ? 'Enter a raw time for every string.' : 'Enter an adjusted time for every stage.'}</Text> : null}
+      {!complete && !saved ? <Text style={styles.footerHint}>{tier ? 'Enter a raw time for every string.' : handicaps ? 'Enter a raw time for every stage.' : 'Enter a time for every stage.'}</Text> : null}
       <PrimaryButton disabled={!complete} label="Save standard" onPress={() => { onSave({
         drillId: drill.id,
         timeSeconds: totalTime,
