@@ -126,7 +126,7 @@ Performance classifications: Expert 5.50+ · Advanced 4.50–5.49 · Intermediat
 String 2 · Stage 2:
 1. Start at 3 yards with the handgun concealed and an approved hand position. Do not prep the garment.
 2. On the signal, draw from concealment and move backward while firing 2 shots into the USPSA A-zone.
-3. Reload, then fire 1 shot into the 3×5-inch target.
+3. Reload, then fire 1 shot into the 3×5-inch target. Keep moving backward until the reload is complete.
 
 String 3 · Stage 3:
 1. Start at 5 yards with the handgun concealed and an approved hand position. Do not prep the garment.
@@ -159,12 +159,16 @@ STAGE PAR TIMES
 
 COURSE RULES
 • Two mulligans are allowed at each stage
-• Two make-up attempts are allowed per course of fire
+• Two make-up attempts are allowed for the whole course
+
+MAGAZINES
+• Main magazine 13 rounds, spare magazine 5 rounds (18 rounds total)
 
 EQUIPMENT ADJUSTMENTS
-• Competition holster without retention: add 0.20 seconds
-• ALS + SLS holster: subtract 0.20 seconds
-• ALS-only holster: no adjustment
+• The standards are shot from concealment; if you must shoot from an OWB holster, adjust your time:
+• OWB holster without retention: add 0.20 seconds
+• ALS-only holster: add 0.10 seconds
+• ALS + SLS holster: no adjustment
 • Reload not performed from concealment: add 0.20 seconds`,
     distanceYards: 15, rounds: 18, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'j3-pistol-standards', source: 'J3 Tactical',
     loadout: [
