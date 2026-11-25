@@ -758,6 +758,20 @@ function DrillDetail({
           )}
           {resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
+              {/* Drills show a picture of each printable target above its button (user, 2026-11-26); tapping a picture opens that file. */}
+              {drill.collection === 'Drill' && [resource, ...extraResources].some((item) => item.preview) ? (
+                <View style={styles.previewRow}>
+                  {[resource, ...extraResources].filter((item) => item.preview).map((item, index, all) => {
+                    // a fixed height and the page's own shape for the width, so the pictures sit side by side without stretching
+                    const height = all.length > 1 ? 150 : 210;
+                    return (
+                      <Pressable key={item.id} onPress={() => openTrainingResource(item)}>
+                        <Image resizeMode="contain" source={item.preview!} style={[styles.previewImage, { height, width: Math.round(height * (item.previewAspect ?? 1.29)) }]} />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : null}
               {/* Drills name each printable file on its button (user, 2026-11-26: a drill page is the course of fire and its printable target). */}
               <SecondaryButton label={isClassifier ? 'Open the official stage brief (PDF)' : drill.collection === 'Drill' ? `Open ${resource.title} (${resource.fileType})` : `Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
               {extraResources.map((extra) => (
@@ -1326,6 +1340,8 @@ const styles = StyleSheet.create({
   tabItem: { alignItems: 'center', flex: 1, gap: 3 },
   tabLabel: { color: colors.muted, fontSize: 10, fontWeight: '700' },
   tabLabelActive: { color: colors.accent },
+  previewRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 10, justifyContent: 'center' },
+  previewImage: { backgroundColor: colors.white, borderColor: colors.border, borderRadius: 6, borderWidth: 1 },
   resourceAction: { gap: 9, marginTop: 12 },
   sourceText: { color: colors.muted, fontSize: 10, textAlign: 'center' },
   detailSourceText: { color: colors.muted, fontSize: 11, marginTop: 12 },

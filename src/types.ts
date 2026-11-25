@@ -56,6 +56,9 @@ export type TrainingResource = {
   kind: 'Drill' | 'Standard' | 'Target' | 'Packet' | 'Scorecard';
   fileType: 'PDF' | 'DOCX' | 'XLSX' | 'PNG';
   asset: number;
+  // a picture of the first page, shown above the button on drill pages (width / height in previewAspect)
+  preview?: number;
+  previewAspect?: number;
 };
 
 export type TrainingSession = {
