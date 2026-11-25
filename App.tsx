@@ -781,10 +781,8 @@ function DrillDetail({
               ) : null}
               <SectionTitle title="Course of fire & loadout" />
               {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
-              {interactiveTrexAssessments.includes(drill.id) ? (
-                ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id)
-                  ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
-                  : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
+              {interactiveTrexAssessments.includes(drill.id) && ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id) ? (
+                <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
               ) : pairedCourse.strings.map((string, index) => (
                   <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>
                     <View style={styles.stringCourseContent}>
@@ -794,6 +792,10 @@ function DrillDetail({
                     <CompactMagazineLoadout group={string.loadout} />
                   </Card>
                 ))}
+              {/* Hit-factor entries use the classifier scorecard below the course (user, 2026-11-26: one scorecard for USPSA-style scoring). */}
+              {interactiveTrexAssessments.includes(drill.id) && !['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id)
+                ? <View style={styles.scoringCardGap}><InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
+                : null}
             </>
           ) : (
             <>

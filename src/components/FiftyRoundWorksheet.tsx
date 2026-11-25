@@ -420,11 +420,12 @@ const assessmentGuidance: Record<string, {
 export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
   const config = configFor(drill);
   const guidance = assessmentGuidance[drill.id];
-  // Classifier scorecards: an empty A box fills itself in as the rounds minus C, D and M. NS and PEN never count toward the rounds.
-  const startEntries = () => initialEntries(config.stages).map((entry) => config.classifier ? { ...entry, a: '' } : entry);
-  const startEnd = (): Entry => ({ time: '', a: config.classifier ? '' : String(config.totalRounds), c: '', d: '', m: '', ns: '', pen: '' });
+  // One scorecard for every hit-factor entry (user, 2026-11-26): an empty A box fills itself in as the rounds minus C, D and M. NS and
+  // PEN never count toward the rounds. Division, power factor and the HHF card are for USPSA classifiers only.
+  const startEntries = () => initialEntries(config.stages).map((entry) => ({ ...entry, a: '' }));
+  const startEnd = (): Entry => ({ time: '', a: '', c: '', d: '', m: '', ns: '', pen: '' });
   const autoA = (entry: Entry, rounds: number) => Math.max(0, rounds - numberOf(entry.c) - numberOf(entry.d) - numberOf(entry.m));
-  const isAuto = (entry: Entry) => Boolean(config.classifier) && entry.a.trim() === '';
+  const isAuto = (entry: Entry) => entry.a.trim() === '';
   const aOf = (entry: Entry, rounds: number) => isAuto(entry) ? autoA(entry, rounds) : numberOf(entry.a);
   const shownZone = (entry: Entry, zone: 'a' | 'c' | 'd' | 'm', rounds: number) => zone === 'a' && isAuto(entry) ? String(autoA(entry, rounds)) : entry[zone];
   const [entries, setEntries] = useState<Entry[]>(startEntries);
@@ -526,7 +527,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
 
   const chooseScoreMode = (mode: 'String by string' | 'End of course') => {
     if (mode === 'End of course') {
-      setEndScore({ time: '', a: config.classifier ? '' : String(stringTotals.a), c: stringTotals.c ? String(stringTotals.c) : '', d: stringTotals.d ? String(stringTotals.d) : '', m: stringTotals.m ? String(stringTotals.m) : '', ns: stringTotals.ns ? String(stringTotals.ns) : '', pen: stringTotals.pen ? String(stringTotals.pen) : '' });
+      setEndScore({ time: '', a: '', c: stringTotals.c ? String(stringTotals.c) : '', d: stringTotals.d ? String(stringTotals.d) : '', m: stringTotals.m ? String(stringTotals.m) : '', ns: stringTotals.ns ? String(stringTotals.ns) : '', pen: stringTotals.pen ? String(stringTotals.pen) : '' });
     }
     setScoreMode(mode);
   };
@@ -637,16 +638,18 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   );
   const multiString = config.stages.length > 1;
 
-  if (config.classifier) {
+  {
     return (
       <View style={styles.inlineWorksheet}>
         <Card style={styles.scorecardCard}>
           <Text style={styles.totalsTitle}>Scorecard</Text>
-          <View style={styles.dropdownRow}>
-            <Dropdown label="Division" value={division} options={[...classifierDivisions]} onChange={(option) => updateClassifierSettings(option, hhfs)} />
-            <Dropdown label="Power factor" value={powerFactor} options={majorAllowed ? ['Major', 'Minor'] : ['Minor']} onChange={(option) => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option as PowerFactor })} />
-          </View>
-          <Text style={styles.scoreModeHint}>{majorAllowed ? '' : `${division} scores minor only. `}Points: A {values.a} · C {values.c} · D {values.d}.</Text>
+          {config.classifier ? (
+            <View style={styles.dropdownRow}>
+              <Dropdown label="Division" value={division} options={[...classifierDivisions]} onChange={(option) => updateClassifierSettings(option, hhfs)} />
+              <Dropdown label="Power factor" value={powerFactor} options={majorAllowed ? ['Major', 'Minor'] : ['Minor']} onChange={(option) => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option as PowerFactor })} />
+            </View>
+          ) : null}
+          <Text style={styles.scoreModeHint}>{config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A {values.a} · C {values.c} · D {values.d} · M {values.m < 0 ? `−${-values.m}` : values.m}{config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}{config.proceduralPenalty ? ` · PEN −${config.proceduralPenalty}` : ''}. Leave A empty: it fills itself in.</Text>
           {multiString ? (
             <>
               <Text style={styles.guidanceHeading}>How do you want to score?</Text>
@@ -699,81 +702,6 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
       </View>
     );
   }
-
-  return (
-    <View style={styles.inlineWorksheet}>
-      {config.stages.length > 1 ? (
-        <Card style={styles.scoreModeCard}>
-          <Text style={styles.scoreModeTitle}>How do you want to score?</Text>
-          <View style={styles.scoreModeRow}>
-            {(['String by string', 'End of course'] as const).map((mode) => (
-              <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
-            ))}
-          </View>
-          <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.{config.proceduralPenalty ? ' NS (each hit on a no-shoot) and PEN (each procedural penalty) are −10 each and do not count toward a string’s rounds.' : ''}</Text>
-        </Card>
-      ) : null}
-      {strings.map((string, index) => {
-        const stage = config.stages[index]!;
-        const row = calculated[index]!;
-        const entry = entries[index]!;
-        const roundMismatch = row.shots !== stage.rounds;
-        return (
-          <Card key={`${string.title}-${index}`} style={styles.inlineStageCard}>
-            <View style={styles.inlineCourseRow}>
-              <View style={styles.inlineCourseContent}>
-                <Text style={styles.inlineStringTitle}>{string.title}</Text>
-                <Text style={styles.inlineInstructions}>{string.instructions}</Text>
-              </View>
-              <CompactMagazineLoadout group={string.loadout} />
-            </View>
-            <View style={styles.inlineScoreArea}>
-              <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
-              {scoreMode === 'String by string' ? (
-                <>
-                  <View style={styles.zoneRow}>
-                    {(['a', 'c', 'd', 'm'] as const).map((zone) => (
-                      <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, stage.rounds)} onChangeText={(value) => update(index, zone, value)} />
-                    ))}
-                    {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={entry.ns} onChangeText={(value) => update(index, 'ns', value)} /> : null}
-                    {config.proceduralPenalty ? <WorksheetField compact label="PEN" placeholder="0" value={entry.pen} onChangeText={(value) => update(index, 'pen', value)} /> : null}
-                  </View>
-                  <View style={styles.stageMetrics}>
-                    <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} {config.countLabel ?? 'shots'}</Text>
-                    <Text style={styles.stageMetric}>{row.points} pts</Text>
-                    <Text style={styles.stageMetric}>HF {row.timeSeconds ? row.hitFactor.toFixed(3) : '—'}</Text>
-                  </View>
-                  {roundMismatch ? <Text style={styles.warningText}>Zone entries must total {stage.rounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
-                </>
-              ) : <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text>}
-            </View>
-          </Card>
-        );
-      })}
-
-      {scoreMode === 'End of course' ? (
-        <Card style={styles.endScoreCard}>
-          <Text style={styles.totalsTitle}>Score all {config.totalRounds} rounds</Text>
-          <Text style={styles.scoreModeHint}>Enter the combined scoring-zone totals from all strings.</Text>
-          <View style={styles.zoneRow}>
-            {(['a', 'c', 'd', 'm'] as const).map((zone) => (
-              <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={shownZone(endScore, zone, config.totalRounds)} onChangeText={(value) => setEndScore((current) => ({ ...current, [zone]: value }))} />
-            ))}
-            {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={endScore.ns} onChangeText={(value) => setEndScore((current) => ({ ...current, ns: value }))} /> : null}
-            {config.proceduralPenalty ? <WorksheetField compact label="PEN" placeholder="0" value={endScore.pen} onChangeText={(value) => setEndScore((current) => ({ ...current, pen: value }))} /> : null}
-          </View>
-          <View style={styles.stageMetrics}>
-            <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? 'shots'}</Text>
-            <Text style={styles.stageMetric}>{totals.points} pts</Text>
-            <Text style={styles.stageMetric}>HF {totals.time ? overallHitFactor.toFixed(3) : '—'}</Text>
-          </View>
-          {endShots !== config.totalRounds ? <Text style={styles.warningText}>Zone entries must total {config.totalRounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
-        </Card>
-      ) : null}
-
-      {resultCards}
-    </View>
-  );
 }
 
 type ParTimeStandard = {

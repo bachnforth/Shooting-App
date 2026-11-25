@@ -6,8 +6,8 @@
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
 > AP Standards, J3, P1T Elite, Raven Wing and Norstar Tier 1 are approved; PMM Warm-Up was removed; IBX Pistol Standard is in review.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 310; current script
-`appjs/static/js/web/index-0a5d160bd77325b50ee9369901c5fda3.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 311; current script
+`appjs/static/js/web/index-1f4dc37ea26295fa7f77e8bc256550a9.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
