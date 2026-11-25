@@ -300,6 +300,17 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All paper targets are 5 feet high at the shoulders. The hard cover on T3 reaches up to the center of the A zone. On T1 and T4 the hard-cover line runs from the top of the shoulder to the top of the hip. On T2 the hard cover reaches the edges of the A zone.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
+  '99-62': {
+    description: 'USPSA classifier 99-62. A 6-round, 30-point Comstock stage fired from a box at one USPSA target and four pepper poppers.',
+    rounds: 6,
+    points: 30,
+    bestHits: 2,
+    category: 'Speed',
+    courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1 and PP1 through PP4.',
+    startPosition: 'Handgun: standing in Box A facing the targets, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
+    setupNotes: 'T1 is 5 feet high at the shoulders.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 6 }] }],
+  },
   '99-10': {
     description: 'USPSA classifier 99-10. A 12-round, 60-point Comstock stage fired from two boxes at six USPSA targets in a stepped V, three engaged from each box.',
     rounds: 12,
