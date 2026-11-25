@@ -120,6 +120,9 @@ Status key: `[ ]` open, `[~]` shown, awaiting decision, `[x]` done, `[-]` keep a
   Options (details and a stage-by-stage table in `SESSION_HANDOVER.md`): A, follow the brief (recommended; removes the user-picked lines on
   20-02, 24-08, 24-09, and maybe 06-03); B, keep what is approved and add no new ones; C, lines everywhere with a user-picked point.
 
+### Category
+- [ ] **D18. Remove the classifier "category"?** (Opened 2026-11-25 by the user while reviewing 99-28; on hold until the user comes back to it.) Each classifier entry carries a category (Speed, Accuracy or Movement; today 23 Speed, 22 Accuracy, 4 Movement, the rest defaulting to Movement). The user notes every classifier is really speed AND accuracy, so the label may be meaningless. Where it shows: the classifier page's pill shows Static/Dynamic instead, so the category mainly picks the list icon and the category filter on the general drill lists. Do not change anything until the user decides. New 99-series entries keep setting one (99-08 Accuracy, 99-11 Speed, 99-12 Accuracy, 99-13 Accuracy, 99-19 Accuracy, 99-28 Speed) so they match the rest until then.
+
 ## Not changed, noted for the record
 - 25-06: the brief's page 5 caption says "T4 & T5 & T6 Stack with No Shoot" but its build diagram and prop list (8 targets: 7
   scoring plus 1 no-shoot) put hard covers on T5, T6 and T7 and one no-shoot on the T1/T2 stack. The app follows the diagram

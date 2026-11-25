@@ -79,11 +79,13 @@ is now settled. Build them one at a time in the order above (or as the user asks
 
 ## Open items
 1. NEXT: the 11 99-series classifiers above.
-2. D8 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): History page label "drills trained" vs "stages and drills". The user kept it open: they
+2. D18 (`CLASSIFIER_CONSISTENCY_REVIEW.md`, opened 2026-11-25): the user may remove the classifier "category" (Speed/Accuracy/
+   Movement), since every classifier is both speed and accuracy. On hold: do not act until the user brings it up.
+3. D8 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): History page label "drills trained" vs "stages and drills". The user kept it open: they
    are unsure the History summary is worth keeping. Ideas offered (not chosen): classifier standing with an unofficial estimated class,
    recent A-zone rate with a trend arrow, results grouped by stage or drill with latest/best/trend, filters by gun or type. Do not act
    until the user brings it up.
-3. Other app sections (after the classifiers): multi-stage standards awaiting review (AP, J3, P1T Elite, Raven Wing, PMM Warm-Up), IBX
+4. Other app sections (after the classifiers): multi-stage standards awaiting review (AP, J3, P1T Elite, Raven Wing, PMM Warm-Up), IBX
    Pistol Standard, Manzano 7-7-14 and Mongolian drills; not started: BAER, Wilson 5x5 (drawing and scorecard), Three Sevens, Triple Ten,
    18 skill builders.
 
