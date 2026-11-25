@@ -4,10 +4,10 @@
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/99-series-classifiers-hs50ib.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
-> AP Standards, J3, P1T Elite, Raven Wing and Norstar Tier 1 are approved; IBX Pistol Standard is approved; PMM Warm-Up was removed; next is Manzano Tactical 7-7-14 Drill.
+> AP, J3, P1T Elite, Raven Wing, Norstar Tier 1 and IBX are approved; PMM Warm-Up and Manzano 7-7-14 were removed; next is the Mongolian Drill.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 311; current script
-`appjs/static/js/web/index-1f4dc37ea26295fa7f77e8bc256550a9.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 312; current script
+`appjs/static/js/web/index-963e17e1247570de2989da210114059e.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -38,8 +38,8 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
     redrawn with the A6 and A4 cards on a USPSA target plus a "Target (enlarged)" panel (`s_norstar_tier_one.py`).
   - PMM Warm-Up: removed from the app by the user (files kept in the repo, unlinked).
   - [x] IBX Pistol Standard: approved (PDF source, J3 layout, redrawn with stacked-barrel barricades `s_ibx_pistol_standard.py`).
-  - [ ] NEXT: Manzano
-    Tactical 7-7-14 Drill (the user was adding page 2 to its PDF), Monsoon Tactical Mongolian Drill.
+  - Manzano Tactical 7-7-14 Drill: removed from the app by the user (PDF kept in the repo, unlinked).
+  - [ ] NEXT: Monsoon Tactical Mongolian Drill.
 
 ## How to review a standard (the pattern used for AP and J3)
 1. Find the entry in `src/data/importedDrills.ts` (id `imported-...`; course text, scoring section after "Scoring:", loadouts), its
@@ -58,7 +58,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
 6. Check, publish, send the source and drawing, log `[~]` in the tracker; `[x]` only after "approved", and add it to `HANDOVER.md`.
 
 ## Open items
-1. NEXT: Manzano Tactical 7-7-14 Drill (the user was adding page 2 to its PDF), then Monsoon Tactical Mongolian Drill.
+1. NEXT: Monsoon Tactical Mongolian Drill.
 2. D18 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): the user may remove the classifier "category". On hold until the user brings it up.
 3. D8 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): History page label / whether the History summary is worth keeping. On hold.
 4. Not started: BAER, Wilson 5x5 (drawing and scorecard), Three Sevens, Triple Ten, 18 skill builders.

@@ -188,24 +188,6 @@ EQUIPMENT ADJUSTMENTS
     ],
   },
   {
-    id: 'imported-manzano-7714', name: 'Manzano Tactical 7-7-14 Drill', category: 'Reload',
-    description: 'Fourteen rounds at 7 yards with a reload and a transition from body zones to head boxes.',
-    courseOfFire: `String 1:
-1. From the holster at 7 yards, fire 5 rounds into the left A-zone target.
-2. Fire 5 rounds into the right A-zone target.
-3. Reload.
-4. Fire 2 rounds into the right head-zone target.
-5. Fire 2 rounds into the left head-zone target.
-
-Scoring: PERFORMANCE STANDARD
-• Complete the drill in less than 7 seconds`,
-    distanceYards: 7, rounds: 14, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'manzano-seven', source: 'Manzano Tactical',
-    loadout: [{
-      title: 'Course loadout',
-      magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 4 }],
-    }],
-  },
-  {
     id: 'imported-mongolian', name: 'Monsoon Tactical Mongolian Drill', category: 'Reload',
     description: 'A 15-round draw-and-reload drill on the target circle at 10 yards.',
     courseOfFire: `String 1:
@@ -652,7 +634,6 @@ ASSESSMENT STANDARD
 const printableTargetIds = new Set([
   'imported-baer-standard',
   'imported-ibx-cold-start',
-  'imported-manzano-7714',
   'imported-mongolian',
   'imported-norstar-tier-one',
   'imported-p1t-cold-v2',

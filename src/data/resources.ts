@@ -12,7 +12,6 @@ export const trainingResources: TrainingResource[] = [
   { id: 'wilson-5x5', title: 'Wilson 5x5 Skill Test', publisher: 'Bill Wilson', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/Wilson/Wilson-5x5-printable.pdf') },
   { id: 'ibx-standard', title: 'IBX Pistol Standard', publisher: 'IBX Tactical', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/IBX/IBX Pistol Standard.pdf') },
   { id: 'manzano-c-zone', title: '25-Yard C-Zone Target', publisher: 'Manzano Tactical', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Manzano Tactical/25 yard C-zone.pdf') },
-  { id: 'manzano-seven', title: '7-7-14 Headbox Target', publisher: 'Manzano Tactical', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/Manzano Tactical/7-7-14 Headbox.pdf') },
   { id: 'manzano-a-zone', title: 'A-Zone Target', publisher: 'Manzano Tactical', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Manzano Tactical/A Zone.pdf') },
   { id: 'manzano-cold', title: 'Cold Standards Scorecard', publisher: 'Manzano Tactical', kind: 'Scorecard', fileType: 'PDF', asset: require('../../assets/resources/Manzano Tactical/COLD STANDARDS.pdf') },
   { id: 'mongolian', title: 'Mongolian Drill', publisher: 'Monsoon Tactical', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/Monsoon/Mongolian-Drill-v2.pdf') },
