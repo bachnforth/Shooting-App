@@ -190,19 +190,23 @@ EQUIPMENT ADJUSTMENTS
   {
     id: 'imported-manzano-7714', name: 'Manzano Tactical 7-7-14 Drill', category: 'Reload',
     description: 'Fourteen rounds at 7 yards with a reload and a transition from body zones to head boxes.',
-    courseOfFire: `String 1:
-1. From the holster at 7 yards, fire 5 rounds into the left A-zone target.
-2. Fire 5 rounds into the right A-zone target.
-3. Reload.
-4. Fire 2 rounds into the right head-zone target.
-5. Fire 2 rounds into the left head-zone target.
+    courseOfFire: `Targets: two A-zone targets (left and right) and the head-zone sheet with its two head boxes (left and right).
 
-Scoring: PERFORMANCE STANDARD
-• Complete the drill in less than 7 seconds`,
-    distanceYards: 7, rounds: 14, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'manzano-seven', source: 'Manzano Tactical',
+String 1:
+1. Start at 7 yards with the handgun holstered.
+2. On the signal, draw and fire 5 rounds into the left A-zone target.
+3. Fire 5 rounds into the right A-zone target.
+4. Reload.
+5. Fire 2 rounds into the right head-zone target.
+6. Fire 2 rounds into the left head-zone target.
+
+Scoring: STANDARD
+• Finish in less than 7 seconds`,
+    distanceYards: 7, rounds: 14, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'manzano-seven', extraResourceIds: ['manzano-a-zone'], source: 'Manzano Tactical',
     loadout: [{
       title: 'Course loadout',
-      magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 4 }],
+      note: '9 in the magazine plus 1 in the chamber; the reload holds at least 4.',
+      magazines: [{ label: 'In gun', rounds: 10 }, { label: 'Reload', rounds: 4 }],
     }],
   },
   {

@@ -18,6 +18,8 @@ export type Drill = {
   targetFormat?: TargetFormat;
   skillArea?: SkillArea;
   resourceId?: string;
+  // further printable files for the same entry (e.g. a drill that needs two different targets), each with its own button
+  extraResourceIds?: string[];
   source?: string;
   sourceUrl?: string;
   stageNumber?: string;

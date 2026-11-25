@@ -688,6 +688,7 @@ function DrillDetail({
   const divisionBests = bestsByDivision(sessions, drill);
   const isClassifier = drill.collection === 'Classifier';
   const resource = [...trainingResources, ...classifierResources].find((item) => item.id === drill.resourceId);
+  const extraResources = (drill.extraResourceIds ?? []).map((id) => trainingResources.find((item) => item.id === id)).filter((item): item is TrainingResource => Boolean(item));
   const pairedCourse = pairCourseStringsWithLoadouts(drill);
   const displayedLoadout: NonNullable<Drill['loadout']> = drill.loadout ?? [{
     magazines: [{
@@ -729,7 +730,11 @@ function DrillDetail({
           )}
           {resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
-              <SecondaryButton label={isClassifier ? 'Open the official stage brief (PDF)' : `Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
+              {/* Drills name each printable file on its button (user, 2026-11-26: a drill page is the course of fire and its printable target). */}
+              <SecondaryButton label={isClassifier ? 'Open the official stage brief (PDF)' : drill.collection === 'Drill' ? `Open ${resource.title} (${resource.fileType})` : `Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
+              {extraResources.map((extra) => (
+                <SecondaryButton key={extra.id} label={`Open ${extra.title} (${extra.fileType})`} onPress={() => openTrainingResource(extra)} />
+              ))}
               <Text style={styles.sourceText}>Source: {resource.publisher}</Text>
             </View>
           ) : drill.sourceUrl ? (
@@ -832,8 +837,8 @@ function pairCourseStringsWithLoadouts(drill: Drill) {
     strings: numberedStrings.map((paragraph, index) => {
       const separator = paragraph.indexOf(':');
       return {
-        // A classifier or standard fired as one string is headed "Course of fire" rather than "String 1".
-        title: (drill.collection === 'Classifier' || drill.collection === 'Standard') && numberedStrings.length === 1 ? 'Course of fire' : separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
+        // A classifier, standard or drill fired as one string is headed "Course of fire" rather than "String 1".
+        title: (drill.collection === 'Classifier' || drill.collection === 'Standard' || drill.collection === 'Drill') && numberedStrings.length === 1 ? 'Course of fire' : separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
         instructions: separator >= 0 ? paragraph.slice(separator + 1).trim() : paragraph,
         loadout: drill.loadout![index] as NonNullable<Drill['loadout']>[number],
       };
