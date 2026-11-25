@@ -293,7 +293,7 @@ MOVEMENT LIMIT: Do not engage any shape closer than 3 yards. Once you reach 3 ya
 
     Scoring: PERFORMANCE STANDARDS
 • Expert: 8 seconds
-• Pass: 11.5 seconds`,
+• Pass: 11.5 seconds and under`,
     distanceYards: 7, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 'p1t-cold-final', timeLevels: [{ label: 'Expert', atMost: 8 }, { label: 'Pass', atMost: 11.5 }, { label: 'Not passed' }], source: 'P1T',
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Inserted', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
   },
@@ -308,7 +308,7 @@ MOVEMENT LIMIT: Do not engage any shape closer than 3 yards. Once you reach 3 ya
 
 Scoring: PERFORMANCE STANDARDS
 • Expert: 8 seconds
-• Pass: 11.5 seconds`,
+• Pass: 11.5 seconds and under`,
     distanceYards: 3, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 'p1t-cold-v2', timeLevels: [{ label: 'Expert', atMost: 8 }, { label: 'Pass', atMost: 11.5 }, { label: 'Not passed' }], source: 'P1T',
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Inserted', rounds: 6 }, { label: 'Reload', rounds: 'Full' }] }],
   },
