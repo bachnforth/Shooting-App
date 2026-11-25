@@ -1,14 +1,21 @@
 import { Drill } from '../types';
 
-const source = 'Practical Shooting Training source handover';
+const source = 'Practical Shooting Training (Ben Stoeger & Joel Park)';
 
 const catalog: Drill[] = [
   {
     id: 'skill-accelerator', name: 'Accelerator', category: 'Accuracy', skillArea: 'Vision',
-    description: 'Practice changing the amount of visual confirmation as target difficulty changes.',
-    courseOfFire: 'Place targets at 7, 15, and 25 yards with minimal lateral transition. Engage each target with 2 rounds, reload, then re-engage each target with 2 rounds. Use the visual patience each distance requires.',
-    distanceYards: 25, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
+    description: 'Learn to use a different aiming scheme for each distance.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each target.
+3. Reload.
+4. Fire 2 more rounds at each target.
+
+Scoring: PAR TIME
+• 8 seconds`,
+    distanceYards: 25, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source, timeStandards: [{ label: 'Par time', seconds: 8 }],
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
   {
     id: 'skill-transition-entry-exit', name: 'Transition Exit / Entry', category: 'Speed', skillArea: 'Transitions',

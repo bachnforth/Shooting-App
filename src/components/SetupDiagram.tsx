@@ -30,6 +30,10 @@ const guide = (x: number, y: number, length: number): DiagramElement => ({ kind:
 const text = (x: number, y: number, label: string): DiagramElement => ({ kind: 'text', x, y, label });
 
 const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note?: string }> = {
+  'skill-accelerator': {
+    asset: require('../../assets/ui/skill-accelerator-setup.png'),
+    aspectRatio: 0.767,
+  },
   'imported-wilson-5x5': {
     asset: require('../../assets/ui/wilson-5x5-setup.png'),
     aspectRatio: 0.742,
@@ -358,14 +362,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
 const trexUspsaTarget = require('../../assets/ui/uspsa-target-trex-standard.png');
 
 const diagrams: Record<string, Diagram> = {
-  'skill-accelerator': {
-    note: 'Targets are nearly in line; distance creates the difficulty change.',
-    elements: [
-      guide(63, 30, 116), guide(50, 48, 78), guide(37, 67, 38),
-      target(63, 18, '25 yd'), target(50, 36, '15 yd'), target(37, 55, '7 yd'),
-      line(50, 84, 32, 0, 'Start line'),
-    ],
-  },
   'skill-transition-entry-exit': {
     note: 'Two targets approximately 3 yards apart at a 10-yard shooting distance.',
     elements: [target(28, 26, 'T1'), target(72, 26, 'T2'), line(35, 48, 30, 0, '3 yd'), position(50, 80, '10 yd')],

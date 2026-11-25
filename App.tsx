@@ -881,8 +881,8 @@ function pairCourseStringsWithLoadouts(drill: Drill) {
     strings: numberedStrings.map((paragraph, index) => {
       const separator = paragraph.indexOf(':');
       return {
-        // A classifier, standard or drill fired as one string is headed "Course of fire" rather than "String 1".
-        title: (drill.collection === 'Classifier' || drill.collection === 'Standard' || drill.collection === 'Drill') && numberedStrings.length === 1 ? 'Course of fire' : separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
+        // A classifier, standard, drill or skill builder fired as one string is headed "Course of fire" rather than "String 1".
+        title: (drill.collection === 'Classifier' || drill.collection === 'Standard' || drill.collection === 'Drill' || drill.collection === 'Skill Builder') && numberedStrings.length === 1 ? 'Course of fire' : separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
         instructions: separator >= 0 ? paragraph.slice(separator + 1).trim() : paragraph,
         loadout: drill.loadout![index] as NonNullable<Drill['loadout']>[number],
       };
@@ -918,7 +918,8 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
 
   if (!drill) return null;
   // Drills (user, 2026-11-26): total time and misses only, judged against the drill's printed time standard when it has one.
-  const isDrill = drill.collection === 'Drill';
+  // Skill builders log a result the same way (user, 2026-11-25: they follow the drill pattern).
+  const isDrill = drill.collection === 'Drill' || drill.collection === 'Skill Builder';
   const missCount = Math.max(0, Math.floor(Number(drillMisses) || 0));
   const standard = drill.timeStandards?.[standardIndex];
   const drillTime = Number(time) || 0;
