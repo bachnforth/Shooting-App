@@ -42,7 +42,7 @@ Last updated: 2026-10-05
 
 ### Multi-stage standards
 
-- [~] AP Standards
+- [x] AP Standards
 - [~] J3 Tactical Pistol Standards
 - [~] P1T Elite Performance Standards
 - [~] Raven Wing Limited Patch Standards
@@ -667,3 +667,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-26: User approved CM 99-62 Bang and Clang as built (review copy version 288). All 63 classifiers are now built and approved.
 - 2026-11-26: Standards review started (user: "go through the standards one by one"). AP Standards, per user: (1) each target takes both body and head shots (user's choice over a body-target/head-target reading); String 1 unchanged, String 2 rewritten to match ("engage each target's body with 3 rounds while moving", then "each target's head box with 3 rounds" static at 10 yd; was "the two target bodies with 6 rounds total" / "the two head boxes with 6 rounds total"); (2) setup drawing redrawn in the classifier style (`tools/setup-graphics/s_ap_standards.py`): T1 and T2 shoulder to shoulder, the 10 yd and 25 yd lines, arrows for 10 yd, 15 yd and 25 yd as printed, gray guides (replaces the old flat drawing with an amber dashed line and targets apart). Interpretations: the firing positions drawn as 6 ft lines centered on the centerline; no target height in the brief, standard 5 ft art, no height written. Setup note now only "The targets may be placed shoulder to shoulder." (the rest is on the drawing or in the course). Aspect ratio 1.5 to 1.031. Review copy version 289; checked in a phone-sized browser. Still in review.
 - 2026-11-26: AP Standards per user (from the course video, which this session could not open): each string uses its own target. String 1 is shot on T1 (body 3, head 3, reload, head 3, body 3) and String 2 on T2 (body 6 moving, reload, head 6 static at 10 yd). Course text and the scoring line rewritten ("2 USPSA targets, one per string (T1 for String 1, T2 for String 2); best 6 hits on each target's body and best 6 on its head box"). This replaces the earlier "each target body and head" wording. Drawing unchanged. Review copy version 290. Still in review.
+- 2026-11-26: User approved AP Standards (one target per string; classifier-style drawing; review copy version 290). Next standard: J3 Tactical Pistol Standards.
