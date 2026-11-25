@@ -31,10 +31,16 @@ Scoring: HIT FACTOR
   },
   {
     id: 'skill-mxad', name: 'MXAD (Matt Xray Alpha Drill)', category: 'Speed', skillArea: 'Recoil Control',
-    description: 'Blend recoil control and a depth transition while preserving A-zone accuracy.',
-    courseOfFire: 'Place one target at 5 yards and one at 12 yards with almost no lateral swing. On the signal, engage the close target with 6 rounds and the farther target with 2 rounds. Work toward all A-zone hits in under 4 seconds.',
-    distanceYards: 12, rounds: 8, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
+    description: 'All A-zone hits, fast, on a close target and a farther one almost in line with it.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 6 rounds at the 5-yard target.
+3. Fire 2 rounds at the 12-yard target.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 12, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
   },
   {
     id: 'skill-moving-targets', name: 'Moving Targets', category: 'Accuracy', skillArea: 'Vision',

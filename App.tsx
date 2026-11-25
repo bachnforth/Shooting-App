@@ -56,6 +56,7 @@ const interactiveTrexAssessments = [
   // skill builders use the shared hit-factor scorecard (user, 2026-11-25)
   'skill-accelerator',
   'skill-distance-changeup',
+  'skill-mxad',
   'uspsa-classifier-03-03',
   'uspsa-classifier-03-05',
   'uspsa-classifier-03-07',

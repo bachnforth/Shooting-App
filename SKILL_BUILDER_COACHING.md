@@ -34,6 +34,17 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 - **Evolution:** change the target order (left to right, right to left, near to far, far to near).
 - **Tips:** set the dot or fiber brightness so it does not pull your focus off the partial target.
 
+## MXAD, Matt Xray Alpha Drill (pp. 113-114)
+- **Purpose (book):** all A-zone hits in under 4 seconds with some regularity (the time goal is not in the app).
+- **Cues:** relax. A close, high-speed drill builds shoulder tension; a tense upper body overswings the transition. Hold the gun with
+  the hands, do not fight it with the whole body.
+- **Corrections:** relax the firing hand. Trigger freeze on the close target (a long split, e.g. 0.43 s among 0.15-0.18 s splits on
+  the timer) or trouble running the gun hard usually means a death grip; ease the firing hand a little.
+- **Evolution:** shoot the far target first; it tempts you to stare at the sight or dot during the transition to the close target,
+  and working through that is the point.
+- **Tips:** be hyper-aware of your vision: center of one target to the center of the other. The short swing makes it easy to get
+  "tunneled" into the sights; get your vision out to the targets.
+
 ## Source photos on file (`assets/resources/Practical Shooting Training/`)
 Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
 as each skill builder is built.

@@ -39,6 +39,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.158,
     note: 'Place the 15-yard target so no shot at one target can pass through into another.',
   },
+  'skill-mxad': {
+    asset: require('../../assets/ui/skill-mxad-setup.png'),
+    aspectRatio: 1.32,
+    note: 'Set the targets so the gun barely swings from one to the other: the transition is almost all in depth.',
+  },
   'imported-wilson-5x5': {
     asset: require('../../assets/ui/wilson-5x5-setup.png'),
     aspectRatio: 0.742,
@@ -367,14 +372,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
 const trexUspsaTarget = require('../../assets/ui/uspsa-target-trex-standard.png');
 
 const diagrams: Record<string, Diagram> = {
-  'skill-mxad': {
-    note: 'Keep lateral separation small so this functions primarily as a depth transition.',
-    elements: [
-      guide(57, 30, 116), guide(39, 59, 58),
-      target(57, 18, '12 yd · 2'), target(39, 47, '5 yd · 6'),
-      line(50, 84, 32, 0, 'Start line'),
-    ],
-  },
   'skill-moving-targets': {
     note: 'Example array—change target type, exposure, and activation timing as needed.',
     elements: [movingTarget(26, 30, 'Swinger'), movingTarget(50, 22, 'Drop turner'), movingTarget(74, 34, 'Mover'), position(50, 82, 'Start')],
