@@ -2,7 +2,7 @@
 # Feet: x across the range with the centerline at 0, y up-range from the up-range edge of Box A (the 45 ft line).
 # Printed numbers kept as printed: poppers 18 in apart, T row 20 ft from the popper row, Box B 35 ft and Box A 45 ft from it,
 # 5 ft from the centerline to the inside of each target pair, barricades 2 ft x 6 ft, boxes 2 ft x 3 ft.
-# Interpretations (see QC_TRACKER.md): barricade is 2 ft wide and stands on each box's up-range edge, centered on the centerline;
+# Interpretations (see QC_TRACKER.md): barricade is 2 ft wide and stands on each box's front (downrange) edge, centered on the centerline;
 # boxes are centered on the centerline; the 5 ft runs to the inside stand leg; T1/T2 (and T3/T4) are 24 in apart with the no-shoot
 # centered between them, stapled over both (no stand of its own).
 import sys; sys.path.insert(0, 'tools/setup-graphics')
@@ -41,7 +41,7 @@ o.arrow((-10.2, EDGE_B + 0.3), (-10.2, ROW_PP - 0.3)); o.label((-9.7, 17), '35 f
 o.arrow((-12.2, EDGE_A + 0.3), (-12.2, ROW_PP - 0.3)); o.label((-12.7, 12), '45 ft', 'rm')
 d = o.d
 d.text((14, o.H - 36), 'Target placement is mirrored across the centerline.', font=F(14), fill=gray, anchor='lm')
-d.text((14, o.H - 16), "Boxes A and B are 2 ft x 3 ft. Each 2 ft x 6 ft barricade stands at its box's up-range edge.", font=F(14), fill=gray, anchor='lm')
+d.text((14, o.H - 16), "Boxes A and B are 2 ft x 3 ft. Each 2 ft x 6 ft barricade stands at its box's front edge.", font=F(14), fill=gray, anchor='lm')
 
 # ---------------- popper row, enlarged ----------------
 p = Scene(420, 62, 800, 310, 'Popper row, enlarged', YO=44.2, zs=0.75)
