@@ -880,6 +880,9 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
   const drillTime = Number(time) || 0;
   const drillPassed = standard && drillTime > 0 ? (standard.under ? drillTime < standard.seconds : drillTime <= standard.seconds) && missCount === 0 : undefined;
   const standardText = standard ? `${standard.under ? 'under' : 'within'} ${standard.seconds.toFixed(2)} s with no misses` : '';
+  // time-band drills (Triple Ten): misses add time, and the final time places the run in a level
+  const finalTime = drillTime > 0 ? Math.round((drillTime + missCount * (drill.missPenaltySeconds ?? 0)) * 100) / 100 : 0;
+  const level = drill.timeLevels && finalTime > 0 ? drill.timeLevels.find((band) => band.under === undefined || finalTime < band.under) : undefined;
   const timeRequired = drill.scoring === 'Time' || drill.scoring === 'Hit Factor';
   const pointsRequired = drill.scoring === 'Points';
   const usesZones = drill.scoring === 'Hit Factor';
@@ -912,7 +915,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
             </View>
             {isDrill ? (
               <>
-                <Field keyboardType="decimal-pad" label="Total time (seconds)" onChangeText={setTime} placeholder="0.00" value={time} />
+                <Field keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Total time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
                 <Field keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
                 {drill.timeStandards && drill.timeStandards.length > 1 ? (
                   <View style={styles.choiceWrap}>
@@ -927,6 +930,13 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                     <View><Text style={styles.previewLabel}>Result</Text><Text style={[styles.previewValue, drillPassed === true && styles.drillPass, drillPassed === false && styles.drillFail]}>{drillPassed === undefined ? '—' : drillPassed ? 'PASS' : 'FAIL'}</Text></View>
                   </Card>
                 ) : null}
+                {drill.timeLevels ? (
+                  <Card style={styles.scorePreview}>
+                    <View><Text style={styles.previewLabel}>Final time</Text><Text style={styles.previewValue}>{finalTime ? `${finalTime.toFixed(2)} s` : '—'}</Text></View>
+                    <View><Text style={styles.previewLabel}>Level</Text><Text style={styles.previewValue}>{level?.label ?? '—'}</Text></View>
+                  </Card>
+                ) : null}
+                {drill.missPenaltySeconds ? <Text style={styles.drillFormHint}>Each miss adds {drill.missPenaltySeconds.toFixed(2)} seconds to the final time.</Text> : null}
               </>
             ) : null}
             {!isDrill && timeRequired ? <Field keyboardType="decimal-pad" label="Total time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
@@ -964,12 +974,12 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                 label="Save result"
                 onPress={() => onSave(isDrill ? {
                   drillId: drill.id,
-                  timeSeconds: drillTime || undefined,
+                  timeSeconds: (drill.missPenaltySeconds ? finalTime : drillTime) || undefined,
                   penalties: 0,
                   hits: Math.max(0, drill.rounds - missCount),
                   shots: drill.rounds,
                   firearm: firearm.trim(),
-                  notes: [standard ? `${drillPassed ? 'Pass' : 'Fail'} (${standard.label.toLowerCase()} ${standardText})` : '', missCount ? `${missCount} miss${missCount === 1 ? '' : 'es'}` : '', notes.trim()].filter(Boolean).join(' · '),
+                  notes: [standard ? `${drillPassed ? 'Pass' : 'Fail'} (${standard.label.toLowerCase()} ${standardText})` : '', level ? `${level.label} (raw ${drillTime.toFixed(2)} s)` : '', missCount ? `${missCount} miss${missCount === 1 ? '' : 'es'}` : '', notes.trim()].filter(Boolean).join(' · '),
                   photoUri,
                 } : {
                   drillId: drill.id,
@@ -1334,6 +1344,7 @@ const styles = StyleSheet.create({
   previewValue: { color: colors.accent, fontSize: 18, fontWeight: '900', marginTop: 3, textAlign: 'center' },
   drillStandardText: { color: colors.text, fontSize: 13, fontWeight: '700', marginTop: 5, maxWidth: 170, textAlign: 'center' },
   drillPass: { color: colors.success },
+  drillFormHint: { color: colors.muted, fontSize: 12, marginBottom: 14, marginTop: -6 },
   drillFail: { color: colors.danger },
   roundWarning: { color: colors.danger, fontSize: 11, marginBottom: 14, textAlign: 'center' },
   formSubmit: { marginTop: 22 },

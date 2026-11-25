@@ -22,6 +22,9 @@ export type Drill = {
   extraResourceIds?: string[];
   // printed time standards for a drill's Log a result form; under=true means strictly less than the time ("less than 7 seconds")
   timeStandards?: Array<{ label: string; seconds: number; under?: boolean }>;
+  // a drill scored by final time = raw time + missPenaltySeconds per miss, ranked in bands (best first; `under` = final time below it)
+  missPenaltySeconds?: number;
+  timeLevels?: Array<{ label: string; under?: number }>;
   source?: string;
   sourceUrl?: string;
   stageNumber?: string;

@@ -436,10 +436,18 @@ Scoring: STANDARD
   },
   {
     id: 'imported-triple-ten', name: 'Triple Ten Drill', category: 'Accuracy',
-    description: 'Three ten-round strings at 7 yards scored by total time and accuracy level.',
-    courseOfFire: 'On signal, draw and fire 10 rounds into each circle, in order. Record total time for all three strings and the score level printed on the target; the Lucas time standard is 14.72 seconds.',
-    distanceYards: 7, rounds: 30, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'trex-triple-ten', source: 'T.REX ARMS',
-    loadout: [{ magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 10 }, { label: 'Magazine 3', rounds: 10 }] }],
+    description: 'Thirty rounds at 7 yards, 10 into each of three circles with two reloads; each miss adds half a second.',
+    courseOfFire: `String 1:
+1. Start at 7 yards with the handgun holstered.
+2. On the signal, draw and fire 10 rounds into each circle, in any order, reloading as each magazine runs dry.
+
+Scoring: LEVELS (final time = raw time + 0.50 seconds for each miss)
+• Level 3: under 13.00 seconds
+• Level 2: 13.00 to 29.99 seconds
+• Level 1: 30 seconds or more
+• Lucas's time: 14.72 (13.72 + 1)`,
+    distanceYards: 7, rounds: 30, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'trex-triple-ten', missPenaltySeconds: 0.5, timeLevels: [{ label: 'Level 3', under: 13 }, { label: 'Level 2', under: 30 }, { label: 'Level 1' }], source: 'T.REX ARMS',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'In gun', rounds: 10 }, { label: 'On belt', rounds: 10 }, { label: 'On belt', rounds: 10 }] }],
   },
   {
     id: 'imported-trex-50-pistol', name: 'T.REX ARMS 50-Round Pistol COF', category: 'Movement',

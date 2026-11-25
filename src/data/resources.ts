@@ -36,7 +36,7 @@ export const trainingResources: TrainingResource[] = [
   { id: 'trex-cadence', title: 'Cadence Circles', publisher: 'T.REX ARMS', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/TREX/TREXARMSCadenceCircles.pdf') },
   { id: 'trex-dot-warmup', title: 'Dot Warm-Up', publisher: 'T.REX ARMS', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/TREX/TREXARMSDotWarmUp.pdf') },
   { id: 'trex-throttle', title: 'Throttle Control X', publisher: 'T.REX ARMS', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/TREX/TREXARMSThrottleControlX.pdf') },
-  { id: 'trex-triple-ten', title: 'Triple Ten Drill', publisher: 'T.REX ARMS', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/TREX/TREXARMSTripleTenDrill.pdf') },
+  { id: 'trex-triple-ten', title: 'Triple Ten Target', publisher: 'T.REX ARMS', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/TREX/TREXARMSTripleTenDrill.pdf') },
   { id: 'xa-bills', title: 'Bill’s Trainer', publisher: 'Xray Alpha', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/Xray Alpha/Bills-Trainer.pdf') },
   { id: 'xa-cqb', title: 'CQB Assessment', publisher: 'Xray Alpha', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/Xray Alpha/CQB-Warm-Up.pdf') },
   { id: 'xa-holdoff', title: 'Hold-Off Transition', publisher: 'Xray Alpha', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/Xray Alpha/Hold-Off-Transition.pdf') },
