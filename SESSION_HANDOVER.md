@@ -4,7 +4,7 @@
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/99-series-classifiers-hs50ib.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
-> AP, J3, P1T Elite, Raven Wing, Norstar Tier 1 and IBX are approved; PMM Warm-Up was removed; Manzano 7-7-14 (Drills section) is approved; the Mongolian Drill is approved; next are the drills Three Sevens and Triple Ten.
+> AP, J3, P1T Elite, Raven Wing, Norstar Tier 1 and IBX are approved; PMM Warm-Up was removed; Manzano 7-7-14 (Drills section) is approved; the Mongolian Drill is approved; Three Sevens is approved; next is the Triple Ten Drill.
 
 Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 318; current script
 `appjs/static/js/web/index-2bcc4339ec2869d58310affe320ff614.js`). Everything is committed and pushed to
@@ -14,7 +14,7 @@ asked for a merge into main or a pull request.
 ## Read first
 1. `.claude/skills/chuting-depot-qc/SKILL.md`: every standing rule the user has set. Load it before any work.
 2. `QC_TRACKER.md` (every change, dated; this session is the 2026-11-24 to 11-26 entries), `CLASSIFIER_CONSISTENCY_REVIEW.md`
-   (open decisions D8 and D18), `tools/setup-graphics/README.md`, `HANDOVER.md` (approved list: 83 items).
+   (open decisions D8 and D18), `tools/setup-graphics/README.md`, `HANDOVER.md` (approved list: 84 items).
 
 ## About the user
 New to programming: explain jargon in plain words, do all the work, and ask only for decisions or approvals. Reviews on a phone.

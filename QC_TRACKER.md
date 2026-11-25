@@ -59,7 +59,7 @@ Last updated: 2026-10-05
 
 - [x] Manzano Tactical 7-7-14 Drill (Drills section)
 - [x] Monsoon Tactical Mongolian Drill (Drills section)
-- [~] Three Sevens (Drills section)
+- [x] Three Sevens (Drills section)
 - [ ] Triple Ten Drill
 
 ### Classifiers
@@ -702,3 +702,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-26: User approved Monsoon Tactical Mongolian Drill (drills plan, two standards; review copy version 316). Next: Three Sevens.
 - 2026-11-26: Three Sevens done to the drills plan, checked against its one-page PDF (7 yards, from concealment, 7 shots within 7 seconds; 1 in the upper-left 1 in circle, 2 in the upper-right 2 in circle, slide-lock reload, 3 in the lower-left 3 in circle, 1 in the lower-right 1 in circle; shots breaking the line count as in). Changes: course as six numbered steps (was one paragraph; "reload" now "slide-lock reload" as printed; start "with the handgun concealed"); scoring "STANDARD • 7 seconds, with every shot inside its circle • A shot breaking the line counts as in" (the line rule was missing); `timeStandards` 7 s (within: "within 7 seconds"), so Log a result shows Pass / Fail; loadout titled "Course loadout"; button "Open Three Sevens Target (PDF)" (Resources title was "Three Sevens"). Tested in a phone-sized browser (5.80 s Pass, 7.00 s Pass, 7.00 s with a miss Fail; no page errors). Review copy version 317. In review.
 - 2026-11-26: Three Sevens per user: the description said "four different target sizes", but the target has four circles in three sizes (1, 2, 3 and 1 inch). Now: "Seven shots at 7 yards in 7 seconds from concealment, on four circles in three sizes (1, 2 and 3 inches)." Review copy version 318. In review.
+- 2026-11-26: User approved Three Sevens (drills plan; review copy version 318). Next: Triple Ten Drill.
