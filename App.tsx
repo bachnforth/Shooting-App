@@ -52,6 +52,8 @@ const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as
 const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
 const classifierGroupings = ['Series', 'Movement', 'Target count'] as const;
 const interactiveTrexAssessments = [
+  // skill builders use the shared hit-factor scorecard (user, 2026-11-25)
+  'skill-accelerator',
   'uspsa-classifier-03-03',
   'uspsa-classifier-03-05',
   'uspsa-classifier-03-07',
@@ -918,8 +920,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
 
   if (!drill) return null;
   // Drills (user, 2026-11-26): total time and misses only, judged against the drill's printed time standard when it has one.
-  // Skill builders log a result the same way (user, 2026-11-25: they follow the drill pattern).
-  const isDrill = drill.collection === 'Drill' || drill.collection === 'Skill Builder';
+  const isDrill = drill.collection === 'Drill';
   const missCount = Math.max(0, Math.floor(Number(drillMisses) || 0));
   const standard = drill.timeStandards?.[standardIndex];
   const drillTime = Number(time) || 0;

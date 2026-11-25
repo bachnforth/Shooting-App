@@ -95,6 +95,10 @@ type AssessmentConfig = {
   classifier?: boolean;
   proceduralPenalty?: number;
   countLabel?: string;
+  // Skill builders (user, 2026-11-25): the classifier scorecard without division and HHF, with a Minor / Major switch remembered
+  // between skill builders, points never below zero, and the book's par time (when it gives one) checked against the raw time.
+  skill?: boolean;
+  parTime?: number;
 };
 
 const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
@@ -168,9 +172,11 @@ const classifier2503Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier2508Config: AssessmentConfig = { ...classifier2502Config, title: 'We Lost Hero or Zero' };
 const classifier2509Config: AssessmentConfig = { title: 'Descent Into Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
 const classifier2504Config: AssessmentConfig = { ...classifier2502Config, title: 'We Did Our Homework' };
+const skillAcceleratorConfig: AssessmentConfig = { title: 'Accelerator', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, skill: true, parTime: 8 };
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
 function configFor(drill?: Drill) {
+  if (drill?.id === 'skill-accelerator') return skillAcceleratorConfig;
   if (drill?.id === 'uspsa-classifier-03-09') return classifier0309Config;
   if (drill?.id === 'uspsa-classifier-13-04') return classifier1304Config;
   if (drill?.id === 'uspsa-classifier-03-03') return classifier0303Config;
@@ -437,6 +443,17 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const [saved, setSaved] = useSavedNote();
   const [hhfs, setHhfs] = useState<Record<string, string>>({});
   const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
+  const [skillPowerFactor, setSkillPowerFactor] = useState<PowerFactor>('Minor');
+  const floorAtZero = Boolean(config.classifier || config.skill);
+
+  useEffect(() => {
+    if (!config.skill) return;
+    loadClassifierHhf().then((store) => { if (store.skillPowerFactor) setSkillPowerFactor(store.skillPowerFactor); });
+  }, [config.skill]);
+  const chooseSkillPowerFactor = (option: PowerFactor) => {
+    setSkillPowerFactor(option);
+    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, skillPowerFactor: option }));
+  };
 
   useEffect(() => {
     if (!config.classifier) return;
@@ -460,8 +477,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   };
   // Classifiers score C and D by power factor; divisions that cannot shoot major always score minor.
   const majorAllowed = majorDivisions.includes(division);
-  const powerFactor: PowerFactor = majorAllowed ? (powerFactors[division] ?? 'Minor') : 'Minor';
-  const values = config.classifier ? { ...valuesFor(config), ...powerFactorPoints[powerFactor] } : valuesFor(config);
+  const powerFactor: PowerFactor = config.skill ? skillPowerFactor : majorAllowed ? (powerFactors[division] ?? 'Minor') : 'Minor';
+  const values = config.classifier || config.skill ? { ...valuesFor(config), ...powerFactorPoints[powerFactor] } : valuesFor(config);
 
   useEffect(() => {
     setEntries(startEntries());
@@ -477,7 +494,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     const shots = a + c + d + m;
     const raw = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0) - pen * (config.proceduralPenalty ?? 0);
     // USPSA rule 9.5.6: a string or course of fire never scores below zero.
-    const points = config.classifier ? Math.max(0, raw) : raw;
+    const points = floorAtZero ? Math.max(0, raw) : raw;
     return { stage: index + 1, a, c, d, m, ns, pen, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
   }), [entries, values.a, values.c, values.d, values.m]);
 
@@ -502,7 +519,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
     m: endM,
     ns: endNs,
     pen: endPen,
-    points: (config.classifier ? (raw: number) => Math.max(0, raw) : (raw: number) => raw)(endA * values.a + endC * values.c + endD * values.d + endM * values.m - endNs * (config.noShootPenalty ?? 0) - endPen * (config.proceduralPenalty ?? 0)),
+    points: (floorAtZero ? (raw: number) => Math.max(0, raw) : (raw: number) => raw)(endA * values.a + endC * values.c + endD * values.d + endM * values.m - endNs * (config.noShootPenalty ?? 0) - endPen * (config.proceduralPenalty ?? 0)),
     shots: endShots,
   };
   const overallHitFactor = totals.time ? totals.points / totals.time : 0;
@@ -535,13 +552,19 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const resultCards = (
     <>
       <Card style={styles.totalsCard}>
-        <Text style={styles.totalsTitle}>{config.classifier ? 'Stage totals' : 'Assessment totals'}</Text>
+        <Text style={styles.totalsTitle}>{config.classifier ? 'Stage totals' : config.skill ? 'Totals' : 'Assessment totals'}</Text>
         <View style={styles.totalZones}>
           <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
         </View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>
+        {config.parTime ? (
+          <View style={styles.totalLine}>
+            <Text style={styles.totalLabel}>Par time ({config.parTime.toFixed(2)} sec)</Text>
+            <Text style={!totals.time ? styles.totalValue : totals.time <= config.parTime ? styles.passResult : styles.failResult}>{!totals.time ? 'Pending' : totals.time <= config.parTime ? 'MADE' : 'OVER'}</Text>
+          </View>
+        ) : null}
         {config.passHitFactor ? (
           <View style={styles.totalLine}>
             <Text style={styles.totalLabel}>Assessment result</Text>
@@ -604,7 +627,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
       <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a raw time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label={config.classifier ? 'Save stage result' : 'Save assessment'} onPress={() => { onSave({
+      <PrimaryButton disabled={!complete} label={config.classifier ? 'Save stage result' : config.skill ? 'Save result' : 'Save assessment'} onPress={() => { onSave({
         drillId: drill.id,
         timeSeconds: totals.time,
         points: totals.points,
@@ -615,7 +638,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
         firearm,
         notes: achievedClass && percent !== undefined ? [`Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})`, notes].filter(Boolean).join(' · ') : notes,
         scoringMode: scoreMode,
-        ...(config.classifier ? { division, powerFactor } : {}),
+        ...(config.classifier ? { division, powerFactor } : config.skill ? { powerFactor } : {}),
         zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
         stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
       });
@@ -647,6 +670,10 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
             <View style={styles.dropdownRow}>
               <Dropdown label="Division" value={division} options={[...classifierDivisions]} onChange={(option) => updateClassifierSettings(option, hhfs)} />
               <Dropdown label="Power factor" value={powerFactor} options={majorAllowed ? ['Major', 'Minor'] : ['Minor']} onChange={(option) => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option as PowerFactor })} />
+            </View>
+          ) : config.skill ? (
+            <View style={styles.dropdownRow}>
+              <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
             </View>
           ) : null}
           <Text style={styles.scoreModeHint}>{config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A {values.a} · C {values.c} · D {values.d} · M {values.m < 0 ? `−${-values.m}` : values.m}{config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}{config.proceduralPenalty ? ` · PEN −${config.proceduralPenalty}` : ''}. Leave A empty: it fills itself in.</Text>
