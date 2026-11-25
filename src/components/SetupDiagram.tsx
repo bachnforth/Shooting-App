@@ -295,12 +295,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/uspsa-25-02-setup.png'),
     aspectRatio: 0.34,
   },
-  'imported-pmm-warmup': {
-    asset: require('../../assets/ui/pmm-warmup-setup.png'),
-    aspectRatio: 1.2,
-    maxWidth: 420,
-    note: 'The sheet shows a circle target (1) and a box target (2), with firing lines at 7 and 3 yards. The source gives no other target layout, so none is drawn.',
-  },
   'imported-norstar-tier-one': {
     asset: require('../../assets/ui/norstar-tier-one-setup.png'),
     aspectRatio: 0.504,

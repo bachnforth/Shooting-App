@@ -365,40 +365,6 @@ EQUIPMENT ADJUSTMENTS
     ],
   },
   {
-    id: 'imported-pmm-warmup', name: 'PMM Warm-Up', category: 'Draw',
-    description: 'A seven-string warm-up progressing from draws and a high-ready start to a reload, moving fire, one-handed work, and a slide-lock reload with a target transition.',
-    courseOfFire: `Strings 1–6 use two magazines: Magazine 1 holds 10 rounds and Magazine 2 holds 15 rounds. The reload in String 3 changes magazines. Strings 1–3 are fired at 7 yards.
-
-String 1: Draw from the holster and fire 4 rounds.
-
-String 2: From high ready, fire 5 rounds.
-
-String 3: Draw from the holster and fire 1 round. Reload, then fire 2 rounds.
-
-String 4: Draw from the holster and fire 5 rounds while moving to 3 yards.
-
-String 5: From 3 yards, draw from the holster and fire 5 rounds, strong hand only.
-
-String 6: From 3 yards, start at high ready and fire 3 rounds, weak hand only.
-
-String 7: Holster and reload to prepare. Draw and fire 3 rounds. Perform a slide-lock reload, transition to Box 2, and fire 3 rounds.
-
-Scoring: TIME STANDARDS (as printed)
-• Beginner: 6 seconds
-• Advanced: 5 seconds
-• Expert: 4 seconds`,
-    distanceYards: 7, rounds: 31, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'pmm-warmup', source: 'PMM',
-    loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 5 }] },
-      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 1 }, { label: 'Magazine 2', rounds: 2 }] },
-      { title: 'String 4', magazines: [{ label: 'Magazine 2', rounds: 5 }] },
-      { title: 'String 5', magazines: [{ label: 'Magazine 2', rounds: 5 }] },
-      { title: 'String 6', magazines: [{ label: 'Magazine 2', rounds: 3 }] },
-      { title: 'String 7', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 3 }] },
-    ],
-  },
-  {
     id: 'imported-raven-wing', name: 'Raven Wing Limited Patch Standards', category: 'Reload',
     description: 'Two stages combining a close reload test and rapid transitions across 7-, 15-, and 25-yard targets.',
     courseOfFire: `String 1 · Unkindness:
@@ -684,7 +650,6 @@ const printableTargetIds = new Set([
   'imported-norstar-tier-one',
   'imported-p1t-cold-v2',
   'imported-p1t-cold',
-  'imported-pmm-warmup',
   'imported-t1c-cold-start',
   'imported-three-sevens',
   'imported-triple-ten',

@@ -47,7 +47,7 @@ Last updated: 2026-10-05
 - [x] P1T Elite Performance Standards
 - [x] Raven Wing Limited Patch Standards
 - [x] Norstar Tier 1 Challenge
-- [~] PMM Warm-Up
+- [-] PMM Warm-Up (removed from the app 2026-11-26)
 
 ### Other standards
 
@@ -689,3 +689,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-26: Norstar drawing per user ("the A6 card ... needs to come to the left ever so slightly"): measured on the enlarged panel, the head face is centered 2 px (at 66 px/ft, about 1/3 inch) left of the card and the body face 1 px left; both cards moved left by those amounts on both panels, now centered within half a pixel (head) and a pixel (body). Presentation only. Review copy version 307. In review.
 - 2026-11-26: Norstar per user (most people do not know A4 / A6): setup note added under the drawing: "A4 and A6 are standard international paper sizes. A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size. Both are used upright (portrait)." Interpretation: "upright (portrait)" follows the source picture. Review copy version 308; checked in a phone-sized browser. In review.
 - 2026-11-26: User approved Raven Wing Limited Patch Standards (web page as source, J3 layout, two-panel drawing, Misses box) and Norstar Tier 1 Challenge (source loadouts, J3 layout, Misses box, A6 and A4 cards on a USPSA target with an enlarged panel, paper-size note); review copy version 308. Next standard: PMM Warm-Up.
+- 2026-11-26: PMM Warm-Up removed from the app at the user's request: drill entry, setup drawing entry and Resources entry deleted; the PDF (`assets/resources/PMM/`) and the drawing (`assets/ui/pmm-warmup-setup.png`) stay in the repo, unlinked. Any saved PMM results are skipped by History (it skips results whose drill no longer exists). Checked in a phone-sized browser: no PMM on the drill lists or Resources, no page errors. Review copy version 309. Next standard: IBX Pistol Standard.

@@ -127,7 +127,7 @@ The three newly revised USPSA-style standards follow the assessment page pattern
 
 Their setup assets are `assets/ui/p1t-elite-standards-setup.png`, `assets/ui/raven-wing-limited-setup.png`, and `assets/ui/ibx-pistol-standard-setup.png`. AP and J3 also use the shared T.REX target artwork through their existing setup PNGs.
 
-`Hold-Off Transition` is deferred and removed from the drill catalog; its PDF remains in Resources. Norstar Tier 1 Challenge was approved 2026-10-03 (setup asset `assets/ui/norstar-tier-one-setup.png`, par-time worksheet with tier selector). PMM Warm-Up is in review with four open source questions listed in `QC_TRACKER.md`. Do not mark either in-review drill complete without the user's explicit approval; Manzano Tactical 7-7-14 also requires the user's updated reference PDF before completion.
+`Hold-Off Transition` is deferred and removed from the drill catalog; its PDF remains in Resources. Norstar Tier 1 Challenge was approved 2026-10-03 (setup asset `assets/ui/norstar-tier-one-setup.png`, par-time worksheet with tier selector). PMM Warm-Up was removed from the app on 2026-11-26 at the user's request. Do not mark an in-review drill complete without the user's explicit approval; Manzano Tactical 7-7-14 also requires the user's updated reference PDF before completion.
 
 ## Approved range-setup graphic standard
 

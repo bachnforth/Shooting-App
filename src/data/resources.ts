@@ -21,7 +21,6 @@ export const trainingResources: TrainingResource[] = [
   { id: 'p1t-headbox', title: '4×4 Headbox Target', publisher: 'P1T', kind: 'Target', fileType: 'DOCX', asset: require('../../assets/resources/P1T/4x4 headbox.docx') },
   { id: 'p1t-cold-v2', title: 'Pistol Cold Standard V2', publisher: 'P1T', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/P1T/COLD-V2-.4.pdf') },
   { id: 'p1t-cold-final', title: 'Pistol Cold Standard', publisher: 'P1T', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/P1T/P1T-PISTOL-COLD-STANDARD-FINAL.pdf') },
-  { id: 'pmm-warmup', title: 'PMM Warm-Up', publisher: 'PMM', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/PMM/PMM WARM UP copy_1.pdf') },
   { id: 't1c-cold-start', title: 'Cold Start Drill', publisher: 'Tier 1 Concealed', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/T1C/T1C_Cold_Start_Drill.pdf') },
   { id: 't1c-dot-tracking', title: 'Dot Tracking & Acquisition Target', publisher: 'Tier 1 Concealed', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/T1C/T1C_Dot_tracking_aquisition_drill.pdf') },
   { id: 't1c-three-sevens', title: 'Three Sevens', publisher: 'Tier 1 Concealed', kind: 'Drill', fileType: 'PDF', asset: require('../../assets/resources/T1C/Three_Sevens_2021.pdf') },
