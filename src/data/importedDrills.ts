@@ -170,7 +170,7 @@ EQUIPMENT ADJUSTMENTS
 • ALS-only holster: add 0.10 seconds
 • ALS + SLS holster: no adjustment
 • Reload not performed from concealment: add 0.20 seconds`,
-    distanceYards: 15, rounds: 18, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'j3-pistol-standards', source: 'J3 Tactical',
+    distanceYards: 15, rounds: 18, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', sourceUrl: 'https://www.jugoshinjujutsu.com/j3-tactical-pistol-standards.html', source: 'J3 Tactical',
     loadout: [
       { title: 'Stage 1 loadout', magazines: [{ label: 'Magazine', rounds: 5 }] },
       { title: 'Stage 2 loadout', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 1 }] },

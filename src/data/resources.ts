@@ -2,7 +2,6 @@ import { TrainingResource } from '../types';
 
 export const trainingResources: TrainingResource[] = [
   { id: 'achilles-man-card', title: 'Achilles Heel Tactical Man Card', publisher: 'Achilles Heel Tactical', kind: 'Standard', fileType: 'DOCX', asset: require('../../assets/resources/Achilles Heel Tachtical Man Card.docx') },
-  { id: 'j3-pistol-standards', title: 'J3 Tactical Pistol Standards', publisher: 'J3 Tactical', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/J3 Tactical Pistol Standards.pdf') },
   { id: 'raven-wing-standards', title: 'Limited Patch Standards', publisher: 'Raven Wing', kind: 'Standard', fileType: 'DOCX', asset: require('../../assets/resources/Raven Wing Limited Patch Standards.docx') },
   { id: 'general-target-image', title: 'Imported Target Image', publisher: 'Uncategorized', kind: 'Target', fileType: 'PNG', asset: require('../../assets/resources/Screenshot 2023-04-13 at 08.18.18.png.png') },
   { id: 'ap-standards', title: 'AP Standards Written Stage Brief', publisher: 'Atrium Performance', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/Atrium Performance/AP Standards WSB.pdf') },
