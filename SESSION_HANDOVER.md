@@ -6,8 +6,8 @@
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
 > AP Standards, J3 Tactical Pistol Standards and P1T Elite Performance Standards are approved; Raven Wing Limited Patch Standards is in review.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 301; current script
-`appjs/static/js/web/index-ea04c60692dbcb2db2545c2d7349a8ca.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 302; current script
+`appjs/static/js/web/index-fd2a85ba552dd9616d51cf965e75bf2b.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -32,7 +32,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
     magazines 13 + 5, OWB holster adjustments, no start-position rules). 3x5 card on the target's head (user's choice). Redrawn
     (`s_j3_pistol_standards.py`).
   - [x] P1T Elite Performance Standards: approved (J3 layout, time breakdowns, 4x4 head zone on the drawing, the J3 handicap scorecard; source is the P1T web page, linked only; `s_p1t_elite_standards.py`).
-  - [~] Raven Wing Limited Patch Standards: in review (web page as the linked source, J3 layout, two-panel drawing `s_raven_wing.py`;
+  - [~] Raven Wing Limited Patch Standards: in review (web page as the linked source, J3 layout, two-panel drawing `s_raven_wing.py`, a Misses box per stage (`countMisses`);
     the page's Rifle Standard not added, user: not now).
   - [ ] NEXT: PMM Warm-Up, IBX Pistol Standard, Manzano
     Tactical 7-7-14 Drill (the user was adding page 2 to its PDF), Monsoon Tactical Mongolian Drill.
