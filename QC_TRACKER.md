@@ -45,8 +45,8 @@ Last updated: 2026-10-05
 - [x] AP Standards
 - [x] J3 Tactical Pistol Standards
 - [x] P1T Elite Performance Standards
-- [~] Raven Wing Limited Patch Standards
-- [~] Norstar Tier 1 Challenge
+- [x] Raven Wing Limited Patch Standards
+- [x] Norstar Tier 1 Challenge
 - [~] PMM Warm-Up
 
 ### Other standards
@@ -688,3 +688,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-26: Norstar drawing per user ("clean this up", on a zoom of the target): (1) the A6 card was about an inch too high and touched the top of the head; the head center is now measured on the target art (light face rows 6 to 28 of the 125 x 207 crop, center row 17; the J3 and P1T value, row 14, is the top third), so the A6 card sits centered with an even margin; the A4 card top is one inch below the shoulder line (row 29); (2) new "Target (enlarged)" panel: the target and both cards drawn large and sharp, labeled "A6 card" and "A4 card" (at course scale the target is about 40 px wide, so a zoom looks blurry); the caption that repeated the labels removed. Aspect ratio 0.75 to 0.504. Note for later: J3 and P1T place their card from row 14 (P1T lowered 0.75 in by hand); not changed. Review copy version 306; checked in a phone-sized browser. In review.
 - 2026-11-26: Norstar drawing per user ("the A6 card ... needs to come to the left ever so slightly"): measured on the enlarged panel, the head face is centered 2 px (at 66 px/ft, about 1/3 inch) left of the card and the body face 1 px left; both cards moved left by those amounts on both panels, now centered within half a pixel (head) and a pixel (body). Presentation only. Review copy version 307. In review.
 - 2026-11-26: Norstar per user (most people do not know A4 / A6): setup note added under the drawing: "A4 and A6 are standard international paper sizes. A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size. Both are used upright (portrait)." Interpretation: "upright (portrait)" follows the source picture. Review copy version 308; checked in a phone-sized browser. In review.
+- 2026-11-26: User approved Raven Wing Limited Patch Standards (web page as source, J3 layout, two-panel drawing, Misses box) and Norstar Tier 1 Challenge (source loadouts, J3 layout, Misses box, A6 and A4 cards on a USPSA target with an enlarged panel, paper-size note); review copy version 308. Next standard: PMM Warm-Up.

@@ -4,7 +4,7 @@
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/99-series-classifiers-hs50ib.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
-> AP Standards, J3 Tactical Pistol Standards and P1T Elite Performance Standards are approved; Raven Wing Limited Patch Standards and Norstar Tier 1 Challenge (reopened) are in review.
+> AP Standards, J3 Tactical Pistol Standards and P1T Elite Performance Standards are approved; Raven Wing Limited Patch Standards and Norstar Tier 1 Challenge are approved; next is PMM Warm-Up.
 
 Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 308; current script
 `appjs/static/js/web/index-d02b4885735ed688ee61c6fbec5b527d.js`). Everything is committed and pushed to
@@ -14,7 +14,7 @@ asked for a merge into main or a pull request.
 ## Read first
 1. `.claude/skills/chuting-depot-qc/SKILL.md`: every standing rule the user has set. Load it before any work.
 2. `QC_TRACKER.md` (every change, dated; this session is the 2026-11-24 to 11-26 entries), `CLASSIFIER_CONSISTENCY_REVIEW.md`
-   (open decisions D8 and D18), `tools/setup-graphics/README.md`, `HANDOVER.md` (approved list: 78 items).
+   (open decisions D8 and D18), `tools/setup-graphics/README.md`, `HANDOVER.md` (approved list: 80 items).
 
 ## About the user
 New to programming: explain jargon in plain words, do all the work, and ask only for decisions or approvals. Reviews on a phone.
@@ -32,9 +32,9 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
     magazines 13 + 5, OWB holster adjustments, no start-position rules). 3x5 card on the target's head (user's choice). Redrawn
     (`s_j3_pistol_standards.py`).
   - [x] P1T Elite Performance Standards: approved (J3 layout, time breakdowns, 4x4 head zone on the drawing, the J3 handicap scorecard; source is the P1T web page, linked only; `s_p1t_elite_standards.py`).
-  - [~] Raven Wing Limited Patch Standards: in review (web page as the linked source, J3 layout, two-panel drawing `s_raven_wing.py`, a Misses box per stage (`countMisses`);
+  - [x] Raven Wing Limited Patch Standards: approved (web page as the linked source, J3 layout, two-panel drawing `s_raven_wing.py`, a Misses box per stage (`countMisses`);
     the page's Rifle Standard not added, user: not now).
-  - [~] Norstar Tier 1 Challenge: reopened by the user; source loadouts (one 15-rd + one empty magazine), J3 layout, Misses box,
+  - [x] Norstar Tier 1 Challenge: re-approved; source loadouts (one 15-rd + one empty magazine), J3 layout, Misses box,
     redrawn with the A6 and A4 cards on a USPSA target plus a "Target (enlarged)" panel (`s_norstar_tier_one.py`).
   - [ ] NEXT: PMM Warm-Up, IBX Pistol Standard, Manzano
     Tactical 7-7-14 Drill (the user was adding page 2 to its PDF), Monsoon Tactical Mongolian Drill.
@@ -56,7 +56,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
 6. Check, publish, send the source and drawing, log `[~]` in the tracker; `[x]` only after "approved", and add it to `HANDOVER.md`.
 
 ## Open items
-1. IN REVIEW: Raven Wing Limited Patch Standards and Norstar Tier 1 Challenge; then PMM Warm-Up and the rest above.
+1. NEXT: PMM Warm-Up (then the rest of the standards above).
 2. D18 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): the user may remove the classifier "category". On hold until the user brings it up.
 3. D8 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): History page label / whether the History summary is worth keeping. On hold.
 4. Not started: BAER, Wilson 5x5 (drawing and scorecard), Three Sevens, Triple Ten, 18 skill builders.
