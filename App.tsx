@@ -44,7 +44,7 @@ import { colors } from './src/theme';
 import { Drill, DrillCategory, NewSession, SkillArea, TargetFormat, TrainingResource, TrainingSession } from './src/types';
 
 type Tab = 'Home' | 'Train' | 'Resources' | 'History';
-type TrainingSection = 'Drills' | 'Standards' | 'Assessments' | 'Cold Starts' | 'Skills' | 'Classifiers';
+type TrainingSection = 'Drills' | 'Standards' | 'Assessments' | 'Skills' | 'Classifiers';
 const categories: Array<'All' | DrillCategory> = ['All', 'Accuracy', 'Speed', 'Draw', 'Reload', 'Movement', 'Dry Fire'];
 const skillAreas: Array<'All' | SkillArea> = ['All', 'Vision', 'Transitions', 'Movement', 'Recoil Control', 'Accuracy', 'Trigger Control', 'Stage Skills'];
 const targetFormats: Array<'All targets' | TargetFormat> = ['All targets', 'Printable 8.5×11', 'USPSA/IPSC', 'IDPA'];
@@ -286,8 +286,7 @@ function TrainHub({
 }) {
   const [section, setSection] = useState<TrainingSection>();
   const sections: Array<{ name: TrainingSection; collection: Drill['collection']; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
-    { name: 'Cold Starts', collection: 'Cold Start', icon: 'snow-outline', description: 'Baseline tests run before warm-up or practice.' },
-    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Focused exercises for one shooting task.' },
+    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Focused exercises on printable targets, including cold starts.' },
     { name: 'Standards', collection: 'Standard', icon: 'ribbon-outline', description: 'Repeatable tests with defined performance standards.' },
     { name: 'Assessments', collection: 'Assessment', icon: 'clipboard-outline', description: 'Longer multi-string courses measuring overall performance.' },
     { name: 'Classifiers', collection: 'Classifier', icon: 'list-outline', description: 'Official USPSA classifier stages grouped by targets and movement.' },
@@ -373,10 +372,14 @@ function DrillLibrary({
 }) {
   const [category, setCategory] = useState('All');
   const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
+  // Sub-categories inside a section (Drills: cold starts), offered only when the section has them
+  const [drillType, setDrillType] = useState<'All' | 'Cold starts'>('All');
+  const hasTypes = drills.some((drill) => drill.drillType);
   // Offer only the target formats this section has; with one format there is nothing to choose (user, 2026-11-26)
   const sectionFormats = targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
   const visible = drills.filter((drill) =>
     (!filters || category === 'All' || filterValue(drill) === category)
+    && (drillType === 'All' || drill.drillType === 'Cold Start')
     && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
   );
 
@@ -412,6 +415,18 @@ function DrillLibrary({
           </ScrollView>
         </>
       ) : null}
+      {hasTypes ? (
+        <>
+          <Text style={styles.filterLabel}>Type</Text>
+          <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
+            {(['All', 'Cold starts'] as const).map((item) => (
+              <Pressable key={item} onPress={() => setDrillType(item)}>
+                <Pill active={drillType === item}>{item}</Pill>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
       {filters ? (
         <>
           <Text style={styles.filterLabel}>Training focus</Text>
@@ -431,7 +446,7 @@ function DrillLibrary({
           return (
             <Pressable key={drill.id} onPress={() => onOpen(drill)}>
               <Card style={styles.drillCard}>
-                {drill.collection !== 'Cold Start' && drill.collection !== 'Assessment' ? (
+                {drill.collection !== 'Assessment' ? (
                   <View style={styles.drillIcon}>
                     <Ionicons color={colors.accent} name={drillIcon(drill)} size={22} />
                   </View>
@@ -443,6 +458,7 @@ function DrillLibrary({
                   </View>
                   <Text numberOfLines={2} style={styles.bodyText}>{drill.description}</Text>
                   <View style={styles.metadataRow}>
+                    {drill.drillType ? <Meta icon="snow-outline" text="Cold start" /> : null}
                     <Meta icon="document-outline" text={drill.targetFormat ?? 'Printable 8.5×11'} />
                     <Meta icon="navigate-outline" text={distanceLabel(drill)} />
                     <Meta icon="disc-outline" text={roundsLabel(drill)} />
@@ -720,7 +736,7 @@ function DrillDetail({
             <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             <View style={styles.detailPills}>
               <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
-              {drill.classifierMovement ?? drill.skillArea ? <Pill active>{drill.classifierMovement ?? drill.skillArea}</Pill> : null}
+              {drill.classifierMovement ?? drill.skillArea ?? (drill.drillType ? 'Cold start' : undefined) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? 'Cold start'}</Pill> : null}
             </View>
           </View>
           <Text style={styles.detailTitle}>{drill.name}</Text>
@@ -896,7 +912,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
   const standardText = standard ? `${standard.under ? 'under' : 'within'} ${standard.seconds.toFixed(2)} s with no misses` : '';
   // time-band drills (Triple Ten): misses add time, and the final time places the run in a level
   const finalTime = drillTime > 0 ? Math.round((drillTime + missCount * (drill.missPenaltySeconds ?? 0)) * 100) / 100 : 0;
-  const level = drill.timeLevels && finalTime > 0 ? drill.timeLevels.find((band) => band.under === undefined || finalTime < band.under) : undefined;
+  const level = drill.timeLevels && finalTime > 0 ? drill.timeLevels.find((band) => (band.under === undefined && band.atMost === undefined) || (band.under !== undefined && finalTime < band.under) || (band.atMost !== undefined && finalTime <= band.atMost)) : undefined;
   const timeRequired = drill.scoring === 'Time' || drill.scoring === 'Hit Factor';
   const pointsRequired = drill.scoring === 'Points';
   const usesZones = drill.scoring === 'Hit Factor';
@@ -946,7 +962,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                 ) : null}
                 {drill.timeLevels ? (
                   <Card style={styles.scorePreview}>
-                    <View><Text style={styles.previewLabel}>Final time</Text><Text style={styles.previewValue}>{finalTime ? `${finalTime.toFixed(2)} s` : '—'}</Text></View>
+                    <View><Text style={styles.previewLabel}>{drill.missPenaltySeconds ? 'Final time' : 'Time'}</Text><Text style={styles.previewValue}>{finalTime ? `${finalTime.toFixed(2)} s` : '—'}</Text></View>
                     <View><Text style={styles.previewLabel}>Level</Text><Text style={styles.previewValue}>{level?.label ?? '—'}</Text></View>
                   </Card>
                 ) : null}
@@ -1226,6 +1242,7 @@ function categoryIcon(category: DrillCategory): keyof typeof Ionicons.glyphMap {
 }
 
 function drillIcon(drill: Drill): keyof typeof Ionicons.glyphMap {
+  if (drill.drillType === 'Cold Start') return 'snow-outline';
   return categoryIcon(drill.category);
 }
 

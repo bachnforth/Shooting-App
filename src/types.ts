@@ -24,7 +24,9 @@ export type Drill = {
   timeStandards?: Array<{ label: string; seconds: number; under?: boolean }>;
   // a drill scored by final time = raw time + missPenaltySeconds per miss, ranked in bands (best first; `under` = final time below it)
   missPenaltySeconds?: number;
-  timeLevels?: Array<{ label: string; under?: number }>;
+  timeLevels?: Array<{ label: string; under?: number; atMost?: number }>;
+  // a sub-category inside a section (the Cold Starts live in Drills; user, 2026-11-26)
+  drillType?: 'Cold Start';
   source?: string;
   sourceUrl?: string;
   stageNumber?: string;
