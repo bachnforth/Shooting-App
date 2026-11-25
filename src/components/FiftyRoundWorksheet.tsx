@@ -134,6 +134,7 @@ const classifier9908Config: AssessmentConfig = { ...classifier0307Config, title:
 const classifier9911Config: AssessmentConfig = { ...classifier0307Config, title: 'El Presidente', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier9912Config: AssessmentConfig = { ...classifier2502Config, title: 'Take Your Choice', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier9913Config: AssessmentConfig = { ...classifier0307Config, title: 'Quicky II', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 24, maxPoints: 120 };
+const classifier9919Config: AssessmentConfig = { ...classifier0307Config, title: "Payne's Pain", stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier9910Config: AssessmentConfig = { ...classifier2502Config, title: 'Times Two', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier2409Config: AssessmentConfig = { ...classifier2502Config, title: 'Tres Cajas', stages: [{ stage: 1, rounds: 18, label: '' }], totalRounds: 18, maxPoints: 90 };
 const classifier2408Config: AssessmentConfig = { ...classifier2502Config, title: 'And Now for Something Completely Different', stages: [{ stage: 1, rounds: 24, label: '' }], totalRounds: 24, maxPoints: 120 };
@@ -186,6 +187,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-99-11') return classifier9911Config;
   if (drill?.id === 'uspsa-classifier-99-12') return classifier9912Config;
   if (drill?.id === 'uspsa-classifier-99-13') return classifier9913Config;
+  if (drill?.id === 'uspsa-classifier-99-19') return classifier9919Config;
   if (drill?.id === 'uspsa-classifier-99-10') return classifier9910Config;
   if (drill?.id === 'uspsa-classifier-24-09') return classifier2409Config;
   if (drill?.id === 'uspsa-classifier-24-08') return classifier2408Config;
