@@ -57,7 +57,6 @@ const interactiveTrexAssessments = [
   'skill-accelerator',
   'skill-distance-changeup',
   'skill-mxad',
-  'skill-bar-hop',
   'skill-track-a-zone',
   'uspsa-classifier-03-03',
   'uspsa-classifier-03-05',

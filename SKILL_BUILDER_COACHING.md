@@ -79,8 +79,8 @@ as each skill builder is built.
 | Movement | `movement-p117`, `-p118` | Yes |
 | Mock Stage Training | `mock-stage-training-p121`, `-p122` | Yes |
 | Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible) | Set aside |
-| Bar Hop | `bar-hop-p185`, `-p186` | Yes |
-| Track the A Zone | `track-the-a-zone-p201`, `-p202` | Yes |
+| Bar Hop | `bar-hop-p185`, `-p186` | Set aside |
+| Track the A Zone | `track-the-a-zone-p201`, `-p202` | Yes (approved) |
 
 Still needed for the app: Moving Targets, Trigger Control at Speed, Practical Accuracy, Wide Transitions, Bar Hop, Unmounted Movement,
 Mounted Movement, Hitting the Spot, Shooting on the Move, Track the A Zone, Go / Stop (and the second Spot to Spot page, p102, if it

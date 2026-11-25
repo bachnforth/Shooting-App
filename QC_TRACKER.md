@@ -144,12 +144,12 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [ ] Practical Accuracy
 - [ ] Wide Transitions
 - [ ] Spot to Spot Transitions (set aside, not in the app; see 2026-11-25)
-- [~] Bar Hop
+- [ ] Bar Hop (set aside, not in the app; see 2026-11-25)
 - [ ] Unmounted Movement
 - [ ] Mounted Movement
 - [ ] Hitting the Spot
 - [ ] Shooting on the Move
-- [~] Track the A Zone
+- [x] Track the A Zone
 - [ ] Go / Stop
 
 ## Deferred items
@@ -740,3 +740,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-25: The user sent Bar Hop (pp. 185-186) and Track the A Zone (pp. 201-202); photos saved and indexed.
 - 2026-11-25: Bar Hop put in review (Accelerator pattern, hit factor): holstered start in a proper stance on one side of the stick, 2 rounds at each target, step over the stick, 2 more at each, finish balanced (8 rounds, one magazine). New drawing `k_bar_hop.py`: two targets and the stick, nothing dimensioned (the book prints no numbers; Distance shows "Variable"); caption keeps the book's note that the stick is not a fault line. Interpretations: holstered start (book: "at the tone"); the stick runs downrange on the centerline; targets drawn about 7 yd away and 3 ft apart (not stated, not labeled).
 - 2026-11-25: Track the A Zone put in review (hit factor; the book's Evolution even speaks of a "baseline score"). Rounds: the book gives none; the user chose 2 per target, 8 total (the app had 1 per target). Holstered start, any order, target 1 from position 1, 2 and 3 from position 2, 4 from position 3. New drawing `k_track_a_zone.py`: targets 1 yd / 2 yd / 1 yd apart, 7 yd from the vision barriers, barriers 3 yd apart, positions labeled; caption: opaque barriers, no fault lines, no leaning required. Interpretations: spacings edge to edge (as Accelerator); barriers drawn as barrel stacks (as the book's picture; no height written) set symmetric about the centerline; 7 yd from the barriers' centers to the target line; holstered start.
+- 2026-11-25: User: Bar Hop removed from the app for now (kept in `setAsideSkillBuilders` with its book-checked text; drawing script and PNG kept). Track the A Zone approved; marked [x].

@@ -71,20 +71,6 @@ Scoring: HIT FACTOR
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the two target arrays.' }],
   },
   {
-    id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
-    description: 'Disconnect the shooting from your lower body and movement.',
-    courseOfFire: `String 1:
-1. Start in a proper shooting stance on one side of the stick, handgun holstered.
-2. On the signal, draw and fire 2 rounds at each target.
-3. Step over the stick and fire 2 more rounds at each target.
-4. Finish in a proper shooting stance, balanced and ready to move.
-
-Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time`,
-    distanceYards: 0, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
-  },
-  {
     id: 'skill-unmounted-movement', name: 'Unmounted Movement', category: 'Movement', skillArea: 'Movement',
     description: 'Practice aggressive movement between positions far enough apart to lower the pistol and run.',
     courseOfFire: 'Build at least two shooting positions five or more steps apart with targets assigned to each. Engage the first position, dismount the pistol as appropriate, move aggressively, and enter the second position with the sights already visible and ready to fire. Finish balanced and ready to move again.',
@@ -141,6 +127,22 @@ export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, t
 // (assets/ui/skill-transition-exit-entry-setup.png, aspect 1.404). To bring it back: move it into the catalog above, add its
 // SetupDiagram imageDiagrams entry, and give it the logging the user chooses (options in QC_TRACKER.md, 2026-11-25).
 export const setAsideSkillBuilders: Drill[] = [
+  // Bar Hop set aside 2026-11-25 (user); text checked against pp. 185-186, drawing tools/setup-graphics/k_bar_hop.py
+  // (assets/ui/skill-bar-hop-setup.png, aspect 1.222, caption: 'The stick only makes you move; it is not a fault line.').
+  {
+    id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
+    description: 'Disconnect the shooting from your lower body and movement.',
+    courseOfFire: `String 1:
+1. Start in a proper shooting stance on one side of the stick, handgun holstered.
+2. On the signal, draw and fire 2 rounds at each target.
+3. Step over the stick and fire 2 more rounds at each target.
+4. Finish in a proper shooting stance, balanced and ready to move.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 0, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
+  },
   // Set aside 2026-11-25 (user): Movement and Mock Stage Training (round count depends on the layout you build), Measurement Drill
   // (no scoring objective) and Spot to Spot Transitions (dry fire, nothing to score). Their text below has NOT been checked against
   // the book yet; the page photos are in assets/resources/Practical Shooting Training/. Options offered are in QC_TRACKER.md.

@@ -44,11 +44,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.32,
     note: 'Set the targets so the gun barely swings from one to the other: the transition is almost all in depth.',
   },
-  'skill-bar-hop': {
-    asset: require('../../assets/ui/skill-bar-hop-setup.png'),
-    aspectRatio: 1.65,
-    note: 'The stick only makes you move; it is not a fault line.',
-  },
   'skill-track-a-zone': {
     asset: require('../../assets/ui/skill-track-a-zone-setup.png'),
     aspectRatio: 1.32,
