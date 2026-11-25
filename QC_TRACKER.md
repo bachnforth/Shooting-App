@@ -133,7 +133,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 ### Skill builders
 
 - [x] Accelerator
-- [ ] Transition Exit / Entry
+- [~] Transition Exit / Entry
 - [ ] Distance Changeup
 - [ ] MXAD (Matt Xray Alpha Drill)
 - [ ] Moving Targets
@@ -728,3 +728,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-25: User: "Accelerator approved" (including the holstered start, 1 yard edge to edge, the firing line, and the photo / hit-pattern feature). Marked [x].
 - 2026-11-25: Live copy only: the icons showed as empty boxes on the user's phone. Adding expo-file-system made pnpm rename its package folders, so the web build looked for the icon font (Ionicons) at a new address that had never been uploaded. The font is now published at the new address. The app itself was not affected.
 - 2026-11-25: The user sent 16 more Practical Shooting Training page photos (Target Transitions, Spot to Spot Transitions, Transition Exit / Entry, Distance Changeup, MXAD, Movement, Mock Stage Training, Measurement Drill), saved in `assets/resources/Practical Shooting Training/` and indexed in `SKILL_BUILDER_COACHING.md` for a possible coaching feature later.
+- 2026-11-25: Transition Exit / Entry (book p. 103-104) put in review with the Accelerator pattern: two strings (String 1 - Exit, String 2 - Entry), 1 round each, numbered steps from the book; hit-factor scorecard (`skill: true`, Minor / Major, photos and hit patterns); new drawing `tools/setup-graphics/k_transition_exit_entry.py` (two targets 3 yd apart at 10 yd) replaces the old built-in diagram. Corrections against the book: scoring was Pass/Fail, the app's text said "about 3 yards" and "transition on the tone"; now the book's wording. Interpretations: 3 yards measured between target edges (as Accelerator's 1 yard); the 10 yards runs from a short firing line centered between the targets; on the Exit string the timer only records the one shot, so its raw time is the time to that shot (the transition after it is not timed). Shared fix: a one-round string on the scorecard now reads "1 round", not "1 rounds". Coaching summary added to SKILL_BUILDER_COACHING.md.

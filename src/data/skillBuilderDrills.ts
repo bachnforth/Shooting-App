@@ -19,12 +19,23 @@ Scoring: HIT FACTOR
   },
   {
     id: 'skill-transition-entry-exit', name: 'Transition Exit / Entry', category: 'Speed', skillArea: 'Transitions',
-    description: 'Isolate the departure from one target and the arrival on the next target.',
-    courseOfFire: 'Place two targets about 3 yards apart at 10 yards. Exit drill: begin aimed at one target, fire 1 round, transition to the second target, and confirm the sight picture without firing. Entry drill: begin aimed at one target, transition on the tone, confirm the sight picture on the second target, and fire 1 round.',
-    distanceYards: 10, rounds: 2, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    description: 'Break the target transition into its two basic parts: leaving one target and arriving on the next.',
+    courseOfFire: `String 1 - Exit:
+1. Start with the handgun aimed at one target, eyes on that target.
+2. On the signal, fire 1 round at that target.
+3. Move the gun to the other target and get a good sight picture. Do not fire.
+
+String 2 - Entry:
+1. Start with the handgun aimed at one target, eyes on that target.
+2. On the signal, move the gun to the other target.
+3. Get a good sight picture and fire 1 round.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 2, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
     loadout: [
-      { title: 'Exit drill', magazines: [{ label: 'Magazine', rounds: 1 }] },
-      { title: 'Entry drill', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { magazines: [{ label: 'Magazine', rounds: 1 }] },
     ],
   },
   {

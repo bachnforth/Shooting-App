@@ -18,6 +18,13 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 - **Tips:** shoot with your eyes, not your ears: fast predictive shooting up close, disciplined shooting far away, seeing the sights
   return for the follow-up. Do not just "go fast" up close and "slow down" far away; stay process-focused.
 
+## Transition Exit / Entry (pp. 103-104)
+- **Purpose:** break the target transition into its most basic parts to understand it better.
+- **Cues:** your vision drives everything: look exactly where the gun should go and let it go there smoothly. Relax the back and
+  shoulders; it makes transitions more exact.
+- **Corrections:** focus on the target while transitioning, never the sight (hard with a very bright fiber or dot). Watch for
+  over- or under-swinging; be critical of any excess movement.
+
 ## Source photos on file (`assets/resources/Practical Shooting Training/`)
 Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
 as each skill builder is built.
