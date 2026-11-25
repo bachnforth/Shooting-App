@@ -7,6 +7,13 @@ description: House rules for the Chuting Depot app QC workflow, especially class
 
 The user is new to programming: define jargon, do the work yourself, and only ask them for physical tasks or authorizations.
 
+## Guiding principle: uniformity (the user's top priority)
+The app must be intuitive, simple and practical, and the same everywhere it can be. Before building anything, find the closest
+approved entry and copy its pattern; never create a second way to do something the app already does. A new need becomes one shared
+option (config flag, `Scene` method), and you say whether it should apply to the siblings. When you change one entry, check the
+others of its kind and offer to apply the change to all of them. Show only what applies to an entry (no unused filters, boxes,
+labels or notes). Patterns to copy are listed in `SESSION_HANDOVER.md` ("The patterns to copy").
+
 ## Workflow
 - One item at a time. Compare the app entry with its source brief (`assets/resources/USPSA/NN-NN.pdf`; render pages with `pdftoppm`) before drawing or writing anything.
 - Run `npm run typecheck` and `npx expo export --platform web`, then publish the live copy so the user can review on their phone.
