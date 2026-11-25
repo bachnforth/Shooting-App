@@ -335,7 +335,7 @@ EQUIPMENT ADJUSTMENTS
 • OWB ALS holster: add 0.10 seconds
 • OWB ALS + SLS holster: no adjustment
 • Stage 3 reload not performed from concealment: add 0.20 seconds`,
-    distanceYards: 15, rounds: 38, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'p1t-elite', source: 'P1T',
+    distanceYards: 15, rounds: 38, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', sourceUrl: 'https://point1tactics.com/elite-performance-pistol-standards/', source: 'P1T',
     loadout: [
       { title: 'Stage 1 · Run 1', magazines: [{ label: 'Magazine', rounds: 5 }] },
       { title: 'Stage 1 · Run 2', magazines: [{ label: 'Magazine', rounds: 5 }] },

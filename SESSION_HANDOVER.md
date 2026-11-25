@@ -7,8 +7,8 @@
 > AP Standards is approved; J3 Tactical Pistol Standards is back in review for its new holster/reload handicap scorecard;
 > P1T Elite Performance Standards is in review.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 298; current script
-`appjs/static/js/web/index-f90bd13f4c537ce859ff07ed5e79e7fe.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 299; current script
+`appjs/static/js/web/index-313ba7e7868966c4fd78644436c83b43.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -32,7 +32,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
     (coin-holder names left out); the app matches the web page exactly (Stage 2 "keep moving backward until the reload is complete",
     magazines 13 + 5, OWB holster adjustments, no start-position rules). 3x5 card on the target's head (user's choice). Redrawn
     (`s_j3_pistol_standards.py`).
-  - [~] P1T Elite Performance Standards: in review (J3 layout, time breakdowns, 4x4 head zone on the drawing, the J3 handicap scorecard; `s_p1t_elite_standards.py`).
+  - [~] P1T Elite Performance Standards: in review (J3 layout, time breakdowns, 4x4 head zone on the drawing, the J3 handicap scorecard; source is the P1T web page, linked only; `s_p1t_elite_standards.py`).
   - [ ] NEXT: Raven Wing Limited Patch Standards, PMM Warm-Up, IBX Pistol Standard, Manzano
     Tactical 7-7-14 Drill (the user was adding page 2 to its PDF), Monsoon Tactical Mongolian Drill.
 
@@ -61,7 +61,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
    the user left them unchanged.
 
 ## Network
-The environment "Chuting Depot" allows luckygunner.com and jugoshinjujutsu.com (added 2026-11-26 with the user's approval). YouTube is
+The environment "Chuting Depot" allows luckygunner.com, jugoshinjujutsu.com and point1tactics.com (the last refuses automated requests with a 406 error; ask the user for the text) (added 2026-11-26 with the user's approval). YouTube is
 blocked, and a video's content cannot be read in any case: ask the user to describe what it shows. To read another site, call
 `get_environment`, then `update_environment` with `add_allowed_hosts` (the user approves a card).
 

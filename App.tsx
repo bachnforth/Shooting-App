@@ -734,7 +734,8 @@ function DrillDetail({
             </View>
           ) : drill.sourceUrl ? (
             <View style={styles.resourceAction}>
-              <SecondaryButton label="Open official USPSA diagram & briefing" onPress={() => Linking.openURL(drill.sourceUrl!)} />
+              <SecondaryButton label={isClassifier ? 'Open official USPSA diagram & briefing' : 'Open the source web page'} onPress={() => Linking.openURL(drill.sourceUrl!)} />
+              {!isClassifier && drill.source ? <Text style={styles.sourceText}>Source: {drill.source}</Text> : null}
             </View>
           ) : drill.source ? <Text style={styles.detailSourceText}>Source: {drill.source}</Text> : null}
           {hasSetupDiagram(drill.id) ? (
