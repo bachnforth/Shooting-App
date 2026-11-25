@@ -144,12 +144,12 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [ ] Practical Accuracy
 - [ ] Wide Transitions
 - [ ] Spot to Spot Transitions (set aside, not in the app; see 2026-11-25)
-- [ ] Bar Hop
+- [~] Bar Hop
 - [ ] Unmounted Movement
 - [ ] Mounted Movement
 - [ ] Hitting the Spot
 - [ ] Shooting on the Move
-- [ ] Track the A Zone
+- [~] Track the A Zone
 - [ ] Go / Stop
 
 ## Deferred items
@@ -737,3 +737,6 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-25: MXAD (book pp. 113-114) put in review with the Accelerator pattern: one string, holstered start, 6 rounds at the 5-yard target then 2 at the 12-yard target, one 8-round magazine; hit-factor scorecard with photos and hit patterns; new drawing `tools/setup-graphics/k_mxad.py` replaces the old built-in diagram; caption keeps the book's setup rule (almost no swing, the transition is in depth). Corrections against the book: scoring was Time; the app's text was its own wording. Interpretations: holstered start (the book says only "at the start signal"); the book's goal "all A-zone hits in under 4 seconds" is a time goal, so it is left out of the app (Skills rule: no par times) and kept in the coaching notes, and the description reworded without it; no sideways offset given, so none dimensioned (far target drawn 2.8 ft right of the near one, as in the book's picture); the book's start cone drawn as the usual firing line.
 - 2026-11-25: User: "Approved" (MXAD). Marked [x].
 - 2026-11-25: User set aside Movement, Mock Stage Training, Measurement Drill and Spot to Spot Transitions (kept in code in `setAsideSkillBuilders`, text not yet checked against the book; old built-in diagrams removed). Options offered: Movement and Mock Stage on hit factor with an editable Rounds box from the book's sample setups (Mock Stage with NS and PEN); Measurement Drill logging the gap between the two hits in inches (muzzle rise) with a chart; Spot to Spot set aside with Transition Exit / Entry, possibly a shared practice log later. 14 skill builders remain in the app: 3 approved (Accelerator, Distance Changeup, MXAD), 11 waiting for book pages.
+- 2026-11-25: The user sent Bar Hop (pp. 185-186) and Track the A Zone (pp. 201-202); photos saved and indexed.
+- 2026-11-25: Bar Hop put in review (Accelerator pattern, hit factor): holstered start in a proper stance on one side of the stick, 2 rounds at each target, step over the stick, 2 more at each, finish balanced (8 rounds, one magazine). New drawing `k_bar_hop.py`: two targets and the stick, nothing dimensioned (the book prints no numbers; Distance shows "Variable"); caption keeps the book's note that the stick is not a fault line. Interpretations: holstered start (book: "at the tone"); the stick runs downrange on the centerline; targets drawn about 7 yd away and 3 ft apart (not stated, not labeled).
+- 2026-11-25: Track the A Zone put in review (hit factor; the book's Evolution even speaks of a "baseline score"). Rounds: the book gives none; the user chose 2 per target, 8 total (the app had 1 per target). Holstered start, any order, target 1 from position 1, 2 and 3 from position 2, 4 from position 3. New drawing `k_track_a_zone.py`: targets 1 yd / 2 yd / 1 yd apart, 7 yd from the vision barriers, barriers 3 yd apart, positions labeled; caption: opaque barriers, no fault lines, no leaning required. Interpretations: spacings edge to edge (as Accelerator); barriers drawn as barrel stacks (as the book's picture; no height written) set symmetric about the centerline; 7 yd from the barriers' centers to the target line; holstered start.

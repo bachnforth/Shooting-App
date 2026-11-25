@@ -45,6 +45,25 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 - **Tips:** be hyper-aware of your vision: center of one target to the center of the other. The short swing makes it easy to get
   "tunneled" into the sights; get your vision out to the targets.
 
+## Bar Hop (pp. 185-186)
+- **Purpose:** disconnect the shooting from your lower body and movement. The stick is only a device to force movement, not a fault
+  line; "blend" the two shooting positions.
+- **Cues:** if you are robotic rather than fluid, think of shooting the targets continuously instead of shoot-move-shoot. Take a wide
+  stance so you do not need a drop step; minimal extra or false steps.
+- **Corrections:** hits trending in the direction of movement mean sight focus: shoot target focused, look at the exact spot. Finish
+  every rep ready to move again (the timer will not show it, matches will).
+- **Evolution:** vary target difficulty, direction and length of the movement (see the mounted and unmounted movement drills).
+- **Tips:** the hard part is shooting from the right places while staying fluid; keep the gun up and look for the next target. Use
+  video or a partner: movement style is nearly impossible to judge from the first person.
+
+## Track the A Zone (pp. 201-202)
+- **Purpose:** developed by Hwansik Kim: learn to "track" the A zone around and through vision barriers while moving efficiently.
+- **Cues:** be aware of where the barriers are; bullets often skim them. Learn to cut it close without shooting walls. Walk through
+  with arms at full extension; dry runs with the gun if the range allows.
+- **Corrections:** look "through" the barrier to the A zones; sporadic hits usually mean you lost the A zone behind a barrier. Hits
+  dispersing in the direction of movement mean sight focus: return to target-focused shooting.
+- **Evolution:** shoot it standing still from position 2 for a baseline score, then try to beat that score using all 3 positions.
+
 ## Source photos on file (`assets/resources/Practical Shooting Training/`)
 Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
 as each skill builder is built.
@@ -59,7 +78,9 @@ as each skill builder is built.
 | MXAD (Matt Xray Alpha Drill) | `mxad-p113`, `-p114` | Yes |
 | Movement | `movement-p117`, `-p118` | Yes |
 | Mock Stage Training | `mock-stage-training-p121`, `-p122` | Yes |
-| Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible) | Yes |
+| Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible) | Set aside |
+| Bar Hop | `bar-hop-p185`, `-p186` | Yes |
+| Track the A Zone | `track-the-a-zone-p201`, `-p202` | Yes |
 
 Still needed for the app: Moving Targets, Trigger Control at Speed, Practical Accuracy, Wide Transitions, Bar Hop, Unmounted Movement,
 Mounted Movement, Hitting the Spot, Shooting on the Move, Track the A Zone, Go / Stop (and the second Spot to Spot page, p102, if it

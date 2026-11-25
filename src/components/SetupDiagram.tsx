@@ -44,6 +44,16 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.32,
     note: 'Set the targets so the gun barely swings from one to the other: the transition is almost all in depth.',
   },
+  'skill-bar-hop': {
+    asset: require('../../assets/ui/skill-bar-hop-setup.png'),
+    aspectRatio: 1.65,
+    note: 'The stick only makes you move; it is not a fault line.',
+  },
+  'skill-track-a-zone': {
+    asset: require('../../assets/ui/skill-track-a-zone-setup.png'),
+    aspectRatio: 1.32,
+    note: 'Use opaque vision barriers. There are no fault lines, and you should not have to lean.',
+  },
   'imported-wilson-5x5': {
     asset: require('../../assets/ui/wilson-5x5-setup.png'),
     aspectRatio: 0.742,
@@ -388,10 +398,6 @@ const diagrams: Record<string, Diagram> = {
     note: 'Arrange the two arrays so the transition between them is at least 90 degrees.',
     elements: [target(12, 28, 'L1'), target(28, 19, 'L2'), target(72, 19, 'R1'), target(88, 28, 'R2'), position(50, 82, 'Start'), arrow(42, 58, 180), arrow(58, 58, 0), text(50, 50, '90°+')],
   },
-  'skill-bar-hop': {
-    note: 'The stick forces a short lateral movement; it is not a fault line.',
-    elements: [target(36, 20, 'T1'), target(64, 20, 'T2'), position(30, 78, 'P1'), position(70, 78, 'P2'), line(50, 62, 34, 90, 'Stick'), arrow(50, 78, 0, 'Step over')],
-  },
   'skill-unmounted-movement': {
     note: 'Place positions at least five steps apart so a full dismount and aggressive run make sense.',
     elements: [target(20, 20, 'P1 targets'), target(33, 30), target(67, 30), target(80, 20, 'P2 targets'), position(22, 78, 'P1'), position(78, 78, 'P2'), arrow(50, 77, 0, '5+ steps')],
@@ -407,10 +413,6 @@ const diagrams: Record<string, Diagram> = {
   'skill-shooting-on-move': {
     note: 'Demanding end targets bookend a free-fire zone approximately 10 yards long.',
     elements: [target(14, 22, 'Stop T1'), target(36, 35, 'Free'), target(50, 25, 'Free'), target(64, 35, 'Free'), target(86, 22, 'Stop T2'), position(15, 80, 'P1'), position(85, 80, 'P2'), arrow(50, 78, 0, 'Shoot while moving · 10 yd')],
-  },
-  'skill-track-a-zone': {
-    note: 'Track each A zone while moving left, through the opening, and right.',
-    elements: [target(16, 19, 'T1'), target(39, 19, 'T2'), target(61, 19, 'T3'), target(84, 19, 'T4'), barrier(39, 51, 'VB'), barrier(61, 51, 'VB'), position(25, 80, 'P1'), position(50, 80, 'P2'), position(75, 80, 'P3'), arrow(38, 78), arrow(63, 78)],
   },
   'skill-go-stop': {
     note: 'Return to position 1 after each outside position: 1–2–1–3–1–4–1.',

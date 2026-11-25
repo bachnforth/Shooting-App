@@ -72,10 +72,17 @@ Scoring: HIT FACTOR
   },
   {
     id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
-    description: 'Disconnect shooting performance from a short lower-body movement.',
-    courseOfFire: 'Place two targets downrange and a stick on the ground to step over. On the tone, engage each target with 2 rounds, cross the stick, and engage each with 2 more. Blend both positions into continuous shooting and finish in a wide, balanced stance ready to move again.',
+    description: 'Disconnect the shooting from your lower body and movement.',
+    courseOfFire: `String 1:
+1. Start in a proper shooting stance on one side of the stick, handgun holstered.
+2. On the signal, draw and fire 2 rounds at each target.
+3. Step over the stick and fire 2 more rounds at each target.
+4. Finish in a proper shooting stance, balanced and ready to move.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
     distanceYards: 0, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
   },
   {
     id: 'skill-unmounted-movement', name: 'Unmounted Movement', category: 'Movement', skillArea: 'Movement',
@@ -107,10 +114,16 @@ Scoring: HIT FACTOR
   },
   {
     id: 'skill-track-a-zone', name: 'Track the A Zone', category: 'Movement', skillArea: 'Vision',
-    description: 'Track precise target zones while moving around and through vision barriers.',
-    courseOfFire: 'Set four targets 7 yards beyond two opaque vision barriers. Space the barriers 3 yards apart; place the middle targets 2 yards apart and each outside target 1 yard farther out. Engage all four in a chosen sequence, moving to the required left, middle, and right positions so each target is visible. Keep vision on the A zones rather than the barriers.',
-    distanceYards: 7, rounds: 4, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 4 }] }],
+    description: 'Learn to "track" the A zone around and through vision barriers while moving efficiently.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each target, in any order you choose.
+3. Shoot target 1 from position 1, targets 2 and 3 from position 2, and target 4 from position 3.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 7, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
   },
   {
     id: 'skill-go-stop', name: 'Go / Stop', category: 'Movement', skillArea: 'Movement',
