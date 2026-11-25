@@ -50,27 +50,6 @@ Scoring: HIT FACTOR
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the moving-target setup.' }],
   },
   {
-    id: 'skill-movement-scenario', name: 'Movement', category: 'Movement', skillArea: 'Movement',
-    description: 'Practice safe, aggressive movement while staying ready to shoot and move again.',
-    courseOfFire: 'Build at least two shooting positions with targets assigned to each. Engage the required targets from the first position, move to the next position, and engage its targets. Finish every position balanced, ready to shoot, and ready to leave.',
-    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to each position.' }],
-  },
-  {
-    id: 'skill-mock-stage', name: 'Mock Stage Training', category: 'Movement', skillArea: 'Stage Skills',
-    description: 'Rehearse planning and smoothly navigating a multi-position stage.',
-    courseOfFire: 'Build a multi-position stage with paper and non-falling steel. Assign targets that can be seen from more than one position. Plan the order, shoot the stage with discipline, and evaluate whether every entry, exit, and engagement supported the plan.',
-    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Primary', rounds: 'Full' }, { label: 'Spare', rounds: 'Full' }], note: 'Magazine count and capacity depend on the mock-stage design.' }],
-  },
-  {
-    id: 'skill-measurement-drill', name: 'Measurement Drill', category: 'Accuracy', skillArea: 'Recoil Control',
-    description: 'Observe the pistol’s natural recoil movement and learn the input needed to return it to the point of aim.',
-    courseOfFire: 'At 5 yards, fire a carefully centered A-zone shot. Without pushing the gun down or re-aiming, fire a second shot at the natural recoil point and measure the separation. Repeat, then begin returning the muzzle to the point of aim between shots, starting slowly and increasing pace without forcing the gun.',
-    distanceYards: 5, rounds: 2, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Each measurement pair', magazines: [{ label: 'Magazine', rounds: 2 }] }],
-  },
-  {
     id: 'skill-trigger-control-speed', name: 'Trigger Control at Speed', category: 'Speed', skillArea: 'Trigger Control',
     description: 'Learn to press the trigger straight without disturbing an established sight picture.',
     courseOfFire: 'Use one target at a suitable distance. Begin with the gun mounted, a perfect sight picture, and the trigger finger just out of contact. On the tone, fire 1 shot in under 0.25 second. Treat movement in the firing hand or a displaced hit as diagnostic feedback.',
@@ -90,13 +69,6 @@ Scoring: HIT FACTOR
     courseOfFire: 'Build two target arrays that require at least a 90-degree swing. Engage all targets while isolating the transition between arrays. Move the eyes to a precise spot, drive the gun, and use the shoulders to stop without overdriving. Vary angles and target difficulty.',
     distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the two target arrays.' }],
-  },
-  {
-    id: 'skill-spot-to-spot', name: 'Spot to Spot Transitions', category: 'Dry Fire', skillArea: 'Vision',
-    description: 'Train accurate, precise vision shifts from one exact aiming spot to the next.',
-    courseOfFire: 'Use any target array already set for training. In dry practice, move your vision in sequence to the exact place you want a round to land on each target. Avoid looking at the target as a whole or sweeping your gaze through it; arrive on a specific spot.',
-    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Training mag', rounds: 'Empty' }], note: 'Dry practice only. Verify the firearm and magazine are unloaded and remove live ammunition from the training area.' }],
   },
   {
     id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
@@ -156,6 +128,37 @@ export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, t
 // (assets/ui/skill-transition-exit-entry-setup.png, aspect 1.404). To bring it back: move it into the catalog above, add its
 // SetupDiagram imageDiagrams entry, and give it the logging the user chooses (options in QC_TRACKER.md, 2026-11-25).
 export const setAsideSkillBuilders: Drill[] = [
+  // Set aside 2026-11-25 (user): Movement and Mock Stage Training (round count depends on the layout you build), Measurement Drill
+  // (no scoring objective) and Spot to Spot Transitions (dry fire, nothing to score). Their text below has NOT been checked against
+  // the book yet; the page photos are in assets/resources/Practical Shooting Training/. Options offered are in QC_TRACKER.md.
+  {
+    id: 'skill-movement-scenario', name: 'Movement', category: 'Movement', skillArea: 'Movement',
+    description: 'Practice safe, aggressive movement while staying ready to shoot and move again.',
+    courseOfFire: 'Build at least two shooting positions with targets assigned to each. Engage the required targets from the first position, move to the next position, and engage its targets. Finish every position balanced, ready to shoot, and ready to leave.',
+    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to each position.' }],
+  },
+  {
+    id: 'skill-mock-stage', name: 'Mock Stage Training', category: 'Movement', skillArea: 'Stage Skills',
+    description: 'Rehearse planning and smoothly navigating a multi-position stage.',
+    courseOfFire: 'Build a multi-position stage with paper and non-falling steel. Assign targets that can be seen from more than one position. Plan the order, shoot the stage with discipline, and evaluate whether every entry, exit, and engagement supported the plan.',
+    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Primary', rounds: 'Full' }, { label: 'Spare', rounds: 'Full' }], note: 'Magazine count and capacity depend on the mock-stage design.' }],
+  },
+  {
+    id: 'skill-measurement-drill', name: 'Measurement Drill', category: 'Accuracy', skillArea: 'Recoil Control',
+    description: 'Observe the pistol’s natural recoil movement and learn the input needed to return it to the point of aim.',
+    courseOfFire: 'At 5 yards, fire a carefully centered A-zone shot. Without pushing the gun down or re-aiming, fire a second shot at the natural recoil point and measure the separation. Repeat, then begin returning the muzzle to the point of aim between shots, starting slowly and increasing pace without forcing the gun.',
+    distanceYards: 5, rounds: 2, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ title: 'Each measurement pair', magazines: [{ label: 'Magazine', rounds: 2 }] }],
+  },
+  {
+    id: 'skill-spot-to-spot', name: 'Spot to Spot Transitions', category: 'Dry Fire', skillArea: 'Vision',
+    description: 'Train accurate, precise vision shifts from one exact aiming spot to the next.',
+    courseOfFire: 'Use any target array already set for training. In dry practice, move your vision in sequence to the exact place you want a round to land on each target. Avoid looking at the target as a whole or sweeping your gaze through it; arrive on a specific spot.',
+    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Training mag', rounds: 'Empty' }], note: 'Dry practice only. Verify the firearm and magazine are unloaded and remove live ammunition from the training area.' }],
+  },
   {
     id: 'skill-transition-entry-exit', name: 'Transition Exit / Entry', category: 'Speed', skillArea: 'Transitions',
     description: 'Break the target transition into its two basic parts: leaving one target and arriving on the next.',

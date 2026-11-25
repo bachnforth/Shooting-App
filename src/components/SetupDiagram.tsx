@@ -376,18 +376,6 @@ const diagrams: Record<string, Diagram> = {
     note: 'Example array—change target type, exposure, and activation timing as needed.',
     elements: [movingTarget(26, 30, 'Swinger'), movingTarget(50, 22, 'Drop turner'), movingTarget(74, 34, 'Mover'), position(50, 82, 'Start')],
   },
-  'skill-movement-scenario': {
-    note: 'A basic two-position scenario; assign targets to the appropriate position.',
-    elements: [target(18, 20, 'T1'), target(35, 28, 'T2'), target(65, 28, 'T3'), target(82, 20, 'T4'), position(27, 76, 'P1'), position(73, 76, 'P2'), arrow(50, 75, 0, 'Move')],
-  },
-  'skill-mock-stage': {
-    note: 'Example multi-position stage with overlapping target availability.',
-    elements: [target(12, 18, '1'), target(27, 27, '2'), target(42, 18, '3'), target(58, 18, '4'), target(73, 27, '5'), target(88, 18, '6'), position(18, 77, 'P1'), position(50, 65, 'P2'), position(82, 77, 'P3'), arrow(34, 70), arrow(66, 70)],
-  },
-  'skill-measurement-drill': {
-    note: 'Use the second impact to observe the pistol’s natural recoil displacement.',
-    elements: [target(50, 23, 'Aim point'), text(58, 29, '①'), text(63, 21, '②'), line(50, 50, 28, 90, '5 yd'), position(50, 82, 'Start')],
-  },
   'skill-trigger-control-speed': {
     note: 'One target at a distance that makes trigger disturbance visible.',
     elements: [target(50, 25, 'Aim precisely'), line(50, 48, 25, 90, 'Any useful distance'), position(50, 82, 'Mounted start')],
@@ -399,10 +387,6 @@ const diagrams: Record<string, Diagram> = {
   'skill-wide-transitions': {
     note: 'Arrange the two arrays so the transition between them is at least 90 degrees.',
     elements: [target(12, 28, 'L1'), target(28, 19, 'L2'), target(72, 19, 'R1'), target(88, 28, 'R2'), position(50, 82, 'Start'), arrow(42, 58, 180), arrow(58, 58, 0), text(50, 50, '90°+')],
-  },
-  'skill-spot-to-spot': {
-    note: 'Use any array. Move the eyes to one exact aiming spot on each target.',
-    elements: [target(14, 25, '1'), target(35, 39, '2'), target(57, 20, '3'), target(82, 35, '4'), position(50, 82, 'Dry start'), arrow(25, 36), arrow(46, 31, -25), arrow(69, 31, 20)],
   },
   'skill-bar-hop': {
     note: 'The stick forces a short lateral movement; it is not a fault line.',
