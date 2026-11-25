@@ -216,35 +216,52 @@ Scoring: PERFORMANCE STANDARDS
   {
     id: 'imported-norstar-tier-one', name: 'Norstar Tier 1 Challenge', category: 'Accuracy',
     description: 'Five strings from 3 to 25 meters with a duty pistol and duty holster. One miss fails the standard.',
-    courseOfFire: `Equipment: Duty pistol and duty holster. The holster must have 1 active safety or the pistol must be completely concealed. Start every string with your hands in front of your body, fingers touching. One miss fails the standard.
+    courseOfFire: `String 1:
+1. Start at 3 meters.
+2. On the signal, draw and fire 1 round into the head (A6).
 
-String 1: At 3 meters, fire 1 round into the head (A6).
+String 2:
+1. Start at 3 meters.
+2. On the signal, draw and fire 2 rounds into the body (A4) and 1 round into the head (A6).
+3. After the string, perform a tactical reload: insert the empty magazine to prepare for String 3, and keep the partial magazine for the reload.
 
-String 2: At 3 meters, fire 2 rounds into the body (A4) and 1 round into the head (A6). After shooting, perform a tactical reload and insert the empty magazine to prepare for String 3.
+String 3:
+1. Start at 5 meters.
+2. On the signal, draw and fire 1 round into the body (A4).
+3. Reload with the partial magazine, then fire 3 rounds into the body (A4).
 
-String 3: At 5 meters, fire 1 round into the body (A4). Reload, then fire 3 rounds into the body (A4).
+String 4:
+1. Start at 7 meters.
+2. On the signal, draw and fire 6 rounds into the body (A4).
 
-String 4: At 7 meters, fire 6 rounds into the body (A4).
+String 5:
+1. Start at 25 meters.
+2. On the signal, draw and fire 1 round into the body (A4).
 
-String 5: At 25 meters, fire 1 round into the body (A4).
+Scoring: FORMAT
+• Pass/Fail: every string must be within its par time; 1 miss = fail
 
-Scoring: PAR TIMES (Tier 1)
+PAR TIMES (TIER 1)
 • String 1: 1.0 seconds
 • String 2: 1.3 seconds
 • String 3: 3.0 seconds
 • String 4: 2.0 seconds
 • String 5: 1.5 seconds
+
 TIERS
 • Tier 2: add 0.2 seconds to each par time
 • Tier 3: add 0.5 seconds to each par time
-• 1 miss = fail`,
+
+COURSE RULES
+• Duty pistol and duty holster; the holster must have 1 active safety, or the pistol must be completely concealed
+• Start every string with your hands in front of your body, fingers touching`,
     distanceYards: 0, rounds: 15, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'norstar-tier-one', source: 'Norstar Kinetics',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 1 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 3 }] },
-      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 1 }, { label: 'Magazine 2', rounds: 3 }] },
-      { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 6 }] },
-      { title: 'String 5', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'String 1', magazines: [{ label: 'In gun', rounds: 15 }, { label: 'Spare', rounds: 'Empty' }] },
+      { title: 'String 2', magazines: [{ label: 'In gun', rounds: 14 }, { label: 'Spare', rounds: 'Empty' }] },
+      { title: 'String 3', magazines: [{ label: 'In gun', rounds: 1 }, { label: 'Reload', rounds: 10 }] },
+      { title: 'String 4', magazines: [{ label: 'In gun', rounds: 7 }] },
+      { title: 'String 5', magazines: [{ label: 'In gun', rounds: 1 }] },
     ],
   },
   {

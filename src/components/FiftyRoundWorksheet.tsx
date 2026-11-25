@@ -855,6 +855,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   },
   'imported-norstar-tier-one': {
     minimumPasses: 5,
+    countMisses: true,
     requirement: 'Pass all five strings within their par times. One miss fails the standard.',
     tiers: [{ label: 'Tier 1', add: 0 }, { label: 'Tier 2', add: 0.2 }, { label: 'Tier 3', add: 0.5 }],
     stages: [
@@ -955,7 +956,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
             ))}
           </View>
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier ? 'Par times below include the selected tier\'s added time. Every shot must hit its target.' : handicaps ? `Enter each stage's raw time${countMisses ? ' and any misses (hits outside the required zone)' : ''}; the app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? 'A stage with a miss fails.' : 'Every required hit must land in its specified scoring area.'}` : countMisses ? 'Enter the time for each stage and any misses (hits outside the required zone). A stage with a miss fails.' : 'Enter the time for each stage. Every required hit must land in its specified scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier ? `Par times below include the selected tier's added time. ${countMisses ? 'Enter each string\'s time and any misses; a string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `Enter each stage's raw time${countMisses ? ' and any misses (hits outside the required zone)' : ''}; the app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? 'A stage with a miss fails.' : 'Every required hit must land in its specified scoring area.'}` : countMisses ? 'Enter the time for each stage and any misses (hits outside the required zone). A stage with a miss fails.' : 'Enter the time for each stage. Every required hit must land in its specified scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
       {strings.map((string, index) => {

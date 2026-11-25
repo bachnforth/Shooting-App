@@ -303,9 +303,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'imported-norstar-tier-one': {
     asset: require('../../assets/ui/norstar-tier-one-setup.png'),
-    aspectRatio: 0.667,
-    maxWidth: 360,
-    note: 'Head (A6) and body (A4) targets with firing markers at 3, 5, 7, and 25 meters. The source does not specify the target arrangement, so only the required cards and distances are shown.',
+    aspectRatio: 0.559,
   },
   'imported-j3-standard': {
     asset: require('../../assets/ui/j3-pistol-standards-setup.png'),

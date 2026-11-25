@@ -28,7 +28,7 @@ export function MagazineLoadout({ loadout }: { loadout: NonNullable<Drill['loado
                     <View style={styles.bracketLeft} />
                     <View style={styles.labelText}>
                       <Text numberOfLines={1} style={styles.magLabel}>{item.label}</Text>
-                      <Text style={styles.rounds}>{typeof item.rounds === 'number' ? `${item.rounds} rds` : item.rounds}</Text>
+                      <Text style={styles.rounds}>{typeof item.rounds === 'number' ? `${item.rounds} ${item.rounds === 1 ? 'rd' : 'rds'}` : item.rounds}</Text>
                     </View>
                     <View style={styles.bracketRight} />
                   </View>
@@ -56,7 +56,7 @@ export function CompactMagazineLoadout({ group }: { group: NonNullable<Drill['lo
                 {item.firearm === 'Rifle' ? <RifleMagazineArtwork compact empty={empty} /> : <MagazineArtwork compact empty={empty} />}
               </View>
               <Text numberOfLines={1} style={styles.compactMagLabel}>{item.label}</Text>
-              <Text style={styles.compactRounds}>{typeof item.rounds === 'number' ? `${item.rounds} rds` : item.rounds}</Text>
+              <Text style={styles.compactRounds}>{typeof item.rounds === 'number' ? `${item.rounds} ${item.rounds === 1 ? 'rd' : 'rds'}` : item.rounds}</Text>
             </View>
           );
         })}
