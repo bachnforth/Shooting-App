@@ -104,4 +104,4 @@ Build the web export, copy the new JS bundle and the new hashed image into `scra
 - When the user names a web page as the source, make the app match that page exactly (remove rules that only an older file had), save the page's relevant section as a PDF in `assets/resources/` (leave out lists of private people's names, such as coin holders) and link it in `src/data/resources.ts`. The app cannot link a web address.
 - Redraw old flat drawings (amber dashed line, no arrows) in the classifier style with a `tools/setup-graphics/s_<name>.py` generator: firing positions as thin strips, distances in the source's own units, arrows with gray guides.
 - Mirrored side distances that meet at the centerline are drawn as printed on both sides (user, 2026-11-25), not combined into one arrow.
-
+- Live copy icons: after any package install, the web build may look for the icon font (Ionicons .ttf under `assets/node_modules/.pnpm/...`) at a new folder address. Before publishing, run `find <web>/assets -name 'Ionicons*'` and publish that file if its path is not already in the artifact; otherwise every icon shows as an empty box (2026-11-25).

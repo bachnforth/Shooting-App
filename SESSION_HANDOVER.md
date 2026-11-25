@@ -113,5 +113,6 @@ point1tactics.com refuses automated requests (406): ask the user for the text. Y
 - Coaching (Cues, Corrections, Evolution, Tips) stays out of the app; summarise it in `SKILL_BUILDER_COACHING.md`.
 - Training focus filter kept (user).
 - Target photos + hit patterns (user, 2026-11-25) come with `skill: true` automatically: `src/components/HitPatterns.tsx`, `src/data/hitPatterns.ts`, `src/photos.ts`. Offer them for classifiers/assessments only if the user asks.
-- Accelerator approval: the user asked to finish the photo feature first; ask again after they review it.
+- Accelerator approved 2026-11-25. Next: Transition Exit / Entry (ask the user for its pages).
+- Publishing: after any package change, compare the font path in the new build (`find web/assets -name 'Ionicons*'`) with the published one and upload it if it moved, or every icon shows as an empty box.
 
