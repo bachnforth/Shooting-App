@@ -86,3 +86,10 @@ Build the web export, copy the new JS bundle and the new hashed image into `scra
 - Every dimension uses the same style: dashed guides from the two measured points and one double-headed arrow between them, number beside. Never in-pointing arrows from outside, and no inset just to show one small dimension. Do not let the centerline run past the start box. (User, 2026-10-15.)
 - Heights in setup notes always say "high": "All targets are 5 feet high at the shoulders", never "set 5 feet to the shoulders". (User, 2026-10-15.)
 - Classic targets (`Scene.classic`) follow the user's photo of a real Classic target (2026-10-16): tall octagon with long corners, A and C zones. Classic no-shoots set edge to edge have their own stands.
+
+## Standards and other non-classifier items (user, 2026-11-26)
+- Review them one at a time against their source. When the source is ambiguous (which target takes which shots, where a card goes), ask the user; do not guess. A user's answer from a video or other material they watched is authoritative.
+- When the user names a web page as the source, make the app match that page exactly (remove rules that only an older file had), save the page's relevant section as a PDF in `assets/resources/` (leave out lists of private people's names, such as coin holders) and link it in `src/data/resources.ts`. The app cannot link a web address.
+- Redraw old flat drawings (amber dashed line, no arrows) in the classifier style with a `tools/setup-graphics/s_<name>.py` generator: firing positions as thin strips, distances in the source's own units, arrows with gray guides.
+- Mirrored side distances that meet at the centerline are drawn as printed on both sides (user, 2026-11-25), not combined into one arrow.
+
