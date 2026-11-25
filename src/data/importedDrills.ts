@@ -419,7 +419,7 @@ Scoring: PERFORMANCE STANDARD
   },
   {
     id: 'imported-three-sevens', name: 'Three Sevens', category: 'Reload',
-    description: 'Seven shots at 7 yards in 7 seconds from concealment, using four different target sizes.',
+    description: 'Seven shots at 7 yards in 7 seconds from concealment, on four circles in three sizes (1, 2 and 3 inches).',
     courseOfFire: `String 1:
 1. Start at 7 yards with the handgun concealed.
 2. On the signal, draw and fire 1 round into the upper-left 1-inch circle.

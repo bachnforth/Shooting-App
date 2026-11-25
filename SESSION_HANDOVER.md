@@ -6,8 +6,8 @@
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
 > AP, J3, P1T Elite, Raven Wing, Norstar Tier 1 and IBX are approved; PMM Warm-Up was removed; Manzano 7-7-14 (Drills section) is approved; the Mongolian Drill is approved; next are the drills Three Sevens and Triple Ten.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 317; current script
-`appjs/static/js/web/index-3ecb178590748b4826edd74996675e6d.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 318; current script
+`appjs/static/js/web/index-2bcc4339ec2869d58310affe320ff614.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
