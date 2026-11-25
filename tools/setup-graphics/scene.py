@@ -678,6 +678,25 @@ class Scene:
             q = pt(bu, 0.05); r_ = max(1.6, 0.017 * h); s.d.ellipse((q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_), fill=(206, 210, 212), outline=edge)
         if name: s.d.text((cx, cy - 1.02 * h - 14), name, font=F(22), fill=light, anchor='mm')
 
+    def plate(s, x, y, name='', up=2.0, d_in=8, foot=0.8):
+        """A round steel plate on a plain plate stand (99-53, the first stage with plates): a foot bar on the ground (foot ft wide, across),
+        a post up the middle, and the plate (d_in inches across) with its bottom edge up ft above the ground. Same steel and galvanized
+        colors as the popper."""
+        steel, edge, hi, galv, galv_d = (118, 122, 126), (34, 38, 40), (156, 160, 164), (176, 182, 180), (96, 102, 100)
+        r = d_in / 24.0                                                     # radius in feet
+        sx, sy = s.U(x, y); rx, ry = 0.55 * s.S, 0.18 * s.S
+        s.d.ellipse((sx - rx, sy - ry, sx + rx, sy + ry), fill=(0, 0, 0, 105))
+        a, b = s.U(x - foot / 2, y), s.U(x + foot / 2, y)
+        fw = max(3, int(0.09 * s.S))
+        s.d.line((*a, *b), fill=galv, width=fw); s.d.line((a[0], a[1] + fw * 0.6, b[0], b[1] + fw * 0.6), fill=galv_d, width=max(1, fw // 2))
+        p0, p1 = s.U(x, y), s.U(x, y, up + r)
+        pw = max(2, int(0.06 * s.S)); s.d.line((*p0, *p1), fill=galv, width=pw)
+        cx, cy = s.U(x, y, up + r); R = r * s.S
+        s.d.ellipse((cx - R - 1.5, cy - R * s.zs - 1.5, cx + R + 1.5, cy + R * s.zs + 1.5), fill=edge)
+        s.d.ellipse((cx - R, cy - R * s.zs, cx + R, cy + R * s.zs), fill=steel)
+        s.d.arc((cx - R + 2, cy - R * s.zs + 2, cx + R - 2, cy + R * s.zs - 2), 150, 250, fill=hi, width=1)
+        if name: s.d.text((cx, cy - R * s.zs - 14), name, font=F(18), fill=light, anchor='mm')
+
     def barrels(s, x, y, n=3, r=1.0, each=2.2):
         """A stack of blue barrels (25-07): n barrels, each `each` ft tall and 2r ft across, standing on the floor at (x, y)."""
         cx, cy = s.U(x, y); rx, ry = r * s.S, r * s.dep * s.S * 0.8; hh = each * s.zs * s.S

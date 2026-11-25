@@ -276,6 +276,18 @@ const seriesDetails: Record<string, SeriesDetail> = {
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 6 }] },
     ],
   },
+  '99-53': {
+    description: 'USPSA classifier 99-53. A 12-round, 60-point Comstock stage fired from a box behind a barricade with a port, at three arrays of one USPSA target, one pepper popper and one 8-inch plate: one array around each side and one through the port, with two mandatory reloads.',
+    rounds: 12,
+    points: 60,
+    bestHits: 2,
+    category: 'Speed',
+    extraRule: 'The arrays may be engaged in any order.',
+    courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1, PP1 and P1 only from the left side of the barricade. Perform a mandatory reload, then engage T2, PP2 and P2 only through Port B. Perform a mandatory reload, then engage T3, PP3 and P3 only from the right side of the barricade.',
+    startPosition: 'Handgun: standing in Box A facing the barricade, arms hanging relaxed at sides; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle touching the mark, loaded carbine held in both hands with safety on. The mark for the PCC muzzle is 3 feet above the ground, centered on the barricade.',
+    setupNotes: 'All paper targets are 5 feet high at the shoulders. The plates are 2 feet above the ground on a standard plate stand. All targets are set square to the shooter.',
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload 1', rounds: 4 }, { label: 'Reload 2', rounds: 4 }] }],
+  },
   '99-10': {
     description: 'USPSA classifier 99-10. A 12-round, 60-point Comstock stage fired from two boxes at six USPSA targets in a stepped V, three engaged from each box.',
     rounds: 12,

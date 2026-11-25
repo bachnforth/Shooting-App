@@ -138,6 +138,7 @@ const classifier9919Config: AssessmentConfig = { ...classifier0307Config, title:
 const classifier9928Config: AssessmentConfig = { ...classifier2502Config, title: 'Hillbillton Drill', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier9942Config: AssessmentConfig = { ...classifier2502Config, title: "Fast'n Furious", stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier9946Config: AssessmentConfig = { ...classifier0307Config, title: 'Close Quarter Standards', stages: [{ stage: 1, rounds: 12, label: '' }, { stage: 2, rounds: 6, label: '' }, { stage: 3, rounds: 6, label: '' }], totalRounds: 24, maxPoints: 120 };
+const classifier9953Config: AssessmentConfig = { ...classifier2502Config, title: 'Triple Play', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier9910Config: AssessmentConfig = { ...classifier2502Config, title: 'Times Two', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60 };
 const classifier2409Config: AssessmentConfig = { ...classifier2502Config, title: 'Tres Cajas', stages: [{ stage: 1, rounds: 18, label: '' }], totalRounds: 18, maxPoints: 90 };
 const classifier2408Config: AssessmentConfig = { ...classifier2502Config, title: 'And Now for Something Completely Different', stages: [{ stage: 1, rounds: 24, label: '' }], totalRounds: 24, maxPoints: 120 };
@@ -194,6 +195,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-99-28') return classifier9928Config;
   if (drill?.id === 'uspsa-classifier-99-42') return classifier9942Config;
   if (drill?.id === 'uspsa-classifier-99-46') return classifier9946Config;
+  if (drill?.id === 'uspsa-classifier-99-53') return classifier9953Config;
   if (drill?.id === 'uspsa-classifier-99-10') return classifier9910Config;
   if (drill?.id === 'uspsa-classifier-24-09') return classifier2409Config;
   if (drill?.id === 'uspsa-classifier-24-08') return classifier2408Config;
