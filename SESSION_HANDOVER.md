@@ -6,8 +6,8 @@
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. We are going through the standards one by one:
 > AP Standards and J3 Tactical Pistol Standards are approved; next is P1T Elite Performance Standards.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 293; current script
-`appjs/static/js/web/index-1bba6d35918702f1da5fd0e27396a836.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 296; current script
+`appjs/static/js/web/index-e9dba19ae2ce84f319fab2e7bb8a4a6e.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib` (it contains all of the earlier `claude/chuting-depot-qc-handover-7rbgqz` work). The user has not
 asked for a merge into main or a pull request.
 
@@ -30,7 +30,8 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
     (coin-holder names left out); the app matches the web page exactly (Stage 2 "keep moving backward until the reload is complete",
     magazines 13 + 5, OWB holster adjustments, no start-position rules). 3x5 card on the target's head (user's choice). Redrawn
     (`s_j3_pistol_standards.py`).
-  - [ ] NEXT: P1T Elite Performance Standards, then Raven Wing Limited Patch Standards, PMM Warm-Up, IBX Pistol Standard, Manzano
+  - [~] P1T Elite Performance Standards: in review (J3 layout, time breakdowns, 4x4 head zone on the drawing; `s_p1t_elite_standards.py`).
+  - [ ] NEXT: Raven Wing Limited Patch Standards, PMM Warm-Up, IBX Pistol Standard, Manzano
     Tactical 7-7-14 Drill (the user was adding page 2 to its PDF), Monsoon Tactical Mongolian Drill.
 
 ## How to review a standard (the pattern used for AP and J3)
@@ -50,7 +51,7 @@ item. With every update, send the source (a PNG of the relevant page plus the PD
 6. Check, publish, send the source and drawing, log `[~]` in the tracker; `[x]` only after "approved", and add it to `HANDOVER.md`.
 
 ## Open items
-1. NEXT: P1T Elite Performance Standards (then the rest of the standards above).
+1. IN REVIEW: P1T Elite Performance Standards; then Raven Wing and the rest of the standards above.
 2. D18 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): the user may remove the classifier "category". On hold until the user brings it up.
 3. D8 (`CLASSIFIER_CONSISTENCY_REVIEW.md`): History page label / whether the History summary is worth keeping. On hold.
 4. Not started: BAER, Wilson 5x5 (drawing and scorecard), Three Sevens, Triple Ten, 18 skill builders.

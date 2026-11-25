@@ -32,8 +32,7 @@ const text = (x: number, y: number, label: string): DiagramElement => ({ kind: '
 const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note?: string }> = {
   'imported-p1t-elite': {
     asset: require('../../assets/ui/p1t-elite-standards-setup.png'),
-    aspectRatio: 1.5,
-    note: 'One USPSA/IPSC target with a 4×4-inch head zone and firing markers at 3, 7, 10, and 15 yards. Stage 4 requires continuous rearward movement from the 3-yard line.',
+    aspectRatio: 0.978,
   },
   'imported-raven-wing': {
     asset: require('../../assets/ui/raven-wing-limited-setup.png'),
