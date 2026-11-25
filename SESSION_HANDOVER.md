@@ -106,3 +106,9 @@ point1tactics.com refuses automated requests (406): ask the user for the text. Y
   `Scene.arrow/dashed/label`, `stack([...], out)` (prints the overlap check; fix every warning).
 - Standards drawings are `tools/setup-graphics/s_*.py` (AP, J3, P1T Elite, Raven Wing, Norstar, IBX, Wilson 5x5); scoring zones go on
   the target at true size; an enlarged panel only when the zones are too small to read.
+
+## Update 2026-11-25 (Skills started)
+- Source: *Practical Shooting Training* (Stoeger & Park); the user sends phone photos of each drill's pages; save them in `assets/resources/Practical Shooting Training/`.
+- Pattern: drill pattern (Scoring card, numbered course + loadout, drill log form), plus a setup drawing `tools/setup-graphics/k_*.py` in the standards look. Accelerator is the model (in review).
+- Coaching (Cues, Corrections, Evolution, Tips) stays out of the app; summarise it in `SKILL_BUILDER_COACHING.md`.
+- Training focus filter kept (user).
