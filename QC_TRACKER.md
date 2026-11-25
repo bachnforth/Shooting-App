@@ -135,7 +135,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Accelerator
 - [ ] Transition Exit / Entry (set aside, not in the app; see 2026-11-25)
 - [x] Distance Changeup
-- [~] MXAD (Matt Xray Alpha Drill)
+- [x] MXAD (Matt Xray Alpha Drill)
 - [ ] Moving Targets
 - [ ] Movement
 - [ ] Mock Stage Training
@@ -735,3 +735,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-25: Distance Changeup scorecard: NS box added (no-shoot hit −10, as the classifiers), since the course now has a no-shoot. Verified: 4A 1C 1D + 1 NS in 4.80 s = 14 pts, HF 2.917.
 - 2026-11-25: User: "Approved" (Distance Changeup, with the no-shoot, NS box, holstered start, no spacing dimension, open order). Marked [x].
 - 2026-11-25: MXAD (book pp. 113-114) put in review with the Accelerator pattern: one string, holstered start, 6 rounds at the 5-yard target then 2 at the 12-yard target, one 8-round magazine; hit-factor scorecard with photos and hit patterns; new drawing `tools/setup-graphics/k_mxad.py` replaces the old built-in diagram; caption keeps the book's setup rule (almost no swing, the transition is in depth). Corrections against the book: scoring was Time; the app's text was its own wording. Interpretations: holstered start (the book says only "at the start signal"); the book's goal "all A-zone hits in under 4 seconds" is a time goal, so it is left out of the app (Skills rule: no par times) and kept in the coaching notes, and the description reworded without it; no sideways offset given, so none dimensioned (far target drawn 2.8 ft right of the near one, as in the book's picture); the book's start cone drawn as the usual firing line.
+- 2026-11-25: User: "Approved" (MXAD). Marked [x].
