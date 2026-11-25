@@ -304,6 +304,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'imported-norstar-tier-one': {
     asset: require('../../assets/ui/norstar-tier-one-setup.png'),
     aspectRatio: 0.504,
+    note: 'A4 and A6 are standard international paper sizes. A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size. Both are used upright (portrait).',
   },
   'imported-j3-standard': {
     asset: require('../../assets/ui/j3-pistol-standards-setup.png'),
