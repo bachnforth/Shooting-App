@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   artwork: { height: 140, width: 82 },
   compactLoadout: { alignItems: 'center', borderLeftColor: colors.border, borderLeftWidth: 1, flexShrink: 0, gap: 5, paddingLeft: 10, width: 112 },
   compactEyebrow: { color: colors.muted, fontSize: 8, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase' },
-  compactRow: { flexDirection: 'row', gap: 4, justifyContent: 'center' },
+  compactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center', rowGap: 8 },
   compactItem: { alignItems: 'center', width: 47 },
   compactArtworkCrop: { alignItems: 'center', backgroundColor: colors.surface, height: 70, justifyContent: 'center', overflow: 'hidden', width: 41 },
   compactArtwork: { height: 70, width: 41 },
