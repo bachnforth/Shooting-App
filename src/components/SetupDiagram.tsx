@@ -311,8 +311,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'imported-j3-standard': {
     asset: require('../../assets/ui/j3-pistol-standards-setup.png'),
-    aspectRatio: 1.5,
-    note: 'One USPSA/IPSC target with an A-zone and a separate 3×5-inch precision card, with firing markers at 3, 5, 7, and 15 yards. Stage 2 includes rearward movement from the 3-yard start.',
+    aspectRatio: 0.978,
   },
   'imported-ap-standards': {
     asset: require('../../assets/ui/ap-standards-setup.png'),
