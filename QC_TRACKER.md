@@ -111,7 +111,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Melody Line (CM 99-08)
 - [x] El Presidente (CM 99-11)
 - [x] Take Your Choice (CM 99-12)
-- [~] Quicky II (CM 99-13)
+- [x] Quicky II (CM 99-13)
 - [x] On the Move (CM 03-09)
 - [x] Look at Me I Am the Captain Now (CM 25-02)
 - [x] Let Him Cook (CM 25-03)
@@ -640,3 +640,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-25: 03-03 correction (presentation only, per user; approval stands): the drawing's caption said each barricade stands at its box's "up-range edge", but the barricades are on the targets' (downrange) side; now "Each 2 ft x 6 ft barricade stands at its box's front edge." (the 99-12 wording). Only the caption pixels changed (image size and aspect ratio 0.528 unchanged). Review copy version 278. The "up-range" wording left in other generators' code comments is not shown in the app and was not changed.
 - 2026-11-25: User approved CM 99-12 Take Your Choice as built (review copy version 278, with the 03-03 caption fix). 55 of 63 classifiers now built and approved; next 99-13 Quicky II.
 - 2026-11-25: CM 99-13 Quicky II built for review (Virginia Count, 24 rounds, 120 points, 3 Metric targets, best 8 hits per target; start in Box A reaching overhead as if for a box, arms extended, elbows locked; two strings of 6 + reload 6: freestyle then strong hand only, freestyle then weak hand only; PCC strong/weak shoulder). Scorecard (two strings of 12, a penalty counts as a round), course of fire, start positions, loadout, setup note, a rule line in Scoring (strings in the order given or one procedural; jams may be cleared with both hands) and one whole-stage drawing (`g9913_quicky_ii.py`). Printed numbers kept: T3's row 30 ft from Box A, T1/T2 row 6 ft in front of it, the no-shoots' inner edges 1 ft each side of the centerline, Box A 3 ft x 3 ft, targets 5 ft at the shoulders. Interpretations: (1) T3 on the centerline; (2) each no-shoot butted to its target's inside edge, on its own stand, at the targets' height; (3) mirrored stage (03-03 rule): one 2 ft arrow between the no-shoots' plate edges in place of the two printed 1 ft, with the mirror caption; (4) 30 ft from Box A's front edge; (5) the start position's "reaching overhead for a box" written as "as if for a box" (there is no box to reach). Overlap check clean; typecheck and web export pass; review copy version 279; checked in a phone-sized browser (drawing 324 x 274).
+- 2026-11-25: User approved CM 99-13 Quicky II as built (review copy version 279). 56 of 63 classifiers now built and approved; next 99-19 Payne's Pain.

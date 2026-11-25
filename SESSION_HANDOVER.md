@@ -30,7 +30,7 @@ paper, steel, movement]` rows) with their High Hit Factors (`src/data/classifier
 | 99-08 | Melody Line | 6 | 0 | Static (DONE, approved 2026-11-24) |
 | 99-11 | El Presidente | 3 | 0 | Static (DONE, approved 2026-11-24) |
 | 99-12 | Take Your Choice | 6 | 0 | Static (DONE, approved 2026-11-25) |
-| 99-13 | Quicky II | 3 | 0 | Static |
+| 99-13 | Quicky II | 3 | 0 | Static (DONE, approved 2026-11-25) |
 | 99-19 | Payne's Pain | 4 | 0 | Static |
 | 99-28 | Hillbillton Drill | 3 | 6 | Static |
 | 99-42 | Fast'n Furious | 4 | 4 | Static |
