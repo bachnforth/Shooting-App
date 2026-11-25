@@ -174,7 +174,7 @@ const classifier2508Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier2509Config: AssessmentConfig = { title: 'Descent Into Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
 const classifier2504Config: AssessmentConfig = { ...classifier2502Config, title: 'We Did Our Homework' };
 const skillAcceleratorConfig: AssessmentConfig = { title: 'Accelerator', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, skill: true };
-const skillDistanceChangeupConfig: AssessmentConfig = { ...skillAcceleratorConfig, title: 'Distance Changeup', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30 };
+const skillDistanceChangeupConfig: AssessmentConfig = { ...skillAcceleratorConfig, title: 'Distance Changeup', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30, noShootPenalty: 10 };
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
 function configFor(drill?: Drill) {
