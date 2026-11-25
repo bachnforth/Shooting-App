@@ -33,7 +33,7 @@ paper, steel, movement]` rows) with their High Hit Factors (`src/data/classifier
 | 99-13 | Quicky II | 3 | 0 | Static (DONE, approved 2026-11-25) |
 | 99-19 | Payne's Pain | 4 | 0 | Static (DONE, approved 2026-11-25) |
 | 99-28 | Hillbillton Drill | 3 | 6 | Static (DONE, approved 2026-11-25) |
-| 99-42 | Fast'n Furious | 4 | 4 | Static |
+| 99-42 | Fast'n Furious | 4 | 4 | Static (DONE, approved 2026-11-25) |
 | 99-46 | Close Quarter Standards | 3 | 0 | Static |
 | 99-53 | Triple Play | 3 | 6 | Static |
 | 99-57 | Bookout's Boogie | 4 | 4 | Dynamic |
