@@ -33,7 +33,9 @@ function buildSeries(drill: Drill, sessions: TrainingSession[]): Series[] {
   const points: Point[] = [];
   sessions.forEach((session) => {
     const metric = sessionMetric(session, drill);
-    if (!isClassifier) { points.push({ session, value: metric, series: drill.name }); return; }
+    // Skills sessions train one part each (Exit, Entry): one line per part (user, 2026-11-27)
+    const part = drill.scoring === 'Reps' && session.reps?.length && session.reps.every((rep) => rep.variant === session.reps![0]!.variant) ? session.reps[0]!.variant : undefined;
+    if (!isClassifier) { points.push({ session, value: metric, series: part ?? drill.name }); return; }
     const division = sessionDivision(session);
     const hhf = division ? hhfFor(session, drill, division) : undefined;
     if (division && hhf && session.timeSeconds) points.push({ session, value: (metric / hhf) * 100, series: division, hhf });
@@ -64,6 +66,8 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
       lastFiveCount: lastFive.length,
     };
   });
+  // name each line in the table and tooltip: classifier divisions, or the parts of a Skills drill (Exit, Entry)
+  const named = isClassifier || series.length > 1;
   const classLetter = (percent: number) => isClassifier ? classFromPercent(percent).label : '';
 
   // Runs are spaced evenly in the order they were shot (dates are on the axis and in the tap box).
@@ -91,14 +95,14 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
       {isClassifier ? <Text style={styles.eyebrow}>Percent of HHF</Text> : null}
       <View style={styles.table}>
         <View style={styles.row}>
-          {isClassifier ? <Text style={[styles.head, styles.nameCell]}>Division</Text> : null}
+          {named ? <Text style={[styles.head, styles.nameCell]}>{isClassifier ? 'Division' : 'Part'}</Text> : null}
           <Text style={styles.head}>Latest</Text>
           <Text style={styles.head}>{passFail ? 'Passes (last 5)' : 'Best'}</Text>
           {passFail ? null : <Text style={styles.head}>Last 5 avg</Text>}
         </View>
         {summary.map(({ line, latest, best, average, passes, lastFiveCount }) => (
           <View key={line.name} style={[styles.row, styles.rowLine]}>
-            {isClassifier ? (
+            {named ? (
               <View style={[styles.nameCell, styles.nameRow]}>
                 <View style={[styles.key, { backgroundColor: line.color }]} />
                 <Text style={styles.cellText}>{line.name}</Text>
@@ -145,7 +149,7 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
                 const active = selected === point.session.id;
                 return (
                   <Pressable
-                    accessibilityLabel={`${formatShortDate(point.session.completedAt)}, ${isClassifier ? line.name + ', ' : ''}${format(point.value)}`}
+                    accessibilityLabel={`${formatShortDate(point.session.completedAt)}, ${named ? line.name + ', ' : ''}${format(point.value)}`}
                     accessibilityRole="button"
                     hitSlop={10}
                     key={point.session.id}
@@ -156,7 +160,7 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
               }))}
               {pick && pickLine ? (
                 <View pointerEvents="none" style={[styles.tip, { left: Math.min(Math.max(xOf(pick) - 80, 0), Math.max(0, width - 164)), top: Math.max(0, yOf(pick.value) - 92) }]}>
-                  <Text style={styles.tipTitle}>{formatShortDate(pick.session.completedAt)}{isClassifier ? ` · ${pickLine.name}` : ''}</Text>
+                  <Text style={styles.tipTitle}>{formatShortDate(pick.session.completedAt)}{named ? ` · ${pickLine.name}` : ''}</Text>
                   <Text style={styles.tipText}>{format(pick.value)}{isClassifier ? ` · Class ${classLetter(pick.value)}` : ''}</Text>
                   {isClassifier ? <Text style={styles.tipMuted}>HF {sessionMetric(pick.session, drill).toFixed(2)}{pick.session.timeSeconds ? ` · ${pick.session.timeSeconds.toFixed(2)} s` : ''}</Text> : null}
                 </View>

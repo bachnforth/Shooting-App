@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SkillFault, SkillSessionConfig, skillSessionConfigs } from '../data/skillSessions';
 import { colors } from '../theme';
@@ -34,10 +35,33 @@ function Coaching({ fault, count, of }: { fault: SkillFault; count: number; of: 
 
 const average = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : undefined;
 
-// Log a session of reps on a fundamentals drill: pick the rep type, tap what went wrong (nothing = clean), add the rep.
-export function SkillSessionLog({ drill, onSave }: { drill: Drill; onSave: (session: NewSession) => void }) {
+// The Train button on a course card (user, 2026-11-27: "Train Exit") opens a full-screen session log for that part of the drill.
+export function SkillSessionModal({ drill, variant, onClose, onSave }: { drill: Drill; variant?: string; onClose: () => void; onSave: (session: NewSession) => void }) {
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
+      <SafeAreaView style={styles.modalPage}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
+          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
+            <View style={styles.modalHeader}>
+              <View style={styles.flexOne}>
+                <Text style={styles.eyebrow}>{drill.name}</Text>
+                <Text style={styles.modalTitle}>{variant ? `Train ${variant}` : 'Training session'}</Text>
+              </View>
+              <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+            </View>
+            <SkillSessionLog drill={drill} lockedVariant={variant} onSave={onSave} />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+// Log a session of reps on a fundamentals drill: tap what went wrong (nothing = clean), add the rep. lockedVariant: the part of the
+// drill this session trains (from its Train button); without it the rep type is chosen per rep.
+export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill; lockedVariant?: string; onSave: (session: NewSession) => void }) {
   const config = skillSessionConfigs[drill.id]!;
-  const [variant, setVariant] = useState(config.variants?.[0]?.name);
+  const [variant, setVariant] = useState(lockedVariant ?? config.variants?.[0]?.name);
   const [picked, setPicked] = useState<string[]>([]);
   const [time, setTime] = useState('');
   const [reps, setReps] = useState<SkillRep[]>([]);
@@ -73,9 +97,8 @@ export function SkillSessionLog({ drill, onSave }: { drill: Drill; onSave: (sess
   return (
     <View style={styles.wrap}>
       <Card style={styles.card}>
-        <Text style={styles.title}>Session</Text>
         <Text style={styles.muted}>Log every rep. Tap what went wrong, or nothing if the rep was clean.</Text>
-        {config.variants ? (
+        {config.variants && !lockedVariant ? (
           <View style={styles.row}>
             {config.variants.map((item) => (
               <Pressable key={item.name} onPress={() => chooseVariant(item.name)}><Pill active={variant === item.name}>{item.name}</Pill></Pressable>
@@ -93,7 +116,7 @@ export function SkillSessionLog({ drill, onSave }: { drill: Drill; onSave: (sess
           })}
         </View>
         {timedLabel ? <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={setTime} placeholder="0.00" value={time} />
-          : timedVariant ? <Text style={styles.muted}>{timedVariant} reps can be timed: choose {timedVariant} to enter a time.</Text> : null}
+          : timedVariant && !lockedVariant ? <Text style={styles.muted}>{timedVariant} reps can be timed: choose {timedVariant} to enter a time.</Text> : null}
         <PrimaryButton label={picked.length ? `Add rep (${picked.length} ${picked.length === 1 ? 'mistake' : 'mistakes'})` : 'Add clean rep'} onPress={addRep} />
         {reps.length ? (
           <View style={styles.repList}>
@@ -163,7 +186,14 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 12, marginTop: 12 },
+  wrap: { gap: 12 },
+  flexOne: { flex: 1 },
+  modalPage: { backgroundColor: colors.background, flex: 1 },
+  modalContent: { paddingBottom: 36, paddingHorizontal: 20, paddingTop: 18 },
+  modalHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 18 },
+  eyebrow: { color: colors.accent, fontSize: 11, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
+  modalTitle: { color: colors.text, fontSize: 24, fontWeight: '900', marginTop: 3 },
+  closeButton: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
   card: { gap: 12 },
   trendCard: { gap: 10, marginTop: 12 },
   title: { color: colors.text, fontSize: 18, fontWeight: '900' },

@@ -126,4 +126,5 @@ point1tactics.com refuses automated requests (406): ask the user for the text. Y
   `setAsideSkillBuilders` if set aside. Do not build the others until the user approves the prototype.
 - Two sessions worked on the app on 2026-11-27 (this one on `claude/chuting-depot-skills-iwuhh5`, another on `claude/99-series-classifiers-hs50ib`); this branch merged the other at its v348 state. Before publishing the live copy, fetch both branches and merge any newer work first.
 - Skills page wording (user, 2026-11-27): section "How to log" (not Scoring), tile "Tracks", course cards named by part ("Exit", "Entry"; write them as "String N - Name:" in the data, the prefix is hidden).
+- Skills sessions start from a Train button on each part's course card (SkillSessionModal); one session = one part; progress draws one line per part.
 

@@ -30,7 +30,8 @@ import {
 } from './src/components/Ui';
 import { ScoringCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
-import { hasSkillSession, SkillFaultTrend, SkillSessionLog } from './src/components/SkillSession';
+import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
+import { skillSessionConfigs } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
 import { FiftyRoundWorksheet, hasPointsDownScorecard, hasSkillScorecard, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
@@ -722,8 +723,12 @@ function DrillDetail({
   onLog: (drill: Drill) => void;
   onSave: (session: NewSession) => void;
 }) {
+  // the part of a Skills drill being trained in the session log (its Train button), or '' for a drill without parts
+  const [training, setTraining] = useState<string>();
+  useEffect(() => setTraining(undefined), [drill?.id]);
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
+  const sessionConfig = skillSessionConfigs[drill.id];
   const best = personalBest(sessions, drill);
   const divisionBests = bestsByDivision(sessions, drill);
   const isClassifier = drill.collection === 'Classifier';
@@ -848,21 +853,31 @@ function DrillDetail({
                 <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse />
               ) : scoreInsideStrings(drill) && interactiveTrexAssessments.includes(drill.id) ? (
                 <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse />
-              ) : pairedCourse.strings.map((string, index) => (
-                  <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>
-                    <View style={styles.stringCourseContent}>
-                      <Text style={styles.stringTitle}>{string.title}</Text>
-                      <Text style={styles.courseText}>{string.instructions}</Text>
-                    </View>
-                    <CompactMagazineLoadout group={string.loadout} />
-                  </Card>
-                ))}
+              ) : pairedCourse.strings.map((string, index) => {
+                  // Skills drills: each part's card has its own Train button (user, 2026-11-27)
+                  const trainable = sessionConfig?.variants?.some((item) => item.name === string.title);
+                  const content = (
+                    <>
+                      <View style={styles.stringCourseContent}>
+                        <Text style={styles.stringTitle}>{string.title}</Text>
+                        <Text style={styles.courseText}>{string.instructions}</Text>
+                      </View>
+                      <CompactMagazineLoadout group={string.loadout} />
+                    </>
+                  );
+                  return trainable ? (
+                    <Card key={`${string.title}-${index}`} style={styles.trainCard}>
+                      <View style={styles.trainCardRow}>{content}</View>
+                      <PrimaryButton label={`Train ${string.title}`} onPress={() => setTraining(string.title)} />
+                    </Card>
+                  ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;
+                })}
+              {sessionConfig && !sessionConfig.variants ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
               {/* Hit-factor entries use the classifier scorecard below the course (user, 2026-11-26: one scorecard for USPSA-style scoring). */}
               {scoreInsideStrings(drill) ? null : hasPointsDownScorecard(drill.id)
                 ? <View style={styles.scoringCardGap}><InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
                 : interactiveTrexAssessments.includes(drill.id) && !['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id)
                 ? <View style={styles.scoringCardGap}><InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
-                : hasSkillSession(drill.id) ? <SkillSessionLog drill={drill} onSave={onSave} />
                 : null}
             </>
           ) : (
@@ -885,6 +900,7 @@ function DrillDetail({
           )}
           <SafetyNote compact />
         </ScrollView>
+        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} onClose={() => setTraining(undefined)} onSave={onSave} /> : null}
         {!interactiveTrexAssessments.includes(drill.id) && !hasSkillSession(drill.id) ? (
           <View style={styles.stickyAction}><PrimaryButton label="Log a result" onPress={() => onLog(drill)} /></View>
         ) : null}
@@ -1409,6 +1425,8 @@ const styles = StyleSheet.create({
   classifierDetailValue: { color: colors.text, fontSize: 15, fontWeight: '800' },
   classifierSetupNote: { color: colors.muted, fontSize: 12, lineHeight: 18, paddingTop: 12 },
   stringCombinedCard: { alignItems: 'stretch', flexDirection: 'row', gap: 10, marginBottom: 8 },
+  trainCard: { gap: 14, marginBottom: 8 },
+  trainCardRow: { alignItems: 'stretch', flexDirection: 'row', gap: 10 },
   procedureCard: { gap: 14 },
   procedureString: { alignItems: 'stretch', flexDirection: 'row', gap: 10 },
   procedureDivider: { borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 14 },
