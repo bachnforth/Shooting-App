@@ -87,9 +87,13 @@ const ibxPistolStandardStages = [
 type AssessmentConfig = {
   title: string;
   firearmPlaceholder: string;
-  stages: Array<{ stage: number; rounds: number; label: string }>;
+  stages: Array<{ stage: number; rounds: number; label: string; par?: number }>;
   totalRounds: number;
   maxPoints: number;
+  // Points-only courses (Xray Alpha CQB): no hit factor; each string has a par time (shots after it count as misses), the raw time is
+  // optional, and the course passes on total points.
+  pointsOnly?: { passPoints: number };
+  cLabel?: string;
   noShootPenalty?: number;
   pointValues?: { a: number; c: number; d: number; m: number };
   passHitFactor?: number;
@@ -102,6 +106,18 @@ type AssessmentConfig = {
   skill?: boolean;
 };
 
+const xrayCqbConfig: AssessmentConfig = {
+  title: 'CQB Assessment', firearmPlaceholder: 'e.g. AR-15 and Glock 19', totalRounds: 48, maxPoints: 240,
+  pointValues: { a: 5, c: 3, d: 1, m: 0 }, cLabel: 'B/C', pointsOnly: { passPoints: 204 },
+  stages: [
+    { stage: 1, rounds: 8, label: '40 m · Standing and prone', par: 6 },
+    { stage: 2, rounds: 8, label: '40 m to 20 m', par: 9 },
+    { stage: 3, rounds: 8, label: '20 m to 10 m', par: 7 },
+    { stage: 4, rounds: 12, label: '10 m · Rifle, transition, pistol', par: 6 },
+    { stage: 5, rounds: 6, label: '7 m · Empty rifle, transition, pistol', par: 3 },
+    { stage: 6, rounds: 6, label: '7 m · Magazine change, rifle', par: 5 },
+  ],
+};
 const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
 const carbineConfig: AssessmentConfig = { title: '50-Round Carbine COF', firearmPlaceholder: 'e.g. AR-15', stages: carbineStages, totalRounds: 50, maxPoints: 250 };
 const carryPistolConfig: AssessmentConfig = { title: 'Carry Pistol Assessment', firearmPlaceholder: 'e.g. Glock 19', stages: carryPistolStages, totalRounds: 60, maxPoints: 300, noShootPenalty: 20 };
@@ -184,6 +200,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'skill-distance-changeup') return skillDistanceChangeupConfig;
   if (drill?.id === 'skill-mxad') return skillMxadConfig;
   if (drill?.id === 'skill-track-a-zone') return skillTrackAZoneConfig;
+  if (drill?.id === 'imported-xa-cqb') return xrayCqbConfig;
   if (drill?.id === 'uspsa-classifier-03-09') return classifier0309Config;
   if (drill?.id === 'uspsa-classifier-13-04') return classifier1304Config;
   if (drill?.id === 'uspsa-classifier-03-03') return classifier0303Config;
@@ -430,7 +447,9 @@ const assessmentGuidance: Record<string, {
   },
 };
 
-export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
+// withCourse (user, 2026-11-26: "I prefer the structure of P1T and J3"): each string's score boxes sit inside that string's card, under its
+// steps and loadout, as on the par-time standards; the options (points, scoring mode) go in one card above the strings.
+export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse = false }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean }) {
   const config = configFor(drill);
   const guidance = assessmentGuidance[drill.id];
   // One scorecard for every hit-factor entry (user, 2026-11-26): an empty A box fills itself in as the rounds minus C, D and M. NS and
@@ -542,7 +561,11 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const highHitFactor = Number(hhfText);
   const percent = config.classifier && totals.time && highHitFactor > 0 ? classifierPercent(overallHitFactor, highHitFactor) : undefined;
   const achievedClass = percent === undefined ? undefined : classFromPercent(percent);
-  const timesComplete = calculated.every((row) => row.timeSeconds > 0);
+  const timesComplete = config.pointsOnly ? true : calculated.every((row) => row.timeSeconds > 0);
+  const cLabel = config.cLabel ?? 'C';
+  const passedPoints = config.pointsOnly ? totals.points >= config.pointsOnly.passPoints : false;
+  // what the page calls the course in its totals and save button: a standard or an assessment
+  const kind = drill.collection === 'Standard' ? 'Standard' : 'Assessment';
   const scoresComplete = scoreMode === 'String by string'
     ? calculated.every((row, index) => row.shots === config.stages[index]!.rounds)
     : endShots === config.totalRounds;
@@ -563,18 +586,23 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const resultCards = (
     <>
       <Card style={styles.totalsCard}>
-        <Text style={styles.totalsTitle}>{config.classifier ? 'Stage totals' : config.skill ? 'Totals' : 'Assessment totals'}</Text>
+        <Text style={styles.totalsTitle}>{config.classifier ? 'Stage totals' : config.skill ? 'Totals' : `${kind} totals`}</Text>
         <View style={styles.totalZones}>
-          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
+          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label={cLabel} value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
         </View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
+        {config.pointsOnly ? null : <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>}
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>
+        {config.pointsOnly ? (
+          <>
+            <View style={styles.totalLine}><Text style={styles.totalLabel}>Score</Text><Text style={styles.totalAccent}>{(totals.points / config.maxPoints * 100).toFixed(1)}%</Text></View>
+            <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints ? 'PASS' : 'FAIL'}</Text></View>
+          </>
+        ) : <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>}
         {config.passHitFactor ? (
           <View style={styles.totalLine}>
-            <Text style={styles.totalLabel}>Assessment result</Text>
-            <Text style={overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? styles.passResult : styles.failResult}>
-              {!totals.time ? 'Pending' : overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? 'PASS' : 'FAIL'}
+            <Text style={styles.totalLabel}>{kind} result</Text>
+            <Text style={!complete ? styles.totalValue : overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? styles.passResult : styles.failResult}>
+              {!complete ? 'Pending' : overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? 'PASS' : 'FAIL'}
             </Text>
           </View>
         ) : null}
@@ -606,7 +634,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
       ) : null}
       {config.passHitFactor ? (
         <Card style={styles.guidanceCard}>
-          <Text style={styles.totalsTitle}>Assessment standard</Text>
+          <Text style={styles.totalsTitle}>{kind === 'Standard' ? 'Passing standard' : 'Assessment standard'}</Text>
           <Text style={styles.guidanceText}>Pass: {config.passHitFactor.toFixed(1)} hit factor or higher</Text>
           {config.missIsAutomaticFailure ? <Text style={styles.guidanceText}>Any miss is an automatic failure.</Text> : null}
         </Card>
@@ -640,7 +668,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
       <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a raw time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label={config.classifier ? 'Save stage result' : config.skill ? 'Save result' : 'Save assessment'} onPress={() => { onSave({
+      <PrimaryButton disabled={!complete} label={config.classifier ? 'Save stage result' : config.skill ? 'Save result' : `Save ${kind.toLowerCase()}`} onPress={() => { onSave({
         drillId: drill.id,
         timeSeconds: totals.time,
         points: totals.points,
@@ -670,7 +698,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   const zoneBoxes = (entry: Entry, rounds: number, change: (key: keyof Entry, value: string) => void) => (
     <View style={styles.zoneRow}>
       {(['a', 'c', 'd', 'm'] as const).map((zone) => (
-        <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, rounds)} onChangeText={(value) => change(zone, value)} />
+        <WorksheetField compact key={zone} label={zone === 'c' ? cLabel : zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, rounds)} onChangeText={(value) => change(zone, value)} />
       ))}
       {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={entry.ns} onChangeText={(value) => change('ns', value)} /> : null}
       {config.proceduralPenalty ? <WorksheetField compact label="PEN" placeholder="0" value={entry.pen} onChangeText={(value) => change('pen', value)} /> : null}
@@ -678,74 +706,124 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave }: { drill: D
   );
   const multiString = config.stages.length > 1;
 
-  {
+  const pointsLine = `${config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A ${values.a} · ${config.cLabel ?? 'C'} ${values.c} · D ${values.d} · M ${values.m < 0 ? `−${-values.m}` : values.m}${config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}${config.proceduralPenalty ? ` · PEN −${config.proceduralPenalty}` : ''}. Leave A empty: it fills itself in.`;
+  const options = (
+    <>
+      {config.classifier ? (
+        <View style={styles.dropdownRow}>
+          <Dropdown label="Division" value={division} options={[...classifierDivisions]} onChange={(option) => updateClassifierSettings(option, hhfs)} />
+          <Dropdown label="Power factor" value={powerFactor} options={majorAllowed ? ['Major', 'Minor'] : ['Minor']} onChange={(option) => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option as PowerFactor })} />
+        </View>
+      ) : config.skill ? (
+        <View style={styles.dropdownRow}>
+          <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
+        </View>
+      ) : null}
+      <Text style={styles.scoreModeHint}>{pointsLine}</Text>
+      {multiString ? (
+        <>
+          <Text style={styles.guidanceHeading}>How do you want to score?</Text>
+          <View style={styles.scoreModeRow}>
+            {(['String by string', 'End of course'] as const).map((mode) => (
+              <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
+            ))}
+          </View>
+          <Text style={styles.scoreModeHint}>{config.pointsOnly ? 'The raw time is optional; a string timed over its par shows OVER PAR.' : 'Raw time is entered separately for every string in either mode.'}</Text>
+        </>
+      ) : null}
+    </>
+  );
+  // one string's time and score boxes
+  const stringScore = (index: number) => {
+    const stage = config.stages[index]!;
+    const row = calculated[index]!;
+    const entry = entries[index]!;
+    const roundMismatch = row.shots !== stage.rounds;
+    return (
+      <>
+        <WorksheetField label={config.pointsOnly ? 'Raw time (seconds, optional)' : 'Raw time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+        {stage.par ? (
+          <View style={styles.stageMetrics}>
+            <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} SEC</Text>
+            {row.timeSeconds > stage.par ? <Text style={styles.failResult}>OVER PAR</Text> : null}
+          </View>
+        ) : null}
+        {stage.par && row.timeSeconds > stage.par ? <Text style={styles.warningText}>Count every shot fired after {stage.par} seconds as a miss (M).</Text> : null}
+        {scoreMode === 'String by string' ? (
+          <>
+            {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value))}
+            <View style={styles.stageMetrics}>
+              <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} {config.countLabel ?? 'shots'}</Text>
+              <Text style={styles.stageMetric}>{row.points} pts</Text>
+              {config.pointsOnly ? null : <Text style={styles.stageMetric}>HF {row.timeSeconds ? row.hitFactor.toFixed(3) : '—'}</Text>}
+            </View>
+            {roundMismatch ? <Text style={styles.warningText}>A, {cLabel}, D and M must total {stage.rounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
+          </>
+        ) : <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text>}
+      </>
+    );
+  };
+  const endOfCourseScore = scoreMode === 'End of course' ? (
+    <>
+      <Text style={styles.inlineStringTitle}>All {config.totalRounds} rounds</Text>
+      <Text style={styles.scoreModeHint}>Enter the combined totals from all strings.</Text>
+      {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })))}
+      <View style={styles.stageMetrics}>
+        <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? 'shots'}</Text>
+        <Text style={styles.stageMetric}>{totals.points} pts</Text>
+        {config.pointsOnly ? null : <Text style={styles.stageMetric}>HF {totals.time ? overallHitFactor.toFixed(3) : '—'}</Text>}
+      </View>
+      {endShots !== config.totalRounds ? <Text style={styles.warningText}>A, {cLabel}, D and M must total {config.totalRounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
+    </>
+  ) : null;
+
+  if (withCourse) {
     return (
       <View style={styles.inlineWorksheet}>
-        <Card style={styles.scorecardCard}>
-          <Text style={styles.totalsTitle}>Scorecard</Text>
-          {config.classifier ? (
-            <View style={styles.dropdownRow}>
-              <Dropdown label="Division" value={division} options={[...classifierDivisions]} onChange={(option) => updateClassifierSettings(option, hhfs)} />
-              <Dropdown label="Power factor" value={powerFactor} options={majorAllowed ? ['Major', 'Minor'] : ['Minor']} onChange={(option) => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option as PowerFactor })} />
-            </View>
-          ) : config.skill ? (
-            <View style={styles.dropdownRow}>
-              <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
-            </View>
-          ) : null}
-          <Text style={styles.scoreModeHint}>{config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A {values.a} · C {values.c} · D {values.d} · M {values.m < 0 ? `−${-values.m}` : values.m}{config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}{config.proceduralPenalty ? ` · PEN −${config.proceduralPenalty}` : ''}. Leave A empty: it fills itself in.</Text>
-          {multiString ? (
-            <>
-              <Text style={styles.guidanceHeading}>How do you want to score?</Text>
-              <View style={styles.scoreModeRow}>
-                {(['String by string', 'End of course'] as const).map((mode) => (
-                  <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
-                ))}
-              </View>
-              <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.</Text>
-            </>
-          ) : null}
-          {strings.map((string, index) => {
-            const stage = config.stages[index]!;
-            const row = calculated[index]!;
-            const entry = entries[index]!;
-            const roundMismatch = row.shots !== stage.rounds;
-            return (
-              <View key={`${string.title}-${index}`} style={styles.scorecardString}>
-                {multiString ? <Text style={styles.inlineStringTitle}>{string.title} · {stage.rounds} {stage.rounds === 1 ? 'round' : 'rounds'}</Text> : null}
-                <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
-                {scoreMode === 'String by string' ? (
-                  <>
-                    {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value))}
-                    <View style={styles.stageMetrics}>
-                      <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} {config.countLabel ?? 'shots'}</Text>
-                      <Text style={styles.stageMetric}>{row.points} pts</Text>
-                      <Text style={styles.stageMetric}>HF {row.timeSeconds ? row.hitFactor.toFixed(3) : '—'}</Text>
-                    </View>
-                    {roundMismatch ? <Text style={styles.warningText}>A, C, D and M must total {stage.rounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
-                  </>
-                ) : <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text>}
-              </View>
-            );
-          })}
-          {scoreMode === 'End of course' ? (
-            <View style={styles.scorecardString}>
-              <Text style={styles.inlineStringTitle}>All {config.totalRounds} rounds</Text>
-              <Text style={styles.scoreModeHint}>Enter the combined totals from all strings.</Text>
-              {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })))}
-              <View style={styles.stageMetrics}>
-                <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? 'shots'}</Text>
-                <Text style={styles.stageMetric}>{totals.points} pts</Text>
-                <Text style={styles.stageMetric}>HF {totals.time ? overallHitFactor.toFixed(3) : '—'}</Text>
-              </View>
-              {endShots !== config.totalRounds ? <Text style={styles.warningText}>A, C, D and M must total {config.totalRounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
-            </View>
-          ) : null}
+        <Card style={styles.scoreModeCard}>
+          <Text style={styles.scoreModeTitle}>Scorecard</Text>
+          {options}
         </Card>
+        {strings.map((string, index) => (
+          <CourseScoreCard key={`${string.title}-${index}`} string={string}>{stringScore(index)}</CourseScoreCard>
+        ))}
+        {endOfCourseScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{endOfCourseScore}</View></Card> : null}
         {resultCards}
       </View>
     );
   }
+  return (
+    <View style={styles.inlineWorksheet}>
+      <Card style={styles.scorecardCard}>
+        <Text style={styles.totalsTitle}>Scorecard</Text>
+        {options}
+        {strings.map((string, index) => (
+          <View key={`${string.title}-${index}`} style={styles.scorecardString}>
+            {multiString ? <Text style={styles.inlineStringTitle}>{string.title} · {config.stages[index]!.rounds} {config.stages[index]!.rounds === 1 ? 'round' : 'rounds'}</Text> : null}
+            {stringScore(index)}
+          </View>
+        ))}
+        {endOfCourseScore ? <View style={styles.scorecardString}>{endOfCourseScore}</View> : null}
+      </Card>
+      {resultCards}
+    </View>
+  );
+}
+
+// A string's card on a standard: its title, steps and loadout, then its score boxes (the par-time standards' layout).
+function CourseScoreCard({ string, children }: { string: InlineString; children: React.ReactNode }) {
+  return (
+    <Card style={styles.inlineStageCard}>
+      <View style={styles.inlineCourseRow}>
+        <View style={styles.inlineCourseContent}>
+          <Text style={styles.inlineStringTitle}>{string.title}</Text>
+          <Text style={styles.inlineInstructions}>{string.instructions}</Text>
+        </View>
+        <CompactMagazineLoadout group={string.loadout} />
+      </View>
+      <View style={styles.inlineScoreArea}>{children}</View>
+    </Card>
+  );
 }
 
 type ParTimeStandard = {
@@ -1010,7 +1088,7 @@ export const hasPointsDownScorecard = (drillId: string) => drillId in pointsDown
 
 type PdEntry = { time: string; zero: string; one: string; three: string; miss: string };
 
-export function InlinePointsDownWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
+export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse = false }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean }) {
   const standard = pointsDownStandards[drill.id]!;
   const blank = () => standard.strings.map((): PdEntry => ({ time: '', zero: '', one: '', three: '', miss: '' }));
   const [entries, setEntries] = useState<PdEntry[]>(blank);
@@ -1053,51 +1131,76 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave }: { drill: D
     </View>
   );
 
+  const pdOptions = (
+    <>
+      <Text style={styles.scoreModeHint}>Points down: −1 zone hit 1 · −3 zone hit 3 · miss 5. Each point down adds {standard.secondsPerPointDown.toFixed(2)} s. Leave −0 empty: it fills itself in.</Text>
+      <Text style={styles.guidanceHeading}>How do you want to score?</Text>
+      <View style={styles.scoreModeRow}>
+        {(['String by string', 'End of course'] as const).map((mode) => (
+          <Pressable key={mode} onPress={() => { setScoreMode(mode); setSaved(false); }}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
+        ))}
+      </View>
+      <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.</Text>
+    </>
+  );
+  const pdStringScore = (index: number) => {
+    const row = rows[index]!;
+    const entry = entries[index]!;
+    return (
+      <>
+        <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+        {endOfCourse ? <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text> : (
+          <>
+            {zoneBoxes(entry, row.zero, (key, value) => update(index, key, value))}
+            <View style={styles.stageMetrics}>
+              <Text style={[styles.stageMetric, row.shots !== row.rounds && styles.warning]}>{row.shots}/{row.rounds} shots</Text>
+              <Text style={styles.stageMetric}>{row.down} down</Text>
+            </View>
+            {row.shots !== row.rounds ? <Text style={styles.warningText}>−0, −1, −3 and misses must total {row.rounds} rounds.</Text> : null}
+          </>
+        )}
+      </>
+    );
+  };
+  const pdEndScore = endOfCourse ? (
+    <>
+      <Text style={styles.inlineStringTitle}>All {totalRounds} rounds</Text>
+      <Text style={styles.scoreModeHint}>Enter the combined totals from all strings.</Text>
+      {zoneBoxes(endEntry, endRow.zero, (key, value) => { setSaved(false); setEndEntry((current) => ({ ...current, [key]: value })); })}
+      <View style={styles.stageMetrics}>
+        <Text style={[styles.stageMetric, endRow.shots !== totalRounds && styles.warning]}>{endRow.shots}/{totalRounds} shots</Text>
+        <Text style={styles.stageMetric}>{endRow.down} down</Text>
+      </View>
+      {endRow.shots !== totalRounds ? <Text style={styles.warningText}>−0, −1, −3 and misses must total {totalRounds} rounds.</Text> : null}
+    </>
+  ) : null;
+
   return (
     <View style={styles.inlineWorksheet}>
-      <Card style={styles.scorecardCard}>
-        <Text style={styles.totalsTitle}>Scorecard</Text>
-        <Text style={styles.scoreModeHint}>Points down: −1 zone hit 1 · −3 zone hit 3 · miss 5. Each point down adds {standard.secondsPerPointDown.toFixed(2)} s. Leave −0 empty: it fills itself in.</Text>
-        <Text style={styles.guidanceHeading}>How do you want to score?</Text>
-        <View style={styles.scoreModeRow}>
-          {(['String by string', 'End of course'] as const).map((mode) => (
-            <Pressable key={mode} onPress={() => { setScoreMode(mode); setSaved(false); }}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
+      {withCourse ? (
+        <>
+          <Card style={styles.scoreModeCard}>
+            <Text style={styles.scoreModeTitle}>Scorecard</Text>
+            {pdOptions}
+          </Card>
+          {strings.map((string, index) => (
+            <CourseScoreCard key={`${string.title}-${index}`} string={string}>{pdStringScore(index)}</CourseScoreCard>
           ))}
-        </View>
-        <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.</Text>
-        {strings.map((string, index) => {
-          const row = rows[index]!;
-          const entry = entries[index]!;
-          return (
+          {pdEndScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{pdEndScore}</View></Card> : null}
+        </>
+      ) : (
+        <Card style={styles.scorecardCard}>
+          <Text style={styles.totalsTitle}>Scorecard</Text>
+          {pdOptions}
+          {strings.map((string, index) => (
             <View key={`${string.title}-${index}`} style={styles.scorecardString}>
-              <Text style={styles.inlineStringTitle}>{string.title} · {row.rounds} rounds</Text>
-              <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
-              {endOfCourse ? <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text> : (
-                <>
-                  {zoneBoxes(entry, row.zero, (key, value) => update(index, key, value))}
-                  <View style={styles.stageMetrics}>
-                    <Text style={[styles.stageMetric, row.shots !== row.rounds && styles.warning]}>{row.shots}/{row.rounds} shots</Text>
-                    <Text style={styles.stageMetric}>{row.down} down</Text>
-                  </View>
-                  {row.shots !== row.rounds ? <Text style={styles.warningText}>−0, −1, −3 and misses must total {row.rounds} rounds.</Text> : null}
-                </>
-              )}
+              <Text style={styles.inlineStringTitle}>{string.title} · {rows[index]!.rounds} rounds</Text>
+              {pdStringScore(index)}
             </View>
-          );
-        })}
-        {endOfCourse ? (
-          <View style={styles.scorecardString}>
-            <Text style={styles.inlineStringTitle}>All {totalRounds} rounds</Text>
-            <Text style={styles.scoreModeHint}>Enter the combined totals from all strings.</Text>
-            {zoneBoxes(endEntry, endRow.zero, (key, value) => { setSaved(false); setEndEntry((current) => ({ ...current, [key]: value })); })}
-            <View style={styles.stageMetrics}>
-              <Text style={[styles.stageMetric, endRow.shots !== totalRounds && styles.warning]}>{endRow.shots}/{totalRounds} shots</Text>
-              <Text style={styles.stageMetric}>{endRow.down} down</Text>
-            </View>
-            {endRow.shots !== totalRounds ? <Text style={styles.warningText}>−0, −1, −3 and misses must total {totalRounds} rounds.</Text> : null}
-          </View>
-        ) : null}
-      </Card>
+          ))}
+          {pdEndScore ? <View style={styles.scorecardString}>{pdEndScore}</View> : null}
+        </Card>
+      )}
       <Card style={styles.totalsCard}>
         <Text style={styles.totalsTitle}>Results</Text>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>

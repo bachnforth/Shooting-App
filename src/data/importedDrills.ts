@@ -455,6 +455,38 @@ Scoring: LEVELS (final time = raw time + 0.50 seconds for each miss)
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'In gun', rounds: 10 }, { label: 'On belt', rounds: 10 }, { label: 'On belt', rounds: 10 }] }],
   },
   {
+    id: 'imported-xa-cqb', name: 'Xray Alpha CQB Assessment', category: 'Movement',
+    description: 'A six-string rifle/pistol assessment spanning 7 to 40 meters with movement, positions, transitions, and reloads.',
+    courseOfFire: `String 1 - 40m line: From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
+
+String 2 - 40m to 20m: At 40m, fire 2 rifle rounds per target from standing. Move to the 20m line and fire 2 rifle rounds per target.
+
+String 3 - 20m to 10m: At 20m, fire 2 rifle rounds per target from standing. Move to the 10m line and fire 2 rifle rounds per target.
+
+String 4 - 10m line: From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
+
+String 5 - 7m line: Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
+
+String 6 - 7m line: Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
+
+Scoring: TARGET TOTALS
+• Each target receives 18 rifle and 6 pistol rounds.
+
+ASSESSMENT STANDARD
+• Maximum score = 240 points
+• Passing score = 85% or 204 points
+• Any round fired after a string's par time counts as a miss.`,
+    distanceYards: 44, rounds: 48, scoring: 'Points', builtIn: true, collection: 'Assessment', resourceId: 'xa-cqb', source: 'Xray Alpha',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 2', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 6', magazines: [{ label: 'Inserted', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Rifle reload', rounds: 6, firearm: 'Rifle' }] },
+    ],
+  },
+  {
     id: 'imported-trex-50-pistol', name: 'T.REX ARMS 50-Round Pistol COF', category: 'Movement',
     description: 'An eight-string pistol assessment combining head-box accuracy, one-handed shooting, reloads, movement, and target transitions from 5 to 20 meters.',
     courseOfFire: `String 1 - 5m: Compressed ready, standing in front of the left target. Fire 2 rounds to the head box.
@@ -471,9 +503,7 @@ String 6 - 10m to 20m: Fire 2 rounds on the left target, move to the 20m positio
 
 String 7 - 20m lateral movement: From the left or right position, fire 2 rounds on each target. Move to the opposite position while reloading, then fire 2 more rounds on each target.
 
-String 8 - 20m toward 5m: Move toward the 5m line and fire 4 rounds on each target in any order.
-
-Scoring: A=5, C=3, D=1, and M=-10.`,
+String 8 - 20m toward 5m: Move toward the 5m line and fire 4 rounds on each target in any order.`,
     distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-scorecard', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 2 }] },
@@ -501,9 +531,7 @@ String 5 - 10m to 25m: Fire 2 rounds into the left target head box, move to the 
 
 String 6 - 25m lateral movement: From the left or right position, fire 2 rounds on each target. Move to the opposite position, then fire 2 more rounds on each target.
 
-String 7 - 25m toward 5m: Move toward the 5m line and fire 4 rounds on each target in any order.
-
-Scoring: A=5, C=3, D=1, and M=-10.`,
+String 7 - 25m toward 5m: Move toward the 5m line and fire 4 rounds on each target in any order.`,
     distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-scorecard', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 1, firearm: 'Rifle' }] },
@@ -530,9 +558,7 @@ String 5 - 15 to 15 yards: Start at the left stick and fire 3 rounds into the le
 
 String 6 - 15 to 25 yards: Fire 3 rounds into each target, retreat to the 25-yard line, then fire 2 rounds into each target.
 
-String 7 - 25 to 5 yards: Fire 3 rounds into each target, sprint to the 5-yard line, then fire 1 round into each head box.
-
-Scoring: A=5, C=3, D=1, M=-10, and each no-shoot=-20.`,
+String 7 - 25 to 5 yards: Fire 3 rounds into each target, sprint to the 5-yard line, then fire 1 round into each head box.`,
     distanceYards: 0, rounds: 60, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-carry-pistol', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
@@ -557,9 +583,7 @@ String 4 - 25 to 25 yards: From the left position at low ready, fire 2 rounds to
 
 String 5 - 50 to 25 yards: From low ready at 50 yards, fire 2 torso rounds into each outside target, drop prone and fire 2 torso rounds into each center target, sprint to the 25-yard line and fire 2 torso rounds into each outside target, then drop to kneeling and fire 2 torso rounds into each center target.
 
-String 6 - 25 to 10 yards: From high ready, advance toward the 10-yard line while firing 5 rounds into each outside target.
-
-Scoring: A=5, C=3, D=1, M=-10, and each no-shoot=-20.`,
+String 6 - 25 to 10 yards: From high ready, advance toward the 10-yard line while firing 5 rounds into each outside target.`,
     distanceYards: 0, rounds: 60, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-close-quarters-rifle', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }] },
@@ -575,9 +599,7 @@ Scoring: A=5, C=3, D=1, M=-10, and each no-shoot=-20.`,
     description: 'A two-string, 28-round pistol-or-rifle assessment built around continuous movement through four positions and repeated engagements on three targets. No make-up shots are allowed.',
     courseOfFire: `String 1 - 20 to 10 meters: Start at position A and fire 2 rounds into the target directly ahead. Move toward B while firing 2 rounds into the center target. At B, fire 2 rounds into the target directly ahead. Move diagonally to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead. Move across to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead.
 
-String 2 - 20 to 10 meters: Start at position B and fire 2 rounds into the target directly ahead. Move toward A while firing 2 rounds into the center target. At A, fire 2 rounds into the target directly ahead. Move diagonally to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead. Move across to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead.
-
-Scoring: A=5, C=3, D=1, and M=-10.`,
+String 2 - 20 to 10 meters: Start at position B and fire 2 rounds into the target directly ahead. Move toward A while firing 2 rounds into the center target. At A, fire 2 rounds into the target directly ahead. Move diagonally to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead. Move across to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead.`,
     distanceYards: 0, rounds: 28, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-scrambler', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Pistol / rifle mag', rounds: 14 }], note: 'Use a magazine appropriate for the firearm selected for this run.' },
@@ -599,9 +621,7 @@ String 5 - 7 yards: From rifle low ready, fire 2 rounds into the center target, 
 
 String 6 - 7 yards: With the rifle slung and handgun at compressed ready, fire 6 rounds into the left target, perform a slide-lock reload, then fire 6 rounds into the right target.
 
-String 7 - 5 yards: With the rifle slung and handgun at compressed ready, fire 2 rounds into the left head box and 2 into the right head box.
-
-Scoring: A=5, C=3, D=1, M=-10, and each no-shoot=-20.`,
+String 7 - 5 yards: With the rifle slung and handgun at compressed ready, fire 2 rounds into the left head box and 2 into the right head box.`,
     distanceYards: 0, rounds: 58, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-secondary-pistol', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 2, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 8 }] },
@@ -624,9 +644,7 @@ String 3 - 200 yards: Begin at the 5-yard start position, sprint to the firing l
 
 String 4 - 50 to 200 yards: Begin at the 5-yard start position, move to the barricade, and from supported kneeling fire 2 rounds to the 50-yard torso, 2 to the 100-yard torso, 4 to the 200-yard torso, 2 to the 100-yard torso, and 2 to the 50-yard torso.
 
-String 5 - 300 yards: Begin at the 5-yard start position and move to the firing line next to the barricade. Fire 4 rounds into the 300-yard torso from prone, move to the barricade and fire 2 rounds supported standing, 2 rounds supported kneeling, and 2 rounds supported low kneeling.
-
-Scoring: A=10, C=6, D=2, and M=-10.`,
+String 5 - 300 yards: Begin at the 5-yard start position and move to the firing line next to the barricade. Fire 4 rounds into the 300-yard torso from prone, move to the barricade and fire 2 rounds supported standing, 2 rounds supported kneeling, and 2 rounds supported low kneeling.`,
     distanceYards: 0, rounds: 40, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-intermediate-carbine', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }] },
@@ -634,44 +652,6 @@ Scoring: A=10, C=6, D=2, and M=-10.`,
       { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }] },
       { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 12, firearm: 'Rifle' }] },
       { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 10, firearm: 'Rifle' }] },
-    ],
-  },
-  {
-    id: 'imported-xa-cqb', name: 'Xray Alpha CQB Assessment', category: 'Movement',
-    description: 'A six-string rifle/pistol assessment spanning 7 to 40 meters with movement, positions, transitions, and reloads.',
-    courseOfFire: `String 1 - 40m line (6-second par): From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
-
-String 2 - 40m to 20m (9-second par): At 40m, fire 2 rifle rounds per target from standing. Move to the 20m line and fire 2 rifle rounds per target.
-
-String 3 - 20m to 10m (7-second par): At 20m, fire 2 rifle rounds per target from standing. Move to the 10m line and fire 2 rifle rounds per target.
-
-String 4 - 10m line (6-second par): From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
-
-String 5 - 7m line (3-second par): Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
-
-String 6 - 7m line (5-second par): Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
-
-Scoring: TARGET TOTALS
-• Each target receives 18 rifle and 6 pistol rounds.
-
-POINT VALUES
-• A = 5 points
-• B/C = 3 points
-• D = 1 point
-• Miss or over-par shot = 0 points
-
-ASSESSMENT STANDARD
-• Maximum score = 240 points
-• Passing score = 85% or 204 points
-• Any round fired after a string's par time counts as a miss.`,
-    distanceYards: 44, rounds: 48, scoring: 'Points', builtIn: true, collection: 'Assessment', resourceId: 'xa-cqb', source: 'Xray Alpha',
-    loadout: [
-      { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
-      { title: 'String 2', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
-      { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
-      { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
-      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
-      { title: 'String 6', magazines: [{ label: 'Inserted', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Rifle reload', rounds: 6, firearm: 'Rifle' }] },
     ],
   },
 ];

@@ -6,8 +6,8 @@
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. Classifiers, Standards, Assessments and Drills (cold starts
 > included) are done; the only section left is Skills (19 skill builders). Keep the app uniform, intuitive, simple and practical.
 
-Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 329; current script
-`appjs/static/js/web/index-2b6dc29296af35a612469cc5d3edc734.js`). Everything is committed and pushed to
+Live review copy (Artifact): https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 348; current script
+`appjs/static/js/web/index-38347c677feb47f8c52c3698a843563a.js`). Everything is committed and pushed to
 `claude/99-series-classifiers-hs50ib`. The user has not asked for a merge into main or a pull request.
 
 ## The guiding principle: uniformity (the user's top priority)
