@@ -35,11 +35,11 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         tryThis: ['Keep your eyes on the first target until the shot has broken; moving them early drags the hit off the target.', 'The gun follows your eyes, so leave only when you are done shooting.'],
       },
       {
-        id: 'early', label: 'Shot before arriving', variants: ['Entry'],
+        id: 'early', label: 'Broke shot early', variants: ['Entry'],
         tryThis: ['Let the gun arrive where you are looking and get an appropriate sight picture before you press.', 'Pressing early drags the hit onto the target, anywhere from between the targets to just outside the A zone.'],
       },
       {
-        id: 'sight', label: 'Eyes on the sight',
+        id: 'sight', label: 'Not target focused',
         tryThis: ['Focus on the target while you transition, never the sight: get your vision out to the target.', 'A very bright fiber or dot makes this hard; turn it down.'],
       },
       {

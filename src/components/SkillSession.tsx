@@ -26,7 +26,7 @@ function countFaults(config: SkillSessionConfig, reps: SkillRep[]) {
 function Coaching({ fault, count, of }: { fault: SkillFault; count: number; of: number }) {
   return (
     <View style={styles.coaching}>
-      <Text style={styles.summaryLine}>Most common: {fault.label}, in {count} of {of} reps.</Text>
+      <Text style={styles.summaryLine}>Most common: {fault.label}, in {count} of {of} {of === 1 ? 'rep' : 'reps'}.</Text>
       <Text style={styles.heading}>What to try</Text>
       {fault.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
     </View>
@@ -97,7 +97,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   return (
     <View style={styles.wrap}>
       <Card style={styles.card}>
-        <Text style={styles.muted}>Log every rep. Tap what went wrong, or nothing if the rep was clean.</Text>
+        <Text style={styles.muted}>Log every rep. Select the applicable mistake(s), or none if the rep was clean.</Text>
         {config.variants && !lockedVariant ? (
           <View style={styles.row}>
             {config.variants.map((item) => (
@@ -135,7 +135,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
             <Text style={styles.summaryLine}>Coaching for this session ({reps.length} {reps.length === 1 ? 'rep' : 'reps'})</Text>
             {counts.length ? counts.map(({ fault, count }) => (
               <View key={fault.id} style={styles.coachItem}>
-                <Text style={styles.heading}>{fault.label}: {count} of {reps.length} reps</Text>
+                <Text style={styles.heading}>{fault.label}: {count} of {reps.length} {reps.length === 1 ? 'rep' : 'reps'}</Text>
                 {fault.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
               </View>
             )) : <Text style={styles.line}>Every rep was clean. Push the pace a little until mistakes show up, then work on them.</Text>}
