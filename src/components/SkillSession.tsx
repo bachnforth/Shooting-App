@@ -47,6 +47,7 @@ export function SkillSessionLog({ drill, onSave }: { drill: Drill; onSave: (sess
   useEffect(() => { setReps([]); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); }, [drill.id]);
 
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed;
+  const timedVariant = config.variants?.find((item) => item.timed)?.name;
   const options = faultsFor(config, variant);
   const clean = reps.filter((rep) => rep.faults.length === 0).length;
   const counts = useMemo(() => countFaults(config, reps), [config, reps]);
@@ -90,7 +91,8 @@ export function SkillSessionLog({ drill, onSave }: { drill: Drill; onSave: (sess
             );
           })}
         </View>
-        {timedLabel ? <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={setTime} placeholder="0.00" value={time} /> : null}
+        {timedLabel ? <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={setTime} placeholder="0.00" value={time} />
+          : timedVariant ? <Text style={styles.muted}>{timedVariant} reps can be timed: choose {timedVariant} to enter a time.</Text> : null}
         <PrimaryButton label={picked.length ? `Add rep (${picked.length} ${picked.length === 1 ? 'mistake' : 'mistakes'})` : 'Add clean rep'} onPress={addRep} />
         {reps.length ? (
           <View style={styles.repList}>

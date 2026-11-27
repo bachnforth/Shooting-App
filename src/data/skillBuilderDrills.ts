@@ -9,15 +9,16 @@ const catalog: Drill[] = [
     courseOfFire: `String 1 - Exit:
 1. Start with the handgun aimed at one target, eyes on that target.
 2. On the signal, fire 1 round at that target.
-3. Move the gun to the other target and get a good sight picture. Do not fire.
+3. Move the gun to the other target and get an appropriate sight picture. Do not fire.
 
 String 2 - Entry:
 1. Start with the handgun aimed at one target, eyes on that target.
 2. On the signal, move the gun to the other target.
-3. Get a good sight picture and fire 1 round.
+3. Get an appropriate sight picture and fire 1 round.
 
 Scoring: CLEAN REPS
 • Log each rep as clean, or tap what went wrong
+• Entry reps: enter the time from the signal to the shot
 • Coaching appears for your most common mistake`,
     distanceYards: 10, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [

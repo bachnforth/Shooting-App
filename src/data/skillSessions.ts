@@ -20,7 +20,7 @@ export type SkillSessionConfig = {
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
   'skill-transition-entry-exit': {
-    variants: [{ name: 'Exit' }, { name: 'Entry', timed: 'Signal to shot (seconds, optional)' }],
+    variants: [{ name: 'Exit' }, { name: 'Entry', timed: 'Entry time (seconds)' }],
     faults: [
       {
         id: 'overswing', label: 'Overswing',
@@ -36,7 +36,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'early', label: 'Shot before arriving', variants: ['Entry'],
-        tryThis: ['Let the gun arrive where you are looking and get a good sight picture before you press.', 'Pressing early drags the hit onto the target, anywhere from between the targets to just outside the A zone.'],
+        tryThis: ['Let the gun arrive where you are looking and get an appropriate sight picture before you press.', 'Pressing early drags the hit onto the target, anywhere from between the targets to just outside the A zone.'],
       },
       {
         id: 'sight', label: 'Eyes on the sight',
