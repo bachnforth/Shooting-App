@@ -18,7 +18,7 @@ String 2 - Entry:
 
 Scoring: • Log each rep as clean, or tap what went wrong
 • Entry reps: enter the time from the signal to the shot
-• Coaching appears for your most common mistake`,
+• Tap Get coaching for advice based on the session's reps`,
     distanceYards: 10, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [
       { magazines: [{ label: 'Magazine', rounds: 1 }] },

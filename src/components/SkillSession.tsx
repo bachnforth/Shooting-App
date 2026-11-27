@@ -6,7 +6,7 @@ import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
 import { SavedNote, useSavedNote } from './FiftyRoundWorksheet';
 import { TargetPhotoField } from './HitPatterns';
-import { Card, Field, Pill, PrimaryButton } from './Ui';
+import { Card, Field, Pill, PrimaryButton, SecondaryButton } from './Ui';
 
 const RECENT_SESSIONS = 5;
 
@@ -44,21 +44,22 @@ export function SkillSessionLog({ drill, onSave }: { drill: Drill; onSave: (sess
   const [photoUri, setPhotoUri] = useState<string>();
   const [notes, setNotes] = useState('');
   const [saved, setSaved] = useSavedNote();
-  useEffect(() => { setReps([]); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); }, [drill.id]);
+  // coaching is shown only when asked for (user, 2026-11-27), for the reps logged so far; a new rep hides it again
+  const [showCoaching, setShowCoaching] = useState(false);
+  useEffect(() => { setReps([]); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); }, [drill.id]);
 
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed;
   const timedVariant = config.variants?.find((item) => item.timed)?.name;
   const options = faultsFor(config, variant);
   const clean = reps.filter((rep) => rep.faults.length === 0).length;
   const counts = useMemo(() => countFaults(config, reps), [config, reps]);
-  const top = counts[0];
 
   const chooseVariant = (name: string) => { setVariant(name); setPicked([]); setTime(''); };
   const toggle = (id: string) => setPicked((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   const addRep = () => {
     const seconds = Number(time);
     setReps((current) => [...current, { variant, faults: picked, ...(timedLabel && seconds > 0 ? { seconds } : {}) }]);
-    setPicked([]); setTime(''); setSaved(false);
+    setPicked([]); setTime(''); setSaved(false); setShowCoaching(false);
   };
   const save = () => {
     const times = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
@@ -66,7 +67,7 @@ export function SkillSessionLog({ drill, onSave }: { drill: Drill; onSave: (sess
       drillId: drill.id, hits: clean, shots: reps.length, penalties: 0, firearm: '', notes,
       timeSeconds: average(times), reps, ...(photoUri ? { photoUri } : {}),
     });
-    setReps([]); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); setSaved(true);
+    setReps([]); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); setSaved(true);
   };
 
   return (
@@ -102,10 +103,21 @@ export function SkillSessionLog({ drill, onSave }: { drill: Drill; onSave: (sess
                 {index + 1}. {rep.variant ? `${rep.variant} · ` : ''}{rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}{rep.faults.length ? rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).join(', ') : 'Clean'}
               </Text>
             ))}
-            <Pressable onPress={() => setReps((current) => current.slice(0, -1))}><Text style={styles.link}>Undo last rep</Text></Pressable>
+            <Pressable onPress={() => { setReps((current) => current.slice(0, -1)); setShowCoaching(false); }}><Text style={styles.link}>Undo last rep</Text></Pressable>
           </View>
         ) : null}
-        {top ? <Coaching fault={top.fault} count={top.count} of={reps.length} /> : null}
+        {reps.length ? <SecondaryButton label={showCoaching ? 'Hide coaching' : 'Get coaching'} onPress={() => setShowCoaching((current) => !current)} /> : null}
+        {showCoaching && reps.length ? (
+          <View style={styles.coaching}>
+            <Text style={styles.summaryLine}>Coaching for this session ({reps.length} {reps.length === 1 ? 'rep' : 'reps'})</Text>
+            {counts.length ? counts.map(({ fault, count }) => (
+              <View key={fault.id} style={styles.coachItem}>
+                <Text style={styles.heading}>{fault.label}: {count} of {reps.length} reps</Text>
+                {fault.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+              </View>
+            )) : <Text style={styles.line}>Every rep was clean. Push the pace a little until mistakes show up, then work on them.</Text>}
+          </View>
+        ) : null}
       </Card>
       {reps.length ? (
         <Card style={styles.card}>
@@ -167,6 +179,7 @@ const styles = StyleSheet.create({
   summaryLine: { color: colors.text, fontSize: 13, fontWeight: '800', lineHeight: 19 },
   link: { color: colors.accent, fontSize: 12, fontWeight: '800', marginTop: 4, textDecorationLine: 'underline' },
   coaching: { borderTopColor: colors.border, borderTopWidth: 1, gap: 3, paddingTop: 10 },
+  coachItem: { gap: 3, marginTop: 4 },
   heading: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 4, textTransform: 'uppercase' },
   line: { color: colors.text, fontSize: 12, lineHeight: 18 },
   barRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
