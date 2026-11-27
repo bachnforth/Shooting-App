@@ -85,9 +85,13 @@ const ibxPistolStandardStages = [
 type AssessmentConfig = {
   title: string;
   firearmPlaceholder: string;
-  stages: Array<{ stage: number; rounds: number; label: string }>;
+  stages: Array<{ stage: number; rounds: number; label: string; par?: number }>;
   totalRounds: number;
   maxPoints: number;
+  // Points-only courses (Xray Alpha CQB): no hit factor; each string has a par time (shots after it count as misses), the raw time is
+  // optional, and the course passes on total points.
+  pointsOnly?: { passPoints: number };
+  cLabel?: string;
   noShootPenalty?: number;
   pointValues?: { a: number; c: number; d: number; m: number };
   passHitFactor?: number;
@@ -97,6 +101,18 @@ type AssessmentConfig = {
   countLabel?: string;
 };
 
+const xrayCqbConfig: AssessmentConfig = {
+  title: 'CQB Assessment', firearmPlaceholder: 'e.g. AR-15 and Glock 19', totalRounds: 48, maxPoints: 240,
+  pointValues: { a: 5, c: 3, d: 1, m: 0 }, cLabel: 'B/C', pointsOnly: { passPoints: 204 },
+  stages: [
+    { stage: 1, rounds: 8, label: '40 m · Standing and prone', par: 6 },
+    { stage: 2, rounds: 8, label: '40 m to 20 m', par: 9 },
+    { stage: 3, rounds: 8, label: '20 m to 10 m', par: 7 },
+    { stage: 4, rounds: 12, label: '10 m · Rifle, transition, pistol', par: 6 },
+    { stage: 5, rounds: 6, label: '7 m · Empty rifle, transition, pistol', par: 3 },
+    { stage: 6, rounds: 6, label: '7 m · Magazine change, rifle', par: 5 },
+  ],
+};
 const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
 const carbineConfig: AssessmentConfig = { title: '50-Round Carbine COF', firearmPlaceholder: 'e.g. AR-15', stages: carbineStages, totalRounds: 50, maxPoints: 250 };
 const carryPistolConfig: AssessmentConfig = { title: 'Carry Pistol Assessment', firearmPlaceholder: 'e.g. Glock 19', stages: carryPistolStages, totalRounds: 60, maxPoints: 300, noShootPenalty: 20 };
@@ -171,6 +187,7 @@ const classifier2504Config: AssessmentConfig = { ...classifier2502Config, title:
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
 function configFor(drill?: Drill) {
+  if (drill?.id === 'imported-xa-cqb') return xrayCqbConfig;
   if (drill?.id === 'uspsa-classifier-03-09') return classifier0309Config;
   if (drill?.id === 'uspsa-classifier-13-04') return classifier1304Config;
   if (drill?.id === 'uspsa-classifier-03-03') return classifier0303Config;
@@ -516,7 +533,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const highHitFactor = Number(hhfText);
   const percent = config.classifier && totals.time && highHitFactor > 0 ? classifierPercent(overallHitFactor, highHitFactor) : undefined;
   const achievedClass = percent === undefined ? undefined : classFromPercent(percent);
-  const timesComplete = calculated.every((row) => row.timeSeconds > 0);
+  const timesComplete = config.pointsOnly ? true : calculated.every((row) => row.timeSeconds > 0);
+  const cLabel = config.cLabel ?? 'C';
+  const passedPoints = config.pointsOnly ? totals.points >= config.pointsOnly.passPoints : false;
   // what the page calls the course in its totals and save button: a standard or an assessment
   const kind = drill.collection === 'Standard' ? 'Standard' : 'Assessment';
   const scoresComplete = scoreMode === 'String by string'
@@ -541,11 +560,16 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       <Card style={styles.totalsCard}>
         <Text style={styles.totalsTitle}>{config.classifier ? 'Stage totals' : `${kind} totals`}</Text>
         <View style={styles.totalZones}>
-          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
+          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label={cLabel} value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
         </View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
+        {config.pointsOnly ? null : <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>}
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>
+        {config.pointsOnly ? (
+          <>
+            <View style={styles.totalLine}><Text style={styles.totalLabel}>Score</Text><Text style={styles.totalAccent}>{(totals.points / config.maxPoints * 100).toFixed(1)}%</Text></View>
+            <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints ? 'PASS' : 'FAIL'}</Text></View>
+          </>
+        ) : <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>}
         {config.passHitFactor ? (
           <View style={styles.totalLine}>
             <Text style={styles.totalLabel}>{kind} result</Text>
@@ -634,7 +658,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const zoneBoxes = (entry: Entry, rounds: number, change: (key: keyof Entry, value: string) => void) => (
     <View style={styles.zoneRow}>
       {(['a', 'c', 'd', 'm'] as const).map((zone) => (
-        <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, rounds)} onChangeText={(value) => change(zone, value)} />
+        <WorksheetField compact key={zone} label={zone === 'c' ? cLabel : zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, rounds)} onChangeText={(value) => change(zone, value)} />
       ))}
       {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={entry.ns} onChangeText={(value) => change('ns', value)} /> : null}
       {config.proceduralPenalty ? <WorksheetField compact label="PEN" placeholder="0" value={entry.pen} onChangeText={(value) => change('pen', value)} /> : null}
@@ -642,7 +666,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   );
   const multiString = config.stages.length > 1;
 
-  const pointsLine = `${config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A ${values.a} · C ${values.c} · D ${values.d} · M ${values.m < 0 ? `−${-values.m}` : values.m}${config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}${config.proceduralPenalty ? ` · PEN −${config.proceduralPenalty}` : ''}. Leave A empty: it fills itself in.`;
+  const pointsLine = `${config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A ${values.a} · ${config.cLabel ?? 'C'} ${values.c} · D ${values.d} · M ${values.m < 0 ? `−${-values.m}` : values.m}${config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}${config.proceduralPenalty ? ` · PEN −${config.proceduralPenalty}` : ''}. Leave A empty: it fills itself in.`;
   const options = (
     <>
       {config.classifier ? (
@@ -660,7 +684,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
               <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
             ))}
           </View>
-          <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.</Text>
+          <Text style={styles.scoreModeHint}>{config.pointsOnly ? 'The raw time is optional; a string timed over its par shows OVER PAR.' : 'Raw time is entered separately for every string in either mode.'}</Text>
         </>
       ) : null}
     </>
@@ -673,16 +697,23 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     const roundMismatch = row.shots !== stage.rounds;
     return (
       <>
-        <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+        <WorksheetField label={config.pointsOnly ? 'Raw time (seconds, optional)' : 'Raw time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+        {stage.par ? (
+          <View style={styles.stageMetrics}>
+            <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} SEC</Text>
+            {row.timeSeconds > stage.par ? <Text style={styles.failResult}>OVER PAR</Text> : null}
+          </View>
+        ) : null}
+        {stage.par && row.timeSeconds > stage.par ? <Text style={styles.warningText}>Count every shot fired after {stage.par} seconds as a miss (M).</Text> : null}
         {scoreMode === 'String by string' ? (
           <>
             {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value))}
             <View style={styles.stageMetrics}>
               <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} {config.countLabel ?? 'shots'}</Text>
               <Text style={styles.stageMetric}>{row.points} pts</Text>
-              <Text style={styles.stageMetric}>HF {row.timeSeconds ? row.hitFactor.toFixed(3) : '—'}</Text>
+              {config.pointsOnly ? null : <Text style={styles.stageMetric}>HF {row.timeSeconds ? row.hitFactor.toFixed(3) : '—'}</Text>}
             </View>
-            {roundMismatch ? <Text style={styles.warningText}>A, C, D and M must total {stage.rounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
+            {roundMismatch ? <Text style={styles.warningText}>A, {cLabel}, D and M must total {stage.rounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
           </>
         ) : <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text>}
       </>
@@ -696,9 +727,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       <View style={styles.stageMetrics}>
         <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? 'shots'}</Text>
         <Text style={styles.stageMetric}>{totals.points} pts</Text>
-        <Text style={styles.stageMetric}>HF {totals.time ? overallHitFactor.toFixed(3) : '—'}</Text>
+        {config.pointsOnly ? null : <Text style={styles.stageMetric}>HF {totals.time ? overallHitFactor.toFixed(3) : '—'}</Text>}
       </View>
-      {endShots !== config.totalRounds ? <Text style={styles.warningText}>A, C, D and M must total {config.totalRounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
+      {endShots !== config.totalRounds ? <Text style={styles.warningText}>A, {cLabel}, D and M must total {config.totalRounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
     </>
   ) : null;
 

@@ -52,6 +52,7 @@ const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as
 const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
 const classifierGroupings = ['Series', 'Movement', 'Target count'] as const;
 const interactiveTrexAssessments = [
+  'imported-xa-cqb',
   'uspsa-classifier-03-03',
   'uspsa-classifier-03-05',
   'uspsa-classifier-03-07',

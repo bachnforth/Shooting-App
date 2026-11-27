@@ -625,26 +625,20 @@ String 5 - 300 yards: Begin at the 5-yard start position and move to the firing 
   {
     id: 'imported-xa-cqb', name: 'Xray Alpha CQB Assessment', category: 'Movement',
     description: 'A six-string rifle/pistol assessment spanning 7 to 40 meters with movement, positions, transitions, and reloads.',
-    courseOfFire: `String 1 - 40m line (6-second par): From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
+    courseOfFire: `String 1 - 40m line: From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
 
-String 2 - 40m to 20m (9-second par): At 40m, fire 2 rifle rounds per target from standing. Move to the 20m line and fire 2 rifle rounds per target.
+String 2 - 40m to 20m: At 40m, fire 2 rifle rounds per target from standing. Move to the 20m line and fire 2 rifle rounds per target.
 
-String 3 - 20m to 10m (7-second par): At 20m, fire 2 rifle rounds per target from standing. Move to the 10m line and fire 2 rifle rounds per target.
+String 3 - 20m to 10m: At 20m, fire 2 rifle rounds per target from standing. Move to the 10m line and fire 2 rifle rounds per target.
 
-String 4 - 10m line (6-second par): From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
+String 4 - 10m line: From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
 
-String 5 - 7m line (3-second par): Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
+String 5 - 7m line: Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
 
-String 6 - 7m line (5-second par): Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
+String 6 - 7m line: Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
 
 Scoring: TARGET TOTALS
 • Each target receives 18 rifle and 6 pistol rounds.
-
-POINT VALUES
-• A = 5 points
-• B/C = 3 points
-• D = 1 point
-• Miss or over-par shot = 0 points
 
 ASSESSMENT STANDARD
 • Maximum score = 240 points
