@@ -124,4 +124,5 @@ point1tactics.com refuses automated requests (406): ask the user for the text. Y
   mistakes and coaching per drill in `src/data/skillSessions.ts`. Prototype: Transition Exit / Entry, in review. To add a drill: book pages,
   its mistakes from the book's Corrections/Cues with the fixes in our own words, scoring 'Reps', a setup drawing (k_*.py), move it out of
   `setAsideSkillBuilders` if set aside. Do not build the others until the user approves the prototype.
+- Two sessions worked on the app on 2026-11-27 (this one on `claude/chuting-depot-skills-iwuhh5`, another on `claude/99-series-classifiers-hs50ib`); this branch merged the other at its v348 state. Before publishing the live copy, fetch both branches and merge any newer work first.
 
