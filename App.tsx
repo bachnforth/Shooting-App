@@ -729,8 +729,6 @@ function DrillDetail({
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
   const sessionConfig = skillSessionConfigs[drill.id];
-  const best = personalBest(sessions, drill);
-  const divisionBests = bestsByDivision(sessions, drill);
   const isClassifier = drill.collection === 'Classifier';
   const resource = [...trainingResources, ...classifierResources].find((item) => item.id === drill.resourceId);
   const extraResources = (drill.extraResourceIds ?? []).map((id) => trainingResources.find((item) => item.id === id)).filter((item): item is TrainingResource => Boolean(item));
@@ -756,23 +754,11 @@ function DrillDetail({
               {drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill)}</Pill> : null}
             </View>
           </View>
+          {/* the info tiles were removed (user, 2026-11-27: every fact is on the page already); a classifier keeps its stage number here */}
+          {isClassifier && drill.stageNumber ? <Eyebrow>Classifier {drill.stageNumber}</Eyebrow> : null}
           <Text style={styles.detailTitle}>{drill.name}</Text>
-          <Text style={styles.detailDescription}>{drill.description}</Text>
-          {isClassifier ? (
-            <View style={styles.detailMetaGrid}>
-              <DetailStat icon="document-text" label="Stage" value={drill.stageNumber ?? '—'} />
-              <DetailStat icon="layers" label="Targets" value={`${drill.totalTargets ?? 0} total`} />
-              <DetailStat icon="podium" label={drill.scoring === 'Reps' ? 'Tracks' : 'Scoring'} value={drill.scoring === 'Reps' ? 'Clean reps' : drill.scoring} />
-              <DetailStat icon="trophy" label="Personal best" multiline value={divisionBests.length ? divisionBests.map(({ division, session }) => `${division} ${formatMetric(session, drill)}`).join('\n') : 'Not set'} />
-            </View>
-          ) : (
-            <View style={styles.detailMetaGrid}>
-              <DetailStat icon="navigate" label="Distance" value={drill.distanceYards ? `${drill.distanceYards} yards` : drill.category === 'Dry Fire' ? 'At home' : 'Variable'} />
-              <DetailStat icon="disc" label="Rounds" value={drill.rounds ? String(drill.rounds) : drill.category === 'Dry Fire' ? 'None' : 'Variable'} />
-              <DetailStat icon="podium" label={drill.scoring === 'Reps' ? 'Tracks' : 'Scoring'} value={drill.scoring === 'Reps' ? 'Clean reps' : drill.scoring} />
-              <DetailStat icon="trophy" label="Personal best" value={best ? formatMetric(best, drill) : 'Not set'} />
-            </View>
-          )}
+          {/* a classifier's stage number is in the line above the title, so the description does not repeat it */}
+          <Text style={styles.detailDescription}>{isClassifier && drill.stageNumber ? drill.description.replace(/^USPSA classifier \d\d-\d\d\.\s*/, '') : drill.description}</Text>
           {resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
               {/* Drills show a picture of each printable target above its button (user, 2026-11-26); tapping a picture opens that file. */}
@@ -1261,16 +1247,6 @@ function ResultRow({ drill, session }: { drill: Drill; session: TrainingSession 
   );
 }
 
-function DetailStat({ icon, label, value, multiline = false }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string; multiline?: boolean }) {
-  return (
-    <Card style={styles.detailStat}>
-      <Ionicons color={colors.accent} name={icon} size={19} />
-      <Text style={styles.detailStatLabel}>{label}</Text>
-      <Text numberOfLines={multiline ? undefined : 1} style={styles.detailStatValue}>{value}</Text>
-    </Card>
-  );
-}
-
 function EmptyState({ icon, title, text, button, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string; button: string; onPress: () => void }) {
   return (
     <Card style={styles.emptyCard}>
@@ -1407,10 +1383,6 @@ const styles = StyleSheet.create({
   modalHeaderText: { flex: 1, paddingRight: 12 },
   detailTitle: { color: colors.text, fontSize: 35, fontWeight: '900', letterSpacing: -1 },
   detailDescription: { color: colors.muted, fontSize: 16, lineHeight: 24, marginTop: 9 },
-  detailMetaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 24 },
-  detailStat: { minWidth: '47%', flex: 1, padding: 13 },
-  detailStatLabel: { color: colors.muted, fontSize: 10, marginTop: 7, textTransform: 'uppercase' },
-  detailStatValue: { color: colors.text, fontSize: 15, fontWeight: '800', marginTop: 2 },
   courseText: { color: colors.text, fontSize: 15, lineHeight: 23 },
   classifierInfo: { marginTop: 18 },
   suggestionList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, marginTop: -4, overflow: 'hidden' },
