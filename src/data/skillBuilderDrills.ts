@@ -16,8 +16,7 @@ String 2 - Entry:
 2. On the signal, move the gun to the other target.
 3. Get an appropriate sight picture and fire 1 round.
 
-Scoring: CLEAN REPS
-• Log each rep as clean, or tap what went wrong
+Scoring: • Log each rep as clean, or tap what went wrong
 • Entry reps: enter the time from the signal to the shot
 • Coaching appears for your most common mistake`,
     distanceYards: 10, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,

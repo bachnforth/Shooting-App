@@ -757,14 +757,14 @@ function DrillDetail({
             <View style={styles.detailMetaGrid}>
               <DetailStat icon="document-text" label="Stage" value={drill.stageNumber ?? '—'} />
               <DetailStat icon="layers" label="Targets" value={`${drill.totalTargets ?? 0} total`} />
-              <DetailStat icon="podium" label="Scoring" value={drill.scoring === 'Reps' ? 'Clean reps' : drill.scoring} />
+              <DetailStat icon="podium" label={drill.scoring === 'Reps' ? 'Tracks' : 'Scoring'} value={drill.scoring === 'Reps' ? 'Clean reps' : drill.scoring} />
               <DetailStat icon="trophy" label="Personal best" multiline value={divisionBests.length ? divisionBests.map(({ division, session }) => `${division} ${formatMetric(session, drill)}`).join('\n') : 'Not set'} />
             </View>
           ) : (
             <View style={styles.detailMetaGrid}>
               <DetailStat icon="navigate" label="Distance" value={drill.distanceYards ? `${drill.distanceYards} yards` : drill.category === 'Dry Fire' ? 'At home' : 'Variable'} />
               <DetailStat icon="disc" label="Rounds" value={drill.rounds ? String(drill.rounds) : drill.category === 'Dry Fire' ? 'None' : 'Variable'} />
-              <DetailStat icon="podium" label="Scoring" value={drill.scoring === 'Reps' ? 'Clean reps' : drill.scoring} />
+              <DetailStat icon="podium" label={drill.scoring === 'Reps' ? 'Tracks' : 'Scoring'} value={drill.scoring === 'Reps' ? 'Clean reps' : drill.scoring} />
               <DetailStat icon="trophy" label="Personal best" value={best ? formatMetric(best, drill) : 'Not set'} />
             </View>
           )}
@@ -834,7 +834,8 @@ function DrillDetail({
             <>
               {pairedCourse.outro ? (
                 <>
-                  <SectionTitle title="Scoring" />
+                  {/* Skills drills are logged, not scored (user, 2026-11-27) */}
+                  <SectionTitle title={drill.collection === 'Skill Builder' ? 'How to log' : 'Scoring'} />
                   <Card><Text style={styles.courseText}>{pairedCourse.outro}</Text></Card>
                 </>
               ) : null}
@@ -912,7 +913,9 @@ function pairCourseStringsWithLoadouts(drill: Drill) {
       const separator = paragraph.indexOf(':');
       return {
         // A classifier, standard, drill or skill builder fired as one string is headed "Course of fire" rather than "String 1".
-        title: (drill.collection === 'Classifier' || drill.collection === 'Standard' || drill.collection === 'Drill' || drill.collection === 'Skill Builder') && numberedStrings.length === 1 ? 'Course of fire' : separator >= 0 ? paragraph.slice(0, separator) : `String ${index + 1}`,
+        // Skills drills name their parts without "String N" (user, 2026-11-27: "String 1 - Exit" shows as "Exit")
+        title: (drill.collection === 'Classifier' || drill.collection === 'Standard' || drill.collection === 'Drill' || drill.collection === 'Skill Builder') && numberedStrings.length === 1 ? 'Course of fire'
+          : separator >= 0 ? (drill.collection === 'Skill Builder' ? paragraph.slice(0, separator).replace(/^String \d+\s*-\s*/, '') : paragraph.slice(0, separator)) : `String ${index + 1}`,
         instructions: separator >= 0 ? paragraph.slice(separator + 1).trim() : paragraph,
         loadout: drill.loadout![index] as NonNullable<Drill['loadout']>[number],
       };
