@@ -743,23 +743,8 @@ function DrillDetail({
       : 'Round count varies with your course setup.',
   }];
 
-  return (
-    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
-      <SafeAreaView style={styles.modalPage}>
-        <ScrollView contentContainerStyle={styles.modalContent} showsVerticalScrollIndicator={false}>
-          <View style={styles.modalHeader}>
-            <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
-            <View style={styles.detailPills}>
-              <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
-              {drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill)}</Pill> : null}
-            </View>
-          </View>
-          {/* the info tiles were removed (user, 2026-11-27: every fact is on the page already); a classifier keeps its stage number here */}
-          {isClassifier && drill.stageNumber ? <Eyebrow>Classifier {drill.stageNumber}</Eyebrow> : null}
-          <Text style={styles.detailTitle}>{drill.name}</Text>
-          {/* a classifier's stage number is in the line above the title, so the description does not repeat it */}
-          <Text style={styles.detailDescription}>{isClassifier && drill.stageNumber ? drill.description.replace(/^USPSA classifier \d\d-\d\d\.\s*/, '') : drill.description}</Text>
-          {resource && resource.fileType !== 'XLSX' ? (
+  const sourcePlace = isClassifier ? 'afterSetup' : drill.collection === 'Skill Builder' ? 'beforeProgress' : 'top';
+  const sourceBlock = (resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
               {/* Drills show a picture of each printable target above its button (user, 2026-11-26); tapping a picture opens that file. */}
               {drill.collection === 'Drill' && [resource, ...extraResources].some((item) => item.preview) ? (
@@ -787,13 +772,34 @@ function DrillDetail({
               <SecondaryButton label={isClassifier ? 'Open official USPSA diagram & briefing' : 'Open the source web page'} onPress={() => Linking.openURL(drill.sourceUrl!)} />
               {!isClassifier && drill.source ? <Text style={styles.sourceText}>Source: {drill.source}</Text> : null}
             </View>
-          ) : drill.source ? <Text style={styles.detailSourceText}>Source: {drill.source}</Text> : null}
+          ) : drill.source ? <Text style={styles.detailSourceText}>Source: {drill.source}</Text> : null
+  );
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
+      <SafeAreaView style={styles.modalPage}>
+        <ScrollView contentContainerStyle={styles.modalContent} showsVerticalScrollIndicator={false}>
+          <View style={styles.modalHeader}>
+            <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+            <View style={styles.detailPills}>
+              <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
+              {drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill)}</Pill> : null}
+            </View>
+          </View>
+          {/* the info tiles were removed (user, 2026-11-27: every fact is on the page already); a classifier keeps its stage number here */}
+          {isClassifier && drill.stageNumber ? <Eyebrow>Classifier {drill.stageNumber}</Eyebrow> : null}
+          <Text style={styles.detailTitle}>{drill.name}</Text>
+          {/* a classifier's stage number is in the line above the title, so the description does not repeat it */}
+          <Text style={styles.detailDescription}>{isClassifier && drill.stageNumber ? drill.description.replace(/^USPSA classifier \d\d-\d\d\.\s*/, '') : drill.description}</Text>
+          {/* where the source sits (user, 2026-11-27): a classifier's brief button under its setup drawing, a Skills drill's credit just above
+              Your progress, everything else under the description */}
+          {sourcePlace === 'top' ? sourceBlock : null}
           {hasSetupDiagram(drill.id) ? (
             <>
               <SectionTitle title="Setup" />
               <SetupDiagram drillId={drill.id} />
             </>
           ) : null}
+          {sourcePlace === 'afterSetup' ? sourceBlock : null}
           {isClassifier ? (
             <>
               {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
@@ -874,6 +880,7 @@ function DrillDetail({
               <Card><Text style={styles.courseText}>{drill.courseOfFire}</Text></Card>
             </>
           )}
+          {sourcePlace === 'beforeProgress' ? sourceBlock : null}
           <SectionTitle title="Your progress" />
           {history.length ? (
             <>
