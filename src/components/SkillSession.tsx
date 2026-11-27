@@ -1,0 +1,175 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { SkillFault, SkillSessionConfig, skillSessionConfigs } from '../data/skillSessions';
+import { colors } from '../theme';
+import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
+import { SavedNote, useSavedNote } from './FiftyRoundWorksheet';
+import { TargetPhotoField } from './HitPatterns';
+import { Card, Field, Pill, PrimaryButton } from './Ui';
+
+const RECENT_SESSIONS = 5;
+
+export const hasSkillSession = (drillId: string) => Boolean(skillSessionConfigs[drillId]);
+
+const faultsFor = (config: SkillSessionConfig, variant?: string) => config.faults.filter((fault) => !fault.variants || !variant || fault.variants.includes(variant));
+
+// counts each mistake over a list of reps, most frequent first
+function countFaults(config: SkillSessionConfig, reps: SkillRep[]) {
+  return config.faults
+    .map((fault) => ({ fault, count: reps.filter((rep) => rep.faults.includes(fault.id)).length }))
+    .filter((item) => item.count > 0)
+    .sort((a, b) => b.count - a.count);
+}
+
+function Coaching({ fault, count, of }: { fault: SkillFault; count: number; of: number }) {
+  return (
+    <View style={styles.coaching}>
+      <Text style={styles.summaryLine}>Most common: {fault.label}, in {count} of {of} reps.</Text>
+      <Text style={styles.heading}>What to try</Text>
+      {fault.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+    </View>
+  );
+}
+
+const average = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : undefined;
+
+// Log a session of reps on a fundamentals drill: pick the rep type, tap what went wrong (nothing = clean), add the rep.
+export function SkillSessionLog({ drill, onSave }: { drill: Drill; onSave: (session: NewSession) => void }) {
+  const config = skillSessionConfigs[drill.id]!;
+  const [variant, setVariant] = useState(config.variants?.[0]?.name);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [time, setTime] = useState('');
+  const [reps, setReps] = useState<SkillRep[]>([]);
+  const [photoUri, setPhotoUri] = useState<string>();
+  const [notes, setNotes] = useState('');
+  const [saved, setSaved] = useSavedNote();
+  useEffect(() => { setReps([]); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); }, [drill.id]);
+
+  const timedLabel = config.variants?.find((item) => item.name === variant)?.timed;
+  const options = faultsFor(config, variant);
+  const clean = reps.filter((rep) => rep.faults.length === 0).length;
+  const counts = useMemo(() => countFaults(config, reps), [config, reps]);
+  const top = counts[0];
+
+  const chooseVariant = (name: string) => { setVariant(name); setPicked([]); setTime(''); };
+  const toggle = (id: string) => setPicked((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  const addRep = () => {
+    const seconds = Number(time);
+    setReps((current) => [...current, { variant, faults: picked, ...(timedLabel && seconds > 0 ? { seconds } : {}) }]);
+    setPicked([]); setTime(''); setSaved(false);
+  };
+  const save = () => {
+    const times = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
+    onSave({
+      drillId: drill.id, hits: clean, shots: reps.length, penalties: 0, firearm: '', notes,
+      timeSeconds: average(times), reps, ...(photoUri ? { photoUri } : {}),
+    });
+    setReps([]); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); setSaved(true);
+  };
+
+  return (
+    <View style={styles.wrap}>
+      <Card style={styles.card}>
+        <Text style={styles.title}>Session</Text>
+        <Text style={styles.muted}>Log every rep. Tap what went wrong, or nothing if the rep was clean.</Text>
+        {config.variants ? (
+          <View style={styles.row}>
+            {config.variants.map((item) => (
+              <Pressable key={item.name} onPress={() => chooseVariant(item.name)}><Pill active={variant === item.name}>{item.name}</Pill></Pressable>
+            ))}
+          </View>
+        ) : null}
+        <View style={styles.chips}>
+          {options.map((fault) => {
+            const active = picked.includes(fault.id);
+            return (
+              <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={fault.id} onPress={() => toggle(fault.id)} style={[styles.chip, active && styles.chipActive]}>
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>{fault.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {timedLabel ? <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={setTime} placeholder="0.00" value={time} /> : null}
+        <PrimaryButton label={picked.length ? `Add rep (${picked.length} ${picked.length === 1 ? 'mistake' : 'mistakes'})` : 'Add clean rep'} onPress={addRep} />
+        {reps.length ? (
+          <View style={styles.repList}>
+            <Text style={styles.summaryLine}>{reps.length} {reps.length === 1 ? 'rep' : 'reps'} · {clean} clean ({Math.round((clean / reps.length) * 100)}%)</Text>
+            {reps.map((rep, index) => (
+              <Text key={index} style={styles.repLine}>
+                {index + 1}. {rep.variant ? `${rep.variant} · ` : ''}{rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}{rep.faults.length ? rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).join(', ') : 'Clean'}
+              </Text>
+            ))}
+            <Pressable onPress={() => setReps((current) => current.slice(0, -1))}><Text style={styles.link}>Undo last rep</Text></Pressable>
+          </View>
+        ) : null}
+        {top ? <Coaching fault={top.fault} count={top.count} of={reps.length} /> : null}
+      </Card>
+      {reps.length ? (
+        <Card style={styles.card}>
+          <Text style={styles.title}>Save the session</Text>
+          <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
+          <Field label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What did you notice?" value={notes} />
+          <PrimaryButton label={`Save session (${reps.length} ${reps.length === 1 ? 'rep' : 'reps'})`} onPress={save} />
+        </Card>
+      ) : null}
+      {saved ? <SavedNote /> : null}
+    </View>
+  );
+}
+
+// Across sessions: how often each mistake came up in the last few sessions, the book's fix for the most common one, and the
+// average timed rep (e.g. Entry) per session.
+export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
+  const config = skillSessionConfigs[drill.id];
+  if (!config) return null;
+  const recent = sessions.filter((session) => session.reps?.length).sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-RECENT_SESSIONS);
+  if (!recent.length) return null;
+  const reps = recent.flatMap((session) => session.reps!);
+  const counts = countFaults(config, reps);
+  const timedName = config.variants?.find((item) => item.timed)?.name;
+  const times = recent.map((session) => average(session.reps!.filter((rep) => rep.seconds).map((rep) => rep.seconds!))).filter((value): value is number => value !== undefined);
+  return (
+    <Card style={styles.trendCard}>
+      <Text style={styles.title}>Common mistakes</Text>
+      <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}: {reps.length} reps, {reps.filter((rep) => !rep.faults.length).length} clean.</Text>
+      {counts.length ? counts.map(({ fault, count }) => (
+        <View key={fault.id} style={styles.barRow}>
+          <Text style={styles.barLabel}>{fault.label}</Text>
+          <View style={styles.barTrack}><View style={[styles.bar, { width: `${Math.round((count / reps.length) * 100)}%` }]} /></View>
+          <Text style={styles.barCount}>{count}</Text>
+        </View>
+      )) : <Text style={styles.line}>No mistakes logged. Keep the reps honest and push the pace.</Text>}
+      {counts[0] ? <Coaching fault={counts[0].fault} count={counts[0].count} of={reps.length} /> : null}
+      {timedName && times.length ? (
+        <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text>
+      ) : null}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: 12, marginTop: 12 },
+  card: { gap: 12 },
+  trendCard: { gap: 10, marginTop: 12 },
+  title: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  muted: { color: colors.muted, fontSize: 12, lineHeight: 17 },
+  row: { flexDirection: 'row', gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 12, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  chipText: { color: colors.muted, fontSize: 13, fontWeight: '800' },
+  chipTextActive: { color: colors.accent },
+  repList: { gap: 4 },
+  repLine: { color: colors.text, fontSize: 12, lineHeight: 18 },
+  summaryLine: { color: colors.text, fontSize: 13, fontWeight: '800', lineHeight: 19 },
+  link: { color: colors.accent, fontSize: 12, fontWeight: '800', marginTop: 4, textDecorationLine: 'underline' },
+  coaching: { borderTopColor: colors.border, borderTopWidth: 1, gap: 3, paddingTop: 10 },
+  heading: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 4, textTransform: 'uppercase' },
+  line: { color: colors.text, fontSize: 12, lineHeight: 18 },
+  barRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  barLabel: { color: colors.text, fontSize: 12, width: 130 },
+  barTrack: { backgroundColor: colors.surfaceRaised, borderRadius: 4, flex: 1, height: 8, overflow: 'hidden' },
+  bar: { backgroundColor: colors.accent, height: 8 },
+  barCount: { color: colors.muted, fontSize: 12, textAlign: 'right', width: 22 },
+});

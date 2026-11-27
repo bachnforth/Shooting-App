@@ -28,6 +28,8 @@ export function sessionMetric(session: TrainingSession, drill: Drill) {
       return hitFactor(session);
     case 'Pass/Fail':
       return session.hits >= session.shots ? 1 : 0;
+    case 'Reps':
+      return session.shots ? (session.hits / session.shots) * 100 : 0;
     default:
       return netPoints(session);
   }
@@ -42,6 +44,8 @@ export function formatMetric(session: TrainingSession, drill: Drill) {
       return metric.toFixed(2);
     case 'Pass/Fail':
       return metric === 1 ? 'Pass' : 'Needs work';
+    case 'Reps':
+      return `${Math.round(metric)}% clean`;
     default:
       return `${Math.round(metric)} pts`;
   }

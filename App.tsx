@@ -30,6 +30,7 @@ import {
 } from './src/components/Ui';
 import { ScoringCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
+import { hasSkillSession, SkillFaultTrend, SkillSessionLog } from './src/components/SkillSession';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
 import { FiftyRoundWorksheet, hasPointsDownScorecard, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
@@ -37,7 +38,7 @@ import { CompactMagazineLoadout, MagazineLoadout } from './src/components/Magazi
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
 import { hitLabels } from './src/data/hitPatterns';
-import { skillBuilderDrills } from './src/data/skillBuilderDrills';
+import { miniStageDrills, skillBuilderDrills } from './src/data/skillBuilderDrills';
 import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
 import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions } from './src/storage';
@@ -146,7 +147,7 @@ export default function App() {
   const [creatingDrill, setCreatingDrill] = useState(false);
   const [ready, setReady] = useState(false);
 
-  const drills = useMemo(() => [...importedDrills, ...skillBuilderDrills, ...classifiers, ...customDrills], [customDrills]);
+  const drills = useMemo(() => [...importedDrills, ...miniStageDrills, ...skillBuilderDrills, ...classifiers, ...customDrills], [customDrills]);
   const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
 
   useEffect(() => {
@@ -292,7 +293,7 @@ function TrainHub({
 }) {
   const [section, setSection] = useState<TrainingSection>();
   const sections: Array<{ name: TrainingSection; collection: Drill['collection']; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
-    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Focused exercises on printable targets, including cold starts.' },
+    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Printable-target drills, cold starts and USPSA-style mini stages.' },
     { name: 'Standards', collection: 'Standard', icon: 'ribbon-outline', description: 'Repeatable tests with defined performance standards.' },
     { name: 'Assessments', collection: 'Assessment', icon: 'clipboard-outline', description: 'Longer multi-string courses measuring overall performance.' },
     { name: 'Classifiers', collection: 'Classifier', icon: 'list-outline', description: 'Official USPSA classifier stages grouped by targets and movement.' },
@@ -379,13 +380,16 @@ function DrillLibrary({
   const [category, setCategory] = useState('All');
   const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
   // Sub-categories inside a section (Drills: cold starts), offered only when the section has them
-  const [drillType, setDrillType] = useState<'All' | 'Cold starts'>('All');
-  const hasTypes = drills.some((drill) => drill.drillType);
+  const [drillType, setDrillType] = useState<'All' | 'Cold starts' | 'Mini stages'>('All');
+  const typeOf = { 'Cold starts': 'Cold Start', 'Mini stages': 'Mini Stage' } as const;
+  // offer only the types this section has
+  const types = (['Cold starts', 'Mini stages'] as const).filter((item) => drills.some((drill) => drill.drillType === typeOf[item]));
+  const hasTypes = types.length > 0;
   // Offer only the target formats this section has; with one format there is nothing to choose (user, 2026-11-26)
   const sectionFormats = targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
   const visible = drills.filter((drill) =>
     (!filters || category === 'All' || filterValue(drill) === category)
-    && (drillType === 'All' || drill.drillType === 'Cold Start')
+    && (drillType === 'All' || drill.drillType === typeOf[drillType])
     && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
   );
 
@@ -425,7 +429,7 @@ function DrillLibrary({
         <>
           <Text style={styles.filterLabel}>Type</Text>
           <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-            {(['All', 'Cold starts'] as const).map((item) => (
+            {(['All', ...types] as const).map((item) => (
               <Pressable key={item} onPress={() => setDrillType(item)}>
                 <Pill active={drillType === item}>{item}</Pill>
               </Pressable>
@@ -464,7 +468,7 @@ function DrillLibrary({
                   </View>
                   <Text numberOfLines={2} style={styles.bodyText}>{drill.description}</Text>
                   <View style={styles.metadataRow}>
-                    {drill.drillType ? <Meta icon="snow-outline" text="Cold start" /> : null}
+                    {drill.drillType ? <Meta icon={drillIcon(drill)} text={drillTypeLabel(drill)!} /> : null}
                     <Meta icon="document-outline" text={drill.targetFormat ?? 'Printable 8.5×11'} />
                     <Meta icon="navigate-outline" text={distanceLabel(drill)} />
                     <Meta icon="disc-outline" text={roundsLabel(drill)} />
@@ -666,7 +670,7 @@ function History({
                     <Text style={styles.resultMetric}>{formatMetric(session, drill)}</Text>
                   </View>
                   <View style={styles.resultDetails}>
-                    <Meta icon="radio-button-on-outline" text={`${session.hits}/${session.shots} hits`} />
+                    <Meta icon="radio-button-on-outline" text={session.reps ? `${session.hits}/${session.shots} clean reps` : `${session.hits}/${session.shots} hits`} />
                     {session.zoneHits ? (
                       <Text style={styles.zoneSummary}>
                         A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}
@@ -743,7 +747,7 @@ function DrillDetail({
             <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             <View style={styles.detailPills}>
               <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
-              {drill.classifierMovement ?? drill.skillArea ?? (drill.drillType ? 'Cold start' : undefined) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? 'Cold start'}</Pill> : null}
+              {drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill)}</Pill> : null}
             </View>
           </View>
           <Text style={styles.detailTitle}>{drill.name}</Text>
@@ -752,14 +756,14 @@ function DrillDetail({
             <View style={styles.detailMetaGrid}>
               <DetailStat icon="document-text" label="Stage" value={drill.stageNumber ?? '—'} />
               <DetailStat icon="layers" label="Targets" value={`${drill.totalTargets ?? 0} total`} />
-              <DetailStat icon="podium" label="Scoring" value={drill.scoring} />
+              <DetailStat icon="podium" label="Scoring" value={drill.scoring === 'Reps' ? 'Clean reps' : drill.scoring} />
               <DetailStat icon="trophy" label="Personal best" multiline value={divisionBests.length ? divisionBests.map(({ division, session }) => `${division} ${formatMetric(session, drill)}`).join('\n') : 'Not set'} />
             </View>
           ) : (
             <View style={styles.detailMetaGrid}>
               <DetailStat icon="navigate" label="Distance" value={drill.distanceYards ? `${drill.distanceYards} yards` : drill.category === 'Dry Fire' ? 'At home' : 'Variable'} />
               <DetailStat icon="disc" label="Rounds" value={drill.rounds ? String(drill.rounds) : drill.category === 'Dry Fire' ? 'None' : 'Variable'} />
-              <DetailStat icon="podium" label="Scoring" value={drill.scoring} />
+              <DetailStat icon="podium" label="Scoring" value={drill.scoring === 'Reps' ? 'Clean reps' : drill.scoring} />
               <DetailStat icon="trophy" label="Personal best" value={best ? formatMetric(best, drill) : 'Not set'} />
             </View>
           )}
@@ -851,6 +855,7 @@ function DrillDetail({
                 ? <View style={styles.scoringCardGap}><InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
                 : interactiveTrexAssessments.includes(drill.id) && !['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id)
                 ? <View style={styles.scoringCardGap}><InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
+                : hasSkillSession(drill.id) ? <SkillSessionLog drill={drill} onSave={onSave} />
                 : null}
             </>
           ) : (
@@ -865,14 +870,15 @@ function DrillDetail({
           {history.length ? (
             <>
               <ProgressTrend drill={drill} sessions={history} />
-              {drill.collection === 'Skill Builder' ? <HitPatternTrend sessions={history} /> : null}
+              {drill.drillType === 'Mini Stage' ? <HitPatternTrend sessions={history} /> : null}
+              <SkillFaultTrend drill={drill} sessions={history} />
             </>
           ) : (
             <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save two results to see a trend.' : 'Log this drill twice to begin seeing a trend.'}</Text></Card>
           )}
           <SafetyNote compact />
         </ScrollView>
-        {!interactiveTrexAssessments.includes(drill.id) ? (
+        {!interactiveTrexAssessments.includes(drill.id) && !hasSkillSession(drill.id) ? (
           <View style={styles.stickyAction}><PrimaryButton label="Log a result" onPress={() => onLog(drill)} /></View>
         ) : null}
       </SafeAreaView>
@@ -1263,8 +1269,13 @@ function categoryIcon(category: DrillCategory): keyof typeof Ionicons.glyphMap {
   return 'home-outline';
 }
 
+function drillTypeLabel(drill: Drill) {
+  return drill.drillType === 'Cold Start' ? 'Cold start' : drill.drillType === 'Mini Stage' ? 'Mini stage' : undefined;
+}
+
 function drillIcon(drill: Drill): keyof typeof Ionicons.glyphMap {
   if (drill.drillType === 'Cold Start') return 'snow-outline';
+  if (drill.drillType === 'Mini Stage') return 'flag-outline';
   return categoryIcon(drill.category);
 }
 

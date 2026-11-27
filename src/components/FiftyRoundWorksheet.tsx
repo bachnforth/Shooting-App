@@ -1131,7 +1131,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave }: { drill: D
 }
 
 // Shown under the save button right after a result is saved; it hides itself after a few seconds.
-function useSavedNote() {
+export function useSavedNote() {
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     if (!saved) return;
@@ -1141,7 +1141,7 @@ function useSavedNote() {
   return [saved, setSaved] as const;
 }
 
-function SavedNote() {
+export function SavedNote() {
   return (
     <View style={styles.savedNote}>
       <Ionicons color={colors.accent} name="checkmark-circle" size={18} />

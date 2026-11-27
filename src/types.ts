@@ -12,7 +12,8 @@ export type Drill = {
   courseOfFire: string;
   distanceYards: number;
   rounds: number;
-  scoring: 'Time' | 'Points' | 'Hit Factor' | 'Pass/Fail';
+  // 'Reps': a Skills session of several reps, measured as the share of clean reps (user, 2026-11-27)
+  scoring: 'Time' | 'Points' | 'Hit Factor' | 'Pass/Fail' | 'Reps';
   builtIn: boolean;
   collection: 'Drill' | 'Standard' | 'Assessment' | 'Cold Start' | 'Skill Builder' | 'Classifier';
   targetFormat?: TargetFormat;
@@ -26,7 +27,8 @@ export type Drill = {
   missPenaltySeconds?: number;
   timeLevels?: Array<{ label: string; under?: number; atMost?: number }>;
   // a sub-category inside a section (the Cold Starts live in Drills; user, 2026-11-26)
-  drillType?: 'Cold Start';
+  // Drills sub-types: cold starts, and USPSA-style mini stages scored by hit factor (user, 2026-11-27)
+  drillType?: 'Cold Start' | 'Mini Stage';
   source?: string;
   sourceUrl?: string;
   stageNumber?: string;
@@ -84,6 +86,8 @@ export type TrainingSession = {
   division?: string;
   powerFactor?: 'Major' | 'Minor';
   photoUri?: string;
+  // a Skills session: each rep's type, the mistakes seen (none = clean) and an optional time (src/data/skillSessions.ts)
+  reps?: SkillRep[];
   // where the C, D and M hits went, as seen on the target (skill builders; see src/data/hitPatterns.ts)
   hitPattern?: import('./data/hitPatterns').HitDirection[];
   stageResults?: Array<{
@@ -99,5 +103,7 @@ export type TrainingSession = {
     hitFactor: number;
   }>;
 };
+
+export type SkillRep = { variant?: string; faults: string[]; seconds?: number };
 
 export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;

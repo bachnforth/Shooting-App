@@ -4,43 +4,26 @@ const source = 'Practical Shooting Training (Ben Stoeger & Joel Park)';
 
 const catalog: Drill[] = [
   {
-    id: 'skill-accelerator', name: 'Accelerator', category: 'Accuracy', skillArea: 'Vision',
-    description: 'Learn to use a different aiming scheme for each distance.',
-    courseOfFire: `String 1:
-1. Start with the handgun holstered.
-2. On the signal, draw and fire 2 rounds at each target.
-3. Reload.
-4. Fire 2 more rounds at each target.
+    id: 'skill-transition-entry-exit', name: 'Transition Exit / Entry', category: 'Speed', skillArea: 'Transitions',
+    description: 'Break the target transition into its two basic parts: leaving one target and arriving on the next.',
+    courseOfFire: `String 1 - Exit:
+1. Start with the handgun aimed at one target, eyes on that target.
+2. On the signal, fire 1 round at that target.
+3. Move the gun to the other target and get a good sight picture. Do not fire.
 
-Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time`,
-    distanceYards: 25, rounds: 12, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
-  },
-  {
-    id: 'skill-distance-changeup', name: 'Distance Changeup', category: 'Accuracy', skillArea: 'Vision',
-    description: 'Get used to "changing gears" between different target types.',
-    courseOfFire: `String 1:
-1. Start with the handgun holstered.
-2. On the signal, draw and fire 2 rounds at each target.
+String 2 - Entry:
+1. Start with the handgun aimed at one target, eyes on that target.
+2. On the signal, move the gun to the other target.
+3. Get a good sight picture and fire 1 round.
 
-Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time`,
-    distanceYards: 15, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 6 }] }],
-  },
-  {
-    id: 'skill-mxad', name: 'MXAD (Matt Xray Alpha Drill)', category: 'Speed', skillArea: 'Recoil Control',
-    description: 'All A-zone hits, fast, on a close target and a farther one almost in line with it.',
-    courseOfFire: `String 1:
-1. Start with the handgun holstered.
-2. On the signal, draw and fire 6 rounds at the 5-yard target.
-3. Fire 2 rounds at the 12-yard target.
-
-Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time`,
-    distanceYards: 12, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
+Scoring: CLEAN REPS
+• Log each rep as clean, or tap what went wrong
+• Coaching appears for your most common mistake`,
+    distanceYards: 10, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [
+      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+    ],
   },
   {
     id: 'skill-moving-targets', name: 'Moving Targets', category: 'Accuracy', skillArea: 'Vision',
@@ -99,19 +82,6 @@ Scoring: HIT FACTOR
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the number of free-fire targets.' }],
   },
   {
-    id: 'skill-track-a-zone', name: 'Track the A Zone', category: 'Movement', skillArea: 'Vision',
-    description: 'Learn to "track" the A zone around and through vision barriers while moving efficiently.',
-    courseOfFire: `String 1:
-1. Start with the handgun holstered.
-2. On the signal, draw and fire 2 rounds at each target, in any order you choose.
-3. Shoot target 1 from position 1, targets 2 and 3 from position 2, and target 4 from position 3.
-
-Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time`,
-    distanceYards: 7, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
-  },
-  {
     id: 'skill-go-stop', name: 'Go / Stop', category: 'Movement', skillArea: 'Movement',
     description: 'Ingrain aggressive exits, controlled entries, and a low stance that is ready to move.',
     courseOfFire: 'Set four cone-marked shooting positions, each with an assigned target. Start at cone 1 and engage its target, move to cone 2 and engage, then return to cone 1. Continue in the sequence 1-2-1-3-1-4-1. Move aggressively, enter with short decelerating steps, and stop balanced and ready to leave again.',
@@ -122,10 +92,67 @@ Scoring: HIT FACTOR
 
 export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));
 
-// Set aside, not shown in the app (user, 2026-11-25: hit factor does not fit this drill and the user has not chosen how to log it).
-// The book text below is checked against pp. 103-104; the setup drawing is tools/setup-graphics/k_transition_exit_entry.py
-// (assets/ui/skill-transition-exit-entry-setup.png, aspect 1.404). To bring it back: move it into the catalog above, add its
-// SetupDiagram imageDiagrams entry, and give it the logging the user chooses (options in QC_TRACKER.md, 2026-11-25).
+// Mini stages (user, 2026-11-27): the approved skill builders that run and score in one go like a short USPSA stage live under Drills
+// as their own type. Source: Practical Shooting Training; each keeps its hit-factor scorecard, drawing, photos and hit patterns.
+const miniStageCatalog: Drill[] = [
+  {
+    id: 'skill-accelerator', name: 'Accelerator', category: 'Accuracy',
+    description: 'Learn to use a different aiming scheme for each distance.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each target.
+3. Reload.
+4. Fire 2 more rounds at each target.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 25, rounds: 12, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', drillType: 'Mini Stage', source,
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
+  },
+  {
+    id: 'skill-distance-changeup', name: 'Distance Changeup', category: 'Accuracy',
+    description: 'Get used to "changing gears" between different target types.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each target.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 15, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', drillType: 'Mini Stage', source,
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 6 }] }],
+  },
+  {
+    id: 'skill-mxad', name: 'MXAD (Matt Xray Alpha Drill)', category: 'Speed',
+    description: 'All A-zone hits, fast, on a close target and a farther one almost in line with it.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 6 rounds at the 5-yard target.
+3. Fire 2 rounds at the 12-yard target.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 12, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', drillType: 'Mini Stage', source,
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
+  },
+  {
+    id: 'skill-track-a-zone', name: 'Track the A Zone', category: 'Movement',
+    description: 'Learn to "track" the A zone around and through vision barriers while moving efficiently.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each target, in any order you choose.
+3. Shoot target 1 from position 1, targets 2 and 3 from position 2, and target 4 from position 3.
+
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`,
+    distanceYards: 7, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', drillType: 'Mini Stage', source,
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
+  },
+];
+
+export const miniStageDrills: Drill[] = miniStageCatalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));
+
+// Set aside, not shown in the app (user, 2026-11-25). To bring one back as a Skills session: move it into the catalog above with
+// scoring 'Reps', add its mistakes and coaching to src/data/skillSessions.ts and its setup drawing (as Transition Exit / Entry).
 export const setAsideSkillBuilders: Drill[] = [
   // Bar Hop set aside 2026-11-25 (user); text checked against pp. 185-186, drawing tools/setup-graphics/k_bar_hop.py
   // (assets/ui/skill-bar-hop-setup.png, aspect 1.222, caption: 'The stick only makes you move; it is not a fault line.').
@@ -173,26 +200,5 @@ Scoring: HIT FACTOR
     courseOfFire: 'Use any target array already set for training. In dry practice, move your vision in sequence to the exact place you want a round to land on each target. Avoid looking at the target as a whole or sweeping your gaze through it; arrive on a specific spot.',
     distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Training mag', rounds: 'Empty' }], note: 'Dry practice only. Verify the firearm and magazine are unloaded and remove live ammunition from the training area.' }],
-  },
-  {
-    id: 'skill-transition-entry-exit', name: 'Transition Exit / Entry', category: 'Speed', skillArea: 'Transitions',
-    description: 'Break the target transition into its two basic parts: leaving one target and arriving on the next.',
-    courseOfFire: `String 1 - Exit:
-1. Start with the handgun aimed at one target, eyes on that target.
-2. On the signal, fire 1 round at that target.
-3. Move the gun to the other target and get a good sight picture. Do not fire.
-
-String 2 - Entry:
-1. Start with the handgun aimed at one target, eyes on that target.
-2. On the signal, move the gun to the other target.
-3. Get a good sight picture and fire 1 round.
-
-Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time`,
-    distanceYards: 10, rounds: 2, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [
-      { magazines: [{ label: 'Magazine', rounds: 1 }] },
-      { magazines: [{ label: 'Magazine', rounds: 1 }] },
-    ],
   },
 ];

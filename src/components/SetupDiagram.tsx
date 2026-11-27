@@ -30,6 +30,10 @@ const guide = (x: number, y: number, length: number): DiagramElement => ({ kind:
 const text = (x: number, y: number, label: string): DiagramElement => ({ kind: 'text', x, y, label });
 
 const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note?: string }> = {
+  'skill-transition-entry-exit': {
+    asset: require('../../assets/ui/skill-transition-exit-entry-setup.png'),
+    aspectRatio: 1.404,
+  },
   'skill-accelerator': {
     asset: require('../../assets/ui/skill-accelerator-setup.png'),
     aspectRatio: 0.767,

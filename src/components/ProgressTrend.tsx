@@ -49,7 +49,7 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
   const isClassifier = drill.collection === 'Classifier';
   const lowerIsBetter = drill.scoring === 'Time';
   const series = buildSeries(drill, sessions);
-  const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : drill.scoring === 'Time' ? `${value.toFixed(2)}s` : drill.scoring === 'Hit Factor' ? value.toFixed(2) : drill.scoring === 'Pass/Fail' ? (value === 1 ? 'Pass' : 'Needs work') : `${Math.round(value)} pts`;
+  const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : drill.scoring === 'Time' ? `${value.toFixed(2)}s` : drill.scoring === 'Hit Factor' ? value.toFixed(2) : drill.scoring === 'Pass/Fail' ? (value === 1 ? 'Pass' : 'Needs work') : drill.scoring === 'Reps' ? `${Math.round(value)}%` : `${Math.round(value)} pts`;
   const better = (a: number, b: number) => lowerIsBetter ? (a < b ? a : b) : (a > b ? a : b);
 
   const summary = series.map((line) => {
@@ -79,7 +79,7 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
   const yOf = (value: number) => PAD.top + ((high - value) / (high - low)) * plotHeight;
   const ticks = isClassifier
     ? [...classCutoffs].filter((cutoff) => cutoff.minimum > 0).reverse().map((cutoff) => ({ value: cutoff.minimum, left: `${cutoff.minimum}%`, right: cutoff.label }))
-    : [high - (high - low) * 0.2, (high + low) / 2, low + (high - low) * 0.2].map((value) => ({ value, left: drill.scoring === 'Time' ? value.toFixed(1) : drill.scoring === 'Hit Factor' ? value.toFixed(1) : String(Math.round(value)), right: '' }));
+    : [high - (high - low) * 0.2, (high + low) / 2, low + (high - low) * 0.2].map((value) => ({ value, left: drill.scoring === 'Time' ? value.toFixed(1) : drill.scoring === 'Hit Factor' ? value.toFixed(1) : drill.scoring === 'Reps' ? `${Math.round(value)}%` : String(Math.round(value)), right: '' }));
   const pick = shown.find((point) => point.session.id === selected);
   const pickLine = pick ? series.find((line) => line.name === pick.series) : undefined;
   const passFail = drill.scoring === 'Pass/Fail';
