@@ -830,10 +830,10 @@ function DrillDetail({
               {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
               {interactiveTrexAssessments.includes(drill.id) && ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id) ? (
                 <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
-              ) : drill.collection === 'Standard' && hasPointsDownScorecard(drill.id) ? (
-                // Standards: each string's score boxes inside its card, as on the par-time standards (user, 2026-11-26)
+              ) : scoreInsideStrings(drill) && hasPointsDownScorecard(drill.id) ? (
+                // Standards and assessments: each string's score boxes inside its card, as on the par-time standards (user, 2026-11-26/27)
                 <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse />
-              ) : drill.collection === 'Standard' && interactiveTrexAssessments.includes(drill.id) ? (
+              ) : scoreInsideStrings(drill) && interactiveTrexAssessments.includes(drill.id) ? (
                 <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse />
               ) : pairedCourse.strings.map((string, index) => (
                   <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>
@@ -845,7 +845,7 @@ function DrillDetail({
                   </Card>
                 ))}
               {/* Hit-factor entries use the classifier scorecard below the course (user, 2026-11-26: one scorecard for USPSA-style scoring). */}
-              {drill.collection === 'Standard' ? null : hasPointsDownScorecard(drill.id)
+              {scoreInsideStrings(drill) ? null : hasPointsDownScorecard(drill.id)
                 ? <View style={styles.scoringCardGap}><InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
                 : interactiveTrexAssessments.includes(drill.id) && !['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id)
                 ? <View style={styles.scoringCardGap}><InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
@@ -871,6 +871,12 @@ function DrillDetail({
       </SafeAreaView>
     </Modal>
   );
+}
+
+// Standards and assessments show each string's score boxes inside that string's card (the J3 / P1T layout; user, 2026-11-26 for the
+// standards, 2026-11-27 for the assessments). Classifiers keep their stage-procedure tile with the scorecard below.
+function scoreInsideStrings(drill: Drill) {
+  return drill.collection === 'Standard' || drill.collection === 'Assessment';
 }
 
 function pairCourseStringsWithLoadouts(drill: Drill) {
