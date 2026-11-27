@@ -33,7 +33,7 @@ import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns'
 import { hasSkillSession, SkillFaultTrend, SkillSessionLog } from './src/components/SkillSession';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
-import { FiftyRoundWorksheet, hasPointsDownScorecard, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
+import { FiftyRoundWorksheet, hasPointsDownScorecard, hasSkillScorecard, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -294,7 +294,7 @@ function TrainHub({
 }) {
   const [section, setSection] = useState<TrainingSection>();
   const sections: Array<{ name: TrainingSection; collection: Drill['collection']; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
-    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Printable-target drills, cold starts and USPSA-style mini stages.' },
+    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Printable-target drills, cold starts and hit-factor drills on USPSA targets.' },
     { name: 'Standards', collection: 'Standard', icon: 'ribbon-outline', description: 'Repeatable tests with defined performance standards.' },
     { name: 'Assessments', collection: 'Assessment', icon: 'clipboard-outline', description: 'Longer multi-string courses measuring overall performance.' },
     { name: 'Classifiers', collection: 'Classifier', icon: 'list-outline', description: 'Official USPSA classifier stages grouped by targets and movement.' },
@@ -381,16 +381,16 @@ function DrillLibrary({
   const [category, setCategory] = useState('All');
   const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
   // Sub-categories inside a section (Drills: cold starts), offered only when the section has them
-  const [drillType, setDrillType] = useState<'All' | 'Cold starts' | 'Mini stages'>('All');
-  const typeOf = { 'Cold starts': 'Cold Start', 'Mini stages': 'Mini Stage' } as const;
-  // offer only the types this section has
-  const types = (['Cold starts', 'Mini stages'] as const).filter((item) => drills.some((drill) => drill.drillType === typeOf[item]));
+  const [drillType, setDrillType] = useState<'All' | 'Cold starts' | 'HF scoring'>('All');
+  // Type row (user, 2026-11-27): cold starts, and every drill scored by hit factor; offer only the types this section has
+  const isType = (drill: Drill, item: 'Cold starts' | 'HF scoring') => item === 'Cold starts' ? drill.drillType === 'Cold Start' : drill.scoring === 'Hit Factor';
+  const types = (['Cold starts', 'HF scoring'] as const).filter((item) => drills.some((drill) => isType(drill, item)));
   const hasTypes = types.length > 0;
   // Offer only the target formats this section has; with one format there is nothing to choose (user, 2026-11-26)
   const sectionFormats = targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
   const visible = drills.filter((drill) =>
     (!filters || category === 'All' || filterValue(drill) === category)
-    && (drillType === 'All' || drill.drillType === typeOf[drillType])
+    && (drillType === 'All' || isType(drill, drillType))
     && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
   );
 
@@ -876,7 +876,7 @@ function DrillDetail({
           {history.length ? (
             <>
               <ProgressTrend drill={drill} sessions={history} />
-              {drill.drillType === 'Mini Stage' ? <HitPatternTrend sessions={history} /> : null}
+              {hasSkillScorecard(drill) ? <HitPatternTrend sessions={history} /> : null}
               <SkillFaultTrend drill={drill} sessions={history} />
             </>
           ) : (
@@ -1282,12 +1282,11 @@ function categoryIcon(category: DrillCategory): keyof typeof Ionicons.glyphMap {
 }
 
 function drillTypeLabel(drill: Drill) {
-  return drill.drillType === 'Cold Start' ? 'Cold start' : drill.drillType === 'Mini Stage' ? 'Mini stage' : undefined;
+  return drill.drillType === 'Cold Start' ? 'Cold start' : undefined;
 }
 
 function drillIcon(drill: Drill): keyof typeof Ionicons.glyphMap {
   if (drill.drillType === 'Cold Start') return 'snow-outline';
-  if (drill.drillType === 'Mini Stage') return 'flag-outline';
   return categoryIcon(drill.category);
 }
 

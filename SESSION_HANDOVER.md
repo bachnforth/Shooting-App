@@ -119,7 +119,7 @@ point1tactics.com refuses automated requests (406): ask the user for the text. Y
 - 2026-11-25 (later): Track the A Zone approved; Bar Hop set aside. In the app: 4 approved (Accelerator, Distance Changeup, MXAD, Track the A Zone) and 9 waiting for pages (Moving Targets, Trigger Control at Speed, Practical Accuracy, Wide Transitions, Unmounted Movement, Mounted Movement, Hitting the Spot, Shooting on the Move, Go / Stop). Set aside: Transition Exit / Entry, Movement, Mock Stage Training, Measurement Drill, Spot to Spot Transitions, Bar Hop.
 
 ## Update 2026-11-27: Mini stages and Skills sessions (read this first)
-- Drills now has a "Mini stages" type: Accelerator, Distance Changeup, MXAD, Track the A Zone (approved; hit-factor scorecard, `skill: true`).
+- Drills: Accelerator, Distance Changeup, MXAD, Track the A Zone moved there (approved; hit-factor scorecard, `skill: true`), found with the Type filter "HF scoring" (All / Cold starts / HF scoring; user dropped the "Mini stages" name).
 - Skills = fundamentals drills logged as sessions of reps (`scoring: 'Reps'`): `src/components/SkillSession.tsx` (SkillSessionLog, SkillFaultTrend),
   mistakes and coaching per drill in `src/data/skillSessions.ts`. Prototype: Transition Exit / Entry, in review. To add a drill: book pages,
   its mistakes from the book's Corrections/Cues with the fixes in our own words, scoring 'Reps', a setup drawing (k_*.py), move it out of

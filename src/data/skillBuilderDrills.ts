@@ -92,8 +92,8 @@ Scoring: CLEAN REPS
 
 export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));
 
-// Mini stages (user, 2026-11-27): the approved skill builders that run and score in one go like a short USPSA stage live under Drills
-// as their own type. Source: Practical Shooting Training; each keeps its hit-factor scorecard, drawing, photos and hit patterns.
+// Hit-factor drills (user, 2026-11-27): the approved skill builders that run and score in one go like a short USPSA stage live under
+// Drills (found with the Type filter's "HF scoring"). Source: Practical Shooting Training; each keeps its hit-factor scorecard, drawing, photos and hit patterns.
 const miniStageCatalog: Drill[] = [
   {
     id: 'skill-accelerator', name: 'Accelerator', category: 'Accuracy',
@@ -106,7 +106,7 @@ const miniStageCatalog: Drill[] = [
 
 Scoring: HIT FACTOR
 • Hit factor: total points divided by raw time`,
-    distanceYards: 25, rounds: 12, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', drillType: 'Mini Stage', source,
+    distanceYards: 25, rounds: 12, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', source,
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
   {
@@ -118,7 +118,7 @@ Scoring: HIT FACTOR
 
 Scoring: HIT FACTOR
 • Hit factor: total points divided by raw time`,
-    distanceYards: 15, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', drillType: 'Mini Stage', source,
+    distanceYards: 15, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', source,
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
@@ -131,7 +131,7 @@ Scoring: HIT FACTOR
 
 Scoring: HIT FACTOR
 • Hit factor: total points divided by raw time`,
-    distanceYards: 12, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', drillType: 'Mini Stage', source,
+    distanceYards: 12, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', source,
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
   },
   {
@@ -144,7 +144,7 @@ Scoring: HIT FACTOR
 
 Scoring: HIT FACTOR
 • Hit factor: total points divided by raw time`,
-    distanceYards: 7, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', drillType: 'Mini Stage', source,
+    distanceYards: 7, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', source,
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
   },
 ];

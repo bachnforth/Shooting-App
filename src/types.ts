@@ -27,8 +27,7 @@ export type Drill = {
   missPenaltySeconds?: number;
   timeLevels?: Array<{ label: string; under?: number; atMost?: number }>;
   // a sub-category inside a section (the Cold Starts live in Drills; user, 2026-11-26)
-  // Drills sub-types: cold starts, and USPSA-style mini stages scored by hit factor (user, 2026-11-27)
-  drillType?: 'Cold Start' | 'Mini Stage';
+  drillType?: 'Cold Start';
   source?: string;
   sourceUrl?: string;
   stageNumber?: string;

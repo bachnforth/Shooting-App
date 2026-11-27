@@ -275,6 +275,9 @@ function configFor(drill?: Drill) {
   return pistolConfig;
 }
 
+// the hit-factor drills from Practical Shooting Training (Accelerator, Distance Changeup, MXAD, Track the A Zone)
+export const hasSkillScorecard = (drill: Drill) => Boolean(configFor(drill).skill);
+
 const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c: 3, d: 1, m: -10 };
 
 type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string; pen: string };
