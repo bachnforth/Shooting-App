@@ -455,6 +455,38 @@ Scoring: LEVELS (final time = raw time + 0.50 seconds for each miss)
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'In gun', rounds: 10 }, { label: 'On belt', rounds: 10 }, { label: 'On belt', rounds: 10 }] }],
   },
   {
+    id: 'imported-xa-cqb', name: 'Xray Alpha CQB Assessment', category: 'Movement',
+    description: 'A six-string rifle/pistol assessment spanning 7 to 40 meters with movement, positions, transitions, and reloads.',
+    courseOfFire: `String 1 - 40m line: From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
+
+String 2 - 40m to 20m: At 40m, fire 2 rifle rounds per target from standing. Move to the 20m line and fire 2 rifle rounds per target.
+
+String 3 - 20m to 10m: At 20m, fire 2 rifle rounds per target from standing. Move to the 10m line and fire 2 rifle rounds per target.
+
+String 4 - 10m line: From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
+
+String 5 - 7m line: Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
+
+String 6 - 7m line: Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
+
+Scoring: TARGET TOTALS
+• Each target receives 18 rifle and 6 pistol rounds.
+
+ASSESSMENT STANDARD
+• Maximum score = 240 points
+• Passing score = 85% or 204 points
+• Any round fired after a string's par time counts as a miss.`,
+    distanceYards: 44, rounds: 48, scoring: 'Points', builtIn: true, collection: 'Assessment', resourceId: 'xa-cqb', source: 'Xray Alpha',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 2', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
+      { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
+      { title: 'String 6', magazines: [{ label: 'Inserted', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Rifle reload', rounds: 6, firearm: 'Rifle' }] },
+    ],
+  },
+  {
     id: 'imported-trex-50-pistol', name: 'T.REX ARMS 50-Round Pistol COF', category: 'Movement',
     description: 'An eight-string pistol assessment combining head-box accuracy, one-handed shooting, reloads, movement, and target transitions from 5 to 20 meters.',
     courseOfFire: `String 1 - 5m: Compressed ready, standing in front of the left target. Fire 2 rounds to the head box.
@@ -620,38 +652,6 @@ String 5 - 300 yards: Begin at the 5-yard start position and move to the firing 
       { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }] },
       { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 12, firearm: 'Rifle' }] },
       { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 10, firearm: 'Rifle' }] },
-    ],
-  },
-  {
-    id: 'imported-xa-cqb', name: 'Xray Alpha CQB Assessment', category: 'Movement',
-    description: 'A six-string rifle/pistol assessment spanning 7 to 40 meters with movement, positions, transitions, and reloads.',
-    courseOfFire: `String 1 - 40m line: From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
-
-String 2 - 40m to 20m: At 40m, fire 2 rifle rounds per target from standing. Move to the 20m line and fire 2 rifle rounds per target.
-
-String 3 - 20m to 10m: At 20m, fire 2 rifle rounds per target from standing. Move to the 10m line and fire 2 rifle rounds per target.
-
-String 4 - 10m line: From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
-
-String 5 - 7m line: Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
-
-String 6 - 7m line: Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
-
-Scoring: TARGET TOTALS
-• Each target receives 18 rifle and 6 pistol rounds.
-
-ASSESSMENT STANDARD
-• Maximum score = 240 points
-• Passing score = 85% or 204 points
-• Any round fired after a string's par time counts as a miss.`,
-    distanceYards: 44, rounds: 48, scoring: 'Points', builtIn: true, collection: 'Assessment', resourceId: 'xa-cqb', source: 'Xray Alpha',
-    loadout: [
-      { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
-      { title: 'String 2', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
-      { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
-      { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
-      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
-      { title: 'String 6', magazines: [{ label: 'Inserted', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Rifle reload', rounds: 6, firearm: 'Rifle' }] },
     ],
   },
 ];
