@@ -292,9 +292,18 @@ export type ScoreFocus = number | 'results';
 
 // Under a string's score boxes (user, 2026-11-28): Enter keeps the entries and returns to the drill page, where the next string's course
 // of fire is read before its scorecard is opened. Once every string is entered, Enter opens the overall results instead.
-function EnterButton({ allEntered, onDone }: { allEntered: boolean; onDone?: (allEntered: boolean) => void }) {
-  return <PrimaryButton label="Enter" onPress={() => onDone?.(allEntered)} />;
+function EnterButton({ drillId, count, focus, complete, onDone }: { drillId: string; count: number; focus: number; complete: boolean; onDone?: (allEntered: boolean) => void }) {
+  return (
+    <PrimaryButton label="Enter" onPress={() => {
+      // every string must have been entered (Enter tapped on its page), not only filled in: an A box or optional time can look complete
+      const key = `${drillId}|entered`;
+      const entered = ((drafts.get(key) as boolean[] | undefined) ?? Array.from({ length: count }, () => false)).map((value, index) => value || index === focus);
+      drafts.set(key, entered);
+      onDone?.(complete && entered.every(Boolean));
+    }} />
+  );
 }
+const clearEntered = (drillId: string) => drafts.delete(`${drillId}|entered`);
 
 // On strings after the first, the options chosen on string 1 apply; one line says what they are.
 function OptionsNote({ text }: { text: string }) {
@@ -705,7 +714,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
       });
       // Clear the boxes for the next run (division, power factor and HHF stay) and confirm the save.
-      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setHitPattern([]); setSaved(true);
+      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setHitPattern([]); clearEntered(drill.id); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -819,7 +828,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
             {endOfCourseScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{endOfCourseScore}</View></Card> : null}
             {resultCards}
           </>
-        ) : <EnterButton allEntered={timesComplete && (scoreMode === 'End of course' || calculated.every((row, index) => row.shots === config.stages[index]!.rounds))} onDone={onDone} />}
+        ) : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={timesComplete && (scoreMode === 'End of course' || calculated.every((row, index) => row.shots === config.stages[index]!.rounds))} onDone={onDone} />}
       </View>
     );
   }
@@ -1087,7 +1096,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
         notes: tier ? [tier.label, notes].filter(Boolean).join(' · ') : handicaps ? [holster?.label, `reloads ${reload?.label.toLowerCase()}`, notes].filter(Boolean).join(' · ') : notes,
         stageResults: stages.map((_, index) => ({ stage: index + 1, timeSeconds: numericTimes[index] ?? 0, a: 0, c: 0, d: 0, m: missCounts[index] ?? 0, points: stagePassed(index) ? 1 : 0, hitFactor: 0 })),
       });
-      setTimes(stages.map(() => '')); setMisses(stages.map(() => '')); setFirearm(''); setNotes(''); setSaved(true);
+      setTimes(stages.map(() => '')); setMisses(stages.map(() => '')); setFirearm(''); setNotes(''); clearEntered(drill.id); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -1101,7 +1110,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
           : handicaps ? <OptionsNote text={`${holster?.label} · reloads ${reload?.label.toLowerCase()}`} />
           : tier ? <OptionsNote text={tier.label} /> : null}
         <Card style={styles.inlineStageCard}>{ptScore(focus, true)}</Card>
-        {strings.length === 1 ? ptResults : <EnterButton allEntered={complete} onDone={onDone} />}
+        {strings.length === 1 ? ptResults : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} />}
       </View>
     );
   }
@@ -1263,7 +1272,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
         notes: [level ? `${level.label} (raw ${totalTime.toFixed(2)} s, ${pointsDown} down)` : '', notes].filter(Boolean).join(' · '),
         stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: endOfCourse ? 0 : row.zero, c: endOfCourse ? 0 : row.one, d: endOfCourse ? 0 : row.three, m: endOfCourse ? 0 : row.miss, points: endOfCourse ? 0 : row.down, hitFactor: 0 })),
       });
-      setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); setSaved(true);
+      setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); clearEntered(drill.id); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -1286,7 +1295,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
           </Card>
         ) : <OptionsNote text={`${scoreMode} scoring`} />}
         <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{pdStringScore(focus)}</View></Card>
-        {strings.length === 1 ? pdResults : <EnterButton allEntered={rows.every((row) => row.time > 0) && (endOfCourse || rows.every((row) => row.shots === row.rounds))} onDone={onDone} />}
+        {strings.length === 1 ? pdResults : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={rows.every((row) => row.time > 0) && (endOfCourse || rows.every((row) => row.shots === row.rounds))} onDone={onDone} />}
       </View>
     );
   }

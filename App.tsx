@@ -750,8 +750,8 @@ function DrillDetail({
   // result form for entries without one. Standards and assessments keep each string's score boxes inside its card on that page.
   const parTime = ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id);
   const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id));
-  // standards: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
-  const perString = hasScorecard && drill.collection === 'Standard';
+  // standards and assessments: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
+  const perString = hasScorecard && (drill.collection === 'Standard' || drill.collection === 'Assessment');
   const renderScorecard = (focus?: ScoreFocus) => !pairedCourse ? null
     : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} focus={focus} onDone={(allEntered) => setScoreView(allEntered ? 'results' : undefined)} />
     : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={focus} onDone={(allEntered) => setScoreView(allEntered ? 'results' : undefined)} />
@@ -761,7 +761,7 @@ function DrillDetail({
   const scoreButton = hasSkillSession(drill.id) || perString ? null : (
     <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} /></View>
   );
-  const sourcePlace = isClassifier || drill.collection === 'Skill Builder' || drill.collection === 'Standard' ? 'beforeProgress' : 'top';
+  const sourcePlace = isClassifier || drill.collection === 'Skill Builder' || drill.collection === 'Standard' || drill.collection === 'Assessment' ? 'beforeProgress' : 'top';
   const sourceBlock = (resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
               {/* Drills show a picture of each printable target above its button (user, 2026-11-26); tapping a picture opens that file. */}
@@ -808,8 +808,8 @@ function DrillDetail({
           <Text style={styles.detailTitle}>{drill.name}</Text>
           {/* a classifier's stage number is in the line above the title, so the description does not repeat it */}
           <Text style={styles.detailDescription}>{isClassifier && drill.stageNumber ? drill.description.replace(/^USPSA classifier \d\d-\d\d\.\s*/, '') : drill.description}</Text>
-          {/* where the source sits (user, 2026-11-27/28): a classifier's brief button and a Skills drill's credit just above Your progress,
-              everything else under the description */}
+          {/* where the source sits (user, 2026-11-27/28): classifiers, standards, assessments and Skills drills just above Your progress;
+              drills (their printable target) under the description */}
           {sourcePlace === 'top' ? sourceBlock : null}
           {hasSetupDiagram(drill.id) ? (
             <>
