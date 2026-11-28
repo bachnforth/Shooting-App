@@ -291,9 +291,9 @@ function useDraft<T>(key: string, init: () => T) {
 export type ScoreFocus = number | 'results';
 
 // Under a string's score boxes (user, 2026-11-28): Enter keeps the entries and returns to the drill page, where the next string's course
-// of fire is read before its scorecard is opened.
-function EnterButton({ onDone }: { onDone?: () => void }) {
-  return <PrimaryButton label="Enter" onPress={() => onDone?.()} />;
+// of fire is read before its scorecard is opened. Once every string is entered, Enter opens the overall results instead.
+function EnterButton({ allEntered, onDone }: { allEntered: boolean; onDone?: (allEntered: boolean) => void }) {
+  return <PrimaryButton label="Enter" onPress={() => onDone?.(allEntered)} />;
 }
 
 // On strings after the first, the options chosen on string 1 apply; one line says what they are.
@@ -475,7 +475,7 @@ const assessmentGuidance: Record<string, {
 
 // withCourse (user, 2026-11-26: "I prefer the structure of P1T and J3"): each string's score boxes sit inside that string's card, under its
 // steps and loadout, as on the par-time standards; the options (points, scoring mode) go in one card above the strings.
-export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: () => void }) {
+export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void }) {
   const config = configFor(drill);
   const guidance = assessmentGuidance[drill.id];
   // One scorecard for every hit-factor entry (user, 2026-11-26): an empty A box fills itself in as the rounds minus C, D and M. NS and
@@ -819,7 +819,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
             {endOfCourseScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{endOfCourseScore}</View></Card> : null}
             {resultCards}
           </>
-        ) : <EnterButton onDone={onDone} />}
+        ) : <EnterButton allEntered={timesComplete && (scoreMode === 'End of course' || calculated.every((row, index) => row.shots === config.stages[index]!.rounds))} onDone={onDone} />}
       </View>
     );
   }
@@ -973,7 +973,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   },
 };
 
-export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus; onDone?: () => void }) {
+export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void }) {
   const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
   const [tierIndex, setTierIndex] = useDraft(`${drill.id}|tier`, () => 0);
   const tier = standard.tiers?.[tierIndex];
@@ -1101,7 +1101,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
           : handicaps ? <OptionsNote text={`${holster?.label} · reloads ${reload?.label.toLowerCase()}`} />
           : tier ? <OptionsNote text={tier.label} /> : null}
         <Card style={styles.inlineStageCard}>{ptScore(focus, true)}</Card>
-        {strings.length === 1 ? ptResults : <EnterButton onDone={onDone} />}
+        {strings.length === 1 ? ptResults : <EnterButton allEntered={complete} onDone={onDone} />}
       </View>
     );
   }
@@ -1150,7 +1150,7 @@ export const hasPointsDownScorecard = (drillId: string) => drillId in pointsDown
 
 type PdEntry = { time: string; zero: string; one: string; three: string; miss: string };
 
-export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: () => void }) {
+export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void }) {
   const standard = pointsDownStandards[drill.id]!;
   const blank = () => standard.strings.map((): PdEntry => ({ time: '', zero: '', one: '', three: '', miss: '' }));
   const [entries, setEntries] = useDraft<PdEntry[]>(`${drill.id}|entries`, blank);
@@ -1286,7 +1286,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
           </Card>
         ) : <OptionsNote text={`${scoreMode} scoring`} />}
         <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{pdStringScore(focus)}</View></Card>
-        {strings.length === 1 ? pdResults : <EnterButton onDone={onDone} />}
+        {strings.length === 1 ? pdResults : <EnterButton allEntered={rows.every((row) => row.time > 0) && (endOfCourse || rows.every((row) => row.shots === row.rounds))} onDone={onDone} />}
       </View>
     );
   }

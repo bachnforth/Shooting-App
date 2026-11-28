@@ -753,9 +753,9 @@ function DrillDetail({
   // standards: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
   const perString = hasScorecard && drill.collection === 'Standard';
   const renderScorecard = (focus?: ScoreFocus) => !pairedCourse ? null
-    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} focus={focus} onDone={() => setScoreView(undefined)} />
-    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={focus} onDone={() => setScoreView(undefined)} />
-    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={focus} onDone={() => setScoreView(undefined)} />;
+    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} focus={focus} onDone={(allEntered) => setScoreView(allEntered ? 'results' : undefined)} />
+    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={focus} onDone={(allEntered) => setScoreView(allEntered ? 'results' : undefined)} />
+    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={focus} onDone={(allEntered) => setScoreView(allEntered ? 'results' : undefined)} />;
   const stringCount = pairedCourse?.strings.length ?? 0;
   const sheetTitle = scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results' : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
   const scoreButton = hasSkillSession(drill.id) || perString ? null : (
