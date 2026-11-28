@@ -2,9 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Asset } from 'expo-asset';
 import * as Sharing from 'expo-sharing';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  Dimensions,
   Image,
   KeyboardAvoidingView,
   Linking,
@@ -35,7 +36,7 @@ import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/compo
 import { skillSessionConfigs } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
-import { FiftyRoundWorksheet, hasPointsDownScorecard, hasSkillScorecard, ScoreFocus, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
+import { enteredStrings, FiftyRoundWorksheet, hasPointsDownScorecard, hasSkillScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -727,8 +728,18 @@ function DrillDetail({
   // the part of a Skills drill being trained in the session log (its Train button), or '' for a drill without parts
   const [training, setTraining] = useState<string>();
   // the Score a run page ('all'), or on a standard one string's page (its index) or the results page (user, 2026-11-28)
-  const [scoreView, setScoreView] = useState<ScoreFocus | 'all'>();
-  useEffect(() => { setTraining(undefined); setScoreView(undefined); }, [drill?.id]);
+  const [scoreView, setScoreView] = useState<ScoreFocus | number[] | 'all'>();
+  // after Enter, the next string's (or stage's) course of fire is scrolled to the middle of the screen (user, 2026-11-28)
+  const scrollRef = useRef<ScrollView>(null);
+  const unitLayouts = useRef<Record<number, { y: number; height: number }>>({});
+  const [scrollToUnit, setScrollToUnit] = useState<number>();
+  useEffect(() => { setTraining(undefined); setScoreView(undefined); unitLayouts.current = {}; }, [drill?.id]);
+  useEffect(() => {
+    if (scrollToUnit === undefined) return;
+    const layout = unitLayouts.current[scrollToUnit];
+    if (layout) scrollRef.current?.scrollTo({ y: Math.max(0, layout.y - (Dimensions.get('window').height - layout.height) / 2), animated: true });
+    setScrollToUnit(undefined);
+  }, [scrollToUnit]);
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
   const sessionConfig = skillSessionConfigs[drill.id];
@@ -752,12 +763,30 @@ function DrillDetail({
   const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id));
   // standards and assessments: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
   const perString = hasScorecard && (drill.collection === 'Standard' || drill.collection === 'Assessment');
-  const renderScorecard = (focus?: ScoreFocus) => !pairedCourse ? null
-    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} focus={focus} onDone={(allEntered) => setScoreView(allEntered ? 'results' : undefined)} />
-    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={focus} onDone={(allEntered) => setScoreView(allEntered ? 'results' : undefined)} />
-    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={focus} onDone={(allEntered) => setScoreView(allEntered ? 'results' : undefined)} />;
   const stringCount = pairedCourse?.strings.length ?? 0;
-  const sheetTitle = scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results' : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
+  // the units scored one page at a time: a string each, or a stage of several runs (P1T)
+  const stageGroups = perString ? scoreGroupsFor(drill.id) : undefined;
+  const units = !perString || !pairedCourse ? [] : stageGroups ?? pairedCourse.strings.map((string, index) => ({ title: string.title, strings: [index] }));
+  const unitWord = stageGroups ? 'stage' : 'string';
+  const entered = perString ? enteredStrings(drill.id, stringCount) : [];
+  const unitDone = units.map((unit) => unit.strings.every((index) => entered[index]));
+  const nextUnit = unitDone.findIndex((done) => !done);
+  const allEntered = units.length > 0 && nextUnit === -1;
+  // Enter on a string page: the results once every string is entered, otherwise back here with the next unit in the middle of the screen
+  const afterEnter = (everyStringEntered: boolean) => {
+    if (everyStringEntered) { setScoreView('results'); return; }
+    setScoreView(undefined);
+    const nowEntered = enteredStrings(drill.id, stringCount);
+    const next = units.findIndex((unit) => !unit.strings.every((index) => nowEntered[index]));
+    if (next >= 0) setTimeout(() => setScrollToUnit(next), 350);
+  };
+  const renderScorecard = (focus?: ScoreFocus | number[]) => !pairedCourse ? null
+    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} focus={focus} onDone={afterEnter} />
+    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />
+    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />;
+  const sheetTitle = scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results'
+    : Array.isArray(scoreView) ? `Score ${units.find((unit) => unit.strings[0] === scoreView[0])?.title.toLowerCase() ?? 'stage'}`
+    : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
   const scoreButton = hasSkillSession(drill.id) || perString ? null : (
     <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} /></View>
   );
@@ -795,7 +824,7 @@ function DrillDetail({
   return (
     <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
       <SafeAreaView style={styles.modalPage}>
-        <ScrollView contentContainerStyle={styles.modalContent} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={styles.modalContent} ref={scrollRef} showsVerticalScrollIndicator={false}>
           <View style={styles.modalHeader}>
             <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             <View style={styles.detailPills}>
@@ -858,7 +887,33 @@ function DrillDetail({
               ) : null}
               <SectionTitle title="Course of fire & loadout" />
               {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
-              {pairedCourse.strings.map((string, index) => {
+              {perString ? units.map((unit, unitIndex) => {
+                  // Standards and assessments: one card per string (or per stage of several runs), each with its Score button; a scored one
+                  // says Entered and offers Edit, and the next one to shoot is marked Next (user, 2026-11-28)
+                  const first = pairedCourse.strings[unit.strings[0]!]!;
+                  const done = unitDone[unitIndex];
+                  const isNext = stringCount > 1 && unitIndex === nextUnit;
+                  const label = stringCount === 1 ? 'Score a run' : `${done ? 'Edit' : 'Score'} ${unitWord} ${unitIndex + 1}`;
+                  const open = () => setScoreView(stageGroups ? unit.strings : unit.strings[0]!);
+                  return (
+                    <View key={`${unit.title}-${unitIndex}`} onLayout={(event) => { unitLayouts.current[unitIndex] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height }; }}>
+                      <Card style={[styles.trainCard, isNext && styles.nextCard]}>
+                        <View style={styles.trainCardRow}>
+                          <View style={styles.stringCourseContent}>
+                            <View style={styles.unitTitleRow}>
+                              <Text style={styles.stringTitle}>{stageGroups ? unit.title : first.title}</Text>
+                              {stringCount > 1 && done ? <Text style={styles.enteredTag}>✓ Entered</Text> : isNext ? <Text style={styles.nextTag}>Next</Text> : null}
+                            </View>
+                            <Text style={styles.courseText}>{first.instructions}</Text>
+                            {stageGroups && unit.strings.length > 1 ? <Text style={styles.runsNote}>Shoot this stage {unit.strings.length === 2 ? 'twice' : `${unit.strings.length} times`}: Run 2 right after Run 1.</Text> : null}
+                          </View>
+                          <CompactMagazineLoadout group={first.loadout} />
+                        </View>
+                        {done ? <SecondaryButton label={label} onPress={open} /> : <PrimaryButton label={label} onPress={open} />}
+                      </Card>
+                    </View>
+                  );
+                }) : pairedCourse.strings.map((string, index) => {
                   // Skills drills: each part's card has its own Train button (user, 2026-11-27)
                   const trainable = sessionConfig?.variants?.some((item) => item.name === string.title);
                   const content = (
@@ -870,16 +925,15 @@ function DrillDetail({
                       <CompactMagazineLoadout group={string.loadout} />
                     </>
                   );
-                  return trainable || perString ? (
+                  return trainable ? (
                     <Card key={`${string.title}-${index}`} style={styles.trainCard}>
                       <View style={styles.trainCardRow}>{content}</View>
-                      {trainable
-                        ? <PrimaryButton label={`Train ${string.title}`} onPress={() => setTraining(string.title)} />
-                        : <PrimaryButton label={stringCount === 1 ? 'Score a run' : `Score string ${index + 1}`} onPress={() => setScoreView(index)} />}
+                      <PrimaryButton label={`Train ${string.title}`} onPress={() => setTraining(string.title)} />
                     </Card>
                   ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;
                 })}
-              {perString && stringCount > 1 ? <View style={styles.scoringCardGap}><SecondaryButton label="See results and save" onPress={() => setScoreView('results')} /></View> : null}
+              {/* only needed when the Results page was closed without saving a complete run */}
+              {perString && stringCount > 1 && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
               {sessionConfig && !sessionConfig.variants ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
               {scoreButton}
             </>
@@ -1420,6 +1474,11 @@ const styles = StyleSheet.create({
   classifierSetupNote: { color: colors.muted, fontSize: 12, lineHeight: 18, paddingTop: 12 },
   stringCombinedCard: { alignItems: 'stretch', flexDirection: 'row', gap: 10, marginBottom: 8 },
   trainCard: { gap: 14, marginBottom: 8 },
+  nextCard: { borderColor: colors.accent, borderWidth: 2 },
+  unitTitleRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  enteredTag: { color: colors.success, fontSize: 12, fontWeight: '900' },
+  nextTag: { backgroundColor: colors.accent, borderRadius: 8, color: colors.background, fontSize: 11, fontWeight: '900', overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2, textTransform: 'uppercase' },
+  runsNote: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   trainCardRow: { alignItems: 'stretch', flexDirection: 'row', gap: 10 },
   procedureCard: { gap: 14 },
   procedureString: { alignItems: 'stretch', flexDirection: 'row', gap: 10 },

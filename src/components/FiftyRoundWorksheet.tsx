@@ -292,18 +292,26 @@ export type ScoreFocus = number | 'results';
 
 // Under a string's score boxes (user, 2026-11-28): Enter keeps the entries and returns to the drill page, where the next string's course
 // of fire is read before its scorecard is opened. Once every string is entered, Enter opens the overall results instead.
-function EnterButton({ drillId, count, focus, complete, onDone }: { drillId: string; count: number; focus: number; complete: boolean; onDone?: (allEntered: boolean) => void }) {
+function EnterButton({ drillId, count, focus, complete, onDone }: { drillId: string; count: number; focus: number | number[]; complete: boolean; onDone?: (allEntered: boolean) => void }) {
   return (
     <PrimaryButton label="Enter" onPress={() => {
       // every string must have been entered (Enter tapped on its page), not only filled in: an A box or optional time can look complete
       const key = `${drillId}|entered`;
-      const entered = ((drafts.get(key) as boolean[] | undefined) ?? Array.from({ length: count }, () => false)).map((value, index) => value || index === focus);
+      const marked = Array.isArray(focus) ? focus : [focus];
+      const entered = ((drafts.get(key) as boolean[] | undefined) ?? Array.from({ length: count }, () => false)).map((value, index) => value || marked.includes(index));
       drafts.set(key, entered);
       onDone?.(complete && entered.every(Boolean));
     }} />
   );
 }
 const clearEntered = (drillId: string) => drafts.delete(`${drillId}|entered`);
+
+// For the drill page: which strings have been entered in the current run (cleared when the run is saved)
+export const enteredStrings = (drillId: string, count: number): boolean[] =>
+  ((drafts.get(`${drillId}|entered`) as boolean[] | undefined) ?? []).concat(Array.from({ length: count }, () => false)).slice(0, count);
+
+// strings that are scored together on one page (P1T stages), or undefined
+export const scoreGroupsFor = (drillId: string) => parTimeStandards[drillId]?.scoreGroups;
 
 // On strings after the first, the options chosen on string 1 apply; one line says what they are.
 function OptionsNote({ text }: { text: string }) {
@@ -885,6 +893,8 @@ type ParTimeStandard = {
   stages: Array<{ par: number; label: string }>;
   minimumPasses: number;
   requiredGroups?: number[][];
+  // strings scored together on one page (P1T: each stage is run twice; user, 2026-11-28: "Score stage N" for both runs)
+  scoreGroups?: Array<{ title: string; strings: number[] }>;
   requirement: string;
   tiers?: Array<{ label: string; add: number }>;
   // Time handicaps added to each stage's raw time (J3): one holster choice for every stage, plus a reload choice that adds time only on
@@ -932,6 +942,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     minimumPasses: 6,
     countMisses: true,
     requiredGroups: [[0, 1], [2, 3], [4, 5], [6, 7]],
+    scoreGroups: [{ title: 'Stage 1', strings: [0, 1] }, { title: 'Stage 2', strings: [2, 3] }, { title: 'Stage 3', strings: [4, 5] }, { title: 'Stage 4', strings: [6, 7] }],
     requirement: 'Pass 6 of 8 runs, including at least one pass on every stage.',
     handicaps: {
       holsters: [
@@ -982,7 +993,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   },
 };
 
-export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void }) {
+export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus | number[]; onDone?: (allEntered: boolean) => void }) {
   const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
   const [tierIndex, setTierIndex] = useDraft(`${drill.id}|tier`, () => 0);
   const tier = standard.tiers?.[tierIndex];
@@ -1103,6 +1114,18 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
   );
 
   if (focus === 'results') return <View style={styles.inlineWorksheet}>{ptResults}</View>;
+  if (Array.isArray(focus)) {
+    // a stage run several times: every run's boxes on one page, one Enter; the options belong to the first stage
+    return (
+      <View style={styles.inlineWorksheet}>
+        {focus.includes(0) ? ptOptions
+          : handicaps ? <OptionsNote text={`${holster?.label} · reloads ${reload?.label.toLowerCase()}`} />
+          : tier ? <OptionsNote text={tier.label} /> : null}
+        {focus.map((index) => <Card key={index} style={styles.inlineStageCard}>{ptScore(index, true)}</Card>)}
+        <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} />
+      </View>
+    );
+  }
   if (focus !== undefined) {
     return (
       <View style={styles.inlineWorksheet}>
