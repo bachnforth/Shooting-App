@@ -746,6 +746,16 @@ function DrillDetail({
       : 'Round count varies with your course setup.',
   }];
 
+  // Score a run (user, 2026-11-28: one button on every scored page): the entry's own scorecard on a full-screen page, or the Log a
+  // result form for entries without one. Standards and assessments keep each string's score boxes inside its card on that page.
+  const scorecard = !pairedCourse ? undefined
+    : interactiveTrexAssessments.includes(drill.id) && ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id) ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
+    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} />
+    : interactiveTrexAssessments.includes(drill.id) ? <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} />
+    : undefined;
+  const scoreButton = hasSkillSession(drill.id) ? null : (
+    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => scorecard ? setScoringRun(true) : onLog(drill)} /></View>
+  );
   const sourcePlace = isClassifier || drill.collection === 'Skill Builder' ? 'beforeProgress' : 'top';
   const sourceBlock = (resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
@@ -826,14 +836,7 @@ function DrillDetail({
               </Card>
               <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
               {/* the scorecard and classification open from a button (user, 2026-11-28) */}
-              {pairedCourse && interactiveTrexAssessments.includes(drill.id)
-                ? <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => setScoringRun(true)} /></View>
-                : null}
-              {scoringRun && pairedCourse ? (
-                <SheetPage eyebrow={drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title="Score a run" onClose={() => setScoringRun(false)}>
-                  <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
-                </SheetPage>
-              ) : null}
+              {scoreButton}
             </>
           ) : pairedCourse ? (
             <>
@@ -846,14 +849,7 @@ function DrillDetail({
               ) : null}
               <SectionTitle title="Course of fire & loadout" />
               {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
-              {interactiveTrexAssessments.includes(drill.id) && ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id) ? (
-                <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
-              ) : scoreInsideStrings(drill) && hasPointsDownScorecard(drill.id) ? (
-                // Standards and assessments: each string's score boxes inside its card, as on the par-time standards (user, 2026-11-26/27)
-                <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse />
-              ) : scoreInsideStrings(drill) && interactiveTrexAssessments.includes(drill.id) ? (
-                <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse />
-              ) : pairedCourse.strings.map((string, index) => {
+              {pairedCourse.strings.map((string, index) => {
                   // Skills drills: each part's card has its own Train button (user, 2026-11-27)
                   const trainable = sessionConfig?.variants?.some((item) => item.name === string.title);
                   const content = (
@@ -873,12 +869,7 @@ function DrillDetail({
                   ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;
                 })}
               {sessionConfig && !sessionConfig.variants ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
-              {/* Hit-factor entries use the classifier scorecard below the course (user, 2026-11-26: one scorecard for USPSA-style scoring). */}
-              {scoreInsideStrings(drill) ? null : hasPointsDownScorecard(drill.id)
-                ? <View style={styles.scoringCardGap}><InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
-                : interactiveTrexAssessments.includes(drill.id) && !['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id)
-                ? <View style={styles.scoringCardGap}><InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} /></View>
-                : null}
+              {scoreButton}
             </>
           ) : (
             <>
@@ -886,8 +877,14 @@ function DrillDetail({
               <MagazineLoadout loadout={displayedLoadout} />
               <SectionTitle title="Course of fire" />
               <Card><Text style={styles.courseText}>{drill.courseOfFire}</Text></Card>
+              {scoreButton}
             </>
           )}
+          {scoringRun && scorecard ? (
+            <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title="Score a run" onClose={() => setScoringRun(false)}>
+              {scorecard}
+            </SheetPage>
+          ) : null}
           {sourcePlace === 'beforeProgress' ? sourceBlock : null}
           <SectionTitle title="Your progress" />
           {history.length ? (
@@ -902,9 +899,6 @@ function DrillDetail({
           <SafetyNote compact />
         </ScrollView>
         {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} onClose={() => setTraining(undefined)} onSave={onSave} /> : null}
-        {!interactiveTrexAssessments.includes(drill.id) && !hasSkillSession(drill.id) ? (
-          <View style={styles.stickyAction}><PrimaryButton label="Log a result" onPress={() => onLog(drill)} /></View>
-        ) : null}
       </SafeAreaView>
     </Modal>
   );
@@ -1000,7 +994,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalHeader}>
-              <View style={styles.modalHeaderText}><Eyebrow>New result</Eyebrow><Text style={styles.modalTitle}>{drill.name}</Text></View>
+              <View style={styles.modalHeaderText}><Eyebrow>{drill.name}</Eyebrow><Text style={styles.modalTitle}>Score a run</Text></View>
               <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             </View>
             {isDrill ? (
