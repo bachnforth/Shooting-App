@@ -27,6 +27,7 @@ import {
   PrimaryButton,
   SecondaryButton,
   SectionTitle,
+  SheetPage,
 } from './src/components/Ui';
 import { ScoringCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
@@ -725,7 +726,9 @@ function DrillDetail({
 }) {
   // the part of a Skills drill being trained in the session log (its Train button), or '' for a drill without parts
   const [training, setTraining] = useState<string>();
-  useEffect(() => setTraining(undefined), [drill?.id]);
+  // a classifier's Score a run page
+  const [scoringRun, setScoringRun] = useState(false);
+  useEffect(() => { setTraining(undefined); setScoringRun(false); }, [drill?.id]);
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
   const sessionConfig = skillSessionConfigs[drill.id];
@@ -743,7 +746,7 @@ function DrillDetail({
       : 'Round count varies with your course setup.',
   }];
 
-  const sourcePlace = isClassifier ? 'afterSetup' : drill.collection === 'Skill Builder' ? 'beforeProgress' : 'top';
+  const sourcePlace = isClassifier || drill.collection === 'Skill Builder' ? 'beforeProgress' : 'top';
   const sourceBlock = (resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
               {/* Drills show a picture of each printable target above its button (user, 2026-11-26); tapping a picture opens that file. */}
@@ -790,8 +793,8 @@ function DrillDetail({
           <Text style={styles.detailTitle}>{drill.name}</Text>
           {/* a classifier's stage number is in the line above the title, so the description does not repeat it */}
           <Text style={styles.detailDescription}>{isClassifier && drill.stageNumber ? drill.description.replace(/^USPSA classifier \d\d-\d\d\.\s*/, '') : drill.description}</Text>
-          {/* where the source sits (user, 2026-11-27): a classifier's brief button under its setup drawing, a Skills drill's credit just above
-              Your progress, everything else under the description */}
+          {/* where the source sits (user, 2026-11-27/28): a classifier's brief button and a Skills drill's credit just above Your progress,
+              everything else under the description */}
           {sourcePlace === 'top' ? sourceBlock : null}
           {hasSetupDiagram(drill.id) ? (
             <>
@@ -799,7 +802,6 @@ function DrillDetail({
               <SetupDiagram drillId={drill.id} />
             </>
           ) : null}
-          {sourcePlace === 'afterSetup' ? sourceBlock : null}
           {isClassifier ? (
             <>
               {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
@@ -823,9 +825,15 @@ function DrillDetail({
                 )) : <Text style={styles.courseText}>{drill.courseOfFire}</Text>}
               </Card>
               <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
+              {/* the scorecard and classification open from a button (user, 2026-11-28) */}
               {pairedCourse && interactiveTrexAssessments.includes(drill.id)
-                ? <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
+                ? <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => setScoringRun(true)} /></View>
                 : null}
+              {scoringRun && pairedCourse ? (
+                <SheetPage eyebrow={drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title="Score a run" onClose={() => setScoringRun(false)}>
+                  <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
+                </SheetPage>
+              ) : null}
             </>
           ) : pairedCourse ? (
             <>

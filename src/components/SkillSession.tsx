@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SkillFault, SkillSessionConfig, skillSessionConfigs } from '../data/skillSessions';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
 import { SavedNote, useSavedNote } from './FiftyRoundWorksheet';
 import { TargetPhotoField } from './HitPatterns';
-import { Card, Field, Pill, PrimaryButton, SecondaryButton } from './Ui';
+import { Card, Field, Pill, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
 
@@ -38,22 +37,9 @@ const average = (values: number[]) => values.length ? values.reduce((sum, value)
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens a full-screen session log for that part of the drill.
 export function SkillSessionModal({ drill, variant, onClose, onSave }: { drill: Drill; variant?: string; onClose: () => void; onSave: (session: NewSession) => void }) {
   return (
-    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
-      <SafeAreaView style={styles.modalPage}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
-          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
-            <View style={styles.modalHeader}>
-              <View style={styles.flexOne}>
-                <Text style={styles.eyebrow}>{drill.name}</Text>
-                <Text style={styles.modalTitle}>{variant ? `Train ${variant}` : 'Training session'}</Text>
-              </View>
-              <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
-            </View>
-            <SkillSessionLog drill={drill} lockedVariant={variant} onSave={onSave} />
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </Modal>
+    <SheetPage eyebrow={drill.name} title={variant ? `Train ${variant}` : 'Training session'} onClose={onClose}>
+      <SkillSessionLog drill={drill} lockedVariant={variant} onSave={onSave} />
+    </SheetPage>
   );
 }
 
@@ -187,13 +173,6 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
 
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
-  flexOne: { flex: 1 },
-  modalPage: { backgroundColor: colors.background, flex: 1 },
-  modalContent: { paddingBottom: 36, paddingHorizontal: 20, paddingTop: 18 },
-  modalHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 18 },
-  eyebrow: { color: colors.accent, fontSize: 11, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
-  modalTitle: { color: colors.text, fontSize: 24, fontWeight: '900', marginTop: 3 },
-  closeButton: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
   card: { gap: 12 },
   trendCard: { gap: 10, marginTop: 12 },
   title: { color: colors.text, fontSize: 18, fontWeight: '900' },
