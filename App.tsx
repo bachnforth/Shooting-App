@@ -29,13 +29,13 @@ import {
   SectionTitle,
   SheetPage,
 } from './src/components/Ui';
-import { ScoringCard, SetupNotesCard } from './src/components/ClassifierInfo';
+import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
 import { skillSessionConfigs } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
-import { FiftyRoundWorksheet, hasPointsDownScorecard, hasSkillScorecard, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
+import { FiftyRoundWorksheet, hasPointsDownScorecard, hasSkillScorecard, ScoreFocus, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -726,9 +726,9 @@ function DrillDetail({
 }) {
   // the part of a Skills drill being trained in the session log (its Train button), or '' for a drill without parts
   const [training, setTraining] = useState<string>();
-  // a classifier's Score a run page
-  const [scoringRun, setScoringRun] = useState(false);
-  useEffect(() => { setTraining(undefined); setScoringRun(false); }, [drill?.id]);
+  // the Score a run page ('all'), or on a standard one string's page (its index) or the results page (user, 2026-11-28)
+  const [scoreView, setScoreView] = useState<ScoreFocus | 'all'>();
+  useEffect(() => { setTraining(undefined); setScoreView(undefined); }, [drill?.id]);
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
   const sessionConfig = skillSessionConfigs[drill.id];
@@ -748,15 +748,20 @@ function DrillDetail({
 
   // Score a run (user, 2026-11-28: one button on every scored page): the entry's own scorecard on a full-screen page, or the Log a
   // result form for entries without one. Standards and assessments keep each string's score boxes inside its card on that page.
-  const scorecard = !pairedCourse ? undefined
-    : interactiveTrexAssessments.includes(drill.id) && ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id) ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} />
-    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} />
-    : interactiveTrexAssessments.includes(drill.id) ? <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} />
-    : undefined;
-  const scoreButton = hasSkillSession(drill.id) ? null : (
-    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => scorecard ? setScoringRun(true) : onLog(drill)} /></View>
+  const parTime = ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id);
+  const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id));
+  // standards: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
+  const perString = hasScorecard && drill.collection === 'Standard';
+  const renderScorecard = (focus?: ScoreFocus) => !pairedCourse ? null
+    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} focus={focus} onFocus={setScoreView} />
+    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={focus} onFocus={setScoreView} />
+    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={focus} onFocus={setScoreView} />;
+  const stringCount = pairedCourse?.strings.length ?? 0;
+  const sheetTitle = scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results' : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
+  const scoreButton = hasSkillSession(drill.id) || perString ? null : (
+    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} /></View>
   );
-  const sourcePlace = isClassifier || drill.collection === 'Skill Builder' ? 'beforeProgress' : 'top';
+  const sourcePlace = isClassifier || drill.collection === 'Skill Builder' || drill.collection === 'Standard' ? 'beforeProgress' : 'top';
   const sourceBlock = (resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
               {/* Drills show a picture of each printable target above its button (user, 2026-11-26); tapping a picture opens that file. */}
@@ -842,9 +847,13 @@ function DrillDetail({
             <>
               {pairedCourse.outro ? (
                 <>
-                  {/* Skills drills are logged, not scored (user, 2026-11-27) */}
-                  <SectionTitle title={drill.collection === 'Skill Builder' ? 'How to log' : 'Scoring'} />
-                  <Card><Text style={styles.courseText}>{pairedCourse.outro}</Text></Card>
+                  {/* Skills drills are logged, not scored (user, 2026-11-27); Scoring folds open like the classifiers' (user, 2026-11-28) */}
+                  {drill.collection === 'Skill Builder' ? (
+                    <>
+                      <SectionTitle title="How to log" />
+                      <Card><Text style={styles.courseText}>{pairedCourse.outro}</Text></Card>
+                    </>
+                  ) : <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View>}
                 </>
               ) : null}
               <SectionTitle title="Course of fire & loadout" />
@@ -861,13 +870,16 @@ function DrillDetail({
                       <CompactMagazineLoadout group={string.loadout} />
                     </>
                   );
-                  return trainable ? (
+                  return trainable || perString ? (
                     <Card key={`${string.title}-${index}`} style={styles.trainCard}>
                       <View style={styles.trainCardRow}>{content}</View>
-                      <PrimaryButton label={`Train ${string.title}`} onPress={() => setTraining(string.title)} />
+                      {trainable
+                        ? <PrimaryButton label={`Train ${string.title}`} onPress={() => setTraining(string.title)} />
+                        : <PrimaryButton label={stringCount === 1 ? 'Score a run' : `Score string ${index + 1}`} onPress={() => setScoreView(index)} />}
                     </Card>
                   ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;
                 })}
+              {perString && stringCount > 1 ? <View style={styles.scoringCardGap}><SecondaryButton label="See results and save" onPress={() => setScoreView('results')} /></View> : null}
               {sessionConfig && !sessionConfig.variants ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
               {scoreButton}
             </>
@@ -880,9 +892,10 @@ function DrillDetail({
               {scoreButton}
             </>
           )}
-          {scoringRun && scorecard ? (
-            <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title="Score a run" onClose={() => setScoringRun(false)}>
-              {scorecard}
+          {scoreView !== undefined && hasScorecard ? (
+            <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title={sheetTitle} onClose={() => setScoreView(undefined)}>
+              {/* key: a fresh page for each string, with the entries kept in the scorecard's drafts */}
+              <View key={String(scoreView)}>{renderScorecard(scoreView === 'all' ? undefined : scoreView)}</View>
             </SheetPage>
           ) : null}
           {sourcePlace === 'beforeProgress' ? sourceBlock : null}
@@ -1412,6 +1425,7 @@ const styles = StyleSheet.create({
   procedureString: { alignItems: 'stretch', flexDirection: 'row', gap: 10 },
   procedureDivider: { borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 14 },
   scoringCardGap: { marginBottom: 10, marginTop: 10 },
+  scoringDropdown: { marginTop: 28 },
   stringCourseContent: { flex: 1, gap: 7 },
   stringTitle: { color: colors.accent, fontSize: 15, fontWeight: '900' },
   emptyInline: { color: colors.muted, fontSize: 13, textAlign: 'center' },

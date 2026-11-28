@@ -278,6 +278,24 @@ function configFor(drill?: Drill) {
 // the hit-factor drills from Practical Shooting Training (Accelerator, Distance Changeup, MXAD, Track the A Zone)
 export const hasSkillScorecard = (drill: Drill) => Boolean(configFor(drill).skill);
 
+// Entries typed on a scorecard are kept while you move between its pages (user, 2026-11-28: a "Score string N" page per string on
+// standards), until the run is saved. Kept in memory for the app session, keyed by entry and field.
+const drafts = new Map<string, unknown>();
+function useDraft<T>(key: string, init: () => T) {
+  const [value, setValue] = useState<T>(() => (drafts.has(key) ? (drafts.get(key) as T) : init()));
+  useEffect(() => { drafts.set(key, value); }, [key, value]);
+  return [value, setValue] as const;
+}
+
+// Which part of a scorecard a page shows: one string (its index) or the results and Save; undefined shows the whole scorecard.
+export type ScoreFocus = number | 'results';
+
+// Under a string's score boxes: go on to the next string, or to the results after the last one.
+function FocusNav({ count, focus, onFocus }: { count: number; focus: number; onFocus?: (next: ScoreFocus) => void }) {
+  const next: ScoreFocus = focus + 1 < count ? focus + 1 : 'results';
+  return <PrimaryButton label={next === 'results' ? 'See results' : `Score string ${next + 1}`} onPress={() => onFocus?.(next)} />;
+}
+
 const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c: 3, d: 1, m: -10 };
 
 type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string; pen: string };
@@ -452,7 +470,7 @@ const assessmentGuidance: Record<string, {
 
 // withCourse (user, 2026-11-26: "I prefer the structure of P1T and J3"): each string's score boxes sit inside that string's card, under its
 // steps and loadout, as on the par-time standards; the options (points, scoring mode) go in one card above the strings.
-export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse = false }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean }) {
+export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse = false, focus, onFocus }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onFocus?: (next: ScoreFocus) => void }) {
   const config = configFor(drill);
   const guidance = assessmentGuidance[drill.id];
   // One scorecard for every hit-factor entry (user, 2026-11-26): an empty A box fills itself in as the rounds minus C, D and M. NS and
@@ -463,18 +481,18 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const isAuto = (entry: Entry) => entry.a.trim() === '';
   const aOf = (entry: Entry, rounds: number) => isAuto(entry) ? autoA(entry, rounds) : numberOf(entry.a);
   const shownZone = (entry: Entry, zone: 'a' | 'c' | 'd' | 'm', rounds: number) => zone === 'a' && isAuto(entry) ? String(autoA(entry, rounds)) : entry[zone];
-  const [entries, setEntries] = useState<Entry[]>(startEntries);
-  const [scoreMode, setScoreMode] = useState<'String by string' | 'End of course'>('String by string');
-  const [endScore, setEndScore] = useState<Entry>(startEnd);
-  const [firearm, setFirearm] = useState('');
-  const [notes, setNotes] = useState('');
+  const [entries, setEntries] = useDraft<Entry[]>(`${drill.id}|entries`, startEntries);
+  const [scoreMode, setScoreMode] = useDraft<'String by string' | 'End of course'>(`${drill.id}|mode`, () => 'String by string');
+  const [endScore, setEndScore] = useDraft<Entry>(`${drill.id}|end`, startEnd);
+  const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
+  const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
   const [division, setDivision] = useState<string>('Limited');
   const [saved, setSaved] = useSavedNote();
   const [hhfs, setHhfs] = useState<Record<string, string>>({});
   const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
   const [skillPowerFactor, setSkillPowerFactor] = useState<PowerFactor>('Minor');
-  const [photoUri, setPhotoUri] = useState<string>();
-  const [hitPattern, setHitPattern] = useState<HitDirection[]>([]);
+  const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
+  const [hitPattern, setHitPattern] = useDraft<HitDirection[]>(`${drill.id}|pattern`, () => []);
   const floorAtZero = Boolean(config.classifier || config.skill);
 
   useEffect(() => {
@@ -511,15 +529,6 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const powerFactor: PowerFactor = config.skill ? skillPowerFactor : majorAllowed ? (powerFactors[division] ?? 'Minor') : 'Minor';
   const values = config.classifier || config.skill ? { ...valuesFor(config), ...powerFactorPoints[powerFactor] } : valuesFor(config);
 
-  useEffect(() => {
-    setEntries(startEntries());
-    setScoreMode('String by string');
-    setEndScore(startEnd());
-    setFirearm('');
-    setNotes('');
-    setPhotoUri(undefined);
-    setHitPattern([]);
-  }, [drill.id, config]);
 
   const calculated = useMemo(() => entries.map((entry, index) => {
     const a = aOf(entry, config.stages[index]!.rounds); const c = numberOf(entry.c); const d = numberOf(entry.d); const m = numberOf(entry.m); const ns = numberOf(entry.ns); const pen = numberOf(entry.pen);
@@ -780,6 +789,33 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     </>
   ) : null;
 
+  // one page per string (standards; user, 2026-11-28): the options, that string's boxes without its steps (they are on the drill page),
+  // then the next string or the results; a single-string course shows its results on the same page
+  if (focus !== undefined) {
+    if (focus === 'results') {
+      return (
+        <View style={styles.inlineWorksheet}>
+          {endOfCourseScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{endOfCourseScore}</View></Card> : null}
+          {resultCards}
+        </View>
+      );
+    }
+    return (
+      <View style={styles.inlineWorksheet}>
+        <Card style={styles.scoreModeCard}>
+          <Text style={styles.scoreModeTitle}>Scorecard</Text>
+          {options}
+        </Card>
+        <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{stringScore(focus)}</View></Card>
+        {strings.length === 1 ? (
+          <>
+            {endOfCourseScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{endOfCourseScore}</View></Card> : null}
+            {resultCards}
+          </>
+        ) : <FocusNav count={strings.length} focus={focus} onFocus={onFocus} />}
+      </View>
+    );
+  }
   if (withCourse) {
     return (
       <View style={styles.inlineWorksheet}>
@@ -930,34 +966,24 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   },
 };
 
-export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void }) {
+export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onFocus }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus; onFocus?: (next: ScoreFocus) => void }) {
   const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
-  const [tierIndex, setTierIndex] = useState(0);
+  const [tierIndex, setTierIndex] = useDraft(`${drill.id}|tier`, () => 0);
   const tier = standard.tiers?.[tierIndex];
-  const [holsterIndex, setHolsterIndex] = useState(0);
-  const [reloadIndex, setReloadIndex] = useState(0);
+  const [holsterIndex, setHolsterIndex] = useDraft(`${drill.id}|holster`, () => 0);
+  const [reloadIndex, setReloadIndex] = useDraft(`${drill.id}|reload`, () => 0);
   const handicaps = standard.handicaps;
   const holster = handicaps?.holsters[holsterIndex];
   const reload = handicaps?.reloads[reloadIndex];
   // the handicap added to one stage's raw time
   const handicapFor = (index: number) => handicaps ? (holster?.add ?? 0) + (handicaps.reloadStages.includes(index) ? reload?.add ?? 0 : 0) : 0;
   const stages = standard.stages.map((stage) => ({ ...stage, par: Math.round((stage.par + (tier?.add ?? 0)) * 100) / 100 }));
-  const [times, setTimes] = useState<string[]>(() => stages.map(() => ''));
-  const [misses, setMisses] = useState<string[]>(() => stages.map(() => ''));
+  const [times, setTimes] = useDraft<string[]>(`${drill.id}|times`, () => stages.map(() => ''));
+  const [misses, setMisses] = useDraft<string[]>(`${drill.id}|misses`, () => stages.map(() => ''));
   const countMisses = !!standard.countMisses;
-  const [firearm, setFirearm] = useState('');
-  const [notes, setNotes] = useState('');
+  const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
+  const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
   const [saved, setSaved] = useSavedNote();
-
-  useEffect(() => {
-    setTimes(stages.map(() => ''));
-    setMisses(stages.map(() => ''));
-    setTierIndex(0);
-    setHolsterIndex(0);
-    setReloadIndex(0);
-    setFirearm('');
-    setNotes('');
-  }, [drill.id]);
 
   const rawTimes = times.map(numberOf);
   // raw time plus the stage's handicap (rounded to hundredths); with no handicaps this is the entered time
@@ -983,8 +1009,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
     setTimes((current) => current.map((time, timeIndex) => timeIndex === index ? value : time));
   };
 
-  return (
-    <View style={styles.inlineWorksheet}>
+  const ptOptions = (
       <Card style={styles.scoreModeCard}>
         <Text style={styles.scoreModeTitle}>{tier ? 'Choose a tier' : handicaps ? 'Choose your holster' : 'Stage scoring'}</Text>
         {handicaps ? (
@@ -1012,22 +1037,16 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
         <Text style={styles.scoreModeHint}>{tier ? `Par times below include the selected tier's added time. ${countMisses ? 'Enter each string\'s time and any misses; a string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `Enter each stage's raw time${countMisses ? ' and any misses (hits outside the required zone)' : ''}; the app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? 'A stage with a miss fails.' : 'Every required hit must land in its specified scoring area.'}` : countMisses ? 'Enter the time for each stage and any misses (hits outside the required zone). A stage with a miss fails.' : 'Enter the time for each stage. Every required hit must land in its specified scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
-      {strings.map((string, index) => {
-        const stage = stages[index]!;
-        const time = numericTimes[index] ?? 0;
-        const passed = stagePassed(index);
-        const missed = (missCounts[index] ?? 0) > 0;
-        return (
-          <Card key={`${string.title}-${index}`} style={styles.inlineStageCard}>
-            <View style={styles.inlineCourseRow}>
-              <View style={styles.inlineCourseContent}>
-                <Text style={styles.inlineStringTitle}>{string.title}</Text>
-                <Text style={styles.stageDescription}>{stage.label}</Text>
-                <Text style={styles.inlineInstructions}>{string.instructions}</Text>
-              </View>
-              <CompactMagazineLoadout group={string.loadout} />
-            </View>
+  );
+  // one stage's time (and misses) boxes with its par and result
+  const ptScore = (index: number, withLabel = false) => {
+    const stage = stages[index]!;
+    const time = numericTimes[index] ?? 0;
+    const passed = stagePassed(index);
+    const missed = (missCounts[index] ?? 0) > 0;
+    return (
             <View style={styles.inlineScoreArea}>
+              {withLabel ? <Text style={styles.stageDescription}>{stage.label}</Text> : null}
               <WorksheetField label={tier || handicaps ? 'Raw time (seconds)' : 'Time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
               {countMisses ? <WorksheetField label="Misses (hits outside the required zone)" placeholder="0" value={misses[index] ?? ''} onChangeText={(value) => updateMisses(index, value)} /> : null}
               <View style={styles.stageMetrics}>
@@ -1036,9 +1055,10 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
                 <Text style={!time ? styles.stageMetric : passed ? styles.passResult : styles.failResult}>{!time ? 'PENDING' : passed ? 'PASS' : missed && time <= stage.par ? 'MISS' : missed ? 'OVER PAR · MISS' : 'OVER PAR'}</Text>
               </View>
             </View>
-          </Card>
-        );
-      })}
+    );
+  };
+  const ptResults = (
+    <>
       <Card style={styles.totalsCard}>
         <Text style={styles.totalsTitle}>Standard results</Text>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Stages passed</Text><Text style={styles.totalValue}>{passedStages} / {stages.length}</Text></View>
@@ -1063,6 +1083,36 @@ export function InlineParTimeWorksheet({ drill, strings, onSave }: { drill: Dril
       setTimes(stages.map(() => '')); setMisses(stages.map(() => '')); setFirearm(''); setNotes(''); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
+    </>
+  );
+
+  if (focus === 'results') return <View style={styles.inlineWorksheet}>{ptResults}</View>;
+  if (focus !== undefined) {
+    return (
+      <View style={styles.inlineWorksheet}>
+        {ptOptions}
+        <Card style={styles.inlineStageCard}>{ptScore(focus, true)}</Card>
+        {strings.length === 1 ? ptResults : <FocusNav count={strings.length} focus={focus} onFocus={onFocus} />}
+      </View>
+    );
+  }
+  return (
+    <View style={styles.inlineWorksheet}>
+      {ptOptions}
+      {strings.map((string, index) => (
+        <Card key={`${string.title}-${index}`} style={styles.inlineStageCard}>
+          <View style={styles.inlineCourseRow}>
+            <View style={styles.inlineCourseContent}>
+              <Text style={styles.inlineStringTitle}>{string.title}</Text>
+              <Text style={styles.stageDescription}>{stages[index]!.label}</Text>
+              <Text style={styles.inlineInstructions}>{string.instructions}</Text>
+            </View>
+            <CompactMagazineLoadout group={string.loadout} />
+          </View>
+          {ptScore(index)}
+        </Card>
+      ))}
+      {ptResults}
     </View>
   );
 }
@@ -1091,17 +1141,16 @@ export const hasPointsDownScorecard = (drillId: string) => drillId in pointsDown
 
 type PdEntry = { time: string; zero: string; one: string; three: string; miss: string };
 
-export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse = false }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean }) {
+export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse = false, focus, onFocus }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onFocus?: (next: ScoreFocus) => void }) {
   const standard = pointsDownStandards[drill.id]!;
   const blank = () => standard.strings.map((): PdEntry => ({ time: '', zero: '', one: '', three: '', miss: '' }));
-  const [entries, setEntries] = useState<PdEntry[]>(blank);
+  const [entries, setEntries] = useDraft<PdEntry[]>(`${drill.id}|entries`, blank);
   // String by string, or one set of zone boxes for the whole course (times are still entered per string), as on the USPSA scorecard
-  const [scoreMode, setScoreMode] = useState<'String by string' | 'End of course'>('String by string');
-  const [endEntry, setEndEntry] = useState<PdEntry>({ time: '', zero: '', one: '', three: '', miss: '' });
-  const [firearm, setFirearm] = useState('');
-  const [notes, setNotes] = useState('');
+  const [scoreMode, setScoreMode] = useDraft<'String by string' | 'End of course'>(`${drill.id}|mode`, () => 'String by string');
+  const [endEntry, setEndEntry] = useDraft<PdEntry>(`${drill.id}|end`, () => ({ time: '', zero: '', one: '', three: '', miss: '' }));
+  const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
+  const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
   const [saved, setSaved] = useSavedNote();
-  useEffect(() => { setEntries(blank()); setScoreMode('String by string'); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); }, [drill.id]);
 
   const score = (entry: PdEntry, rounds: number) => {
     const one = numberOf(entry.one); const three = numberOf(entry.three); const miss = numberOf(entry.miss);
@@ -1178,32 +1227,8 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
     </>
   ) : null;
 
-  return (
-    <View style={styles.inlineWorksheet}>
-      {withCourse ? (
-        <>
-          <Card style={styles.scoreModeCard}>
-            <Text style={styles.scoreModeTitle}>Scorecard</Text>
-            {pdOptions}
-          </Card>
-          {strings.map((string, index) => (
-            <CourseScoreCard key={`${string.title}-${index}`} string={string}>{pdStringScore(index)}</CourseScoreCard>
-          ))}
-          {pdEndScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{pdEndScore}</View></Card> : null}
-        </>
-      ) : (
-        <Card style={styles.scorecardCard}>
-          <Text style={styles.totalsTitle}>Scorecard</Text>
-          {pdOptions}
-          {strings.map((string, index) => (
-            <View key={`${string.title}-${index}`} style={styles.scorecardString}>
-              <Text style={styles.inlineStringTitle}>{string.title} · {rows[index]!.rounds} rounds</Text>
-              {pdStringScore(index)}
-            </View>
-          ))}
-          {pdEndScore ? <View style={styles.scorecardString}>{pdEndScore}</View> : null}
-        </Card>
-      )}
+  const pdResults = (
+    <>
       <Card style={styles.totalsCard}>
         <Text style={styles.totalsTitle}>Results</Text>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>
@@ -1232,6 +1257,56 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
       setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
+    </>
+  );
+  if (focus === 'results') {
+    return (
+      <View style={styles.inlineWorksheet}>
+        {pdEndScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{pdEndScore}</View></Card> : null}
+        {pdResults}
+      </View>
+    );
+  }
+  if (focus !== undefined) {
+    return (
+      <View style={styles.inlineWorksheet}>
+        <Card style={styles.scoreModeCard}>
+          <Text style={styles.scoreModeTitle}>Scorecard</Text>
+          {pdOptions}
+        </Card>
+        <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{pdStringScore(focus)}</View></Card>
+        {strings.length === 1 ? pdResults : <FocusNav count={strings.length} focus={focus} onFocus={onFocus} />}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.inlineWorksheet}>
+      {withCourse ? (
+        <>
+          <Card style={styles.scoreModeCard}>
+            <Text style={styles.scoreModeTitle}>Scorecard</Text>
+            {pdOptions}
+          </Card>
+          {strings.map((string, index) => (
+            <CourseScoreCard key={`${string.title}-${index}`} string={string}>{pdStringScore(index)}</CourseScoreCard>
+          ))}
+          {pdEndScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{pdEndScore}</View></Card> : null}
+        </>
+      ) : (
+        <Card style={styles.scorecardCard}>
+          <Text style={styles.totalsTitle}>Scorecard</Text>
+          {pdOptions}
+          {strings.map((string, index) => (
+            <View key={`${string.title}-${index}`} style={styles.scorecardString}>
+              <Text style={styles.inlineStringTitle}>{string.title} · {rows[index]!.rounds} rounds</Text>
+              {pdStringScore(index)}
+            </View>
+          ))}
+          {pdEndScore ? <View style={styles.scorecardString}>{pdEndScore}</View> : null}
+        </Card>
+      )}
+      {pdResults}
     </View>
   );
 }

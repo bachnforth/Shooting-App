@@ -115,6 +115,15 @@ export function SetupNotesCard({ drill }: { drill: Drill }) {
 }
 
 // Scoring rules and what to record in each scorecard box, folded into a card; it sits right above the scorecard.
+// The Scoring card on drills, standards and assessments (user, 2026-11-28): folds open like the classifiers' Scoring card.
+export function ScoringTextCard({ text }: { text: string }) {
+  return (
+    <Expandable title="Scoring">
+      <Text style={styles.scoringText}>{text}</Text>
+    </Expandable>
+  );
+}
+
 export function ScoringCard({ drill }: { drill: Drill }) {
   const [headline, ...rest] = (drill.scoringDetails ?? drill.scoring).split('\n');
   const chips = (headline ?? '').split(' · ').filter(Boolean);
@@ -162,6 +171,7 @@ export function ScoringCard({ drill }: { drill: Drill }) {
 const styles = StyleSheet.create({
   stack: { gap: 10 },
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
+  scoringText: { color: colors.text, fontSize: 15, lineHeight: 23 },
   header: { alignItems: 'center', flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
   pressed: { backgroundColor: colors.surfaceRaised },
   headerText: { flex: 1, gap: 8 },
