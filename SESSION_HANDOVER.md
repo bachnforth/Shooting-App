@@ -7,7 +7,12 @@
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
 - Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 365).
-- 2026-11-30: Candle Challenge standard built and in review (`[~]`; details in QC_TRACKER.md). Work branch: `claude/beautiful-dijkstra-72qbhk`.
+- **PENDING USER APPROVAL (2026-11-30): Candle Challenge** (new standard, `[~]` in QC_TRACKER.md). Built and on the live copy (v366); the user
+  will review and approve it in a new chat. Do not mark it `[x]` or add it to HANDOVER.md's approved list until the user says
+  "Candle Challenge approved". Its work is on branch `claude/beautiful-dijkstra-72qbhk` (not yet merged into `main`): start the new chat
+  from that branch, or merge it into `main` first if the user asks. Points for the user to confirm are in QC_TRACKER.md's 2026-11-30 entry
+  (USPSA target art, A6/A4 placed as Norstar, A5 centered on A4, the string 7 reading, no start or holster rules).
+- 2026-11-30: Norstar Tier 1 results now say "Strings passed" (presentation only, user asked; approval unaffected).
 - Pending requests the user set aside on 2026-11-30 (ask before starting): How to log wording on Transition Exit / Entry; Distance Changeup
   as a Skills session; Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4);
   tap-on-target hit-pattern logging.
