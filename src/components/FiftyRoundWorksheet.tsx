@@ -977,6 +977,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   'imported-norstar-tier-one': {
     minimumPasses: 5,
     countMisses: true,
+    unit: 'string',
     requirement: 'Pass all five strings within their par times. One miss fails the standard.',
     tiers: [{ label: 'Tier 1', add: 0 }, { label: 'Tier 2', add: 0.2 }, { label: 'Tier 3', add: 0.5 }],
     stages: [
