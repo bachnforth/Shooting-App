@@ -1,6 +1,7 @@
 # Current state (2026-11-30): read this first
-- **Branch: `main`** holds all the work (updated 2026-11-30 from `claude/chuting-depot-skills-iwuhh5`, which includes the other session's
-  `claude/99-series-classifiers-hs50ib`, and later that day from `claude/beautiful-dijkstra-72qbhk`, the Candle Challenge work). Start new work from `main`.
+- **Branch for review: `claude/beautiful-dijkstra-72qbhk`** holds all the work (2026-11-30): the Candle Challenge plus everything from the
+  chat on `claude/stoic-allen-516kdq` (listed below), merged at the user's request so reviews and approvals run in a separate chat from it.
+  `main` stops at the Candle Challenge merge (111df09); bring it up to this branch when the user asks.
 - **All 63 classifiers are approved**; 90 items approved in total (see `HANDOVER.md`). Do not resume at 23-01: that note was main's old
   state from 2026-11-11.
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
@@ -23,7 +24,7 @@
 
 ## Paste this into a new chat
 
-> Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch main.
+> Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/beautiful-dijkstra-72qbhk.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. Classifiers, Standards, Assessments and Drills (cold starts
 > included) are done; the only section left is Skills (19 skill builders). Keep the app uniform, intuitive, simple and practical.
 
