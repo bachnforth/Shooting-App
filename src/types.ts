@@ -87,8 +87,10 @@ export type TrainingSession = {
   photoUri?: string;
   // a Skills session: each rep's type, the mistakes seen (none = clean) and an optional time (src/data/skillSessions.ts)
   reps?: SkillRep[];
-  // where the C, D and M hits went, as seen on the target (skill builders; see src/data/hitPatterns.ts)
+  // where the C, D and M hits went, as seen on the target (worked out from the taps since 2026-11-30; see src/data/hitPatterns.ts)
   hitPattern?: import('./data/hitPatterns').HitDirection[];
+  // every tapped hit of the run, in cm on the USPSA target (src/data/uspsaTarget.ts); all strings together
+  tapHits?: import("./data/uspsaTarget").Tap[];
   stageResults?: Array<{
     stage: number;
     timeSeconds: number;

@@ -15,7 +15,7 @@
 - 2026-11-30 (branch `claude/stoic-allen-516kdq`, merged with main's Candle Challenge work): Chuting Depot printable scoring zones added and
   branded (J3 3×5, P1T 4×4, Norstar A6 & A4; tools/printables/scoring_zones.py; in review). Distance Changeup moved from Drills to Skills
   as a session (in review); Transition Exit / Entry How to log shows the Train buttons in amber ovals. The user reviews these in a separate chat.
-- Now: tap-on-target hit-pattern logging (user, 2026-11-30).
+- Tap-on-target hit logging built (2026-11-30) but NOT on the live copy: the zone sizes in src/data/uspsaTargetZones.json are provisional until the user uploads the USPSA rulebook's target page; then update the JSON, run tools/setup-graphics/uspsa_tap_target.py, publish.
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)
 

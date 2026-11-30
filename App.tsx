@@ -36,7 +36,7 @@ import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/compo
 import { skillSessionConfigs } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
-import { enteredStrings, FiftyRoundWorksheet, hasPointsDownScorecard, hasSkillScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
+import { enteredStrings, FiftyRoundWorksheet, hasPointsDownScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -979,7 +979,7 @@ function DrillDetail({
           {history.length ? (
             <>
               <ProgressTrend drill={drill} sessions={history} />
-              {hasSkillScorecard(drill) ? <HitPatternTrend sessions={history} /> : null}
+              <HitPatternTrend sessions={history} />
               <SkillFaultTrend drill={drill} sessions={history} />
             </>
           ) : (
