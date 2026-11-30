@@ -10,7 +10,7 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Next session (start here)
 
-**Pending approval (2026-11-30): Candle Challenge** (standard, in review on branch `claude/beautiful-dijkstra-72qbhk`; see `SESSION_HANDOVER.md`).
+**Pending approval (2026-11-30): Candle Challenge** (standard, in review; merged into `main`; see `SESSION_HANDOVER.md`).
 
 **2026-11-24: read `SESSION_HANDOVER.md` first.** It has the current state, the open decision on turned-target aim lines (D17) and the
 order of the remaining work. The text below is older background.
