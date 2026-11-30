@@ -7,7 +7,7 @@ export type Tap = { x: number; y: number }; // cm from the target's top-left cor
 export type TapZone = 'a' | 'c' | 'd' | 'm';
 type Poly = number[][];
 
-export const targetZones = zones as { width: number; height: number; provisional: boolean; head: Poly; headA: Poly; body: Poly; bodyC: Poly; bodyA: Poly };
+export const targetZones = zones as { width: number; height: number; border: number; provisional: boolean; outline: Poly; head: Poly; headA: Poly; bodyC: Poly; bodyA: Poly };
 
 function inside(poly: Poly, x: number, y: number) {
   let hit = false;
@@ -18,12 +18,25 @@ function inside(poly: Poly, x: number, y: number) {
   return hit;
 }
 
+// distance from a point to the nearest edge of a polygon
+function edgeDistance(poly: Poly, x: number, y: number) {
+  let best = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[j] as [number, number]; const [bx, by] = poly[i] as [number, number];
+    const dx = bx - ax; const dy = by - ay;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+    best = Math.min(best, Math.hypot(x - (ax + t * dx), y - (ay + t * dy)));
+  }
+  return best;
+}
+
+// A tap off the target, or on its 0.5 cm non-scoring border, is a miss.
 export function zoneOf({ x, y }: Tap): TapZone {
   const z = targetZones;
+  if (!inside(z.outline, x, y) || edgeDistance(z.outline, x, y) < z.border) return 'm';
   if (inside(z.headA, x, y) || inside(z.bodyA, x, y)) return 'a';
   if (inside(z.head, x, y) || inside(z.bodyC, x, y)) return 'c';
-  if (inside(z.body, x, y)) return 'd';
-  return 'm';
+  return 'd';
 }
 
 export function countZones(taps: Tap[]) {

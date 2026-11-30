@@ -6,7 +6,7 @@
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
-- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 373).
+- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 374).
 - **PENDING USER APPROVAL (2026-11-30): Candle Challenge** (new standard, `[~]` in QC_TRACKER.md); the user reviews it in a separate chat.
   Do not mark it `[x]` or add it to HANDOVER.md's approved list until the user says "Candle Challenge approved". Points for the user to
   confirm are in QC_TRACKER.md's 2026-11-30 entry (USPSA target art, A6/A4 placed as Norstar, A5 centered on A4, the string 7 reading,
@@ -15,7 +15,7 @@
 - 2026-11-30 (branch `claude/stoic-allen-516kdq`, merged with main's Candle Challenge work): Chuting Depot printable scoring zones added and
   branded (J3 3×5, P1T 4×4, Norstar A6 & A4; tools/printables/scoring_zones.py; in review). Distance Changeup moved from Drills to Skills
   as a session (in review); Transition Exit / Entry How to log shows the Train buttons in amber ovals. The user reviews these in a separate chat.
-- Tap-on-target hit logging built (2026-11-30) but NOT on the live copy: the zone sizes in src/data/uspsaTargetZones.json are provisional until the user uploads the USPSA rulebook's target page; then update the JSON, run tools/setup-graphics/uspsa_tap_target.py, publish.
+- Tap-on-target hit logging (2026-11-30, in review): every A/C/D/M scorecard; zones from the rulebook's Appendix B1 (saved in assets/resources/USPSA/), in src/data/uspsaTargetZones.json.
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)
 
