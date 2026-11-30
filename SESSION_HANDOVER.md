@@ -9,7 +9,7 @@
 - Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 365).
 - 2026-11-30: **Candle Challenge approved** (`[x]` in QC_TRACKER.md, listed in HANDOVER.md).
 - 2026-11-30: Norstar Tier 1 results now say "Strings passed" (presentation only, user asked; approval unaffected).
-- Pending requests the user set aside on 2026-11-30 (ask before starting): How to log wording on Transition Exit / Entry; Distance Changeup
+- Pending requests the user set aside on 2026-11-30 (ask before starting; How to log wording done: kept as is): Distance Changeup
   as a Skills session; Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4);
   tap-on-target hit-pattern logging.
 
