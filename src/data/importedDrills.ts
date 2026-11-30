@@ -281,6 +281,71 @@ COURSE RULES
     ],
   },
   {
+    id: 'imported-candle-challenge', name: 'Candle Challenge', category: 'Accuracy',
+    description: 'Eight strings from the holster, 3 to 25 meters, on A6, A5 and A4 sheets with slide-lock reloads. Over par or one miss fails a string; each string gets a second chance.',
+    courseOfFire: `String 1:
+1. Start at 3 meters.
+2. On the signal, draw and fire 3 rounds into the head (A6).
+3. Reload from slide lock and fire 3 rounds into the head (A6).
+
+String 2:
+1. Start at 3 meters.
+2. On the signal, draw and fire 2 rounds into the A5 and 1 round into the head (A6).
+
+String 3:
+1. Start at 7 meters.
+2. On the signal, draw and fire 3 rounds into the A5 and 3 rounds into the head (A6).
+
+String 4:
+1. Start at 7 meters.
+2. On the signal, draw and fire 1 round into the head (A6).
+
+String 5:
+1. Start at 7 meters.
+2. On the signal, draw and fire 2 rounds into the head (A6).
+3. Reload from slide lock and fire 2 rounds into the head (A6).
+
+String 6:
+1. Start at 15 meters.
+2. On the signal, draw and fire 3 rounds into the A5.
+3. Reload from slide lock and fire 1 round into the head (A6).
+
+String 7:
+1. Start at 15 meters.
+2. On the signal, draw and fire 1 round into the A5.
+3. Move to 5 meters and fire 1 round into the A5.
+4. Move back to 15 meters and fire 1 round into the head (A6).
+
+String 8:
+1. Start at 25 meters.
+2. On the signal, draw and fire 5 rounds into the A4.
+
+Scoring: FORMAT
+• Pass/Fail: every string must be within its par time; 1 miss = fail
+• Second chance: a failed string may be shot once more
+
+PAR TIMES
+• String 1: 4.0 seconds
+• String 2: 2.0 seconds
+• String 3: 3.0 seconds
+• String 4: 1.5 seconds
+• String 5: 4.5 seconds
+• String 6: 4.5 seconds
+• String 7: 10.0 seconds
+• String 8: 4.0 seconds`,
+    distanceYards: 0, rounds: 32, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'candle-challenge', source: 'Candle Ghostshooter',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'In gun', rounds: 3 }, { label: 'Reload', rounds: 3 }] },
+      { title: 'String 2', magazines: [{ label: 'In gun', rounds: 3 }] },
+      { title: 'String 3', magazines: [{ label: 'In gun', rounds: 6 }] },
+      { title: 'String 4', magazines: [{ label: 'In gun', rounds: 1 }] },
+      { title: 'String 5', magazines: [{ label: 'In gun', rounds: 2 }, { label: 'Reload', rounds: 2 }] },
+      { title: 'String 6', magazines: [{ label: 'In gun', rounds: 3 }, { label: 'Reload', rounds: 1 }] },
+      { title: 'String 7', magazines: [{ label: 'In gun', rounds: 3 }] },
+      { title: 'String 8', magazines: [{ label: 'In gun', rounds: 5 }] },
+    ],
+  },
+  {
     id: 'imported-p1t-cold', name: 'P1T Pistol Cold Standard', category: 'Movement',
     description: 'A twelve-round forward-movement test with a reload and transitions among multiple scoring shapes.',
     courseOfFire: `String 1:

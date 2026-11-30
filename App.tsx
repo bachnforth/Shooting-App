@@ -130,6 +130,7 @@ const interactiveTrexAssessments = [
   'imported-p1t-elite',
   'imported-raven-wing',
   'imported-norstar-tier-one',
+  'imported-candle-challenge',
   'imported-ibx-standard',
   'imported-wilson-5x5',
   'imported-trex-50-pistol',
@@ -774,7 +775,7 @@ function DrillDetail({
 
   // Score a run (user, 2026-11-28: one button on every scored page): the entry's own scorecard on a full-screen page, or the Log a
   // result form for entries without one. Standards and assessments keep each string's score boxes inside its card on that page.
-  const parTime = ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one'].includes(drill.id);
+  const parTime = ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one', 'imported-candle-challenge'].includes(drill.id);
   const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id));
   // standards and assessments: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
   const perString = hasScorecard && (drill.collection === 'Standard' || drill.collection === 'Assessment');

@@ -1,15 +1,21 @@
 # Current state (2026-11-30): read this first
 - **Branch: `main`** holds all the work (updated 2026-11-30 from `claude/chuting-depot-skills-iwuhh5`, which includes the other session's
-  `claude/99-series-classifiers-hs50ib`). Start new work from `main`.
+  `claude/99-series-classifiers-hs50ib`, and later that day from `claude/beautiful-dijkstra-72qbhk`, the Candle Challenge work). Start new work from `main`.
 - **All 63 classifiers are approved**; 90 items approved in total (see `HANDOVER.md`). Do not resume at 23-01: that note was main's old
   state from 2026-11-11.
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
-- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 372).
-- 2026-11-30: Chuting Depot printable scoring zones added (J3 3×5, P1T 4×4, Norstar A6 & A4; tools/printables/scoring_zones.py; in review). Distance Changeup moved from Drills to Skills as a session (in review); Transition Exit / Entry How to log shows the Train buttons in amber ovals.
-- Pending requests the user set aside on 2026-11-30 (ask before starting): a Candle Challenge standard (user's screenshot);
-  tap-on-target hit-pattern logging.
+- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 373).
+- **PENDING USER APPROVAL (2026-11-30): Candle Challenge** (new standard, `[~]` in QC_TRACKER.md); the user reviews it in a separate chat.
+  Do not mark it `[x]` or add it to HANDOVER.md's approved list until the user says "Candle Challenge approved". Points for the user to
+  confirm are in QC_TRACKER.md's 2026-11-30 entry (USPSA target art, A6/A4 placed as Norstar, A5 centered on A4, the string 7 reading,
+  no start or holster rules).
+- 2026-11-30: Norstar Tier 1 results now say "Strings passed" (presentation only, user asked; approval unaffected).
+- 2026-11-30 (branch `claude/stoic-allen-516kdq`, merged with main's Candle Challenge work): Chuting Depot printable scoring zones added and
+  branded (J3 3×5, P1T 4×4, Norstar A6 & A4; tools/printables/scoring_zones.py; in review). Distance Changeup moved from Drills to Skills
+  as a session (in review); Transition Exit / Entry How to log shows the Train buttons in amber ovals. The user reviews these in a separate chat.
+- Now: tap-on-target hit-pattern logging (user, 2026-11-30).
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)
 
