@@ -16,9 +16,8 @@ String 2 - Entry:
 2. On the signal, move the gun to the other target.
 3. Get an appropriate sight picture and fire 1 round.
 
-Scoring: • Tap Train Exit or Train Entry to start a session
+Scoring: • Tap Train Exit or Train Entry below to start a session
 • Log each rep as clean, or select the applicable mistake(s)
-• Entry reps: enter the time from the signal to the shot
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 10, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [

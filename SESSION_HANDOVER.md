@@ -7,7 +7,7 @@
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
 - Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 364).
-- Pending requests the user set aside on 2026-11-30 (ask before starting): How to log wording on Transition Exit / Entry; Distance Changeup
+- Pending requests the user set aside on 2026-11-30 (ask before starting): Distance Changeup
   as a Skills session; Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4); a Candle Challenge standard (user's screenshot);
   tap-on-target hit-pattern logging.
 
