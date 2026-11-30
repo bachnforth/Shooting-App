@@ -32,6 +32,7 @@ Scoring: • Tap Train Exit or Train Entry below to start a session
     courseOfFire: `String 1:
 1. Start with the handgun holstered.
 2. On the signal, draw and fire 2 rounds at each target.
+3. Change the target order between reps: left to right, right to left, near to far, or far to near.
 
 Scoring: • Tap Start a session below
 • Log each rep as clean, or select the applicable mistake(s)
