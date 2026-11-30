@@ -1,6 +1,10 @@
 import { TrainingResource } from '../types';
 
 export const trainingResources: TrainingResource[] = [
+  // Chuting Depot printable scoring zones (user, 2026-11-30), made by tools/printables/scoring_zones.py; true size on US Letter
+  { id: 'cd-3x5-card', title: 'Chuting Depot 3×5 Card', publisher: 'Chuting Depot', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Chuting Depot/Chuting Depot 3x5 Card.pdf') },
+  { id: 'cd-4x4-head-zone', title: 'Chuting Depot 4×4 Head Zone', publisher: 'Chuting Depot', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Chuting Depot/Chuting Depot 4x4 Head Zone.pdf') },
+  { id: 'cd-a6-a4-cards', title: 'Chuting Depot A6 & A4 Cards', publisher: 'Chuting Depot', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Chuting Depot/Chuting Depot A6 and A4 Cards.pdf') },
   { id: 'achilles-man-card', title: 'Achilles Heel Tactical Man Card', publisher: 'Achilles Heel Tactical', kind: 'Standard', fileType: 'DOCX', asset: require('../../assets/resources/Achilles Heel Tachtical Man Card.docx') },
   { id: 'general-target-image', title: 'Imported Target Image', publisher: 'Uncategorized', kind: 'Target', fileType: 'PNG', asset: require('../../assets/resources/Screenshot 2023-04-13 at 08.18.18.png.png') },
   { id: 'ap-standards', title: 'AP Standards Written Stage Brief', publisher: 'Atrium Performance', kind: 'Standard', fileType: 'PDF', asset: require('../../assets/resources/Atrium Performance/AP Standards WSB.pdf') },

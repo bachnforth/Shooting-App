@@ -832,6 +832,10 @@ function DrillDetail({
           ) : drill.sourceUrl ? (
             <View style={styles.resourceAction}>
               <SecondaryButton label={isClassifier ? 'Open official USPSA diagram & briefing' : 'Open the source web page'} onPress={() => Linking.openURL(drill.sourceUrl!)} />
+              {/* printable scoring zones (user, 2026-11-30) sit with the source on standards that link a web page */}
+              {extraResources.map((extra) => (
+                <SecondaryButton key={extra.id} label={`Open ${extra.title} (${extra.fileType})`} onPress={() => openTrainingResource(extra)} />
+              ))}
               {!isClassifier && drill.source ? <Text style={styles.sourceText}>Source: {drill.source}</Text> : null}
             </View>
           ) : drill.source ? <Text style={styles.detailSourceText}>Source: {drill.source}</Text> : null

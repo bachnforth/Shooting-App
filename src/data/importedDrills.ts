@@ -182,7 +182,7 @@ EQUIPMENT ADJUSTMENTS
 • ALS-only holster: add 0.10 seconds
 • ALS + SLS holster: no adjustment
 • Reload not performed from concealment: add 0.20 seconds`,
-    distanceYards: 15, rounds: 18, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', sourceUrl: 'https://www.jugoshinjujutsu.com/j3-tactical-pistol-standards.html', source: 'J3 Tactical',
+    distanceYards: 15, rounds: 18, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', sourceUrl: 'https://www.jugoshinjujutsu.com/j3-tactical-pistol-standards.html', extraResourceIds: ['cd-3x5-card'], source: 'J3 Tactical',
     loadout: [
       { title: 'Stage 1 loadout', magazines: [{ label: 'Magazine', rounds: 5 }] },
       { title: 'Stage 2 loadout', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 1 }] },
@@ -271,7 +271,7 @@ TIERS
 COURSE RULES
 • Duty pistol and duty holster; the holster must have 1 active safety, or the pistol must be completely concealed
 • Start every string with your hands in front of your body, fingers touching`,
-    distanceYards: 0, rounds: 15, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'norstar-tier-one', source: 'Norstar Kinetics',
+    distanceYards: 0, rounds: 15, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'norstar-tier-one', extraResourceIds: ['cd-a6-a4-cards'], source: 'Norstar Kinetics',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'In gun', rounds: 15 }, { label: 'Spare', rounds: 'Empty' }] },
       { title: 'String 2', magazines: [{ label: 'In gun', rounds: 14 }, { label: 'Spare', rounds: 'Empty' }] },
@@ -368,7 +368,7 @@ EQUIPMENT ADJUSTMENTS
 • OWB ALS holster: add 0.10 seconds
 • OWB ALS + SLS holster: no adjustment
 • Stage 3 reload not performed from concealment: add 0.20 seconds`,
-    distanceYards: 15, rounds: 38, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', sourceUrl: 'https://point1tactics.com/elite-performance-pistol-standards/', source: 'P1T',
+    distanceYards: 15, rounds: 38, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', sourceUrl: 'https://point1tactics.com/elite-performance-pistol-standards/', extraResourceIds: ['cd-4x4-head-zone'], source: 'P1T',
     loadout: [
       { title: 'Stage 1 · Run 1', magazines: [{ label: 'Magazine', rounds: 5 }] },
       { title: 'Stage 1 · Run 2', magazines: [{ label: 'Magazine', rounds: 5 }] },

@@ -6,9 +6,9 @@
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
-- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 370).
-- 2026-11-30: Distance Changeup moved from Drills to Skills as a session (in review); Transition Exit / Entry How to log shows the Train buttons in amber ovals.
-- Pending requests the user set aside on 2026-11-30 (ask before starting): Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4); a Candle Challenge standard (user's screenshot);
+- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 371).
+- 2026-11-30: Chuting Depot printable scoring zones added (J3 3×5, P1T 4×4, Norstar A6 & A4; tools/printables/scoring_zones.py; in review). Distance Changeup moved from Drills to Skills as a session (in review); Transition Exit / Entry How to log shows the Train buttons in amber ovals.
+- Pending requests the user set aside on 2026-11-30 (ask before starting): a Candle Challenge standard (user's screenshot);
   tap-on-target hit-pattern logging.
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)
