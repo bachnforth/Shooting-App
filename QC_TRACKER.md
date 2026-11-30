@@ -134,7 +134,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 ### Skill builders
 
 - [x] Accelerator
-- [~] Transition Exit / Entry (Skills session prototype, 2026-11-27)
+- [x] Transition Exit / Entry (Skills session prototype, approved 2026-11-30)
 - [x] Distance Changeup
 - [x] MXAD (Matt Xray Alpha Drill)
 - [ ] Moving Targets
@@ -769,3 +769,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-11-30: Presentation only (user: "Yes, change Norstar to Strings passed"): Norstar Tier 1 Challenge's results now read "Strings passed" instead of "Stages passed" (`unit: 'string'`, as the Candle Challenge), matching its String 1-5 cards. No numbers or rules changed; approval unaffected. Verified in a phone-sized browser: 5/5 PASS, no page errors. Live copy v366.
 - 2026-11-30: Candle Challenge approved by the user ("Candle challenge approved"), including the interpretations listed in its 2026-11-30 entry (USPSA target art, A6/A4 placed as on Norstar, A5 centered on A4, the string 7 reading, no start or holster rules).
 - 2026-11-30: Transition Exit / Entry "How to log" wording (pending request from 2026-11-30): offered a numbered-steps rewrite and a shorter-bullets version; the user chose to keep the current wording. No change. The item stays in review ([~]).
+- 2026-11-30: Transition Exit / Entry approved by the user ("Transition Exit / Entry approved"): the Skills session pattern (Train buttons per part, mistakes per rep, Get coaching, clean-rep % in Your progress) is now the approved model for the other Skills drills.
