@@ -1,17 +1,13 @@
 # Current state (2026-11-30): read this first
 - **Branch: `main`** holds all the work (updated 2026-11-30 from `claude/chuting-depot-skills-iwuhh5`, which includes the other session's
   `claude/99-series-classifiers-hs50ib`, and later that day from `claude/beautiful-dijkstra-72qbhk`, the Candle Challenge work). Start new work from `main`.
-- **All 63 classifiers are approved**; 91 items approved in total (see `HANDOVER.md`). Do not resume at 23-01: that note was main's old
+- **All 63 classifiers are approved**; 92 items approved in total (see `HANDOVER.md`). Do not resume at 23-01: that note was main's old
   state from 2026-11-11.
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
 - Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 365).
-- **PENDING USER APPROVAL (2026-11-30): Candle Challenge** (new standard, `[~]` in QC_TRACKER.md). Built and on the live copy (v366); the user
-  will review and approve it in a new chat. Do not mark it `[x]` or add it to HANDOVER.md's approved list until the user says
-  "Candle Challenge approved". Its work is merged into `main` (2026-11-30): start the new chat
-  from `main`. Points for the user to confirm are in QC_TRACKER.md's 2026-11-30 entry
-  (USPSA target art, A6/A4 placed as Norstar, A5 centered on A4, the string 7 reading, no start or holster rules).
+- 2026-11-30: **Candle Challenge approved** (`[x]` in QC_TRACKER.md, listed in HANDOVER.md).
 - 2026-11-30: Norstar Tier 1 results now say "Strings passed" (presentation only, user asked; approval unaffected).
 - Pending requests the user set aside on 2026-11-30 (ask before starting): How to log wording on Transition Exit / Entry; Distance Changeup
   as a Skills session; Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4);
