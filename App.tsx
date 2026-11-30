@@ -41,15 +41,16 @@ import { CompactMagazineLoadout, MagazineLoadout } from './src/components/Magazi
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
 import { hitLabels } from './src/data/hitPatterns';
+import { RangePlans } from './src/components/RangePlans';
 import { miniStageDrills, skillBuilderDrills } from './src/data/skillBuilderDrills';
 import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
-import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions } from './src/storage';
+import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions, loadPlanRuns, loadPlans, savePlanRuns, savePlans } from './src/storage';
 import { colors } from './src/theme';
-import { Drill, DrillCategory, NewSession, SkillArea, TargetFormat, TrainingResource, TrainingSession } from './src/types';
+import { Drill, DrillCategory, NewSession, SkillArea, TargetFormat, TrainingResource, TrainingSession, PlanRun, RangePlan } from './src/types';
 
 type Tab = 'Home' | 'Train' | 'Resources' | 'History';
-type TrainingSection = 'Drills' | 'Standards' | 'Assessments' | 'Skills' | 'Classifiers';
+type TrainingSection = 'Drills' | 'Standards' | 'Assessments' | 'Skills' | 'Classifiers' | 'Range plans';
 const categories: Array<'All' | DrillCategory> = ['All', 'Accuracy', 'Speed', 'Draw', 'Reload', 'Movement', 'Dry Fire'];
 const skillAreas: Array<'All' | SkillArea> = ['All', 'Vision', 'Transitions', 'Movement', 'Recoil Control', 'Accuracy', 'Trigger Control', 'Stage Skills'];
 const targetFormats: Array<'All targets' | TargetFormat> = ['All targets', 'Printable 8.5×11', 'USPSA/IPSC', 'IDPA'];
@@ -150,21 +151,28 @@ export default function App() {
   const [loggingDrill, setLoggingDrill] = useState<Drill>();
   const [creatingDrill, setCreatingDrill] = useState(false);
   const [ready, setReady] = useState(false);
+  // range plans and range days (user, 2026-11-30); the range day without a finish time is the one in progress
+  const [plans, setPlans] = useState<RangePlan[]>([]);
+  const [planRuns, setPlanRuns] = useState<PlanRun[]>([]);
+  const activeRun = planRuns.find((run) => !run.finishedAt);
 
   const drills = useMemo(() => [...importedDrills, ...miniStageDrills, ...skillBuilderDrills, ...classifiers, ...customDrills], [customDrills]);
   const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
 
   useEffect(() => {
-    Promise.all([loadSessions(), loadCustomDrills()]).then(([savedSessions, savedDrills]) => {
+    Promise.all([loadSessions(), loadCustomDrills(), loadPlans(), loadPlanRuns()]).then(([savedSessions, savedDrills, savedPlans, savedRuns]) => {
       setSessions(savedSessions);
       setCustomDrills(savedDrills);
+      setPlans(savedPlans);
+      setPlanRuns(savedRuns);
       setReady(true);
     });
   }, []);
 
   const addSession = async (input: NewSession) => {
     const next: TrainingSession[] = [
-      { ...input, id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, completedAt: new Date().toISOString() },
+      // a result saved during a range day, for an entry of its plan, counts toward that day
+      { ...input, ...(activeRun?.items.some((item) => item.drillId === input.drillId) ? { planRunId: activeRun.id } : {}), id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, completedAt: new Date().toISOString() },
       ...sessions,
     ];
     setSessions(next);
@@ -179,6 +187,11 @@ export default function App() {
     setCreatingDrill(false);
     setSelectedDrill(drill);
   };
+
+  const updatePlans = (next: RangePlan[]) => { setPlans(next); savePlans(next); };
+  const updateRuns = (next: PlanRun[]) => { setPlanRuns(next); savePlanRuns(next); };
+  const startRun = (plan: RangePlan) => updateRuns([...planRuns, { id: `run-${Date.now()}`, planId: plan.id, planName: plan.name, items: plan.items, startedAt: new Date().toISOString() }]);
+  const finishRun = (run: PlanRun) => updateRuns(planRuns.map((item) => (item.id === run.id ? { ...item, finishedAt: new Date().toISOString() } : item)));
 
   const deleteSession = (session: TrainingSession) => {
     Alert.alert('Delete result?', 'This removes the result from your history and progress charts.', [
@@ -213,6 +226,12 @@ export default function App() {
               <TrainHub
                 drills={drills}
                 sessions={sessions}
+                plans={plans}
+                planRuns={planRuns}
+                activeRun={activeRun}
+                onSavePlans={updatePlans}
+                onStartRun={startRun}
+                onFinishRun={finishRun}
                 onOpen={setSelectedDrill}
                 onCreate={() => setCreatingDrill(true)}
               />
@@ -229,6 +248,13 @@ export default function App() {
       <DrillDetail
         drill={selectedDrill}
         sessions={sessions}
+        rangeNote={(() => {
+          if (!activeRun || !selectedDrill) return undefined;
+          const planned = activeRun.items.filter((item) => item.drillId === selectedDrill.id).reduce((sum, item) => sum + item.iterations, 0);
+          if (!planned) return undefined;
+          const logged = sessions.filter((session) => session.planRunId === activeRun.id && session.drillId === selectedDrill.id).length;
+          return logged >= planned ? `Range day: all ${planned} planned ${planned === 1 ? 'run' : 'runs'} logged. Extra runs still count.` : `Range day: saving a result logs run ${logged + 1} of ${planned}.`;
+        })()}
         onSave={addSession}
         onClose={() => setSelectedDrill(undefined)}
         onLog={(drill) => {
@@ -303,11 +329,23 @@ function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
 function TrainHub({
   drills,
   sessions,
+  plans,
+  planRuns,
+  activeRun,
+  onSavePlans,
+  onStartRun,
+  onFinishRun,
   onOpen,
   onCreate,
 }: {
   drills: Drill[];
   sessions: TrainingSession[];
+  plans: RangePlan[];
+  planRuns: PlanRun[];
+  activeRun?: PlanRun;
+  onSavePlans: (plans: RangePlan[]) => void;
+  onStartRun: (plan: RangePlan) => void;
+  onFinishRun: (run: PlanRun) => void;
   onOpen: (drill: Drill) => void;
   onCreate: () => void;
 }) {
@@ -320,6 +358,12 @@ function TrainHub({
     { name: 'Skills', collection: 'Skill Builder', icon: 'school-outline', description: 'Vision, movement, recoil, transitions, and stage skills.' },
   ];
 
+  if (section === 'Range plans') {
+    return (
+      <RangePlans drills={drills} sessions={sessions} plans={plans} runs={planRuns} activeRun={activeRun} onSavePlans={onSavePlans}
+        onStart={onStartRun} onFinish={onFinishRun} onOpenDrill={onOpen} onBack={() => setSection(undefined)} />
+    );
+  }
   if (section) {
     const selected = sections.find((item) => item.name === section)!;
     const isSkills = section === 'Skills';
@@ -355,6 +399,18 @@ function TrainHub({
       <Text style={styles.pageTitle}>Train</Text>
       <Text style={styles.libraryIntro}>Select a collection to see its drills, standards and courses.</Text>
       <View style={styles.trainingSectionGrid}>
+        {/* Range plans (user, 2026-11-30): plan the day at home, run it at the range, get coaching and dry-fire homework after */}
+        <Pressable onPress={() => setSection('Range plans')} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
+          <Card style={[styles.trainingSectionCard, activeRun && styles.activePlanCard]}>
+            <View style={styles.homeDestinationIcon}><Ionicons color={colors.accent} name="map-outline" size={25} /></View>
+            <View style={styles.flexOne}>
+              <Text style={styles.homeDestinationTitle}>{activeRun ? 'Range day in progress' : 'Range plans'}</Text>
+              <Text style={styles.homeDestinationText}>{activeRun ? `${activeRun.planName || 'Range plan'}: tap to continue.` : 'Build your range day in order, run it at the range, then get coaching and dry-fire homework.'}</Text>
+              {activeRun ? null : <Text style={styles.trainingSectionCount}>{plans.length} {plans.length === 1 ? 'plan' : 'plans'}</Text>}
+            </View>
+            <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+          </Card>
+        </Pressable>
         {sections.map((item) => {
           const count = drills.filter((drill) => drill.collection === item.collection).length;
           return (
@@ -731,11 +787,13 @@ function penaltyText(session: TrainingSession) {
 function DrillDetail({
   drill,
   sessions,
+  rangeNote,
   onClose,
   onLog,
   onSave,
 }: {
   drill?: Drill;
+  rangeNote?: string;
   sessions: TrainingSession[];
   onClose: () => void;
   onLog: (drill: Drill) => void;
@@ -846,13 +904,15 @@ function DrillDetail({
       <SafeAreaView style={styles.modalPage}>
         <ScrollView contentContainerStyle={styles.modalContent} ref={scrollRef} showsVerticalScrollIndicator={false}>
           <View style={styles.modalHeader}>
-            <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+            <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             <View style={styles.detailPills}>
               <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
               {drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill)}</Pill> : null}
             </View>
           </View>
           {/* the info tiles were removed (user, 2026-11-27: every fact is on the page already); a classifier keeps its stage number here */}
+          {/* during a range day: which run of the plan the next saved result counts as */}
+          {rangeNote ? <View style={styles.rangeNote}><Ionicons color={colors.accent} name="map-outline" size={16} /><Text style={styles.rangeNoteText}>{rangeNote}</Text></View> : null}
           {isClassifier && drill.stageNumber ? <Eyebrow>Classifier {drill.stageNumber}</Eyebrow> : null}
           <Text style={styles.detailTitle}>{drill.name}</Text>
           {/* a classifier's stage number is in the line above the title, so the description does not repeat it */}
@@ -1084,7 +1144,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalHeader}>
               <View style={styles.modalHeaderText}><Eyebrow>{drill.name}</Eyebrow><Text style={styles.modalTitle}>Score a run</Text></View>
-              <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+              <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             </View>
             {isDrill ? (
               <>
@@ -1198,7 +1258,7 @@ function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onCl
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalHeader}>
               <View><Eyebrow>Make it yours</Eyebrow><Text style={styles.modalTitle}>Create a drill</Text></View>
-              <Pressable onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+              <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             </View>
             <Field autoFocus label="Drill name" onChangeText={setName} placeholder="My accuracy standard" value={name} />
             <Field label="Short description" multiline onChangeText={setDescription} placeholder="What skill does this drill develop?" value={description} />
@@ -1400,6 +1460,9 @@ const styles = StyleSheet.create({
   loading: { alignItems: 'center', flex: 1, gap: 14, justifyContent: 'center' },
   loadingText: { color: colors.muted, fontSize: 15 },
   screenContent: { paddingBottom: 32, paddingHorizontal: 18, paddingTop: 24 },
+  activePlanCard: { borderColor: colors.accent, borderWidth: 1.5 },
+  rangeNote: { alignItems: 'center', backgroundColor: colors.accentSoft, borderColor: colors.accent, borderRadius: 10, borderWidth: 1, flexDirection: 'row', gap: 8, marginBottom: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  rangeNoteText: { color: colors.accent, flex: 1, fontSize: 12, fontWeight: '800' },
   headerRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   headerTitleGroup: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   backButton: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, height: 36, justifyContent: 'center', width: 36 },

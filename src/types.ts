@@ -91,6 +91,8 @@ export type TrainingSession = {
   hitPattern?: import('./data/hitPatterns').HitDirection[];
   // every tapped hit of the run, in cm on the USPSA target (src/data/uspsaTarget.ts); all strings together
   tapHits?: import("./data/uspsaTarget").Tap[];
+  // the range day (a run of a range plan) this result was saved in (user, 2026-11-30)
+  planRunId?: string;
   stageResults?: Array<{
     stage: number;
     timeSeconds: number;
@@ -108,3 +110,9 @@ export type TrainingSession = {
 export type SkillRep = { variant?: string; faults: string[]; seconds?: number };
 
 export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;
+
+// Range plans (user, 2026-11-30): an ordered list of entries, each run a chosen number of times at the range.
+export type RangePlanItem = { drillId: string; iterations: number };
+export type RangePlan = { id: string; name: string; items: RangePlanItem[]; updatedAt: string };
+// One range day: the plan as it was started (a copy, so later edits to the plan do not change it), when it started and finished.
+export type PlanRun = { id: string; planId: string; planName: string; items: RangePlanItem[]; startedAt: string; finishedAt?: string };
