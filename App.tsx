@@ -805,13 +805,17 @@ function DrillDetail({
   const [scoreView, setScoreView] = useState<ScoreFocus | number[] | 'all'>();
   // after Enter, the next string's (or stage's) course of fire is scrolled to the middle of the screen (user, 2026-11-28)
   const scrollRef = useRef<ScrollView>(null);
-  const unitLayouts = useRef<Record<number, { y: number; height: number }>>({});
+  const unitLayouts = useRef<Record<number, { y: number; height: number; inProcedure?: boolean }>>({});
+  // a classifier's procedure tile: where it starts, so a string inside it can be scrolled to
+  const procedureTop = useRef(0);
   const [scrollToUnit, setScrollToUnit] = useState<number>();
   useEffect(() => { setTraining(undefined); setScoreView(undefined); unitLayouts.current = {}; }, [drill?.id]);
   useEffect(() => {
     if (scrollToUnit === undefined) return;
     const layout = unitLayouts.current[scrollToUnit];
-    if (layout) scrollRef.current?.scrollTo({ y: Math.max(0, layout.y - (Dimensions.get('window').height - layout.height) / 2), animated: true });
+    // a classifier's strings sit inside the procedure tile: add where the tile starts (measured after its rows)
+    const top = layout ? layout.y + (layout.inProcedure ? procedureTop.current : 0) : 0;
+    if (layout) scrollRef.current?.scrollTo({ y: Math.max(0, top - (Dimensions.get('window').height - layout.height) / 2), animated: true });
     setScrollToUnit(undefined);
   }, [scrollToUnit]);
   if (!drill) return null;
@@ -836,8 +840,9 @@ function DrillDetail({
   const parTime = ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one', 'imported-candle-challenge'].includes(drill.id);
   const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id));
   // standards and assessments: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
-  const perString = hasScorecard && (drill.collection === 'Standard' || drill.collection === 'Assessment');
   const stringCount = pairedCourse?.strings.length ?? 0;
+  // classifiers with more than one string score the same way (user, 2026-11-30); a single-string classifier keeps Score a run
+  const perString = hasScorecard && (drill.collection === 'Standard' || drill.collection === 'Assessment' || (isClassifier && stringCount > 1));
   // the units scored one page at a time: a string each, or a stage of several runs (P1T)
   const stageGroups = perString ? scoreGroupsFor(drill.id) : undefined;
   const units = !perString || !pairedCourse ? [] : stageGroups ?? pairedCourse.strings.map((string, index) => ({ title: string.title, strings: [index] }));
@@ -931,6 +936,7 @@ function DrillDetail({
               {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
               <SectionTitle title={pairedCourse ? 'Stage procedure & loadout' : 'Stage procedure'} />
               {/* Start position and course of fire share one tile; the scorecard follows below the Scoring card. */}
+              <View onLayout={(event) => { procedureTop.current = event.nativeEvent.layout.y; }}>
               <Card style={styles.procedureCard}>
                 {drill.startPosition ? (
                   <View style={styles.stringCourseContent}>
@@ -938,16 +944,29 @@ function DrillDetail({
                     <Text style={styles.courseText}>{drill.startPosition}</Text>
                   </View>
                 ) : null}
-                {pairedCourse ? pairedCourse.strings.map((string, index) => (
-                  <View key={`${string.title}-${index}`} style={[styles.procedureString, (index > 0 || drill.startPosition) && styles.procedureDivider]}>
-                    <View style={styles.stringCourseContent}>
-                      <Text style={styles.stringTitle}>{string.title}</Text>
-                      <Text style={styles.courseText}>{string.instructions}</Text>
+                {pairedCourse ? pairedCourse.strings.map((string, index) => {
+                  // multi-string classifiers (user, 2026-11-30): each string has its own Score string N button, Entered / Next as on standards
+                  const done = perString && entered[index];
+                  const isNext = perString && index === nextUnit;
+                  return (
+                    <View key={`${string.title}-${index}`} onLayout={(event) => { unitLayouts.current[index] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height, inProcedure: true }; }} style={[styles.procedureStringBlock, (index > 0 || drill.startPosition) && styles.procedureDivider]}>
+                      <View style={styles.procedureString}>
+                        <View style={styles.stringCourseContent}>
+                          <View style={styles.unitTitleRow}>
+                            <Text style={styles.stringTitle}>{string.title}</Text>
+                            {done ? <Text style={styles.enteredTag}>✓ Entered</Text> : isNext ? <Text style={styles.nextTag}>Next</Text> : null}
+                          </View>
+                          <Text style={styles.courseText}>{string.instructions}</Text>
+                        </View>
+                        <CompactMagazineLoadout group={string.loadout} />
+                      </View>
+                      {perString ? (done ? <SecondaryButton label={`Edit string ${index + 1}`} onPress={() => setScoreView(index)} /> : <PrimaryButton label={`Score string ${index + 1}`} onPress={() => setScoreView(index)} />) : null}
                     </View>
-                    <CompactMagazineLoadout group={string.loadout} />
-                  </View>
-                )) : <Text style={styles.courseText}>{drill.courseOfFire}</Text>}
+                  );
+                }) : <Text style={styles.courseText}>{drill.courseOfFire}</Text>}
               </Card>
+              </View>
+              {perString && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
               <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
               {/* the scorecard and classification open from a button (user, 2026-11-28) */}
               {scoreButton}
@@ -1461,6 +1480,7 @@ const styles = StyleSheet.create({
   loadingText: { color: colors.muted, fontSize: 15 },
   screenContent: { paddingBottom: 32, paddingHorizontal: 18, paddingTop: 24 },
   activePlanCard: { borderColor: colors.accent, borderWidth: 1.5 },
+  procedureStringBlock: { gap: 10 },
   rangeNote: { alignItems: 'center', backgroundColor: colors.accentSoft, borderColor: colors.accent, borderRadius: 10, borderWidth: 1, flexDirection: 'row', gap: 8, marginBottom: 10, paddingHorizontal: 12, paddingVertical: 8 },
   rangeNoteText: { color: colors.accent, flex: 1, fontSize: 12, fontWeight: '800' },
   headerRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
