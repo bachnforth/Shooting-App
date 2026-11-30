@@ -6,9 +6,10 @@
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
-- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 364).
+- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 365).
+- 2026-11-30: Candle Challenge standard built and in review (`[~]`; details in QC_TRACKER.md). Work branch: `claude/beautiful-dijkstra-72qbhk`.
 - Pending requests the user set aside on 2026-11-30 (ask before starting): How to log wording on Transition Exit / Entry; Distance Changeup
-  as a Skills session; Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4); a Candle Challenge standard (user's screenshot);
+  as a Skills session; Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4);
   tap-on-target hit-pattern logging.
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)
