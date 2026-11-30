@@ -1,14 +1,14 @@
 # Current state (2026-11-30): read this first
 - **Branch: `main`** holds all the work (updated 2026-11-30 from `claude/chuting-depot-skills-iwuhh5`, which includes the other session's
   `claude/99-series-classifiers-hs50ib`). Start new work from `main`.
-- **All 63 classifiers are approved**; 91 items approved in total (see `HANDOVER.md`). Do not resume at 23-01: that note was main's old
+- **All 63 classifiers are approved**; 90 items approved in total (see `HANDOVER.md`). Do not resume at 23-01: that note was main's old
   state from 2026-11-11.
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
-- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 364).
-- Pending requests the user set aside on 2026-11-30 (ask before starting): Distance Changeup
-  as a Skills session; Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4); a Candle Challenge standard (user's screenshot);
+- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 368).
+- 2026-11-30: Distance Changeup moved from Drills to Skills as a session (in review); Transition Exit / Entry How to log shows the Train buttons in amber ovals.
+- Pending requests the user set aside on 2026-11-30 (ask before starting): Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4); a Candle Challenge standard (user's screenshot);
   tap-on-target hit-pattern logging.
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)

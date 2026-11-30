@@ -59,7 +59,6 @@ const classifierGroupings = ['Series', 'Movement', 'Target count'] as const;
 const interactiveTrexAssessments = [
   // skill builders use the shared hit-factor scorecard (user, 2026-11-25)
   'skill-accelerator',
-  'skill-distance-changeup',
   'skill-mxad',
   'skill-track-a-zone',
   'imported-xa-cqb',
@@ -253,7 +252,7 @@ function LogText({ text }: { text: string }) {
     <View>
       {text.split('\n').map((line, lineIndex) => (
         <View key={lineIndex} style={styles.logLine}>
-          {line.split(/(Train \w+)/).flatMap((part, partIndex) => /^Train \w+$/.test(part)
+          {line.split(/(Train \w+|Start a session(?= below))/).flatMap((part, partIndex) => /^(Train \w+|Start a session)$/.test(part)
             ? [<View key={`p${partIndex}`} style={styles.logPill}><Text style={styles.logPillText}>{part}</Text></View>]
             : part.split(/(?<= )/).filter(Boolean).map((word, wordIndex) => <Text key={`${partIndex}-${wordIndex}`} style={styles.courseText}>{word.replace(/^ /, '\u00a0').replace(/ $/, '\u00a0')}</Text>))}
         </View>
@@ -931,7 +930,9 @@ function DrillDetail({
                   );
                 }) : pairedCourse.strings.map((string, index) => {
                   // Skills drills: each part's card has its own Train button (user, 2026-11-27)
-                  const trainable = sessionConfig?.variants?.some((item) => item.name === string.title);
+                  // a drill without parts has one session button, inside its course card like the Train buttons (user, 2026-11-30)
+                  const single = Boolean(sessionConfig && !sessionConfig.variants && pairedCourse.strings.length === 1);
+                  const trainable = single || sessionConfig?.variants?.some((item) => item.name === string.title);
                   const content = (
                     <>
                       <View style={styles.stringCourseContent}>
@@ -944,13 +945,13 @@ function DrillDetail({
                   return trainable ? (
                     <Card key={`${string.title}-${index}`} style={styles.trainCard}>
                       <View style={styles.trainCardRow}>{content}</View>
-                      <PrimaryButton label={`Train ${string.title}`} onPress={() => setTraining(string.title)} />
+                      <PrimaryButton label={single ? 'Start a session' : `Train ${string.title}`} onPress={() => setTraining(single ? '' : string.title)} />
                     </Card>
                   ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;
                 })}
               {/* only needed when the Results page was closed without saving a complete run */}
               {perString && stringCount > 1 && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
-              {sessionConfig && !sessionConfig.variants ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
+              {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
               {scoreButton}
             </>
           ) : (
