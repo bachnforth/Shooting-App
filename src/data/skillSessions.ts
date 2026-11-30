@@ -75,8 +75,8 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         tryThis: ['Turn down the brightness of your dot or fiber until it no longer pulls your focus off the far target.'],
       },
       {
-        id: 'close-dragged', label: 'Dragged on/off a close target', chip: 'Dragged on/off', group: 'Close targets (5 yd)',
-        tryThis: ['You hit where you look: keep your attention in the center of each close target until you are done shooting it.', 'Leave the target only after the last shot on it has broken.'],
+        id: 'dragged', label: 'Dragged on/off a target', chip: 'Dragged on/off', group: 'Any target',
+        tryThis: ['You hit where you look: keep your attention in the center of each target until you are done shooting it.', 'Leave the target only after the last shot on it has broken. The close targets tempt this most.'],
       },
     ],
   },
