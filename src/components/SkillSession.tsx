@@ -32,6 +32,16 @@ function Coaching({ fault, count, of }: { fault: SkillFault; count: number; of: 
   );
 }
 
+// mistake buttons grouped by the target they apply to, in the order the groups first appear
+function groupsOf(faults: SkillFault[]) {
+  const groups: Array<{ group?: string; faults: SkillFault[] }> = [];
+  faults.forEach((fault) => {
+    const existing = groups.find((item) => item.group === fault.group);
+    if (existing) existing.faults.push(fault); else groups.push({ group: fault.group, faults: [fault] });
+  });
+  return groups;
+}
+
 const average = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : undefined;
 
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens a full-screen session log for that part of the drill.
@@ -58,7 +68,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   const [showCoaching, setShowCoaching] = useState(false);
   useEffect(() => { setReps([]); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); }, [drill.id]);
 
-  const timedLabel = config.variants?.find((item) => item.name === variant)?.timed;
+  const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const timedVariant = config.variants?.find((item) => item.timed)?.name;
   const options = faultsFor(config, variant);
   const clean = reps.filter((rep) => rep.faults.length === 0).length;
@@ -91,16 +101,21 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
             ))}
           </View>
         ) : null}
-        <View style={styles.chips}>
-          {options.map((fault) => {
-            const active = picked.includes(fault.id);
-            return (
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={fault.id} onPress={() => toggle(fault.id)} style={[styles.chip, active && styles.chipActive]}>
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{fault.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {groupsOf(options).map(({ group, faults }) => (
+          <View key={group ?? 'all'} style={styles.group}>
+            {group ? <Text style={styles.heading}>{group}</Text> : null}
+            <View style={styles.chips}>
+              {faults.map((fault) => {
+                const active = picked.includes(fault.id);
+                return (
+                  <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={fault.id} onPress={() => toggle(fault.id)} style={[styles.chip, active && styles.chipActive]}>
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{fault.chip ?? fault.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ))}
         {timedLabel ? <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={setTime} placeholder="0.00" value={time} />
           : timedVariant && !lockedVariant ? <Text style={styles.muted}>{timedVariant} reps can be timed: choose {timedVariant} to enter a time.</Text> : null}
         <PrimaryButton label={picked.length ? `Add rep (${picked.length} ${picked.length === 1 ? 'mistake' : 'mistakes'})` : 'Add clean rep'} onPress={addRep} />
@@ -150,7 +165,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
   if (!recent.length) return null;
   const reps = recent.flatMap((session) => session.reps!);
   const counts = countFaults(config, reps);
-  const timedName = config.variants?.find((item) => item.timed)?.name;
+  const timedName = config.variants?.find((item) => item.timed)?.name ?? (config.timed ? 'Run' : undefined);
   const times = recent.map((session) => average(session.reps!.filter((rep) => rep.seconds).map((rep) => rep.seconds!))).filter((value): value is number => value !== undefined);
   return (
     <Card style={styles.trendCard}>
@@ -178,6 +193,7 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 18, fontWeight: '900' },
   muted: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   row: { flexDirection: 'row', gap: 8 },
+  group: { gap: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 12, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },

@@ -1,24 +1,26 @@
 # Current state (2026-11-30): read this first
-- **Branch: `main`** holds all the work (updated 2026-11-30 from `claude/chuting-depot-skills-iwuhh5`, which includes the other session's
-  `claude/99-series-classifiers-hs50ib`, and later that day from `claude/beautiful-dijkstra-72qbhk`, the Candle Challenge work). Start new work from `main`.
-- **All 63 classifiers are approved**; 93 items approved in total (see `HANDOVER.md`). Do not resume at 23-01: that note was main's old
+- **Branch for review: `claude/sharp-darwin-z1gr2n`** holds all the work (2026-12-01): it merged `claude/beautiful-dijkstra-72qbhk`
+  (Candle Challenge plus the `claude/stoic-allen-516kdq` work below). `main` stops at the Candle Challenge merge (111df09); bring it up when the user asks.
+- **All 63 classifiers are approved**; 92 items approved in total (see `HANDOVER.md`). Do not resume at 23-01: that note was main's old
   state from 2026-11-11.
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
-- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 365).
-- 2026-11-30: **Transition Exit / Entry approved** (Skills session pattern approved; other Skills drills may now be built on it).
-- 2026-11-30: **Candle Challenge approved** (`[x]` in QC_TRACKER.md, listed in HANDOVER.md).
+- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 376).
+- 2026-11-30: **Candle Challenge approved** and **Transition Exit / Entry approved** (Skills session pattern approved; its How to log kept as on v376).
 - 2026-11-30: Norstar Tier 1 results now say "Strings passed" (presentation only, user asked; approval unaffected).
-- Pending requests the user set aside on 2026-11-30 (ask before starting; How to log wording done: kept as is): Distance Changeup
-  as a Skills session; Chuting Depot printable scoring zones (A6, A4, 3x5, 4x4);
-  tap-on-target hit-pattern logging.
+- 2026-11-30 (branch `claude/stoic-allen-516kdq`, merged with main's Candle Challenge work): Chuting Depot printable scoring zones added and
+  branded (J3 3×5, P1T 4×4, Norstar A6 & A4; tools/printables/scoring_zones.py; in review). Distance Changeup moved from Drills to Skills
+  as a session (in review).
+- Classifiers with more than one string (13) score string by string like the standards (2026-11-30, in review).
+- Range plans (2026-11-30, in review): Train > Range plans; src/components/RangePlans.tsx, src/coaching.ts, src/data/dryFire.ts; results saved during a range day carry planRunId.
+- Tap-on-target hit logging (2026-11-30, in review): every A/C/D/M scorecard; zones from the rulebook's Appendix B1 (saved in assets/resources/USPSA/), in src/data/uspsaTargetZones.json.
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)
 
 ## Paste this into a new chat
 
-> Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch main.
+> Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/beautiful-dijkstra-72qbhk.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. Classifiers, Standards, Assessments and Drills (cold starts
 > included) are done; the only section left is Skills (19 skill builders). Keep the app uniform, intuitive, simple and practical.
 

@@ -16,15 +16,29 @@ String 2 - Entry:
 2. On the signal, move the gun to the other target.
 3. Get an appropriate sight picture and fire 1 round.
 
-Scoring: • Tap Train Exit or Train Entry to start a session
+Scoring: • Tap Train Exit or Train Entry below to start a session
 • Log each rep as clean, or select the applicable mistake(s)
-• Entry reps: enter the time from the signal to the shot
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 10, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [
       { magazines: [{ label: 'Magazine', rounds: 1 }] },
       { magazines: [{ label: 'Magazine', rounds: 1 }] },
     ],
+  },
+  {
+    // Moved from Drills (hit factor) to Skills as a session (user, 2026-11-30); text from pp. 109-110
+    id: 'skill-distance-changeup', name: 'Distance Changeup', category: 'Accuracy', skillArea: 'Accuracy',
+    description: 'Get used to "changing gears" between different target types.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each target.
+3. Change the target order between reps: left to right, right to left, near to far, or far to near.
+
+Scoring: • Tap Start a session below
+• Log each rep as clean, or select the applicable mistake(s)
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 15, rounds: 6, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
     id: 'skill-moving-targets', name: 'Moving Targets', category: 'Accuracy', skillArea: 'Vision',
@@ -109,18 +123,6 @@ Scoring: HIT FACTOR
 • Hit factor: total points divided by raw time`,
     distanceYards: 25, rounds: 12, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', source,
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
-  },
-  {
-    id: 'skill-distance-changeup', name: 'Distance Changeup', category: 'Accuracy',
-    description: 'Get used to "changing gears" between different target types.',
-    courseOfFire: `String 1:
-1. Start with the handgun holstered.
-2. On the signal, draw and fire 2 rounds at each target.
-
-Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time`,
-    distanceYards: 15, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', source,
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
     id: 'skill-mxad', name: 'MXAD (Matt Xray Alpha Drill)', category: 'Speed',

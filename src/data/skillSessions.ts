@@ -4,7 +4,12 @@
 
 export type SkillFault = {
   id: string;
+  // full name, used in the rep list and Common mistakes
   label: string;
+  // shorter name on its button when it sits under a group heading
+  chip?: string;
+  // the target (or part of the drill) it applies to; buttons are grouped under it (user, 2026-11-30: offer mistakes only where they apply)
+  group?: string;
   // only offered for these variants (e.g. Exit or Entry); every variant when left out
   variants?: string[];
   // what the book says to do about it
@@ -14,6 +19,8 @@ export type SkillFault = {
 export type SkillSessionConfig = {
   // rep types the drill alternates between; `timed` asks for an optional time with that label
   variants?: Array<{ name: string; timed?: string }>;
+  // a drill without parts can ask for an optional time on every rep, with this label
+  timed?: string;
   faults: SkillFault[];
 };
 
@@ -45,6 +52,31 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       {
         id: 'tense', label: 'Tense shoulders',
         tryThis: ['Relax your back and shoulders as much as you can; it makes the transitions more exact.'],
+      },
+    ],
+  },  // pp. 109-110 (cues, corrections and tips)
+  'skill-distance-changeup': {
+    timed: 'Time (seconds)',
+    faults: [
+      {
+        id: 'far-off', label: 'Far target hits off', chip: 'Hits off', group: 'Far target (15 yd)',
+        tryThis: ['Take your time in a hurry: shoot quickly, but do not rush; aim carefully, but do not waste time.', 'Watch your sights on the far target. Discipline on that target is the main point of the drill.'],
+      },
+      {
+        id: 'far-rushed', label: 'Rushed the far shots', chip: 'Rushed the shots', group: 'Far target (15 yd)',
+        tryThis: ['Get two distinct sight pictures on the far target, one for each shot.', 'Confirm each shot before you fire the next one.'],
+      },
+      {
+        id: 'far-pushed', label: 'Pushed the gun off the far target', chip: 'Pushed the gun off', group: 'Far target (15 yd)',
+        tryThis: ['Switch your attention to your firing hand so it does not push the gun off the target as you press.'],
+      },
+      {
+        id: 'far-dot', label: 'Eyes stuck on the dot / fiber', chip: 'Eyes stuck on the dot / fiber', group: 'Far target (15 yd)',
+        tryThis: ['Turn down the brightness of your dot or fiber until it no longer pulls your focus off the far target.'],
+      },
+      {
+        id: 'dragged', label: 'Dragged on/off a target', chip: 'Dragged on/off', group: 'Any target',
+        tryThis: ['You hit where you look: keep your attention in the center of each target until you are done shooting it.', 'Leave the target only after the last shot on it has broken. The close targets tempt this most.'],
       },
     ],
   },

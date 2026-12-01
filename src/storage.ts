@@ -1,10 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { Drill, TrainingSession } from './types';
+import { Drill, PlanRun, RangePlan, TrainingSession } from './types';
 
 const SESSION_KEY = '@shooting-progress/sessions-v1';
 const CUSTOM_DRILL_KEY = '@shooting-progress/custom-drills-v1';
 const CLASSIFIER_HHF_KEY = '@shooting-progress/classifier-hhf-v1';
+const PLAN_KEY = '@shooting-progress/range-plans-v1';
+const PLAN_RUN_KEY = '@shooting-progress/plan-runs-v1';
 
 // powerFactor is remembered per division (e.g. Limited major, Carry Optics minor).
 export type ClassifierHhfStore = { division?: string; hhf: Record<string, string>; powerFactor?: Record<string, 'Major' | 'Minor'>; skillPowerFactor?: 'Major' | 'Minor'; shootingHand?: 'Right' | 'Left' };
@@ -27,3 +29,7 @@ export const saveCustomDrills = (drills: Drill[]) =>
 export const loadClassifierHhf = () => readJson<ClassifierHhfStore>(CLASSIFIER_HHF_KEY, { hhf: {} });
 export const saveClassifierHhf = (store: ClassifierHhfStore) =>
   AsyncStorage.setItem(CLASSIFIER_HHF_KEY, JSON.stringify(store)).catch(() => undefined);
+export const loadPlans = () => readJson<RangePlan[]>(PLAN_KEY, []);
+export const savePlans = (plans: RangePlan[]) => AsyncStorage.setItem(PLAN_KEY, JSON.stringify(plans)).catch(() => undefined);
+export const loadPlanRuns = () => readJson<PlanRun[]>(PLAN_RUN_KEY, []);
+export const savePlanRuns = (runs: PlanRun[]) => AsyncStorage.setItem(PLAN_RUN_KEY, JSON.stringify(runs)).catch(() => undefined);

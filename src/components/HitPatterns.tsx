@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { GestureResponderEvent, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { HitDirection, hitAdvice, hitAdviceNote, hitGrid, hitLabels, ShootingHand } from '../data/hitPatterns';
+import { countZones, Tap, targetZones, zoneOf } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
@@ -9,27 +10,64 @@ import { TrainingSession } from '../types';
 import { Card, Pill, SecondaryButton } from './Ui';
 
 const RECENT = 10;
+const RECENT_TAPPED = 5;
 
-// Where the C, D and M hits went, tapped on a 3 x 3 grid as seen on the target (several areas may apply).
-export function HitPatternPicker({ value, onChange }: { value: HitDirection[]; onChange: (next: HitDirection[]) => void }) {
-  const toggle = (direction: HitDirection) => {
-    if (direction === 'scattered') { onChange(value.includes('scattered') ? [] : ['scattered']); return; }
-    const rest = value.filter((item) => item !== 'scattered');
-    onChange(rest.includes(direction) ? rest.filter((item) => item !== direction) : [...rest, direction]);
+// Tap-on-target scoring (user, 2026-11-30, replaces the 3 x 3 grid): tap where each shot hit on a USPSA target, outside it for a miss.
+// Each tap is scored by its zone; the A, C, D and M boxes fill in from the taps. All the targets of a string share one picture.
+const TARGET_W = 190; // px on screen
+const PX = TARGET_W / targetZones.width; // px per cm
+const TARGET_H = targetZones.height * PX;
+const GUTTER = 26; // tappable border around the target for misses
+const tapTarget = require('../../assets/ui/uspsa-tap-target.png');
+
+export function TargetTapPad({ taps, rounds, onChange }: { taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void }) {
+  const counts = countZones(taps);
+  const full = taps.length >= rounds;
+  const frame = useRef<View>(null);
+  const add = (event: GestureResponderEvent) => {
+    if (full) return;
+    const { pageX, pageY, locationX, locationY } = event.nativeEvent;
+    const place = (lx: number, ly: number) => onChange([...taps, { x: Math.round(((lx - GUTTER) / PX) * 10) / 10, y: Math.round(((ly - GUTTER) / PX) * 10) / 10 }]);
+    // the tap's position inside the frame: measured from the page position (reliable on the web and on phones), else locationX/Y
+    if (frame.current && Number.isFinite(pageX)) frame.current.measure((_x, _y, _w, _h, left, top) => place(pageX - left, pageY - top));
+    else place(locationX, locationY);
   };
   return (
-    <View style={styles.block}>
-      <Text style={styles.prompt}>Where did your C, D and M hits go? Tap each area that applies, as you see it on the target.</Text>
-      <View style={styles.grid}>
-        {hitGrid.map((direction) => {
-          const active = value.includes(direction);
-          return (
-            <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={direction} onPress={() => toggle(direction)} style={[styles.cell, active && styles.cellActive]}>
-              <Text style={[styles.cellText, active && styles.cellTextActive]}>{hitLabels[direction]}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+    <View style={styles.tapBlock}>
+      <Text style={styles.prompt}>Tap where each shot hit. Tap outside the target for a miss. The score boxes fill in from your taps.</Text>
+      <Pressable accessibilityLabel="Target: tap where a shot hit" onPress={add} ref={frame} style={styles.tapFrame}>
+        <View pointerEvents="none" style={styles.tapInner}>
+          <Image source={tapTarget} style={{ height: TARGET_H, left: GUTTER, position: 'absolute', top: GUTTER, width: TARGET_W }} />
+          {taps.map((tap, index) => {
+            const miss = zoneOf(tap) === 'm';
+            return (
+              <View key={index} style={[styles.dot, miss && styles.dotMiss, { left: GUTTER + tap.x * PX - 8, top: GUTTER + tap.y * PX - 8 }]}>
+                <Text style={styles.dotText}>{index + 1}</Text>
+              </View>
+            );
+          })}
+        </View>
+      </Pressable>
+      <Text style={[styles.summary, full && styles.summaryDone]}>{taps.length} of {rounds} marked · A {counts.a} · C {counts.c} · D {counts.d} · M {counts.m}</Text>
+      {taps.length ? (
+        <View style={styles.buttonRow}>
+          <Pressable onPress={() => onChange(taps.slice(0, -1))}><Text style={styles.link}>Undo last</Text></Pressable>
+          <Pressable onPress={() => onChange([])}><Text style={styles.link}>Clear all</Text></Pressable>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// The hits of recent runs drawn on one target, faint, so a drift shows at a glance.
+function RecentHits({ taps }: { taps: Tap[] }) {
+  const scale = 150 / targetZones.width;
+  return (
+    <View style={[styles.recentFrame, { height: targetZones.height * scale + 24, width: 150 + 24 }]}>
+      <Image source={tapTarget} style={{ height: targetZones.height * scale, left: 12, position: 'absolute', top: 12, width: 150 }} />
+      {taps.map((tap, index) => (
+        <View key={index} style={[styles.recentDot, zoneOf(tap) === 'm' && styles.dotMiss, { left: 12 + Math.max(-11, Math.min(targetZones.width + 11 / scale, tap.x)) * scale - 3, top: 12 + Math.max(-11 / scale, Math.min(targetZones.height + 11 / scale, tap.y)) * scale - 3 }]} />
+      ))}
     </View>
   );
 }
@@ -53,7 +91,7 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
   );
 }
 
-// "Hit patterns" on a skill builder's page: how often each area was marked over the recent runs, and for the most common one the
+// "Hit patterns" on a scored page: how often each area was marked over the recent runs, and for the most common one the
 // usual causes and what to try.
 export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
@@ -63,17 +101,25 @@ export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
     loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, shootingHand: next }));
   };
 
-  const tagged = sessions.filter((session) => session.hitPattern?.length)
+  const tagged = sessions.filter((session) => session.hitPattern?.length || session.tapHits?.length)
     .sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-RECENT);
   if (!tagged.length) return null;
-  const counts = Object.fromEntries(hitGrid.map((direction) => [direction, tagged.filter((session) => session.hitPattern!.includes(direction)).length])) as Record<HitDirection, number>;
+  // every tapped hit of the last few tapped runs
+  const recentTaps = sessions.filter((session) => session.tapHits?.length).sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-RECENT_TAPPED).flatMap((session) => session.tapHits!);
+  const counts = Object.fromEntries(hitGrid.map((direction) => [direction, tagged.filter((session) => session.hitPattern?.includes(direction)).length])) as Record<HitDirection, number>;
   const most = Math.max(...Object.values(counts));
   const top = hitGrid.filter((direction) => counts[direction] === most);
 
   return (
     <Card style={styles.card}>
       <Text style={styles.title}>Hit patterns</Text>
-      <Text style={styles.muted}>Where your C, D and M hits went in your last {tagged.length === 1 ? 'marked run' : `${tagged.length} marked runs`}.</Text>
+      {recentTaps.length ? (
+        <>
+          <Text style={styles.muted}>Your hits in your last {Math.min(RECENT_TAPPED, sessions.filter((session) => session.tapHits?.length).length) === 1 ? 'tapped run' : `${Math.min(RECENT_TAPPED, sessions.filter((session) => session.tapHits?.length).length)} tapped runs`}.</Text>
+          <RecentHits taps={recentTaps} />
+        </>
+      ) : null}
+      <Text style={styles.muted}>Where your C, D and M hits went in your last {tagged.length === 1 ? 'run' : `${tagged.length} runs`}.</Text>
       <View style={styles.grid}>
         {hitGrid.map((direction) => {
           const share = counts[direction] / tagged.length;
@@ -86,9 +132,9 @@ export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
         })}
       </View>
       <Text style={styles.summary}>
-        Most common: {top.map((direction) => hitLabels[direction]).join(', ')}, in {most} of {tagged.length} {tagged.length === 1 ? 'run' : 'runs'}.
+        {most ? `Most common: ${top.map((direction) => hitLabels[direction]).join(', ')}, in ${most} of ${tagged.length} ${tagged.length === 1 ? 'run' : 'runs'}.` : 'Every tapped hit was an A. No pattern to fix.'}
       </Text>
-      {top.map((direction) => {
+      {(most ? top : []).map((direction) => {
         const advice = hitAdvice(direction, hand);
         return (
           <View key={direction} style={styles.adviceBlock}>
@@ -133,5 +179,14 @@ const styles = StyleSheet.create({
   adviceTitle: { color: colors.text, fontSize: 13, fontWeight: '900', marginTop: 4 },
   heading: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 6, textTransform: 'uppercase' },
   line: { color: colors.text, fontSize: 12, lineHeight: 18 },
+  tapBlock: { gap: 8 },
+  tapFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderColor: colors.border, borderRadius: 12, borderWidth: 1, height: TARGET_H + 2 * GUTTER, width: TARGET_W + 2 * GUTTER },
+  tapInner: { height: '100%', width: '100%' },
+  dot: { alignItems: 'center', backgroundColor: colors.accent, borderColor: '#101714', borderRadius: 8, borderWidth: 1.5, height: 16, justifyContent: 'center', position: 'absolute', width: 16 },
+  dotMiss: { backgroundColor: colors.danger },
+  dotText: { color: '#101714', fontSize: 8, fontWeight: '900' },
+  summaryDone: { color: colors.accent },
+  recentFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderRadius: 10 },
+  recentDot: { backgroundColor: colors.accent, borderColor: '#101714', borderRadius: 3, borderWidth: 0.5, height: 6, opacity: 0.85, position: 'absolute', width: 6 },
   handRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
 });
