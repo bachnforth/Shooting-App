@@ -22,7 +22,12 @@ export type SkillSessionConfig = {
   // a drill without parts can ask for an optional time on every rep, with this label
   timed?: string;
   faults: SkillFault[];
+  // what to try when reps were not clean and no mistake was picked (the drill's general correction, when the book gives one)
+  unexplained?: string[];
 };
+
+// A rep's result: the shooter's Clean / Not clean call, or, for reps saved before that switch existed, no mistake picked.
+export const repIsClean = (rep: { clean?: boolean; faults: string[] }) => rep.clean ?? rep.faults.length === 0;
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
@@ -57,11 +62,9 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },  // pp. 109-110 (cues, corrections and tips)
   'skill-distance-changeup': {
     timed: 'Time (seconds)',
+    // "Hits off" was a result, not a mistake (user, 2026-12-03); the book's general correction now answers not-clean reps with no mistake picked
+    unexplained: ['Watch your sights on the far target. Discipline on that target is the main point of the drill.', 'Take your time in a hurry: shoot quickly, but do not rush; aim carefully, but do not waste time.'],
     faults: [
-      {
-        id: 'far-off', label: 'Far target hits off', chip: 'Hits off', group: 'Far target (15 yd)',
-        tryThis: ['Take your time in a hurry: shoot quickly, but do not rush; aim carefully, but do not waste time.', 'Watch your sights on the far target. Discipline on that target is the main point of the drill.'],
-      },
       {
         id: 'far-rushed', label: 'Rushed the far shots', chip: 'Rushed the shots', group: 'Far target (15 yd)',
         tryThis: ['Get two distinct sight pictures on the far target, one for each shot.', 'Confirm each shot before you fire the next one.'],

@@ -3,7 +3,7 @@
 import { sessionMetric } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { hitAdvice, HitDirection, hitLabels, ShootingHand } from './data/hitPatterns';
-import { skillSessionConfigs } from './data/skillSessions';
+import { repIsClean, skillSessionConfigs } from './data/skillSessions';
 import { patternOf } from './data/uspsaTarget';
 import { Drill, PlanRun, RangePlanItem, TrainingSession } from './types';
 
@@ -31,7 +31,7 @@ export function resultsByItem(run: PlanRun, sessions: TrainingSession[]) {
 // Mistake buttons on Skills sessions, mapped to what dry fire should work on.
 const faultFocus: Record<string, CoachFocus[]> = {
   overswing: ['transitions', 'tension'], underswing: ['transitions'], dragged: ['transitions', 'sights'], early: ['sights', 'calling'],
-  sight: ['sights'], tense: ['tension'], 'far-off': ['precision', 'sights'], 'far-rushed': ['precision', 'calling'], 'far-pushed': ['trigger'],
+  sight: ['sights'], tense: ['tension'], 'far-rushed': ['precision', 'calling'], 'far-pushed': ['trigger'],
   'far-dot': ['sights'],
 };
 
@@ -120,10 +120,12 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   if (reps.length) {
     const counts = new Map<string, { label: string; count: number }>();
     reps.forEach(({ rep, drillId }) => rep.faults.forEach((id) => {
-      const label = skillSessionConfigs[drillId]?.faults.find((fault) => fault.id === id)?.label ?? id;
+      // a mistake no longer offered (Distance Changeup's "Hits off", retired 2026-12-03) is left out
+      const label = skillSessionConfigs[drillId]?.faults.find((fault) => fault.id === id)?.label;
+      if (!label) return;
       counts.set(id, { label, count: (counts.get(id)?.count ?? 0) + 1 });
     }));
-    const clean = reps.filter(({ rep }) => !rep.faults.length).length;
+    const clean = reps.filter(({ rep }) => repIsClean(rep)).length;
     const top = [...counts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
     if (top && top[1].count >= 2) findings.push({ tone: 'work', weight: 3, title: `Most common mistake: ${top[1].label}`, detail: `In ${top[1].count} of ${reps.length} reps (${clean} clean).`, focus: faultFocus[top[0]] ?? ['consistency'] });
     else if (clean / reps.length >= 0.8) findings.push({ tone: 'good', weight: 1, title: 'Clean skill reps', detail: `${clean} of ${reps.length} reps were clean. Push the pace until mistakes show up.` });

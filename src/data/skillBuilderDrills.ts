@@ -17,7 +17,7 @@ String 2 - Entry:
 3. Get an appropriate sight picture and fire 1 round.
 
 Scoring: • Tap Train Exit or Train Entry below to start a session
-• Log each rep as clean, or select the applicable mistake(s)
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 10, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [
@@ -35,7 +35,7 @@ Scoring: • Tap Train Exit or Train Entry below to start a session
 3. Change the target order between reps: left to right, right to left, near to far, or far to near.
 
 Scoring: • Tap Start a session below
-• Log each rep as clean, or select the applicable mistake(s)
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 15, rounds: 6, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],

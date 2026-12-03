@@ -107,7 +107,9 @@ export type TrainingSession = {
   }>;
 };
 
-export type SkillRep = { variant?: string; faults: string[]; seconds?: number };
+// clean: the shooter's own call on the rep (user, 2026-12-03: Clean / Not clean first, mistakes as the optional why). Reps saved before
+// then have no `clean`; they count as clean when no mistake was picked (see repIsClean).
+export type SkillRep = { variant?: string; faults: string[]; seconds?: number; clean?: boolean };
 
 export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;
 
