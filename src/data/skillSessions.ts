@@ -74,12 +74,20 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         tryThis: ['Switch your attention to your firing hand so it does not push the gun off the target as you press.'],
       },
       {
-        id: 'far-dot', label: 'Eyes stuck on the dot / fiber', chip: 'Eyes stuck on the dot / fiber', group: 'Far target (15 yd)',
-        tryThis: ['Turn down the brightness of your dot or fiber until it no longer pulls your focus off the far target.'],
+        // "Not target focused", as on Transition Exit / Entry (user, 2026-12-03; was "Eyes stuck on the dot / fiber"); id kept for saved sessions
+        id: 'far-dot', label: 'Not target focused on the far target', chip: 'Not target focused', group: 'Far target (15 yd)',
+        tryThis: ['Keep your focus on the far target, not on the dot or fiber.', 'Turn down the brightness of your dot or fiber until it no longer pulls your focus off the far target.'],
+      },
+      // Dragging split by what the gun did, under "Transitions" (user, 2026-12-03; was one "Dragged on/off" under "Any target"). Same names
+      // and ids as Transition Exit / Entry. Shot dragged: p. 109 ("done shooting them when you transition off"); Broke shot early: from the
+      // transition pages (p. 98, pp. 103-104), an interpretation, since pp. 109-110 only say "dragging on/off".
+      {
+        id: 'dragged', label: 'Shot dragged', group: 'Transitions',
+        tryThis: ['You hit where you look: keep your attention in the center of each target until you are done shooting it.', 'Leave the target only after the last shot on it has broken. The close targets tempt this most.'],
       },
       {
-        id: 'dragged', label: 'Dragged on/off a target', chip: 'Dragged on/off', group: 'Any target',
-        tryThis: ['You hit where you look: keep your attention in the center of each target until you are done shooting it.', 'Leave the target only after the last shot on it has broken. The close targets tempt this most.'],
+        id: 'early', label: 'Broke shot early', group: 'Transitions',
+        tryThis: ['Let the gun arrive where you are looking and get an appropriate sight picture before you press.', 'Pressing early drags the hit onto the target, anywhere from between the targets to just outside the A zone.'],
       },
     ],
   },
