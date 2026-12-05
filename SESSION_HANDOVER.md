@@ -105,6 +105,8 @@ point1tactics.com refuses automated requests (406): ask the user for the text. Y
 `get_environment`, then `update_environment` with `add_allowed_hosts` (the user approves a card).
 
 ## Publishing the live copy (in a new session)
+The iPhone home-screen app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` on every push (`.github/workflows/deploy-phone-app.yml`); it does not follow the artifact. Merging approved work into `main` is what updates it.
+
 1. `Artifact` action `list` with scope `files` on the URL above, then read `index.html` (path) and the page itself (a read without
    `path`) so a publish is allowed.
 2. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
