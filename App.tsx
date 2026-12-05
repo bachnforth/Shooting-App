@@ -381,12 +381,13 @@ function TrainHub({
       <DrillLibrary
         drills={drills.filter((drill) => drill.collection === selected.collection)}
         eyebrow="Train"
-        title={section === 'Skills' ? 'Skill Builders' : section}
+        // every section page is titled as its Train tile (user, 2026-12-05: Skills, was "Skill Builders")
+        title={section}
         sessions={sessions}
         onOpen={onOpen}
         onCreate={section === 'Drills' ? onCreate : undefined}
         onBack={() => setSection(undefined)}
-        // Only Skill Builders keep a focus filter (user, 2026-11-26: every drill trains speed and accuracy, so those are no search criteria)
+        // Only Skills keep a focus filter (user, 2026-11-26: every drill trains speed and accuracy, so those are no search criteria)
         filters={isSkills ? skillAreas : undefined}
         filterValue={isSkills ? (drill) => drill.skillArea ?? drill.category : undefined}
       />
