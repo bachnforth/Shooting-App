@@ -6,7 +6,7 @@ import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
 import { SavedNote, useSavedNote } from './FiftyRoundWorksheet';
-import { TargetPhotoField, TargetTapPad } from './HitPatterns';
+import { TAP_HOLD_HINT, TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { Card, Field, Pill, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
@@ -175,7 +175,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
         )) : null}
         {tapTargets.length ? (showTaps ? (
           <View style={styles.tapGroup}>
-            <Text style={styles.muted}>Tap where each shot hit. Tap outside the target for a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is a no-shoot hit (NS).' : ''}</Text>
+            <Text style={styles.muted}>Tap where each shot hit. Tap outside the target for a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is a no-shoot hit (NS).' : ''} {TAP_HOLD_HINT}</Text>
             {tapTargets.map((target, index) => (
               <View key={target.name ?? index} style={styles.group}>
                 {target.name ? <Text style={styles.heading}>{target.name}</Text> : null}
