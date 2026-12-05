@@ -350,12 +350,13 @@ function TrainHub({
   onCreate: () => void;
 }) {
   const [section, setSection] = useState<TrainingSection>();
+  // Train page order (user, 2026-12-05): Range plans (its own card above), Skills, Drills, Assessments, Standards, Classifiers
   const sections: Array<{ name: TrainingSection; collection: Drill['collection']; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
-    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Printable-target drills, cold starts and hit-factor drills on USPSA targets.' },
-    { name: 'Standards', collection: 'Standard', icon: 'ribbon-outline', description: 'Repeatable tests with defined performance standards.' },
-    { name: 'Assessments', collection: 'Assessment', icon: 'clipboard-outline', description: 'Longer multi-string courses measuring overall performance.' },
-    { name: 'Classifiers', collection: 'Classifier', icon: 'list-outline', description: 'Official USPSA classifier stages grouped by targets and movement.' },
     { name: 'Skills', collection: 'Skill Builder', icon: 'school-outline', description: 'Vision, movement, recoil, transitions, and stage skills.' },
+    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Printable-target drills, cold starts and hit-factor drills on USPSA targets.' },
+    { name: 'Assessments', collection: 'Assessment', icon: 'clipboard-outline', description: 'Longer multi-string courses measuring overall performance.' },
+    { name: 'Standards', collection: 'Standard', icon: 'ribbon-outline', description: 'Repeatable tests with defined performance standards.' },
+    { name: 'Classifiers', collection: 'Classifier', icon: 'list-outline', description: 'Official USPSA classifier stages grouped by targets and movement.' },
   ];
 
   if (section === 'Range plans') {
