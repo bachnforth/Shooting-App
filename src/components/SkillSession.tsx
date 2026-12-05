@@ -123,7 +123,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   };
   const save = () => {
     const times = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
-    // every tapped hit of the session on one target, for Hit patterns under Your progress (no-shoot hits left out: they are not
+    // every tapped hit of the session on one target, for Hit patterns on the drill page (no-shoot hits left out: they are not
     // hits on the target)
     const tapHits = reps.flatMap((rep) => (rep.hits ?? []).flatMap((hit) => {
       const noShoot = tapTargetsFor(config, rep.variant).find((target) => target.name === hit.target)?.noShoot;

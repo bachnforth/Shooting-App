@@ -1054,7 +1054,8 @@ function DrillDetail({
             </SheetPage>
           ) : null}
           {sourcePlace === 'beforeProgress' ? sourceBlock : null}
-          <SectionTitle title="Your progress" />
+          {/* Skills sessions: "What to work on" over Hit patterns and Common mistakes (user, 2026-12-05; they have no progress chart) */}
+          <SectionTitle title={sessionConfig ? 'What to work on' : 'Your progress'} />
           {history.length ? (
             <>
               {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their
