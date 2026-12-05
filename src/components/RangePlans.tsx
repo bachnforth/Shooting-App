@@ -15,11 +15,22 @@ import { Drill, PlanRun, RangePlan, RangePlanItem, TrainingSession } from '../ty
 import { Card, Eyebrow, Field, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './Ui';
 
 const sectionOf: Record<Drill['collection'], string> = { Drill: 'Drills', 'Cold Start': 'Drills', Standard: 'Standards', Assessment: 'Assessments', Classifier: 'Classifiers', 'Skill Builder': 'Skills' };
-const sections = ['All', 'Drills', 'Standards', 'Assessments', 'Classifiers', 'Skills'] as const;
+// the Train page order (user, 2026-12-05)
+const sections = ['All', 'Skills', 'Drills', 'Assessments', 'Standards', 'Classifiers'] as const;
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-// one run of a short drill or skill session is rarely enough; long courses usually once
-const defaultIterations = (drill: Drill) => (drill.collection === 'Drill' || drill.collection === 'Skill Builder' ? 3 : 1);
+// one run of a short drill is rarely enough; a Skills session (many reps) and long courses usually once
+const defaultIterations = (drill: Drill) => (drill.collection === 'Drill' ? 3 : 1);
+// A Skills entry is shot as whole sessions of many reps, so it counts in sessions and its rounds vary (user, 2026-12-05)
+const isSkill = (drill?: Drill) => drill?.collection === 'Skill Builder';
+const unitOf = (drill: Drill | undefined, count: number) => (isSkill(drill) ? (count === 1 ? 'session' : 'sessions') : (count === 1 ? 'run' : 'runs'));
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+// "2 runs · 1 session" for a list of entries and how many of each
+function countLabel(items: Array<{ drill?: Drill; count: number }>, joiner = ' · ') {
+  const runs = items.filter(({ drill }) => !isSkill(drill)).reduce((sum, { count }) => sum + count, 0);
+  const sessions = items.filter(({ drill }) => isSkill(drill)).reduce((sum, { count }) => sum + count, 0);
+  return [runs ? `${runs} ${runs === 1 ? 'run' : 'runs'}` : '', sessions ? `${sessions} ${sessions === 1 ? 'session' : 'sessions'}` : ''].filter(Boolean).join(joiner) || '0 runs';
+}
 
 // confirm on phones, plain confirm() on the web (Alert has no buttons there)
 function confirmThen(title: string, message: string, action: string, onYes: () => void) {
@@ -65,16 +76,16 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
           <Text style={styles.pageTitle}>Range plans</Text>
         </View>
       </View>
-      <Text style={styles.intro}>Plan your range day at home: pick drills, standards and courses, put them in order and choose how many runs of each. At the range, start the plan and work down the list. When you finish, the coaching looks at the day's results and gives you dry-fire homework.</Text>
+      <Text style={styles.intro}>Plan your range day at home: pick skills, drills, assessments, standards or classifiers, put them in order and choose how many of each. At the range, start the plan and work down the list. When you finish, the coaching looks at the day's results and gives you dry-fire homework.</Text>
       <PrimaryButton label="Build a range plan" onPress={() => setEditing({ id: newId(), name: '', items: [], updatedAt: new Date().toISOString() })} />
 
       {plans.length ? <SectionTitle title="Your plans" /> : null}
       {plans.map((plan) => {
-        const runCount = plan.items.reduce((sum, item) => sum + item.iterations, 0);
+        const runCount = countLabel(plan.items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })));
         return (
           <Card key={plan.id} style={styles.planCard}>
             <Text style={styles.planName}>{plan.name || 'Untitled plan'}</Text>
-            <Text style={styles.muted}>{plan.items.length} {plan.items.length === 1 ? 'entry' : 'entries'} · {runCount} {runCount === 1 ? 'run' : 'runs'}</Text>
+            <Text style={styles.muted}>{plan.items.length} {plan.items.length === 1 ? 'entry' : 'entries'} · {runCount}</Text>
             {plan.items.map((item, index) => (
               <Text key={`${item.drillId}-${index}`} style={styles.planLine}>{index + 1}. {drillMap.get(item.drillId)?.name ?? 'Removed entry'} × {item.iterations}</Text>
             ))}
@@ -125,7 +136,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
       <View style={styles.sheetBody}>
         <Field label="Plan name" placeholder="e.g. Saturday: draws and transitions" value={name} onChangeText={setName} />
         <SectionTitle title="Order of the day" />
-        {!items.length ? <Card><Text style={styles.emptyText}>No entries yet. Add the drills, standards or courses you want to shoot, then put them in order.</Text></Card> : null}
+        {!items.length ? <Card><Text style={styles.emptyText}>No entries yet. Add the skills, drills, assessments, standards or classifiers you want to shoot, then put them in order.</Text></Card> : null}
         {items.map((item, index) => {
           const drill = drillMap.get(item.drillId);
           return (
@@ -134,7 +145,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
                 <Text style={styles.itemNumber}>{index + 1}</Text>
                 <View style={styles.flexOne}>
                   <Text style={styles.itemName}>{drill?.name ?? 'Removed entry'}</Text>
-                  {drill ? <Text style={styles.muted}>{sectionOf[drill.collection]}{drill.rounds ? ` · ${drill.rounds} rounds a run` : ''}</Text> : null}
+                  {drill ? <Text style={styles.muted}>{sectionOf[drill.collection]}{drill.rounds && !isSkill(drill) ? ` · ${drill.rounds} rounds a run` : ''}</Text> : null}
                 </View>
                 <View style={styles.orderButtons}>
                   <Pressable accessibilityLabel="Move up" disabled={index === 0} onPress={() => move(index, -1)} style={[styles.iconButton, index === 0 && styles.disabled]}><Ionicons color={colors.text} name="chevron-up" size={18} /></Pressable>
@@ -143,17 +154,21 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
                 </View>
               </View>
               <View style={styles.stepperRow}>
-                <Text style={styles.stepperLabel}>Runs</Text>
-                <Pressable accessibilityLabel="Fewer runs" onPress={() => setIterations(index, item.iterations - 1)} style={styles.stepButton}><Ionicons color={colors.text} name="remove" size={18} /></Pressable>
+                <Text style={styles.stepperLabel}>{unitOf(drill, 2)}</Text>
+                <Pressable accessibilityLabel={`Fewer ${unitOf(drill, 2)}`} onPress={() => setIterations(index, item.iterations - 1)} style={styles.stepButton}><Ionicons color={colors.text} name="remove" size={18} /></Pressable>
                 <Text style={styles.stepValue}>{item.iterations}</Text>
-                <Pressable accessibilityLabel="More runs" onPress={() => setIterations(index, item.iterations + 1)} style={styles.stepButton}><Ionicons color={colors.text} name="add" size={18} /></Pressable>
-                {drill?.rounds ? <Text style={styles.muted}>{drill.rounds * item.iterations} rounds</Text> : null}
+                <Pressable accessibilityLabel={`More ${unitOf(drill, 2)}`} onPress={() => setIterations(index, item.iterations + 1)} style={styles.stepButton}><Ionicons color={colors.text} name="add" size={18} /></Pressable>
+                {drill?.rounds && !isSkill(drill) ? <Text style={styles.muted}>{drill.rounds * item.iterations} rounds</Text> : null}
               </View>
             </Card>
           );
         })}
         <SecondaryButton label="Add entries" onPress={() => setPicking(true)} />
-        {items.length ? <Text style={styles.totalLine}>Total: {items.reduce((sum, item) => sum + item.iterations, 0)} runs{(() => { const rounds = items.reduce((sum, item) => sum + (drillMap.get(item.drillId)?.rounds ?? 0) * item.iterations, 0); return rounds ? ` · about ${rounds} rounds` : ''; })()}</Text> : null}
+        {items.length ? <Text style={styles.totalLine}>Total: {countLabel(items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })))}{(() => {
+          const rounds = items.reduce((sum, item) => { const drill = drillMap.get(item.drillId); return sum + (drill && !isSkill(drill) ? drill.rounds * item.iterations : 0); }, 0);
+          const skills = items.some((item) => isSkill(drillMap.get(item.drillId)));
+          return rounds ? ` · about ${rounds} rounds${skills ? ' plus Skills' : ''}` : '';
+        })()}</Text> : null}
         <PrimaryButton disabled={!items.length} label="Save plan" onPress={() => onSave({ ...plan, name: name.trim(), items, updatedAt: new Date().toISOString() })} />
       </View>
       {picking ? <EntryPicker drills={drills} onClose={() => setPicking(false)} onAdd={(drill) => setItems((current) => [...current, { drillId: drill.id, iterations: defaultIterations(drill) }])} chosen={items.map((item) => item.drillId)} /> : null}
@@ -209,7 +224,7 @@ function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { ru
         </View>
       </View>
       <View style={styles.progressTrack}><View style={[styles.progressBar, { width: `${total ? (done / total) * 100 : 0}%` }]} /></View>
-      <Text style={styles.muted}>{done} of {total} runs logged. Open an entry, shoot it, and save each run as usual: it counts here.</Text>
+      <Text style={styles.muted}>{done} of {total} logged. Open an entry, shoot it, and save each result as usual: it counts here.</Text>
       {rows.map(({ item, results }, index) => {
         const drill = drills.get(item.drillId);
         const complete = results.length >= item.iterations;
@@ -220,7 +235,7 @@ function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { ru
               <Text style={[styles.itemNumber, complete && styles.doneNumber]}>{complete ? '✓' : index + 1}</Text>
               <View style={styles.flexOne}>
                 <Text style={styles.itemName}>{drill?.name ?? 'Removed entry'}</Text>
-                <Text style={styles.muted}>Run {Math.min(results.length + (complete ? 0 : 1), item.iterations)} of {item.iterations}{drill ? ` · ${sectionOf[drill.collection]}` : ''}</Text>
+                <Text style={styles.muted}>{capital(unitOf(drill, 1))} {Math.min(results.length + (complete ? 0 : 1), item.iterations)} of {item.iterations}{drill ? ` · ${sectionOf[drill.collection]}` : ''}</Text>
               </View>
               {isNext ? <Text style={styles.nextTag}>Next</Text> : null}
             </View>
@@ -228,11 +243,11 @@ function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { ru
               {Array.from({ length: item.iterations }, (_, i) => <View key={i} style={[styles.dot, i < results.length && styles.dotDone]} />)}
             </View>
             {results.length && drill ? <Text style={styles.resultLine}>{results.map((result) => formatMetric(result, drill)).join('  ·  ')}</Text> : null}
-            {drill ? (isNext ? <PrimaryButton label={results.length ? `Open for run ${results.length + 1}` : 'Open'} onPress={() => onOpenDrill(drill)} /> : <SecondaryButton label={complete ? 'Open (extra runs count too)' : 'Open'} onPress={() => onOpenDrill(drill)} />) : null}
+            {drill ? (isNext ? <PrimaryButton label={results.length ? `Open for ${unitOf(drill, 1)} ${results.length + 1}` : 'Open'} onPress={() => onOpenDrill(drill)} /> : <SecondaryButton label={complete ? `Open (extra ${unitOf(drill, 2)} count too)` : 'Open'} onPress={() => onOpenDrill(drill)} />) : null}
           </Card>
         );
       })}
-      <PrimaryButton label={nextIndex === -1 ? 'Finish and get coaching' : 'Finish early and get coaching'} onPress={() => (nextIndex === -1 ? onFinish() : confirmThen('Finish the range day?', `${total - done} planned ${total - done === 1 ? 'run is' : 'runs are'} not logged. The coaching uses what you saved.`, 'Finish', onFinish))} />
+      <PrimaryButton label={nextIndex === -1 ? 'Finish and get coaching' : 'Finish early and get coaching'} onPress={() => (nextIndex === -1 ? onFinish() : confirmThen('Finish the range day?', `Not logged yet: ${countLabel(rows.map(({ item, results }) => ({ drill: drills.get(item.drillId), count: Math.max(0, item.iterations - results.length) })), ' and ')}. The coaching uses what you saved.`, 'Finish', onFinish))} />
     </ScrollView>
   );
 }
@@ -263,7 +278,7 @@ export function RangeDayCoaching({ run, drills, sessions, onBack }: { run: PlanR
           return (
             <View key={`${item.drillId}-${index}`} style={styles.resultRow}>
               <Text style={styles.itemName}>{index + 1}. {drill?.name ?? 'Removed entry'}</Text>
-              <Text style={styles.muted}>{results.length ? results.map((result) => (drill ? formatMetric(result, drill) : '')).join('  ·  ') : 'Not shot'}{results.length < item.iterations ? `  (${results.length} of ${item.iterations} runs)` : ''}</Text>
+              <Text style={styles.muted}>{results.length ? results.map((result) => (drill ? formatMetric(result, drill) : '')).join('  ·  ') : 'Not shot'}{results.length < item.iterations ? `  (${results.length} of ${item.iterations} ${unitOf(drill, item.iterations)})` : ''}</Text>
             </View>
           );
         })}
@@ -289,9 +304,9 @@ export function RangeDayCoaching({ run, drills, sessions, onBack }: { run: PlanR
         <>
           <SectionTitle title="Dry-fire homework" />
           <Text style={styles.muted}>Before your next range day, work on these at home.</Text>
-          {homework.map(({ drill, because }, index) => (
+          {homework.map(({ drill, because }) => (
             <Card key={drill.id} style={styles.block}>
-              <Text style={styles.homeworkTitle}>{index + 1}. {drill.name}</Text>
+              <Text style={styles.homeworkTitle}>{drill.name}</Text>
               <Text style={styles.body}>{drill.why}</Text>
               <Text style={styles.because}>For: {because.join('; ')}</Text>
               {drill.steps.map((step, stepIndex) => <Text key={step} style={styles.body}>{stepIndex + 1}. {step}</Text>)}

@@ -253,7 +253,9 @@ export default function App() {
           const planned = activeRun.items.filter((item) => item.drillId === selectedDrill.id).reduce((sum, item) => sum + item.iterations, 0);
           if (!planned) return undefined;
           const logged = sessions.filter((session) => session.planRunId === activeRun.id && session.drillId === selectedDrill.id).length;
-          return logged >= planned ? `Range day: all ${planned} planned ${planned === 1 ? 'run' : 'runs'} logged. Extra runs still count.` : `Range day: saving a result logs run ${logged + 1} of ${planned}.`;
+          // a Skills entry is counted in sessions (user, 2026-12-05)
+          const [one, many] = selectedDrill.collection === 'Skill Builder' ? ['session', 'sessions'] : ['run', 'runs'];
+          return logged >= planned ? `Range day: all ${planned} planned ${planned === 1 ? one : many} logged. Extra ${many} still count.` : `Range day: saving a result logs ${one} ${logged + 1} of ${planned}.`;
         })()}
         onSave={addSession}
         onClose={() => setSelectedDrill(undefined)}

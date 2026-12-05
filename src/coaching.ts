@@ -4,7 +4,7 @@ import { sessionMetric } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { hitAdvice, HitDirection, hitLabels, ShootingHand } from './data/hitPatterns';
 import { repIsClean, skillSessionConfigs } from './data/skillSessions';
-import { patternOf } from './data/uspsaTarget';
+import { countZones, patternOf } from './data/uspsaTarget';
 import { Drill, PlanRun, RangePlanItem, TrainingSession } from './types';
 
 export type Finding = { tone: 'good' | 'work'; title: string; detail: string; focus?: CoachFocus[]; weight: number };
@@ -88,10 +88,12 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     }
   });
 
-  // 2. Hits across the day: A-zone share, misses, no-shoots and procedurals.
-  const zones = own.filter((session) => session.zoneHits).reduce((sum, session) => ({
-    a: sum.a + session.zoneHits!.a, c: sum.c + session.zoneHits!.c, d: sum.d + session.zoneHits!.d, m: sum.m + session.zoneHits!.m,
-  }), { a: 0, c: 0, d: 0, m: 0 });
+  // 2. Hits across the day: A-zone share, misses, no-shoots and procedurals. A result without a scorecard (a Skills session) counts
+  // its tapped hits instead (user, 2026-12-05: misses on Skills reps count too).
+  const zones = own.reduce((sum, session) => {
+    const hits = session.zoneHits ?? (session.tapHits?.length ? countZones(session.tapHits) : undefined);
+    return hits ? { a: sum.a + hits.a, c: sum.c + hits.c, d: sum.d + hits.d, m: sum.m + hits.m } : sum;
+  }, { a: 0, c: 0, d: 0, m: 0 });
   const scored = zones.a + zones.c + zones.d + zones.m;
   if (scored >= 6) {
     const aShare = zones.a / scored;
@@ -129,6 +131,13 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     const top = [...counts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
     if (top && top[1].count >= 2) findings.push({ tone: 'work', weight: 3, title: `Most common mistake: ${top[1].label}`, detail: `In ${top[1].count} of ${reps.length} reps (${clean} clean).`, focus: faultFocus[top[0]] ?? ['consistency'] });
     else if (clean / reps.length >= 0.8) findings.push({ tone: 'good', weight: 1, title: 'Clean skill reps', detail: `${clean} of ${reps.length} reps were clean. Push the pace until mistakes show up.` });
+    // no mistake came up twice and under 80% were clean: still say what was logged (user, 2026-12-05: a bad session must not go silent)
+    else findings.push({
+      tone: 'work', weight: 2, title: `Skill reps: ${clean} of ${reps.length} clean`,
+      detail: counts.size ? `Mistakes marked: ${[...counts.values()].map((item) => item.label).join(', ')} (each once). Keep logging reps: the mistake that repeats shows what to work on.`
+        : 'No mistake was marked on the reps that were not clean. Marking one helps the coaching choose your homework.',
+      focus: counts.size ? [...new Set([...counts.keys()].flatMap((id): CoachFocus[] => faultFocus[id] ?? ['consistency']))] : ['consistency'],
+    });
   }
 
   findings.sort((a, b) => (a.tone === b.tone ? b.weight - a.weight : a.tone === 'work' ? -1 : 1));
