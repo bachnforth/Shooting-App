@@ -390,6 +390,7 @@ function TrainHub({
         // Only Skills keep a focus filter (user, 2026-11-26: every drill trains speed and accuracy, so those are no search criteria)
         filters={isSkills ? skillAreas : undefined}
         filterValue={isSkills ? (drill) => drill.skillArea ?? drill.category : undefined}
+        typeFilter={!isSkills}
       />
     );
   }
@@ -443,6 +444,7 @@ function DrillLibrary({
   onBack,
   filters,
   filterValue = (drill) => drill.category,
+  typeFilter = true,
 }: {
   drills: Drill[];
   eyebrow: string;
@@ -453,6 +455,8 @@ function DrillLibrary({
   onBack?: () => void;
   filters?: readonly string[];
   filterValue?: (drill: Drill) => string;
+  // the Type row (Cold starts, HF scoring); Skills has none (user, 2026-12-05: its HF scoring only found drills not built yet)
+  typeFilter?: boolean;
 }) {
   const [category, setCategory] = useState('All');
   const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
@@ -461,7 +465,7 @@ function DrillLibrary({
   // Type row (user, 2026-11-27): cold starts, and every drill scored by hit factor; offer only the types this section has
   const isType = (drill: Drill, item: 'Cold starts' | 'HF scoring') => item === 'Cold starts' ? drill.drillType === 'Cold Start' : drill.scoring === 'Hit Factor';
   const types = (['Cold starts', 'HF scoring'] as const).filter((item) => drills.some((drill) => isType(drill, item)));
-  const hasTypes = types.length > 0;
+  const hasTypes = typeFilter && types.length > 0;
   // Offer only the target formats this section has; with one format there is nothing to choose (user, 2026-11-26)
   const sectionFormats = targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
   const visible = drills.filter((drill) =>
