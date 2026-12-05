@@ -4,6 +4,22 @@ export type TargetFormat = 'Printable 8.5×11' | 'USPSA/IPSC' | 'IDPA';
 export type ClassifierMovement = 'Dynamic' | 'Static';
 export type ClassifierTargetType = 'Paper only' | 'Includes steel';
 
+// What an entry needs at the range (user, 2026-12-05; src/data/rangeNeeds.ts): a value left out is not given by the source.
+export type RangeNeeds = {
+  targets: number;
+  steel?: number;
+  noShoots?: number;
+  // the farthest distance, from the back of the shooting area or firing line to the farthest target, rounded up to a whole yard
+  yards: number;
+  // starts with the gun holstered (a draw)
+  holster?: boolean;
+  // moving between shooting positions or shooting on the move
+  movement: boolean;
+  // walls, barricades, barrels or ports
+  barriers: boolean;
+  firearm: 'Pistol' | 'Rifle' | 'Pistol or rifle' | 'Rifle and pistol';
+};
+
 export type Drill = {
   id: string;
   name: string;

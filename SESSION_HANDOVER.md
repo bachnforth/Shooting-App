@@ -14,7 +14,7 @@
   branded (J3 3×5, P1T 4×4, Norstar A6 & A4; tools/printables/scoring_zones.py; in review). Distance Changeup moved from Drills to Skills
   as a session (in review).
 - Classifiers with more than one string (13) score string by string like the standards (2026-11-30; **approved 2026-12-05** after a full check of all 13).
-- Range plans (2026-11-30, in review): Train > Range plans; src/components/RangePlans.tsx, src/coaching.ts, src/data/dryFire.ts; results saved during a range day carry planRunId. 2026-12-05: fixes a to f done (v391); next the setup questions, focus and cold start -> skills and drills -> test order.
+- Range plans (2026-11-30, in review): Train > Range plans; src/components/RangePlans.tsx, src/coaching.ts, src/data/dryFire.ts; results saved during a range day carry planRunId. 2026-12-05: fixes a to f done (v391); each entry's range needs read from its source into src/data/rangeNeeds.ts (93 entries; 9 Skills wait for book pages); next the setup questions, focus and cold start -> skills and drills -> test order.
 - Tap-on-target hit logging (2026-11-30; **approved 2026-12-05**, pattern in HANDOVER.md): every A/C/D/M scorecard; zones from the rulebook's Appendix B1 (saved in assets/resources/USPSA/), in src/data/uspsaTargetZones.json.
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)
