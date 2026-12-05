@@ -1057,12 +1057,14 @@ function DrillDetail({
           <SectionTitle title="Your progress" />
           {history.length ? (
             <>
-              <ProgressTrend drill={drill} sessions={history} />
+              {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their
+                  Hit patterns and Common mistakes stay */}
+              {sessionConfig ? null : <ProgressTrend drill={drill} sessions={history} />}
               <HitPatternTrend sessions={history} />
               <SkillFaultTrend drill={drill} sessions={history} />
             </>
           ) : (
-            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save two results to see a trend.' : 'Log this drill twice to begin seeing a trend.'}</Text></Card>
+            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save two results to see a trend.' : sessionConfig ? 'Save a session to see your common mistakes.' : 'Log this drill twice to begin seeing a trend.'}</Text></Card>
           )}
           <SafetyNote compact />
         </ScrollView>
