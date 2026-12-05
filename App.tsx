@@ -290,7 +290,7 @@ function LogText({ text }: { text: string }) {
 
 function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
   const destinations: Array<{ tab: Exclude<Tab, 'Home'>; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
-    { tab: 'Train', icon: 'locate-outline', description: 'Choose drills, standards, assessments, classifiers, cold starts, or skill builders.' },
+    { tab: 'Train', icon: 'locate-outline', description: 'Choose drills, standards, assessments, classifiers, skills, or range plans.' }, // user, 2026-12-05 (cold starts are in Drills; skill builders are now Skills)
     { tab: 'Resources', icon: 'folder-open-outline', description: 'Open targets, scorecards, and source files.' },
     { tab: 'History', icon: 'stats-chart-outline', description: 'Review saved results and personal progress.' },
   ];
