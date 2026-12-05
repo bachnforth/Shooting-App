@@ -69,6 +69,8 @@ labels or notes). Patterns to copy are listed in `SESSION_HANDOVER.md` ("The pat
 - Scoring zones on a standard (a 3x5 card, a 4x4 box, A6 / A4 cards, and similar) are drawn at true size on the shared USPSA target art, never as loose cards on their own stand (user, 2026-11-26; J3, P1T, Norstar).
 
 ## Live review copy (Artifact)
+Every time the live copy (artifact) is published, also merge the working branch into `main` and push `main` (user, 2026-12-05). The iPhone home-screen app (https://bachnforth.github.io/Shooting-App/) rebuilds from `main` on every push (`.github/workflows/deploy-phone-app.yml`), so this keeps it identical to the artifact. Fetch `main` first and merge it into the branch if other sessions moved it; check the Actions run went green.
+
 Build the web export, copy the new JS bundle and the new hashed image into `scratchpad/live`, `sed -i 's#"/assets/#"assets/#g'` on the JS, update the script src in `scratchpad/live/index.html`, then publish with a `files` map (new files, and `null` for files you published earlier this session). Use this session's scratchpad path explicitly (a glob matches other sessions' folders). The viewer cannot open PDFs or new tabs.
 
 - A target that the brief places partly behind a wall end is drawn BEHIND the wall (the wall covering part of it), never on top of the wall, which makes it look as if it stood in front (user, 2026-11-18, 24-08 T8). Keep it exactly where the brief puts it, even if the wall then hides it completely (24-08 T8: right leg on the centerline, fully behind W4); never shift a target just to keep it visible. A feature that can no longer be seen (a hard cover) goes in the setup notes (user, 2026-11-24, D13; it used to go in the caption).
