@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { repIsClean, SkillFault, SkillSessionConfig, skillSessionConfigs } from '../data/skillSessions';
+import { repIsClean, SkillFault, SkillSessionConfig, skillSessionConfigs, SkillTapTarget } from '../data/skillSessions';
+import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
 import { SavedNote, useSavedNote } from './FiftyRoundWorksheet';
-import { TargetPhotoField } from './HitPatterns';
+import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { Card, Field, Pill, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
@@ -31,6 +32,23 @@ const unexplainedAdvice = (config: SkillSessionConfig) => config.unexplained ?? 
 const NO_MISTAKE = 'No mistake selected';
 
 const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
+
+// the targets whose hits can be tapped for a rep of this type
+const tapTargetsFor = (config: SkillSessionConfig, variant?: string): SkillTapTarget[] =>
+  config.variants?.find((item) => item.name === variant)?.targets ?? config.targets ?? [];
+
+// a rep's tapped hits in one line ("Hits A 4 · C 1 · NS 1"), zeros left out
+function hitsLine(config: SkillSessionConfig, rep: SkillRep) {
+  if (!rep.hits?.length) return '';
+  const targets = tapTargetsFor(config, rep.variant);
+  const total = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
+  rep.hits.forEach((hit) => {
+    const counts = countTapZones(hit.taps, targets.find((target) => target.name === hit.target)?.noShoot);
+    (Object.keys(total) as Array<keyof typeof total>).forEach((key) => { total[key] += counts[key]; });
+  });
+  const parts = (['a', 'c', 'd', 'm', 'ns'] as const).filter((key) => total[key]).map((key) => `${key.toUpperCase()} ${total[key]}`);
+  return parts.length ? ` · Hits ${parts.join(' · ')}` : '';
+}
 
 function Coaching({ label, lines, count, of }: { label: string; lines: string[]; count: number; of: number }) {
   return (
@@ -72,36 +90,48 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   const [result, setResult] = useState<'clean' | 'not'>();
   const [picked, setPicked] = useState<string[]>([]);
   const [time, setTime] = useState('');
+  // the hits tapped for the rep being logged, one list per target (optional; user, 2026-12-05)
+  const [repTaps, setRepTaps] = useState<Tap[][]>([]);
+  const [tapOpen, setTapOpen] = useState(false);
   const [reps, setReps] = useState<SkillRep[]>([]);
   const [photoUri, setPhotoUri] = useState<string>();
   const [notes, setNotes] = useState('');
   const [saved, setSaved] = useSavedNote();
   // coaching is shown only when asked for (user, 2026-11-27), for the reps logged so far; a new rep hides it again
   const [showCoaching, setShowCoaching] = useState(false);
-  useEffect(() => { setReps([]); setResult(undefined); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); }, [drill.id]);
+  useEffect(() => { setReps([]); setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); }, [drill.id]);
 
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const timedVariant = config.variants?.find((item) => item.timed)?.name;
   const options = faultsFor(config, variant);
+  const tapTargets = tapTargetsFor(config, variant);
+  const showTaps = tapOpen || repTaps.some((taps) => taps.length);
   const clean = reps.filter(repIsClean).length;
   const counts = useMemo(() => countFaults(config, reps), [config, reps]);
   const unexplained = unexplainedCount(config, reps);
 
-  const chooseVariant = (name: string) => { setVariant(name); setResult(undefined); setPicked([]); setTime(''); };
+  const chooseVariant = (name: string) => { setVariant(name); setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); };
   const chooseResult = (value: 'clean' | 'not') => { setResult(value); if (value === 'clean') setPicked([]); };
   const toggle = (id: string) => setPicked((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   const addRep = () => {
     if (!result) return;
     const seconds = Number(time);
     const isClean = result === 'clean';
-    setReps((current) => [...current, { variant, clean: isClean, faults: isClean ? [] : picked, ...(timedLabel && seconds > 0 ? { seconds } : {}) }]);
-    setResult(undefined); setPicked([]); setTime(''); setSaved(false); setShowCoaching(false);
+    const hits = tapTargets.map((target, index) => ({ ...(target.name ? { target: target.name } : {}), taps: repTaps[index] ?? [] })).filter((hit) => hit.taps.length);
+    setReps((current) => [...current, { variant, clean: isClean, faults: isClean ? [] : picked, ...(timedLabel && seconds > 0 ? { seconds } : {}), ...(hits.length ? { hits } : {}) }]);
+    setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); setSaved(false); setShowCoaching(false);
   };
   const save = () => {
     const times = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
+    // every tapped hit of the session on one target, for Hit patterns under Your progress (no-shoot hits left out: they are not
+    // hits on the target)
+    const tapHits = reps.flatMap((rep) => (rep.hits ?? []).flatMap((hit) => {
+      const noShoot = tapTargetsFor(config, rep.variant).find((target) => target.name === hit.target)?.noShoot;
+      return hit.taps.filter((tap) => zoneWithNoShoot(tap, noShoot) !== 'ns');
+    }));
     onSave({
       drillId: drill.id, hits: clean, shots: reps.length, penalties: 0, firearm: '', notes,
-      timeSeconds: average(times), reps, ...(photoUri ? { photoUri } : {}),
+      timeSeconds: average(times), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
     });
     setReps([]); setResult(undefined); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); setSaved(true);
   };
@@ -143,6 +173,19 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
             </View>
           </View>
         )) : null}
+        {tapTargets.length ? (showTaps ? (
+          <View style={styles.tapGroup}>
+            <Text style={styles.muted}>Tap where each shot hit. Tap outside the target for a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is a no-shoot hit (NS).' : ''}</Text>
+            {tapTargets.map((target, index) => (
+              <View key={target.name ?? index} style={styles.group}>
+                {target.name ? <Text style={styles.heading}>{target.name}</Text> : null}
+                <TargetTapPad noShoot={target.noShoot} prompt={null} rounds={target.rounds} taps={repTaps[index] ?? []} onChange={(next) => setRepTaps((current) => {
+                  const copy = tapTargets.map((_, i) => current[i] ?? []); copy[index] = next; return copy;
+                })} />
+              </View>
+            ))}
+          </View>
+        ) : <SecondaryButton label={tapTargets.length > 1 ? 'Tap hits on the targets' : 'Tap hits on the target'} onPress={() => setTapOpen(true)} />) : null}
         {timedLabel ? <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={setTime} placeholder="0.00" value={time} />
           : timedVariant && !lockedVariant ? <Text style={styles.muted}>{timedVariant} reps can be timed: choose {timedVariant} to enter a time.</Text> : null}
         <PrimaryButton disabled={!result} label="Add rep" onPress={addRep} />
@@ -151,13 +194,18 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
             <Text style={styles.summaryLine}>{reps.length} {reps.length === 1 ? 'rep' : 'reps'} · {clean} clean ({Math.round((clean / reps.length) * 100)}%)</Text>
             {reps.map((rep, index) => (
               <Text key={index} style={styles.repLine}>
-                {index + 1}. {rep.variant ? `${rep.variant} · ` : ''}{rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}{repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}
+                {index + 1}. {rep.variant ? `${rep.variant} · ` : ''}{rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}{repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}{hitsLine(config, rep)}
               </Text>
             ))}
-            <Pressable onPress={() => { setReps((current) => current.slice(0, -1)); setShowCoaching(false); }}><Text style={styles.link}>Undo last rep</Text></Pressable>
           </View>
         ) : null}
-        {reps.length ? <SecondaryButton label={showCoaching ? 'Hide coaching' : 'Get coaching'} onPress={() => setShowCoaching((current) => !current)} /> : null}
+        {reps.length ? (
+          // Undo as a full button, like the tap target's Undo / Clear (user, 2026-12-05; it was a small underlined link)
+          <View style={styles.row}>
+            <View style={styles.flexOne}><SecondaryButton label="Undo last rep" onPress={() => { setReps((current) => current.slice(0, -1)); setShowCoaching(false); }} /></View>
+            <View style={styles.flexOne}><SecondaryButton label={showCoaching ? 'Hide coaching' : 'Get coaching'} onPress={() => setShowCoaching((current) => !current)} /></View>
+          </View>
+        ) : null}
         {showCoaching && reps.length ? (
           <View style={styles.coaching}>
             <Text style={styles.summaryLine}>Coaching for this session ({plural(reps.length)})</Text>
@@ -240,6 +288,8 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   row: { flexDirection: 'row', gap: 8 },
   group: { gap: 6 },
+  tapGroup: { gap: 12 },
+  flexOne: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 12, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
@@ -251,7 +301,6 @@ const styles = StyleSheet.create({
   repList: { gap: 4 },
   repLine: { color: colors.text, fontSize: 12, lineHeight: 18 },
   summaryLine: { color: colors.text, fontSize: 13, fontWeight: '800', lineHeight: 19 },
-  link: { color: colors.accent, fontSize: 12, fontWeight: '800', marginTop: 4, textDecorationLine: 'underline' },
   coaching: { borderTopColor: colors.border, borderTopWidth: 1, gap: 3, paddingTop: 10 },
   coachItem: { gap: 3, marginTop: 4 },
   heading: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 4, textTransform: 'uppercase' },

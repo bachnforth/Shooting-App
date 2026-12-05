@@ -16,9 +16,15 @@ export type SkillFault = {
   tryThis: string[];
 };
 
+// A target whose hits can be tapped on each rep (user, 2026-12-05): its name when the drill has several, the rounds fired at it in one
+// rep, and whether a no-shoot hangs over it (Distance Changeup's far target).
+export type SkillTapTarget = { name?: string; rounds: number; noShoot?: boolean };
+
 export type SkillSessionConfig = {
-  // rep types the drill alternates between; `timed` asks for an optional time with that label
-  variants?: Array<{ name: string; timed?: string }>;
+  // rep types the drill alternates between; `timed` asks for an optional time with that label; `targets` as below, for that rep type
+  variants?: Array<{ name: string; timed?: string; targets?: SkillTapTarget[] }>;
+  // the targets whose hits can be tapped on each rep, in the order they stand (left to right)
+  targets?: SkillTapTarget[];
   // a drill without parts can ask for an optional time on every rep, with this label
   timed?: string;
   faults: SkillFault[];
@@ -32,7 +38,8 @@ export const repIsClean = (rep: { clean?: boolean; faults: string[] }) => rep.cl
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
   'skill-transition-entry-exit': {
-    variants: [{ name: 'Exit' }, { name: 'Entry', timed: 'Entry time (seconds)' }],
+    // one round per rep: Exit at the first target, Entry at the second
+    variants: [{ name: 'Exit', targets: [{ rounds: 1 }] }, { name: 'Entry', timed: 'Entry time (seconds)', targets: [{ rounds: 1 }] }],
     faults: [
       {
         id: 'overswing', label: 'Overswing',
@@ -62,6 +69,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },  // pp. 109-110 (cues, corrections and tips)
   'skill-distance-changeup': {
     timed: 'Time (seconds)',
+    targets: [{ name: 'Left close target (5 yd)', rounds: 2 }, { name: 'Far target (15 yd)', rounds: 2, noShoot: true }, { name: 'Right close target (5 yd)', rounds: 2 }],
     // "Hits off" was a result, not a mistake (user, 2026-12-03); the book's general correction now answers not-clean reps with no mistake picked
     unexplained: ['Watch your sights on the far target. Discipline on that target is the main point of the drill.', 'Take your time in a hurry: shoot quickly, but do not rush; aim carefully, but do not waste time.'],
     faults: [

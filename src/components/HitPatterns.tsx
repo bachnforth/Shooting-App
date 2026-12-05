@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GestureResponderEvent, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { HitDirection, hitAdvice, hitAdviceNote, hitGrid, hitLabels, ShootingHand } from '../data/hitPatterns';
-import { countZones, Tap, targetZones, zoneOf } from '../data/uspsaTarget';
+import { countTapZones, Tap, targetZones, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
@@ -19,9 +19,16 @@ const PX = TARGET_W / targetZones.width; // px per cm
 const TARGET_H = targetZones.height * PX;
 const GUTTER = 26; // tappable border around the target for misses
 const tapTarget = require('../../assets/ui/uspsa-tap-target.png');
+// the same target with a no-shoot hung over it, lowered by targetZones.noShootDrop (Distance Changeup's far target)
+const tapTargetNoShoot = require('../../assets/ui/uspsa-tap-target-ns.png');
 
-export function TargetTapPad({ taps, rounds, onChange }: { taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void }) {
-  const counts = countZones(taps);
+// prompt: the line above the target (null leaves it out, e.g. when several targets share one prompt above them); noShoot: the target has
+// a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS).
+export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap where each shot hit. Tap outside the target for a miss. The score boxes fill in from your taps.', noShoot }: {
+  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean;
+}) {
+  const counts = countTapZones(taps, noShoot);
+  const pictureH = (targetZones.height + (noShoot ? targetZones.noShootDrop : 0)) * PX;
   const full = taps.length >= rounds;
   const frame = useRef<View>(null);
   const add = (event: GestureResponderEvent) => {
@@ -34,25 +41,26 @@ export function TargetTapPad({ taps, rounds, onChange }: { taps: Tap[]; rounds: 
   };
   return (
     <View style={styles.tapBlock}>
-      <Text style={styles.prompt}>Tap where each shot hit. Tap outside the target for a miss. The score boxes fill in from your taps.</Text>
-      <Pressable accessibilityLabel="Target: tap where a shot hit" onPress={add} ref={frame} style={styles.tapFrame}>
+      {prompt ? <Text style={styles.prompt}>{prompt}</Text> : null}
+      <Pressable accessibilityLabel="Target: tap where a shot hit" onPress={add} ref={frame} style={[styles.tapFrame, { height: pictureH + 2 * GUTTER }]}>
         <View pointerEvents="none" style={styles.tapInner}>
-          <Image source={tapTarget} style={{ height: TARGET_H, left: GUTTER, position: 'absolute', top: GUTTER, width: TARGET_W }} />
+          <Image source={noShoot ? tapTargetNoShoot : tapTarget} style={{ height: pictureH, left: GUTTER, position: 'absolute', top: GUTTER, width: TARGET_W }} />
           {taps.map((tap, index) => {
-            const miss = zoneOf(tap) === 'm';
+            const zone = zoneWithNoShoot(tap, noShoot);
             return (
-              <View key={index} style={[styles.dot, miss && styles.dotMiss, { left: GUTTER + tap.x * PX - 8, top: GUTTER + tap.y * PX - 8 }]}>
-                <Text style={styles.dotText}>{index + 1}</Text>
+              <View key={index} style={[styles.dot, zone === 'm' && styles.dotMiss, zone === 'ns' && styles.dotNoShoot, { left: GUTTER + tap.x * PX - 8, top: GUTTER + tap.y * PX - 8 }]}>
+                <Text style={[styles.dotText, zone === 'ns' && styles.dotTextNoShoot]}>{index + 1}</Text>
               </View>
             );
           })}
         </View>
       </Pressable>
-      <Text style={[styles.summary, full && styles.summaryDone]}>{taps.length} of {rounds} marked · A {counts.a} · C {counts.c} · D {counts.d} · M {counts.m}</Text>
+      <Text style={[styles.summary, full && styles.summaryDone]}>{taps.length} of {rounds} marked · A {counts.a} · C {counts.c} · D {counts.d} · M {counts.m}{noShoot ? ` · NS ${counts.ns}` : ''}</Text>
       {taps.length ? (
+        // Undo and Clear as full buttons, easy to see and hit at the range (user, 2026-12-05; they were small underlined links)
         <View style={styles.buttonRow}>
-          <Pressable onPress={() => onChange(taps.slice(0, -1))}><Text style={styles.link}>Undo last</Text></Pressable>
-          <Pressable onPress={() => onChange([])}><Text style={styles.link}>Clear all</Text></Pressable>
+          <View style={styles.flexOne}><SecondaryButton label="Undo last" onPress={() => onChange(taps.slice(0, -1))} /></View>
+          <View style={styles.flexOne}><SecondaryButton label="Clear all" onPress={() => onChange([])} /></View>
         </View>
       ) : null}
     </View>
@@ -184,6 +192,8 @@ const styles = StyleSheet.create({
   tapInner: { height: '100%', width: '100%' },
   dot: { alignItems: 'center', backgroundColor: colors.accent, borderColor: '#101714', borderRadius: 8, borderWidth: 1.5, height: 16, justifyContent: 'center', position: 'absolute', width: 16 },
   dotMiss: { backgroundColor: colors.danger },
+  dotNoShoot: { backgroundColor: '#222622', borderColor: colors.accent },
+  dotTextNoShoot: { color: colors.white },
   dotText: { color: '#101714', fontSize: 8, fontWeight: '900' },
   summaryDone: { color: colors.accent },
   recentFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderRadius: 10 },

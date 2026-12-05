@@ -109,7 +109,8 @@ export type TrainingSession = {
 
 // clean: the shooter's own call on the rep (user, 2026-12-03: Clean / Not clean first, mistakes as the optional why). Reps saved before
 // then have no `clean`; they count as clean when no mistake was picked (see repIsClean).
-export type SkillRep = { variant?: string; faults: string[]; seconds?: number; clean?: boolean };
+// hits: where the rep's shots hit, tapped per target (optional; user, 2026-12-05); target is the target's name when the drill has several.
+export type SkillRep = { variant?: string; faults: string[]; seconds?: number; clean?: boolean; hits?: Array<{ target?: string; taps: import('./data/uspsaTarget').Tap[] }> };
 
 export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;
 

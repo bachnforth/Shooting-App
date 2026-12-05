@@ -7,7 +7,7 @@ export type Tap = { x: number; y: number }; // cm from the target's top-left cor
 export type TapZone = 'a' | 'c' | 'd' | 'm';
 type Poly = number[][];
 
-export const targetZones = zones as { width: number; height: number; border: number; provisional: boolean; outline: Poly; head: Poly; headA: Poly; bodyC: Poly; bodyA: Poly };
+export const targetZones = zones as { width: number; height: number; border: number; provisional: boolean; noShootDrop: number; outline: Poly; head: Poly; headA: Poly; bodyC: Poly; bodyA: Poly };
 
 function inside(poly: Poly, x: number, y: number) {
   let hit = false;
@@ -37,6 +37,19 @@ export function zoneOf({ x, y }: Tap): TapZone {
   if (inside(z.headA, x, y) || inside(z.bodyA, x, y)) return 'a';
   if (inside(z.head, x, y) || inside(z.bodyC, x, y)) return 'c';
   return 'd';
+}
+
+// A target with a no-shoot hung over it (Distance Changeup's far target): the no-shoot is a target outline lowered by noShootDrop cm; a
+// tap on it is a no-shoot hit, whatever is behind it (user, 2026-12-05).
+export function zoneWithNoShoot(tap: Tap, noShoot?: boolean): TapZone | 'ns' {
+  if (noShoot && inside(targetZones.outline, tap.x, tap.y - targetZones.noShootDrop)) return 'ns';
+  return zoneOf(tap);
+}
+
+export function countTapZones(taps: Tap[], noShoot?: boolean) {
+  const counts = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
+  taps.forEach((tap) => { counts[zoneWithNoShoot(tap, noShoot)] += 1; });
+  return counts;
 }
 
 export function countZones(taps: Tap[]) {

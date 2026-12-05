@@ -46,3 +46,16 @@ label('A', 22.5, 34); label('A', 22.5, 5); label('C', 22.5, 11.5); label('C', 11
 out = os.path.join(ROOT, 'assets', 'ui', 'uspsa-tap-target.png')
 img.save(out)
 print('saved', os.path.abspath(out), img.size, 'aspect', round(W / H, 4))
+
+# The same target with the app's standard no-shoot (white face the size of a target, thin dark edge) hung over it, lowered by
+# noShootDrop cm (Distance Changeup's far target, user 2026-12-05). The picture is taller by the drop, since the no-shoot hangs below.
+drop = Z['noShootDrop']
+ns_img = Image.new('RGBA', (W, int((Z['height'] + drop) * S)), (0, 0, 0, 0))
+ns_img.paste(img, (0, 0))
+nd = ImageDraw.Draw(ns_img)
+ns_pts = [(x * S, (y + drop) * S) for x, y in Z['outline']]
+nd.polygon(ns_pts, fill=(240, 240, 234, 255))
+nd.line(ns_pts + [ns_pts[0]], fill=(34, 36, 32, 255), width=3)
+out_ns = os.path.join(ROOT, 'assets', 'ui', 'uspsa-tap-target-ns.png')
+ns_img.save(out_ns)
+print('saved', os.path.abspath(out_ns), ns_img.size)

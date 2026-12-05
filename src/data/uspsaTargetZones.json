@@ -4,6 +4,8 @@
   "width": 45,
   "height": 75,
   "border": 0.5,
+  "_noShootNote": "noShootDrop: a no-shoot the size of the target hung over it, lowered by one head height (15 cm) so the target's head and shoulder corners show above it, as on Distance Changeup's far target. Picture: assets/ui/uspsa-tap-target-ns.png, drawn by the same script.",
+  "noShootDrop": 15,
   "outline": [[15, 0], [30, 0], [30, 15], [40, 15], [45, 20], [45, 60], [37.5, 75], [7.5, 75], [0, 60], [0, 20], [5, 15], [15, 15]],
   "head": [[15, 0], [30, 0], [30, 15], [15, 15]],
   "headA": [[17.5, 2.5], [27.5, 2.5], [27.5, 7.5], [17.5, 7.5]],
