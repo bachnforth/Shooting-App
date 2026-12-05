@@ -54,3 +54,7 @@ AsyncStorage is appropriate for this prototype. Before adding accounts, cloud sy
 ## Imported resources
 
 The files in `assets/resources/` retain their original formats and publisher attribution. A linked drill shows an **Open target / instructions** action. Target-only documents remain in the Resource Library without invented course instructions. On mobile, opening a resource uses the native share/open sheet so it can be printed or sent to a compatible viewer.
+
+## iPhone home-screen app (GitHub Pages)
+
+Every push to `main` runs `.github/workflows/deploy-phone-app.yml`, which builds the web version, runs `pwa/finish-build.mjs` (relative paths, icon, manifest, offline service worker) and publishes it to https://bachnforth.github.io/Shooting-App/. On the iPhone, open that address in Safari, tap Share, then Add to Home Screen. To redraw the icon, edit and run `python3 pwa/make_icons.py`.

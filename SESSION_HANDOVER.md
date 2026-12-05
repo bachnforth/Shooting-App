@@ -105,6 +105,8 @@ point1tactics.com refuses automated requests (406): ask the user for the text. Y
 `get_environment`, then `update_environment` with `add_allowed_hosts` (the user approves a card).
 
 ## Publishing the live copy (in a new session)
+Every time the live copy (artifact) is published, also merge the working branch into `main` and push `main` (user, 2026-12-05). The iPhone home-screen app (https://bachnforth.github.io/Shooting-App/) rebuilds from `main` on every push (`.github/workflows/deploy-phone-app.yml`), so this keeps it identical to the artifact. Fetch `main` first and merge it into the branch if other sessions moved it; check the Actions run went green.
+
 1. `Artifact` action `list` with scope `files` on the URL above, then read `index.html` (path) and the page itself (a read without
    `path`) so a publish is allowed.
 2. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
