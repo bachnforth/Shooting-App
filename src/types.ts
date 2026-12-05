@@ -4,6 +4,22 @@ export type TargetFormat = 'Printable 8.5×11' | 'USPSA/IPSC' | 'IDPA';
 export type ClassifierMovement = 'Dynamic' | 'Static';
 export type ClassifierTargetType = 'Paper only' | 'Includes steel';
 
+// What an entry needs at the range (user, 2026-12-05; src/data/rangeNeeds.ts): a value left out is not given by the source.
+export type RangeNeeds = {
+  targets: number;
+  steel?: number;
+  noShoots?: number;
+  // the farthest distance, from the back of the shooting area or firing line to the farthest target, rounded up to a whole yard
+  yards: number;
+  // starts with the gun holstered (a draw)
+  holster?: boolean;
+  // moving between shooting positions or shooting on the move
+  movement: boolean;
+  // walls, barricades, barrels or ports
+  barriers: boolean;
+  firearm: 'Pistol' | 'Rifle' | 'Pistol or rifle' | 'Rifle and pistol';
+};
+
 export type Drill = {
   id: string;
   name: string;
@@ -87,8 +103,12 @@ export type TrainingSession = {
   photoUri?: string;
   // a Skills session: each rep's type, the mistakes seen (none = clean) and an optional time (src/data/skillSessions.ts)
   reps?: SkillRep[];
-  // where the C, D and M hits went, as seen on the target (skill builders; see src/data/hitPatterns.ts)
+  // where the C, D and M hits went, as seen on the target (worked out from the taps since 2026-11-30; see src/data/hitPatterns.ts)
   hitPattern?: import('./data/hitPatterns').HitDirection[];
+  // every tapped hit of the run, in cm on the USPSA target (src/data/uspsaTarget.ts); all strings together
+  tapHits?: import("./data/uspsaTarget").Tap[];
+  // the range day (a run of a range plan) this result was saved in (user, 2026-11-30)
+  planRunId?: string;
   stageResults?: Array<{
     stage: number;
     timeSeconds: number;
@@ -103,6 +123,15 @@ export type TrainingSession = {
   }>;
 };
 
-export type SkillRep = { variant?: string; faults: string[]; seconds?: number };
+// clean: the shooter's own call on the rep (user, 2026-12-03: Clean / Not clean first, mistakes as the optional why). Reps saved before
+// then have no `clean`; they count as clean when no mistake was picked (see repIsClean).
+// hits: where the rep's shots hit, tapped per target (optional; user, 2026-12-05); target is the target's name when the drill has several.
+export type SkillRep = { variant?: string; faults: string[]; seconds?: number; clean?: boolean; hits?: Array<{ target?: string; taps: import('./data/uspsaTarget').Tap[] }> };
 
 export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;
+
+// Range plans (user, 2026-11-30): an ordered list of entries, each run a chosen number of times at the range.
+export type RangePlanItem = { drillId: string; iterations: number };
+export type RangePlan = { id: string; name: string; items: RangePlanItem[]; updatedAt: string };
+// One range day: the plan as it was started (a copy, so later edits to the plan do not change it), when it started and finished.
+export type PlanRun = { id: string; planId: string; planName: string; items: RangePlanItem[]; startedAt: string; finishedAt?: string };

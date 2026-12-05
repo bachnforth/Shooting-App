@@ -41,7 +41,7 @@ export function formatMetric(session: TrainingSession, drill: Drill) {
     case 'Time':
       return metric ? `${metric.toFixed(2)}s` : '—';
     case 'Hit Factor':
-      return metric.toFixed(2);
+      return `${metric.toFixed(2)} HF`;
     case 'Pass/Fail':
       return metric === 1 ? 'Pass' : 'Needs work';
     case 'Reps':

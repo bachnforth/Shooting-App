@@ -81,10 +81,11 @@ export function PrimaryButton({ label, onPress, disabled = false }: { label: str
   );
 }
 
-export function SecondaryButton({ label, onPress }: { label: string; onPress: () => void }) {
+// accent: amber outline and text, for the Undo / Clear buttons (user, 2026-12-05), so they stand out without looking like the main (filled) button.
+export function SecondaryButton({ label, onPress, accent = false }: { label: string; onPress: () => void; accent?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}>
-      <Text style={styles.secondaryButtonText}>{label}</Text>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.secondaryButton, accent && styles.secondaryButtonAccent, pressed && styles.pressed]}>
+      <Text style={[styles.secondaryButtonText, accent && styles.secondaryButtonTextAccent]}>{label}</Text>
     </Pressable>
   );
 }
@@ -184,6 +185,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
   secondaryButtonText: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  secondaryButtonAccent: { borderColor: colors.accent, borderWidth: 2 },
+  secondaryButtonTextAccent: { color: colors.accent, fontWeight: '800' },
   pressed: { opacity: 0.75 },
   disabled: { opacity: 0.4 },
   fieldWrap: { gap: 7, marginBottom: 16 },

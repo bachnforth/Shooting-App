@@ -36,7 +36,7 @@ Approved mirrored stages are being shown to the user one at a time against the n
 
 ## Current QC status
 
-Ninety-one items are approved and complete: twenty-eight non-classifier items (the latest: the Accelerator, Distance Changeup, MXAD and Track the A Zone skill builders, 2026-11-25) plus 08-02, 08-03, 09-10, 13-02, 13-05, 13-06, the whole 18-series (18-03, 18-05, 18-07, 18-08, 18-09), the whole 03-series (03-03, 03-05, 03-07, 03-08, 03-09, 03-18), the whole 06-series (06-03, 06-04, 06-05, 06-10), 13-04, the whole 19-series (19-01, 19-02, 19-04), the whole 20-series (20-01, 20-02, 20-03), 21-01, the whole 22-series (22-01, 22-02, 22-04, 22-06, 22-07), the whole 23-series (23-01, 23-02), 24-01, 24-02, 24-04, 24-06, 24-08, 24-09, 99-08, 99-10, 99-11, 99-12, 99-13, 99-19, 99-28, 99-42, 99-46, 99-53, 99-57, 99-62 and the whole 25-series (25-01 to 25-09, approved 2026-10-09 to 10-14). the 03-series was finished 2026-10-15 and the 06-series finished 2026-10-17; 08-02 Steeler Standards was approved 2026-10-18 and 08-03 Six on 2026-10-18; 09-10 on 2026-10-20; 13-02 on 2026-10-20; 13-05 on 2026-10-20; 13-06 on 2026-10-20; 18-03 on 2026-10-21; 18-05 on 2026-10-21; 18-07 on 2026-10-21; 18-08 on 2026-10-21; 18-09 on 2026-10-22; 19-01 on 2026-10-22; 19-02 on 2026-10-28; 19-04 on 2026-10-29; 20-01 on 2026-10-29; 20-02 on 2026-10-29; 20-03 on 2026-10-30; 21-01 on 2026-11-02; 22-01 and 22-02 on 2026-11-02; 22-04, 22-06 and 22-07 on 2026-11-11; 23-01 on 2026-11-11; 23-02 on 2026-11-12; 24-01 and 24-02 on 2026-11-12; 24-04 on 2026-11-14; 24-06 on 2026-11-18; 24-08, 24-09 and 99-10 on 2026-11-22; 99-08 and 99-11 on 2026-11-24; 99-12, 99-13, 99-19, 99-28, 99-42, 99-46, 99-53 and 99-57 on 2026-11-25; 99-62 on 2026-11-26 (all 63 classifiers now built and approved); the Wilson 5x5 Skill Test is in Standards as a placeholder (source and text in place; setup drawing and timed scorecard to build); the classifiers are finished (all 63 built and approved); the next work is the non-classifier items still in review. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
+Ninety-three items are approved and complete: thirty non-classifier items (the latest: the Distance Changeup Skills session, 2026-12-05; before it the Candle Challenge standard and the Transition Exit / Entry Skills session, 2026-11-30) plus 08-02, 08-03, 09-10, 13-02, 13-05, 13-06, the whole 18-series (18-03, 18-05, 18-07, 18-08, 18-09), the whole 03-series (03-03, 03-05, 03-07, 03-08, 03-09, 03-18), the whole 06-series (06-03, 06-04, 06-05, 06-10), 13-04, the whole 19-series (19-01, 19-02, 19-04), the whole 20-series (20-01, 20-02, 20-03), 21-01, the whole 22-series (22-01, 22-02, 22-04, 22-06, 22-07), the whole 23-series (23-01, 23-02), 24-01, 24-02, 24-04, 24-06, 24-08, 24-09, 99-08, 99-10, 99-11, 99-12, 99-13, 99-19, 99-28, 99-42, 99-46, 99-53, 99-57, 99-62 and the whole 25-series (25-01 to 25-09, approved 2026-10-09 to 10-14). the 03-series was finished 2026-10-15 and the 06-series finished 2026-10-17; 08-02 Steeler Standards was approved 2026-10-18 and 08-03 Six on 2026-10-18; 09-10 on 2026-10-20; 13-02 on 2026-10-20; 13-05 on 2026-10-20; 13-06 on 2026-10-20; 18-03 on 2026-10-21; 18-05 on 2026-10-21; 18-07 on 2026-10-21; 18-08 on 2026-10-21; 18-09 on 2026-10-22; 19-01 on 2026-10-22; 19-02 on 2026-10-28; 19-04 on 2026-10-29; 20-01 on 2026-10-29; 20-02 on 2026-10-29; 20-03 on 2026-10-30; 21-01 on 2026-11-02; 22-01 and 22-02 on 2026-11-02; 22-04, 22-06 and 22-07 on 2026-11-11; 23-01 on 2026-11-11; 23-02 on 2026-11-12; 24-01 and 24-02 on 2026-11-12; 24-04 on 2026-11-14; 24-06 on 2026-11-18; 24-08, 24-09 and 99-10 on 2026-11-22; 99-08 and 99-11 on 2026-11-24; 99-12, 99-13, 99-19, 99-28, 99-42, 99-46, 99-53 and 99-57 on 2026-11-25; 99-62 on 2026-11-26 (all 63 classifiers now built and approved); the Wilson 5x5 Skill Test is in Standards as a placeholder (source and text in place; setup drawing and timed scorecard to build); the classifiers are finished (all 63 built and approved); the next work is the non-classifier items still in review. (The user retracted approval of the classifiers on 2026-10-09 and then re-approved them one at a time. Setup-diagram rules live in `.claude/skills/chuting-depot-qc/SKILL.md`: 6 ft barrier proportion when the brief gives no height, no heights stated in the app, and send the stage brief with every update.)
 
 - T.REX ARMS 50-Round Pistol COF
 - T.REX ARMS 50-Round Carbine COF
@@ -62,8 +62,10 @@ Ninety-one items are approved and complete: twenty-eight non-classifier items (t
 - Triple Ten Drill (approved 2026-11-26)
 - BAER Standard (approved 2026-11-26; in the Drills section)
 - Wilson 5x5 Skill Test (approved 2026-11-26)
+- Candle Challenge (approved 2026-11-30)
+- Transition Exit / Entry Skills session (approved 2026-11-30; the model for other Skills drills)
+- Distance Changeup Skills session (approved 2026-12-05; tap hits per rep, no-shoot on the far target)
 - Accelerator skill builder (approved 2026-11-25; hit-factor scorecard, target photos and hit patterns)
-- Distance Changeup skill builder (approved 2026-11-25)
 - MXAD skill builder (approved 2026-11-25)
 - Track the A Zone skill builder (approved 2026-11-25)
 - USPSA classifier 03-03 Take 'em Down
@@ -199,6 +201,20 @@ Use these conventions when applicable:
 
 The interactive assessment implementation is in `src/components/FiftyRoundWorksheet.tsx`. Assessment source data and string loadouts are in `src/data/importedDrills.ts`.
 
+## Approved tap-on-target hit logging (approved 2026-12-05)
+
+Use this on every scorecard that scores A, C, D and M hits, and for optional per-rep hits in Skills sessions:
+
+1. A "Tap hits on the target" button opens the shared tap target (`TargetTapPad` in `src/components/HitPatterns.tsx`); one pad per target.
+2. Zones follow the USPSA Competition Rules (September 2026), Appendix B1, p. 87, stored in `src/data/uspsaTargetZones.json` (cm); the
+   picture is drawn from the same numbers by `tools/setup-graphics/uspsa_tap_target.py`. Head outside its A box scores C; a tap on the
+   0.5 cm non-scoring border or off the target is a miss (red dot). A no-shoot hung over a target (`noShoot`) counts NS (dark dot).
+3. Quick tap places a numbered dot; press and hold (0.3 s) shows the magnifier (zone label, 9 mm ring) to place or move a shot; a swipe
+   still scrolls. Prompt ends with "To place a shot precisely or move one, press and hold, then drag."
+4. "n of N marked · A · C · D · M" under the target; amber outline "Undo last" and "Clear all" buttons side by side.
+5. The A, C, D, M boxes fill in from the taps and can still be typed. Saved runs keep `tapHits`; the drill page's Hit patterns card draws
+   the last 5 tapped runs and gives advice (pattern rules and advice text are the app's own, marked as clues, not proof).
+
 ## Magazine artwork standard
 
 - Pistol magazines use `assets/ui/magazine-loaded-card-v2.png` and `assets/ui/magazine-empty-card-v2.png`.
@@ -268,6 +284,8 @@ Every single-line input uses the shared `Field` (`src/components/Ui.tsx`) or `Wo
 ## Classifiers
 
 All 63 official USPSA stage briefs are bundled in `assets/resources/USPSA/` and registered in `src/data/classifierResources.ts`. 03-09 is the reference implementation: the interactive scorecard config lives in `FiftyRoundWorksheet.tsx` (`classifier0309Config`), the setup graphic generator pattern is described in the tracker, and class (GM 95, M 85, A 75, B 60, C 40, D below) uses `src/classification.ts` with preloaded HHFs from `src/data/classifierHhf.ts` (primarily the 2025 recommended values; CM 25-03 has its later published division HHFs). Add a config, a setup graphic, and a detailed entry in `src/data/classifiers.ts` for each further classifier.
+
+Scoring by string (approved 2026-12-05): a classifier with more than one string (13: 03-07, 03-09, 03-18, 06-03, 08-02, 13-04, 18-03, 18-08, 18-09, 24-01, 24-04, 99-13, 99-46) has a "Score string N" button under each string in the Stage procedure & loadout tile, as on standards and assessments: division, power factor and scoring mode on the string 1 page, Enter back to the page ("✓ Entered", "Edit string N", NEXT on the next string), Results with stage totals and Classification after the last string, "Results and save" if Results was closed unsaved. A single-string classifier keeps "Score a run". A new multi-string classifier follows this.
 
 ## Stages with walls or vision barriers (newest guidance: build every wall stage on `tools/setup-graphics/scene.py` (one oblique drawing: dimensions on the slanted lines, faint 4-ft floor grid and ground shadows; NO person silhouette and NO blocked-view shading, since the user rejected both because they could imply a required start position; see `g2504_we_did_our_homework.py`); the user calls 03-09 the mark to meet)
 

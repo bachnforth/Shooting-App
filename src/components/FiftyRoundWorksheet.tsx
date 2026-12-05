@@ -7,10 +7,10 @@ import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession } from '../types';
-import { HitDirection } from '../data/hitPatterns';
-import { HitPatternPicker, TargetPhotoField } from './HitPatterns';
+import { countZones, patternOf, Tap } from '../data/uspsaTarget';
+import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { CompactMagazineLoadout } from './MagazineLoadout';
-import { Card, Pill, PrimaryButton, selectAllOnWeb } from './Ui';
+import { Card, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb } from './Ui';
 
 const pistolStages = [
   { stage: 1, rounds: 2, label: '5m · Compressed ready · Left head box' },
@@ -190,14 +190,12 @@ const classifier2508Config: AssessmentConfig = { ...classifier2502Config, title:
 const classifier2509Config: AssessmentConfig = { title: 'Descent Into Madness', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
 const classifier2504Config: AssessmentConfig = { ...classifier2502Config, title: 'We Did Our Homework' };
 const skillAcceleratorConfig: AssessmentConfig = { title: 'Accelerator', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, skill: true };
-const skillDistanceChangeupConfig: AssessmentConfig = { ...skillAcceleratorConfig, title: 'Distance Changeup', stages: [{ stage: 1, rounds: 6, label: '' }], totalRounds: 6, maxPoints: 30, noShootPenalty: 10 };
 const skillMxadConfig: AssessmentConfig = { ...skillAcceleratorConfig, title: 'MXAD', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const skillTrackAZoneConfig: AssessmentConfig = { ...skillAcceleratorConfig, title: 'Track the A Zone', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
 function configFor(drill?: Drill) {
   if (drill?.id === 'skill-accelerator') return skillAcceleratorConfig;
-  if (drill?.id === 'skill-distance-changeup') return skillDistanceChangeupConfig;
   if (drill?.id === 'skill-mxad') return skillMxadConfig;
   if (drill?.id === 'skill-track-a-zone') return skillTrackAZoneConfig;
   if (drill?.id === 'imported-xa-cqb') return xrayCqbConfig;
@@ -514,7 +512,11 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
   const [skillPowerFactor, setSkillPowerFactor] = useState<PowerFactor>('Minor');
   const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
-  const [hitPattern, setHitPattern] = useDraft<HitDirection[]>(`${drill.id}|pattern`, () => []);
+  // tapped hits per string ('0', '1', ...) or for the whole course ('end'), in cm on the USPSA target (user, 2026-11-30)
+  const [taps, setTaps] = useDraft<Record<string, Tap[]>>(`${drill.id}|taps`, () => ({}));
+  const [tapOpen, setTapOpen] = useDraft<Record<string, boolean>>(`${drill.id}|tapOpen`, () => ({}));
+  // tap scoring needs USPSA-style A / C / D / M zones (not the points-only or B-zone scorecards)
+  const canTap = !config.pointsOnly && (config.cLabel ?? 'C') === 'C';
   const floorAtZero = Boolean(config.classifier || config.skill);
 
   useEffect(() => {
@@ -617,6 +619,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     setScoreMode(mode);
   };
 
+  const runTaps = scoreMode === 'End of course' ? taps.end ?? [] : config.stages.flatMap((_, index) => taps[String(index)] ?? []);
   const resultCards = (
     <>
       <Card style={styles.totalsCard}>
@@ -692,10 +695,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         </>
       ) : null}
       {config.skill ? (
-        // Skill builders (user, 2026-11-25): a target photo and where the dropped points went, to track patterns over time.
+        // Skill builders (user, 2026-11-25): a target photo; the hit pattern now comes from the taps (2026-11-30).
         <Card style={[styles.guidanceCard, styles.photoCard]}>
-          <Text style={styles.totalsTitle}>Target photo & hit pattern</Text>
-          {totals.c + totals.d + totals.m > 0 ? <HitPatternPicker value={hitPattern} onChange={setHitPattern} /> : null}
+          <Text style={styles.totalsTitle}>Target photo</Text>
           <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
         </Card>
       ) : null}
@@ -716,20 +718,32 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         ...(config.classifier ? { division, powerFactor } : config.skill ? {
           powerFactor,
           ...(photoUri ? { photoUri } : {}),
-          ...(hitPattern.length && totals.c + totals.d + totals.m > 0 ? { hitPattern } : {}),
         } : {}),
+        // tapped hits of the strings scored this way (or of the whole course), and the pattern worked out from them
+        ...(runTaps.length ? { tapHits: runTaps, ...(patternOf(runTaps).length ? { hitPattern: patternOf(runTaps) } : {}) } : {}),
         zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
         stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
       });
       // Clear the boxes for the next run (division, power factor and HHF stay) and confirm the save.
-      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setHitPattern([]); clearEntered(drill.id); setSaved(true);
+      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setTaps({}); setTapOpen({}); clearEntered(drill.id); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
   );
 
   // Boxes for one string, or for the whole course in end-of-course scoring.
-  const zoneBoxes = (entry: Entry, rounds: number, change: (key: keyof Entry, value: string) => void) => (
+  const zoneBoxes = (entry: Entry, rounds: number, change: (key: keyof Entry, value: string) => void, tapKey?: string) => (
+    <>
+    {canTap && tapKey !== undefined ? (
+      tapOpen[tapKey] || taps[tapKey]?.length ? (
+        <TargetTapPad rounds={rounds} taps={taps[tapKey] ?? []} onChange={(next) => {
+          setSaved(false);
+          setTaps((current) => ({ ...current, [tapKey]: next }));
+          const counts = countZones(next);
+          (['a', 'c', 'd', 'm'] as const).forEach((zone) => change(zone, next.length ? String(counts[zone]) : ''));
+        }} />
+      ) : <SecondaryButton label="Tap hits on the target" onPress={() => setTapOpen((current) => ({ ...current, [tapKey]: true }))} />
+    ) : null}
     <View style={styles.zoneRow}>
       {(['a', 'c', 'd', 'm'] as const).map((zone) => (
         <WorksheetField compact key={zone} label={zone === 'c' ? cLabel : zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, rounds)} onChangeText={(value) => change(zone, value)} />
@@ -737,6 +751,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={entry.ns} onChangeText={(value) => change('ns', value)} /> : null}
       {config.proceduralPenalty ? <WorksheetField compact label="PEN" placeholder="0" value={entry.pen} onChangeText={(value) => change('pen', value)} /> : null}
     </View>
+    </>
   );
   const multiString = config.stages.length > 1;
 
@@ -785,7 +800,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         {stage.par && row.timeSeconds > stage.par ? <Text style={styles.warningText}>Count every shot fired after {stage.par} seconds as a miss (M).</Text> : null}
         {scoreMode === 'String by string' ? (
           <>
-            {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value))}
+            {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value), String(index))}
             <View style={styles.stageMetrics}>
               <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} {config.countLabel ?? 'shots'}</Text>
               <Text style={styles.stageMetric}>{row.points} pts</Text>
@@ -801,7 +816,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     <>
       <Text style={styles.inlineStringTitle}>All {config.totalRounds} rounds</Text>
       <Text style={styles.scoreModeHint}>Enter the combined totals from all strings.</Text>
-      {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })))}
+      {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })), 'end')}
       <View style={styles.stageMetrics}>
         <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? 'shots'}</Text>
         <Text style={styles.stageMetric}>{totals.points} pts</Text>
