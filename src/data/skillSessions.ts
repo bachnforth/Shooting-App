@@ -39,7 +39,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
   'skill-transition-entry-exit': {
     // one round per rep: Exit at the first target, Entry at the second
-    variants: [{ name: 'Exit', targets: [{ rounds: 1 }] }, { name: 'Entry', timed: 'Entry time (seconds)', targets: [{ rounds: 1 }] }],
+    variants: [{ name: 'Exit', targets: [{ rounds: 1 }] }, { name: 'Entry', timed: 'Entry time (seconds, optional)', targets: [{ rounds: 1 }] }],
     faults: [
       {
         id: 'overswing', label: 'Overswing',
@@ -68,7 +68,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     ],
   },  // pp. 109-110 (cues, corrections and tips)
   'skill-distance-changeup': {
-    timed: 'Time (seconds)',
+    timed: 'Time (seconds, optional)',
     targets: [{ name: 'Left close target (5 yd)', rounds: 2 }, { name: 'Far target (15 yd)', rounds: 2, noShoot: true }, { name: 'Right close target (5 yd)', rounds: 2 }],
     // "Hits off" was a result, not a mistake (user, 2026-12-03); the book's general correction now answers not-clean reps with no mistake picked
     unexplained: ['Watch your sights on the far target. Discipline on that target is the main point of the drill.', 'Take your time in a hurry: shoot quickly, but do not rush; aim carefully, but do not waste time.'],
