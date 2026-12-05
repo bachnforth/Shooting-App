@@ -47,12 +47,12 @@ import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
 import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions, loadPlanRuns, loadPlans, savePlanRuns, savePlans } from './src/storage';
 import { colors } from './src/theme';
-import { Drill, DrillCategory, NewSession, SkillArea, TargetFormat, TrainingResource, TrainingSession, PlanRun, RangePlan } from './src/types';
+import { Drill, DrillCategory, NewSession, SkillArea, skillAreaOrder, TargetFormat, TrainingResource, TrainingSession, PlanRun, RangePlan } from './src/types';
 
 type Tab = 'Home' | 'Train' | 'Resources' | 'History';
 type TrainingSection = 'Drills' | 'Standards' | 'Assessments' | 'Skills' | 'Classifiers' | 'Range plans';
 const categories: Array<'All' | DrillCategory> = ['All', 'Accuracy', 'Speed', 'Draw', 'Reload', 'Movement', 'Dry Fire'];
-const skillAreas: Array<'All' | SkillArea> = ['All', 'Vision', 'Transitions', 'Movement', 'Recoil Control', 'Accuracy', 'Trigger Control', 'Stage Skills'];
+const skillAreas: Array<'All' | SkillArea> = ['All', ...skillAreaOrder];
 const targetFormats: Array<'All targets' | TargetFormat> = ['All targets', 'Printable 8.5×11', 'USPSA/IPSC', 'IDPA'];
 const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as const;
 const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;

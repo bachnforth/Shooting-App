@@ -8,10 +8,11 @@ import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, Vi
 import { formatMetric } from '../analytics';
 import { coachRangeDay, resultsByItem } from '../coaching';
 import { dryFireSafety } from '../data/dryFire';
+import { Misfit, rangeMisfits } from '../data/rangeNeeds';
 import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
 import { colors } from '../theme';
-import { Drill, PlanRun, RangePlan, RangePlanItem, TrainingSession } from '../types';
+import { Drill, PlanRun, RangePlan, RangePlanItem, RangeSetup, skillAreaOrder, TrainingSession } from '../types';
 import { Card, Eyebrow, Field, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './Ui';
 
 const sectionOf: Record<Drill['collection'], string> = { Drill: 'Drills', 'Cold Start': 'Drills', Standard: 'Standards', Assessment: 'Assessments', Classifier: 'Classifiers', 'Skill Builder': 'Skills' };
@@ -31,6 +32,31 @@ function countLabel(items: Array<{ drill?: Drill; count: number }>, joiner = ' �
   const sessions = items.filter(({ drill }) => isSkill(drill)).reduce((sum, { count }) => sum + count, 0);
   return [runs ? `${runs} ${runs === 1 ? 'run' : 'runs'}` : '', sessions ? `${sessions} ${sessions === 1 ? 'session' : 'sessions'}` : ''].filter(Boolean).join(joiner) || '0 runs';
 }
+
+// The range setup a new plan starts from when no plan has one yet: nothing hidden (user, 2026-12-05).
+const openRange: RangeSetup = { firearm: 'Pistol', draws: true, movement: true, barriers: true };
+const firearmLabel: Record<RangeSetup['firearm'], string> = { Pistol: 'Pistol', Rifle: 'Rifle or PCC', Both: 'Both' };
+// "Pistol · 4 targets · 300 rounds · up to 15 yd · no movement · focus: Vision"
+function setupSummary(setup: RangeSetup) {
+  const count = (value: number | undefined, one: string, many: string) => (value === undefined ? '' : value === 0 ? `no ${many}` : `${value} ${value === 1 ? one : many}`);
+  return [
+    setup.firearm === 'Both' ? 'Pistol and rifle or PCC' : firearmLabel[setup.firearm],
+    count(setup.targets, 'target', 'targets'), count(setup.noShoots, 'no-shoot', 'no-shoots'), count(setup.steel, 'steel', 'steel'),
+    count(setup.rounds, 'round', 'rounds'), setup.yards === undefined ? '' : `up to ${setup.yards} yd`,
+    setup.firearm === 'Rifle' ? '' : setup.draws ? 'draws' : 'no draws', setup.movement ? 'movement' : 'no movement', setup.barriers ? 'walls' : 'no walls',
+    setup.focus ? `focus: ${setup.focus}` : '',
+  ].filter(Boolean).join(' · ');
+}
+// why entries are hidden, most common first: "walls or barricades, movement or more steel"
+const misfitWords: Record<Misfit['kind'], string> = { firearm: 'another firearm', targets: 'more targets', noShoots: 'more no-shoots', steel: 'more steel', yards: 'a longer distance', rounds: 'more rounds', draws: 'draws', movement: 'movement', barriers: 'walls or barricades' };
+function misfitReasons(lists: Misfit[][]) {
+  const counts = new Map<Misfit['kind'], number>();
+  lists.flat().forEach(({ kind }) => counts.set(kind, (counts.get(kind) ?? 0) + 1));
+  const words = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([kind]) => misfitWords[kind]);
+  return words.length > 1 ? `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}` : words[0] ?? '';
+}
+// the suggested order of a range day (user, 2026-12-05): a cold start, then skills and drills, then assessments, standards and classifiers
+const phaseOf = (drill: Drill) => (drill.drillType === 'Cold Start' || drill.collection === 'Cold Start' ? 0 : drill.collection === 'Skill Builder' || drill.collection === 'Drill' ? 1 : 2);
 
 // confirm on phones, plain confirm() on the web (Alert has no buttons there)
 function confirmThen(title: string, message: string, action: string, onYes: () => void) {
@@ -76,8 +102,12 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
           <Text style={styles.pageTitle}>Range plans</Text>
         </View>
       </View>
-      <Text style={styles.intro}>Plan your range day at home: pick skills, drills, assessments, standards or classifiers, put them in order and choose how many of each. At the range, start the plan and work down the list. When you finish, the coaching looks at the day's results and gives you dry-fire homework.</Text>
-      <PrimaryButton label="Build a range plan" onPress={() => setEditing({ id: newId(), name: '', items: [], updatedAt: new Date().toISOString() })} />
+      <Text style={styles.intro}>Plan your range day at home: say what you have at the range, then pick skills, drills, assessments, standards or classifiers, put them in order and choose how many of each. At the range, start the plan and work down the list. When you finish, the coaching looks at the day's results and gives you dry-fire homework.</Text>
+      <PrimaryButton label="Build a range plan" onPress={() => {
+        // a new plan starts from the range you described last time
+        const last = [...plans].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).find((plan) => plan.setup)?.setup;
+        setEditing({ id: newId(), name: '', items: [], updatedAt: new Date().toISOString(), setup: last ?? openRange });
+      }} />
 
       {plans.length ? <SectionTitle title="Your plans" /> : null}
       {plans.map((plan) => {
@@ -121,11 +151,20 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
   );
 }
 
-// Build or edit a plan: its name, the entries in order (move up or down, remove) and how many runs of each.
+// Build or edit a plan: what you have at the range, its name, the entries in order (move up or down, remove) and how many runs of each.
+// A new plan asks about the range first (user, 2026-12-05).
 function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangePlan; drills: Drill[]; drillMap: Map<string, Drill>; onCancel: () => void; onSave: (plan: RangePlan) => void }) {
   const [name, setName] = useState(plan.name);
   const [items, setItems] = useState<RangePlanItem[]>(plan.items);
+  const [setup, setSetup] = useState<RangeSetup | undefined>(plan.setup);
+  const [askRange, setAskRange] = useState(!plan.items.length);
   const [picking, setPicking] = useState(false);
+  // a new entry goes after the last one of its part of the day or an earlier part; it can be moved anywhere after
+  const add = (drill: Drill) => setItems((current) => {
+    let at = 0;
+    current.forEach((item, index) => { const other = drillMap.get(item.drillId); if (other && phaseOf(other) <= phaseOf(drill)) at = index + 1; });
+    return [...current.slice(0, at), { drillId: drill.id, iterations: defaultIterations(drill) }, ...current.slice(at)];
+  });
   const move = (index: number, by: number) => setItems((current) => {
     const next = [...current]; const [item] = next.splice(index, 1); next.splice(index + by, 0, item!); return next;
   });
@@ -135,10 +174,14 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
     <SheetPage eyebrow="Range plan" title={plan.name ? 'Edit plan' : 'Build a range plan'} onClose={onCancel}>
       <View style={styles.sheetBody}>
         <Field label="Plan name" placeholder="e.g. Saturday: draws and transitions" value={name} onChangeText={setName} />
+        <SectionTitle title="Your range" action={setup ? 'Change' : 'Set'} onAction={() => setAskRange(true)} />
+        <Card><Text style={styles.body}>{setup ? setupSummary(setup) : 'Not set: every entry is shown.'}</Text></Card>
         <SectionTitle title="Order of the day" />
+        <Text style={styles.muted}>Suggested order: a cold start, then skills and drills, then assessments, standards or classifiers. New entries go in that order; move them with the arrows.</Text>
         {!items.length ? <Card><Text style={styles.emptyText}>No entries yet. Add the skills, drills, assessments, standards or classifiers you want to shoot, then put them in order.</Text></Card> : null}
         {items.map((item, index) => {
           const drill = drillMap.get(item.drillId);
+          const misfits = drill && setup ? rangeMisfits(drill, setup) : [];
           return (
             <Card key={`${item.drillId}-${index}`} style={styles.itemCard}>
               <View style={styles.itemTop}>
@@ -146,6 +189,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
                 <View style={styles.flexOne}>
                   <Text style={styles.itemName}>{drill?.name ?? 'Removed entry'}</Text>
                   {drill ? <Text style={styles.muted}>{sectionOf[drill.collection]}{drill.rounds && !isSkill(drill) ? ` · ${drill.rounds} rounds a run` : ''}</Text> : null}
+                  {misfits.length ? <Text style={styles.misfit}>Does not fit your range: needs {misfits.map((misfit) => misfit.text).join(', ')}</Text> : null}
                 </View>
                 <View style={styles.orderButtons}>
                   <Pressable accessibilityLabel="Move up" disabled={index === 0} onPress={() => move(index, -1)} style={[styles.iconButton, index === 0 && styles.disabled]}><Ionicons color={colors.text} name="chevron-up" size={18} /></Pressable>
@@ -169,19 +213,30 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
           const skills = items.some((item) => isSkill(drillMap.get(item.drillId)));
           return rounds ? ` · about ${rounds} rounds${skills ? ' plus Skills' : ''}` : '';
         })()}</Text> : null}
-        <PrimaryButton disabled={!items.length} label="Save plan" onPress={() => onSave({ ...plan, name: name.trim(), items, updatedAt: new Date().toISOString() })} />
+        {(() => {
+          const rounds = items.reduce((sum, item) => { const drill = drillMap.get(item.drillId); return sum + (drill && !isSkill(drill) ? drill.rounds * item.iterations : 0); }, 0);
+          return setup?.rounds !== undefined && rounds > setup.rounds ? <Text style={styles.overLine}>That is more than the {setup.rounds} rounds you have.</Text> : null;
+        })()}
+        <PrimaryButton disabled={!items.length} label="Save plan" onPress={() => onSave({ ...plan, name: name.trim(), items, ...(setup ? { setup } : {}), updatedAt: new Date().toISOString() })} />
       </View>
-      {picking ? <EntryPicker drills={drills} onClose={() => setPicking(false)} onAdd={(drill) => setItems((current) => [...current, { drillId: drill.id, iterations: defaultIterations(drill) }])} chosen={items.map((item) => item.drillId)} /> : null}
+      {picking ? <EntryPicker drills={drills} setup={setup} onClose={() => setPicking(false)} onAdd={add} onChangeRange={() => { setPicking(false); setAskRange(true); }} chosen={items.map((item) => item.drillId)} /> : null}
+      {askRange ? <RangeSetupPage drills={drills} setup={setup ?? openRange} fresh={!items.length} onClose={() => setAskRange(false)} onDone={(next) => { setSetup(next); setAskRange(false); if (!items.length) setPicking(true); }} /> : null}
     </SheetPage>
   );
 }
 
-// Choose entries from every section; tapping one adds it to the end of the plan (it can be added more than once).
-function EntryPicker({ drills, chosen, onAdd, onClose }: { drills: Drill[]; chosen: string[]; onAdd: (drill: Drill) => void; onClose: () => void }) {
+// Choose entries from every section; tapping one adds it to the plan (it can be added more than once). Entries that need more than the
+// range has are hidden, with a count; Skills for the training focus come first (user, 2026-12-05).
+function EntryPicker({ drills, chosen, setup, onAdd, onClose, onChangeRange }: { drills: Drill[]; chosen: string[]; setup?: RangeSetup; onAdd: (drill: Drill) => void; onClose: () => void; onChangeRange: () => void }) {
   const [section, setSection] = useState<(typeof sections)[number]>('All');
   const [query, setQuery] = useState('');
-  const visible = drills.filter((drill) => (section === 'All' || sectionOf[drill.collection] === section)
+  const matches = drills.filter((drill) => (section === 'All' || sectionOf[drill.collection] === section)
     && (!query.trim() || `${drill.name} ${drill.stageNumber ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())));
+  const misfits = new Map(matches.map((drill) => [drill.id, setup ? rangeMisfits(drill, setup) : []]));
+  const fits = matches.filter((drill) => !misfits.get(drill.id)?.length);
+  const hidden = matches.length - fits.length;
+  const isFocus = (drill: Drill) => Boolean(setup?.focus) && isSkill(drill) && drill.skillArea === setup?.focus;
+  const visible = [...fits.filter(isFocus), ...fits.filter((drill) => !isFocus(drill))];
   return (
     <SheetPage eyebrow="Range plan" title="Add entries" onClose={onClose}>
       <View style={styles.sheetBody}>
@@ -189,20 +244,83 @@ function EntryPicker({ drills, chosen, onAdd, onClose }: { drills: Drill[]; chos
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillRow}>
           {sections.map((item) => <Pressable key={item} onPress={() => setSection(item)}><Pill active={section === item}>{item}</Pill></Pressable>)}
         </ScrollView>
-        <Text style={styles.muted}>Tap an entry to add it to the end of the plan.</Text>
+        <Text style={styles.muted}>Tap an entry to add it to the plan.</Text>
+        {hidden ? <Text style={styles.muted}>{hidden} {hidden === 1 ? 'entry is' : 'entries are'} hidden: {hidden === 1 ? 'it needs' : 'they need'} {misfitReasons([...misfits.values()])}. <Text onPress={onChangeRange} style={styles.link}>Change your range</Text></Text> : null}
         {visible.map((drill) => {
           const count = chosen.filter((id) => id === drill.id).length;
           return (
             <Pressable key={drill.id} onPress={() => onAdd(drill)} style={({ pressed }) => [styles.pickRow, pressed && styles.pressed]}>
               <View style={styles.flexOne}>
                 <Text style={styles.itemName}>{drill.stageNumber ? `${drill.stageNumber} · ` : ''}{drill.name}</Text>
-                <Text style={styles.muted}>{sectionOf[drill.collection]} · {drill.scoring}{drill.rounds ? ` · ${drill.rounds} rounds` : ''}</Text>
+                <Text style={styles.muted}>{sectionOf[drill.collection]} · {drill.scoring}{drill.rounds ? ` · ${drill.rounds} rounds` : ''}{isFocus(drill) ? <Text style={styles.focusTag}> · Your focus</Text> : null}</Text>
               </View>
               {count ? <Text style={styles.addedTag}>Added{count > 1 ? ` ×${count}` : ''}</Text> : <Ionicons color={colors.accent} name="add-circle-outline" size={22} />}
             </Pressable>
           );
         })}
         <PrimaryButton label="Done" onPress={onClose} />
+      </View>
+    </SheetPage>
+  );
+}
+
+// What you have at the range (user, 2026-12-05): asked first when you build a plan, changed any time from the plan. A number box left
+// empty is not a limit; entries that need more than this are hidden when you add entries.
+type NumberKey = 'targets' | 'noShoots' | 'steel' | 'rounds' | 'yards';
+function RangeSetupPage({ setup, drills, fresh, onClose, onDone }: { setup: RangeSetup; drills: Drill[]; fresh: boolean; onClose: () => void; onDone: (setup: RangeSetup) => void }) {
+  const [draft, setDraft] = useState<RangeSetup>(setup);
+  const set = (patch: Partial<RangeSetup>) => setDraft((current) => ({ ...current, ...patch }));
+  const fitCount = drills.filter((drill) => !rangeMisfits(drill, draft).length).length;
+  // only the fundamentals that have Skills to offer
+  const focuses = skillAreaOrder.filter((area) => drills.some((drill) => isSkill(drill) && drill.skillArea === area));
+  const numberBox = (key: NumberKey, label: string) => (
+    <View style={styles.flexOne}>
+      <Field keyboardType="number-pad" label={label} placeholder="No limit" value={draft[key] === undefined ? '' : String(draft[key])}
+        onChangeText={(text) => { const digits = text.replace(/[^0-9]/g, ''); set({ [key]: digits ? Number(digits) : undefined }); }} />
+    </View>
+  );
+  const choice = (label: string, active: boolean, onPress: () => void) => (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} hitSlop={6} key={label} onPress={onPress}><Pill active={active}>{label}</Pill></Pressable>
+  );
+  const yesNo = (label: string, value: boolean, onChange: (value: boolean) => void) => (
+    <View style={styles.yesNoRow}>
+      <Text style={[styles.body, styles.flexOne]}>{label}</Text>
+      {choice('Yes', value, () => onChange(true))}
+      {choice('No', !value, () => onChange(false))}
+    </View>
+  );
+  return (
+    <SheetPage eyebrow="Range plan" title="Your range" onClose={onClose}>
+      <View style={styles.sheetBody}>
+        <Text style={styles.intro}>What do you have at the range? Entries that need more are hidden when you add entries. Leave a box empty if it is not a limit.</Text>
+        <Card style={styles.block}>
+          <Text style={styles.question}>Firearm</Text>
+          <View style={styles.choiceRow}>{(['Pistol', 'Rifle', 'Both'] as const).map((firearm) => choice(firearmLabel[firearm], draft.firearm === firearm, () => set({ firearm })))}</View>
+          <Text style={styles.muted}>PCC: pistol-caliber carbine.</Text>
+        </Card>
+        <Card style={styles.block}>
+          <Text style={styles.question}>Targets you have</Text>
+          <View style={styles.boxRow}>{numberBox('targets', 'Paper')}{numberBox('noShoots', 'No-shoots')}{numberBox('steel', 'Steel')}</View>
+          <Text style={styles.muted}>Paper: cardboard or printed targets. Steel: poppers or plates.</Text>
+        </Card>
+        <Card style={styles.block}>
+          <View style={styles.boxRow}>{numberBox('rounds', 'Rounds of ammo')}{numberBox('yards', 'Farthest distance (yd)')}</View>
+        </Card>
+        <Card style={styles.block}>
+          {draft.firearm !== 'Rifle' ? yesNo('Holster draws allowed', draft.draws, (draws) => set({ draws })) : null}
+          {yesNo('Movement allowed', draft.movement, (movement) => set({ movement }))}
+          {yesNo('Walls or barricades available', draft.barriers, (barriers) => set({ barriers }))}
+        </Card>
+        <Card style={styles.block}>
+          <Text style={styles.question}>Training focus</Text>
+          <View style={styles.choiceRow}>
+            {choice('None', !draft.focus, () => set({ focus: undefined }))}
+            {focuses.map((area) => choice(area, draft.focus === area, () => set({ focus: area })))}
+          </View>
+          <Text style={styles.muted}>Skills that train it are listed first when you add entries.</Text>
+        </Card>
+        <Text style={styles.totalLine}>{fitCount} of {drills.length} entries fit your range.</Text>
+        <PrimaryButton label={fresh ? 'Next: choose entries' : 'Done'} onPress={() => onDone(draft)} />
       </View>
     </SheetPage>
   );
@@ -376,4 +494,11 @@ const styles = StyleSheet.create({
   because: { color: colors.accent, fontSize: 12, fontWeight: '700', lineHeight: 17 },
   dose: { color: colors.muted, fontSize: 12, fontStyle: 'italic', lineHeight: 17 },
   safety: { color: colors.danger, fontSize: 12, lineHeight: 17 },
+  question: { color: colors.text, fontSize: 14, fontWeight: '900' },
+  choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  boxRow: { flexDirection: 'row', gap: 10, marginBottom: -16 },
+  yesNoRow: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 40 },
+  misfit: { color: colors.danger, fontSize: 12, lineHeight: 17, marginTop: 2 },
+  overLine: { color: colors.danger, fontSize: 12, fontWeight: '700', textAlign: 'center' },
+  focusTag: { color: colors.accent, fontWeight: '800' },
 });

@@ -4,74 +4,75 @@
 // shoot on the move, whether it needs walls, barricades, barrels or ports, and the firearm. Read from each entry's own source; holster
 // is left out where the source gives no start position. Entries without a line here (the Skills not yet checked against the book)
 // are never hidden. See QC_TRACKER.md (2026-12-05) for how each was read.
-import { RangeNeeds } from '../types';
+import { Drill, RangeNeeds, RangeSetup } from '../types';
 
 export const rangeNeeds: Record<string, RangeNeeds> = {
   // Classifiers: targets from each brief's TARGETS line or written stage briefing; no-shoots, distances and walls from the briefs'
   // build diagrams as drawn in the approved setup drawings (tools/setup-graphics); all start holstered except 13-05 and 22-04 (gun on a table).
-  'uspsa-classifier-03-03': { targets: 4, steel: 3, noShoots: 2, yards: 16, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 03-03 Take 'em Down, 48 ft
-  'uspsa-classifier-03-05': { targets: 2, steel: 6, yards: 12, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 03-05 Paper Poppers, 36 ft
-  'uspsa-classifier-03-07': { targets: 4, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 03-07 Riverdale Standards, 33 ft
-  'uspsa-classifier-03-08': { targets: 7, noShoots: 4, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 03-08 Madness, 33 ft
-  'uspsa-classifier-03-09': { targets: 4, noShoots: 1, yards: 12, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 03-09 On the Move, 34 ft
-  'uspsa-classifier-03-18': { targets: 3, yards: 15, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 03-18 High Standards, 45 ft
-  'uspsa-classifier-06-03': { targets: 4, yards: 5, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 06-03 Can You Count, 13 ft
-  'uspsa-classifier-06-04': { targets: 3, steel: 2, noShoots: 6, yards: 12, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 06-04 Fluffy's Revenge 1, 36 ft
-  'uspsa-classifier-06-05': { targets: 3, steel: 2, noShoots: 2, yards: 12, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 06-05 Fluffy's Revenge 2, 36 ft
-  'uspsa-classifier-06-10': { targets: 0, steel: 6, yards: 13, holster: true, movement: false, barriers: true, firearm: 'Pistol' }, // 06-10 Steely Speed VII, 39 ft
-  'uspsa-classifier-08-02': { targets: 4, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 08-02 Steeler Standards, 33 ft
-  'uspsa-classifier-08-03': { targets: 2, steel: 2, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 08-03 Six, 39 ft
-  'uspsa-classifier-09-10': { targets: 6, noShoots: 2, yards: 5, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 09-10 Life's Little Problems, 15 ft
-  'uspsa-classifier-13-02': { targets: 4, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 13-02 Down The Middle, 39 ft
-  'uspsa-classifier-13-04': { targets: 3, noShoots: 2, yards: 10, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 13-04 The Roscoe Rattle, 30 ft
-  'uspsa-classifier-13-05': { targets: 4, noShoots: 1, yards: 8, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // 13-05 Tick-Tock, 24 ft
-  'uspsa-classifier-13-06': { targets: 5, yards: 12, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 13-06 Too Close For Comfort, 35 ft
-  'uspsa-classifier-18-03': { targets: 6, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // 18-03 We Play Games, 30 ft
-  'uspsa-classifier-18-05': { targets: 6, steel: 4, noShoots: 2, yards: 15, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 18-05 No Need To Believe In Either Side, 43 ft
-  'uspsa-classifier-18-07': { targets: 3, steel: 2, noShoots: 1, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 18-07 Someone Is Always Willing To Pay, 39 ft
-  'uspsa-classifier-18-08': { targets: 8, noShoots: 2, yards: 13, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // 18-08 The Condor, 39 ft
-  'uspsa-classifier-18-09': { targets: 6, yards: 14, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 18-09 I Miss That Kind of Clarity, 40 ft
-  'uspsa-classifier-19-01': { targets: 6, noShoots: 2, yards: 13, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 19-01 HI Jinx, 37 ft
-  'uspsa-classifier-19-02': { targets: 4, steel: 4, noShoots: 2, yards: 16, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 19-02 HI Way Robbery, 46 ft
-  'uspsa-classifier-19-04': { targets: 7, noShoots: 2, yards: 12, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 19-04 HI Cost of Living, 34 ft
-  'uspsa-classifier-20-01': { targets: 5, steel: 2, noShoots: 1, yards: 12, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 20-01 Wish You Were Here, 34 ft
-  'uspsa-classifier-20-02': { targets: 6, noShoots: 3, yards: 6, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 20-02 Deja Vu, 16 ft
-  'uspsa-classifier-20-03': { targets: 4, steel: 4, noShoots: 2, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 20-03 Deja Vu All Over Again, 30 ft
-  'uspsa-classifier-21-01': { targets: 12, noShoots: 4, yards: 8, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 21-01 8 x 3 Trigger Freeze, 24 ft
-  'uspsa-classifier-22-01': { targets: 9, noShoots: 3, yards: 13, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 22-01 Righty Tighty, 37 ft
-  'uspsa-classifier-22-02': { targets: 9, noShoots: 3, yards: 13, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 22-02 Lefty Loosey, 37 ft
-  'uspsa-classifier-22-04': { targets: 4, noShoots: 1, yards: 9, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // 22-04 Calm Before the Storm, 26.5 ft
-  'uspsa-classifier-22-06': { targets: 3, steel: 1, noShoots: 1, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 22-06 Blues Don't Care, 33 ft
-  'uspsa-classifier-22-07': { targets: 7, noShoots: 2, yards: 8, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 22-07 Cross Road Blues, 24 ft
-  'uspsa-classifier-23-01': { targets: 6, noShoots: 4, yards: 8, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 23-01 THS Short Course, 23 ft
-  'uspsa-classifier-23-02': { targets: 6, noShoots: 1, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 23-02 This Could Be the Greatest Night of Our Lives, 30 ft
-  'uspsa-classifier-24-01': { targets: 4, noShoots: 2, yards: 5, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 24-01 Can You Strong and Weak Hand, 13 ft
-  'uspsa-classifier-24-02': { targets: 9, noShoots: 3, yards: 13, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 24-02 This Is More Better Now, 37 ft
-  'uspsa-classifier-24-04': { targets: 3, yards: 8, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 24-04 The Thrill of the Bill Drill, 24 ft
-  'uspsa-classifier-24-06': { targets: 9, noShoots: 2, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 24-06 Surely You Can't Be Serious, 29 ft
-  'uspsa-classifier-24-08': { targets: 12, noShoots: 2, yards: 16, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 24-08 And Now for Something Completely Different, 48 ft
-  'uspsa-classifier-24-09': { targets: 6, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 24-09 Tres Cajas, 29 ft
-  'uspsa-classifier-25-01': { targets: 9, steel: 1, yards: 23, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 25-01 Return to Monke, 68 ft
-  'uspsa-classifier-25-02': { targets: 5, yards: 14, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 25-02 Look at Me I Am the Captain Now, 42 ft
-  'uspsa-classifier-25-03': { targets: 5, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 25-03 Let Him Cook, 28 ft
-  'uspsa-classifier-25-04': { targets: 5, yards: 11, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 25-04 We Did Our Homework, 32 ft
-  'uspsa-classifier-25-05': { targets: 6, steel: 4, yards: 17, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 25-05 It's All Porta the Plan, 51 ft
-  'uspsa-classifier-25-06': { targets: 7, noShoots: 1, yards: 17, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 25-06 They All Count, 49 ft
-  'uspsa-classifier-25-07': { targets: 7, noShoots: 1, yards: 8, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 25-07 Absolute Cinema, 23.8 ft
-  'uspsa-classifier-25-08': { targets: 5, noShoots: 1, yards: 12, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // 25-08 We Lost Hero or Zero, 34 ft
-  'uspsa-classifier-25-09': { targets: 4, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 25-09 Descent Into Madness, 39 ft
-  'uspsa-classifier-99-08': { targets: 6, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 99-08 Melody Line, 33 ft
-  'uspsa-classifier-99-10': { targets: 6, yards: 13, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // 99-10 Times Two, 39 ft
-  'uspsa-classifier-99-11': { targets: 3, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 99-11 El Presidente, 33 ft
-  'uspsa-classifier-99-12': { targets: 6, noShoots: 5, yards: 15, holster: true, movement: false, barriers: true, firearm: 'Pistol' }, // 99-12 Take Your Choice, 43 ft
-  'uspsa-classifier-99-13': { targets: 3, noShoots: 2, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 99-13 Quicky II, 33 ft
-  'uspsa-classifier-99-19': { targets: 4, yards: 11, holster: true, movement: false, barriers: true, firearm: 'Pistol' }, // 99-19 Payne's Pain, 33 ft
-  'uspsa-classifier-99-28': { targets: 3, steel: 6, noShoots: 3, yards: 15, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 99-28 Hillbillton Drill, 44 ft
-  'uspsa-classifier-99-42': { targets: 4, steel: 4, yards: 15, holster: true, movement: false, barriers: true, firearm: 'Pistol' }, // 99-42 Fast'n Furious, 43 ft
-  'uspsa-classifier-99-46': { targets: 3, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 99-46 Close Quarter Standards, 33 ft
-  'uspsa-classifier-99-53': { targets: 3, steel: 6, yards: 13, holster: true, movement: false, barriers: true, firearm: 'Pistol' }, // 99-53 Triple Play, 37 ft
-  'uspsa-classifier-99-57': { targets: 4, steel: 4, yards: 20, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // 99-57 Bookout's Boogie, 60 ft
-  'uspsa-classifier-99-62': { targets: 1, steel: 4, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // 99-62 Bang and Clang, 39 ft
+  // Every brief also gives a PCC (pistol-caliber carbine) start without a holster (22-04: "Firearm" on the table), so a rifle or PCC fits them all.
+  'uspsa-classifier-03-03': { targets: 4, steel: 3, noShoots: 2, yards: 16, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 03-03 Take 'em Down, 48 ft
+  'uspsa-classifier-03-05': { targets: 2, steel: 6, yards: 12, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 03-05 Paper Poppers, 36 ft
+  'uspsa-classifier-03-07': { targets: 4, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 03-07 Riverdale Standards, 33 ft
+  'uspsa-classifier-03-08': { targets: 7, noShoots: 4, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 03-08 Madness, 33 ft
+  'uspsa-classifier-03-09': { targets: 4, noShoots: 1, yards: 12, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 03-09 On the Move, 34 ft
+  'uspsa-classifier-03-18': { targets: 3, yards: 15, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 03-18 High Standards, 45 ft
+  'uspsa-classifier-06-03': { targets: 4, yards: 5, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 06-03 Can You Count, 13 ft
+  'uspsa-classifier-06-04': { targets: 3, steel: 2, noShoots: 6, yards: 12, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 06-04 Fluffy's Revenge 1, 36 ft
+  'uspsa-classifier-06-05': { targets: 3, steel: 2, noShoots: 2, yards: 12, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 06-05 Fluffy's Revenge 2, 36 ft
+  'uspsa-classifier-06-10': { targets: 0, steel: 6, yards: 13, holster: true, movement: false, barriers: true, firearm: 'Pistol or rifle' }, // 06-10 Steely Speed VII, 39 ft
+  'uspsa-classifier-08-02': { targets: 4, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 08-02 Steeler Standards, 33 ft
+  'uspsa-classifier-08-03': { targets: 2, steel: 2, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 08-03 Six, 39 ft
+  'uspsa-classifier-09-10': { targets: 6, noShoots: 2, yards: 5, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 09-10 Life's Little Problems, 15 ft
+  'uspsa-classifier-13-02': { targets: 4, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 13-02 Down The Middle, 39 ft
+  'uspsa-classifier-13-04': { targets: 3, noShoots: 2, yards: 10, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 13-04 The Roscoe Rattle, 30 ft
+  'uspsa-classifier-13-05': { targets: 4, noShoots: 1, yards: 8, holster: false, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 13-05 Tick-Tock, 24 ft
+  'uspsa-classifier-13-06': { targets: 5, yards: 12, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 13-06 Too Close For Comfort, 35 ft
+  'uspsa-classifier-18-03': { targets: 6, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol or rifle' }, // 18-03 We Play Games, 30 ft
+  'uspsa-classifier-18-05': { targets: 6, steel: 4, noShoots: 2, yards: 15, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 18-05 No Need To Believe In Either Side, 43 ft
+  'uspsa-classifier-18-07': { targets: 3, steel: 2, noShoots: 1, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 18-07 Someone Is Always Willing To Pay, 39 ft
+  'uspsa-classifier-18-08': { targets: 8, noShoots: 2, yards: 13, holster: true, movement: true, barriers: false, firearm: 'Pistol or rifle' }, // 18-08 The Condor, 39 ft
+  'uspsa-classifier-18-09': { targets: 6, yards: 14, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 18-09 I Miss That Kind of Clarity, 40 ft
+  'uspsa-classifier-19-01': { targets: 6, noShoots: 2, yards: 13, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 19-01 HI Jinx, 37 ft
+  'uspsa-classifier-19-02': { targets: 4, steel: 4, noShoots: 2, yards: 16, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 19-02 HI Way Robbery, 46 ft
+  'uspsa-classifier-19-04': { targets: 7, noShoots: 2, yards: 12, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 19-04 HI Cost of Living, 34 ft
+  'uspsa-classifier-20-01': { targets: 5, steel: 2, noShoots: 1, yards: 12, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 20-01 Wish You Were Here, 34 ft
+  'uspsa-classifier-20-02': { targets: 6, noShoots: 3, yards: 6, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 20-02 Deja Vu, 16 ft
+  'uspsa-classifier-20-03': { targets: 4, steel: 4, noShoots: 2, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 20-03 Deja Vu All Over Again, 30 ft
+  'uspsa-classifier-21-01': { targets: 12, noShoots: 4, yards: 8, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 21-01 8 x 3 Trigger Freeze, 24 ft
+  'uspsa-classifier-22-01': { targets: 9, noShoots: 3, yards: 13, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 22-01 Righty Tighty, 37 ft
+  'uspsa-classifier-22-02': { targets: 9, noShoots: 3, yards: 13, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 22-02 Lefty Loosey, 37 ft
+  'uspsa-classifier-22-04': { targets: 4, noShoots: 1, yards: 9, holster: false, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 22-04 Calm Before the Storm, 26.5 ft
+  'uspsa-classifier-22-06': { targets: 3, steel: 1, noShoots: 1, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 22-06 Blues Don't Care, 33 ft
+  'uspsa-classifier-22-07': { targets: 7, noShoots: 2, yards: 8, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 22-07 Cross Road Blues, 24 ft
+  'uspsa-classifier-23-01': { targets: 6, noShoots: 4, yards: 8, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 23-01 THS Short Course, 23 ft
+  'uspsa-classifier-23-02': { targets: 6, noShoots: 1, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 23-02 This Could Be the Greatest Night of Our Lives, 30 ft
+  'uspsa-classifier-24-01': { targets: 4, noShoots: 2, yards: 5, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 24-01 Can You Strong and Weak Hand, 13 ft
+  'uspsa-classifier-24-02': { targets: 9, noShoots: 3, yards: 13, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 24-02 This Is More Better Now, 37 ft
+  'uspsa-classifier-24-04': { targets: 3, yards: 8, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 24-04 The Thrill of the Bill Drill, 24 ft
+  'uspsa-classifier-24-06': { targets: 9, noShoots: 2, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 24-06 Surely You Can't Be Serious, 29 ft
+  'uspsa-classifier-24-08': { targets: 12, noShoots: 2, yards: 16, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 24-08 And Now for Something Completely Different, 48 ft
+  'uspsa-classifier-24-09': { targets: 6, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 24-09 Tres Cajas, 29 ft
+  'uspsa-classifier-25-01': { targets: 9, steel: 1, yards: 23, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 25-01 Return to Monke, 68 ft
+  'uspsa-classifier-25-02': { targets: 5, yards: 14, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 25-02 Look at Me I Am the Captain Now, 42 ft
+  'uspsa-classifier-25-03': { targets: 5, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 25-03 Let Him Cook, 28 ft
+  'uspsa-classifier-25-04': { targets: 5, yards: 11, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 25-04 We Did Our Homework, 32 ft
+  'uspsa-classifier-25-05': { targets: 6, steel: 4, yards: 17, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 25-05 It's All Porta the Plan, 51 ft
+  'uspsa-classifier-25-06': { targets: 7, noShoots: 1, yards: 17, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 25-06 They All Count, 49 ft
+  'uspsa-classifier-25-07': { targets: 7, noShoots: 1, yards: 8, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 25-07 Absolute Cinema, 23.8 ft
+  'uspsa-classifier-25-08': { targets: 5, noShoots: 1, yards: 12, holster: true, movement: true, barriers: true, firearm: 'Pistol or rifle' }, // 25-08 We Lost Hero or Zero, 34 ft
+  'uspsa-classifier-25-09': { targets: 4, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 25-09 Descent Into Madness, 39 ft
+  'uspsa-classifier-99-08': { targets: 6, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 99-08 Melody Line, 33 ft
+  'uspsa-classifier-99-10': { targets: 6, yards: 13, holster: true, movement: true, barriers: false, firearm: 'Pistol or rifle' }, // 99-10 Times Two, 39 ft
+  'uspsa-classifier-99-11': { targets: 3, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 99-11 El Presidente, 33 ft
+  'uspsa-classifier-99-12': { targets: 6, noShoots: 5, yards: 15, holster: true, movement: false, barriers: true, firearm: 'Pistol or rifle' }, // 99-12 Take Your Choice, 43 ft
+  'uspsa-classifier-99-13': { targets: 3, noShoots: 2, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 99-13 Quicky II, 33 ft
+  'uspsa-classifier-99-19': { targets: 4, yards: 11, holster: true, movement: false, barriers: true, firearm: 'Pistol or rifle' }, // 99-19 Payne's Pain, 33 ft
+  'uspsa-classifier-99-28': { targets: 3, steel: 6, noShoots: 3, yards: 15, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 99-28 Hillbillton Drill, 44 ft
+  'uspsa-classifier-99-42': { targets: 4, steel: 4, yards: 15, holster: true, movement: false, barriers: true, firearm: 'Pistol or rifle' }, // 99-42 Fast'n Furious, 43 ft
+  'uspsa-classifier-99-46': { targets: 3, yards: 11, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 99-46 Close Quarter Standards, 33 ft
+  'uspsa-classifier-99-53': { targets: 3, steel: 6, yards: 13, holster: true, movement: false, barriers: true, firearm: 'Pistol or rifle' }, // 99-53 Triple Play, 37 ft
+  'uspsa-classifier-99-57': { targets: 4, steel: 4, yards: 20, holster: true, movement: true, barriers: false, firearm: 'Pistol or rifle' }, // 99-57 Bookout's Boogie, 60 ft
+  'uspsa-classifier-99-62': { targets: 1, steel: 4, yards: 13, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // 99-62 Bang and Clang, 39 ft
   // Drills, standards, assessments and the book drills: from each entry's source file
   'imported-ap-standards': { targets: 2, yards: 25, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // WSB: 2 USPSA targets, 10 and 25 yd lines, holstered, body shots while moving 25 to 10 yd
   'imported-baer-standard': { targets: 1, yards: 8, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // target sheet: 3, 5 or 7 m (pistol), 5, 7 or 10 m (rifle); pistol in holster; yards = 7 m rounded up
@@ -104,3 +105,27 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-distance-changeup': { targets: 3, noShoots: 1, yards: 15, movement: false, barriers: false, firearm: 'Pistol' }, // pp. 109-110: 2 targets at 5 yd and a partial target at 15 yd (the app draws it as a no-shoot over the far target, approved); no start position given
   'skill-transition-entry-exit': { targets: 2, yards: 10, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // p. 103: 2 targets 3 yd apart at 10 yd; start aimed at a target
 };
+
+export type Misfit = { kind: 'firearm' | 'targets' | 'noShoots' | 'steel' | 'yards' | 'rounds' | 'draws' | 'movement' | 'barriers'; text: string };
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+// What an entry needs that the range setup does not have (empty: it fits). Entries without a line above always fit. A draw is the
+// pistol's start: a rifle or PCC starts without one, so an entry either can shoot still fits "no draws" when you bring a rifle.
+export function rangeMisfits(drill: Drill, setup: RangeSetup): Misfit[] {
+  const needs = rangeNeeds[drill.id];
+  const out: Misfit[] = [];
+  if (drill.collection !== 'Skill Builder' && setup.rounds !== undefined && drill.rounds > setup.rounds) out.push({ kind: 'rounds', text: plural(drill.rounds, 'round', 'rounds') });
+  if (!needs) return out;
+  const pistol = setup.firearm !== 'Rifle';
+  const rifle = setup.firearm !== 'Pistol';
+  const firearmFits = needs.firearm === 'Pistol' ? pistol : needs.firearm === 'Rifle' ? rifle : needs.firearm === 'Rifle and pistol' ? pistol && rifle : pistol || rifle;
+  if (!firearmFits) out.push({ kind: 'firearm', text: needs.firearm === 'Rifle and pistol' ? 'a rifle and a pistol' : needs.firearm === 'Rifle' ? 'a rifle' : 'a pistol' });
+  if (setup.targets !== undefined && needs.targets > setup.targets) out.push({ kind: 'targets', text: plural(needs.targets, 'target', 'targets') });
+  if (setup.noShoots !== undefined && (needs.noShoots ?? 0) > setup.noShoots) out.push({ kind: 'noShoots', text: plural(needs.noShoots ?? 0, 'no-shoot', 'no-shoots') });
+  if (setup.steel !== undefined && (needs.steel ?? 0) > setup.steel) out.push({ kind: 'steel', text: plural(needs.steel ?? 0, 'steel target', 'steel targets') });
+  if (setup.yards !== undefined && needs.yards > setup.yards) out.push({ kind: 'yards', text: `${needs.yards} yards` });
+  if (!setup.draws && needs.holster && !(rifle && needs.firearm === 'Pistol or rifle')) out.push({ kind: 'draws', text: 'a draw from the holster' });
+  if (!setup.movement && needs.movement) out.push({ kind: 'movement', text: 'movement' });
+  if (!setup.barriers && needs.barriers) out.push({ kind: 'barriers', text: 'walls or barricades' });
+  return out;
+}

@@ -1,5 +1,7 @@
 export type DrillCategory = 'Accuracy' | 'Speed' | 'Draw' | 'Reload' | 'Movement' | 'Dry Fire';
 export type SkillArea = 'Accuracy' | 'Movement' | 'Recoil Control' | 'Stage Skills' | 'Transitions' | 'Trigger Control' | 'Vision';
+// the Train page's Training focus order, shared with the range-plan focus question
+export const skillAreaOrder: SkillArea[] = ['Vision', 'Transitions', 'Movement', 'Recoil Control', 'Accuracy', 'Trigger Control', 'Stage Skills'];
 export type TargetFormat = 'Printable 8.5×11' | 'USPSA/IPSC' | 'IDPA';
 export type ClassifierMovement = 'Dynamic' | 'Static';
 export type ClassifierTargetType = 'Paper only' | 'Includes steel';
@@ -18,6 +20,22 @@ export type RangeNeeds = {
   // walls, barricades, barrels or ports
   barriers: boolean;
   firearm: 'Pistol' | 'Rifle' | 'Pistol or rifle' | 'Rifle and pistol';
+};
+
+// What you have at the range, asked when you build a range plan (user, 2026-12-05). A number left out is not a limit.
+export type RangeSetup = {
+  // 'Rifle' is a rifle or a pistol-caliber carbine (PCC)
+  firearm: 'Pistol' | 'Rifle' | 'Both';
+  targets?: number;
+  noShoots?: number;
+  steel?: number;
+  rounds?: number;
+  yards?: number;
+  draws: boolean;
+  movement: boolean;
+  barriers: boolean;
+  // a fundamental to work on: Skills that train it are listed first
+  focus?: SkillArea;
 };
 
 export type Drill = {
@@ -132,6 +150,6 @@ export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;
 
 // Range plans (user, 2026-11-30): an ordered list of entries, each run a chosen number of times at the range.
 export type RangePlanItem = { drillId: string; iterations: number };
-export type RangePlan = { id: string; name: string; items: RangePlanItem[]; updatedAt: string };
+export type RangePlan = { id: string; name: string; items: RangePlanItem[]; updatedAt: string; setup?: RangeSetup };
 // One range day: the plan as it was started (a copy, so later edits to the plan do not change it), when it started and finished.
 export type PlanRun = { id: string; planId: string; planName: string; items: RangePlanItem[]; startedAt: string; finishedAt?: string };
