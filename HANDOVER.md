@@ -201,6 +201,20 @@ Use these conventions when applicable:
 
 The interactive assessment implementation is in `src/components/FiftyRoundWorksheet.tsx`. Assessment source data and string loadouts are in `src/data/importedDrills.ts`.
 
+## Approved tap-on-target hit logging (approved 2026-12-05)
+
+Use this on every scorecard that scores A, C, D and M hits, and for optional per-rep hits in Skills sessions:
+
+1. A "Tap hits on the target" button opens the shared tap target (`TargetTapPad` in `src/components/HitPatterns.tsx`); one pad per target.
+2. Zones follow the USPSA Competition Rules (September 2026), Appendix B1, p. 87, stored in `src/data/uspsaTargetZones.json` (cm); the
+   picture is drawn from the same numbers by `tools/setup-graphics/uspsa_tap_target.py`. Head outside its A box scores C; a tap on the
+   0.5 cm non-scoring border or off the target is a miss (red dot). A no-shoot hung over a target (`noShoot`) counts NS (dark dot).
+3. Quick tap places a numbered dot; press and hold (0.3 s) shows the magnifier (zone label, 9 mm ring) to place or move a shot; a swipe
+   still scrolls. Prompt ends with "To place a shot precisely or move one, press and hold, then drag."
+4. "n of N marked · A · C · D · M" under the target; amber outline "Undo last" and "Clear all" buttons side by side.
+5. The A, C, D, M boxes fill in from the taps and can still be typed. Saved runs keep `tapHits`; the drill page's Hit patterns card draws
+   the last 5 tapped runs and gives advice (pattern rules and advice text are the app's own, marked as clues, not proof).
+
 ## Magazine artwork standard
 
 - Pistol magazines use `assets/ui/magazine-loaded-card-v2.png` and `assets/ui/magazine-empty-card-v2.png`.

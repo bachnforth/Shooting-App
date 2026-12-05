@@ -7,7 +7,7 @@
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
 - Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 390).
-- 2026-12-05: **Distance Changeup approved** (Skills session on v381). Tap targets (every scorecard) now have amber Undo / Clear buttons and press and hold to place or move a shot (in review with tap-on-target hit logging).
+- 2026-12-05: **Distance Changeup approved** (Skills session on v381). Tap targets (every scorecard) now have amber Undo / Clear buttons and press and hold to place or move a shot (approved with tap-on-target hit logging, 2026-12-05).
 - 2026-11-30: **Candle Challenge approved** and **Transition Exit / Entry approved** (Skills session pattern approved; its How to log kept as on v376).
 - 2026-11-30: Norstar Tier 1 results now say "Strings passed" (presentation only, user asked; approval unaffected).
 - 2026-11-30 (branch `claude/stoic-allen-516kdq`, merged with main's Candle Challenge work): Chuting Depot printable scoring zones added and
@@ -15,7 +15,7 @@
   as a session (in review).
 - Classifiers with more than one string (13) score string by string like the standards (2026-11-30, in review).
 - Range plans (2026-11-30, in review): Train > Range plans; src/components/RangePlans.tsx, src/coaching.ts, src/data/dryFire.ts; results saved during a range day carry planRunId.
-- Tap-on-target hit logging (2026-11-30, in review): every A/C/D/M scorecard; zones from the rulebook's Appendix B1 (saved in assets/resources/USPSA/), in src/data/uspsaTargetZones.json.
+- Tap-on-target hit logging (2026-11-30; **approved 2026-12-05**, pattern in HANDOVER.md): every A/C/D/M scorecard; zones from the rulebook's Appendix B1 (saved in assets/resources/USPSA/), in src/data/uspsaTargetZones.json.
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)
 
