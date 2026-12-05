@@ -36,7 +36,7 @@ import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/compo
 import { skillSessionConfigs } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
-import { enteredStrings, FiftyRoundWorksheet, hasPointsDownScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet } from './src/components/FiftyRoundWorksheet';
+import { enteredStrings, FiftyRoundWorksheet, hasPointsDownScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -809,7 +809,10 @@ function DrillDetail({
   // a classifier's procedure tile: where it starts, so a string inside it can be scrolled to
   const procedureTop = useRef(0);
   const [scrollToUnit, setScrollToUnit] = useState<number>();
-  useEffect(() => { setTraining(undefined); setScoreView(undefined); unitLayouts.current = {}; }, [drill?.id]);
+  // Save on a Skills session closes it and shows "Saved" under the button it was started from (user, 2026-12-05)
+  const [skillSaved, setSkillSaved] = useState<string>();
+  useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
+  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); unitLayouts.current = {}; }, [drill?.id]);
   useEffect(() => {
     if (scrollToUnit === undefined) return;
     const layout = unitLayouts.current[scrollToUnit];
@@ -1030,12 +1033,14 @@ function DrillDetail({
                     <Card key={`${string.title}-${index}`} style={styles.trainCard}>
                       <View style={styles.trainCardRow}>{content}</View>
                       <PrimaryButton label={single ? 'Start a session' : `Train ${string.title}`} onPress={() => setTraining(single ? '' : string.title)} />
+                      {skillSaved === (single ? '' : string.title) ? <SavedNote /> : null}
                     </Card>
                   ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;
                 })}
               {/* only needed when the Results page was closed without saving a complete run */}
               {perString && stringCount > 1 && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
               {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
+              {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 && skillSaved === '' ? <SavedNote /> : null}
               {scoreButton}
             </>
           ) : (
@@ -1069,7 +1074,7 @@ function DrillDetail({
           )}
           <SafetyNote compact />
         </ScrollView>
-        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} onClose={() => setTraining(undefined)} onSave={onSave} /> : null}
+        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} onClose={() => setTraining(undefined)} onSave={(session) => { onSave(session); setSkillSaved(training); setTraining(undefined); }} /> : null}
       </SafeAreaView>
     </Modal>
   );

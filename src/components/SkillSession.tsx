@@ -5,7 +5,6 @@ import { repIsClean, SkillFault, SkillSessionConfig, skillSessionConfigs, SkillT
 import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
-import { SavedNote, useSavedNote } from './FiftyRoundWorksheet';
 import { TAP_HOLD_HINT, TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { Card, Field, Pill, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
@@ -96,7 +95,6 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   const [reps, setReps] = useState<SkillRep[]>([]);
   const [photoUri, setPhotoUri] = useState<string>();
   const [notes, setNotes] = useState('');
-  const [saved, setSaved] = useSavedNote();
   // coaching is shown only when asked for (user, 2026-11-27), for the reps logged so far; a new rep hides it again
   const [showCoaching, setShowCoaching] = useState(false);
   useEffect(() => { setReps([]); setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); }, [drill.id]);
@@ -119,7 +117,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
     const isClean = result === 'clean';
     const hits = tapTargets.map((target, index) => ({ ...(target.name ? { target: target.name } : {}), taps: repTaps[index] ?? [] })).filter((hit) => hit.taps.length);
     setReps((current) => [...current, { variant, clean: isClean, faults: isClean ? [] : picked, ...(timedLabel && seconds > 0 ? { seconds } : {}), ...(hits.length ? { hits } : {}) }]);
-    setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); setSaved(false); setShowCoaching(false);
+    setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); setShowCoaching(false);
   };
   const save = () => {
     const times = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
@@ -133,7 +131,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
       drillId: drill.id, hits: clean, shots: reps.length, penalties: 0, firearm: '', notes,
       timeSeconds: average(times), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
     });
-    setReps([]); setResult(undefined); setPicked([]); setTime(''); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); setSaved(true);
+    // the session page then closes and the drill page shows "Saved" (user, 2026-12-05: Save returns to the drill page)
   };
 
   return (
@@ -233,7 +231,6 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
           <PrimaryButton label={`Save session (${reps.length} ${reps.length === 1 ? 'rep' : 'reps'})`} onPress={save} />
         </Card>
       ) : null}
-      {saved ? <SavedNote /> : null}
     </View>
   );
 }
