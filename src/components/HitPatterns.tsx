@@ -57,10 +57,10 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap where each 
       </Pressable>
       <Text style={[styles.summary, full && styles.summaryDone]}>{taps.length} of {rounds} marked · A {counts.a} · C {counts.c} · D {counts.d} · M {counts.m}{noShoot ? ` · NS ${counts.ns}` : ''}</Text>
       {taps.length ? (
-        // Undo and Clear as full buttons, easy to see and hit at the range (user, 2026-12-05; they were small underlined links)
+        // Undo and Clear as full amber buttons, easy to see and hit at the range (user, 2026-12-05; they were small underlined links)
         <View style={styles.buttonRow}>
-          <View style={styles.flexOne}><SecondaryButton label="Undo last" onPress={() => onChange(taps.slice(0, -1))} /></View>
-          <View style={styles.flexOne}><SecondaryButton label="Clear all" onPress={() => onChange([])} /></View>
+          <View style={styles.flexOne}><SecondaryButton accent label="Undo last" onPress={() => onChange(taps.slice(0, -1))} /></View>
+          <View style={styles.flexOne}><SecondaryButton accent label="Clear all" onPress={() => onChange([])} /></View>
         </View>
       ) : null}
     </View>

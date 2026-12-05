@@ -200,9 +200,9 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
           </View>
         ) : null}
         {reps.length ? (
-          // Undo as a full button, like the tap target's Undo / Clear (user, 2026-12-05; it was a small underlined link)
+          // Undo as a full amber button, like the tap target's Undo / Clear (user, 2026-12-05; it was a small underlined link)
           <View style={styles.row}>
-            <View style={styles.flexOne}><SecondaryButton label="Undo last rep" onPress={() => { setReps((current) => current.slice(0, -1)); setShowCoaching(false); }} /></View>
+            <View style={styles.flexOne}><SecondaryButton accent label="Undo last rep" onPress={() => { setReps((current) => current.slice(0, -1)); setShowCoaching(false); }} /></View>
             <View style={styles.flexOne}><SecondaryButton label={showCoaching ? 'Hide coaching' : 'Get coaching'} onPress={() => setShowCoaching((current) => !current)} /></View>
           </View>
         ) : null}
