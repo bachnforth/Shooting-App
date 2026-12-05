@@ -52,6 +52,7 @@ import { Drill, DrillCategory, NewSession, SkillArea, skillAreaOrder, TargetForm
 type Tab = 'Home' | 'Train' | 'Resources' | 'History';
 type TrainingSection = 'Drills' | 'Standards' | 'Assessments' | 'Skills' | 'Classifiers' | 'Range plans';
 const categories: Array<'All' | DrillCategory> = ['All', 'Accuracy', 'Speed', 'Draw', 'Reload', 'Movement', 'Dry Fire'];
+const skillAreas: Array<'All' | SkillArea> = ['All', ...skillAreaOrder];
 const targetFormats: Array<'All targets' | TargetFormat> = ['All targets', 'Printable 8.5×11', 'USPSA/IPSC', 'IDPA'];
 const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as const;
 const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
@@ -389,9 +390,8 @@ function TrainHub({
         onOpen={onOpen}
         onCreate={section === 'Drills' ? onCreate : undefined}
         onBack={() => setSection(undefined)}
-        // Only Skills keep a focus filter (user, 2026-11-26: every drill trains speed and accuracy, so those are no search criteria); it offers
-        // only the fundamentals that have Skills, like the range-plan focus question (user, 2026-12-05: Recoil Control removed, none train it)
-        filters={isSkills ? ['All', ...skillAreaOrder.filter((area) => drills.some((drill) => drill.collection === 'Skill Builder' && drill.skillArea === area))] : undefined}
+        // Only Skills keep a focus filter (user, 2026-11-26: every drill trains speed and accuracy, so those are no search criteria)
+        filters={isSkills ? skillAreas : undefined}
         filterValue={isSkills ? (drill) => drill.skillArea ?? drill.category : undefined}
         typeFilter={!isSkills}
       />
