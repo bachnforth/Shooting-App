@@ -96,6 +96,7 @@ drills appear in both levels with the same instructions and a harder goal.
 | Level 3 introduction and standards | `level-3-goal-p139`, `level-3-training-standards-p140`, `level-3-livefire-standards-p141` (live-fire par-time table), `level-3-dryfire-standards-p142` (dry-fire par-time table) | No (question to the user) |
 | Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible); Special Drills: `-p215`, `-p216` | Set aside |
 | Rhythm Drill | Special Drills: `rhythm-drill-p221`, `-p222`, `-p223` | No (not one of the entries) |
+| Special Challenges | Special Drills: `special-challenges-p225`, `-p226` | No (not one of the entries) |
 | Bar Hop | `bar-hop-p185`, `-p186` (Level 3; the user sent them again on 2026-12-06, the earlier photos are kept) | Set aside |
 | Designated Target | Level 3: `designated-target-p181`, `-p182` | No (not one of the entries) |
 | Unmounted Movement | Level 3: `unmounted-movement-p189`, `-p190`, `-p191` (p190: page number covered, read from its order) | Yes (in review) |
