@@ -73,6 +73,10 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.435,
     note: 'An example. Set up any targets you like.',
   },
+  'skill-confirmation': {
+    asset: require('../../assets/ui/skill-confirmation-setup.png'),
+    aspectRatio: 1.65,
+  },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,

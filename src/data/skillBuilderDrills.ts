@@ -147,6 +147,32 @@ Scoring: • Tap Start a session below
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'The book gives no round count.' }],
   },
   {
+    // New from pp. 125-127 (2026-12-06); Vision is our reading (it compares aiming schemes: how much you confirm with your eyes)
+    id: 'skill-confirmation', name: 'Confirmation Drill', category: 'Accuracy', skillArea: 'Vision',
+    description: 'Learn how different levels of confirmation (aiming schemes) change your time and your hits.',
+    courseOfFire: `String 1 - Confirmation 1:
+1. Start with a two-handed grip on the gun, aimed at the bottom of T1's stand.
+2. On the signal, fire 1 round at the very center of T1's A zone by feel only: when your arms feel pointed at the right place, shoot. No visual confirmation.
+
+String 2 - Confirmation 2:
+1. Start with a two-handed grip on the gun, aimed at the bottom of T2's stand.
+2. On the signal, fire 1 round at the very center of T2's A zone as soon as you see the color of your dot or front sight cross that spot.
+
+String 3 - Confirmation 3:
+1. Start with a two-handed grip on the gun, aimed at the bottom of T3's stand.
+2. On the signal, fire 1 round at the very center of T3's A zone once your dot is stopped and steady there (a dot, not a streak), or with iron sights, once the front sight is stopped in the rear notch.
+
+Scoring: • Tap Train Confirmation 1, Train Confirmation 2 or Train Confirmation 3 below to start a session; the book's example is 10 reps of each
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 5, rounds: 1, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [
+      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+    ],
+  },
+  {
     id: 'skill-wide-transitions', name: 'Wide Transitions', category: 'Speed', skillArea: 'Transitions',
     description: 'Develop control and visual discipline across transitions of 90 degrees or more.',
     courseOfFire: 'Build two target arrays that require at least a 90-degree swing. Engage all targets while isolating the transition between arrays. Move the eyes to a precise spot, drive the gun, and use the shoulders to stop without overdriving. Vary angles and target difficulty.',

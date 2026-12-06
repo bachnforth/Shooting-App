@@ -12,6 +12,7 @@ const three = (drillId: string): RangePlanItem => ({ drillId, iterations: 3 });
 
 export const readyPlans: ReadyPlan[] = [
   { id: 'ready-vision-practice', name: 'Vision practice', focus: 'Vision', items: [
+    once('skill-confirmation'),
     once('skill-moving-targets'),
     three('skill-track-a-zone'), // "track the A zone around and through vision barriers"
   ] },

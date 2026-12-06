@@ -231,4 +231,15 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // pp. 125-127 (cue, correction and tips). The drill builds no technique; its only mistake is not using the chosen confirmation.
+  'skill-confirmation': {
+    variants: [1, 2, 3].map((n) => ({ name: `Confirmation ${n}`, timed: 'Time (seconds, optional)', targets: [{ rounds: 1 }] })),
+    unexplained: ['This drill builds no technique: compare the times and the hits of each level. Higher levels take longer, but the hits are much cleaner.'],
+    faults: [
+      {
+        id: 'wrong-level', label: 'Did not use the intended confirmation',
+        tryThis: ['Your only job is to fire every shot with the confirmation you chose. Enforce it strictly: you are collecting honest data, not chasing a good hit.'],
+      },
+    ],
+  },
 };
