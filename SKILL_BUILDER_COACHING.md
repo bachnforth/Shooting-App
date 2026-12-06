@@ -70,7 +70,7 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
 as each skill builder is built.
 
-The book is in levels. Pages 81-133 are Level 2 ("make B class"); pages 139-210 are Level 3 ("Get to Master/Grand Master"); pages 211 on are "Special Drills". Some
+The book is in levels. Pages 77-133 are Level 2 ("make B class"); pages 139-210 are Level 3 ("Get to Master/Grand Master"); pages 211 on are "Special Drills". Some
 drills appear in both levels with the same instructions and a harder goal.
 
 | Drill | Photos | In the app? |
@@ -92,8 +92,9 @@ drills appear in both levels with the same instructions and a harder goal.
 | Mock Stage Training | Level 2: `mock-stage-training-p121`, `-p122`; Level 3: `-p209`, `-p210` (p210: page number covered, read from its order) | Set aside |
 | Confirmation Drill | Level 2: `confirmation-drill-p125`, `-p126`, `-p127`; Special Drills: `-p211`, `-p212`, `-p213` (same text) | Yes (in review) |
 | Sight Tracking | Level 2: `sight-tracking-p131`; Special Drills: `-p217` (same text) | Yes (in review) |
-| Classifier Training | `classifier-training-p133` | No (goal line offered for the classifier pages) |
-| Level 3 introduction and standards | `level-3-goal-p139`, `level-3-training-standards-p140`, `level-3-livefire-standards-p141` (live-fire par-time table), `level-3-dryfire-standards-p142` (dry-fire par-time table) | No (question to the user) |
+| Classifier Training | Level 2: `classifier-training-p133`; Level 3: `classifier-training-level-3` (page number covered) | Goal line on the classifier Classification card |
+| Level 2 introduction and standards | `level-2-goal-p077`, `level-2-training-standards-p078`, `level-2-livefire-standards-p079` (live-fire par-time table), `level-2-dryfire-standards-p080` (dry-fire par-time table) | Yes: the ten standard drills in Drills (in review) |
+| Level 3 introduction and standards | `level-3-goal-p139`, `level-3-training-standards-p140`, `level-3-livefire-standards-p141` (live-fire par-time table), `level-3-dryfire-standards-p142` (dry-fire par-time table) | Yes: the ten standard drills in Drills (in review) |
 | Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible); Special Drills: `-p215`, `-p216` | Set aside |
 | Rhythm Drill | Special Drills: `rhythm-drill-p221`, `-p222`, `-p223` | No (not one of the entries) |
 | Special Challenges | Special Drills: `special-challenges-p225`, `-p226` | No (not one of the entries) |

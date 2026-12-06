@@ -41,6 +41,7 @@ import { enteredStrings, FiftyRoundWorksheet, hasPointsDownScorecard, ScoreFocus
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
+import { practicalShootingStandards } from './src/data/practicalShootingStandards';
 import { hitLabels } from './src/data/hitPatterns';
 import { RangePlans } from './src/components/RangePlans';
 import { miniStageDrills, skillBuilderDrills } from './src/data/skillBuilderDrills';
@@ -157,7 +158,7 @@ export default function App() {
   const [planRuns, setPlanRuns] = useState<PlanRun[]>([]);
   const activeRun = planRuns.find((run) => !run.finishedAt);
 
-  const drills = useMemo(() => [...importedDrills, ...miniStageDrills, ...skillBuilderDrills, ...classifiers, ...customDrills], [customDrills]);
+  const drills = useMemo(() => [...importedDrills, ...practicalShootingStandards, ...miniStageDrills, ...skillBuilderDrills, ...classifiers, ...customDrills], [customDrills]);
   const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
 
   useEffect(() => {
@@ -1135,10 +1136,11 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
   const [photoUri, setPhotoUri] = useState<string>();
   const [drillMisses, setDrillMisses] = useState('');
   const [standardIndex, setStandardIndex] = useState(0);
+  const [standardGroup, setStandardGroup] = useState<string>();
 
   useEffect(() => {
     if (drill) {
-      setDrillMisses(''); setStandardIndex(0);
+      setDrillMisses(''); setStandardIndex(0); setStandardGroup(drill.timeStandards?.[0]?.group);
       setTime(''); setPoints(''); setAHits(drill.rounds ? String(drill.rounds) : ''); setCHits(''); setDHits(''); setMisses('');
       setPenalties(''); setHits(drill.rounds ? String(drill.rounds) : ''); setShots(drill.rounds ? String(drill.rounds) : '');
       setFirearm(''); setNotes(''); setPhotoUri(undefined);
@@ -1150,6 +1152,9 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
   const isDrill = drill.collection === 'Drill';
   const missCount = Math.max(0, Math.floor(Number(drillMisses) || 0));
   const standard = drill.timeStandards?.[standardIndex];
+  // standards in sets (the book's par times: class and live or dry fire, then distance): pick the set, then the standard in it
+  const standardGroups = [...new Set((drill.timeStandards ?? []).flatMap((option) => (option.group ? [option.group] : [])))];
+  const groupStandards = (drill.timeStandards ?? []).map((option, index) => ({ option, index })).filter(({ option }) => !standardGroup || option.group === standardGroup);
   const drillTime = Number(time) || 0;
   const drillPassed = standard && drillTime > 0 ? (standard.under ? drillTime < standard.seconds : drillTime <= standard.seconds) && missCount === 0 : undefined;
   const standardText = standard ? `${standard.under ? 'under' : 'within'} ${standard.seconds.toFixed(2)} s with no misses` : '';
@@ -1186,10 +1191,17 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
               <>
                 <Field keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Total time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
                 <Field keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
-                {drill.timeStandards && drill.timeStandards.length > 1 ? (
+                {standardGroups.length > 1 ? (
                   <View style={styles.choiceWrap}>
-                    {drill.timeStandards.map((option, index) => (
-                      <Pressable key={option.label} onPress={() => setStandardIndex(index)}><Pill active={standardIndex === index}>{`${option.label} (${option.seconds.toFixed(2)} s)`}</Pill></Pressable>
+                    {standardGroups.map((group) => (
+                      <Pressable key={group} onPress={() => { setStandardGroup(group); setStandardIndex(drill.timeStandards!.findIndex((option) => option.group === group)); }}><Pill active={standardGroup === group}>{group}</Pill></Pressable>
+                    ))}
+                  </View>
+                ) : null}
+                {groupStandards.length > 1 ? (
+                  <View style={styles.choiceWrap}>
+                    {groupStandards.map(({ option, index }) => (
+                      <Pressable key={`${option.group ?? ''}${option.label}`} onPress={() => setStandardIndex(index)}><Pill active={standardIndex === index}>{`${option.label} (${option.seconds.toFixed(2)} s)`}</Pill></Pressable>
                     ))}
                   </View>
                 ) : null}
@@ -1248,7 +1260,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                   hits: Math.max(0, drill.rounds - missCount),
                   shots: drill.rounds,
                   firearm: firearm.trim(),
-                  notes: [standard ? `${drillPassed ? 'Pass' : 'Fail'} (${standard.label.toLowerCase()} ${standardText})` : '', level ? `${level.label} (raw ${drillTime.toFixed(2)} s)` : '', missCount ? `${missCount} miss${missCount === 1 ? '' : 'es'}` : '', notes.trim()].filter(Boolean).join(' · '),
+                  notes: [standard ? `${drillPassed ? 'Pass' : 'Fail'} (${standard.group ? `${standard.group}, ` : ''}${standard.label.toLowerCase()} ${standardText})` : '', level ? `${level.label} (raw ${drillTime.toFixed(2)} s)` : '', missCount ? `${missCount} miss${missCount === 1 ? '' : 'es'}` : '', notes.trim()].filter(Boolean).join(' · '),
                   photoUri,
                 } : {
                   drillId: drill.id,

@@ -56,7 +56,8 @@ export type Drill = {
   // further printable files for the same entry (e.g. a drill that needs two different targets), each with its own button
   extraResourceIds?: string[];
   // printed time standards for a drill's Log a result form; under=true means strictly less than the time ("less than 7 seconds")
-  timeStandards?: Array<{ label: string; seconds: number; under?: boolean }>;
+  // group: standards that come in sets (a class and live or dry fire, then a distance) are picked group first (2026-12-06)
+  timeStandards?: Array<{ label: string; seconds: number; under?: boolean; group?: string }>;
   // a drill scored by final time = raw time + missPenaltySeconds per miss, ranked in bands (best first; `under` = final time below it)
   missPenaltySeconds?: number;
   timeLevels?: Array<{ label: string; under?: number; atMost?: number }>;

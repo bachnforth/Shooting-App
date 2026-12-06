@@ -91,6 +91,19 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'imported-t1c-cold-start': { targets: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // target sheet: 10 yd to 3 yd while moving, draw from concealment
   'imported-three-sevens': { targets: 1, yards: 7, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // target sheet: 7 yd, drawing from concealment
   'imported-triple-ten': { targets: 1, yards: 7, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // target sheet: 7 yd, draw, three circles on one sheet
+  // Practical Shooting Training standard drills (pp. 79-80, 141-142): the Standard Practice Setup's three USPSA targets (one for the
+  // one-target drills), a cone at 3 to 25 yd (15 yd where 25 is n/a); one run at any printed distance is complete, so yards = the closest (3);
+  // the draw/reload goal times imply a holstered start
+  'pst-one-per-target': { targets: 3, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'pst-pairs-one-target': { targets: 1, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'pst-four-aces': { targets: 1, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'pst-bill-drill': { targets: 1, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'pst-bill-reload-bill': { targets: 1, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'pst-blake-drill': { targets: 3, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'pst-el-prez': { targets: 3, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'pst-criss-cross': { targets: 3, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'pst-strong-hand-only': { targets: 3, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'pst-weak-hand-only': { targets: 3, yards: 3, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
   'imported-xa-cqb': { targets: 2, yards: 44, holster: true, movement: true, barriers: false, firearm: 'Rifle and pistol' }, // PDF: 2 IPSC targets, lines at 7, 10, 20 and 40 m, moving 40 to 20 to 10 m, rifle to pistol transitions; yards = 40 m rounded up
   'imported-trex-50-pistol': { targets: 3, yards: 22, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // course as approved (the user-supplied three-target layout; the spreadsheet holds scores only): 5 to 20 m, strings 2-3 holstered, moving; yards = 20 m rounded up
   'imported-trex-50-carbine': { targets: 3, yards: 28, holster: false, movement: true, barriers: false, firearm: 'Rifle' }, // course as approved (user-supplied layout): 5 to 25 m, low or high ready, moving; yards = 25 m rounded up
