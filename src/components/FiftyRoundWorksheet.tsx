@@ -935,7 +935,8 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   'imported-j3-standard': {
     minimumPasses: 6,
     countMisses: true,
-    requirement: 'Pass every stage within its par time with all required hits.',
+    unit: 'string',
+    requirement: 'Pass every string within its par time with all required hits.',
     handicaps: {
       holsters: [
         { label: 'IWB (concealed)', add: 0 },
@@ -1108,7 +1109,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
             ))}
           </View>
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? 'A stage with a miss fails.' : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
   );
@@ -1148,7 +1149,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
       </Card>
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
-      {!complete && !saved ? <Text style={styles.footerHint}>{tier ? 'Enter a raw time for every string.' : handicaps ? 'Enter a raw time for every stage.' : `Enter a time for every ${unit}.`}</Text> : null}
+      {!complete && !saved ? <Text style={styles.footerHint}>{tier ? 'Enter a raw time for every string.' : handicaps ? `Enter a raw time for every ${unit}.` : `Enter a time for every ${unit}.`}</Text> : null}
       <PrimaryButton disabled={!complete} label="Save standard" onPress={() => { onSave({
         drillId: drill.id,
         timeSeconds: totalTime,

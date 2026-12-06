@@ -129,48 +129,48 @@ COURSE RULES
   },
   {
     id: 'imported-j3-standard', name: 'J3 Tactical Pistol Standards', category: 'Draw',
-    description: 'Six concealment stages testing draws, movement, precision, and reloads from 3 to 15 yards.',
-    courseOfFire: `String 1 · Stage 1:
+    description: 'Six concealment strings testing draws, movement, precision, and reloads from 3 to 15 yards.',
+    courseOfFire: `String 1:
 1. Start at 3 yards with the handgun concealed.
 2. On the signal, draw from concealment.
 3. Fire 3 shots into the USPSA A-zone and 2 shots into the 3×5-inch target.
 
-String 2 · Stage 2:
+String 2:
 1. Start at 3 yards with the handgun concealed.
 2. On the signal, draw from concealment and move backward while firing 2 shots into the USPSA A-zone.
 3. Reload, then fire 1 shot into the 3×5-inch target. Keep moving backward until the reload is complete.
 
-String 3 · Stage 3:
+String 3:
 1. Start at 5 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 2 shots into the 3×5-inch target.
 
-String 4 · Stage 4:
+String 4:
 1. Start at 5 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 1 shot into the USPSA A-zone.
 
-String 5 · Stage 5:
+String 5:
 1. Start at 7 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 2 shots into the 3×5-inch target.
 3. Reload, then fire 4 additional shots into the 3×5-inch target.
 
-String 6 · Stage 6:
+String 6:
 1. Start at 15 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 1 shot into the USPSA A-zone.
 
 Scoring: FORMAT
-• Pass/Fail using the source-defined par time for each stage
-• Enter the raw time for each stage; the scorecard adds the holster and reload time you choose; all required hits must land in the specified scoring area
+• Pass/Fail using the source-defined par time for each string
+• Enter the raw time for each string; the scorecard adds the holster and reload time you choose; all required hits must land in the specified scoring area
 
-STAGE PAR TIMES
-• Stage 1: 1.99 seconds
-• Stage 2: 4.00 seconds
-• Stage 3: 1.99 seconds
-• Stage 4: 0.99 seconds
-• Stage 5: 6.00 seconds
-• Stage 6: 1.50 seconds
+PAR TIMES
+• String 1: 1.99 seconds
+• String 2: 4.00 seconds
+• String 3: 1.99 seconds
+• String 4: 0.99 seconds
+• String 5: 6.00 seconds
+• String 6: 1.50 seconds
 
 COURSE RULES
-• Two mulligans are allowed at each stage
+• Two mulligans are allowed on each string
 • Two make-up attempts are allowed for the whole course
 
 MAGAZINES
@@ -184,12 +184,12 @@ EQUIPMENT ADJUSTMENTS
 • Reload not performed from concealment: add 0.20 seconds`,
     distanceYards: 15, rounds: 18, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', sourceUrl: 'https://www.jugoshinjujutsu.com/j3-tactical-pistol-standards.html', extraResourceIds: ['cd-3x5-card'], source: 'J3 Tactical',
     loadout: [
-      { title: 'Stage 1 loadout', magazines: [{ label: 'Magazine', rounds: 5 }] },
-      { title: 'Stage 2 loadout', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 1 }] },
-      { title: 'Stage 3 loadout', magazines: [{ label: 'Magazine', rounds: 2 }] },
-      { title: 'Stage 4 loadout', magazines: [{ label: 'Magazine', rounds: 1 }] },
-      { title: 'Stage 5 loadout', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 4 }] },
-      { title: 'Stage 6 loadout', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 1 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 2 }] },
+      { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'String 5', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 4 }] },
+      { title: 'String 6', magazines: [{ label: 'Magazine', rounds: 1 }] },
     ],
   },
   {
