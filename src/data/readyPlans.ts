@@ -66,6 +66,7 @@ export const readyPlans: ReadyPlan[] = [
   ] },
   { id: 'ready-trigger-practice', name: 'Trigger Control practice', focus: 'Trigger Control', items: [
     once('skill-trigger-control-speed'),
+    once('skill-single-handed'),
     three('imported-three-sevens'), // 1-, 2- and 3-inch circles at 7 yd
   ] },
   { id: 'ready-trigger-test', name: 'Trigger Control test', focus: 'Trigger Control', items: [

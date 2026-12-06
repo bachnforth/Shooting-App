@@ -68,6 +68,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/skill-group-shooting-setup.png'),
     aspectRatio: 0.767,
   },
+  'skill-single-handed': {
+    asset: require('../../assets/ui/skill-single-handed-setup.png'),
+    aspectRatio: 1.435,
+    note: 'An example. Set up any targets you like.',
+  },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,

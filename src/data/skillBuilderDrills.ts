@@ -81,6 +81,27 @@ Scoring: • Tap Start a session below
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 5 }], note: 'The book: as many rounds as you like; a group of at least 5 is a good test of consistency.' }],
   },
   {
+    // New from pp. 95-96 (2026-12-06); Trigger Control is our reading (its main mistake is pushing down as the trigger is pressed)
+    id: 'skill-single-handed', name: 'Single-handed Shooting', category: 'Accuracy', skillArea: 'Trigger Control',
+    description: 'Make your shots with only one hand on the gun. Train both your strong (dominant) hand and your weak (non-dominant) hand.',
+    courseOfFire: `String 1 - Strong hand:
+1. Start with the handgun holstered.
+2. On the signal, draw and engage the targets with your strong hand only.
+
+String 2 - Weak hand:
+1. Start with the handgun holstered.
+2. On the signal, draw, move the gun to your weak hand and engage the targets with that hand only.
+
+Scoring: • Tap Train Strong hand or Train Weak hand below to start a session
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [
+      { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' },
+      { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' },
+    ],
+  },
+  {
     // Rebuilt as a session from pp. 87-89 (2026-12-06); the goal was wrongly "under 3 seconds" (the book: under four seconds)
     id: 'skill-practical-accuracy', name: 'Practical Accuracy', category: 'Accuracy', skillArea: 'Accuracy',
     description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. A reasonable goal: all A\'s at 15 yards in under four seconds, consistently.',

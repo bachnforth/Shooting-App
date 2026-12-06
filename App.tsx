@@ -277,13 +277,14 @@ export default function App() {
 }
 
 // "How to log" text on Skills drills: the names of the Train buttons sit in an amber oval like the button itself (user, 2026-11-30).
-// Each word is its own piece so a line wraps naturally around the ovals.
+// Each word is its own piece so a line wraps naturally around the ovals. "Train Strong hand" / "Train Weak hand" are one oval
+// (Single-handed Shooting).
 function LogText({ text }: { text: string }) {
   return (
     <View>
       {text.split('\n').map((line, lineIndex) => (
         <View key={lineIndex} style={styles.logLine}>
-          {line.split(/(Train \w+|Start a session(?= below))/).flatMap((part, partIndex) => /^(Train \w+|Start a session)$/.test(part)
+          {line.split(/(Train \w+(?: hand)?|Start a session(?= below))/).flatMap((part, partIndex) => /^(Train \w+(?: hand)?|Start a session)$/.test(part)
             ? [<View key={`p${partIndex}`} style={styles.logPill}><Text style={styles.logPillText}>{part}</Text></View>]
             : part.split(/(?<= )/).filter(Boolean).map((word, wordIndex) => <Text key={`${partIndex}-${wordIndex}`} style={styles.courseText}>{word.replace(/^ /, '\u00a0').replace(/ $/, '\u00a0')}</Text>))}
         </View>

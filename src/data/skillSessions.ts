@@ -212,4 +212,23 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // pp. 95-96 (cue, correction and tips). "Pushed the gun" and "Rushed the shots" as on the other Skills.
+  'skill-single-handed': {
+    variants: [{ name: 'Strong hand', timed: 'Time (seconds, optional)' }, { name: 'Weak hand', timed: 'Time (seconds, optional)' }],
+    unexplained: ['Pay attention to your firing hand all through the drill.', 'Do lots of one-handed dry-fire repetitions, above all with a dot sight: your weak hand needs its own index to bring the sight exactly where it must be.'],
+    faults: [
+      {
+        id: 'pushed', label: 'Pushed the gun',
+        tryThis: ['Shots low and left with the right hand (low and right with the left hand) are very common, especially as you speed up: you are pushing down on the gun as you press the trigger.', 'This is the main mistake to get rid of. Pay attention to your firing hand all through the drill.'],
+      },
+      {
+        id: 'rushed', label: 'Rushed the shots',
+        tryThis: ['Aiming with one hand feels slow. Keep the discipline to aim and press the trigger properly, however long it feels like it is taking.'],
+      },
+      {
+        id: 'tilted', label: 'Tilted the gun',
+        tryThis: ['Hold the gun upright when you can. Tilting it sideways (canting) shifts where the shots land, especially at longer distances.'],
+      },
+    ],
+  },
 };
