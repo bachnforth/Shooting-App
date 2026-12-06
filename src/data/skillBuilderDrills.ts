@@ -48,11 +48,18 @@ Scoring: • Tap Start a session below
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the moving-target setup.' }],
   },
   {
+    // Rebuilt as a session from pp. 85-86 (2026-12-06)
     id: 'skill-trigger-control-speed', name: 'Trigger Control at Speed', category: 'Speed', skillArea: 'Trigger Control',
-    description: 'Learn to press the trigger straight without disturbing an established sight picture.',
-    courseOfFire: 'Use one target at a suitable distance. Begin with the gun mounted, a perfect sight picture, and the trigger finger just out of contact. On the tone, fire 1 shot in under 0.25 second. Treat movement in the firing hand or a displaced hit as diagnostic feedback.',
-    distanceYards: 0, rounds: 1, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Each repetition', magazines: [{ label: 'Magazine', rounds: 1 }] }],
+    description: 'Learn to press the trigger straight.',
+    courseOfFire: `String 1:
+1. Start with the gun mounted and a perfect sight picture on the target, your trigger finger just off the trigger.
+2. On the signal, fire 1 round in under 0.25 seconds. A slower shot fails the rep.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 1, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 1 }] }],
   },
   {
     // Rebuilt as a session from pp. 87-89 (2026-12-06); the goal was wrongly "under 3 seconds" (the book: under four seconds)

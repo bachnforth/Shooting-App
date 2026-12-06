@@ -55,6 +55,10 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/skill-sight-tracking-setup.png'),
     aspectRatio: 1.65,
   },
+  'skill-trigger-control-speed': {
+    asset: require('../../assets/ui/skill-trigger-control-speed-setup.png'),
+    aspectRatio: 1.65,
+  },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,
@@ -401,10 +405,6 @@ const diagrams: Record<string, Diagram> = {
   'skill-moving-targets': {
     note: 'Example array—change target type, exposure, and activation timing as needed.',
     elements: [movingTarget(26, 30, 'Swinger'), movingTarget(50, 22, 'Drop turner'), movingTarget(74, 34, 'Mover'), position(50, 82, 'Start')],
-  },
-  'skill-trigger-control-speed': {
-    note: 'One target at a distance that makes trigger disturbance visible.',
-    elements: [target(50, 25, 'Aim precisely'), line(50, 48, 25, 90, 'Any useful distance'), position(50, 82, 'Mounted start')],
   },
   'skill-wide-transitions': {
     note: 'Arrange the two arrays so the transition between them is at least 90 degrees.',

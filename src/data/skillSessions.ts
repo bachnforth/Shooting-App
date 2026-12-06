@@ -162,4 +162,24 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // pp. 85-86 (cues and corrections). "Pushed the gun" as on Practical Accuracy and Doubles.
+  'skill-trigger-control-speed': {
+    timed: 'Time (seconds, optional)',
+    targets: [{ rounds: 1 }],
+    unexplained: ['Pay attention to your hands: tension or movement in them tells you why the shot missed where you aimed.'],
+    faults: [
+      {
+        id: 'pushed', label: 'Pushed the gun',
+        tryThis: ['Shots pressed low and left (low and right for a left-handed shooter) are the most common miss: hold your hand still.', 'Isolate your trigger finger. Putting more attention on the sights will not help.'],
+      },
+      {
+        id: 'tense', label: 'Tense firing hand',
+        tryThis: ['If your firing hand tenses up as you fire, the shot will not land exactly where you aimed. Keep the hand still and move only the trigger finger.'],
+      },
+      {
+        id: 'sympathetic', label: 'Other fingers moved',
+        tryThis: ['Other fingers moving along with the trigger finger (sympathetic movement) push the shot off where you aimed.', 'Isolate the trigger finger: only it should move.'],
+      },
+    ],
+  },
 };
