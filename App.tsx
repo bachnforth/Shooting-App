@@ -410,7 +410,7 @@ function TrainHub({
             <View style={styles.homeDestinationIcon}><Ionicons color={colors.accent} name="map-outline" size={25} /></View>
             <View style={styles.flexOne}>
               <Text style={styles.homeDestinationTitle}>{activeRun ? 'Range day in progress' : 'Range plans'}</Text>
-              <Text style={styles.homeDestinationText}>{activeRun ? `${activeRun.planName || 'Range plan'}: tap to continue.` : 'Build your range day in order, run it at the range, then get coaching and dry-fire homework.'}</Text>
+              <Text style={styles.homeDestinationText}>{activeRun ? `${activeRun.planName || 'Range plan'}: tap to continue.` : 'Plan at home, shoot in order, get coaching.'}</Text>
               {activeRun ? null : <Text style={styles.trainingSectionCount}>{plans.length} {plans.length === 1 ? 'plan' : 'plans'}</Text>}
             </View>
             <Ionicons color={colors.muted} name="chevron-forward" size={20} />

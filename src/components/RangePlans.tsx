@@ -102,7 +102,7 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
           <Text style={styles.pageTitle}>Range plans</Text>
         </View>
       </View>
-      <Text style={styles.intro}>Plan your range day at home: say what you have at the range, then pick skills, drills, assessments, standards or classifiers, put them in order and choose how many of each. At the range, start the plan and work down the list. When you finish, the coaching looks at the day's results and gives you dry-fire homework.</Text>
+      <Text style={styles.intro}>Plan at home, shoot in order, get coaching.</Text>
       <PrimaryButton label="Build a range plan" onPress={() => {
         // a new plan starts from the range you described last time
         const last = [...plans].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).find((plan) => plan.setup)?.setup;
@@ -175,10 +175,10 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
       <View style={styles.sheetBody}>
         <Field label="Plan name" placeholder="e.g. Saturday: draws and transitions" value={name} onChangeText={setName} />
         <SectionTitle title="Your range" action={setup ? 'Change' : 'Set'} onAction={() => setAskRange(true)} />
-        <Card><Text style={styles.body}>{setup ? setupSummary(setup) : 'Not set: every entry is shown.'}</Text></Card>
+        <Card><Text style={styles.body}>{setup ? setupSummary(setup) : 'Not set: nothing hidden.'}</Text></Card>
         <SectionTitle title="Order of the day" />
-        <Text style={styles.muted}>Suggested order: a cold start, then skills and drills, then assessments, standards or classifiers. New entries go in that order; move them with the arrows.</Text>
-        {!items.length ? <Card><Text style={styles.emptyText}>No entries yet. Add the skills, drills, assessments, standards or classifiers you want to shoot, then put them in order.</Text></Card> : null}
+        <Text style={styles.muted}>Suggested order: cold start, skills and drills, then assessments, standards and classifiers.</Text>
+        {!items.length ? <Card><Text style={styles.emptyText}>No entries yet.</Text></Card> : null}
         {items.map((item, index) => {
           const drill = drillMap.get(item.drillId);
           const misfits = drill && setup ? rangeMisfits(drill, setup) : [];
@@ -189,7 +189,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
                 <View style={styles.flexOne}>
                   <Text style={styles.itemName}>{drill?.name ?? 'Removed entry'}</Text>
                   {drill ? <Text style={styles.muted}>{sectionOf[drill.collection]}{drill.rounds && !isSkill(drill) ? ` · ${drill.rounds} rounds a run` : ''}</Text> : null}
-                  {misfits.length ? <Text style={styles.misfit}>Does not fit your range: needs {misfits.map((misfit) => misfit.text).join(', ')}</Text> : null}
+                  {misfits.length ? <Text style={styles.misfit}>Needs {misfits.map((misfit) => misfit.text).join(', ')}</Text> : null}
                 </View>
                 <View style={styles.orderButtons}>
                   <Pressable accessibilityLabel="Move up" disabled={index === 0} onPress={() => move(index, -1)} style={[styles.iconButton, index === 0 && styles.disabled]}><Ionicons color={colors.text} name="chevron-up" size={18} /></Pressable>
@@ -215,7 +215,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
         })()}</Text> : null}
         {(() => {
           const rounds = items.reduce((sum, item) => { const drill = drillMap.get(item.drillId); return sum + (drill && !isSkill(drill) ? drill.rounds * item.iterations : 0); }, 0);
-          return setup?.rounds !== undefined && rounds > setup.rounds ? <Text style={styles.overLine}>That is more than the {setup.rounds} rounds you have.</Text> : null;
+          return setup?.rounds !== undefined && rounds > setup.rounds ? <Text style={styles.overLine}>More than your {setup.rounds} rounds.</Text> : null;
         })()}
         <PrimaryButton disabled={!items.length} label="Save plan" onPress={() => onSave({ ...plan, name: name.trim(), items, ...(setup ? { setup } : {}), updatedAt: new Date().toISOString() })} />
       </View>
@@ -244,8 +244,7 @@ function EntryPicker({ drills, chosen, setup, onAdd, onClose, onChangeRange }: {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillRow}>
           {sections.map((item) => <Pressable key={item} onPress={() => setSection(item)}><Pill active={section === item}>{item}</Pill></Pressable>)}
         </ScrollView>
-        <Text style={styles.muted}>Tap an entry to add it to the plan.</Text>
-        {hidden ? <Text style={styles.muted}>{hidden} {hidden === 1 ? 'entry is' : 'entries are'} hidden: {hidden === 1 ? 'it needs' : 'they need'} {misfitReasons([...misfits.values()])}. <Text onPress={onChangeRange} style={styles.link}>Change your range</Text></Text> : null}
+                {hidden ? <Text style={styles.muted}>{hidden} hidden: {hidden === 1 ? 'needs' : 'they need'} {misfitReasons([...misfits.values()])}. <Text onPress={onChangeRange} style={styles.link}>Change your range</Text></Text> : null}
         {visible.map((drill) => {
           const count = chosen.filter((id) => id === drill.id).length;
           return (
@@ -292,7 +291,7 @@ function RangeSetupPage({ setup, drills, fresh, onClose, onDone }: { setup: Rang
   return (
     <SheetPage eyebrow="Range plan" title="Your range" onClose={onClose}>
       <View style={styles.sheetBody}>
-        <Text style={styles.intro}>What do you have at the range? Entries that need more are hidden when you add entries. Leave a box empty if it is not a limit.</Text>
+        <Text style={styles.intro}>Entries that need more are hidden. Leave a box empty for no limit.</Text>
         <Card style={styles.block}>
           <Text style={styles.question}>Firearm</Text>
           <View style={styles.choiceRow}>{(['Pistol', 'Rifle', 'Both'] as const).map((firearm) => choice(firearmLabel[firearm], draft.firearm === firearm, () => set({ firearm })))}</View>
@@ -301,7 +300,7 @@ function RangeSetupPage({ setup, drills, fresh, onClose, onDone }: { setup: Rang
         <Card style={styles.block}>
           <Text style={styles.question}>Targets you have</Text>
           <View style={styles.boxRow}>{numberBox('targets', 'Paper')}{numberBox('noShoots', 'No-shoots')}{numberBox('steel', 'Steel')}</View>
-          <Text style={styles.muted}>Paper: cardboard or printed targets. Steel: poppers or plates.</Text>
+          <Text style={styles.muted}>Paper: cardboard or printed. Steel: poppers or plates.</Text>
         </Card>
         <Card style={styles.block}>
           <View style={styles.boxRow}>{numberBox('rounds', 'Rounds of ammo')}{numberBox('yards', 'Farthest distance (yd)')}</View>
@@ -317,7 +316,7 @@ function RangeSetupPage({ setup, drills, fresh, onClose, onDone }: { setup: Rang
             {choice('None', !draft.focus, () => set({ focus: undefined }))}
             {focuses.map((area) => choice(area, draft.focus === area, () => set({ focus: area })))}
           </View>
-          <Text style={styles.muted}>Skills that train it are listed first when you add entries.</Text>
+          <Text style={styles.muted}>Its Skills are listed first.</Text>
         </Card>
         <Text style={styles.totalLine}>{fitCount} of {drills.length} entries fit your range.</Text>
         <PrimaryButton label={fresh ? 'Next: choose entries' : 'Done'} onPress={() => onDone(draft)} />
@@ -342,7 +341,7 @@ function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { ru
         </View>
       </View>
       <View style={styles.progressTrack}><View style={[styles.progressBar, { width: `${total ? (done / total) * 100 : 0}%` }]} /></View>
-      <Text style={styles.muted}>{done} of {total} logged. Open an entry, shoot it, and save each result as usual: it counts here.</Text>
+      <Text style={styles.muted}>{done} of {total} logged. Results you save count here.</Text>
       {rows.map(({ item, results }, index) => {
         const drill = drills.get(item.drillId);
         const complete = results.length >= item.iterations;
@@ -365,7 +364,7 @@ function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { ru
           </Card>
         );
       })}
-      <PrimaryButton label={nextIndex === -1 ? 'Finish and get coaching' : 'Finish early and get coaching'} onPress={() => (nextIndex === -1 ? onFinish() : confirmThen('Finish the range day?', `Not logged yet: ${countLabel(rows.map(({ item, results }) => ({ drill: drills.get(item.drillId), count: Math.max(0, item.iterations - results.length) })), ' and ')}. The coaching uses what you saved.`, 'Finish', onFinish))} />
+      <PrimaryButton label={nextIndex === -1 ? 'Finish and get coaching' : 'Finish early and get coaching'} onPress={() => (nextIndex === -1 ? onFinish() : confirmThen('Finish the range day?', `Not logged yet: ${countLabel(rows.map(({ item, results }) => ({ drill: drills.get(item.drillId), count: Math.max(0, item.iterations - results.length) })), ' and ')}.`, 'Finish', onFinish))} />
     </ScrollView>
   );
 }
@@ -403,7 +402,7 @@ export function RangeDayCoaching({ run, drills, sessions, onBack }: { run: PlanR
       </Card>
 
       <SectionTitle title="What the results show" />
-      {!resultCount ? <Card><Text style={styles.emptyText}>No results were saved during this range day, so there is nothing to coach yet.</Text></Card> : null}
+      {!resultCount ? <Card><Text style={styles.emptyText}>No results saved, so nothing to coach yet.</Text></Card> : null}
       {work.map((finding) => (
         <Card key={finding.title} style={[styles.block, styles.workCard]}>
           <Text style={styles.findingTitle}>{finding.title}</Text>
@@ -416,12 +415,12 @@ export function RangeDayCoaching({ run, drills, sessions, onBack }: { run: PlanR
           <Text style={styles.body}>{finding.detail}</Text>
         </Card>
       ))}
-      {resultCount && !findings.length ? <Card><Text style={styles.body}>No clear trend yet. Log a few more runs of the same entries (3 or more per range day) so patterns can show.</Text></Card> : null}
+      {resultCount && !findings.length ? <Card><Text style={styles.body}>No clear trend yet. Log 3 or more runs of an entry.</Text></Card> : null}
 
       {resultCount ? (
         <>
           <SectionTitle title="Dry-fire homework" />
-          <Text style={styles.muted}>Before your next range day, work on these at home.</Text>
+          <Text style={styles.muted}>Do these at home before your next range day.</Text>
           {homework.map(({ drill, because }) => (
             <Card key={drill.id} style={styles.block}>
               <Text style={styles.homeworkTitle}>{drill.name}</Text>
@@ -432,7 +431,7 @@ export function RangeDayCoaching({ run, drills, sessions, onBack }: { run: PlanR
             </Card>
           ))}
           <Text style={styles.safety}>{dryFireSafety}</Text>
-          <Text style={styles.muted}>Patterns are clues, not proof. If something keeps showing up, a coach watching you shoot will see the cause fastest.</Text>
+          <Text style={styles.muted}>Patterns are clues, not proof. A coach watching you shoot finds causes fastest.</Text>
         </>
       ) : null}
     </ScrollView>
