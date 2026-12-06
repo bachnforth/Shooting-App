@@ -41,9 +41,9 @@ Scoring: • Tap Start a session below
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
-    // Rebuilt as a session from pp. 115-116 (2026-12-06)
+    // Rebuilt as a session from pp. 115-116 (2026-12-06); Level 3 goal from p. 183
     id: 'skill-moving-targets', name: 'Moving Targets', category: 'Accuracy', skillArea: 'Vision',
-    description: 'Learn to shoot moving targets.',
+    description: 'Learn to shoot moving targets. For Master and Grandmaster, also learn to sequence them so you spend as little time as possible waiting on them.',
     courseOfFire: `String 1:
 1. On the signal, engage each target in your scenario.
 
@@ -173,11 +173,18 @@ Scoring: • Tap Train Confirmation 1, Train Confirmation 2 or Train Confirmatio
     ],
   },
   {
+    // Rebuilt from p. 165 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-wide-transitions', name: 'Wide Transitions', category: 'Speed', skillArea: 'Transitions',
-    description: 'Develop control and visual discipline across transitions of 90 degrees or more.',
-    courseOfFire: 'Build two target arrays that require at least a 90-degree swing. Engage all targets while isolating the transition between arrays. Move the eyes to a precise spot, drive the gun, and use the shoulders to stop without overdriving. Vary angles and target difficulty.',
-    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the two target arrays.' }],
+    description: 'Learn proper wide transition technique.',
+    courseOfFire: `String 1:
+1. On the signal, engage all the targets in both arrays.
+2. Pay particular attention to the transition time between the two arrays.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
   {
     id: 'skill-unmounted-movement', name: 'Unmounted Movement', category: 'Movement', skillArea: 'Movement',

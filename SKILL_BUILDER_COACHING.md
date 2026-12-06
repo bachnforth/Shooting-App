@@ -79,12 +79,13 @@ drills appear in both levels with the same instructions and a harder goal.
 | Doubles | Level 2: `doubles-p091`, `-p092`, `-p093`; Level 3: `-p153`, `-p154`, `-p155` | Yes (in review) |
 | Single-handed Shooting | Level 2: `single-handed-shooting-p095`, `-p096`; Level 3: `-p157`, `-p158` (p158: page number not visible) | Yes (in review) |
 | Target Transitions | Level 2: `target-transitions-p097`, `-p098`, `-p099`; Level 3: `-p159` to `-p164` (p161, p162, p164: page numbers covered, read from their order) | No (not one of the entries) |
-| Spot to Spot Transitions | `spot-to-spot-transitions-p101`, `-p102` | Set aside |
-| Transition Exit / Entry | `transition-exit-entry-p103`, `-p104` | Set aside |
-| Accelerator | `accelerator-p105`, `-p106` | Yes (approved) |
-| Distance Changeup | `distance-changeup-p109`, `-p110` | Yes (approved) |
-| MXAD (Matt Xray Alpha Drill) | `mxad-p113`, `-p114` | Yes (approved) |
-| Moving Targets | `moving-targets-p115`, `-p116` | Yes (in review) |
+| Spot to Spot Transitions | Level 2: `spot-to-spot-transitions-p101`, `-p102`; Level 3: `-p167`, `-p168` | Set aside |
+| Transition Exit / Entry | Level 2: `transition-exit-entry-p103`, `-p104`; Level 3: `-p169` (p170 not on file) | Yes (approved) |
+| Accelerator | Level 2: `accelerator-p105`, `-p106`; Level 3: `-p171`, `-p172`, `-p173` | Yes (approved) |
+| Distance Changeup | Level 2: `distance-changeup-p109`, `-p110`; Level 3: `-p175`, `-p176`, `-p177` | Yes (approved) |
+| MXAD (Matt Xray Alpha Drill) | Level 2: `mxad-p113`, `-p114`; Level 3: `-p179`, `-p180` | Yes (approved) |
+| Wide Transitions | Level 3: `wide-transitions-p165`, `-p166` (p166: page number not printed) | Yes (in review) |
+| Moving Targets | Level 2: `moving-targets-p115`, `-p116`; Level 3: `-p183`, `-p184` | Yes (in review) |
 | Movement | `movement-p117`, `-p118`, `-p119` | Set aside |
 | Mock Stage Training | `mock-stage-training-p121`, `-p122` | Set aside |
 | Confirmation Drill | `confirmation-drill-p125`, `-p126`, `-p127` | Yes (in review) |
@@ -92,7 +93,11 @@ drills appear in both levels with the same instructions and a harder goal.
 | Classifier Training | `classifier-training-p133` | No (goal line offered for the classifier pages) |
 | Level 3 introduction and standards | `level-3-goal-p139`, `level-3-training-standards-p140`, `level-3-livefire-standards-p141` (live-fire par-time table), `level-3-dryfire-standards-p142` (dry-fire par-time table) | No (question to the user) |
 | Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible) | Set aside |
-| Bar Hop | `bar-hop-p185`, `-p186` | Set aside |
+| Bar Hop | `bar-hop-p185`, `-p186` (Level 3; the user sent them again on 2026-12-06, the earlier photos are kept) | Set aside |
+| Designated Target | Level 3: `designated-target-p181`, `-p182` | No (not one of the entries) |
+| Unmounted Movement | Level 3: `unmounted-movement-p189`, `-p190`, `-p191` (p190: page number covered, read from its order) | Yes (old text, not yet checked against these pages) |
+| Mounted Movement | Level 3: `mounted-movement-p193`, `-p194` | Yes (old text, not yet checked against these pages) |
+| Hitting the Spot | Level 3: `hitting-the-spot-p195`, `-p196` | Yes (old text, not yet checked against these pages) |
 | Track the A Zone | `track-the-a-zone-p201`, `-p202` | Yes (approved) |
 
-Still needed for the app: Wide Transitions, Unmounted Movement, Mounted Movement, Hitting the Spot, Shooting on the Move, Go / Stop.
+Still needed for the app: Shooting on the Move, Go / Stop (pages not on file).

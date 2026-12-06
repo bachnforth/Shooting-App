@@ -187,10 +187,25 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // p. 115 (cue and correction). Rounds vary with the scenario, so no tap target.
+  // p. 165-166 (cues and corrections). "Overswing" as on Transition Exit / Entry, "Not target focused" as on every Skill.
+  'skill-wide-transitions': {
+    timed: 'Transition time (seconds, optional)',
+    unexplained: ['Fast then slow: drive the gun hard from one array to the other and slow it down at the end of the transition, so it stops perfectly still and correctly aimed.'],
+    faults: [
+      {
+        id: 'overswing', label: 'Overswing',
+        tryThis: ['Hits that pattern in the direction of the transition usually mean you overdrove the gun.', 'Start braking during the transition, before the gun gets to the target. Relaxing your shoulders helps you not slam the gun into position.'],
+      },
+      {
+        id: 'sight', label: 'Not target focused',
+        tryThis: ['You may be watching the sight the whole way through the transition.', 'Actively move your attention off the sight and into the center of the next target you intend to shoot.'],
+      },
+    ],
+  },
+  // p. 115 (cue and correction), and the Level 3 pages 183-184 (sequencing cue, distraction correction). Rounds vary with the scenario, so no tap target.
   'skill-moving-targets': {
     timed: 'Time (seconds, optional)',
-    unexplained: ['Track the target: keep your vision and attention on the spot you want to hit, and the gun will follow it.'],
+    unexplained: ['Track the target: keep your vision and attention on the spot you want to hit, and the gun will follow it.', 'Plan your engagement sequence to keep waiting to a minimum: usually activate the mover, shoot some other targets, then engage the mover. Try different orders to learn sequencing.'],
     faults: [
       {
         id: 'spot', label: 'Did not track the spot',
@@ -199,6 +214,10 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       {
         id: 'swinger-low', label: 'Eyes drifted low on a swinger',
         tryThis: ['Swingers are very often hit low: the low part moves slower and pulls your eyes to it.', 'You hit where you look, so lock your vision on the part of the target you want to hit.'],
+      },
+      { // Level 3 page (p. 184)
+        id: 'order', label: 'Left the planned order',
+        tryThis: ['A mover seen out of the corner of your eye can pull your vision off the target you are shooting. It happens at matches too.', 'Stick to the order you planned, whatever you see while you shoot the sequence.'],
       },
     ],
   },

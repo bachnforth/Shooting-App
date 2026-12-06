@@ -110,6 +110,7 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-trigger-control-speed': { targets: 1, yards: 0, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // p. 85: a single target at any distance; start mounted
   'skill-moving-targets': { targets: 1, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 115: any scenario with the props and activated targets you have; no count, distance or start position given (the setup questions do not ask about activated targets)
   'skill-group-shooting': { targets: 1, yards: 25, movement: false, barriers: false, firearm: 'Pistol' }, // p. 81: 1 target; the goal is at 25 yd; no start position given
+  'skill-wide-transitions': { targets: 2, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 165: two arrays of targets with a swing of 90 degrees or more; no count, distance or start position given (at least one target per array)
   'skill-single-handed': { targets: 1, yards: 0, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // p. 95: any targets (the sample has a popper and 4 paper targets); draw on the signal; no distance given
   'skill-confirmation': { targets: 3, yards: 5, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // p. 125: targets at 5 yd (the picture shows 3, one per level in the book's example); start aimed at the stand
 };

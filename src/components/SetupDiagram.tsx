@@ -77,6 +77,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/skill-confirmation-setup.png'),
     aspectRatio: 1.65,
   },
+  'skill-wide-transitions': {
+    asset: require('../../assets/ui/skill-wide-transitions-setup.png'),
+    aspectRatio: 2.129,
+    note: 'An example. Use any two arrays of targets.',
+  },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,
@@ -420,10 +425,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
 const trexUspsaTarget = require('../../assets/ui/uspsa-target-trex-standard.png');
 
 const diagrams: Record<string, Diagram> = {
-  'skill-wide-transitions': {
-    note: 'Arrange the two arrays so the transition between them is at least 90 degrees.',
-    elements: [target(12, 28, 'L1'), target(28, 19, 'L2'), target(72, 19, 'R1'), target(88, 28, 'R2'), position(50, 82, 'Start'), arrow(42, 58, 180), arrow(58, 58, 0), text(50, 50, '90°+')],
-  },
   'skill-unmounted-movement': {
     note: 'Place positions at least five steps apart so a full dismount and aggressive run make sense.',
     elements: [target(20, 20, 'P1 targets'), target(33, 30), target(67, 30), target(80, 20, 'P2 targets'), position(22, 78, 'P1'), position(78, 78, 'P2'), arrow(50, 77, 0, '5+ steps')],
