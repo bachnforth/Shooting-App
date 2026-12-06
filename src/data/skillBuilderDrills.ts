@@ -78,7 +78,7 @@ Scoring: • Tap Start a session below
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 25, rounds: 5, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 5 }], note: 'The book: as many rounds as you like; a group of at least 5 is a good test of consistency.' }],
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 5 }], note: 'As many rounds as you like; a group of at least 5 is a good test of consistency.' }],
   },
   {
     // New from pp. 95-96 (2026-12-06); Trigger Control is our reading (its main mistake is pushing down as the trigger is pressed)
@@ -144,7 +144,7 @@ Scoring: • Tap Start a session below
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'The book gives no round count.' }],
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
     // New from pp. 125-127 (2026-12-06); Vision is our reading (it compares aiming schemes: how much you confirm with your eyes)
@@ -162,7 +162,7 @@ String 3 - Confirmation 3:
 1. Start with a two-handed grip on the gun, aimed at the bottom of T3's stand.
 2. On the signal, fire 1 round at the very center of T3's A zone once your dot is stopped and steady there (a dot, not a streak), or with iron sights, once the front sight is stopped in the rear notch.
 
-Scoring: • Tap Train Confirmation 1, Train Confirmation 2 or Train Confirmation 3 below to start a session; the book's example is 10 reps of each
+Scoring: • Tap Train Confirmation 1, Train Confirmation 2 or Train Confirmation 3 below to start a session; for example, 10 reps of each
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 5, rounds: 1, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
@@ -360,7 +360,7 @@ Scoring: • Tap Start a session below
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 0, rounds: 18, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Five-target example', note: 'Two rounds per engagement (our reading of the example); more targets use more rounds.', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 8 }] }],
+    loadout: [{ title: 'Five-target example', note: 'Two rounds per engagement; more targets use more rounds.', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 8 }] }],
   },
   {
     // Built as a draft session from pp. 221-223 (Special Drills) (user, 2026-12-06)
@@ -375,7 +375,7 @@ Scoring: • Tap Start a session below
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 7, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'The book gives no round count.' }],
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
     // Built as a draft session from pp. 117-119 (Level 2), no longer set aside (user, 2026-12-06)

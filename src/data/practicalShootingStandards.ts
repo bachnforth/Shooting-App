@@ -9,7 +9,7 @@ const yards = [3, 7, 10, 15, 25];
 type Times = Array<number | null>;
 type Row = {
   id: string; name: string; category: Drill['category']; description: string; oneTarget?: boolean;
-  steps: string[]; rounds: number; magazines: number[]; loadoutNote?: string;
+  steps: string[]; rounds: number; magazines: number[];
   // goal draw / reload times as printed, in seconds (B class live and dry are the same on every row)
   goal: { title: string; b: string; mLive: string; mDry: string };
   bLive: Times; bDry: Times; mLive: Times; mDry: Times;
@@ -61,7 +61,7 @@ const rows: Row[] = [
   {
     id: 'criss-cross', name: 'Criss Cross', category: 'Speed', description: 'Draw and fire on the six A zones of three targets in a criss-cross pattern.',
     steps: ['On the signal, draw and engage each of the 6 A zones (the head and body A zones of the three targets) in a criss-cross pattern.'],
-    rounds: 0, magazines: [], loadoutNote: 'The book does not print a round count.',
+    rounds: 0, magazines: [],
     goal: { title: 'Goal draw / reload times (to a head in brackets)', b: '1.2 (1.5) / 1.5 (2.0)', mLive: '1.0 (1.3) / 1.2 (1.5)', mDry: '1.2 (1.5) / 1.5 (2.0)' },
     bLive: [6, 10, 12, 15, null], bDry: [5, 7, 10, 12, null], mLive: [5, 6, 7, 8, null], mDry: [4.8, 5.8, 6.2, 7.5, null],
   },
@@ -113,7 +113,7 @@ export const practicalShootingStandards: Drill[] = rows.map((row) => ({
   distanceYards: 0, rounds: row.rounds, scoring: 'Time', builtIn: true, collection: 'Drill', targetFormat: 'USPSA/IPSC', source,
   timeStandards: groups.flatMap((group) => row[group.key].flatMap((seconds, index) => (seconds === null ? [] : [{ group: group.label, label: `${yards[index]} yd`, seconds }]))),
   loadout: [{
-    title: 'Course loadout', note: row.loadoutNote,
+    title: 'Course loadout',
     magazines: row.magazines.length ? row.magazines.map((rounds, index) => ({ label: row.magazines.length > 1 ? `Magazine ${index + 1}` : 'Magazine', rounds })) : [{ label: 'Magazine', rounds: 'Full' as const }],
   }],
 }));
