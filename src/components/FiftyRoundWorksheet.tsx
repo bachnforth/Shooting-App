@@ -10,6 +10,7 @@ import { Drill, NewSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { CompactMagazineLoadout } from './MagazineLoadout';
+import { practicalShootingStandards } from '../data/practicalShootingStandards';
 import { Card, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb } from './Ui';
 
 const pistolStages = [
@@ -194,7 +195,13 @@ const skillMxadConfig: AssessmentConfig = { ...skillAcceleratorConfig, title: 'M
 const skillTrackAZoneConfig: AssessmentConfig = { ...skillAcceleratorConfig, title: 'Track the A Zone', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
+// The book's ten standard drills (user, 2026-12-06: "let's use HF scoring"): the skill builders' scorecard, one string of the drill's rounds.
+const bookDrillConfigs: Record<string, AssessmentConfig> = Object.fromEntries(practicalShootingStandards.map((drill) => [drill.id, {
+  ...skillAcceleratorConfig, title: drill.name, stages: [{ stage: 1, rounds: drill.rounds, label: '' }], totalRounds: drill.rounds, maxPoints: drill.rounds * 5,
+}]));
+
 function configFor(drill?: Drill) {
+  if (drill && bookDrillConfigs[drill.id]) return bookDrillConfigs[drill.id]!;
   if (drill?.id === 'skill-accelerator') return skillAcceleratorConfig;
   if (drill?.id === 'skill-mxad') return skillMxadConfig;
   if (drill?.id === 'skill-track-a-zone') return skillTrackAZoneConfig;
@@ -511,6 +518,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const [hhfs, setHhfs] = useState<Record<string, string>>({});
   const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
   const [skillPowerFactor, setSkillPowerFactor] = useState<PowerFactor>('Minor');
+  // a drill shot at a distance you choose (the book drills): kept for the next run, saved with the result
+  const [distanceText, setDistanceText] = useDraft<string>(`${drill.id}|distance`, () => drill.distanceChoices?.[0] ? `${drill.distanceChoices[0]} yd` : '');
+  const distance = drill.distanceChoices ? Number.parseFloat(distanceText) || undefined : undefined;
   const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
   // tapped hits per string ('0', '1', ...) or for the whole course ('end'), in cm on the USPSA target (user, 2026-11-30)
   const [taps, setTaps] = useDraft<Record<string, Tap[]>>(`${drill.id}|taps`, () => ({}));
@@ -715,7 +725,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         hits: totals.a + totals.c + totals.d,
         shots: totals.shots,
         firearm,
-        notes: achievedClass && percent !== undefined ? [`Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})`, notes].filter(Boolean).join(' · ') : notes,
+        notes: [distance ? `${distance} yd` : '', achievedClass && percent !== undefined ? `Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})` : '', notes].filter(Boolean).join(' · '),
+        ...(distance ? { distanceYards: distance } : {}),
         scoringMode: scoreMode,
         ...(config.classifier ? { division, powerFactor } : config.skill ? {
           powerFactor,
@@ -768,6 +779,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       ) : config.skill ? (
         <View style={styles.dropdownRow}>
           <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
+          {drill.distanceChoices ? <Dropdown label="Distance" value={distanceText} options={drill.distanceChoices.map((yards) => `${yards} yd`)} onChange={setDistanceText} /> : null}
         </View>
       ) : null}
       <Text style={styles.scoreModeHint}>{pointsLine}</Text>

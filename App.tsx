@@ -60,6 +60,8 @@ const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as
 const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
 const classifierGroupings = ['Series', 'Movement', 'Target count'] as const;
 const interactiveTrexAssessments = [
+  // the book's ten standard drills (user, 2026-12-06: "let's use HF scoring")
+  ...practicalShootingStandards.map((drill) => drill.id),
   // skill builders use the shared hit-factor scorecard (user, 2026-11-25)
   'skill-accelerator',
   'skill-mxad',

@@ -3,8 +3,9 @@ import { Drill } from '../types';
 // The book's standard drills (user, 2026-12-06: "you can add these to the drills section"), from Practical Shooting Training
 // (Ben Stoeger & Joel Park), pp. 79-80 and 141-142. No par times (user, 2026-12-06: "This isn't really a dryfire app, so let's
 // remove those par times. Additionally, the b class/master/grand master selections are unnecessary for the app. Those are just
-// targets the book uses for progression."; then chose "No par times"): Score a run records time, misses and the distance shot,
-// and Your progress draws one line per distance. Distances are those the book prints times for (no 25 yd where it prints n/a).
+// targets the book uses for progression."; then chose "No par times"). Hit-factor scoring (user, 2026-12-06: "The drill uses USPSA
+// style targets, so let's use HF scoring."): Score a run is the shared hit-factor scorecard with a Distance choice, and Your progress
+// draws one line per distance. Distances are those the book prints times for (no 25 yd where it prints n/a).
 const source = 'Practical Shooting Training (Ben Stoeger & Joel Park)';
 type Row = {
   id: string; name: string; category: Drill['category']; description: string; oneTarget?: boolean;
@@ -68,20 +69,20 @@ function course(row: Row) {
   const at = `${row.yards.slice(0, -1).join(', ')} or ${row.yards[row.yards.length - 1]} yards`;
   const targets = row.oneTarget ? 'Target: one USPSA target.' : 'Targets: three USPSA targets in a row with 1 yard between them.';
   const start = row.id === 'el-prez' ? 'Start at the cone with your back to the targets and the handgun holstered.' : 'Start at the cone with the handgun holstered.';
-  // the Scoring card as on the approved BAER Standard (a timed drill with no printed standard)
+  // the Scoring card as on the book's other hit-factor drills (Accelerator, MXAD, Track the A Zone)
   return `${targets} Mark the shooting position with a cone at ${at}.
 
 String 1:
 ${[start, ...row.steps].map((step, index) => `${index + 1}. ${step}`).join('\n')}
 
-Scoring: TIME
-• Timed run; record your time, any misses and the distance`;
+Scoring: HIT FACTOR
+• Hit factor: total points divided by raw time`;
 }
 
 export const practicalShootingStandards: Drill[] = rows.map((row) => ({
   id: `pst-${row.id}`, name: row.name, category: row.category, description: row.description,
   courseOfFire: course(row),
-  distanceYards: 0, rounds: row.rounds, scoring: 'Time', builtIn: true, collection: 'Drill', targetFormat: 'USPSA/IPSC', source,
+  distanceYards: 0, rounds: row.rounds, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', targetFormat: 'USPSA/IPSC', source,
   distanceChoices: row.yards,
   loadout: [{
     title: 'Course loadout',

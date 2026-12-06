@@ -1,10 +1,10 @@
-# QC handover: everything still open (2026-12-06, live copy v415)
+# QC handover: everything still open (2026-12-06, live copy v416)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch `claude/bold-franklin-taclfu`
-> (fetch it; `main` matches it up to v415). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 415).
+> (fetch it; `main` matches it up to v416). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 416).
 
 ## How to work
 
@@ -27,13 +27,14 @@ Each item's full log is the dated `QC_TRACKER.md` entry named below. Check each 
 ### A. Drills: the book's 10 standard drills (log 2026-12-06, "The book's ten standard drills")
 
 One Per Target, Pairs on One Target, 4 Aces, Bill Drill, Bill / Reload / Bill, Blake Drill, El Prez, Criss Cross, Strong Hand Only,
-Weak Hand Only. **No par times** (user, 2026-12-06, log "no par times"): Score a run logs time, misses and the distance
-(3 to 25 yd; 3 to 15 for Criss Cross and the one-handed drills); Your progress draws one line per distance.
+Weak Hand Only. **No par times** (user, 2026-12-06, log "no par times") and **hit-factor scoring** (log "hit-factor scoring"):
+Score a run is the shared hit-factor scorecard with a Distance choice (3 to 25 yd; 3 to 15 for Criss Cross and the one-handed
+drills); Your progress draws one line per distance.
 Interpretations to confirm:
 1. Holstered start: **confirmed** by the user (2026-12-06, "Yes"; El Prez back to the targets).
 2. Criss Cross: 12 rounds and one reload from the user (2026-12-06, log "Criss Cross: 12 rounds"); two rounds per A zone
    **confirmed**; the first A zone and the second pass's direction are left to the shooter; category now Reload.
-3. "1 yard apart" read as between target edges. Items 3 to 5 are shared: put them with the first drill, One Per Target (asked next).
+3. "1 yard apart" read as between target edges. Items 3 to 5 are shared: asked with the first drill, One Per Target (pending).
 4. Range needs use 3 yd (the closest distance).
 5. Categories (Speed, Reload, Accuracy) are ours.
 6. Possibly offer the same distance choice for BAER Standard (not asked yet).

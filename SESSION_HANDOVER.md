@@ -6,7 +6,7 @@
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
-- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 415). **Everything still open for QC: `QC_HANDOVER.md` (2026-12-06).**
+- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 416). **Everything still open for QC: `QC_HANDOVER.md` (2026-12-06).**
 - 2026-12-06 (later): work continues on branch `claude/bold-franklin-taclfu`, which holds everything from `claude/sharp-darwin-z1gr2n`.
 - 2026-12-05: **Distance Changeup approved** (Skills session on v381). Tap targets (every scorecard) now have amber Undo / Clear buttons and press and hold to place or move a shot (approved with tap-on-target hit logging, 2026-12-05).
 - 2026-11-30: **Candle Challenge approved** and **Transition Exit / Entry approved** (Skills session pattern approved; its How to log kept as on v376).
