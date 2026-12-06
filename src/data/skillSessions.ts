@@ -432,4 +432,149 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // pp. 97-99 and 159-164 (cues, corrections and tips). Shared names: Not target focused, Shot dragged, Broke shot early, Overswing,
+  // Over-confirmed, Under-confirmed (user, 2026-12-06)
+  'skill-target-transitions': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['Lead with your eyes and do not muscle the gun around: muscling it makes the sights stop imprecisely.', 'Get in the habit of recalling what you saw as you shot: once you can recall flashes of your sight pictures, the hits are no longer a mystery.'],
+    faults: [
+      {
+        id: 'sight', label: 'Not target focused',
+        tryThis: ['If the gun is not moving quickly or precisely to your aim point, make sure you are leading with your eyes.', 'Look exactly where you want to hit: not at a big brown target, but at an exact spot to move the gun to.'],
+      },
+      {
+        id: 'dragged', label: 'Shot dragged',
+        tryThis: ['Moving your eyes off a target before you are done shooting it drags the hits off it. It happens most on targets you see as easy.', 'Keep your eyes on the target as long as you are shooting it, however easy the shot.'],
+      },
+      {
+        id: 'early', label: 'Broke shot early',
+        tryThis: ['Pressing before the gun gets to the aim point drags the hit onto the target: anything from a shot between the targets to an edge D, a C or a hit on the A zone line.', 'It often comes from attacking a target very fast. See your sights show up on the new target before you fire.'],
+      },
+      {
+        id: 'vertical', label: 'Missed the vertical change',
+        tryThis: ['Watch the vertical changes in an array: moving the gun straight left or right after a target can give high or low hits.', 'The sights go where you look, good or bad: train your eyes to the exact spot you want to hit.'],
+      },
+      {
+        id: 'overswing', label: 'Overswing',
+        tryThis: ['If you overswing or overdrive the gun, relax your shoulders. A telltale sign is feeling very tense as you transition; your shoulders should be no more raised or tense than when you stand normally.', 'Commonly the hits all trend to one side of the target.'],
+      },
+      {
+        id: 'under-confirmed', label: 'Under-confirmed',
+        tryThis: ['Hits widely scattered on a target with no real pattern: select a more precise aiming scheme.'],
+      },
+      {
+        id: 'over-confirmed', label: 'Over-confirmed',
+        tryThis: ['Do not over-aim or over-confirm on close, open targets: shoot as soon as you see the gun is on target.', 'Ask yourself, "Could I have been shooting sooner?"'],
+      },
+    ],
+  },
+  // pp. 181-182 (cues and corrections): "This drill will bring out the worst in your transitions" (user, 2026-12-06)
+  'skill-designated-target': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['This drill brings out the worst in your transitions, and anything can happen: look at your hits to see which mistake it was.', 'Relax your shoulders, and let your head come off the gun to find the next target.'],
+    faults: [
+      {
+        id: 'overswing', label: 'Overswing',
+        tryThis: ['Relax your shoulders. This drill swings the gun all over the place; tense shoulders make you slow and inefficient from overswinging.'],
+      },
+      {
+        id: 'tunnel', label: 'Tunnel vision on the sights',
+        tryThis: ['Do not "tunnel in" on the front sight or dot. When the shooting looks difficult, people react with tunnel vision and nothing good happens.', 'Allow your head to come off the gun to find the next target.'],
+      },
+      {
+        id: 'dragged', label: 'Shot dragged',
+        tryThis: ['Keep your eyes on a target until you are done shooting it; leaving it early drags the hits off it.'],
+      },
+      {
+        id: 'early', label: 'Broke shot early',
+        tryThis: ['See your sights arrive on the new target before you fire; pressing on the way in drags the hit onto the target.'],
+      },
+      {
+        id: 'center', label: 'Could not find the center',
+        tryThis: ['Crossing targets you are not shooting yet makes it hard to find the center of the next one. Look for the exact spot you want to hit before the gun gets there.'],
+      },
+      {
+        id: 'over-confirmed', label: 'Over-confirmed',
+        tryThis: ['Confirm only as much as each target needs; the complexity tempts you to over-confirm.'],
+      },
+      {
+        id: 'under-confirmed', label: 'Under-confirmed',
+        tryThis: ['Wait for the sight picture each target needs; the complexity tempts you to rush some shots.'],
+      },
+    ],
+  },
+  // pp. 221-223 (cues, corrections and tips) (user, 2026-12-06)
+  'skill-rhythm-drill': {
+    timed: 'Rhythm (seconds between shots, optional)',
+    unexplained: ['Look exactly where you want to hit: the gun goes where you look, as if on autopilot, as long as you stay loose and relaxed.', 'Do not speed up your draw with the rhythm: the draw is not part of this drill, so let it be what it naturally is and start with a good grip.'],
+    faults: [
+      {
+        id: 'dragged', label: 'Shot dragged',
+        tryThis: ['Leaving a target mentally before you are done shooting it is natural here, above all at .18 to .20 splits. Keep your vision under control.'],
+      },
+      {
+        id: 'late', label: 'Gun late to the next target',
+        tryThis: ['You are forced to shoot your set rhythm, so get the gun to the next target in time. Your job is to get your eyes exactly where they need to be and bring the gun there precisely.'],
+      },
+      {
+        id: 'broke-rhythm', label: 'Broke the rhythm',
+        tryThis: ['Shoot the rhythm you chose no matter what: waiting for visual confirmation is not allowed. At speed you will press without visual confirmation; that is a normal part of the drill.'],
+      },
+      {
+        id: 'wrong-spot', label: 'Looked at the wrong spot',
+        tryThis: ['Hits clustered outside the A zone mean you looked at the wrong spot on the target.', 'Get your vision to the center of the target to drive the gun there.'],
+      },
+      {
+        id: 'tense', label: 'Tense shoulders',
+        tryThis: ['Relax. As you speed up, tension creeps into your firing hand, shoulders and arms; let it go and you may be shocked how quickly the gun transitions.'],
+      },
+    ],
+  },
+  // pp. 117-119 (cues, corrections and tips). "Not ready to move" shared with the movement Skills (user, 2026-12-06)
+  'skill-movement': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['Use a buddy or a camera to check your movement: make sure what you see on playback matches what you think is happening.', 'Work this drill dry too, without ammunition, to check that you stop properly and to focus on your movement.'],
+    faults: [
+      {
+        id: 'unsafe', label: 'Unsafe muzzle or finger',
+        tryThis: ['Correct a safety problem immediately: a finger in the trigger guard while moving, or the muzzle swinging right to the safe angle as you run.', 'Remember the "laser" rule: imagine a laser from the muzzle, and never let it cross anything you do not want to shoot.'],
+      },
+      {
+        id: 'slow', label: 'Not at full speed',
+        tryThis: ['Train at full power and full speed: running faster changes how you must brake and slow down, and you cannot learn that going slowly.', 'Proper movement training tires you quickly; if you are going slowly, you are not training correctly.'],
+      },
+      {
+        id: 'mounted-late', label: 'Gun mounted late',
+        tryThis: ['If it takes ages to start shooting in a new position, you are late getting the gun mounted and pointed.', 'Get the gun gripped properly and mounted a step or two sooner as you come into position.'],
+      },
+      {
+        id: 'not-ready', label: 'Not ready to move',
+        tryThis: ['Every time you stop, be ready to move: feet spread apart, knees bent, weight 50/50, ready to spring to the next place.', 'Consciously check each movement to make sure you get the outcome you want.'],
+      },
+    ],
+  },
+  // pp. 225-226 (cues, corrections and tips). "Overcorrected the recoil" as on Measurement Drill; Over- and Under-confirmed shared
+  // (user, 2026-12-06)
+  'skill-special-challenges': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['When the shooting is awkward or difficult, remember the fundamentals: confirm sight alignment and carefully stack pressure onto the trigger for each demanding shot.', 'You do not need to be the best at everything; you need to hit the targets under pressure. No one is comfortable in an awkward position: suppress the feeling of being too slow and execute the shots.'],
+    faults: [
+      {
+        id: 'predictive', label: 'Shot predictively',
+        tryThis: ['Erratic results: make sure you are not shooting predictively. A small time advantage is not worth spotty hits; predictive shooting is best when the circumstances are more normal.'],
+      },
+      {
+        id: 'under-confirmed', label: 'Under-confirmed',
+        tryThis: ['The gun does not behave as it does in your comfortable stance. If it is not aimed where it needs to be, have the discipline to hold off shooting until it is.', 'Some aggressive shooters barely look at their sights in special challenges; assess yourself carefully.'],
+      },
+      {
+        id: 'over-confirmed', label: 'Over-confirmed',
+        tryThis: ['Some shooters go the other way and over-confirm in special challenges. Evaluate the aiming scheme for each target, and look for chances to go faster or score more points.'],
+      },
+      {
+        id: 'overcorrected', label: 'Overcorrected the recoil',
+        tryThis: ['If the gun does not return to your point of aim as quickly as it normally does, resist forcing it: aggressively over-returning the gun causes more errors.'],
+      },
+    ],
+  },
 };

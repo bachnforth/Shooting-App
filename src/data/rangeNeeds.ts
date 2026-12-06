@@ -135,6 +135,11 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-measurement-drill': { targets: 1, yards: 5, movement: false, barriers: false, firearm: 'Pistol' }, // p. 215: one target, "5 yards is a good distance"; no start position given
   'skill-bar-hop': { targets: 2, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 185: two targets and a stick to step over; no distance or start position given
   'skill-mock-stage': { targets: 5, steel: 1, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 121: the sample stage has 5 paper targets and a popper shot from 3 cones; non-falling steel is "ideal"; no distance or start position given
+  'skill-target-transitions': { targets: 2, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // pp. 97 and 159: targets of mixed distance and difficulty (the sample has 4 paper and a popper; steel optional); at least 2 for a transition; no distance or start position given
+  'skill-designated-target': { targets: 3, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 181: at least 3 targets, 5 recommended, of different distance and difficulty; no distance or start position given
+  'skill-rhythm-drill': { targets: 3, yards: 7, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // p. 221: an El Prez array, 1 yd apart, 7 yd at most; the tips speak of the draw
+  'skill-movement': { targets: 2, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 117: two positions (the sample has 5 targets); at least one target per position; no distance or start position given
+  'skill-special-challenges': { targets: 1, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 225: a small challenge you build (the sample has 3 targets, a barrel stack and 2 positions); no count, distance or start position given
 };
 
 export type Misfit = { kind: 'firearm' | 'targets' | 'noShoots' | 'steel' | 'yards' | 'rounds' | 'draws' | 'movement' | 'barriers'; text: string };

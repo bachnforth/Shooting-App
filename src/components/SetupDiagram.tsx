@@ -92,6 +92,12 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'skill-measurement-drill': { asset: require('../../assets/ui/skill-measurement-drill-setup.png'), aspectRatio: 1.65 },
   'skill-bar-hop': { asset: require('../../assets/ui/skill-bar-hop-setup.png'), aspectRatio: 1.222, note: 'The stick only makes you move; it is not a fault line.' },
   'skill-mock-stage': { asset: require('../../assets/ui/skill-mock-stage-setup.png'), aspectRatio: 1.833, note: "An example. The book's order: T1 to T4 from position 1, T3 to T6 from position 2, T2 and T3 from position 3. A target can be shot from more than one position." },
+  // Target Transitions' sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 97)
+  'skill-target-transitions': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example. Use targets of mixed distance and difficulty, a plain cross-section of what you expect at matches.' },
+  'skill-designated-target': { asset: require('../../assets/ui/skill-designated-target-setup.png'), aspectRatio: 1.737, note: 'An example with five targets. Use at least three (five recommended; more uses a lot of ammunition), of different distance and difficulty.' },
+  'skill-rhythm-drill': { asset: require('../../assets/ui/skill-rhythm-drill-setup.png'), aspectRatio: 1.65 },
+  'skill-movement': { asset: require('../../assets/ui/skill-movement-setup.png'), aspectRatio: 1.913, note: 'An example. Set the targets as a fair picture of what you expect to see in matches; the number over a target is the position it is shot from.' },
+  'skill-special-challenges': { asset: require('../../assets/ui/skill-special-challenges-setup.png'), aspectRatio: 1.535, note: 'An example: lean out from behind the barrels at position 1. Build small, simple challenges you expect in matches; the number over a target is the position it is shot from.' },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,

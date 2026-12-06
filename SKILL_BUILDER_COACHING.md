@@ -80,7 +80,7 @@ drills appear in both levels with the same instructions and a harder goal.
 | Practical Accuracy | Level 2: `practical-accuracy-p087`, `-p088`, `-p089`; Level 3: `-p149`, `-p150`, `-p151`, `-p152` (p149 and p150: page numbers covered, read from their place between p148 and p151) | Yes (in review) |
 | Doubles | Level 2: `doubles-p091`, `-p092`, `-p093`; Level 3: `-p153`, `-p154`, `-p155` | Yes (in review) |
 | Single-handed Shooting | Level 2: `single-handed-shooting-p095`, `-p096`; Level 3: `-p157`, `-p158` (p158: page number not visible) | Yes (in review) |
-| Target Transitions | Level 2: `target-transitions-p097`, `-p098`, `-p099`; Level 3: `-p159` to `-p164` (p161, p162, p164: page numbers covered, read from their order) | No (not one of the entries) |
+| Target Transitions | Level 2: `target-transitions-p097`, `-p098`, `-p099`; Level 3: `-p159` to `-p164` (p161, p162, p164: page numbers covered, read from their order) | Yes (draft, in review) |
 | Spot to Spot Transitions | Level 2: `spot-to-spot-transitions-p101`, `-p102`; Level 3: `-p167`, `-p168` | Yes (in review) |
 | Transition Exit / Entry | Level 2: `transition-exit-entry-p103`, `-p104`; Level 3: `-p169` (p170 not on file) | Yes (approved) |
 | Accelerator | Level 2: `accelerator-p105`, `-p106`; Level 3: `-p171`, `-p172`, `-p173` | Yes (approved) |
@@ -88,7 +88,7 @@ drills appear in both levels with the same instructions and a harder goal.
 | MXAD (Matt Xray Alpha Drill) | Level 2: `mxad-p113`, `-p114`; Level 3: `-p179`, `-p180` | Yes (approved) |
 | Wide Transitions | Level 3: `wide-transitions-p165`, `-p166` (p166: page number not printed) | Yes (in review) |
 | Moving Targets | Level 2: `moving-targets-p115`, `-p116`; Level 3: `-p183`, `-p184` | Yes (in review) |
-| Movement | `movement-p117`, `-p118`, `-p119` | Set aside |
+| Movement | `movement-p117`, `-p118`, `-p119` | Yes (draft, in review) |
 | Mock Stage Training | Level 2: `mock-stage-training-p121`, `-p122`; Level 3: `-p209`, `-p210` (p210: page number covered, read from its order) | Yes (in review) |
 | Confirmation Drill | Level 2: `confirmation-drill-p125`, `-p126`, `-p127`; Special Drills: `-p211`, `-p212`, `-p213` (same text) | Yes (in review) |
 | Sight Tracking | Level 2: `sight-tracking-p131`; Special Drills: `-p217` (same text) | Yes (in review) |
@@ -96,10 +96,10 @@ drills appear in both levels with the same instructions and a harder goal.
 | Level 2 introduction and standards | `level-2-goal-p077`, `level-2-training-standards-p078`, `level-2-livefire-standards-p079` (live-fire par-time table), `level-2-dryfire-standards-p080` (dry-fire par-time table) | Yes: the ten standard drills in Drills (in review) |
 | Level 3 introduction and standards | `level-3-goal-p139`, `level-3-training-standards-p140`, `level-3-livefire-standards-p141` (live-fire par-time table), `level-3-dryfire-standards-p142` (dry-fire par-time table) | Yes: the ten standard drills in Drills (in review) |
 | Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible); Special Drills: `-p215`, `-p216` | Yes (in review) |
-| Rhythm Drill | Special Drills: `rhythm-drill-p221`, `-p222`, `-p223` | No (not one of the entries) |
-| Special Challenges | Special Drills: `special-challenges-p225`, `-p226` | No (not one of the entries) |
+| Rhythm Drill | Special Drills: `rhythm-drill-p221`, `-p222`, `-p223` | Yes (draft, in review) |
+| Special Challenges | Special Drills: `special-challenges-p225`, `-p226` | Yes (draft, in review) |
 | Bar Hop | `bar-hop-p185`, `-p186` (Level 3; the user sent them again on 2026-12-06, the earlier photos are kept) | Yes (in review) |
-| Designated Target | Level 3: `designated-target-p181`, `-p182` | No (not one of the entries) |
+| Designated Target | Level 3: `designated-target-p181`, `-p182` | Yes (draft, in review) |
 | Unmounted Movement | Level 3: `unmounted-movement-p189`, `-p190`, `-p191` (p190: page number covered, read from its order) | Yes (in review) |
 | Mounted Movement | Level 3: `mounted-movement-p193`, `-p194` | Yes (in review) |
 | Hitting the Spot | Level 3: `hitting-the-spot-p195`, `-p196` | Yes (in review) |

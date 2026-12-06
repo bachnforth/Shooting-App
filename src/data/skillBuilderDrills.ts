@@ -329,6 +329,82 @@ Scoring: • Tap Start a session below
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your stage.' }],
   },
+  {
+    // Built as a draft session from pp. 97-99 (Level 2) and 159-164 (Level 3) (user, 2026-12-06: build everything there is enough information for)
+    id: 'skill-target-transitions', name: 'Target Transitions', category: 'Speed', skillArea: 'Transitions',
+    description: 'Move the gun smoothly and precisely from one target to the next, and learn to change between reactive and predictive shooting. For Master and Grandmaster, also learn the best aiming scheme for each type of target and use it.',
+    courseOfFire: `String 1:
+1. Set up targets of mixed distance and shot difficulty (steel plates or poppers are optional), a plain cross-section of what you expect at matches, and choose an order.
+2. On the signal, engage each target in that order.
+3. Keep the same order for a few reps. Start at your practical match pace and go faster as you feel comfortable.
+4. Restore the targets after you assess them; change the order for the next set if you wish.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+  },
+  {
+    // Built as a draft session from pp. 181-182 (Level 3) (user, 2026-12-06)
+    id: 'skill-designated-target', name: 'Designated Target', category: 'Speed', skillArea: 'Transitions',
+    description: 'Develop target transitions in a complex scenario. Developed by Hwansik Kim.',
+    courseOfFire: `String 1:
+1. Set up at least three targets (five recommended) of different distance and difficulty, and designate one of them for the set of runs.
+2. On the signal, shoot the designated target, then another target.
+3. Return to the designated target and shoot it again, then a target you have not shot yet. Continue until every target is shot.
+4. Finish by shooting the designated target again. Reload as needed.
+Example with five targets, T3 designated and 10-round magazines: 3 1 3 2 3, reload, 4 3 5 3.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 18, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ title: 'Five-target example', note: 'Two rounds per engagement (our reading of the example); more targets use more rounds.', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 8 }] }],
+  },
+  {
+    // Built as a draft session from pp. 221-223 (Special Drills) (user, 2026-12-06)
+    id: 'skill-rhythm-drill', name: 'Rhythm Drill', category: 'Speed', skillArea: 'Transitions',
+    description: '"Flip the script" on target transitions: shoot to a set rhythm to better understand the technique. A training exercise only; never do this in a match.',
+    courseOfFire: `String 1:
+1. Choose a rhythm: every split and every transition takes the same time (for example .50 seconds). Start slowly.
+2. On the signal, draw and shoot the targets to that rhythm, every shot evenly spaced, whatever you see.
+3. Speed up the rhythm until you reach your breaking point, then back off a little: that is your training zone.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 7, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'The book gives no round count.' }],
+  },
+  {
+    // Built as a draft session from pp. 117-119 (Level 2), no longer set aside (user, 2026-12-06)
+    id: 'skill-movement', name: 'Movement', category: 'Movement', skillArea: 'Movement',
+    description: 'Move around a stage while keeping the gun pointed in a safe direction: move as aggressively as possible, set up ready to move again, and be ready to shoot when you arrive.',
+    courseOfFire: `String 1:
+1. On the signal, engage the required targets from position 1.
+2. Move to position 2 and engage the required targets.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+  },
+  {
+    // Built as a draft session from pp. 225-226 (Special Drills) (user, 2026-12-06)
+    id: 'skill-special-challenges', name: 'Special Challenges', category: 'Accuracy', skillArea: 'Stage Skills',
+    description: 'Become comfortable with non-standard scenarios you may see in matches, such as off-body starts, awkward positions or shooting one-handed.',
+    courseOfFire: `String 1:
+1. Build a small, simple, focused challenge you expect to see in matches: a lean, a crouch, kneeling, prone, one-handed or an off-body start.
+2. On the signal, engage the targets while keeping to the special condition you set (for example, kneeling if you are working on kneeling).
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+  },
 ];
 
 export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));
@@ -383,13 +459,6 @@ export const miniStageDrills: Drill[] = miniStageCatalog.map((drill) => ({ ...dr
 // Set aside, not shown in the app (user, 2026-11-25). To bring one back as a Skills session: move it into the catalog above with
 // scoring 'Reps', add its mistakes and coaching to src/data/skillSessions.ts and its setup drawing (as Transition Exit / Entry).
 export const setAsideSkillBuilders: Drill[] = [
-  // Set aside 2026-11-25 (user): Movement (pp. 117-119). Its text below has NOT been checked against the book yet. Bar Hop, Mock Stage
-  // Training, Measurement Drill and Spot to Spot Transitions were brought back as Skills sessions on 2026-12-06 (user).
-  {
-    id: 'skill-movement-scenario', name: 'Movement', category: 'Movement', skillArea: 'Movement',
-    description: 'Practice safe, aggressive movement while staying ready to shoot and move again.',
-    courseOfFire: 'Build at least two shooting positions with targets assigned to each. Engage the required targets from the first position, move to the next position, and engage its targets. Finish every position balanced, ready to shoot, and ready to leave.',
-    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to each position.' }],
-  },
+  // Nothing is set aside now: Bar Hop, Mock Stage Training, Measurement Drill and Spot to Spot Transitions came back as Skills sessions
+  // on 2026-12-06, and Movement was rebuilt from pp. 117-119 as 'skill-movement' (user, 2026-12-06).
 ];
