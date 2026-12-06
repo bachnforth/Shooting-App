@@ -31,9 +31,9 @@ Weak Hand Only. **No par times** (user, 2026-12-06, log "no par times"): Score a
 (3 to 25 yd; 3 to 15 for Criss Cross and the one-handed drills); Your progress draws one line per distance.
 Interpretations to confirm:
 1. Holstered start: **confirmed** by the user (2026-12-06, "Yes"; El Prez back to the targets).
-2. Criss Cross: 12 rounds and one reload from the user (2026-12-06, log "Criss Cross: 12 rounds"); two rounds per A zone is our
-   reading (**asked next**); the first A zone and the second pass's direction are left open; category now Reload.
-3. "1 yard apart" read as between target edges.
+2. Criss Cross: 12 rounds and one reload from the user (2026-12-06, log "Criss Cross: 12 rounds"); two rounds per A zone
+   **confirmed**; the first A zone and the second pass's direction are left to the shooter; category now Reload.
+3. "1 yard apart" read as between target edges. Items 3 to 5 are shared: put them with the first drill, One Per Target (asked next).
 4. Range needs use 3 yd (the closest distance).
 5. Categories (Speed, Reload, Accuracy) are ours.
 6. Possibly offer the same distance choice for BAER Standard (not asked yet).
