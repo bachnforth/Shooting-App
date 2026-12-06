@@ -19,6 +19,7 @@ import {
   View,
 } from 'react-native';
 
+import { DocumentViewerHost, showDocument } from './src/components/DocumentViewer';
 import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest } from './src/analytics';
 import {
   Card,
@@ -211,6 +212,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="light" />
+      {Platform.OS === 'web' ? <DocumentViewerHost /> : null}
       {!ready ? (
         <View style={styles.loading}>
           <Ionicons color={colors.accent} name="locate-outline" size={34} />
@@ -1402,8 +1404,9 @@ async function openTrainingResource(resource: TrainingResource) {
     const asset = Asset.fromModule(resource.asset);
     await asset.downloadAsync();
     const uri = asset.localUri ?? asset.uri;
+    // the phone's home-screen app has no back button, so files open in the app's own viewer (user, 2026-12-06)
     if (Platform.OS === 'web') {
-      await Linking.openURL(uri);
+      showDocument(resource, uri);
       return;
     }
     if (await Sharing.isAvailableAsync()) {
