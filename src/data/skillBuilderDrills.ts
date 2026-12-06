@@ -259,6 +259,76 @@ Scoring: • Tap Start a session below
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
+  {
+    // Brought back as a session from pp. 101-102 (Level 2) and 167-168 (Level 3, the same text) (user, 2026-12-06)
+    id: 'skill-spot-to-spot', name: 'Spot to Spot Transitions', category: 'Dry Fire', skillArea: 'Vision',
+    description: 'Accurate and precise transitions: move your eyes to the exact spot you want to hit on each target.',
+    courseOfFire: `String 1:
+1. Use whatever targets you are training on. Do not fire; this is done with your eyes only.
+2. Move your vision to exactly where you want the rounds to go on each target, in sequence.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [], note: 'No rounds: a dry drill done with your eyes during training.' }],
+  },
+  {
+    // Brought back as a session from pp. 215-216 (Special Drills; the undated pages hold the same text) (user, 2026-12-06)
+    id: 'skill-measurement-drill', name: 'Measurement Drill', category: 'Accuracy', skillArea: 'Recoil Control',
+    description: 'Learn how much energy it takes to return your pistol to the point of aim after a shot. Developed by Hwansik Kim.',
+    courseOfFire: `String 1 - Measure:
+1. Grip the pistol properly.
+2. Fire 1 carefully aimed shot at the very center of the A zone.
+3. Do not push the gun back down: fire a second shot where the gun recoiled to, without re-aiming.
+4. The distance between the two hits shows how far the muzzle rises. Repeat until you have a good sense of it.
+
+String 2 - Return:
+1. Grip the pistol properly.
+2. Fire 1 carefully aimed shot at the very center of the A zone.
+3. Return the muzzle to the original point of aim and fire a second shot.
+4. Start slowly (1 or 2 seconds between shots) and build up until you are shooting as fast as you can pull the trigger.
+
+Scoring: • Tap Train Measure or Train Return below to start a session
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 5, rounds: 2, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [
+      { magazines: [{ label: 'Magazine', rounds: 2 }] },
+      { magazines: [{ label: 'Magazine', rounds: 2 }] },
+    ],
+  },
+  {
+    // Brought back as a session from pp. 185-186 (Level 3) (user, 2026-12-06)
+    id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
+    description: 'Disconnect the shooting from your lower body and movement.',
+    courseOfFire: `String 1:
+1. Start in a proper shooting stance on one side of the stick.
+2. On the signal, fire 2 rounds at each target.
+3. Move to the other side of the stick and fire 2 more rounds at each target.
+4. Finish in a proper shooting stance, balanced and ready to move.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 8, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
+  },
+  {
+    // Brought back as a session from pp. 121-122 (Level 2) and 209-210 (Level 3) (user, 2026-12-06)
+    id: 'skill-mock-stage', name: 'Mock Stage Training', category: 'Movement', skillArea: 'Stage Skills',
+    description: 'Learn to smoothly navigate a stage.',
+    courseOfFire: `String 1:
+1. Build a stage with several shooting positions and targets, and decide which targets you shoot from each position and in what order.
+2. On the signal, shoot the stage to the best of your ability, accurate and disciplined, without needing to think about the next step.
+3. For Master and Grandmaster: after each run, change the position or target order for the next run.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your stage.' }],
+  },
 ];
 
 export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));
@@ -313,51 +383,13 @@ export const miniStageDrills: Drill[] = miniStageCatalog.map((drill) => ({ ...dr
 // Set aside, not shown in the app (user, 2026-11-25). To bring one back as a Skills session: move it into the catalog above with
 // scoring 'Reps', add its mistakes and coaching to src/data/skillSessions.ts and its setup drawing (as Transition Exit / Entry).
 export const setAsideSkillBuilders: Drill[] = [
-  // Bar Hop set aside 2026-11-25 (user); text checked against pp. 185-186, drawing tools/setup-graphics/k_bar_hop.py
-  // (assets/ui/skill-bar-hop-setup.png, aspect 1.222, caption: 'The stick only makes you move; it is not a fault line.').
-  {
-    id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
-    description: 'Disconnect the shooting from your lower body and movement.',
-    courseOfFire: `String 1:
-1. Start in a proper shooting stance on one side of the stick, handgun holstered.
-2. On the signal, draw and fire 2 rounds at each target.
-3. Step over the stick and fire 2 more rounds at each target.
-4. Finish in a proper shooting stance, balanced and ready to move.
-
-Scoring: HIT FACTOR
-• Hit factor: total points divided by raw time`,
-    distanceYards: 0, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
-  },
-  // Set aside 2026-11-25 (user): Movement and Mock Stage Training (round count depends on the layout you build), Measurement Drill
-  // (no scoring objective) and Spot to Spot Transitions (dry fire, nothing to score). Their text below has NOT been checked against
-  // the book yet; the page photos are in assets/resources/Practical Shooting Training/. Options offered are in QC_TRACKER.md.
+  // Set aside 2026-11-25 (user): Movement (pp. 117-119). Its text below has NOT been checked against the book yet. Bar Hop, Mock Stage
+  // Training, Measurement Drill and Spot to Spot Transitions were brought back as Skills sessions on 2026-12-06 (user).
   {
     id: 'skill-movement-scenario', name: 'Movement', category: 'Movement', skillArea: 'Movement',
     description: 'Practice safe, aggressive movement while staying ready to shoot and move again.',
     courseOfFire: 'Build at least two shooting positions with targets assigned to each. Engage the required targets from the first position, move to the next position, and engage its targets. Finish every position balanced, ready to shoot, and ready to leave.',
     distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to each position.' }],
-  },
-  {
-    id: 'skill-mock-stage', name: 'Mock Stage Training', category: 'Movement', skillArea: 'Stage Skills',
-    description: 'Rehearse planning and smoothly navigating a multi-position stage.',
-    courseOfFire: 'Build a multi-position stage with paper and non-falling steel. Assign targets that can be seen from more than one position. Plan the order, shoot the stage with discipline, and evaluate whether every entry, exit, and engagement supported the plan.',
-    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Primary', rounds: 'Full' }, { label: 'Spare', rounds: 'Full' }], note: 'Magazine count and capacity depend on the mock-stage design.' }],
-  },
-  {
-    id: 'skill-measurement-drill', name: 'Measurement Drill', category: 'Accuracy', skillArea: 'Recoil Control',
-    description: 'Observe the pistol’s natural recoil movement and learn the input needed to return it to the point of aim.',
-    courseOfFire: 'At 5 yards, fire a carefully centered A-zone shot. Without pushing the gun down or re-aiming, fire a second shot at the natural recoil point and measure the separation. Repeat, then begin returning the muzzle to the point of aim between shots, starting slowly and increasing pace without forcing the gun.',
-    distanceYards: 5, rounds: 2, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Each measurement pair', magazines: [{ label: 'Magazine', rounds: 2 }] }],
-  },
-  {
-    id: 'skill-spot-to-spot', name: 'Spot to Spot Transitions', category: 'Dry Fire', skillArea: 'Vision',
-    description: 'Train accurate, precise vision shifts from one exact aiming spot to the next.',
-    courseOfFire: 'Use any target array already set for training. In dry practice, move your vision in sequence to the exact place you want a round to land on each target. Avoid looking at the target as a whole or sweeping your gaze through it; arrive on a specific spot.',
-    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Training mag', rounds: 'Empty' }], note: 'Dry practice only. Verify the firearm and magazine are unloaded and remove live ammunition from the training area.' }],
   },
 ];

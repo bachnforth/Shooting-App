@@ -131,6 +131,10 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-go-stop': { targets: 4, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 205: a target for each cone; the order 1-2-1-3-1-4-1 needs 4; no distance or start position given
   'skill-single-handed': { targets: 1, yards: 0, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // p. 95: any targets (the sample has a popper and 4 paper targets); draw on the signal; no distance given
   'skill-confirmation': { targets: 3, yards: 5, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // p. 125: targets at 5 yd (the picture shows 3, one per level in the book's example); start aimed at the stand
+  'skill-spot-to-spot': { targets: 0, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 101: done on whatever targets you are training on, with your eyes only; no rounds, distance or start position
+  'skill-measurement-drill': { targets: 1, yards: 5, movement: false, barriers: false, firearm: 'Pistol' }, // p. 215: one target, "5 yards is a good distance"; no start position given
+  'skill-bar-hop': { targets: 2, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 185: two targets and a stick to step over; no distance or start position given
+  'skill-mock-stage': { targets: 5, steel: 1, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 121: the sample stage has 5 paper targets and a popper shot from 3 cones; non-falling steel is "ideal"; no distance or start position given
 };
 
 export type Misfit = { kind: 'firearm' | 'targets' | 'noShoots' | 'steel' | 'yards' | 'rounds' | 'draws' | 'movement' | 'barriers'; text: string };

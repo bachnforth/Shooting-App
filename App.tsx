@@ -1493,7 +1493,8 @@ function drillIcon(drill: Drill): keyof typeof Ionicons.glyphMap {
 
 function distanceLabel(drill: Drill) {
   if (drill.distanceYards) return `${drill.distanceYards} yd`;
-  return drill.category === 'Dry Fire' ? 'At home' : 'Variable distance';
+  // a dry Skills drill is done at the range during training (Spot to Spot Transitions), not at home
+  return drill.category === 'Dry Fire' && drill.collection !== 'Skill Builder' ? 'At home' : 'Variable distance';
 }
 
 function roundsLabel(drill: Drill) {

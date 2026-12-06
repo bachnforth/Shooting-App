@@ -87,6 +87,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'skill-hitting-the-spot': { asset: require('../../assets/ui/skill-hitting-the-spot-setup.png'), aspectRatio: 1.467, note: 'An example. Set the two vision barriers close together so you cannot see all of position 2\'s targets without shifting with your legs; the fault line keeps you back from the opening, and every shot from position 2 must pass through it. Position 1 needs only one target.' },
   'skill-shooting-on-move': { asset: require('../../assets/ui/skill-shooting-on-move-setup.png'), aspectRatio: 1.913, note: 'An example. Mark the two positions and give each one target hard enough that you stop to shoot it; set the other targets in the free-fire zone between them.' },
   'skill-go-stop': { asset: require('../../assets/ui/skill-go-stop-setup.png'), aspectRatio: 1.913, note: 'An example. Mark several shooting positions with cones, each with its own target.' },
+  // Spot to Spot's sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 101), so it shows the same drawing
+  'skill-spot-to-spot': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example. Use whatever targets you are training on.' },
+  'skill-measurement-drill': { asset: require('../../assets/ui/skill-measurement-drill-setup.png'), aspectRatio: 1.65 },
+  'skill-bar-hop': { asset: require('../../assets/ui/skill-bar-hop-setup.png'), aspectRatio: 1.222, note: 'The stick only makes you move; it is not a fault line.' },
+  'skill-mock-stage': { asset: require('../../assets/ui/skill-mock-stage-setup.png'), aspectRatio: 1.833, note: "An example. The book's order: T1 to T4 from position 1, T3 to T6 from position 2, T2 and T3 from position 3. A target can be shot from more than one position." },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,

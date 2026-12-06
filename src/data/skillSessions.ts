@@ -358,4 +358,78 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // pp. 101-102 and 167-168 (cue and corrections); eyes only, so no time and no targets to tap (user, 2026-12-06)
+  'skill-spot-to-spot': {
+    unexplained: ['Look at the exact spot where you want to hit.', 'Do this regularly, on the training range and in matches: it helps you memorize the exact spots you need to pay attention to.'],
+    faults: [
+      {
+        id: 'color', label: 'Looked at the color, not a spot',
+        tryThis: ['Find a specific spot on the target; do not settle for the brown blob or the shape of the target.', 'Look exactly where you want to hit.'],
+      },
+      {
+        id: 'sweep', label: 'Swept the gaze through the target',
+        tryThis: ['Do not "sweep" or "drag" your eyes through the target. Find a spot and aim.'],
+      },
+    ],
+  },
+  // pp. 215-216: the book says the drill builds or corrects no technique; the mistakes are its instructions (do not push the gun back
+  // down) and its tip (people overcorrect the recoil) (user, 2026-12-06)
+  'skill-measurement-drill': {
+    variants: [{ name: 'Measure', targets: [{ rounds: 2 }] }, { name: 'Return', timed: 'Time between shots (seconds, optional)', targets: [{ rounds: 2 }] }],
+    unexplained: ['This drill builds no technique: your only job is to learn how much energy it takes to return the pistol to the point of aim after a shot.', 'The muzzle should only rise a little. You do not need much muscle or effort to bring the pistol down out of recoil.'],
+    faults: [
+      {
+        id: 'pushed-down', label: 'Pushed the gun back down', variants: ['Measure'],
+        tryThis: ['Do not push the gun back down after the first shot, and do not re-aim: fire the second shot where the gun recoiled to.', 'The distance between the two hits is the information you are looking for.'],
+      },
+      {
+        id: 'overcorrected', label: 'Overcorrected the recoil', variants: ['Return'],
+        tryThis: ['As you shoot faster, the main problem is the urge to overcorrect or overcontrol the recoil.', 'Return the gun with as little force as it needs: the muzzle only rises a little.'],
+      },
+    ],
+  },
+  // pp. 185-186 (cues, corrections and tips). "Not target focused" and "Not ready to move" as on Shooting on the Move and the
+  // movement Skills (user, 2026-12-06)
+  'skill-bar-hop': {
+    timed: 'Time (seconds, optional)',
+    targets: [{ name: 'Left target', rounds: 4 }, { name: 'Right target', rounds: 4 }],
+    unexplained: ['Use video: your movement style is almost impossible to assess without seeing it from a third-person view. If no training partner is watching, record yourself.', 'Keep the gun up and ready, and always look to engage the next target.'],
+    faults: [
+      {
+        id: 'robotic', label: 'Shoot-move-shoot',
+        tryThis: ['If you are robotic and not fluidly engaging the targets on each side of the stick, think of shooting the targets continuously instead of shoot-move-shoot.', 'The stick only makes you move: blend the two shooting positions together.'],
+      },
+      {
+        id: 'stance', label: 'Off balance or narrow stance',
+        tryThis: ['Start and finish in a proper shooting stance; do not accept an off-balance or narrow stance, especially at the finish.', 'Get your stance wide so you do not have to drop step to move. Keep extra or false steps to a minimum.'],
+      },
+      {
+        id: 'sight', label: 'Not target focused',
+        tryThis: ['Hits trending in the direction you are moving mean you were focused on your sights.', 'Look at the spot on the target exactly where you want to hit.'],
+      },
+      {
+        id: 'not-ready', label: 'Not ready to move',
+        tryThis: ['Be ready to move again when you finish a rep. It does not show on the timer, but not learning the habit will hurt you in competition.'],
+      },
+    ],
+  },
+  // pp. 121-122 and 209-210 (cues, corrections and tips). "Over-confirmed" and "Under-confirmed" as on the other Skills (user, 2026-12-06)
+  'skill-mock-stage': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['Shoot your mock stage just like a match stage: do not focus on training cues during the run.', 'Look at the big picture: what mistakes do you make repeatedly, what exercises would fix them, and are you confident you can perform on a random set of competition stages?'],
+    faults: [
+      {
+        id: 'hesitated', label: 'Hesitated or forgot the plan',
+        tryThis: ['Visualize the entire stage. When you can see a first-person "GoPro" video of your run without needing to think the stage through, you are ready to shoot it.', 'Do frequent walk-throughs, just as you would in competition.'],
+      },
+      {
+        id: 'over-confirmed', label: 'Over-confirmed',
+        tryThis: ['Be on guard for undisciplined shooting: apply the correct aiming scheme for each target and do not confirm more than it needs.'],
+      },
+      {
+        id: 'under-confirmed', label: 'Under-confirmed',
+        tryThis: ['Be on guard for undisciplined shooting: apply the correct aiming scheme for each target and wait for the sight picture it needs.'],
+      },
+    ],
+  },
 };

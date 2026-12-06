@@ -32,6 +32,7 @@ Python scripts (Pillow) that draw the classifier setup graphics in `assets/ui/`.
 - `g1904_hi_cost_of_living.py`: an angled wall set by a corner-to-corner distance, hard covers each side of a wall end, a low target under an upside-down no-shoot (target `drop`), and a front-view enlargement of the special targets.
 - `g1902_hi_way_robbery.py`: walls along the front and side fault lines, Classic targets with stand-less Classic no-shoots (`classic_face`), and a front-view mini-popper enlargement.
 - `g1901_hi_jinx.py`: a single wall, one target row with upside-down stand-less no-shoots (`ns_face(..., inverted=True)`) over the end targets, and a front-view enlargement for the edge-to-edge gaps; a compact template for open-floor stages.
+- `k_mock_stage.py`: Mock Stage Training, in the movement Skills' look (`k_movement.py`): three position marks named in gray and six targets named T1 to T6 in light text. `k_doubles.py` takes an optional distance in yards, so it also draws Measurement Drill at 5 yd; Spot to Spot Transitions shows Single-handed Shooting's drawing (the book's sample setups are the same).
 - `g2502_look_at_me.py`, `g0309_on_the_move.py`: earlier graphics (25-02 builds its own plan and enlarged panel; 03-09 follows the brief's oblique layout).
 
 Method: map the brief's perspective drawing to feet by fitting a homography to the floor outline's known dimensions, then check every printed measurement against the result.
