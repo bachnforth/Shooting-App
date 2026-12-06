@@ -47,6 +47,10 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/skill-practical-accuracy-setup.png'),
     aspectRatio: 1.158,
   },
+  'skill-doubles': {
+    asset: require('../../assets/ui/skill-doubles-setup.png'),
+    aspectRatio: 1.65,
+  },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,

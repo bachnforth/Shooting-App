@@ -70,6 +70,21 @@ Scoring: • Tap Start a session below; six reps at a time is recommended
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
+    // New from pp. 91-93 (2026-12-06); Recoil Control (user, 2026-12-05: "Doubles and Bill Drills are perfect for training recoil control")
+    id: 'skill-doubles', name: 'Doubles', category: 'Speed', skillArea: 'Recoil Control',
+    description: 'Refine your grip and marksmanship, and learn predictive shooting: hold the A zone at 7 yards at a practical pace, with splits under 0.25 seconds.',
+    courseOfFire: `String 1:
+1. On the signal, fire 4 pairs at the target, each pair as fast as you can press the trigger.
+2. Let the gun settle completely from recoil before each new pair.
+3. Relax your trigger finger between pairs.
+
+Scoring: • Tap Start a session below; run several reps
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 7, rounds: 8, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
+  },
+  {
     id: 'skill-wide-transitions', name: 'Wide Transitions', category: 'Speed', skillArea: 'Transitions',
     description: 'Develop control and visual discipline across transitions of 90 degrees or more.',
     courseOfFire: 'Build two target arrays that require at least a 90-degree swing. Engage all targets while isolating the transition between arrays. Move the eyes to a precise spot, drive the gun, and use the shoulders to stop without overdriving. Vary angles and target difficulty.',

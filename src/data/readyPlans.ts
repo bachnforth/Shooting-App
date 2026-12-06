@@ -43,8 +43,8 @@ export const readyPlans: ReadyPlan[] = [
     once('imported-ibx-standard'), // "retreat, reload, lateral movement and cover use"
     once('uspsa-classifier-03-09'), // On the Move: "fired while moving across a shooting area"
   ] },
-  // Recoil Control has no Skills yet: Doubles and Bill Drill are to be added from the book (user, 2026-12-05).
   { id: 'ready-recoil-practice', name: 'Recoil Control practice', focus: 'Recoil Control', items: [
+    once('skill-doubles'),
     three('imported-triple-ten'), // "10 into each of three circles" at 7 yd
     three('imported-mongolian'), // "15-round draw-and-reload drill on the target circle"
   ] },

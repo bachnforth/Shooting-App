@@ -425,7 +425,7 @@ function TrainHub({
                 <View style={styles.flexOne}>
                   <Text style={styles.homeDestinationTitle}>{item.name}</Text>
                   <Text style={styles.homeDestinationText}>{item.description}</Text>
-                  <Text style={styles.trainingSectionCount}>{count} entries</Text>
+                  <Text style={styles.trainingSectionCount}>{count} {count === 1 ? 'entry' : 'entries'}</Text>
                 </View>
                 <Ionicons color={colors.muted} name="chevron-forward" size={20} />
               </Card>
@@ -533,7 +533,7 @@ function DrillLibrary({
           </ScrollView>
         </>
       ) : null}
-      <Text style={styles.resultCount}>{visible.length} entries</Text>
+      <Text style={styles.resultCount}>{visible.length} {visible.length === 1 ? 'entry' : 'entries'}</Text>
       <View style={styles.cardList}>
         {visible.map((drill) => {
           const best = personalBest(sessions, drill);

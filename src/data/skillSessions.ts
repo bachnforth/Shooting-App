@@ -112,7 +112,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'support', label: 'Too little support-hand pressure',
-        tryThis: ['High hits often come from too little support-hand pressure: grip harder with the support hand.'],
+        tryThis: ['High hits usually come from too little support-hand pressure: grip harder with the support hand.'],
       },
       {
         id: 'sight', label: 'Not target focused',
@@ -125,6 +125,30 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       {
         id: 'over-confirmed', label: 'Over-confirmed',
         tryThis: ['Follow-up shots of about 0.6 seconds or more usually mean you sat on the sight picture.', 'When the sights come back, shoot. Waiting longer does not help.'],
+      },
+    ],
+  },
+  // pp. 91-93 (cues, corrections and tips). "Pushed the gun" and "Too little support-hand pressure" as on Practical Accuracy.
+  'skill-doubles': {
+    timed: 'Slowest split (seconds, optional)',
+    targets: [{ rounds: 8 }],
+    unexplained: ['Treat this as a grip exercise first: focus on your hands, not on how the sight picture looks.', 'Watch how the sights move in recoil, and compare where the hits went with how your hands felt.'],
+    faults: [
+      {
+        id: 'pushed', label: 'Pushed the gun',
+        tryThis: ['Hits low and left (low and right for a left-handed shooter) almost always mean the firing hand moved the gun as you fired.', 'Pay close attention to how the gun feels in your hands. Once you feel the push, it becomes much easier to stop.'],
+      },
+      {
+        id: 'support', label: 'Too little support-hand pressure',
+        tryThis: ['High hits usually come from too little support-hand pressure: grip harder with the support hand.'],
+      },
+      {
+        id: 'grip-changed', label: 'Changed grip while shooting',
+        tryThis: ['Hits strung from low left to high right usually mean your grip changed as you fired: you pushed on the gun and let the support-hand pressure go.', 'Set your grip before the signal and hold it the same through all four pairs.'],
+      },
+      {
+        id: 'freeze', label: 'Trigger freeze',
+        tryThis: ['If the trigger would not reset for the second shot (one split far slower than the rest), your firing hand is usually too tense.', 'Isolate the trigger finger, and make sure the other fingers of your firing hand are not curling.'],
       },
     ],
   },
