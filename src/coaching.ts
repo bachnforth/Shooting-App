@@ -70,11 +70,11 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     if (values.length >= 3) {
       const first = values[0]!; const last = values[values.length - 1]!; const best = values.reduce((a, b) => (better(a, b) ? a : b));
       if (first === best && better(first, last) && Math.abs(first - last) / Math.abs(first || 1) >= 0.1) {
-        findings.push({ tone: 'work', weight: 2, title: `${drill.name}: faded over the day`, detail: `Your first run was your best (${fmt(drill, first)}) and your last was ${fmt(drill, last)}. Fatigue or lost focus: shorter sets with full attention help.`, focus: ['consistency'] });
+        findings.push({ tone: 'work', weight: 2, title: `${drill.name}: faded over the day`, detail: `Best run first (${fmt(drill, first)}), last run ${fmt(drill, last)}. Try shorter sets with full focus.`, focus: ['consistency'] });
       } else if (better(last, first) && Math.abs(first - last) / Math.abs(first || 1) >= 0.1) {
         findings.push({ tone: 'good', weight: 1, title: `${drill.name}: improved through the day`, detail: `From ${fmt(drill, first)} on the first run to ${fmt(drill, last)} on the last.` });
         if (values.indexOf(values.reduce((a, b) => (better(a, b) ? b : a))) === 0) {
-          findings.push({ tone: 'work', weight: 1, title: `${drill.name}: slow start`, detail: 'Your first, "cold" run was your worst. Matches and qualifications are shot cold, so rehearse the first rep in dry fire.', focus: ['cold', 'draw'] });
+          findings.push({ tone: 'work', weight: 1, title: `${drill.name}: slow start`, detail: 'Your first (cold) run was your worst. Matches are shot cold: rehearse the first rep in dry fire.', focus: ['cold', 'draw'] });
         }
       }
     }
@@ -83,7 +83,7 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
       const failed = today.filter((session) => session.hits < session.shots).length;
       if (failed) {
         const focus: CoachFocus[] = drill.category === 'Reload' ? ['reload'] : drill.category === 'Draw' ? ['draw'] : ['precision'];
-        findings.push({ tone: 'work', weight: 2, title: `${drill.name}: ${failed} of ${today.length} ${today.length === 1 ? 'run' : 'runs'} did not pass`, detail: `${drill.category === 'Draw' ? 'These standards are won or lost on the draw and the first shot.' : 'Look at which strings failed: time or misses.'}`, focus });
+        findings.push({ tone: 'work', weight: 2, title: `${drill.name}: ${failed} of ${today.length} ${today.length === 1 ? 'run' : 'runs'} did not pass`, detail: `${drill.category === 'Draw' ? 'The draw and first shot decide these.' : 'Check which strings failed: time or misses.'}`, focus });
       }
     }
   });
@@ -97,16 +97,16 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   const scored = zones.a + zones.c + zones.d + zones.m;
   if (scored >= 6) {
     const aShare = zones.a / scored;
-    if (aShare >= 0.85) findings.push({ tone: 'good', weight: 1, title: 'Accurate day', detail: `${Math.round(aShare * 100)}% of your ${scored} scored hits were A's. There is room to push the pace.`, focus: ['draw'] });
-    else if (aShare < 0.7) findings.push({ tone: 'work', weight: 3, title: 'Points dropped on the target', detail: `${Math.round(aShare * 100)}% A's (${zones.a} A, ${zones.c} C, ${zones.d} D, ${zones.m} M). Slow down just enough to see an acceptable sight picture on each shot.`, focus: ['sights', 'calling'] });
-    if (zones.m) findings.push({ tone: 'work', weight: 3, title: `${zones.m} ${zones.m === 1 ? 'miss' : 'misses'}`, detail: 'Each miss costs 15 points against an A (10 off and the 5 not scored). Call every shot and make up any you did not see hit.', focus: ['calling'] });
+    if (aShare >= 0.85) findings.push({ tone: 'good', weight: 1, title: 'Accurate day', detail: `${Math.round(aShare * 100)}% A's on ${scored} scored hits. Push the pace.`, focus: ['draw'] });
+    else if (aShare < 0.7) findings.push({ tone: 'work', weight: 3, title: 'Points dropped on the target', detail: `${Math.round(aShare * 100)}% A's (${zones.a} A, ${zones.c} C, ${zones.d} D, ${zones.m} M). Slow down just enough to see an acceptable sight picture.`, focus: ['sights', 'calling'] });
+    if (zones.m) findings.push({ tone: 'work', weight: 3, title: `${zones.m} ${zones.m === 1 ? 'miss' : 'misses'}`, detail: 'Each miss costs 15 points against an A. Call every shot; make up any you did not see hit.', focus: ['calling'] });
   }
   const parMisses = own.reduce((sum, session) => sum + (drills.get(session.drillId)?.scoring === 'Pass/Fail' ? (session.stageResults ?? []).reduce((total, row) => total + row.m, 0) : 0), 0);
   if (parMisses) findings.push({ tone: 'work', weight: 3, title: `${parMisses} ${parMisses === 1 ? 'miss' : 'misses'} on the standards`, detail: 'A miss fails a string on most standards. Accuracy first, then speed.', focus: ['precision', 'calling'] });
   const ns = own.reduce((sum, session) => sum + (session.penaltyCounts?.ns ?? 0), 0);
   const pen = own.reduce((sum, session) => sum + (session.penaltyCounts?.pen ?? 0), 0);
-  if (ns) findings.push({ tone: 'work', weight: 2, title: `${ns} no-shoot ${ns === 1 ? 'hit' : 'hits'}`, detail: 'Aim at the open part of the scoring area and confirm the sights before pressing on partial targets.', focus: ['precision'] });
-  if (pen) findings.push({ tone: 'work', weight: 2, title: `${pen} procedural ${pen === 1 ? 'penalty' : 'penalties'}`, detail: 'Walk through the course of fire before the first run and say the plan out loud.', focus: ['movement'] });
+  if (ns) findings.push({ tone: 'work', weight: 2, title: `${ns} no-shoot ${ns === 1 ? 'hit' : 'hits'}`, detail: 'On partial targets, confirm the sights on open scoring area before pressing.', focus: ['precision'] });
+  if (pen) findings.push({ tone: 'work', weight: 2, title: `${pen} procedural ${pen === 1 ? 'penalty' : 'penalties'}`, detail: 'Walk the course first and say the plan out loud.', focus: ['movement'] });
 
   // 3. Where the hits went: every tapped hit of the day together, or the patterns tagged on runs without taps.
   const taps = own.flatMap((session) => session.tapHits ?? []);
@@ -114,7 +114,7 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     : [...new Set(own.flatMap((session) => session.tapHits?.length ? [] : session.hitPattern ?? []))];
   directions.slice(0, 2).forEach((direction) => {
     const advice = hitAdvice(direction, hand);
-    findings.push({ tone: 'work', weight: 3, title: `Hit pattern: ${hitLabels[direction].toLowerCase()}`, detail: `Your dropped hits leaned ${hitLabels[direction].toLowerCase()}${taps.length ? ` (${taps.length} tapped hits)` : ''}. Common causes: ${advice.causes.join(' ').replace(/\.$/, '')}.`, focus: directionFocus[direction] });
+    findings.push({ tone: 'work', weight: 3, title: `Hit pattern: ${hitLabels[direction].toLowerCase()}`, detail: `Dropped hits leaned ${hitLabels[direction].toLowerCase()}${taps.length ? ` (${taps.length} tapped)` : ''}. Common causes: ${advice.causes.join(' ').replace(/\.$/, '')}.`, focus: directionFocus[direction] });
   });
 
   // 4. Skills sessions: the mistakes logged on their reps.
@@ -134,8 +134,8 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     // no mistake came up twice and under 80% were clean: still say what was logged (user, 2026-12-05: a bad session must not go silent)
     else findings.push({
       tone: 'work', weight: 2, title: `Skill reps: ${clean} of ${reps.length} clean`,
-      detail: counts.size ? `Mistakes marked: ${[...counts.values()].map((item) => item.label).join(', ')} (each once). Keep logging reps: the mistake that repeats shows what to work on.`
-        : 'No mistake was marked on the reps that were not clean. Marking one helps the coaching choose your homework.',
+      detail: counts.size ? `Mistakes marked once each: ${[...counts.values()].map((item) => item.label).join(', ')}. The one that repeats shows what to work on.`
+        : 'No mistakes marked. Marking them picks better homework.',
       focus: counts.size ? [...new Set([...counts.keys()].flatMap((id): CoachFocus[] => faultFocus[id] ?? ['consistency']))] : ['consistency'],
     });
   }

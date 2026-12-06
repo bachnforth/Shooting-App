@@ -188,8 +188,8 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
         </View>
       ) : null}
       <Text style={styles.caption}>
-        {passFail ? 'Your latest result and how many of your last five passed.'
-          : `${isClassifier ? 'Each line is where a class starts. ' : lowerIsBetter ? 'Lower is better. ' : ''}Tap a dot to see that run.${shown.length < sessions.length ? ` Showing the last ${MAX_RUNS} runs.` : ''}`}
+        {passFail ? 'Latest result and passes in your last 5.'
+          : `${isClassifier ? 'Lines mark the class cutoffs. ' : lowerIsBetter ? 'Lower is better. ' : ''}Tap a dot for its run.${shown.length < sessions.length ? ` Last ${MAX_RUNS} runs.` : ''}`}
       </Text>
     </View>
   );

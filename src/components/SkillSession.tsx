@@ -137,7 +137,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   return (
     <View style={styles.wrap}>
       <Card style={styles.card}>
-        <Text style={styles.muted}>Log every rep: mark it Clean or Not clean.</Text>
+        <Text style={styles.muted}>Mark each rep Clean or Not clean.</Text>
         {config.variants && !lockedVariant ? (
           <View style={styles.row}>
             {config.variants.map((item) => (
@@ -155,7 +155,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
             );
           })}
         </View>
-        {result === 'not' ? <Text style={styles.muted}>Select the applicable mistake(s), if you know them.</Text> : null}
+        {result === 'not' ? <Text style={styles.muted}>Select the mistake(s), if known.</Text> : null}
         {result === 'not' ? groupsOf(options).map(({ group, faults }) => (
           <View key={group ?? 'all'} style={styles.group}>
             {group ? <Text style={styles.heading}>{group}</Text> : null}
@@ -173,7 +173,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
         )) : null}
         {tapTargets.length ? (showTaps ? (
           <View style={styles.tapGroup}>
-            <Text style={styles.muted}>Tap where each shot hit. Tap outside the target for a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is a no-shoot hit (NS).' : ''} {TAP_HOLD_HINT}</Text>
+            <Text style={styles.muted}>Tap each hit; outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''} {TAP_HOLD_HINT}</Text>
             {tapTargets.map((target, index) => (
               <View key={target.name ?? index} style={styles.group}>
                 {target.name ? <Text style={styles.heading}>{target.name}</Text> : null}
@@ -219,7 +219,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
                 {unexplainedAdvice(config).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
               </View>
             ) : null}
-            {!counts.length && !unexplained ? <Text style={styles.line}>Every rep was clean. Push the pace a little until mistakes show up, then work on them.</Text> : null}
+            {!counts.length && !unexplained ? <Text style={styles.line}>Every rep was clean. Push the pace until mistakes show.</Text> : null}
           </View>
         ) : null}
       </Card>
@@ -268,7 +268,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
           <Text style={styles.barCount}>{unexplained}</Text>
         </View>
       ) : null}
-      {!counts.length && !unexplained ? <Text style={styles.line}>No mistakes logged. Keep the reps honest and push the pace.</Text> : null}
+      {!counts.length && !unexplained ? <Text style={styles.line}>No mistakes logged. Push the pace.</Text> : null}
       {top ? <Coaching label={top.label} lines={top.lines} count={top.count} of={reps.length} /> : null}
       {timedName && times.length ? (
         <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text>

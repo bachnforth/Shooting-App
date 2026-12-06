@@ -255,7 +255,7 @@ export default function App() {
           const logged = sessions.filter((session) => session.planRunId === activeRun.id && session.drillId === selectedDrill.id).length;
           // a Skills entry is counted in sessions (user, 2026-12-05)
           const [one, many] = selectedDrill.collection === 'Skill Builder' ? ['session', 'sessions'] : ['run', 'runs'];
-          return logged >= planned ? `Range day: all ${planned} planned ${planned === 1 ? one : many} logged. Extra ${many} still count.` : `Range day: saving a result logs ${one} ${logged + 1} of ${planned}.`;
+          return logged >= planned ? `Range day: all ${planned} ${planned === 1 ? one : many} logged. Extras count too.` : `Range day: ${one} ${logged + 1} of ${planned}.`;
         })()}
         onSave={addSession}
         onClose={() => setSelectedDrill(undefined)}
@@ -292,9 +292,9 @@ function LogText({ text }: { text: string }) {
 
 function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
   const destinations: Array<{ tab: Exclude<Tab, 'Home'>; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
-    { tab: 'Train', icon: 'locate-outline', description: 'Choose range plans, skills, drills, assessments, standards, or classifiers.' }, // user, 2026-12-05: the Train page's order
-    { tab: 'Resources', icon: 'folder-open-outline', description: 'Open targets, scorecards, and source files.' },
-    { tab: 'History', icon: 'stats-chart-outline', description: 'Review saved results and personal progress.' },
+    { tab: 'Train', icon: 'locate-outline', description: 'Range plans, skills, drills, assessments, standards, classifiers.' }, // user, 2026-12-05: the Train page's order
+    { tab: 'Resources', icon: 'folder-open-outline', description: 'Targets, scorecards and source files.' },
+    { tab: 'History', icon: 'stats-chart-outline', description: 'Saved results and progress.' },
   ];
 
   return (
@@ -304,7 +304,6 @@ function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
           <Ionicons color={colors.background} name="locate" size={31} />
         </View>
         <Eyebrow>Marksmanship training</Eyebrow>
-        <Text style={styles.homeSubtitle}>Choose a section to get started.</Text>
         <View style={styles.homeGrid}>
           {destinations.map((destination) => (
             <Pressable
@@ -354,11 +353,11 @@ function TrainHub({
   const [section, setSection] = useState<TrainingSection>();
   // Train page order (user, 2026-12-05): Range plans (its own card above), Skills, Drills, Assessments, Standards, Classifiers
   const sections: Array<{ name: TrainingSection; collection: Drill['collection']; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
-    { name: 'Skills', collection: 'Skill Builder', icon: 'school-outline', description: 'Vision, movement, recoil, transitions, and stage skills.' },
-    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Printable-target drills, cold starts and hit-factor drills on USPSA targets.' },
-    { name: 'Assessments', collection: 'Assessment', icon: 'clipboard-outline', description: 'Longer multi-string courses measuring overall performance.' },
-    { name: 'Standards', collection: 'Standard', icon: 'ribbon-outline', description: 'Repeatable tests with defined performance standards.' },
-    { name: 'Classifiers', collection: 'Classifier', icon: 'list-outline', description: 'Official USPSA classifier stages grouped by targets and movement.' },
+    { name: 'Skills', collection: 'Skill Builder', icon: 'school-outline', description: 'Vision, movement, recoil, transitions, stage skills.' },
+    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Printable targets, cold starts, hit-factor drills.' },
+    { name: 'Assessments', collection: 'Assessment', icon: 'clipboard-outline', description: 'Long courses that test overall skill.' },
+    { name: 'Standards', collection: 'Standard', icon: 'ribbon-outline', description: 'Repeatable tests with set standards.' },
+    { name: 'Classifiers', collection: 'Classifier', icon: 'list-outline', description: 'Official USPSA classifier stages.' },
   ];
 
   if (section === 'Range plans') {
@@ -402,7 +401,6 @@ function TrainHub({
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
       <Eyebrow>Choose what to train</Eyebrow>
       <Text style={styles.pageTitle}>Train</Text>
-      <Text style={styles.libraryIntro}>Select a collection to see its drills, standards and courses.</Text>
       <View style={styles.trainingSectionGrid}>
         {/* Range plans (user, 2026-11-30): plan the day at home, run it at the range, get coaching and dry-fire homework after */}
         <Pressable onPress={() => setSection('Range plans')} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
@@ -632,7 +630,7 @@ function ClassifierLibrary({
           </View>
         </View>
       </View>
-      <Text style={styles.libraryIntro}>Browse the 63 active classifiers. Group them by release series, by movement, or by number of targets, or search by name or stage number.</Text>
+      <Text style={styles.libraryIntro}>63 active classifiers.</Text>
       <Field label="Search" placeholder="Name or stage number, e.g. 25-04" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
       {query ? (
         <View style={styles.suggestionList}>
@@ -705,7 +703,7 @@ function ClassifierLibrary({
           </View>
         </View>
       ))}
-      {visible.length === 0 ? <Text style={styles.libraryIntro}>No classifiers match. Clear the search or the filters.</Text> : null}
+      {visible.length === 0 ? <Text style={styles.libraryIntro}>No classifiers match.</Text> : null}
     </ScrollView>
   );
 }
@@ -776,7 +774,7 @@ function History({
         <EmptyState
           icon="time-outline"
           title="No sessions yet"
-          text="Your completed drills will be stored here, even when you train offline."
+          text="Saved results appear here, even offline."
           button="Log your first drill"
           onPress={onBrowse}
         />
@@ -1078,7 +1076,7 @@ function DrillDetail({
               <SkillFaultTrend drill={drill} sessions={history} />
             </>
           ) : (
-            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save two results to see a trend.' : sessionConfig ? 'Save a session to see your common mistakes.' : 'Log this drill twice to begin seeing a trend.'}</Text></Card>
+            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save 2 results to see a trend.' : sessionConfig ? 'Save a session to see common mistakes.' : 'Save 2 results to see a trend.'}</Text></Card>
           )}
           <SafetyNote compact />
         </ScrollView>
@@ -1375,7 +1373,6 @@ function ResourceLibrary({ resources }: { resources: TrainingResource[] }) {
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
       <Eyebrow>Print and train</Eyebrow>
       <Text style={styles.pageTitle}>Resource library</Text>
-      <Text style={styles.libraryIntro}>Every file from your imported archive, kept in its original format.</Text>
       <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
         {kinds.map((item) => (
           <Pressable key={item} onPress={() => setKind(item)}><Pill active={kind === item}>{item}</Pill></Pressable>
@@ -1455,7 +1452,7 @@ function SafetyNote({ compact = false }: { compact?: boolean }) {
   return (
     <View style={[styles.safetyNote, compact && styles.safetyCompact]}>
       <Ionicons color={colors.muted} name="shield-checkmark-outline" size={20} />
-      <Text style={styles.safetyText}>Follow all range rules. For dry practice, verify the firearm is unloaded and remove live ammunition from the training area.</Text>
+      <Text style={styles.safetyText}>Follow all range rules. Dry fire: unload, and keep live ammunition out of the room.</Text>
     </View>
   );
 }

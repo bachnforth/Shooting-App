@@ -425,11 +425,11 @@ export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill;
 
             <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
             <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
-            <Text style={styles.safety}>Confirm every string is complete before saving. Follow all range commands and maintain safe muzzle direction during movement and reloads.</Text>
+            <Text style={styles.safety}>Check every string before saving. Keep the muzzle safe while moving and reloading.</Text>
           </ScrollView>
 
           <View style={styles.footer}>
-            {!complete ? <Text style={styles.footerHint}>Enter a raw time and the required number of scored shots for every string.</Text> : null}
+            {!complete ? <Text style={styles.footerHint}>Enter each string's time and hits.</Text> : null}
             <PrimaryButton disabled={!complete} label="Save assessment" onPress={() => onSave({
               drillId: drill.id,
               timeSeconds: totals.time,
@@ -647,9 +647,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       {config.classifier ? (
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>Classification</Text>
-          <Text style={styles.scoreModeHint}>Your class is your hit factor as a percentage of this stage’s High Hit Factor (HHF) for your division.</Text>
+          <Text style={styles.scoreModeHint}>Class: your hit factor as a percentage of the stage’s High Hit Factor (HHF) for your division.</Text>
           <WorksheetField label={`${division} HHF for this stage`} placeholder="e.g. 9.8835" value={hhfText} onChangeText={(value) => updateClassifierSettings(division, { ...hhfs, [hhfKey]: value })} />
-          <Text style={styles.scoreModeHint}>{usingDefault ? `Preloaded: ${classifierHhfSourceByStage[drill.stageNumber ?? ''] ?? classifierHhfSource}. Type a different value if USPSA has updated it.` : defaultHhf === undefined ? 'No preloaded HHF for this stage. Enter it from uspsa.org/classifiers.' : 'Using your entered HHF.'}</Text>
+          <Text style={styles.scoreModeHint}>{usingDefault ? `Preloaded: ${classifierHhfSourceByStage[drill.stageNumber ?? ''] ?? classifierHhfSource}. Change it if USPSA updates it.` : defaultHhf === undefined ? 'No preloaded HHF. Enter it from uspsa.org/classifiers.' : 'Using your entered HHF.'}</Text>
           {customHhf !== undefined && defaultHhf !== undefined ? (
             <Pressable onPress={() => { const next = { ...hhfs }; delete next[hhfKey]; updateClassifierSettings(division, next); }}><Text style={styles.linkText}>Reset to the preloaded {defaultHhf}</Text></Pressable>
           ) : null}
@@ -673,7 +673,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>{kind === 'Standard' ? 'Passing standard' : 'Assessment standard'}</Text>
           <Text style={styles.guidanceText}>Pass: {config.passHitFactor.toFixed(1)} hit factor or higher</Text>
-          {config.missIsAutomaticFailure ? <Text style={styles.guidanceText}>Any miss is an automatic failure.</Text> : null}
+          {config.missIsAutomaticFailure ? <Text style={styles.guidanceText}>Any miss fails.</Text> : null}
         </Card>
       ) : null}
       {guidance ? (
@@ -755,7 +755,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   );
   const multiString = config.stages.length > 1;
 
-  const pointsLine = `${config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A ${values.a} · ${config.cLabel ?? 'C'} ${values.c} · D ${values.d} · M ${values.m < 0 ? `−${-values.m}` : values.m}${config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}${config.proceduralPenalty ? ` · PEN −${config.proceduralPenalty}` : ''}. Leave A empty: it fills itself in.`;
+  const pointsLine = `${config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A ${values.a} · ${config.cLabel ?? 'C'} ${values.c} · D ${values.d} · M ${values.m < 0 ? `−${-values.m}` : values.m}${config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}${config.proceduralPenalty ? ` · PEN −${config.proceduralPenalty}` : ''}. A fills itself in.`;
   const options = (
     <>
       {config.classifier ? (
@@ -777,7 +777,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
               <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
             ))}
           </View>
-          <Text style={styles.scoreModeHint}>{config.pointsOnly ? 'The raw time is optional; a string timed over its par shows OVER PAR.' : 'Raw time is entered separately for every string in either mode.'}</Text>
+          <Text style={styles.scoreModeHint}>{config.pointsOnly ? 'Time is optional; over par shows OVER PAR.' : 'Enter each string\'s time in either mode.'}</Text>
         </>
       ) : null}
     </>
@@ -808,14 +808,14 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
             </View>
             {roundMismatch ? <Text style={styles.warningText}>A, {cLabel}, D and M must total {stage.rounds} {config.countLabel ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
           </>
-        ) : <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text>}
+        ) : <Text style={styles.timeOnlyHint}>Score hits after the whole course.</Text>}
       </>
     );
   };
   const endOfCourseScore = scoreMode === 'End of course' ? (
     <>
       <Text style={styles.inlineStringTitle}>All {config.totalRounds} rounds</Text>
-      <Text style={styles.scoreModeHint}>Enter the combined totals from all strings.</Text>
+      <Text style={styles.scoreModeHint}>Totals from all strings.</Text>
       {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })), 'end')}
       <View style={styles.stageMetrics}>
         <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? 'shots'}</Text>
@@ -844,7 +844,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
             <Text style={styles.scoreModeTitle}>Scorecard</Text>
             {options}
           </Card>
-        ) : <OptionsNote text={`${pointsLine.replace(' Leave A empty: it fills itself in.', '')} ${scoreMode} scoring`} />}
+        ) : <OptionsNote text={`${pointsLine.replace(' A fills itself in.', '')} ${scoreMode} scoring`} />}
         <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{stringScore(focus)}</View></Card>
         {strings.length === 1 ? (
           <>
@@ -1108,7 +1108,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
             ))}
           </View>
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier ? `Par times below include the selected tier's added time. ${countMisses ? 'Enter each string\'s time and any misses; a string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `Enter each stage's raw time${countMisses ? ' and any misses (hits outside the required zone)' : ''}; the app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? 'A stage with a miss fails.' : 'Every required hit must land in its specified scoring area.'}` : countMisses ? `Enter the time for each ${unit} and any misses (hits outside the required zone). A ${unit} with a miss fails.${standard.secondChance ? ` If a ${unit} fails, shoot it once more, turn on Second chance used and enter the second try.` : ''}` : `Enter the time for each ${unit}. Every required hit must land in its specified scoring area.`}</Text>
+        <Text style={styles.scoreModeHint}>{tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every stage and the reload time to ${handicaps.reloadWhere ?? `stages ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? 'A stage with a miss fails.' : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
   );
@@ -1280,14 +1280,14 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
 
   const pdOptions = (
     <>
-      <Text style={styles.scoreModeHint}>Points down: −1 zone hit 1 · −3 zone hit 3 · miss 5. Each point down adds {standard.secondsPerPointDown.toFixed(2)} s. Leave −0 empty: it fills itself in.</Text>
+      <Text style={styles.scoreModeHint}>Points down: −1 zone hit 1 · −3 zone hit 3 · miss 5. Each point down adds {standard.secondsPerPointDown.toFixed(2)} s. −0 fills itself in.</Text>
       <Text style={styles.guidanceHeading}>How do you want to score?</Text>
       <View style={styles.scoreModeRow}>
         {(['String by string', 'End of course'] as const).map((mode) => (
           <Pressable key={mode} onPress={() => { setScoreMode(mode); setSaved(false); }}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
         ))}
       </View>
-      <Text style={styles.scoreModeHint}>Raw time is entered separately for every string in either mode.</Text>
+      <Text style={styles.scoreModeHint}>Enter each string's time in either mode.</Text>
     </>
   );
   const pdStringScore = (index: number) => {
@@ -1296,7 +1296,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
     return (
       <>
         <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
-        {endOfCourse ? <Text style={styles.timeOnlyHint}>Score this string’s hits after completing the full course.</Text> : (
+        {endOfCourse ? <Text style={styles.timeOnlyHint}>Score hits after the whole course.</Text> : (
           <>
             {zoneBoxes(entry, row.zero, (key, value) => update(index, key, value))}
             <View style={styles.stageMetrics}>
@@ -1312,7 +1312,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
   const pdEndScore = endOfCourse ? (
     <>
       <Text style={styles.inlineStringTitle}>All {totalRounds} rounds</Text>
-      <Text style={styles.scoreModeHint}>Enter the combined totals from all strings.</Text>
+      <Text style={styles.scoreModeHint}>Totals from all strings.</Text>
       {zoneBoxes(endEntry, endRow.zero, (key, value) => { setSaved(false); setEndEntry((current) => ({ ...current, [key]: value })); })}
       <View style={styles.stageMetrics}>
         <Text style={[styles.stageMetric, endRow.shots !== totalRounds && styles.warning]}>{endRow.shots}/{totalRounds} shots</Text>
@@ -1423,7 +1423,7 @@ export function SavedNote() {
   return (
     <View style={styles.savedNote}>
       <Ionicons color={colors.accent} name="checkmark-circle" size={18} />
-      <Text style={styles.savedText}>Saved. You will find it in History.</Text>
+      <Text style={styles.savedText}>Saved to History.</Text>
     </View>
   );
 }

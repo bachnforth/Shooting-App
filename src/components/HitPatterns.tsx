@@ -25,7 +25,7 @@ const tapTargetNoShoot = require('../../assets/ui/uspsa-tap-target-ns.png');
 // Press and hold (user, 2026-12-05: "add a hold/drag feature for precise placement"): a quick tap places a shot where it lands, as before;
 // holding still for HOLD_MS brings up the shot under the finger with a magnifier showing its exact spot and zone, a drag moves it and
 // letting go places it. Holding on a shot already marked picks it up to move it. A swipe that starts on the target still scrolls the page.
-export const TAP_HOLD_HINT = 'To place a shot precisely or move one, press and hold, then drag.';
+export const TAP_HOLD_HINT = 'Press, hold and drag to place or move a shot.';
 const HOLD_MS = 300;
 const SLOP = 10; // px a finger may drift during the hold before the press counts as a scroll
 const PICK = 14; // px: a hold this close to a marked shot picks that shot up
@@ -38,7 +38,7 @@ type Drag = { index: number | null; x: number; y: number }; // index: the shot b
 
 // prompt: the line above the target (null leaves it out, e.g. when several targets share one prompt above them); noShoot: the target has
 // a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS).
-export function TargetTapPad({ taps, rounds, onChange, prompt = `Tap where each shot hit. Tap outside the target for a miss. ${TAP_HOLD_HINT} The score boxes fill in from your taps.`, noShoot }: {
+export function TargetTapPad({ taps, rounds, onChange, prompt = `Tap each hit; outside the target is a miss. ${TAP_HOLD_HINT} The boxes fill in from your taps.`, noShoot }: {
   taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean;
 }) {
   const counts = countTapZones(taps, noShoot);
