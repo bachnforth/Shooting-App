@@ -9,10 +9,11 @@ import { formatMetric } from '../analytics';
 import { coachRangeDay, resultsByItem } from '../coaching';
 import { dryFireSafety } from '../data/dryFire';
 import { Misfit, rangeMisfits } from '../data/rangeNeeds';
+import { readyPlans } from '../data/readyPlans';
 import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
 import { colors } from '../theme';
-import { Drill, PlanRun, RangePlan, RangePlanItem, RangeSetup, skillAreaOrder, TrainingSession } from '../types';
+import { Drill, PlanRun, RangePlan, RangePlanItem, RangeSetup, SkillArea, skillAreaOrder, TrainingSession } from '../types';
 import { Card, Eyebrow, Field, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './Ui';
 
 const sectionOf: Record<Drill['collection'], string> = { Drill: 'Drills', 'Cold Start': 'Drills', Standard: 'Standards', Assessment: 'Assessments', Classifier: 'Classifiers', 'Skill Builder': 'Skills' };
@@ -33,6 +34,16 @@ function countLabel(items: Array<{ drill?: Drill; count: number }>, joiner = ' �
   return [runs ? `${runs} ${runs === 1 ? 'run' : 'runs'}` : '', sessions ? `${sessions} ${sessions === 1 ? 'session' : 'sessions'}` : ''].filter(Boolean).join(joiner) || '0 runs';
 }
 
+// rounds for the runs (a Skills session's rounds vary, so Skills are not counted)
+const roundsOf = (items: RangePlanItem[], drillMap: Map<string, Drill>) =>
+  items.reduce((sum, item) => { const drill = drillMap.get(item.drillId); return sum + (drill && !isSkill(drill) ? drill.rounds * item.iterations : 0); }, 0);
+// "4 runs · 1 session · about 40 rounds plus Skills"
+function totalLabel(items: RangePlanItem[], drillMap: Map<string, Drill>) {
+  const rounds = roundsOf(items, drillMap);
+  const skills = items.some((item) => isSkill(drillMap.get(item.drillId)));
+  return `${countLabel(items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })))}${rounds ? ` · about ${rounds} rounds${skills ? ' plus Skills' : ''}` : ''}`;
+}
+
 // The range setup a new plan starts from when no plan has one yet: nothing hidden (user, 2026-12-05).
 const openRange: RangeSetup = { firearm: 'Pistol', draws: true, movement: true, barriers: true };
 const firearmLabel: Record<RangeSetup['firearm'], string> = { Pistol: 'Pistol', Rifle: 'Rifle or PCC', Both: 'Both' };
@@ -49,11 +60,11 @@ function setupSummary(setup: RangeSetup) {
 }
 // why entries are hidden, most common first: "walls or barricades, movement or more steel"
 const misfitWords: Record<Misfit['kind'], string> = { firearm: 'another firearm', targets: 'more targets', noShoots: 'more no-shoots', steel: 'more steel', yards: 'a longer distance', rounds: 'more rounds', draws: 'draws', movement: 'movement', barriers: 'walls or barricades' };
-function misfitReasons(lists: Misfit[][]) {
+function misfitReasons(lists: Misfit[][], last = 'or') {
   const counts = new Map<Misfit['kind'], number>();
   lists.flat().forEach(({ kind }) => counts.set(kind, (counts.get(kind) ?? 0) + 1));
   const words = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([kind]) => misfitWords[kind]);
-  return words.length > 1 ? `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}` : words[0] ?? '';
+  return words.length > 1 ? `${words.slice(0, -1).join(', ')} ${last} ${words[words.length - 1]}` : words[0] ?? '';
 }
 // the suggested order of a range day (user, 2026-12-05): a cold start, then skills and drills, then assessments, standards and classifiers
 const phaseOf = (drill: Drill) => (drill.drillType === 'Cold Start' || drill.collection === 'Cold Start' ? 0 : drill.collection === 'Skill Builder' || drill.collection === 'Drill' ? 1 : 2);
@@ -79,6 +90,9 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
   const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
   const [editing, setEditing] = useState<RangePlan>();
   const [reviewing, setReviewing] = useState<string>(); // a finished range day's id
+  // the range you described last, and its training focus (the first focus when none)
+  const lastSetup = [...plans].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).find((plan) => plan.setup)?.setup;
+  const [focus, setFocus] = useState<SkillArea>(lastSetup?.focus ?? readyFocuses[0]!);
   const finished = runs.filter((run) => run.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 
   if (activeRun) {
@@ -103,31 +117,35 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
         </View>
       </View>
       <Text style={styles.intro}>Plan at home, shoot in order, get coaching.</Text>
-      <PrimaryButton label="Build a range plan" onPress={() => {
-        // a new plan starts from the range you described last time
-        const last = [...plans].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).find((plan) => plan.setup)?.setup;
-        setEditing({ id: newId(), name: '', items: [], updatedAt: new Date().toISOString(), setup: last ?? openRange });
-      }} />
 
-      {plans.length ? <SectionTitle title="Your plans" /> : null}
-      {plans.map((plan) => {
-        const runCount = countLabel(plan.items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })));
+      {/* ready-made plans, two for each training focus (user, 2026-12-06) */}
+      <SectionTitle title="Ready-made plans" />
+      <View style={styles.choiceRow}>
+        {readyFocuses.map((area) => (
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: area === focus }} hitSlop={6} key={area} onPress={() => setFocus(area)}><Pill active={area === focus}>{area}</Pill></Pressable>
+        ))}
+      </View>
+      {readyPlans.filter((ready) => ready.focus === focus).map((ready) => {
+        const plan: RangePlan = { id: ready.id, name: ready.name, items: ready.items, updatedAt: '' };
         return (
-          <Card key={plan.id} style={styles.planCard}>
-            <Text style={styles.planName}>{plan.name || 'Untitled plan'}</Text>
-            <Text style={styles.muted}>{plan.items.length} {plan.items.length === 1 ? 'entry' : 'entries'} · {runCount}</Text>
-            {plan.items.map((item, index) => (
-              <Text key={`${item.drillId}-${index}`} style={styles.planLine}>{index + 1}. {drillMap.get(item.drillId)?.name ?? 'Removed entry'} × {item.iterations}</Text>
-            ))}
-            <PrimaryButton disabled={!plan.items.length} label="Start at the range" onPress={() => onStart(plan)} />
-            <View style={styles.linkRow}>
-              <Pressable onPress={() => setEditing(plan)}><Text style={styles.link}>Edit</Text></Pressable>
-              <Pressable onPress={() => onSavePlans([...plans, { ...plan, id: newId(), name: `${plan.name || 'Untitled plan'} (copy)`, updatedAt: new Date().toISOString() }])}><Text style={styles.link}>Duplicate</Text></Pressable>
-              <Pressable onPress={() => confirmThen('Delete plan?', 'Your saved results and past range days stay.', 'Delete', () => onSavePlans(plans.filter((item) => item.id !== plan.id)))}><Text style={styles.link}>Delete</Text></Pressable>
-            </View>
-          </Card>
+          <PlanCard key={ready.id} plan={plan} drillMap={drillMap} setup={lastSetup} onStart={() => onStart(plan)}
+            links={[{ label: 'Copy and edit', onPress: () => setEditing({ ...plan, id: newId(), name: `${ready.name} (copy)`, updatedAt: new Date().toISOString(), ...(lastSetup ? { setup: lastSetup } : {}) }) }]} />
         );
       })}
+
+      <SectionTitle title="Your plans" />
+      <PrimaryButton label="Build a custom plan" onPress={() => {
+        // a new plan starts from the range you described last time
+        setEditing({ id: newId(), name: '', items: [], updatedAt: new Date().toISOString(), setup: lastSetup ?? openRange });
+      }} />
+      {!plans.length ? <Text style={styles.emptyText}>Plans you build or copy are saved here.</Text> : null}
+      {plans.map((plan) => (
+        <PlanCard key={plan.id} plan={plan} drillMap={drillMap} setup={plan.setup} onStart={() => onStart(plan)} links={[
+          { label: 'Edit', onPress: () => setEditing(plan) },
+          { label: 'Duplicate', onPress: () => onSavePlans([...plans, { ...plan, id: newId(), name: `${plan.name || 'Untitled plan'} (copy)`, updatedAt: new Date().toISOString() }]) },
+          { label: 'Delete', onPress: () => confirmThen('Delete plan?', 'Your saved results and past range days stay.', 'Delete', () => onSavePlans(plans.filter((item) => item.id !== plan.id))) },
+        ]} />
+      ))}
 
       {finished.length ? <SectionTitle title="Past range days" /> : null}
       {finished.map((run) => {
@@ -151,6 +169,28 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
   );
 }
 
+const readyFocuses = skillAreaOrder.filter((area) => readyPlans.some((ready) => ready.focus === area));
+
+// A plan with its entries in order, its totals, what it needs that your range lacks, a Start button and links (Edit, Copy and edit…).
+function PlanCard({ plan, drillMap, setup, onStart, links }: { plan: RangePlan; drillMap: Map<string, Drill>; setup?: RangeSetup; onStart: () => void; links: Array<{ label: string; onPress: () => void }> }) {
+  const misfits = setup ? plan.items.map((item) => { const drill = drillMap.get(item.drillId); return drill ? rangeMisfits(drill, setup) : []; }) : [];
+  const needs = misfitReasons(misfits, 'and'); // a plan needs all of them
+  return (
+    <Card style={styles.planCard}>
+      <Text style={styles.planName}>{plan.name || 'Untitled plan'}</Text>
+      <Text style={styles.muted}>{plan.items.length} {plan.items.length === 1 ? 'entry' : 'entries'} · {totalLabel(plan.items, drillMap)}</Text>
+      {plan.items.map((item, index) => (
+        <Text key={`${item.drillId}-${index}`} style={styles.planLine}>{index + 1}. {drillMap.get(item.drillId)?.name ?? 'Removed entry'} × {item.iterations}</Text>
+      ))}
+      {needs ? <Text style={styles.misfit}>Needs {needs}.</Text> : null}
+      <PrimaryButton disabled={!plan.items.length} label="Start at the range" onPress={onStart} />
+      <View style={styles.linkRow}>
+        {links.map((link) => <Pressable key={link.label} onPress={link.onPress}><Text style={styles.link}>{link.label}</Text></Pressable>)}
+      </View>
+    </Card>
+  );
+}
+
 // Build or edit a plan: what you have at the range, its name, the entries in order (move up or down, remove) and how many runs of each.
 // A new plan asks about the range first (user, 2026-12-05).
 function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangePlan; drills: Drill[]; drillMap: Map<string, Drill>; onCancel: () => void; onSave: (plan: RangePlan) => void }) {
@@ -171,7 +211,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
   const setIterations = (index: number, value: number) => setItems((current) => current.map((item, i) => (i === index ? { ...item, iterations: Math.max(1, Math.min(20, value)) } : item)));
 
   return (
-    <SheetPage eyebrow="Range plan" title={plan.name ? 'Edit plan' : 'Build a range plan'} onClose={onCancel}>
+    <SheetPage eyebrow="Range plan" title={plan.name ? 'Edit plan' : 'Build a custom plan'} onClose={onCancel}>
       <View style={styles.sheetBody}>
         <Field label="Plan name" placeholder="e.g. Saturday: draws and transitions" value={name} onChangeText={setName} />
         <SectionTitle title="Your range" action={setup ? 'Change' : 'Set'} onAction={() => setAskRange(true)} />
@@ -208,15 +248,8 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
           );
         })}
         <SecondaryButton label="Add entries" onPress={() => setPicking(true)} />
-        {items.length ? <Text style={styles.totalLine}>Total: {countLabel(items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })))}{(() => {
-          const rounds = items.reduce((sum, item) => { const drill = drillMap.get(item.drillId); return sum + (drill && !isSkill(drill) ? drill.rounds * item.iterations : 0); }, 0);
-          const skills = items.some((item) => isSkill(drillMap.get(item.drillId)));
-          return rounds ? ` · about ${rounds} rounds${skills ? ' plus Skills' : ''}` : '';
-        })()}</Text> : null}
-        {(() => {
-          const rounds = items.reduce((sum, item) => { const drill = drillMap.get(item.drillId); return sum + (drill && !isSkill(drill) ? drill.rounds * item.iterations : 0); }, 0);
-          return setup?.rounds !== undefined && rounds > setup.rounds ? <Text style={styles.overLine}>More than your {setup.rounds} rounds.</Text> : null;
-        })()}
+        {items.length ? <Text style={styles.totalLine}>Total: {totalLabel(items, drillMap)}</Text> : null}
+        {setup?.rounds !== undefined && roundsOf(items, drillMap) > setup.rounds ? <Text style={styles.overLine}>More than your {setup.rounds} rounds.</Text> : null}
         <PrimaryButton disabled={!items.length} label="Save plan" onPress={() => onSave({ ...plan, name: name.trim(), items, ...(setup ? { setup } : {}), updatedAt: new Date().toISOString() })} />
       </View>
       {picking ? <EntryPicker drills={drills} setup={setup} onClose={() => setPicking(false)} onAdd={add} onChangeRange={() => { setPicking(false); setAskRange(true); }} chosen={items.map((item) => item.drillId)} /> : null}
