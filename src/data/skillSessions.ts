@@ -99,4 +99,33 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // pp. 87-89 (cues, corrections and tips). Mistakes named for what the shooter did, not where the hits went (user, 2026-12-03);
+  // "Pushed the gun" and "Rushed the shots" as on Distance Changeup, "Not target focused" as on every Skill.
+  'skill-practical-accuracy': {
+    timed: 'Time (seconds, optional)',
+    targets: [{ rounds: 6 }],
+    unexplained: ['Treat this as a grip exercise first: focus on your hands, not on how the sight picture looks.', 'Compare where the hits went with how your hands felt as each shot broke. Connecting the two is how the errors go away.'],
+    faults: [
+      {
+        id: 'pushed', label: 'Pushed the gun',
+        tryThis: ['Hits low and left (low and right for a left-handed shooter) almost always mean the firing hand moved the gun as you fired.', 'Pay close attention to how the gun feels in your hands. Once you feel the push, it becomes much easier to stop.'],
+      },
+      {
+        id: 'support', label: 'Too little support-hand pressure',
+        tryThis: ['High hits often come from too little support-hand pressure: grip harder with the support hand.'],
+      },
+      {
+        id: 'sight', label: 'Not target focused',
+        tryThis: ['Look at one small spot on the target, about the size of a coin, not its outline or its color.', 'If your focus moves to the front sight or dot, the hits climb, because you stop bringing the sights back down to the spot.'],
+      },
+      {
+        id: 'rushed', label: 'Rushed the shots',
+        tryThis: ['Follow-up shots much faster than about 0.3 seconds usually mean you fired to a rhythm without seeing the sights return.', 'Control the pace: shoot each shot on its own sight picture.'],
+      },
+      {
+        id: 'over-confirmed', label: 'Over-confirmed',
+        tryThis: ['Follow-up shots of about 0.6 seconds or more usually mean you sat on the sight picture.', 'When the sights come back, shoot. Waiting longer does not help.'],
+      },
+    ],
+  },
 };

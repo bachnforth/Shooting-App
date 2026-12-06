@@ -43,6 +43,10 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.158,
     note: 'Place the 15-yard target so no shot at one target can pass through into another.',
   },
+  'skill-practical-accuracy': {
+    asset: require('../../assets/ui/skill-practical-accuracy-setup.png'),
+    aspectRatio: 1.158,
+  },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,
@@ -393,10 +397,6 @@ const diagrams: Record<string, Diagram> = {
   'skill-trigger-control-speed': {
     note: 'One target at a distance that makes trigger disturbance visible.',
     elements: [target(50, 25, 'Aim precisely'), line(50, 48, 25, 90, 'Any useful distance'), position(50, 82, 'Mounted start')],
-  },
-  'skill-practical-accuracy': {
-    note: 'A single full-size target at 15 yards; all six rounds should stay in the A zone.',
-    elements: [target(50, 22, '6 × A'), line(50, 48, 28, 90, '15 yd'), position(50, 82, 'Draw')],
   },
   'skill-wide-transitions': {
     note: 'Arrange the two arrays so the transition between them is at least 90 degrees.',

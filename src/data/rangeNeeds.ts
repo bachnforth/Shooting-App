@@ -104,6 +104,7 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-track-a-zone': { targets: 4, yards: 7, movement: true, barriers: true, firearm: 'Pistol' }, // pp. 201-202: 4 targets 7 yd past 2 vision barriers, 3 shooting positions; no start position given
   'skill-distance-changeup': { targets: 3, noShoots: 1, yards: 15, movement: false, barriers: false, firearm: 'Pistol' }, // pp. 109-110: 2 targets at 5 yd and a partial target at 15 yd (the app draws it as a no-shoot over the far target, approved); no start position given
   'skill-transition-entry-exit': { targets: 2, yards: 10, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // p. 103: 2 targets 3 yd apart at 10 yd; start aimed at a target
+  'skill-practical-accuracy': { targets: 1, yards: 15, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // p. 87: 1 target; the goal is at 15 yd; draw on the signal
 };
 
 export type Misfit = { kind: 'firearm' | 'targets' | 'noShoots' | 'steel' | 'yards' | 'rounds' | 'draws' | 'movement' | 'barriers'; text: string };

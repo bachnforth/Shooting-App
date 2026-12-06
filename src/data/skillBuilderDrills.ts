@@ -55,11 +55,19 @@ Scoring: • Tap Start a session below
     loadout: [{ title: 'Each repetition', magazines: [{ label: 'Magazine', rounds: 1 }] }],
   },
   {
+    // Rebuilt as a session from pp. 87-89 (2026-12-06); the goal was wrongly "under 3 seconds" (the book: under four seconds)
     id: 'skill-practical-accuracy', name: 'Practical Accuracy', category: 'Accuracy', skillArea: 'Accuracy',
-    description: 'Deliver acceptable accuracy at a practical pace while reacting to sight recovery.',
-    courseOfFire: 'At 15 yards, draw and fire 6 A-zone rounds, allowing each follow-up shot when the sights recover. Run 6 strings. A useful goal is all A-zone hits in under 3 seconds. Control the pace rather than forcing splits; use the hit pattern to diagnose grip and visual errors.',
-    distanceYards: 15, rounds: 6, scoring: 'Time', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Each string', magazines: [{ label: 'Magazine', rounds: 6 }], note: 'Six strings require 36 rounds total.' }],
+    description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. A reasonable goal: all A\'s at 15 yards in under four seconds, consistently.',
+    courseOfFire: `String 1:
+1. Start with the handgun holstered.
+2. On the signal, draw and fire 6 rounds at the center of the A zone.
+3. Fire each follow-up shot as soon as the sights recover. There is no time limit.
+
+Scoring: • Tap Start a session below; six reps at a time is recommended
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 15, rounds: 6, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
     id: 'skill-wide-transitions', name: 'Wide Transitions', category: 'Speed', skillArea: 'Transitions',
