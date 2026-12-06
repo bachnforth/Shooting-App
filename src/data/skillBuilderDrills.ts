@@ -85,6 +85,21 @@ Scoring: • Tap Start a session below; run several reps
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
   },
   {
+    // New from p. 131 (2026-12-06); Recoil Control is our reading (the book: watch the sights, test how the grip changes their movement)
+    id: 'skill-sight-tracking', name: 'Sight Tracking', category: 'Accuracy', skillArea: 'Recoil Control',
+    description: 'Learn to watch your sights, and test how your grip changes the way they move.',
+    courseOfFire: `String 1:
+1. Point the handgun in a safe direction into the backstop. Use no target, and do not aim at any particular spot.
+2. Fire, watching the sights closely.
+3. Assess how the sights moved.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'The book gives no round count.' }],
+  },
+  {
     id: 'skill-wide-transitions', name: 'Wide Transitions', category: 'Speed', skillArea: 'Transitions',
     description: 'Develop control and visual discipline across transitions of 90 degrees or more.',
     courseOfFire: 'Build two target arrays that require at least a 90-degree swing. Engage all targets while isolating the transition between arrays. Move the eyes to a precise spot, drive the gun, and use the shoulders to stop without overdriving. Vary angles and target difficulty.',

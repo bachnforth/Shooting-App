@@ -44,6 +44,7 @@ export const readyPlans: ReadyPlan[] = [
     once('uspsa-classifier-03-09'), // On the Move: "fired while moving across a shooting area"
   ] },
   { id: 'ready-recoil-practice', name: 'Recoil Control practice', focus: 'Recoil Control', items: [
+    once('skill-sight-tracking'), // first: learn to watch the sights, then use it in Doubles
     once('skill-doubles'),
     three('imported-triple-ten'), // "10 into each of three circles" at 7 yd
     three('imported-mongolian'), // "15-round draw-and-reload drill on the target circle"

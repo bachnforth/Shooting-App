@@ -152,4 +152,14 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // p. 131 (cues and corrections). No target, so no tap target and no time.
+  'skill-sight-tracking': {
+    unexplained: ['Pay attention to your hands, and notice how the sights move differently as you change your hand pressure.'],
+    faults: [
+      {
+        id: 'unseen', label: 'Did not see the sights move',
+        tryThis: ['Keep your eyes open. If you are not sure what you just saw, you did not see enough.', 'The gun tells a story as it moves in recoil; keep your eyes open to follow it.'],
+      },
+    ],
+  },
 };

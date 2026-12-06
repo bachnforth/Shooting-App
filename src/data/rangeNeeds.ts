@@ -106,6 +106,7 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-transition-entry-exit': { targets: 2, yards: 10, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // p. 103: 2 targets 3 yd apart at 10 yd; start aimed at a target
   'skill-practical-accuracy': { targets: 1, yards: 15, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // p. 87: 1 target; the goal is at 15 yd; draw on the signal
   'skill-doubles': { targets: 1, yards: 7, movement: false, barriers: false, firearm: 'Pistol' }, // p. 91: 1 target at 7 yd; no start position given
+  'skill-sight-tracking': { targets: 0, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 131: no targets, fire into the backstop; no distance or start position given
 };
 
 export type Misfit = { kind: 'firearm' | 'targets' | 'noShoots' | 'steel' | 'yards' | 'rounds' | 'draws' | 'movement' | 'barriers'; text: string };
