@@ -43,9 +43,16 @@ const rows: Row[] = [
     steps: ['On the signal, turn, draw and fire 2 rounds into each target.', 'Reload.', 'Fire 2 more rounds into each target.'], rounds: 12, magazines: [6, 6], yards: allYards,
   },
   {
-    id: 'criss-cross', name: 'Criss Cross', category: 'Speed', description: 'Draw and fire on the six A zones of three targets in a criss-cross pattern.',
-    steps: ['On the signal, draw and engage each of the 6 A zones (the head and body A zones of the three targets) in a criss-cross pattern.'],
-    rounds: 0, magazines: [], yards: to15,
+    // 12 rounds and one reload (user, 2026-12-06, a screenshot: "Round count: 12 rounds", "Reloads: 1", "two passes across the targets,
+    // alternating between the upper and lower A-zones, with a mandatory reload between passes", "four rounds per target"); the book
+    // prints only "Engage each of the 6 A zones in a criss cross pattern" and a goal reload time. Two rounds per A zone is our reading.
+    id: 'criss-cross', name: 'Criss Cross', category: 'Reload', description: 'Draw and fire a pair into each of the six A zones of three targets in a criss-cross pattern, with a reload halfway.',
+    steps: [
+      'On the signal, draw and fire 2 rounds into one A zone of each target, alternating head and body A zones from target to target.',
+      'Reload.',
+      'Fire 2 rounds into the other A zone of each target, again alternating head and body.',
+    ],
+    rounds: 12, magazines: [6, 6], yards: to15,
   },
   {
     id: 'strong-hand-only', name: 'Strong Hand Only', category: 'Accuracy', description: 'Draw and fire a pair into each of three targets with your strong hand only.',
@@ -78,6 +85,6 @@ export const practicalShootingStandards: Drill[] = rows.map((row) => ({
   distanceChoices: row.yards,
   loadout: [{
     title: 'Course loadout',
-    magazines: row.magazines.length ? row.magazines.map((rounds, index) => ({ label: row.magazines.length > 1 ? `Magazine ${index + 1}` : 'Magazine', rounds })) : [{ label: 'Magazine', rounds: 'Full' as const }],
+    magazines: row.magazines.map((rounds, index) => ({ label: row.magazines.length > 1 ? `Magazine ${index + 1}` : 'Magazine', rounds })),
   }],
 }));

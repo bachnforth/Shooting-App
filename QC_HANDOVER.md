@@ -1,10 +1,10 @@
-# QC handover: everything still open (2026-12-06, live copy v414)
+# QC handover: everything still open (2026-12-06, live copy v415)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch `claude/bold-franklin-taclfu`
-> (fetch it; `main` matches it up to v414). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 414).
+> (fetch it; `main` matches it up to v415). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 415).
 
 ## How to work
 
@@ -31,8 +31,8 @@ Weak Hand Only. **No par times** (user, 2026-12-06, log "no par times"): Score a
 (3 to 25 yd; 3 to 15 for Criss Cross and the one-handed drills); Your progress draws one line per distance.
 Interpretations to confirm:
 1. Holstered start: **confirmed** by the user (2026-12-06, "Yes"; El Prez back to the targets).
-2. Criss Cross: no round count in the book, so "Variable rounds" and a full magazine; the book printed a goal reload time for it (the
-   only no-reload drill with one), so it may include a reload. **Asked next** (2026-12-06).
+2. Criss Cross: 12 rounds and one reload from the user (2026-12-06, log "Criss Cross: 12 rounds"); two rounds per A zone is our
+   reading (**asked next**); the first A zone and the second pass's direction are left open; category now Reload.
 3. "1 yard apart" read as between target edges.
 4. Range needs use 3 yd (the closest distance).
 5. Categories (Speed, Reload, Accuracy) are ours.
@@ -97,5 +97,4 @@ book's levels are named "B class" and "Master and Grandmaster".
 - Pages not sent: 170 (Transition Exit / Entry, Level 3), 214, 218-220 and 224 (Special Drills). They may hold text for Measurement,
   Sight Tracking, Rhythm Drill or Special Challenges.
 - The Level 3 Classifier Training page number (the photo shows none; saved as `classifier-training-level-3`).
-- Round counts the book does not print: Criss Cross and Rhythm Drill (kept as a full magazine unless the user gives one), and
-  whether Criss Cross includes a reload.
+- Round count the book does not print: Rhythm Drill (kept as a full magazine unless the user gives one).
