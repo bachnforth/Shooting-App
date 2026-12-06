@@ -202,6 +202,97 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // pp. 189-191 (cues, corrections and tips). "Rough stop" and "Not ready to move" are shared with Go / Stop (and Not ready to move with Mounted Movement).
+  'skill-unmounted-movement': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['Move as athletically and aggressively as possible: after four or five reps you should be out of breath. Train in slow motion and you will overrun positions at matches, when adrenaline has you "juiced up".', 'A training partner, or a video of your runs, shows you what your body is actually doing.'],
+    faults: [
+      {
+        id: 'sights-late', label: 'Sights not seen on entry',
+        tryThis: ['Have the gun up as you enter the position, and see your sights just before you mean to shoot the first target there.', 'Having the gun up is not enough: you save time by starting to shoot earlier, and you need to see your sights to shoot.'],
+      },
+      {
+        id: 'rough-stop', label: 'Rough stop',
+        tryThis: ['Slow down into the position gently, with soft steps, to a clean stop, so you can start shooting when your sights allow.', 'If your sights bounce around a lot as you slow to a stop, fix your lower-body mechanics.'],
+      },
+      {
+        id: 'not-ready', label: 'Not ready to move',
+        tryThis: ['Stop so you can move again right away: feet wide apart, square to the target, knees bent and weight 50/50.', 'After each rep, check how you are standing: knees bent, wide stance, weight 50/50, ready to move.'],
+      },
+    ],
+  },
+  // pp. 193-194 (cues, correction and tips). "Rushed the shots" as on the other Skills; "Not ready to move" as on Unmounted Movement.
+  'skill-mounted-movement': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['Keep the gun up and ready to shoot, and always look to fire the next shot sooner.', 'Blend the positions together rather than moving between them quickly.'],
+    faults: [
+      {
+        id: 'off-balance', label: 'Poor hits while off balance',
+        tryThis: ['When you are off balance, moving, or things are harder than normal, predictive shooting (firing at a set pace) does not work well. Switch to reactive shooting: see your sights recover between shots.', 'As you get more stable (as the movement finishes), you can switch back to predictive shooting.'],
+      },
+      {
+        id: 'rushed', label: 'Rushed the shots',
+        tryThis: ['Blending two positions by shooting as you move between them is not the same as shooting faster. Do not give in to the urge to speed up.', 'The movement serves the shooting, not the other way around.'],
+      },
+      {
+        id: 'not-ready', label: 'Not ready to move',
+        tryThis: ['Finish in a proper stance: wide, low and weight 50/50 if possible.'],
+      },
+    ],
+  },
+  // pp. 195-196 (cues, correction and tips). "Over-confirmed" as on Practical Accuracy.
+  'skill-hitting-the-spot': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['Have a plan. Walk the drill through as you would at a match, and find markers, such as spots on the vision barrier, that help you find each exact shooting spot in position 2.'],
+    faults: [
+      {
+        id: 'lean', label: 'Leaned instead of stepping',
+        tryThis: ['Feeling off balance or unstable usually means you are leaning a little to see a target instead of moving the extra half step.', 'Move that little bit more so you can stand comfortably and shoot. It makes the shooting easier.'],
+      },
+      {
+        id: 'narrow', label: 'Stance too tall or narrow',
+        tryThis: ['Standing tall with your feet close together makes the small position changes in position 2 much harder.', 'Get low, get wide and be ready to move.'],
+      },
+      {
+        id: 'over-confirmed', label: 'Over-confirmed',
+        tryThis: ['On this drill people are often far too careful about what the sights need to look like.', 'You will be a little off balance or unstable as you work through position 2. React to what you see: if your sights look good, start shooting.'],
+      },
+    ],
+  },
+  // pp. 197-198 (cues, corrections and tips). "Not target focused" and "Rushed the shots" as on the other Skills.
+  'skill-shooting-on-move': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['Bend your knees and get down low: your lower body keeps you stable. If your sights bounce around too much, fix it with your lower-body mechanics.', "To see how your movement moves your sights, walk the drill holding a half-full water bottle upside down at arm's length, as you would hold your pistol. Try setting your feet down more gently and taking shorter steps: your sights move the way the water does."],
+    faults: [
+      {
+        id: 'sight', label: 'Not target focused',
+        tryThis: ['Hits trending in the direction you are moving mean you were focused on your sights.', 'Keep your vision on the target. You can then "track" it, and the gun adjusts its aim almost automatically.'],
+      },
+      {
+        id: 'rushed', label: 'Rushed the shots',
+        tryThis: ['Shooting as you move already saves time, so there is no need to shoot at your fastest pace.', 'Stay away from predictive shooting (firing at a set pace): react to your sights for each shot.'],
+      },
+    ],
+  },
+  // pp. 205-207 (cues, correction and tips). "Rough stop" and "Not ready to move" as on Unmounted Movement.
+  'skill-go-stop': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['Move aggressively. This drill is a "smoker": it only works if you use all your athletic ability, hard enough to bring out the errors you are trying to fix.', 'Recovering between runs takes a long time; set up a second drill alongside this one to use the downtime. Video your runs or have a partner watch: your movement is almost impossible to judge yourself.'],
+    faults: [
+      {
+        id: 'rough-stop', label: 'Rough stop',
+        tryThis: ['Take short steps as you approach the next position to help you slow down. If you try to stop in a single step, you will likely not control your body well enough to stop properly.'],
+      },
+      {
+        id: 'not-ready', label: 'Not ready to move',
+        tryThis: ['No extra steps or movement when you leave a position: no small steps to change your stance, no coiling up like a spring, no drop step.', 'Stop and settle in each position already "pre-loaded", with your stance wide, ready to move to the next.'],
+      },
+      {
+        id: 'under-confirmed', label: 'Under-confirmed',
+        tryThis: ['Widely scattered hits on a target mean you shot before you had an acceptable sight picture.', 'Make sure you wait for the sight picture each target needs.'],
+      },
+    ],
+  },
   // p. 115 (cue and correction), and the Level 3 pages 183-184 (sequencing cue, distraction correction). Rounds vary with the scenario, so no tap target.
   'skill-moving-targets': {
     timed: 'Time (seconds, optional)',

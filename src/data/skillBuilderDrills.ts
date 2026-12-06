@@ -187,39 +187,77 @@ Scoring: • Tap Start a session below
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
   {
+    // Rebuilt as a session from pp. 189-191 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-unmounted-movement', name: 'Unmounted Movement', category: 'Movement', skillArea: 'Movement',
-    description: 'Practice aggressive movement between positions far enough apart to lower the pistol and run.',
-    courseOfFire: 'Build at least two shooting positions five or more steps apart with targets assigned to each. Engage the first position, dismount the pistol as appropriate, move aggressively, and enter the second position with the sights already visible and ready to fire. Finish balanced and ready to move again.',
-    distanceYards: 0, rounds: 0, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to each position.' }],
+    description: 'Learn proper technique to move into and out of shooting positions. The positions are far enough apart that it makes sense to take the gun down completely and run aggressively.',
+    courseOfFire: `String 1:
+1. On the signal, engage the targets from position 1.
+2. Move to position 2 and engage its targets.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
   {
+    // Rebuilt as a session from pp. 193-194 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-mounted-movement', name: 'Mounted Movement', category: 'Movement', skillArea: 'Movement',
-    description: 'Blend short movements while keeping the pistol mounted and ready to fire.',
-    courseOfFire: 'Build targets shot from two positions 1 to 4 steps apart. Start in either position and engage targets from their assigned locations while keeping the gun up. Blend the positions, shoot only as the sights dictate, and finish wide, low, balanced, and ready to move.',
-    distanceYards: 0, rounds: 0, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to each position.' }],
+    description: 'Make short movements with the gun mounted and ready to fire. Shoot as the sights dictate.',
+    courseOfFire: `String 1:
+1. Start in either position.
+2. On the signal, engage each target from its position.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
   {
+    // Rebuilt as a session from pp. 195-196 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-hitting-the-spot', name: 'Hitting the Spot', category: 'Movement', skillArea: 'Stage Skills',
-    description: 'Navigate a tight shooting position with precision and a deliberate engagement plan.',
-    courseOfFire: 'Create a narrow opening between two close vision barriers and a fault line that keeps the shooter back. Assign several targets through that opening plus a conventional target at a separate position. Start at the conventional position, engage it, move through the tight position and engage its targets, then return and re-engage the first target.',
-    distanceYards: 0, rounds: 0, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the targets assigned to the exercise.' }],
+    description: 'Learn to move precisely through complicated target and position sequences.',
+    courseOfFire: `String 1:
+1. Start in position 1. On the signal, engage its target.
+2. Move to position 2 and engage its targets through the opening.
+3. Move back to position 1 and engage its target again.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
   {
+    // Rebuilt as a session from pp. 197-198 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-shooting-on-move', name: 'Shooting on the Move', category: 'Movement', skillArea: 'Movement',
-    description: 'Shoot accurately while moving between two fixed shooting positions.',
-    courseOfFire: 'Mark two positions about 10 yards apart. Put one demanding target at each position and several targets in a free-fire zone between them. Engage the first target, move toward the second position while engaging the free-fire targets, then engage the final target on arrival. Stay target focused and react to the sights for every shot.',
-    distanceYards: 10, rounds: 0, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the number of free-fire targets.' }],
+    description: 'Learn to shoot accurately while you move from one location to another.',
+    courseOfFire: `String 1:
+1. On the signal, engage the target at position 1, then start moving to position 2.
+2. While you move, engage the targets in the free-fire zone as effectively as you can.
+3. Engage the target at position 2 when you arrive.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
   {
+    // Rebuilt as a session from pp. 205-207 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-go-stop', name: 'Go / Stop', category: 'Movement', skillArea: 'Movement',
-    description: 'Ingrain aggressive exits, controlled entries, and a low stance that is ready to move.',
-    courseOfFire: 'Set four cone-marked shooting positions, each with an assigned target. Start at cone 1 and engage its target, move to cone 2 and engage, then return to cone 1. Continue in the sequence 1-2-1-3-1-4-1. Move aggressively, enter with short decelerating steps, and stop balanced and ready to leave again.',
-    distanceYards: 0, rounds: 7, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 7 }] }],
+    description: 'Ingrain the ability to stay low and ready to move. Developed by Hwansik Kim.',
+    courseOfFire: `String 1:
+1. Start at position 1. On the signal, engage its target.
+2. Move to position 2 and engage its target, then move back to position 1 and engage its target again.
+3. Continue in the order 1-2-1-3-1-4-1, finishing back at position 1.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
 ];
 

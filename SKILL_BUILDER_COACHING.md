@@ -63,6 +63,8 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 - **Corrections:** look "through" the barrier to the A zones; sporadic hits usually mean you lost the A zone behind a barrier. Hits
   dispersing in the direction of movement mean sight focus: return to target-focused shooting.
 - **Evolution:** shoot it standing still from position 2 for a baseline score, then try to beat that score using all 3 positions.
+- **Tips (p. 203):** walk the exercise through very carefully, as at a match, holding out your arms and practising tracking the A zone
+  in three dimensions.
 
 ## Source photos on file (`assets/resources/Practical Shooting Training/`)
 Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
@@ -87,7 +89,7 @@ drills appear in both levels with the same instructions and a harder goal.
 | Wide Transitions | Level 3: `wide-transitions-p165`, `-p166` (p166: page number not printed) | Yes (in review) |
 | Moving Targets | Level 2: `moving-targets-p115`, `-p116`; Level 3: `-p183`, `-p184` | Yes (in review) |
 | Movement | `movement-p117`, `-p118`, `-p119` | Set aside |
-| Mock Stage Training | `mock-stage-training-p121`, `-p122` | Set aside |
+| Mock Stage Training | Level 2: `mock-stage-training-p121`, `-p122`; Level 3: `-p209`, `-p210` (p210: page number covered, read from its order) | Set aside |
 | Confirmation Drill | `confirmation-drill-p125`, `-p126`, `-p127` | Yes (in review) |
 | Sight Tracking | `sight-tracking-p131` | Yes (in review) |
 | Classifier Training | `classifier-training-p133` | No (goal line offered for the classifier pages) |
@@ -95,9 +97,11 @@ drills appear in both levels with the same instructions and a harder goal.
 | Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible) | Set aside |
 | Bar Hop | `bar-hop-p185`, `-p186` (Level 3; the user sent them again on 2026-12-06, the earlier photos are kept) | Set aside |
 | Designated Target | Level 3: `designated-target-p181`, `-p182` | No (not one of the entries) |
-| Unmounted Movement | Level 3: `unmounted-movement-p189`, `-p190`, `-p191` (p190: page number covered, read from its order) | Yes (old text, not yet checked against these pages) |
-| Mounted Movement | Level 3: `mounted-movement-p193`, `-p194` | Yes (old text, not yet checked against these pages) |
-| Hitting the Spot | Level 3: `hitting-the-spot-p195`, `-p196` | Yes (old text, not yet checked against these pages) |
-| Track the A Zone | `track-the-a-zone-p201`, `-p202` | Yes (approved) |
+| Unmounted Movement | Level 3: `unmounted-movement-p189`, `-p190`, `-p191` (p190: page number covered, read from its order) | Yes (in review) |
+| Mounted Movement | Level 3: `mounted-movement-p193`, `-p194` | Yes (in review) |
+| Hitting the Spot | Level 3: `hitting-the-spot-p195`, `-p196` | Yes (in review) |
+| Shooting on the Move | Level 3: `shooting-on-the-move-p197`, `-p198` | Yes (in review) |
+| Go / Stop | Level 3: `go-stop-p205`, `-p206`, `-p207` | Yes (in review) |
+| Track the A Zone | `track-the-a-zone-p201`, `-p202`, `-p203` (Level 3; pp. 201-202 sent again on 2026-12-06, the earlier photos are kept) | Yes (approved) |
 
-Still needed for the app: Shooting on the Move, Go / Stop (pages not on file).
+Every drill in the app now has its book pages on file.

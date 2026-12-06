@@ -82,6 +82,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 2.129,
     note: 'An example. Use any two arrays of targets.',
   },
+  'skill-unmounted-movement': { asset: require('../../assets/ui/skill-unmounted-movement-setup.png'), aspectRatio: 1.913, note: 'An example. Set at least two shooting positions, at least five steps apart, each with a few targets.' },
+  'skill-mounted-movement': { asset: require('../../assets/ui/skill-mounted-movement-setup.png'), aspectRatio: 1.913, note: 'An example. Set two shooting positions 1 to 4 steps apart, with targets shot from each.' },
+  'skill-hitting-the-spot': { asset: require('../../assets/ui/skill-hitting-the-spot-setup.png'), aspectRatio: 1.467, note: 'An example. Set the two vision barriers close together so you cannot see all of position 2\'s targets without shifting with your legs; the fault line keeps you back from the opening, and every shot from position 2 must pass through it. Position 1 needs only one target.' },
+  'skill-shooting-on-move': { asset: require('../../assets/ui/skill-shooting-on-move-setup.png'), aspectRatio: 1.913, note: 'An example. Mark the two positions and give each one target hard enough that you stop to shoot it; set the other targets in the free-fire zone between them.' },
+  'skill-go-stop': { asset: require('../../assets/ui/skill-go-stop-setup.png'), aspectRatio: 1.913, note: 'An example. Mark several shooting positions with cones, each with its own target.' },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,
@@ -425,26 +430,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
 const trexUspsaTarget = require('../../assets/ui/uspsa-target-trex-standard.png');
 
 const diagrams: Record<string, Diagram> = {
-  'skill-unmounted-movement': {
-    note: 'Place positions at least five steps apart so a full dismount and aggressive run make sense.',
-    elements: [target(20, 20, 'P1 targets'), target(33, 30), target(67, 30), target(80, 20, 'P2 targets'), position(22, 78, 'P1'), position(78, 78, 'P2'), arrow(50, 77, 0, '5+ steps')],
-  },
-  'skill-mounted-movement': {
-    note: 'Keep positions close enough to move with the pistol mounted and ready.',
-    elements: [target(24, 22, 'P1 targets'), target(40, 31), target(60, 31), target(76, 22, 'P2 targets'), position(36, 78, 'P1'), position(64, 78, 'P2'), arrow(50, 77, 0, '1–4 steps')],
-  },
-  'skill-hitting-the-spot': {
-    note: 'A tight port at P2 forces precise lateral positioning; P1 is conventional.',
-    elements: [target(18, 23, 'P1 target'), target(55, 18, 'T2'), target(70, 27, 'T3'), target(84, 18, 'T4'), barrier(46, 48), barrier(67, 48), position(18, 79, 'P1'), position(57, 78, 'P2'), arrow(36, 77), arrow(36, 85, 180)],
-  },
-  'skill-shooting-on-move': {
-    note: 'Demanding end targets bookend a free-fire zone approximately 10 yards long.',
-    elements: [target(14, 22, 'Stop T1'), target(36, 35, 'Free'), target(50, 25, 'Free'), target(64, 35, 'Free'), target(86, 22, 'Stop T2'), position(15, 80, 'P1'), position(85, 80, 'P2'), arrow(50, 78, 0, 'Shoot while moving · 10 yd')],
-  },
-  'skill-go-stop': {
-    note: 'Return to position 1 after each outside position: 1–2–1–3–1–4–1.',
-    elements: [target(14, 17, 'T1'), target(38, 25, 'T2'), target(63, 17, 'T3'), target(87, 25, 'T4'), cone(14, 76, '1'), cone(38, 66, '2'), cone(63, 76, '3'), cone(87, 66, '4'), arrow(26, 70), arrow(50, 70), arrow(75, 70)],
-  },
 };
 
 export function hasSetupDiagram(drillId: string) {
