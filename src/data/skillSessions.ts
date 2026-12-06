@@ -182,4 +182,19 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // p. 115 (cue and correction). Rounds vary with the scenario, so no tap target.
+  'skill-moving-targets': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['Track the target: keep your vision and attention on the spot you want to hit, and the gun will follow it.'],
+    faults: [
+      {
+        id: 'spot', label: 'Did not track the spot',
+        tryThis: ['Keep your vision on the exact spot on the target you want to hit. Your gun tracks that spot as long as your vision and attention stay there.'],
+      },
+      {
+        id: 'swinger-low', label: 'Eyes drifted low on a swinger',
+        tryThis: ['Swingers are very often hit low: the low part moves slower and pulls your eyes to it.', 'You hit where you look, so lock your vision on the part of the target you want to hit.'],
+      },
+    ],
+  },
 };

@@ -41,11 +41,17 @@ Scoring: • Tap Start a session below
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
+    // Rebuilt as a session from pp. 115-116 (2026-12-06)
     id: 'skill-moving-targets', name: 'Moving Targets', category: 'Accuracy', skillArea: 'Vision',
-    description: 'Build visual tracking and timing on activated or continuously moving targets.',
-    courseOfFire: 'Create a scenario with swingers, drop turners, max traps, windmills, or other moving targets. On the signal, engage the moving targets in the planned sequence. Vary activation timing, exposure, and target difficulty between repetitions.',
-    distanceYards: 0, rounds: 0, scoring: 'Pass/Fail', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with the moving-target setup.' }],
+    description: 'Learn to shoot moving targets.',
+    courseOfFire: `String 1:
+1. On the signal, engage each target in your scenario.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your scenario.' }],
   },
   {
     // Rebuilt as a session from pp. 85-86 (2026-12-06)

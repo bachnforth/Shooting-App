@@ -59,6 +59,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/skill-trigger-control-speed-setup.png'),
     aspectRatio: 1.65,
   },
+  'skill-moving-targets': {
+    asset: require('../../assets/ui/skill-moving-targets-setup.png'),
+    aspectRatio: 1.435,
+    note: 'An example. Use whatever props and activated targets you have: swingers, drop turners, max traps, windmills or others.',
+  },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,
@@ -402,10 +407,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
 const trexUspsaTarget = require('../../assets/ui/uspsa-target-trex-standard.png');
 
 const diagrams: Record<string, Diagram> = {
-  'skill-moving-targets': {
-    note: 'Example array—change target type, exposure, and activation timing as needed.',
-    elements: [movingTarget(26, 30, 'Swinger'), movingTarget(50, 22, 'Drop turner'), movingTarget(74, 34, 'Mover'), position(50, 82, 'Start')],
-  },
   'skill-wide-transitions': {
     note: 'Arrange the two arrays so the transition between them is at least 90 degrees.',
     elements: [target(12, 28, 'L1'), target(28, 19, 'L2'), target(72, 19, 'R1'), target(88, 28, 'R2'), position(50, 82, 'Start'), arrow(42, 58, 180), arrow(58, 58, 0), text(50, 50, '90°+')],
