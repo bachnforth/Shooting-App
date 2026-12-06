@@ -70,7 +70,7 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
 as each skill builder is built.
 
-The book is in levels. Pages 81-133 are Level 2 ("make B class"); pages 139 on are Level 3 ("Get to Master/Grand Master"). Some
+The book is in levels. Pages 81-133 are Level 2 ("make B class"); pages 139-210 are Level 3 ("Get to Master/Grand Master"); pages 211 on are "Special Drills". Some
 drills appear in both levels with the same instructions and a harder goal.
 
 | Drill | Photos | In the app? |
@@ -90,11 +90,12 @@ drills appear in both levels with the same instructions and a harder goal.
 | Moving Targets | Level 2: `moving-targets-p115`, `-p116`; Level 3: `-p183`, `-p184` | Yes (in review) |
 | Movement | `movement-p117`, `-p118`, `-p119` | Set aside |
 | Mock Stage Training | Level 2: `mock-stage-training-p121`, `-p122`; Level 3: `-p209`, `-p210` (p210: page number covered, read from its order) | Set aside |
-| Confirmation Drill | `confirmation-drill-p125`, `-p126`, `-p127` | Yes (in review) |
-| Sight Tracking | `sight-tracking-p131` | Yes (in review) |
+| Confirmation Drill | Level 2: `confirmation-drill-p125`, `-p126`, `-p127`; Special Drills: `-p211`, `-p212`, `-p213` (same text) | Yes (in review) |
+| Sight Tracking | Level 2: `sight-tracking-p131`; Special Drills: `-p217` (same text) | Yes (in review) |
 | Classifier Training | `classifier-training-p133` | No (goal line offered for the classifier pages) |
 | Level 3 introduction and standards | `level-3-goal-p139`, `level-3-training-standards-p140`, `level-3-livefire-standards-p141` (live-fire par-time table), `level-3-dryfire-standards-p142` (dry-fire par-time table) | No (question to the user) |
-| Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible) | Set aside |
+| Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible); Special Drills: `-p215`, `-p216` | Set aside |
+| Rhythm Drill | Special Drills: `rhythm-drill-p221`, `-p222`, `-p223` | No (not one of the entries) |
 | Bar Hop | `bar-hop-p185`, `-p186` (Level 3; the user sent them again on 2026-12-06, the earlier photos are kept) | Set aside |
 | Designated Target | Level 3: `designated-target-p181`, `-p182` | No (not one of the entries) |
 | Unmounted Movement | Level 3: `unmounted-movement-p189`, `-p190`, `-p191` (p190: page number covered, read from its order) | Yes (in review) |
