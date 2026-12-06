@@ -50,42 +50,48 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   drillIds.forEach((id) => {
     const drill = drills.get(id);
     if (!drill) return;
-    const today = own.filter((session) => session.drillId === id);
-    const values = today.map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);
-    if (!values.length) return;
-    const better = (a: number, b: number) => higherIsBetter(drill) ? a > b : a < b;
-    const before = sessions.filter((session) => session.drillId === id && session.planRunId !== run.id && session.completedAt < run.startedAt)
-      .sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-5).map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);
-    const todayAvg = average(values);
-    if (before.length) {
-      const prior = average(before);
-      const change = prior ? ((todayAvg - prior) / prior) * 100 : 0;
-      const gain = higherIsBetter(drill) ? change : -change;
-      if (Math.abs(gain) >= 5) {
-        findings.push(gain > 0
-          ? { tone: 'good', weight: 1, title: `${drill.name}: better than usual`, detail: `Today's average ${metricName(drill)} was ${fmt(drill, todayAvg)}, ${Math.abs(change).toFixed(0)}% better than your last ${before.length === 1 ? 'result' : `${before.length} results`} (${fmt(drill, prior)}).` }
-          : { tone: 'work', weight: 2, title: `${drill.name}: below your usual`, detail: `Today's average ${metricName(drill)} was ${fmt(drill, todayAvg)}, ${Math.abs(change).toFixed(0)}% off your last ${before.length === 1 ? 'result' : `${before.length} results`} (${fmt(drill, prior)}).`, focus: ['consistency'] });
-      }
-    }
-    if (values.length >= 3) {
-      const first = values[0]!; const last = values[values.length - 1]!; const best = values.reduce((a, b) => (better(a, b) ? a : b));
-      if (first === best && better(first, last) && Math.abs(first - last) / Math.abs(first || 1) >= 0.1) {
-        findings.push({ tone: 'work', weight: 2, title: `${drill.name}: faded over the day`, detail: `Best run first (${fmt(drill, first)}), last run ${fmt(drill, last)}. Try shorter sets with full focus.`, focus: ['consistency'] });
-      } else if (better(last, first) && Math.abs(first - last) / Math.abs(first || 1) >= 0.1) {
-        findings.push({ tone: 'good', weight: 1, title: `${drill.name}: improved through the day`, detail: `From ${fmt(drill, first)} on the first run to ${fmt(drill, last)} on the last.` });
-        if (values.indexOf(values.reduce((a, b) => (better(a, b) ? b : a))) === 0) {
-          findings.push({ tone: 'work', weight: 1, title: `${drill.name}: slow start`, detail: 'Your first (cold) run was your worst. Matches are shot cold: rehearse the first rep in dry fire.', focus: ['cold', 'draw'] });
+    // a drill shot at a distance you choose is compared distance by distance, like with like (user, 2026-12-06)
+    const distances = drill.distanceChoices ? [...new Set(own.filter((session) => session.drillId === id).map((session) => session.distanceYards))] : [undefined];
+    distances.forEach((yards) => {
+      const same = (session: TrainingSession) => session.drillId === id && (!drill.distanceChoices || session.distanceYards === yards);
+      const name = drill.distanceChoices && yards ? `${drill.name} (${yards} yd)` : drill.name;
+      const today = own.filter(same);
+      const values = today.map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);
+      if (!values.length) return;
+      const better = (a: number, b: number) => higherIsBetter(drill) ? a > b : a < b;
+      const before = sessions.filter((session) => same(session) && session.planRunId !== run.id && session.completedAt < run.startedAt)
+        .sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-5).map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);
+      const todayAvg = average(values);
+      if (before.length) {
+        const prior = average(before);
+        const change = prior ? ((todayAvg - prior) / prior) * 100 : 0;
+        const gain = higherIsBetter(drill) ? change : -change;
+        if (Math.abs(gain) >= 5) {
+          findings.push(gain > 0
+            ? { tone: 'good', weight: 1, title: `${name}: better than usual`, detail: `Today's average ${metricName(drill)} was ${fmt(drill, todayAvg)}, ${Math.abs(change).toFixed(0)}% better than your last ${before.length === 1 ? 'result' : `${before.length} results`} (${fmt(drill, prior)}).` }
+            : { tone: 'work', weight: 2, title: `${name}: below your usual`, detail: `Today's average ${metricName(drill)} was ${fmt(drill, todayAvg)}, ${Math.abs(change).toFixed(0)}% off your last ${before.length === 1 ? 'result' : `${before.length} results`} (${fmt(drill, prior)}).`, focus: ['consistency'] });
         }
       }
-    }
-    // pass / fail standards and par times: which strings failed
-    if (drill.scoring === 'Pass/Fail') {
-      const failed = today.filter((session) => session.hits < session.shots).length;
-      if (failed) {
-        const focus: CoachFocus[] = drill.category === 'Reload' ? ['reload'] : drill.category === 'Draw' ? ['draw'] : ['precision'];
-        findings.push({ tone: 'work', weight: 2, title: `${drill.name}: ${failed} of ${today.length} ${today.length === 1 ? 'run' : 'runs'} did not pass`, detail: `${drill.category === 'Draw' ? 'The draw and first shot decide these.' : 'Check which strings failed: time or misses.'}`, focus });
+      if (values.length >= 3) {
+        const first = values[0]!; const last = values[values.length - 1]!; const best = values.reduce((a, b) => (better(a, b) ? a : b));
+        if (first === best && better(first, last) && Math.abs(first - last) / Math.abs(first || 1) >= 0.1) {
+          findings.push({ tone: 'work', weight: 2, title: `${name}: faded over the day`, detail: `Best run first (${fmt(drill, first)}), last run ${fmt(drill, last)}. Try shorter sets with full focus.`, focus: ['consistency'] });
+        } else if (better(last, first) && Math.abs(first - last) / Math.abs(first || 1) >= 0.1) {
+          findings.push({ tone: 'good', weight: 1, title: `${name}: improved through the day`, detail: `From ${fmt(drill, first)} on the first run to ${fmt(drill, last)} on the last.` });
+          if (values.indexOf(values.reduce((a, b) => (better(a, b) ? b : a))) === 0) {
+            findings.push({ tone: 'work', weight: 1, title: `${name}: slow start`, detail: 'Your first (cold) run was your worst. Matches are shot cold: rehearse the first rep in dry fire.', focus: ['cold', 'draw'] });
+          }
+        }
       }
-    }
+      // pass / fail standards and par times: which strings failed
+      if (drill.scoring === 'Pass/Fail') {
+        const failed = today.filter((session) => session.hits < session.shots).length;
+        if (failed) {
+          const focus: CoachFocus[] = drill.category === 'Reload' ? ['reload'] : drill.category === 'Draw' ? ['draw'] : ['precision'];
+          findings.push({ tone: 'work', weight: 2, title: `${name}: ${failed} of ${today.length} ${today.length === 1 ? 'run' : 'runs'} did not pass`, detail: `${drill.category === 'Draw' ? 'The draw and first shot decide these.' : 'Check which strings failed: time or misses.'}`, focus });
+        }
+      }
+    });
   });
 
   // 2. Hits across the day: A-zone share, misses, no-shoots and procedurals. A result without a scorecard (a Skills session) counts

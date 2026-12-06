@@ -35,12 +35,17 @@ function buildSeries(drill: Drill, sessions: TrainingSession[]): Series[] {
     const metric = sessionMetric(session, drill);
     // Skills sessions train one part each (Exit, Entry): one line per part (user, 2026-11-27)
     const part = drill.scoring === 'Reps' && session.reps?.length && session.reps.every((rep) => rep.variant === session.reps![0]!.variant) ? session.reps[0]!.variant : undefined;
-    if (!isClassifier) { points.push({ session, value: metric, series: part ?? drill.name }); return; }
+    // drills shot at a distance you choose: one line per distance (user, 2026-12-06, the book drills)
+    const distance = drill.distanceChoices && session.distanceYards ? `${session.distanceYards} yd` : undefined;
+    if (!isClassifier) { points.push({ session, value: metric, series: part ?? distance ?? drill.name }); return; }
     const division = sessionDivision(session);
     const hhf = division ? hhfFor(session, drill, division) : undefined;
     if (division && hhf && session.timeSeconds) points.push({ session, value: (metric / hhf) * 100, series: division, hhf });
   });
-  const order = (name: string) => { const index = (classifierDivisions as readonly string[]).indexOf(name); return index < 0 ? 99 : index; };
+  const order = (name: string) => {
+    if (drill.distanceChoices) return parseFloat(name) || 999; // distances, nearest first
+    const index = (classifierDivisions as readonly string[]).indexOf(name); return index < 0 ? 99 : index;
+  };
   const names = [...new Set(points.map((point) => point.series))].sort((a, b) => order(a) - order(b));
   return names.map((name, index) => ({ name, color: seriesColors[index % seriesColors.length]!, points: points.filter((point) => point.series === name) }));
 }
@@ -66,8 +71,8 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
       lastFiveCount: lastFive.length,
     };
   });
-  // name each line in the table and tooltip: classifier divisions, or the parts of a Skills drill (Exit, Entry)
-  const named = isClassifier || series.length > 1;
+  // name each line in the table and tooltip: classifier divisions, the parts of a Skills drill (Exit, Entry), or distances
+  const named = isClassifier || series.length > 1 || Boolean(drill.distanceChoices);
   const classLetter = (percent: number) => isClassifier ? classFromPercent(percent).label : '';
 
   // Runs are spaced evenly in the order they were shot (dates are on the axis and in the tap box).
@@ -95,7 +100,7 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
       {isClassifier ? <Text style={styles.eyebrow}>Percent of HHF</Text> : null}
       <View style={styles.table}>
         <View style={styles.row}>
-          {named ? <Text style={[styles.head, styles.nameCell]}>{isClassifier ? 'Division' : 'Part'}</Text> : null}
+          {named ? <Text style={[styles.head, styles.nameCell]}>{isClassifier ? 'Division' : drill.distanceChoices ? 'Distance' : 'Part'}</Text> : null}
           <Text style={styles.head}>Latest</Text>
           <Text style={styles.head}>{passFail ? 'Passes (last 5)' : 'Best'}</Text>
           {passFail ? null : <Text style={styles.head}>Last 5 avg</Text>}

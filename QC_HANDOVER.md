@@ -1,10 +1,10 @@
-# QC handover: everything still open (2026-12-06, live copy v413)
+# QC handover: everything still open (2026-12-06, live copy v414)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch `claude/bold-franklin-taclfu`
-> (fetch it; `main` matches it up to v413). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 413).
+> (fetch it; `main` matches it up to v414). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 414).
 
 ## How to work
 
@@ -27,16 +27,16 @@ Each item's full log is the dated `QC_TRACKER.md` entry named below. Check each 
 ### A. Drills: the book's 10 standard drills (log 2026-12-06, "The book's ten standard drills")
 
 One Per Target, Pairs on One Target, 4 Aces, Bill Drill, Bill / Reload / Bill, Blake Drill, El Prez, Criss Cross, Strong Hand Only,
-Weak Hand Only. Par times from pp. 79-80 (B class) and 141-142 (Master and Grandmaster), live and dry; Log a result picks the group.
+Weak Hand Only. **No par times** (user, 2026-12-06, log "no par times"): Score a run logs time, misses and the distance
+(3 to 25 yd; 3 to 15 for Criss Cross and the one-handed drills); Your progress draws one line per distance.
 Interpretations to confirm:
-1. Holstered start (the book prints no start position; the tables give goal draw times).
-2. El Prez starts back to the targets ("Turn, draw"), but the facing-uprange adder is still printed for it; kept as printed.
-3. Criss Cross: no round count in the book, so "Variable rounds" and a full magazine. Its goal reload time is printed (the only
-   no-reload drill with one), so it may include a reload: asked with the round count (2026-12-06).
-4. Start adders and red dot / major reductions are shown as text, not added to the par time (see offer 1 below).
-5. "1 yard apart" read as between target edges.
-6. Range needs use 3 yd (the closest printed distance).
-7. Categories (Speed, Reload, Accuracy) are ours.
+1. Holstered start (the book prints no start position). **Asked next.**
+2. Criss Cross: no round count in the book, so "Variable rounds" and a full magazine; the book printed a goal reload time for it (the
+   only no-reload drill with one), so it may include a reload. Ask with the round count.
+3. "1 yard apart" read as between target edges.
+4. Range needs use 3 yd (the closest distance).
+5. Categories (Speed, Reload, Accuracy) are ours.
+6. Possibly offer the same distance choice for BAER Standard (not asked yet).
 
 Also in review: the classifier **training goal line** on every classifier's Classification card (log 2026-12-06, "Classifier training
 goal added"), and dry Skills' list card now reads "Variable distance" instead of "At home" (log 2026-12-06, "Four set-aside drills").
@@ -88,10 +88,9 @@ book's levels are named "B class" and "Master and Grandmaster".
 
 ## Offers waiting for a yes or no
 
-1. A start picker on the book drills that adds the start adders (and red dot / major reductions) to the par time.
-2. Add the newer Skills (Spot to Spot, Measurement, Bar Hop, Mock Stage, Target Transitions, Designated Target, Rhythm Drill,
+1. Add the newer Skills (Spot to Spot, Measurement, Bar Hop, Mock Stage, Target Transitions, Designated Target, Rhythm Drill,
    Movement, Special Challenges) and the 10 book drills to the ready-made range plans (none of them is in a plan yet).
-3. Hold-Off Transition is still deferred (not in the app).
+2. Hold-Off Transition is still deferred (not in the app).
 
 ## Information needed from the user
 
