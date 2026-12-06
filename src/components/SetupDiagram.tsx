@@ -64,6 +64,10 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.435,
     note: 'An example. Use whatever props and activated targets you have: swingers, drop turners, max traps, windmills or others.',
   },
+  'skill-group-shooting': {
+    asset: require('../../assets/ui/skill-group-shooting-setup.png'),
+    aspectRatio: 0.767,
+  },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,

@@ -197,4 +197,19 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // pp. 81-83 (cue, corrections and tips). "Pushed the gun" as on Practical Accuracy, Doubles and Trigger Control at Speed.
+  'skill-group-shooting': {
+    targets: [{ rounds: 5 }],
+    unexplained: ['Focus on the feel of your firing hand rather than on how the sights look; it usually gives better groups.', 'A small group in the wrong spot may mean your sights need adjusting. If you are not sure whether it is you or the sights, have a friend shoot your gun to confirm the zero.'],
+    faults: [
+      {
+        id: 'pushed', label: 'Pushed the gun',
+        tryThis: ['Hits low and left (low and right for a left-handed shooter) are the classic sign of pushing down into the recoil you expect.', 'Hold your firing hand still while you press the trigger straight.'],
+      },
+      {
+        id: 'all-at-once', label: 'Pressed all at once',
+        tryThis: ['Pressing the whole trigger the moment the sights look right often moves them off the target. It usually comes with pushing down into the recoil.', 'Press slowly and continually until the shot breaks, adding pressure in one smooth motion. Accept a little wobble in the sight picture.'],
+      },
+    ],
+  },
 };

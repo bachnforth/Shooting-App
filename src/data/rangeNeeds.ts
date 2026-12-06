@@ -109,6 +109,7 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-sight-tracking': { targets: 0, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 131: no targets, fire into the backstop; no distance or start position given
   'skill-trigger-control-speed': { targets: 1, yards: 0, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // p. 85: a single target at any distance; start mounted
   'skill-moving-targets': { targets: 1, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 115: any scenario with the props and activated targets you have; no count, distance or start position given (the setup questions do not ask about activated targets)
+  'skill-group-shooting': { targets: 1, yards: 25, movement: false, barriers: false, firearm: 'Pistol' }, // p. 81: 1 target; the goal is at 25 yd; no start position given
 };
 
 export type Misfit = { kind: 'firearm' | 'targets' | 'noShoots' | 'steel' | 'yards' | 'rounds' | 'draws' | 'movement' | 'barriers'; text: string };

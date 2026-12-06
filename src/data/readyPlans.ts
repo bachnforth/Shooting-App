@@ -55,6 +55,7 @@ export const readyPlans: ReadyPlan[] = [
     once('uspsa-classifier-24-04'), // The Thrill of the Bill Drill: "engage T1 with only six rounds"
   ] },
   { id: 'ready-accuracy-practice', name: 'Accuracy practice', focus: 'Accuracy', items: [
+    once('skill-group-shooting'), // no time pressure first, then at a practical pace
     once('skill-practical-accuracy'),
     once('skill-distance-changeup'),
   ] },

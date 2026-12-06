@@ -68,6 +68,19 @@ Scoring: • Tap Start a session below
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 1 }] }],
   },
   {
+    // New from pp. 81-83 (2026-12-06)
+    id: 'skill-group-shooting', name: 'Group Shooting', category: 'Accuracy', skillArea: 'Accuracy',
+    description: 'Shoot A-zone hits with no time pressure. A good goal: all A\'s at 25 yards.',
+    courseOfFire: `String 1:
+1. With no time limit, fire a group of 5 rounds at the target.
+
+Scoring: • Tap Start a session below
+• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
+• Tap Get coaching for advice based on the session's reps`,
+    distanceYards: 25, rounds: 5, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 5 }], note: 'The book: as many rounds as you like; a group of at least 5 is a good test of consistency.' }],
+  },
+  {
     // Rebuilt as a session from pp. 87-89 (2026-12-06); the goal was wrongly "under 3 seconds" (the book: under four seconds)
     id: 'skill-practical-accuracy', name: 'Practical Accuracy', category: 'Accuracy', skillArea: 'Accuracy',
     description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. A reasonable goal: all A\'s at 15 yards in under four seconds, consistently.',
