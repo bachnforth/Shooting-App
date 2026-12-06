@@ -9,7 +9,7 @@
 //  2. Adds the iPhone home-screen tags, the app icon and a web app manifest.
 //  3. Adds a service worker: a small script the phone keeps that stores the app's
 //     files, so it opens with no signal (at the range, for example).
-import { readFileSync, writeFileSync, readdirSync, statSync, copyFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, copyFileSync, cpSync, mkdirSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +36,13 @@ mkdirSync(join(out, 'icons'), { recursive: true });
 for (const size of [180, 192, 512]) {
   copyFileSync(join(here, 'icons', `icon-${size}.png`), join(out, 'icons', `icon-${size}.png`));
 }
+// pdf.js (Mozilla's free PDF-drawing library) for the in-app PDF viewer (src/components/DocumentViewer.tsx).
+// It is loaded only when a PDF opens, so it stays out of the app's main code bundle.
+const pdfjs = join(here, '..', 'node_modules', 'pdfjs-dist');
+mkdirSync(join(out, 'pdfjs'), { recursive: true });
+for (const name of ['pdf.min.mjs', 'pdf.worker.min.mjs']) copyFileSync(join(pdfjs, 'build', name), join(out, 'pdfjs', name));
+cpSync(join(pdfjs, 'standard_fonts'), join(out, 'pdfjs', 'standard_fonts'), { recursive: true });
+
 writeFileSync(
   join(out, 'manifest.webmanifest'),
   JSON.stringify(
