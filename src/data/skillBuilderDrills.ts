@@ -70,7 +70,7 @@ Scoring: • Tap Start a session below
   {
     // New from pp. 81-83 (2026-12-06)
     id: 'skill-group-shooting', name: 'Group Shooting', category: 'Accuracy', skillArea: 'Accuracy',
-    description: 'Shoot A-zone hits with no time pressure. A good goal: all A\'s at 25 yards.',
+    description: 'Shoot A-zone hits with no time pressure. Goal: all A\'s at 25 yards; for Master and Grandmaster, also every hit on a small area, such as a USPSA head box.',
     courseOfFire: `String 1:
 1. With no time limit, fire a group of 5 rounds at the target.
 
@@ -83,7 +83,7 @@ Scoring: • Tap Start a session below
   {
     // New from pp. 95-96 (2026-12-06); Trigger Control is our reading (its main mistake is pushing down as the trigger is pressed)
     id: 'skill-single-handed', name: 'Single-handed Shooting', category: 'Accuracy', skillArea: 'Trigger Control',
-    description: 'Make your shots with only one hand on the gun. Train both your strong (dominant) hand and your weak (non-dominant) hand.',
+    description: 'Make your shots with only one hand on the gun. Train both your strong (dominant) hand and your weak (non-dominant) hand. For Master and Grandmaster, shoot exactly at the pace of your sights (reactive shooting).',
     courseOfFire: `String 1 - Strong hand:
 1. Start with the handgun holstered.
 2. On the signal, draw and engage the targets with your strong hand only.
@@ -104,7 +104,7 @@ Scoring: • Tap Train Strong hand or Train Weak hand below to start a session
   {
     // Rebuilt as a session from pp. 87-89 (2026-12-06); the goal was wrongly "under 3 seconds" (the book: under four seconds)
     id: 'skill-practical-accuracy', name: 'Practical Accuracy', category: 'Accuracy', skillArea: 'Accuracy',
-    description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. A reasonable goal: all A\'s at 15 yards in under four seconds, consistently.',
+    description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. Goal: all A\'s at 15 yards, consistently, in under four seconds for B class or under three seconds for Master and Grandmaster.',
     courseOfFire: `String 1:
 1. Start with the handgun holstered.
 2. On the signal, draw and fire 6 rounds at the center of the A zone.
@@ -119,7 +119,7 @@ Scoring: • Tap Start a session below; six reps at a time is recommended
   {
     // New from pp. 91-93 (2026-12-06); Recoil Control (user, 2026-12-05: "Doubles and Bill Drills are perfect for training recoil control")
     id: 'skill-doubles', name: 'Doubles', category: 'Speed', skillArea: 'Recoil Control',
-    description: 'Refine your grip and marksmanship, and learn predictive shooting: hold the A zone at 7 yards at a practical pace, with splits under 0.25 seconds.',
+    description: 'Refine your grip and marksmanship, and learn predictive shooting. Goal for B class: hold the A zone at 7 yards at a practical pace, with splits under 0.25 seconds. For Master and Grandmaster: hold it while firing as fast as you can press the trigger, and shoot at a predictive pace out to 15 yards.',
     courseOfFire: `String 1:
 1. On the signal, fire 4 pairs at the target, each pair as fast as you can press the trigger.
 2. Let the gun settle completely from recoil before each new pair.

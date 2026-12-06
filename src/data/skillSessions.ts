@@ -99,7 +99,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // pp. 87-89 (cues, corrections and tips). Mistakes named for what the shooter did, not where the hits went (user, 2026-12-03);
+  // pp. 87-89 (cues, corrections and tips), and the Level 3 pages 149-152. Mistakes named for what the shooter did, not where the hits went (user, 2026-12-03);
   // "Pushed the gun" and "Rushed the shots" as on Distance Changeup, "Not target focused" as on every Skill.
   'skill-practical-accuracy': {
     timed: 'Time (seconds, optional)',
@@ -125,6 +125,11 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       {
         id: 'over-confirmed', label: 'Over-confirmed',
         tryThis: ['Follow-up shots of about 0.6 seconds or more usually mean you sat on the sight picture.', 'When the sights come back, shoot. Waiting longer does not help.'],
+      },
+      {
+        // Level 3 page (p. 150)
+        id: 'grip-finger', label: 'Grip pressure or finger placement off',
+        tryThis: ['Hits that drift a little to one side can often be fixed with small changes to your grip pressure and where your trigger finger sits.', 'Experiment to find what works best.'],
       },
     ],
   },
@@ -227,7 +232,8 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'tilted', label: 'Tilted the gun',
-        tryThis: ['Hold the gun upright when you can. Tilting it sideways (canting) shifts where the shots land, especially at longer distances.'],
+        // the second line from the Level 3 tips (p. 158), which allow a cant
+        tryThis: ['Hold the gun upright when you can. Tilting it sideways (canting) shifts where the shots land, especially at longer distances.', 'Some shooters tilt the gun on purpose so the sight lines up with their dominant eye. That is fine; just learn where it hits at distance.'],
       },
     ],
   },

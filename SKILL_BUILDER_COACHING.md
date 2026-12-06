@@ -68,21 +68,31 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
 as each skill builder is built.
 
+The book is in levels. Pages 81-133 are Level 2 ("make B class"); pages 139 on are Level 3 ("Get to Master/Grand Master"). Some
+drills appear in both levels with the same instructions and a harder goal.
+
 | Drill | Photos | In the app? |
 |---|---|---|
+| Group Shooting | Level 2: `group-shooting-p081`, `-p082`, `-p083`; Level 3: `-p143`, `-p144` | Yes (in review) |
+| Trigger Control at Speed | Level 2: `trigger-control-at-speed-p085`, `-p086`; Level 3: `-p147`, `-p148` | Yes (in review) |
+| Practical Accuracy | Level 2: `practical-accuracy-p087`, `-p088`, `-p089`; Level 3: `-p149`, `-p150`, `-p151`, `-p152` (p149 and p150: page numbers covered, read from their place between p148 and p151) | Yes (in review) |
+| Doubles | Level 2: `doubles-p091`, `-p092`, `-p093`; Level 3: `-p153`, `-p154`, `-p155` | Yes (in review) |
+| Single-handed Shooting | Level 2: `single-handed-shooting-p095`, `-p096`; Level 3: `-p157`, `-p158` (p158: page number not visible) | Yes (in review) |
+| Target Transitions | Level 2: `target-transitions-p097`, `-p098`, `-p099`; Level 3: `-p159` to `-p164` (p161, p162, p164: page numbers covered, read from their order) | No (not one of the entries) |
+| Spot to Spot Transitions | `spot-to-spot-transitions-p101`, `-p102` | Set aside |
+| Transition Exit / Entry | `transition-exit-entry-p103`, `-p104` | Set aside |
 | Accelerator | `accelerator-p105`, `-p106` | Yes (approved) |
-| Target Transitions | `target-transitions-p097`, `-p098`, `-p099` | No (not one of the 19 entries) |
-| Spot to Spot Transitions | `spot-to-spot-transitions-p101` (one page only) | Yes |
-| Transition Exit / Entry | `transition-exit-entry-p103`, `-p104` | Yes |
-| Distance Changeup | `distance-changeup-p109`, `-p110` | Yes |
-| MXAD (Matt Xray Alpha Drill) | `mxad-p113`, `-p114` | Yes |
-| Movement | `movement-p117`, `-p118` | Yes |
-| Mock Stage Training | `mock-stage-training-p121`, `-p122` | Yes |
+| Distance Changeup | `distance-changeup-p109`, `-p110` | Yes (approved) |
+| MXAD (Matt Xray Alpha Drill) | `mxad-p113`, `-p114` | Yes (approved) |
+| Moving Targets | `moving-targets-p115`, `-p116` | Yes (in review) |
+| Movement | `movement-p117`, `-p118`, `-p119` | Set aside |
+| Mock Stage Training | `mock-stage-training-p121`, `-p122` | Set aside |
+| Confirmation Drill | `confirmation-drill-p125`, `-p126`, `-p127` | Yes (in review) |
+| Sight Tracking | `sight-tracking-p131` | Yes (in review) |
+| Classifier Training | `classifier-training-p133` | No (goal line offered for the classifier pages) |
+| Level 3 introduction and standards | `level-3-goal-p139`, `level-3-training-standards-p140`, `level-3-livefire-standards-p141` (live-fire par-time table), `level-3-dryfire-standards-p142` (dry-fire par-time table) | No (question to the user) |
 | Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible) | Set aside |
 | Bar Hop | `bar-hop-p185`, `-p186` | Set aside |
 | Track the A Zone | `track-the-a-zone-p201`, `-p202` | Yes (approved) |
 
-Still needed for the app: Moving Targets, Trigger Control at Speed, Practical Accuracy, Wide Transitions, Bar Hop, Unmounted Movement,
-Mounted Movement, Hitting the Spot, Shooting on the Move, Track the A Zone, Go / Stop (and the second Spot to Spot page, p102, if it
-has more).
-
+Still needed for the app: Wide Transitions, Unmounted Movement, Mounted Movement, Hitting the Spot, Shooting on the Move, Go / Stop.
