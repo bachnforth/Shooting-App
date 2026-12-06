@@ -30,9 +30,9 @@ One Per Target, Pairs on One Target, 4 Aces, Bill Drill, Bill / Reload / Bill, B
 Weak Hand Only. **No par times** (user, 2026-12-06, log "no par times"): Score a run logs time, misses and the distance
 (3 to 25 yd; 3 to 15 for Criss Cross and the one-handed drills); Your progress draws one line per distance.
 Interpretations to confirm:
-1. Holstered start (the book prints no start position). **Asked next.**
+1. Holstered start: **confirmed** by the user (2026-12-06, "Yes"; El Prez back to the targets).
 2. Criss Cross: no round count in the book, so "Variable rounds" and a full magazine; the book printed a goal reload time for it (the
-   only no-reload drill with one), so it may include a reload. Ask with the round count.
+   only no-reload drill with one), so it may include a reload. **Asked next** (2026-12-06).
 3. "1 yard apart" read as between target edges.
 4. Range needs use 3 yd (the closest distance).
 5. Categories (Speed, Reload, Accuracy) are ours.
