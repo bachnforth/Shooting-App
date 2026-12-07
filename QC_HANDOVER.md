@@ -1,10 +1,10 @@
-# QC handover: everything still open (2026-12-07, live copy v417)
+# QC handover: everything still open (2026-12-07, live copy v418)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch `claude/bold-franklin-taclfu`
-> (fetch it; `main` matches it up to v417). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 417).
+> (fetch it; `main` matches it up to v418). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 418).
 
 ## How to work
 
@@ -35,7 +35,7 @@ Interpretations to confirm:
 1. Holstered start: **confirmed** by the user (2026-12-06, "Yes"; El Prez back to the targets).
 2. Criss Cross: 12 rounds and one reload from the user (2026-12-06, log "Criss Cross: 12 rounds"); two rounds per A zone
    **confirmed**; the first A zone and the second pass's direction are left to the shooter; category now Reload.
-3. "1 yard apart" read as between target edges; the cone drawn as the firing line, targets at 7 yd with the distances on the arrow. Items 3 to 5 are shared: asked with the first drill, One Per Target (pending).
+3. "1 yard apart" read as between target edges; the shooting position drawn as the firing line, targets at 7 yd with the distances on the arrow. No cone; step 1 "Start at the desired distance" (2026-12-07). Items 3 to 5 are shared: asked with the first drill, One Per Target (pending).
 4. Range needs use 3 yd (the closest distance).
 5. Categories (Speed, Reload, Accuracy) are ours.
 6. Possibly offer the same distance choice for BAER Standard (not asked yet).

@@ -884,7 +884,6 @@ function DrillDetail({
   const scoreButton = hasSkillSession(drill.id) || perString ? null : (
     <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} /></View>
   );
-  const sourcePlace = isClassifier || drill.collection === 'Skill Builder' || drill.collection === 'Standard' || drill.collection === 'Assessment' ? 'beforeProgress' : 'top';
   const sourceBlock = (resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
               {/* Drills show a picture of each printable target above its button (user, 2026-11-26); tapping a picture opens that file. */}
@@ -939,7 +938,6 @@ function DrillDetail({
           <Text style={styles.detailDescription}>{isClassifier && drill.stageNumber ? drill.description.replace(/^USPSA classifier \d\d-\d\d\.\s*/, '') : drill.description}</Text>
           {/* where the source sits (user, 2026-11-27/28): classifiers, standards, assessments and Skills drills just above Your progress;
               drills (their printable target) under the description */}
-          {sourcePlace === 'top' ? sourceBlock : null}
           {hasSetupDiagram(drill.id) ? (
             <>
               <SectionTitle title="Setup" />
@@ -1070,7 +1068,9 @@ function DrillDetail({
               <View key={String(scoreView)}>{renderScorecard(scoreView === 'all' ? undefined : scoreView)}</View>
             </SheetPage>
           ) : null}
-          {sourcePlace === 'beforeProgress' ? sourceBlock : null}
+          {/* the source, just above Your progress on every page (user, 2026-11-27/28; Drills too since 2026-12-07: "I thought we were
+              putting that towards the bottom") */}
+          {sourceBlock}
           {/* Skills sessions: "What to work on" over Hit patterns and Common mistakes (user, 2026-12-05; they have no progress chart) */}
           <SectionTitle title={sessionConfig ? 'What to work on' : 'Your progress'} />
           {history.length ? (
