@@ -10,7 +10,7 @@
 
 - Rules: `.claude/skills/chuting-depot-qc/SKILL.md` (uniformity first; one item at a time; never guess numbers; flag interpretations).
 - Approval: mark `[x]` in `QC_TRACKER.md` only when the user writes "<item> approved". Add a dated log line and update the approved
-  count and list in `HANDOVER.md` (93 approved now).
+  count and list in `HANDOVER.md` (94 approved now).
 - After every change: typecheck (`npm run -s typecheck`), web export, phone-app build (`node pwa/finish-build.mjs`), a phone-sized
   browser check, then publish the live copy (steps in the skill, "Live review copy"). **Every publish: also merge into `main` and push
   `main`** (the iPhone app rebuilds from it); fetch first and confirm the GitHub Actions run is green.
@@ -31,11 +31,13 @@ Weak Hand Only. **No par times** (user, 2026-12-06, log "no par times") and **hi
 Score a run is the shared hit-factor scorecard with a Distance choice (3 to 25 yd; 3 to 15 for Criss Cross and the one-handed
 drills); Your progress draws one line per distance. The six three-target drills have a setup drawing (log 2026-12-07, "Setup drawings"); the four one-target
 drills have none (user's choice).
+Approved one by one: **One Per Target** (2026-12-07). Next: Pairs on One Target, then 4 Aces, Bill Drill, Bill / Reload / Bill,
+Blake Drill, El Prez, Criss Cross, Strong Hand Only, Weak Hand Only.
 Interpretations to confirm:
 1. Holstered start: **confirmed** by the user (2026-12-06, "Yes"; El Prez back to the targets).
 2. Criss Cross: 12 rounds and one reload from the user (2026-12-06, log "Criss Cross: 12 rounds"); two rounds per A zone
    **confirmed**; the first A zone and the second pass's direction are left to the shooter; category now Reload.
-3. "1 yard apart" read as between target edges; the shooting position drawn as the firing line, targets at 7 yd with the distances on the arrow. No cone; step 1 "Start at the desired distance" (2026-12-07). Items 3 to 5 are shared: asked with the first drill, One Per Target (pending).
+3. "1 yard apart" read as between target edges; the shooting position drawn as the firing line, targets at 7 yd with the distances on the arrow. No cone; step 1 "Start at the desired distance" (2026-12-07). Items 3 to 5 are shared: **approved** with One Per Target (2026-12-07).
 4. Range needs use 3 yd (the closest distance).
 5. Categories (Speed, Reload, Accuracy) are ours.
 6. Possibly offer the same distance choice for BAER Standard (not asked yet).
