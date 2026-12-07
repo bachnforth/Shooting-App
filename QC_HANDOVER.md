@@ -10,7 +10,7 @@
 
 - Rules: `.claude/skills/chuting-depot-qc/SKILL.md` (uniformity first; one item at a time; never guess numbers; flag interpretations).
 - Approval: mark `[x]` in `QC_TRACKER.md` only when the user writes "<item> approved". Add a dated log line and update the approved
-  count and list in `HANDOVER.md` (95 approved now).
+  count and list in `HANDOVER.md` (96 approved now).
 - After every change: typecheck (`npm run -s typecheck`), web export, phone-app build (`node pwa/finish-build.mjs`), a phone-sized
   browser check, then publish the live copy (steps in the skill, "Live review copy"). **Every publish: also merge into `main` and push
   `main`** (the iPhone app rebuilds from it); fetch first and confirm the GitHub Actions run is green.
@@ -31,7 +31,8 @@ Weak Hand Only. **No par times** (user, 2026-12-06, log "no par times") and **hi
 Score a run is the shared hit-factor scorecard with a Distance choice (3 to 25 yd; 3 to 15 for Criss Cross and the one-handed
 drills); Your progress draws one line per distance. The six three-target drills have a setup drawing (log 2026-12-07, "Setup drawings"); the four one-target
 drills have none (user's choice).
-Approved one by one: **One Per Target**, **Pairs on One Target** (2026-12-07). Next: 4 Aces, then Bill Drill, Bill / Reload / Bill,
+Approved one by one: **One Per Target**, **Pairs on One Target**, **4 Aces** (2026-12-07; with it the reload from slide lock
+shared by the reload drills). Next: Bill Drill, then Bill / Reload / Bill,
 Blake Drill, El Prez, Criss Cross, Strong Hand Only, Weak Hand Only.
 Interpretations to confirm:
 1. Holstered start: **confirmed** by the user (2026-12-06, "Yes"; El Prez back to the targets).
