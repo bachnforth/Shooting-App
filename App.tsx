@@ -23,6 +23,7 @@ import { DocumentViewerHost, showDocument } from './src/components/DocumentViewe
 import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest } from './src/analytics';
 import {
   Card,
+  confirmThen,
   Eyebrow,
   Field,
   Pill,
@@ -197,19 +198,13 @@ export default function App() {
   const startRun = (plan: RangePlan) => updateRuns([...planRuns, { id: `run-${Date.now()}`, planId: plan.id, planName: plan.name, items: plan.items, startedAt: new Date().toISOString() }]);
   const finishRun = (run: PlanRun) => updateRuns(planRuns.map((item) => (item.id === run.id ? { ...item, finishedAt: new Date().toISOString() } : item)));
 
+  // a Delete button on every History result (user, 2026-12-07: remove a test result); the confirm works on the web too
   const deleteSession = (session: TrainingSession) => {
-    Alert.alert('Delete result?', 'This removes the result from your history and progress charts.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          const next = sessions.filter((item) => item.id !== session.id);
-          setSessions(next);
-          await saveSessions(next);
-        },
-      },
-    ]);
+    confirmThen('Delete result?', 'This removes the result from your history and progress charts.', 'Delete', async () => {
+      const next = sessions.filter((item) => item.id !== session.id);
+      setSessions(next);
+      await saveSessions(next);
+    });
   };
 
   return (
@@ -746,7 +741,7 @@ function History({
             const drill = drills.get(session.drillId);
             if (!drill) return null;
             return (
-              <Pressable key={session.id} onLongPress={() => onDelete(session)}>
+              <View key={session.id}>
                 <Card>
                   <View style={styles.resultTopRow}>
                     <View style={styles.flexOne}>
@@ -770,9 +765,14 @@ function History({
                   </View>
                   {session.notes ? <Text style={styles.historyNotes}>{session.notes}</Text> : null}
                   {session.photoUri ? <Image source={{ uri: session.photoUri }} style={styles.targetThumb} /> : null}
-                  <Text style={styles.deleteHint}>Press and hold to delete</Text>
+                  <View style={styles.resultActions}>
+                    <Pressable accessibilityLabel={`Delete ${drill.name} result`} accessibilityRole="button" onPress={() => onDelete(session)} style={styles.resultDelete}>
+                      <Ionicons color={colors.danger} name="trash-outline" size={15} />
+                      <Text style={styles.resultDeleteText}>Delete</Text>
+                    </Pressable>
+                  </View>
                 </Card>
-              </Pressable>
+              </View>
             );
           })}
         </View>
@@ -1572,7 +1572,9 @@ const styles = StyleSheet.create({
   zoneSummary: { color: colors.accent, fontSize: 11, fontWeight: '800' },
   historyNotes: { borderTopColor: colors.border, borderTopWidth: 1, color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 14, paddingTop: 12 },
   targetThumb: { borderRadius: 10, height: 120, marginTop: 12, width: '100%' },
-  deleteHint: { color: colors.border, fontSize: 9, marginTop: 10, textAlign: 'right' },
+  resultActions: { alignItems: 'flex-end', marginTop: 10 },
+  resultDelete: { alignItems: 'center', borderColor: colors.border, borderRadius: 999, borderWidth: 1, flexDirection: 'row', gap: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  resultDeleteText: { color: colors.danger, fontSize: 13, fontWeight: '700' },
   emptyCard: { alignItems: 'center', padding: 24 },
   emptyIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 24, height: 48, justifyContent: 'center', marginBottom: 14, width: 48 },
   emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },

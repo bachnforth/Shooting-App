@@ -1,10 +1,10 @@
-# QC handover: everything still open (2026-12-07, live copy v418)
+# QC handover: everything still open (2026-12-07, live copy v419)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch `claude/bold-franklin-taclfu`
-> (fetch it; `main` matches it up to v418). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 418).
+> (fetch it; `main` matches it up to v419). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 419).
 
 ## How to work
 
@@ -95,6 +95,11 @@ book's levels are named "B class" and "Master and Grandmaster".
 1. Add the newer Skills (Spot to Spot, Measurement, Bar Hop, Mock Stage, Target Transitions, Designated Target, Rhythm Drill,
    Movement, Special Challenges) and the 10 book drills to the ready-made range plans (none of them is in a plan yet).
 2. Hold-Off Transition is still deferred (not in the app).
+
+## Noted, not done
+
+- The "Unable to open resource" message uses the phone-only dialog (`Alert`), which shows nothing on the web; `confirmThen` in
+  `src/components/Ui.tsx` shows how to make a dialog work there. Editing a saved result is not built (History has Delete, v419).
 
 ## Information needed from the user
 

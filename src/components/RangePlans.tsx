@@ -3,7 +3,7 @@
 // at the day's results for trends and prescribes dry-fire homework for before the next range day.
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { formatMetric } from '../analytics';
 import { coachRangeDay, resultsByItem } from '../coaching';
@@ -14,7 +14,7 @@ import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, PlanRun, RangePlan, RangePlanItem, RangeSetup, SkillArea, skillAreaOrder, TrainingSession } from '../types';
-import { Card, Eyebrow, Field, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './Ui';
+import { Card, confirmThen, Eyebrow, Field, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './Ui';
 
 const sectionOf: Record<Drill['collection'], string> = { Drill: 'Drills', 'Cold Start': 'Drills', Standard: 'Standards', Assessment: 'Assessments', Classifier: 'Classifiers', 'Skill Builder': 'Skills' };
 // the Train page order (user, 2026-12-05)
@@ -69,11 +69,6 @@ function misfitReasons(lists: Misfit[][], last = 'or') {
 // the suggested order of a range day (user, 2026-12-05): a cold start, then skills and drills, then assessments, standards and classifiers
 const phaseOf = (drill: Drill) => (drill.drillType === 'Cold Start' || drill.collection === 'Cold Start' ? 0 : drill.collection === 'Skill Builder' || drill.collection === 'Drill' ? 1 : 2);
 
-// confirm on phones, plain confirm() on the web (Alert has no buttons there)
-function confirmThen(title: string, message: string, action: string, onYes: () => void) {
-  if (Platform.OS === 'web') { if (globalThis.confirm?.(`${title}\n\n${message}`)) onYes(); return; }
-  Alert.alert(title, message, [{ text: 'Cancel', style: 'cancel' }, { text: action, style: 'destructive', onPress: onYes }]);
-}
 
 export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePlans, onStart, onFinish, onOpenDrill, onBack }: {
   drills: Drill[];

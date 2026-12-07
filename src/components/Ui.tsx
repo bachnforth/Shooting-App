@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ReactNode } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -17,6 +18,13 @@ import {
 } from 'react-native';
 
 import { colors } from '../theme';
+
+// Ask before something that cannot be undone: the phone's own dialog, or plain confirm() on the web (Alert shows no buttons there,
+// so a delete behind it never happened in the live copy or the iPhone web app)
+export function confirmThen(title: string, message: string, action: string, onYes: () => void) {
+  if (Platform.OS === 'web') { if (globalThis.confirm?.(`${title}\n\n${message}`)) onYes(); return; }
+  Alert.alert(title, message, [{ text: 'Cancel', style: 'cancel' }, { text: action, style: 'destructive', onPress: onYes }]);
+}
 
 // A full-screen page that slides up over the drill page (Score a run on classifiers, Train Exit / Entry on Skills drills).
 export function SheetPage({ eyebrow, title, onClose, children }: { eyebrow: string; title: string; onClose: () => void; children: ReactNode }) {
