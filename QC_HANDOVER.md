@@ -1,4 +1,4 @@
-# QC handover: everything still open (2026-12-07, live copy v419)
+# QC handover: everything still open (2026-12-07, live copy v419, 97 approved)
 
 ## Paste this into the new chat
 
@@ -9,8 +9,13 @@
 ## How to work
 
 - Rules: `.claude/skills/chuting-depot-qc/SKILL.md` (uniformity first; one item at a time; never guess numbers; flag interpretations).
+- **One thing per reply** (user, 2026-12-06): one entry with a phone-sized screenshot (`SendUserFile`), what it shows in short
+  bullets, at most one question, ending with 'If it looks right, write "<name> approved".' Keep replies short; define jargon.
+- Answer the user's questions from the book photos and the code, never from memory; say plainly when the book does not say.
+- Local preview: `npx expo export --platform web --output-dir <scratchpad>/web`, serve it with `python3 -m http.server 8765` from that
+  folder (restart it after each export), and drive it with Playwright at 390 x 844 (Train > Drills > the entry).
 - Approval: mark `[x]` in `QC_TRACKER.md` only when the user writes "<item> approved". Add a dated log line and update the approved
-  count and list in `HANDOVER.md` (96 approved now).
+  count and list in `HANDOVER.md` (97 approved now).
 - After every change: typecheck (`npm run -s typecheck`), web export, phone-app build (`node pwa/finish-build.mjs`), a phone-sized
   browser check, then publish the live copy (steps in the skill, "Live review copy"). **Every publish: also merge into `main` and push
   `main`** (the iPhone app rebuilds from it); fetch first and confirm the GitHub Actions run is green.
@@ -24,24 +29,36 @@
 
 Each item's full log is the dated `QC_TRACKER.md` entry named below. Check each page in the live copy against its book photos.
 
-### A. Drills: the book's 10 standard drills (log 2026-12-06, "The book's ten standard drills")
+### A. Drills: the book's 10 standard drills (log 2026-12-06 "The book's ten standard drills" and every later log line about them)
 
-One Per Target, Pairs on One Target, 4 Aces, Bill Drill, Bill / Reload / Bill, Blake Drill, El Prez, Criss Cross, Strong Hand Only,
-Weak Hand Only. **No par times** (user, 2026-12-06, log "no par times") and **hit-factor scoring** (log "hit-factor scoring"):
-Score a run is the shared hit-factor scorecard with a Distance choice (3 to 25 yd; 3 to 15 for Criss Cross and the one-handed
-drills); Your progress draws one line per distance. The six three-target drills have a setup drawing (log 2026-12-07, "Setup drawings"); the four one-target
-drills have none (user's choice).
-Approved one by one: **One Per Target**, **Pairs on One Target**, **4 Aces** (2026-12-07; with it the reload from slide lock
-shared by the reload drills). Next: Bill Drill, then Bill / Reload / Bill,
-Blake Drill, El Prez, Criss Cross, Strong Hand Only, Weak Hand Only.
-Interpretations to confirm:
-1. Holstered start: **confirmed** by the user (2026-12-06, "Yes"; El Prez back to the targets).
-2. Criss Cross: 12 rounds and one reload from the user (2026-12-06, log "Criss Cross: 12 rounds"); two rounds per A zone
-   **confirmed**; the first A zone and the second pass's direction are left to the shooter; category now Reload.
-3. "1 yard apart" read as between target edges; the shooting position drawn as the firing line, targets at 7 yd with the distances on the arrow. No cone; step 1 "Start at the desired distance" (2026-12-07). Items 3 to 5 are shared: **approved** with One Per Target (2026-12-07).
-4. Range needs use 3 yd (the closest distance).
-5. Categories (Speed, Reload, Accuracy) are ours.
-6. Possibly offer the same distance choice for BAER Standard (not asked yet).
+**Approved (2026-12-07):** One Per Target, Pairs on One Target, 4 Aces, Bill Drill.
+**Next, one per reply in this order:** Bill / Reload / Bill, Blake Drill, El Prez, Criss Cross, Strong Hand Only, Weak Hand Only.
+
+How the ten work now (all settled with the user; do not ask again):
+- No par times, no class / live / dry choice, no goal times or start adders (user, 2026-12-06: "This isn't really a dryfire app").
+- Hit-factor scoring: Score a run opens the shared hit-factor scorecard (the one Accelerator and MXAD use) with a **Distance**
+  dropdown beside Power factor (3, 7, 10, 15 or 25 yd; 3 to 15 for Criss Cross, Strong Hand Only, Weak Hand Only). The result keeps
+  the distance; Your progress draws one line per distance.
+- Step 1: "Start at the desired distance with the handgun holstered." (El Prez: "... with your back to the targets and the handgun
+  holstered."). No cone anywhere (user: "not necessary for the drill").
+- The six three-target drills show a setup drawing (`tools/setup-graphics/k_book_standards.py`: three targets, "1 yd" between
+  edges, the distances on the arrow) and no setup text. The four one-target drills have no drawing (user: "fairly useless") and read
+  "Target: one USPSA target at 3, 7, 10, 15 or 25 yards."
+- Reload drills: the first magazine holds only the rounds fired before the reload, so the reload is from slide lock (approved with
+  4 Aces). Range plans count these drills as needing 3 yd (the shortest choice). Categories Speed / Reload / Accuracy are accepted.
+- Source credit sits just above Your progress on every page (Drills moved there 2026-12-07).
+
+What to say about each remaining drill (the book's p. 79 / 141 procedure in quotes):
+- **Bill / Reload / Bill:** "Engage one, 6 rounds, reload, 6 more"; magazines 6 + 6; one target, no drawing; Reload.
+- **Blake Drill:** "Engage each target with 2 rounds"; 6 rounds, one magazine; drawing (3 to 25 yd); Speed.
+- **El Prez:** "Turn, draw, engage each target w/2, reload, reengage each w/2"; 6 + 6; drawing (3 to 25 yd); Reload.
+- **Criss Cross:** the book: "Engage each of the 6 A zones in a criss cross pattern" (no round count); 12 rounds and one reload
+  from the user's screenshot (2026-12-06), 2 rounds per A zone **confirmed**; which A zone first and the second pass's direction are
+  left to the shooter (say so when presenting it); 6 + 6; drawing (3 to 15 yd); category Reload (was Speed).
+- **Strong Hand Only:** "Engage each target w/ 2 rounds Strong hand only"; 6 rounds; drawing (3 to 15 yd); Accuracy.
+- **Weak Hand Only:** "Engage each target w/ 2 rounds weak hand only", goal "2.5 w/transfer" (so: draw, then transfer to the weak
+  hand); 6 rounds; drawing (3 to 15 yd); Accuracy.
+- Not asked yet, offer once the ten are done: the same Distance choice for BAER Standard (a timed drill at a distance you choose).
 
 Also in review: the classifier **training goal line** on every classifier's Classification card (log 2026-12-06, "Classifier training
 goal added"), and dry Skills' list card now reads "Variable distance" instead of "At home" (log 2026-12-06, "Four set-aside drills").
