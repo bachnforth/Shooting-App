@@ -67,10 +67,11 @@ const rows: Row[] = [
 
 function course(row: Row) {
   const at = `${row.yards.slice(0, -1).join(', ')} or ${row.yards[row.yards.length - 1]} yards`;
-  const targets = row.oneTarget ? 'Target: one USPSA target.' : 'Targets: three USPSA targets in a row with 1 yard between them.';
+  // the three-target drills have a setup drawing (targets, 1 yd spacing, distances), so their text keeps only the cone (user, 2026-12-07)
+  const setup = row.oneTarget ? `Target: one USPSA target. Mark the shooting position with a cone at ${at}.` : 'Mark the shooting position with a cone.';
   const start = row.id === 'el-prez' ? 'Start at the cone with your back to the targets and the handgun holstered.' : 'Start at the cone with the handgun holstered.';
   // the Scoring card as on the book's other hit-factor drills (Accelerator, MXAD, Track the A Zone)
-  return `${targets} Mark the shooting position with a cone at ${at}.
+  return `${setup}
 
 String 1:
 ${[start, ...row.steps].map((step, index) => `${index + 1}. ${step}`).join('\n')}

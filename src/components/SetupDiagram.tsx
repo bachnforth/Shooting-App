@@ -96,6 +96,13 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'skill-target-transitions': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example. Use targets of mixed distance and difficulty, a plain cross-section of what you expect at matches.' },
   'skill-designated-target': { asset: require('../../assets/ui/skill-designated-target-setup.png'), aspectRatio: 1.737, note: 'An example with five targets. Use at least three (five recommended; more uses a lot of ammunition), of different distance and difficulty.' },
   'skill-rhythm-drill': { asset: require('../../assets/ui/skill-rhythm-drill-setup.png'), aspectRatio: 1.65 },
+  // the book's standard drills with three targets (user, 2026-12-07: sketches only for the drills that use multiple targets)
+  'pst-one-per-target': { asset: require('../../assets/ui/book-standard-25-setup.png'), aspectRatio: 1.65 },
+  'pst-blake-drill': { asset: require('../../assets/ui/book-standard-25-setup.png'), aspectRatio: 1.65 },
+  'pst-el-prez': { asset: require('../../assets/ui/book-standard-25-setup.png'), aspectRatio: 1.65 },
+  'pst-criss-cross': { asset: require('../../assets/ui/book-standard-15-setup.png'), aspectRatio: 1.65 },
+  'pst-strong-hand-only': { asset: require('../../assets/ui/book-standard-15-setup.png'), aspectRatio: 1.65 },
+  'pst-weak-hand-only': { asset: require('../../assets/ui/book-standard-15-setup.png'), aspectRatio: 1.65 },
   'skill-movement': { asset: require('../../assets/ui/skill-movement-setup.png'), aspectRatio: 1.913, note: 'An example. Set the targets as a fair picture of what you expect to see in matches; the number over a target is the position it is shot from.' },
   'skill-special-challenges': { asset: require('../../assets/ui/skill-special-challenges-setup.png'), aspectRatio: 1.535, note: 'An example: lean out from behind the barrels at position 1. Build small, simple challenges you expect in matches; the number over a target is the position it is shot from.' },
   'skill-mxad': {
