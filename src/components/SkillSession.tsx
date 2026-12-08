@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { repIsClean, repMeetsStandard, repTapsOf, SkillFault, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
-import { HitStandard, hitStandardFor, standardWords } from '../data/hitStandards';
+import { repIsClean, repTapsOf, SkillFault, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
+import { inches } from '../data/hitGroups';
+import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap } from '../data/uspsaTarget';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
@@ -46,11 +47,12 @@ function hitsLine(config: SkillSessionConfig, rep: SkillRep) {
   return parts.length ? ` · Hits ${parts.join(' · ')}` : '';
 }
 
-// " · Standard: Pass" / " · Standard: Fail" in a rep's line, written like a standard's Result PASS / FAIL
-function standardLine(config: SkillSessionConfig, rep: SkillRep, standard?: HitStandard) {
-  if (!standard) return '';
-  const met = repMeetsStandard(config, rep, standard);
-  return met === undefined ? '' : ` · Standard: ${met ? 'Pass' : 'Fail'}`;
+// " · Group 2.5 in" in a rep's line, at a distance whose goal is a group size and once two hits or more are tapped: a measure to
+// compare with the goal, not a verdict (user, 2026-12-08: "Don't think of these "standards" for the skills as pass or fail")
+function groupLine(config: SkillSessionConfig, rep: SkillRep, goal?: HitGoal) {
+  if (goal?.kind !== 'group') return '';
+  const width = groupWidth(repTapsOf(config, rep).taps);
+  return width === undefined ? '' : ` · Group ${inches(width)} in`;
 }
 
 function Coaching({ label, lines, count, of }: { label: string; lines: string[]; count: number; of: number }) {
@@ -89,7 +91,7 @@ export function SkillSessionModal({ drill, variant, onClose, onSave }: { drill: 
 // trains (from its Train button); without it the rep type is chosen per rep.
 export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill; lockedVariant?: string; onSave: (session: NewSession) => void }) {
   const config = skillSessionConfigs[drill.id]!;
-  // the distance shot from, on drills with a hit standard per distance: the shared Distance drop-down, first on the form, as on Score
+  // the distance shot from, on drills with a hit goal per distance: the shared Distance drop-down, first on the form, as on Score
   // a run (user, 2026-12-08: "Build 1, 2 and 3")
   const [distance, setDistance] = useState(drill.distanceChoices?.[0]);
   const [variant, setVariant] = useState(lockedVariant ?? config.variants?.[0]?.name);
@@ -114,7 +116,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   const clean = reps.filter(repIsClean).length;
   const counts = useMemo(() => countFaults(config, reps), [config, reps]);
   const unexplained = unexplainedCount(config, reps);
-  const standard = hitStandardFor(drill.id, distance);
+  const goal = hitGoalFor(drill.id, distance);
 
   const chooseVariant = (name: string) => { setVariant(name); setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); };
   const chooseResult = (value: 'clean' | 'not') => { setResult(value); if (value === 'clean') setPicked([]); };
@@ -143,7 +145,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
     <View style={styles.wrap}>
       <Card style={styles.card}>
         {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
-        {standard ? <Text style={styles.muted}>Standard at {distance}: {standardWords(standard)}. Tap every hit of a rep to see whether it passed.</Text> : null}
+        {goal ? <Text style={styles.muted}>Goal at {distance}: {goal.words}. Tap your hits, and the drill page shows your group against the goal and where hits leave it.</Text> : null}
         <Text style={styles.muted}>Mark each rep Clean or Not clean.</Text>
         {config.variants && !lockedVariant ? (
           <Dropdown label="Part" value={variant ?? config.variants[0]!.name} options={config.variants.map((item) => item.name)} onChange={chooseVariant} />
@@ -195,7 +197,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
             <Text style={styles.summaryLine}>{reps.length} {reps.length === 1 ? 'rep' : 'reps'} · {clean} clean ({Math.round((clean / reps.length) * 100)}%)</Text>
             {reps.map((rep, index) => (
               <Text key={index} style={styles.repLine}>
-                {index + 1}. {rep.variant ? `${rep.variant} · ` : ''}{rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}{repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}{hitsLine(config, rep)}{standardLine(config, rep, standard)}
+                {index + 1}. {rep.variant ? `${rep.variant} · ` : ''}{rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}{repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}{hitsLine(config, rep)}{groupLine(config, rep, goal)}
               </Text>
             ))}
           </View>

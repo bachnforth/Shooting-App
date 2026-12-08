@@ -2,7 +2,6 @@
 // mistakes the shooter saw; the app counts them and shows the book's correction for the most common one. The mistakes and coaching are
 // written in our own words from Practical Shooting Training (Stoeger & Park); page photos in assets/resources/Practical Shooting Training/.
 import type { SkillRep } from '../types';
-import { HitStandard, meetsStandard } from './hitStandards';
 import { zoneWithNoShoot } from './uspsaTarget';
 
 export type SkillFault = {
@@ -51,12 +50,6 @@ export function repTapsOf(config: SkillSessionConfig, rep: SkillRep) {
   });
   return { taps, rounds: targets.reduce((sum, target) => sum + target.rounds, 0) };
 }
-
-// whether a rep met the hit standard for its distance: true, false, or undefined when not every round was tapped
-export const repMeetsStandard = (config: SkillSessionConfig, rep: SkillRep, standard: HitStandard) => {
-  const { taps, rounds } = repTapsOf(config, rep);
-  return meetsStandard(standard, taps, rounds);
-};
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98

@@ -1,4 +1,4 @@
-import { hitStandardDistances } from './hitStandards';
+import { hitGoalDistances } from './hitGoals';
 import { Drill } from '../types';
 
 const source = 'Practical Shooting Training (Ben Stoeger & Joel Park)';
@@ -66,6 +66,9 @@ Scoring: • Tap Start a session below
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 0, rounds: 1, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    // "any desired distance" (p. 85): picked from the same choices, with the same hit goal for each, measured over the session's
+    // reps (one shot each; user, 2026-12-08: "Did you include trigger control at speed for the distance drop downs and the group sizes?")
+    distanceChoices: hitGoalDistances,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 1 }] }],
   },
   {
@@ -79,8 +82,8 @@ Scoring: • Tap Start a session below
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 25, rounds: 5, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    // shot at a distance you choose, with a hit standard for each (src/data/hitStandards.ts; user, 2026-12-08)
-    distanceChoices: hitStandardDistances,
+    // shot at a distance you choose, with a hit goal for each (src/data/hitGoals.ts; user, 2026-12-08)
+    distanceChoices: hitGoalDistances,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 5 }], note: 'As many rounds as you like; a group of at least 5 is a good test of consistency.' }],
   },
   {
@@ -119,8 +122,8 @@ Scoring: • Tap Start a session below; six reps at a time is recommended
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 15, rounds: 6, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    // shot at a distance you choose, with a hit standard for each (src/data/hitStandards.ts; user, 2026-12-08)
-    distanceChoices: hitStandardDistances,
+    // shot at a distance you choose, with a hit goal for each (src/data/hitGoals.ts; user, 2026-12-08)
+    distanceChoices: hitGoalDistances,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
@@ -137,8 +140,8 @@ Scoring: • Tap Start a session below; run several reps
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 7, rounds: 8, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    // shot at a distance you choose, with a hit standard for each (src/data/hitStandards.ts; user, 2026-12-08)
-    distanceChoices: hitStandardDistances,
+    // shot at a distance you choose, with a hit goal for each (src/data/hitGoals.ts; user, 2026-12-08)
+    distanceChoices: hitGoalDistances,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
   },
   {

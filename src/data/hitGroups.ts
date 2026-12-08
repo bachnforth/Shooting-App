@@ -8,7 +8,7 @@ import { directionAngles, HitHeading, Tap } from './uspsaTarget';
 
 // center: the group's mean point of impact
 export type MainGroup = { center: Tap; radius: number; count: number };
-export type Trend = { center: Tap; along: number; across: number; degrees: number; count: number; direction: HitHeading };
+export type Trend = { center: Tap; along: number; across: number; degrees: number; count: number; direction: HitHeading; hits: Tap[] };
 
 const HOLE = 0.45; // cm: half a 9 mm hole, so the circle goes round the holes, not through their middles
 const CORE = 0.5; // the main group starts as the tightest half of the hits ("where the majority of the hits are going", p. 152)
@@ -63,7 +63,7 @@ export function groupsOf(taps: Tap[]): { main?: MainGroup; trends: Trend[]; flye
     trends.push({
       center: { x: center.x + u.x * midAlong - u.y * midAcross, y: center.y + u.y * midAlong + u.x * midAcross },
       along: (a1 - a0) / 2 + 1.2, across: Math.max(1.5, (c1 - c0) / 2 + 1.2),
-      degrees: (Math.atan2(u.y, u.x) * 180) / Math.PI, count: hits.length, direction,
+      degrees: (Math.atan2(u.y, u.x) * 180) / Math.PI, count: hits.length, direction, hits,
     });
     outside = outside.filter((tap) => !hits.includes(tap));
   }
