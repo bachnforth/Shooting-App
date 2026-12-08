@@ -873,8 +873,9 @@ function DrillDetail({
   const sourceBlock = (resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
               {previewRow}
-              {/* Drills name each printable file on its button (user, 2026-11-26: a drill page is the course of fire and its printable target). */}
-              <SecondaryButton label={isClassifier ? 'Open the official stage brief (PDF)' : drill.collection === 'Drill' ? `Open ${resource.title} (${resource.fileType})` : `Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
+              {/* every file's button names the file: Drills since 2026-11-26, Standards and Assessments since 2026-12-08 (user: "Yes", to
+                  naming their files like the Drills) */}
+              <SecondaryButton label={isClassifier ? 'Open the official stage brief (PDF)' : `Open ${resource.title} (${resource.fileType})`} onPress={() => openTrainingResource(resource)} />
               {extraResources.map((extra) => (
                 <SecondaryButton key={extra.id} label={`Open ${extra.title} (${extra.fileType})`} onPress={() => openTrainingResource(extra)} />
               ))}
