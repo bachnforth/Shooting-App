@@ -1,0 +1,295 @@
+diff --git a/App.tsx b/App.tsx
+index 9ba8080..5634654 100644
+--- a/App.tsx
++++ b/App.tsx
+@@ -257,6 +257,7 @@ export default function App() {
+         })()}
+         onSave={addSession}
+         onClose={() => setSelectedDrill(undefined)}
++        onOpenDrill={(id) => { const next = drills.find((item) => item.id === id); if (next) setSelectedDrill(next); }}
+         onLog={(drill) => {
+           setSelectedDrill(undefined);
+           setLoggingDrill(drill);
+@@ -771,6 +772,7 @@ function DrillDetail({
+   onClose,
+   onLog,
+   onSave,
++  onOpenDrill,
+ }: {
+   drill?: Drill;
+   rangeNote?: string;
+@@ -778,6 +780,7 @@ function DrillDetail({
+   onClose: () => void;
+   onLog: (drill: Drill) => void;
+   onSave: (session: NewSession) => void;
++  onOpenDrill?: (id: string) => void;
+ }) {
+   // the part of a Skills drill being trained in the session log (its Train button), or '' for a drill without parts
+   const [training, setTraining] = useState<string>();
+@@ -792,7 +795,7 @@ function DrillDetail({
+   // Save on a Skills session closes it and shows "Saved" under the button it was started from (user, 2026-12-05)
+   const [skillSaved, setSkillSaved] = useState<string>();
+   useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
+-  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); unitLayouts.current = {}; }, [drill?.id]);
++  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); unitLayouts.current = {}; scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [drill?.id]);
+   useEffect(() => {
+     if (scrollToUnit === undefined) return;
+     const layout = unitLayouts.current[scrollToUnit];
+@@ -1053,7 +1056,7 @@ function DrillDetail({
+               {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their
+                   Hit patterns and Common mistakes stay */}
+               {sessionConfig ? null : <ProgressTrend drill={drill} sessions={history} />}
+-              <HitPatternTrend sessions={history} />
++              <HitPatternTrend drillId={drill.id} onOpenDrill={onOpenDrill} sessions={history} />
+               <SkillFaultTrend drill={drill} sessions={history} />
+             </>
+           ) : (
+diff --git a/src/components/HitPatterns.tsx b/src/components/HitPatterns.tsx
+index 849def1..5dceca6 100644
+--- a/src/components/HitPatterns.tsx
++++ b/src/components/HitPatterns.tsx
+@@ -1,7 +1,8 @@
+ import { useEffect, useRef, useState } from 'react';
+ import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+ 
+-import { HitDirection, hitAdvice, hitAdviceNote, hitGrid, hitLabels, ShootingHand } from '../data/hitPatterns';
++import { HitDirection, hitAdvice, hitAdviceNote, hitDrill, hitGrid, hitLabels, ShootingHand } from '../data/hitPatterns';
++import { groupsOf, inches } from '../data/hitGroups';
+ import { countTapZones, Tap, targetZones, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
+ import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
+ import { loadClassifierHhf, saveClassifierHhf } from '../storage';
+@@ -176,15 +177,33 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = `Tap each hit; o
+   );
+ }
+ 
++// The main group's circle and a trend's oval, drawn with plain views (an ellipse is a box with 50% corners, turned to the trend's line).
++// Each is a white ring over a dark one, so it shows on the cardboard and on the green border alike.
++function Ring({ x, y, rx, ry, degrees = 0, dashed }: { x: number; y: number; rx: number; ry: number; degrees?: number; dashed?: boolean }) {
++  const ring = (pad: number, color: string, width: number) => (
++    <View style={{ borderColor: color, borderRadius: '50%', borderStyle: dashed ? 'dashed' : 'solid', borderWidth: width, height: 2 * (ry + pad), left: x - rx - pad, position: 'absolute', top: y - ry - pad, transform: [{ rotate: `${degrees}deg` }], width: 2 * (rx + pad) }} />
++  );
++  return <>{ring(1, '#101714', 4)}{ring(0, colors.white, 2)}</>;
++}
++
+ // The hits of recent runs drawn on one target, faint, so a drift shows at a glance.
+-function RecentHits({ taps }: { taps: Tap[] }) {
+-  const scale = 150 / targetZones.width;
++// SAMPLE (2026-12-08): a circle round the main group and an oval round each trend of hits leaving it (src/data/hitGroups.ts).
++function RecentHits({ taps, groups }: { taps: Tap[]; groups?: ReturnType<typeof groupsOf> }) {
++  const W = 230; // px: larger than before (150) so a fist-sized group reads (SAMPLE)
++  const scale = W / targetZones.width;
++  const frameW = W + 24; const frameH = targetZones.height * scale + 24;
++  const px = (tap: Tap) => ({ x: 12 + tap.x * scale, y: 12 + tap.y * scale });
++  const main = groups?.main;
+   return (
+-    <View style={[styles.recentFrame, { height: targetZones.height * scale + 24, width: 150 + 24 }]}>
+-      <Image source={tapTarget} style={{ height: targetZones.height * scale, left: 12, position: 'absolute', top: 12, width: 150 }} />
++    <View style={[styles.recentFrame, { height: frameH, width: frameW }]}>
++      <Image source={tapTarget} style={{ height: targetZones.height * scale, left: 12, position: 'absolute', top: 12, width: W }} />
+       {taps.map((tap, index) => (
+         <View key={index} style={[styles.recentDot, zoneOf(tap) === 'm' && styles.dotMiss, { left: 12 + Math.max(-11, Math.min(targetZones.width + 11 / scale, tap.x)) * scale - 3, top: 12 + Math.max(-11 / scale, Math.min(targetZones.height + 11 / scale, tap.y)) * scale - 3 }]} />
+       ))}
++      {main ? <Ring rx={Math.max(5, main.radius * scale)} ry={Math.max(5, main.radius * scale)} x={px(main.center).x} y={px(main.center).y} /> : null}
++      {groups?.trends.map((trend, index) => (
++        <Ring dashed degrees={trend.degrees} key={index} rx={trend.along * scale} ry={trend.across * scale} x={px(trend.center).x} y={px(trend.center).y} />
++      ))}
+     </View>
+   );
+ }
+@@ -212,7 +231,7 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
+ // usual causes and what to try. The grid and its advice fold into a tile, like the Scoring card's Misses and Penalties
+ // (user, 2026-12-08: "provide this feature as an expandable tile"); its note gives the answer while it is closed. With every
+ // hit an A there is no grid, only that line.
+-export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
++export function HitPatternTrend({ sessions, drillId, onOpenDrill }: { sessions: TrainingSession[]; drillId?: string; onOpenDrill?: (id: string) => void }) {
+   const [hand, setHand] = useState<ShootingHand>('Right');
+   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
+   const chooseHand = (next: ShootingHand) => {
+@@ -228,14 +247,26 @@ export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
+   const counts = Object.fromEntries(hitGrid.map((direction) => [direction, tagged.filter((session) => session.hitPattern?.includes(direction)).length])) as Record<HitDirection, number>;
+   const most = Math.max(...Object.values(counts));
+   const top = hitGrid.filter((direction) => counts[direction] === most);
+-
++  // SAMPLE: the main group and its trends, from the same hits as the picture
++  const groups = groupsOf(recentTaps);
++  const wide = groups.main ? inches(2 * groups.main.radius) : 0;
+   return (
+     <Card style={styles.card}>
+       <Text style={styles.title}>Hit patterns</Text>
+       {recentTaps.length ? (
+         <>
+           <Text style={styles.muted}>Your hits in your last {Math.min(RECENT_TAPPED, sessions.filter((session) => session.tapHits?.length).length) === 1 ? 'tapped run' : `${Math.min(RECENT_TAPPED, sessions.filter((session) => session.tapHits?.length).length)} tapped runs`}.</Text>
+-          <RecentHits taps={recentTaps} />
++          <RecentHits groups={groups} taps={recentTaps} />
++          {groups.main ? (
++            <View style={styles.legend}>
++              <Text style={styles.legendLine}><Text style={styles.legendKey}>Circle:</Text> your main group, {groups.main.count} of {recentTaps.length} hits, about {wide} in across{wide <= 4 ? ' (a fist or smaller)' : ''}.</Text>
++              {groups.trends.map((trend, index) => (
++                <Text key={index} style={styles.legendLine}><Text style={styles.legendKey}>Oval:</Text> {trend.count} hits trending {hitLabels[trend.direction].toLowerCase()} of the group.</Text>
++              ))}
++              {groups.flyers.length ? <Text style={styles.legendLine}>{groups.flyers.length === 1 ? '1 stray hit is' : `${groups.flyers.length} stray hits are`} left out: flyers happen.</Text> : null}
++              {!groups.trends.length ? <Text style={styles.legendLine}>No trend outside the group.</Text> : null}
++            </View>
++          ) : null}
+         </>
+       ) : null}
+       <SubSection title="View hit pattern trends" note={most ? (top.length > 2 ? 'Several' : top.map((direction) => hitLabels[direction]).join(', ')) : "All A's"}>
+@@ -267,6 +298,16 @@ export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
+               {advice.causes.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+               <Text style={styles.heading}>Try</Text>
+               {advice.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
++              {(() => {
++                const drill = hitDrill(direction, hand);
++                if (!drill || !onOpenDrill || drill.id === drillId) return null;
++                return (
++                  <>
++                    <Text style={styles.heading}>Drill in the app</Text>
++                    <View style={styles.drillButton}><SecondaryButton label={`Open ${drill.name}`} onPress={() => onOpenDrill(drill.id)} /></View>
++                  </>
++                );
++              })()}
+             </View>
+           );
+         })}
+@@ -319,6 +360,10 @@ const styles = StyleSheet.create({
+   hole: { backgroundColor: 'rgba(229, 169, 78, 0.35)', borderColor: colors.accent, borderRadius: 999, borderWidth: 2, position: 'absolute' },
+   loupeZone: { alignSelf: 'center', backgroundColor: 'rgba(16, 23, 20, 0.8)', borderRadius: 8, bottom: 8, color: colors.white, fontSize: 11, fontWeight: '900', overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 1, position: 'absolute' },
+   summaryDone: { color: colors.accent },
+-  recentFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderRadius: 10 },
++  recentFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderRadius: 10, overflow: 'hidden' },
++  legend: { gap: 2 },
++  legendLine: { color: colors.muted, fontSize: 12, lineHeight: 17 },
++  legendKey: { color: colors.text, fontWeight: '800' },
++  drillButton: { marginTop: 4 },
+   recentDot: { backgroundColor: colors.accent, borderColor: '#101714', borderRadius: 3, borderWidth: 0.5, height: 6, opacity: 0.85, position: 'absolute', width: 6 },
+ });
+diff --git a/src/data/hitGroups.ts b/src/data/hitGroups.ts
+new file mode 100644
+index 0000000..a97f9ac
+--- /dev/null
++++ b/src/data/hitGroups.ts
+@@ -0,0 +1,71 @@
++// Main group and trends (user, 2026-12-08: "identify the main point of impact with a small circle, and then identify trending impacts
++// outside of the main impact with an oval"). It reads hits the way the book's correction pictures do (Practical Shooting Training,
++// pp. 88, 92, 150): most hits form one group, and a mistake shows as a tail of hits leaving it in one direction (low left: the firing
++// hand pushed; high: too little support-hand pressure or eyes on the sights; low left and high right together: the grip changed during
++// the string). A single stray hit is a flyer; the book says flyers will happen, so one alone is not a trend.
++// SAMPLE (2026-12-08): not in the app until the user approves it.
++import { directionAngles, HitHeading, Tap } from './uspsaTarget';
++
++export type MainGroup = { center: Tap; radius: number; count: number };
++export type Trend = { center: Tap; along: number; across: number; degrees: number; count: number; direction: HitHeading };
++
++const HOLE = 0.45; // cm: half a 9 mm hole, so the circle goes round the holes, not through their middles
++const CORE = 0.5; // the main group starts as the tightest half of the hits ("where the majority of the hits are going", p. 152)
++const REACH = 1.4; // and takes in any hit within 1.4 times that core's radius,
++const MARGIN = 1.5; // or within 1.5 cm (about half an inch) of it, so a tight group is not split
++const MIN_TREND = 2; // hits
++const MIN_SHARE = 0.15; // of all the hits
++
++const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
++
++export function groupsOf(taps: Tap[]): { main?: MainGroup; trends: Trend[]; flyers: Tap[] } {
++  if (taps.length < 3) return { trends: [], flyers: [] };
++  // the core: the tightest cluster holding half the hits (the hit whose nearest half of the others are closest, and those hits), so a
++  // long tail or a string both ways cannot pull the group's middle toward it
++  const size = Math.max(3, Math.ceil(taps.length * CORE));
++  const near = (seed: Tap) => [...taps].sort((a, b) => Math.hypot(a.x - seed.x, a.y - seed.y) - Math.hypot(b.x - seed.x, b.y - seed.y)).slice(0, size);
++  const reach = (seed: Tap) => Math.hypot(near(seed)[size - 1]!.x - seed.x, near(seed)[size - 1]!.y - seed.y);
++  const seed = taps.reduce((best, tap) => (reach(tap) < reach(best) ? tap : best), taps[0]!);
++  const core = near(seed);
++  const start = { x: mean(core.map((tap) => tap.x)), y: mean(core.map((tap) => tap.y)) };
++  const coreRadius = Math.max(1, ...core.map((tap) => Math.hypot(tap.x - start.x, tap.y - start.y)));
++  const inMain = (tap: Tap) => Math.hypot(tap.x - start.x, tap.y - start.y) <= Math.max(coreRadius * REACH, coreRadius + MARGIN);
++  const members = taps.filter(inMain);
++  const center = { x: mean(members.map((tap) => tap.x)), y: mean(members.map((tap) => tap.y)) };
++  const main = { center, radius: Math.max(...members.map((tap) => Math.hypot(tap.x - center.x, tap.y - center.y))) + HOLE, count: members.length };
++
++  // hits outside the main group, by direction from its middle: the busiest 90-degree wedge with enough hits is a trend; up to two
++  // (low left and high right together is the book's "grip changed" picture)
++  let outside = taps.filter((tap) => !inMain(tap));
++  const trends: Trend[] = [];
++  const angleOf = (tap: Tap) => (Math.atan2(center.y - tap.y, tap.x - center.x) * 180) / Math.PI; // 0 = right, 90 = up
++  const gap = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
++  for (let round = 0; round < 2; round += 1) {
++    let best: { direction: HitHeading; hits: Tap[] } | undefined;
++    (Object.keys(directionAngles) as HitHeading[]).forEach((direction) => {
++      const hits = outside.filter((tap) => gap(angleOf(tap), directionAngles[direction]) <= 45);
++      if (!best || hits.length > best.hits.length) best = { direction, hits };
++    });
++    if (!best || best.hits.length < MIN_TREND || best.hits.length / taps.length < MIN_SHARE) break;
++    const hits = best.hits;
++    // the oval lies along the line from the group's middle through these hits
++    const middle = { x: mean(hits.map((tap) => tap.x)), y: mean(hits.map((tap) => tap.y)) };
++    const length = Math.hypot(middle.x - center.x, middle.y - center.y) || 1;
++    const u = { x: (middle.x - center.x) / length, y: (middle.y - center.y) / length };
++    const along = hits.map((tap) => (tap.x - center.x) * u.x + (tap.y - center.y) * u.y);
++    const across = hits.map((tap) => -(tap.x - center.x) * u.y + (tap.y - center.y) * u.x);
++    const a0 = Math.min(...along); const a1 = Math.max(...along); const c0 = Math.min(...across); const c1 = Math.max(...across);
++    const midAlong = (a0 + a1) / 2; const midAcross = (c0 + c1) / 2;
++    const direction = (Object.keys(directionAngles) as HitHeading[])[Math.round((((Math.atan2(-u.y, u.x) * 180) / Math.PI + 360) % 360) / 45) % 8]!;
++    trends.push({
++      center: { x: center.x + u.x * midAlong - u.y * midAcross, y: center.y + u.y * midAlong + u.x * midAcross },
++      along: (a1 - a0) / 2 + 1.2, across: Math.max(1.5, (c1 - c0) / 2 + 1.2),
++      degrees: (Math.atan2(u.y, u.x) * 180) / Math.PI, count: hits.length, direction,
++    });
++    outside = outside.filter((tap) => !hits.includes(tap));
++  }
++  return { main, trends, flyers: outside };
++}
++
++// the size people know: a fist is about 4 inches (10 cm) across (user, 2026-12-08: "a grouping the size of about a fist at 7 yards")
++export const inches = (cm: number) => Math.round((cm / 2.54) * 2) / 2;
+diff --git a/src/data/hitPatterns.ts b/src/data/hitPatterns.ts
+index a4d407f..da3d11b 100644
+--- a/src/data/hitPatterns.ts
++++ b/src/data/hitPatterns.ts
+@@ -64,6 +64,16 @@ const rightHanded: Record<HitDirection, Advice> = {
+ 
+ export const hitAdviceNote = 'A pattern is a clue, not proof. If you saw the sights where the hit landed, check your aiming before your trigger.';
+ 
++// A drill in the app that trains the fix, for a right-handed shooter's direction (mirrored for left-handed, like the advice).
++// SAMPLE (2026-12-08): only the trigger-press directions so far.
++const rightHandedDrill: Partial<Record<HitDirection, { id: string; name: string }>> = {
++  'low-left': { id: 'skill-trigger-control-speed', name: 'Trigger Control at Speed' },
++};
++
++export function hitDrill(direction: HitDirection, hand: ShootingHand) {
++  return rightHandedDrill[hand === 'Left' ? mirrored[direction] : direction];
++}
++
+ export function hitAdvice(direction: HitDirection, hand: ShootingHand): Advice {
+   return rightHanded[hand === 'Left' ? mirrored[direction] : direction];
+ }
+diff --git a/src/data/uspsaTarget.ts b/src/data/uspsaTarget.ts
+index fe200a3..33ec488 100644
+--- a/src/data/uspsaTarget.ts
++++ b/src/data/uspsaTarget.ts
+@@ -69,15 +69,23 @@ const headBottom = Math.max(...targetZones.head.map((p) => p[1]!));
+ // Where the hits outside the A zones went, as seen on the target: each one is placed in one of eight directions from the A zone it
+ // was aimed at (the head's for hits at head height, else the body's). A direction counts when it holds at least a third of those hits;
+ // four or more hits with none reaching two in five are "scattered".
++export const directionAngles = { right: 0, 'high-right': 45, high: 90, 'high-left': 135, left: 180, 'low-left': 225, low: 270, 'low-right': 315 } as const;
++export type HitHeading = keyof typeof directionAngles;
++
++// One hit's direction from the A zone it was aimed at (the head's for hits at head height, else the body's), and that zone's middle.
++export function directionOf(tap: Tap): { from: Tap; direction: HitHeading } {
++  const from = tap.y < headBottom ? headCenter : bodyCenter;
++  const angle = (Math.atan2(from.y - tap.y, tap.x - from.x) * 180) / Math.PI; // 0 = right, 90 = up
++  const sector = Math.round(((angle + 360) % 360) / 45) % 8;
++  return { from, direction: (Object.keys(directionAngles) as HitHeading[])[sector]! };
++}
++
+ export function patternOf(taps: Tap[]): HitDirection[] {
+   const off = taps.filter((tap) => zoneOf(tap) !== 'a');
+   if (!off.length) return [];
+   const counts = new Map<HitDirection, number>();
+   off.forEach((tap) => {
+-    const c = tap.y < headBottom ? headCenter : bodyCenter;
+-    const angle = (Math.atan2(c.y - tap.y, tap.x - c.x) * 180) / Math.PI; // 0 = right, 90 = up
+-    const sector = Math.round(((angle + 360) % 360) / 45) % 8;
+-    const direction = (['right', 'high-right', 'high', 'high-left', 'left', 'low-left', 'low', 'low-right'] as const)[sector]!;
++    const { direction } = directionOf(tap);
+     counts.set(direction, (counts.get(direction) ?? 0) + 1);
+   });
+   const top = Math.max(...counts.values());

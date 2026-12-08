@@ -21,6 +21,13 @@ sits in; (2) copy its page layout, scoring flow, option controls and wording exa
 ("scored like the Standards' per-string flow, J3"). If nothing similar exists, say so and propose the new pattern before building it.
 If two existing builds do the same thing differently, point it out and offer to make them match.
 
+## The book: Practical Shooting Training (user, 2026-12-08)
+"Become an expert in everything the book says. Use this information as much as possible, when considering design ideas and practical
+application for the utility of this app." Read `BOOK_NOTES.md` (every page on file, in our own words, with page numbers) before
+designing coaching, hit reading, standards or any Skills feature. Ground each idea in the book, cite the page in the code comment and
+the reply, say when the book does not cover something, and ask the user for photos of pages not on file (the notes list the gaps).
+New page photos: read them all, then update `BOOK_NOTES.md`.
+
 ## Workflow
 - One item at a time. Compare the app entry with its source brief (`assets/resources/USPSA/NN-NN.pdf`; render pages with `pdftoppm`) before drawing or writing anything.
 - Run `npm run typecheck` and `npx expo export --platform web`, then publish the live copy so the user can review on their phone.
