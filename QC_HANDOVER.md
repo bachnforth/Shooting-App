@@ -12,7 +12,7 @@
 - Approved and published: Drills headings (Printable targets, Cold starts, Hit-factor drills) and a Search box on every Train list;
   the Resource library grouped like Train (Rules, Drills, Standards, Assessments, Zeroing targets, Other drills and targets) with
   "For <entry>" on each file; the USPSA rulebook in Resources; the PDF viewer draws only the pages near the view (log 2026-12-08).
-- Next: Bill / Reload / Bill was presented (no change needed); waiting for "Bill / Reload / Bill approved".
+- Bill / Reload / Bill approved 2026-12-08 (98 approved). Next: Blake Drill.
 - Later, one at a time: the 17 files under "Other drills and targets" (build each as an entry or remove it).
 
 ## How to work
