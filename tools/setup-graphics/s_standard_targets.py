@@ -1,0 +1,88 @@
+# Target pictures for the one-target Standards whose scoring zones are not the plain USPSA zones (user, 2026-12-08: "For standards
+# such as the candle challenge/norstar, etc., please just provide a visual example of what the target should look like with the
+# modified scoring zones"). They replace the whole-course sketches removed the same day; each is the old sketch's "Target (enlarged)"
+# view (s_candle_challenge.py, s_norstar_tier_one.py, s_wilson_5x5.py; J3 and P1T drawn the same way), cropped to the target face.
+# Sizes and placement as approved in the old sketches: cards at true paper size on a USPSA target; A6 centered on the head, A4 top one
+# inch below the shoulder line, A5 centered on the A4; the 3x5 card and the 4x4 head zone centered in the head box; the IDPA target and
+# its zones from idpa_art.py.
+# Usage: python3 tools/setup-graphics/s_standard_targets.py   (writes all five into assets/ui)
+import sys; sys.path.insert(0, 'tools/setup-graphics')
+import scene
+scene.W = 530
+from scene import *
+
+S = 150                                   # px per foot
+TOP = 24                                  # margin above the target
+CX = 160                                  # the target's center line, labels to its right
+LEADER_END = 1.02                         # ft right of center where every leader ends
+CARD = (244, 244, 238); EDGE = (30, 34, 32); LEAD = (200, 206, 200)
+A4W, A4H = 210 / 304.8, 297 / 304.8
+A5W, A5H = 148 / 304.8, 210 / 304.8
+A6W, A6H = 105 / 304.8, 148 / 304.8
+HEAD = 5.2 * (1 - 17 / 207)               # head center (USPSA art: 207 px tall, head center row 17)
+HEAD_BOX = 5.2 * (1 - 14 / 207)           # center of the head box (J3, P1T)
+A4T = 5.2 * (1 - 29 / 207) - 1 / 12       # A4 top: one inch below the shoulder line (row 29)
+A4C = A4T - A4H / 2
+A6X, A4X = -2 / 66, -1 / 66               # the art's head and body sit a hair left of center
+FACE_BOTTOM = 5.2 * (1 - 108 / 207)       # crop just below the face
+
+
+def usp_scene():
+    e = Scene(TOP + round(5.2 * S) + 4, S, CX, TOP + round(5.2 * S), YO=0, dep=0.0, zs=1.0, tw=1.9)
+    e.U = lambda x, y, z=0: (e.OX + x * e.S, e.OY - z * e.S)
+    e.target(0, 0, '', shadow=False)
+    return e
+
+
+def card(e, w, h, zc, cx=0):
+    (l, b), (r, t) = e.U(cx - w / 2, 0, zc - h / 2), e.U(cx + w / 2, 0, zc + h / 2)
+    e.d.rectangle((round(l), round(t), round(r), round(b)), fill=CARD, outline=EDGE, width=3)
+
+
+def leader(e, z, edge_x, name):
+    x0, y0 = e.U(edge_x, 0, z); x1, _ = e.U(LEADER_END, 0, z)
+    e.d.line((x0, y0, x1, y0), fill=LEAD, width=3)
+    e.d.ellipse((x0 - 4, y0 - 4, x0 + 4, y0 + 4), fill=LEAD)
+    e.d.text((x1 + 8, y0), name, font=F(26), fill=light, anchor='lm')
+
+
+def save(e, out):
+    bottom = round(e.U(0, 0, FACE_BOTTOM)[1]) + 16
+    stack([e.img.crop((0, 0, scene.W, bottom))], out)
+
+
+# Norstar Tier 1 Challenge: A6 on the head, A4 on the body
+e = usp_scene()
+card(e, A6W, A6H, HEAD, A6X); card(e, A4W, A4H, A4C, A4X)
+leader(e, HEAD, A6X + A6W / 2, 'A6'); leader(e, A4C, A4X + A4W / 2, 'A4')
+save(e, 'assets/ui/norstar-tier-one-target.png')
+
+# Candle Challenge: A6 on the head, A4 on the body, A5 centered on the A4 (the A4 leader ends on its own edge above the A5)
+e = usp_scene()
+card(e, A6W, A6H, HEAD, A6X); card(e, A4W, A4H, A4C, A4X); card(e, A5W, A5H, A4C, A4X)
+leader(e, HEAD, A6X + A6W / 2, 'A6'); leader(e, A4T - 0.07, A4X + A4W / 2, 'A4'); leader(e, A4C, A4X + A5W / 2, 'A5')
+save(e, 'assets/ui/candle-challenge-target.png')
+
+# J3 Tactical Pistol Standards: the 3x5 card (5 in wide, 3 in high) centered in the head box
+e = usp_scene()
+card(e, 5 / 12, 3 / 12, HEAD_BOX)
+leader(e, HEAD_BOX, 5 / 24, '3×5 card')
+save(e, 'assets/ui/j3-pistol-standards-target.png')
+
+# P1T Elite Performance Standards: the 4x4 head zone centered in the head box
+e = usp_scene()
+card(e, 4 / 12, 4 / 12, HEAD_BOX)
+leader(e, HEAD_BOX, 4 / 24, '4×4 head zone')
+save(e, 'assets/ui/p1t-elite-standards-target.png')
+
+# Wilson 5x5 Skill Test: the IDPA target with its zones named (s_wilson_5x5.py's enlarged view)
+art = Image.open('tools/setup-graphics/idpa-target-stand.png')
+kx, ky = 1.9 * S / 125, 5.2 * S / 207
+big = art.resize((round(125 * kx), round(207 * ky)), Image.LANCZOS).crop((0, 0, round(125 * kx), round(108 * ky)))
+e = Scene(big.height + TOP + 16, S, CX, 0, YO=0, dep=0.0, zs=1.0, tw=1.9)
+bx0, by0 = round(scene.W / 2 - big.width / 2), TOP
+e.img.paste(big, (bx0, by0), big)
+X0, PW, PH = (125 - 1.5 / (1.9 / 125)) / 2, 1.5 / (1.9 / 125), 2.5 / (5.2 / 207)
+for fx, fy, name in ((0.493, 0.105, '−0'), (0.496, 0.428, '−0'), (0.497, 0.25, '−1'), (0.497, 0.66, '−1'), (0.075, 0.5, '−3'), (0.925, 0.5, '−3')):
+    e.d.text((bx0 + (X0 + fx * PW) * kx, by0 + fy * PH * ky), name, font=F(30), fill=(236, 238, 232), anchor='mm')
+stack([e.img], 'assets/ui/wilson-5x5-target.png')

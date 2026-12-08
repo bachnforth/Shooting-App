@@ -59,9 +59,7 @@ DISTANCE
   {
     id: 'imported-wilson-5x5', name: 'Wilson 5x5 Skill Test', category: 'Draw',
     description: 'Bill Wilson\'s 25-round skill test at 10 yards on an IDPA target: four timed strings from the holster, scored by total time plus a half second per point down.',
-    courseOfFire: `Target: one IDPA target. The head and body circles are the -0 zone, the area around them is -1, and the rest of the target is -3.
-
-String 1:
+    courseOfFire: `String 1:
 1. Start at 10 yards with your hands at your sides.
 2. On the signal, draw and fire 5 rounds into the body.
 
@@ -182,9 +180,7 @@ COURSE RULES
   {
     id: 'imported-j3-standard', name: 'J3 Tactical Pistol Standards', category: 'Draw',
     description: 'Six concealment strings testing draws, movement, precision, and reloads from 3 to 15 yards.',
-    courseOfFire: `Target: one USPSA target with the 3×5-inch card on its head.
-
-String 1:
+    courseOfFire: `String 1:
 1. Start at 3 yards with the handgun concealed.
 2. On the signal, draw from concealment.
 3. Fire 3 shots into the USPSA A-zone and 2 shots into the 3×5-inch target.
@@ -334,11 +330,7 @@ Scoring: STANDARDS
   {
     id: 'imported-norstar-tier-one', name: 'Norstar Tier 1 Challenge', category: 'Accuracy',
     description: 'Five strings from 3 to 25 meters with a duty pistol and duty holster. One miss fails the standard.',
-    courseOfFire: `Target: one target with the A6 card on its head and the A4 card on its body.
-
-A4 and A6 are standard international paper sizes, both used upright (portrait). A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size.
-
-String 1:
+    courseOfFire: `String 1:
 1. Start at 3 meters.
 2. On the signal, draw and fire 1 round into the head (A6).
 
@@ -389,11 +381,7 @@ COURSE RULES
   {
     id: 'imported-candle-challenge', name: 'Candle Challenge', category: 'Accuracy',
     description: 'Eight strings from the holster, 3 to 25 meters, on A6, A5 and A4 sheets with slide-lock reloads. Over par or one miss fails a string; each string gets a second chance.',
-    courseOfFire: `Target: one target with the A6 card on its head, the A4 card on its body, and the A5 card centered on the A4.
-
-A4, A5 and A6 are standard international paper sizes, all used upright (portrait). A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A5 is 5.8 × 8.3 inches (148 × 210 mm), half an A4 sheet. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size.
-
-String 1:
+    courseOfFire: `String 1:
 1. Start at 3 meters.
 2. On the signal, draw and fire 3 rounds into the head (A6).
 3. Reload from slide lock and fire 3 rounds into the head (A6).
@@ -490,9 +478,7 @@ Scoring: PERFORMANCE STANDARDS
   {
     id: 'imported-p1t-elite', name: 'P1T Elite Performance Standards', category: 'Draw',
     description: 'Four concealment stages run twice, testing distance accuracy, head-box precision, reloads, and backward movement.',
-    courseOfFire: `Target: one USPSA target with the 4×4-inch head zone on its head.
-
-String 1 · Stage 1, Run 1:
+    courseOfFire: `String 1 · Stage 1, Run 1:
 1. Start at 15 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 5 rounds into the USPSA A-zone.
 

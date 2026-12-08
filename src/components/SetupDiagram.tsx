@@ -30,8 +30,10 @@ const guide = (x: number, y: number, length: number): DiagramElement => ({ kind:
 const text = (x: number, y: number, label: string): DiagramElement => ({ kind: 'text', x, y, label });
 
 // Setup drawings only for entries with more than one target (user, 2026-12-07 for the Drills; 2026-12-08 for the whole app: "remove the
-// sketches for anything that only use a single target"). A one-target entry says its target in a "Target:" line instead.
-const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note?: string }> = {
+// sketches for anything that only use a single target"). One-target Standards whose scoring zones are not the plain USPSA zones show a
+// picture of the target instead, under the heading "Target" (user, 2026-12-08: "please just provide a visual example of what the target
+// should look like with the modified scoring zones"; tools/setup-graphics/s_standard_targets.py).
+const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note?: string; title?: string }> = {
   'skill-transition-entry-exit': {
     asset: require('../../assets/ui/skill-transition-exit-entry-setup.png'),
     aspectRatio: 1.404,
@@ -356,6 +358,21 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/uspsa-25-02-setup.png'),
     aspectRatio: 0.34,
   },
+  'imported-wilson-5x5': { title: 'Target', asset: require('../../assets/ui/wilson-5x5-target.png'), aspectRatio: 1.186 },
+  'imported-j3-standard': { title: 'Target', asset: require('../../assets/ui/j3-pistol-standards-target.png'), aspectRatio: 1.186 },
+  'imported-p1t-elite': { title: 'Target', asset: require('../../assets/ui/p1t-elite-standards-target.png'), aspectRatio: 1.186 },
+  'imported-norstar-tier-one': {
+    title: 'Target',
+    asset: require('../../assets/ui/norstar-tier-one-target.png'),
+    aspectRatio: 1.186,
+    note: 'A4 and A6 are standard international paper sizes. A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size. Both are used upright (portrait).',
+  },
+  'imported-candle-challenge': {
+    title: 'Target',
+    asset: require('../../assets/ui/candle-challenge-target.png'),
+    aspectRatio: 1.186,
+    note: 'A4, A5 and A6 are standard international paper sizes, all used upright (portrait). A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A5 is 5.8 × 8.3 inches (148 × 210 mm), half an A4 sheet. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size.',
+  },
   'imported-ap-standards': {
     asset: require('../../assets/ui/ap-standards-setup.png'),
     aspectRatio: 1.031,
@@ -413,6 +430,11 @@ export function hasSetupDiagram(drillId: string) {
   return Boolean(diagrams[drillId] || imageDiagrams[drillId]);
 }
 
+// the heading over the picture: "Setup" for a range drawing, "Target" for a target picture
+export function setupDiagramTitle(drillId: string) {
+  return imageDiagrams[drillId]?.title ?? 'Setup';
+}
+
 export function SetupDiagram({ drillId }: { drillId: string }) {
   const imageDiagram = imageDiagrams[drillId];
   if (imageDiagram) {
@@ -422,7 +444,8 @@ export function SetupDiagram({ drillId }: { drillId: string }) {
           <Image resizeMode="cover" source={imageDiagram.asset} style={styles.setupImage} />
         </View>
         {imageDiagram.note ? <Text style={styles.note}>{imageDiagram.note}</Text> : null}
-        <Text style={styles.disclaimer}>Not to scale · confirm safe distances and range-specific angles before setup.</Text>
+        {/* a target picture has no range distances, so no range disclaimer */}
+        {imageDiagram.title === 'Target' ? null : <Text style={styles.disclaimer}>Not to scale · confirm safe distances and range-specific angles before setup.</Text>}
       </View>
     );
   }

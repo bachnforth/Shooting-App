@@ -46,6 +46,7 @@ Every `Scene` records its labels, dimension arrows and dashed guide lines. `stac
 
 - `g2501_return_to_monke.py`: a boxed top-down inset (plates with facing arrows) for a target turned 90 degrees, which the oblique view cannot show clearly.
 - Not used in the app (user, 2026-12-08: no sketches for entries with only one target): `k_practical_accuracy.py`, `k_doubles.py` (also Measurement Drill), `k_sight_tracking.py`, `k_trigger_control_speed.py`, `k_group_shooting.py`, `s_wilson_5x5.py`, `s_j3_pistol_standards.py`, `s_p1t_elite_standards.py`, `s_norstar_tier_one.py`, `s_candle_challenge.py`. Their pictures were deleted; the scripts stay because other generators copy their look.
+- `s_standard_targets.py`: the target pictures that replaced five of them (user, 2026-12-08): Norstar, Candle, J3, P1T and Wilson, each the old "Target (enlarged)" view cropped to the face, zones labelled on the right (IDPA zones named inside). One run writes all five `assets/ui/*-target.png`.
 - `s_ap_standards.py`: the first standard redrawn in the classifier style (s_ prefix for non-classifier drawings): firing lines as thin strips, distances in yards as printed.
 - `s_j3_pistol_standards.py`, `s_p1t_elite_standards.py`: one target at true height (`zs=1.0, tw=1.9`), firing lines with arrows alternating left and right; a small scoring zone (3x5 card, 4x4 head zone) drawn at true size on the head.
 - `s_raven_wing.py`: two titled panels (one per stage); a smaller slant (0.02) so left and right offsets of targets at different depths still read correctly.

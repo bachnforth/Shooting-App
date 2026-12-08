@@ -27,7 +27,7 @@ import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns'
 import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
 import { skillSessionConfigs } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
-import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
+import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
 import { enteredStrings, FiftyRoundWorksheet, loadoutForLevel, hasPointsDownScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
@@ -915,7 +915,7 @@ function DrillDetail({
               drills (their printable target) under the description */}
           {hasSetupDiagram(drill.id) ? (
             <>
-              <SectionTitle title="Setup" />
+              <SectionTitle title={setupDiagramTitle(drill.id)} />
               <SetupDiagram drillId={drill.id} />
             </>
           ) : null}
