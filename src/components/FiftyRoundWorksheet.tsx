@@ -927,7 +927,8 @@ type ParTimeStandard = {
   // `add`: seconds added to every par (Norstar tiers). `pars`: the level's own par times, in place of the stages' (Manzano Cold
   // Standards: Handgun, Rifle and a Demi God level of each); `labels` replaces a string's label on that level (by string index);
   // `firearm`: the loadout's magazines are drawn for that firearm on that level (user, 2026-12-08: rifle magazines on the Rifle levels).
-  tiers?: Array<{ label: string; add: number; pars?: number[]; labels?: Record<number, string>; firearm?: 'Pistol' | 'Rifle' }>;
+  // `missZones`: the zone named in the Misses box on that level (by string index), where it differs from `missZone`.
+  tiers?: Array<{ label: string; add: number; pars?: number[]; labels?: Record<number, string>; firearm?: 'Pistol' | 'Rifle'; missZones?: Record<number, string> }>;
   // the tiers' drop-down label (default "Tier")
   tierLabel?: string;
   // Time handicaps added to each stage's raw time (J3): one holster choice for every stage, plus a reload choice that adds time only on
@@ -935,6 +936,8 @@ type ParTimeStandard = {
   // a Misses box under each stage's time: a stage with any miss fails, whatever its time (Raven Wing, J3, P1T; user 2026-11-26:
   // every pass/fail par-time standard gets it as it is reviewed)
   countMisses?: boolean;
+  // the zone named in the Misses box, "Misses (hits outside the C-zone)" (user, 2026-12-08, Manzano Cold Standards); default "required zone"
+  missZone?: string;
   // a "Second chance used" switch on each string: a failed string may be shot once more and the second try entered (Candle Challenge,
   // user 2026-11-30); the strings that needed it are listed on the results and in the saved notes
   secondChance?: boolean;
@@ -1045,11 +1048,12 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     unit: 'string',
     requirement: 'Pass all six strings within their par times with no misses.',
     tierLabel: 'Level',
+    missZone: 'C-zone',
     tiers: [
       { label: 'Handgun', add: 0, pars: [1.5, 2.5, 5, 7, 7, 2.5] },
       { label: 'Handgun Demi God', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5] },
       { label: 'Rifle', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5], firearm: 'Rifle' },
-      { label: 'Rifle Demi God', add: 0, pars: [0.43, 1, 1.25, 3.5, 3.5, 1.5], labels: { 5: '25 yd · 1 round · Head box' }, firearm: 'Rifle' },
+      { label: 'Rifle Demi God', add: 0, pars: [0.43, 1, 1.25, 3.5, 3.5, 1.5], labels: { 5: '25 yd · 1 round · Head box' }, firearm: 'Rifle', missZones: { 5: 'head box' } },
     ],
     stages: [
       { par: 1.5, label: '5 yd · 1 round' },
@@ -1182,7 +1186,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
             <View style={styles.inlineScoreArea}>
               {withLabel ? <Text style={styles.stageDescription}>{stage.label}</Text> : null}
               <WorksheetField label={addTier || handicaps ? 'Raw time (seconds)' : 'Time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
-              {countMisses ? <WorksheetField label="Misses (hits outside the required zone)" placeholder="0" value={misses[index] ?? ''} onChangeText={(value) => updateMisses(index, value)} /> : null}
+              {countMisses ? <WorksheetField label={`Misses (hits outside the ${tier?.missZones?.[index] ?? standard.missZone ?? 'required zone'})`} placeholder="0" value={misses[index] ?? ''} onChangeText={(value) => updateMisses(index, value)} /> : null}
               {standard.secondChance ? (
                 <View style={styles.scoreModeRow}>
                   <Pressable onPress={() => toggleRetry(index)}><Pill active={!!retries[index]}>{retries[index] ? '✓ Second chance used' : 'Second chance used'}</Pill></Pressable>
