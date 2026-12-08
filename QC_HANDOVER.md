@@ -81,7 +81,7 @@ book's levels are named "B class" and "Master and Grandmaster".
 
 | Skill | Pages | Log entry (2026-12-06 unless noted) | Item-specific interpretations |
 |---|---|---|---|
-| Moving Targets | 115-116, 183-184 | "Moving Targets rebuilt", "Level 3 pages 183-184" | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order" |
+| Moving Targets *(presented 2026-12-08; user: come back to it later)* | 115-116, 183-184 | "Moving Targets rebuilt", "Level 3 pages 183-184" | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order" |
 | Trigger Control at Speed | 85-86, 147-148 | "Trigger Control at Speed rebuilt" | Target drawn at 7 yd for the picture only; "Tense firing hand", "Other fingers moved" |
 | Practical Accuracy | 87-89, 149-152 | "Practical Accuracy rebuilt" (+ its correction) | 15 yd drawn; "Too little support-hand pressure"; "Grip pressure or finger placement off" |
 | Doubles | 91-93, 153-155 | "Doubles added" | No start position; category Speed; time box is the slowest split |
