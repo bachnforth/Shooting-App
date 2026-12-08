@@ -926,8 +926,9 @@ type ParTimeStandard = {
   scoreGroups?: Array<{ title: string; strings: number[] }>;
   requirement: string;
   // `add`: seconds added to every par (Norstar tiers). `pars`: the level's own par times, in place of the stages' (Manzano Cold
-  // Standards: Handgun, Rifle and a Demi God level of each); `labels` replaces a string's label on that level (by string index).
-  tiers?: Array<{ label: string; add: number; pars?: number[]; labels?: Record<number, string> }>;
+  // Standards: Handgun, Rifle and a Demi God level of each); `labels` replaces a string's label on that level (by string index);
+  // `firearm`: the loadout's magazines are drawn for that firearm on that level (user, 2026-12-08: rifle magazines on the Rifle levels).
+  tiers?: Array<{ label: string; add: number; pars?: number[]; labels?: Record<number, string>; firearm?: 'Pistol' | 'Rifle' }>;
   // the options card's heading for the tiers (default "Choose a tier")
   tierTitle?: string;
   // Time handicaps added to each stage's raw time (J3): one holster choice for every stage, plus a reload choice that adds time only on
@@ -1048,8 +1049,8 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     tiers: [
       { label: 'Handgun', add: 0, pars: [1.5, 2.5, 5, 7, 7, 2.5] },
       { label: 'Handgun Demi God', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5] },
-      { label: 'Rifle', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5] },
-      { label: 'Rifle Demi God', add: 0, pars: [0.43, 1, 1.25, 3.5, 3.5, 1.5], labels: { 5: '25 yd · 1 round · Head box' } },
+      { label: 'Rifle', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5], firearm: 'Rifle' },
+      { label: 'Rifle Demi God', add: 0, pars: [0.43, 1, 1.25, 3.5, 3.5, 1.5], labels: { 5: '25 yd · 1 round · Head box' }, firearm: 'Rifle' },
     ],
     stages: [
       { par: 1.5, label: '5 yd · 1 round' },
@@ -1090,6 +1091,8 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
   const tier = standard.tiers?.[tierIndex];
   // a tier that adds time (Norstar), as opposed to a level with its own par times (Manzano)
   const addTier = tier && !tier.pars ? tier : undefined;
+  // a string's loadout, with the chosen level's magazines (Manzano's Rifle levels draw rifle magazines)
+  const levelLoadout = (group: InlineString['loadout']) => tier?.firearm ? { ...group, magazines: group.magazines.map((item) => ({ ...item, firearm: tier.firearm })) } : group;
   const [holsterIndex, setHolsterIndex] = useDraft(`${drill.id}|holster`, () => 0);
   const [reloadIndex, setReloadIndex] = useDraft(`${drill.id}|reload`, () => 0);
   const handicaps = standard.handicaps;
@@ -1260,7 +1263,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
               <Text style={styles.stageDescription}>{stages[index]!.label}</Text>
               <Text style={styles.inlineInstructions}>{string.instructions}</Text>
             </View>
-            <CompactMagazineLoadout group={string.loadout} />
+            <CompactMagazineLoadout group={levelLoadout(string.loadout)} />
           </View>
           {ptScore(index)}
         </Card>
