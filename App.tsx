@@ -38,7 +38,7 @@ import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/compo
 import { skillSessionConfigs } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
-import { enteredStrings, FiftyRoundWorksheet, hasPointsDownScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
+import { Dropdown, enteredStrings, FiftyRoundWorksheet, hasPointsDownScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -63,6 +63,9 @@ const classifierGroupings = ['Series', 'Movement', 'Target count'] as const;
 const interactiveTrexAssessments = [
   // the book's ten standard drills (user, 2026-12-06: "let's use HF scoring")
   ...practicalShootingStandards.map((drill) => drill.id),
+  // cold starts scored string by string against par times (user, 2026-12-08), on the standards' par-time scorecard
+  'imported-manzano-cold-standards',
+  'imported-aht-man-card',
   // skill builders use the shared hit-factor scorecard (user, 2026-11-25)
   'skill-accelerator',
   'skill-mxad',
@@ -871,7 +874,7 @@ function DrillDetail({
 
   // Score a run (user, 2026-11-28: one button on every scored page): the entry's own scorecard on a full-screen page, or the Log a
   // result form for entries without one. Standards and assessments keep each string's score boxes inside its card on that page.
-  const parTime = ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one', 'imported-candle-challenge'].includes(drill.id);
+  const parTime = ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one', 'imported-candle-challenge', 'imported-manzano-cold-standards', 'imported-aht-man-card'].includes(drill.id);
   const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id));
   // standards and assessments: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
   const stringCount = pairedCourse?.strings.length ?? 0;
@@ -1209,18 +1212,12 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
             </View>
             {isDrill ? (
               <>
+                {/* the same Distance drop-down as the scorecards, first, as the scorecards put their choices first (user, 2026-12-08) */}
+                {drill.distanceChoices && drill.distanceChoices.length > 1 && distance ? (
+                  <Dropdown form label="Distance" value={distance} options={drill.distanceChoices} onChange={(option) => setDistanceIndex(Math.max(0, drill.distanceChoices!.indexOf(option)))} />
+                ) : null}
                 <Field keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Total time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
                 <Field keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
-                {drill.distanceChoices && drill.distanceChoices.length > 1 ? (
-                  <>
-                    <Text style={styles.choiceLabel}>Distance</Text>
-                    <View style={styles.choiceWrap}>
-                      {drill.distanceChoices.map((choice, index) => (
-                        <Pressable key={choice} onPress={() => setDistanceIndex(index)}><Pill active={distanceIndex === index}>{choice}</Pill></Pressable>
-                      ))}
-                    </View>
-                  </>
-                ) : null}
                 {drill.timeStandards && drill.timeStandards.length > 1 ? (
                   <View style={styles.choiceWrap}>
                     {drill.timeStandards.map((option, index) => (
@@ -1583,7 +1580,7 @@ function groupItems<T>(items: T[], categoryOf: (item: T) => Category) {
 // The Drills categories, as the Drills tile describes the section: printable targets, cold starts, hit-factor drills
 function drillGroup(drill: Drill): Category {
   if (!drill.builtIn) return { label: 'Your drills', order: 3, icon: 'create-outline', description: 'Drills you made with the + button.' };
-  if (drill.drillType === 'Cold Start') return { label: 'Cold starts', order: 1, icon: 'snow-outline', description: 'Printable-target tests shot once, cold.' };
+  if (drill.drillType === 'Cold Start') return { label: 'Cold starts', order: 1, icon: 'snow-outline', description: 'Tests shot once, cold.' };
   if (drill.scoring === 'Hit Factor') return { label: 'Hit-factor drills', order: 2, icon: 'flash-outline', description: 'Practical Shooting Training drills on USPSA targets.' };
   return { label: 'Printable targets', order: 0, icon: 'print-outline', description: 'Print the target sheet; timed runs.' };
 }

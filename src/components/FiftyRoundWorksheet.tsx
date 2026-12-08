@@ -925,7 +925,11 @@ type ParTimeStandard = {
   // strings scored together on one page (P1T: each stage is run twice; user, 2026-11-28: "Score stage N" for both runs)
   scoreGroups?: Array<{ title: string; strings: number[] }>;
   requirement: string;
-  tiers?: Array<{ label: string; add: number }>;
+  // `add`: seconds added to every par (Norstar tiers). `pars`: the level's own par times, in place of the stages' (Manzano Cold
+  // Standards: Handgun, Rifle and a Demi God level of each); `labels` replaces a string's label on that level (by string index).
+  tiers?: Array<{ label: string; add: number; pars?: number[]; labels?: Record<number, string> }>;
+  // the options card's heading for the tiers (default "Choose a tier")
+  tierTitle?: string;
   // Time handicaps added to each stage's raw time (J3): one holster choice for every stage, plus a reload choice that adds time only on
   // the stages with a reload. The adjusted time is what is compared with par.
   // a Misses box under each stage's time: a stage with any miss fails, whatever its time (Raven Wing, J3, P1T; user 2026-11-26:
@@ -1035,6 +1039,40 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
       { par: 4.0, label: '25 m · 5 A4' },
     ],
   },
+  'imported-manzano-cold-standards': {
+    minimumPasses: 6,
+    countMisses: true,
+    unit: 'string',
+    requirement: 'Pass all six strings within their par times with no misses.',
+    tierTitle: 'Choose a level',
+    tiers: [
+      { label: 'Handgun', add: 0, pars: [1.5, 2.5, 5, 7, 7, 2.5] },
+      { label: 'Handgun Demi God', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5] },
+      { label: 'Rifle', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5] },
+      { label: 'Rifle Demi God', add: 0, pars: [0.43, 1, 1.25, 3.5, 3.5, 1.5], labels: { 5: '25 yd · 1 round · Head box' } },
+    ],
+    stages: [
+      { par: 1.5, label: '5 yd · 1 round' },
+      { par: 2.5, label: '5 yd · 5 rounds' },
+      { par: 5, label: '10 yd · 5 rounds' },
+      { par: 7, label: '10 yd · 3 rounds · Reload · 3 rounds' },
+      { par: 7, label: '25 yd · 5 rounds' },
+      { par: 2.5, label: '25 yd · 1 round' },
+    ],
+  },
+  'imported-aht-man-card': {
+    minimumPasses: 5,
+    countMisses: true,
+    unit: 'string',
+    requirement: 'Pass all five strings within their par times with every hit in the C zone. One attempt.',
+    stages: [
+      { par: 1.0, label: 'Pistol · Compressed ready · 1 round' },
+      { par: 1.5, label: 'Pistol · Holster · 1 round' },
+      { par: 1.0, label: 'Rifle · Low ready · 1 round' },
+      { par: 1.0, label: 'Rifle · High ready · 1 round' },
+      { par: 2.5, label: 'Rifle 1 round · Transition · Pistol 1 round' },
+    ],
+  },
   'imported-raven-wing': {
     minimumPasses: 2,
     countMisses: true,
@@ -1050,6 +1088,8 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
   const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
   const [tierIndex, setTierIndex] = useDraft(`${drill.id}|tier`, () => 0);
   const tier = standard.tiers?.[tierIndex];
+  // a tier that adds time (Norstar), as opposed to a level with its own par times (Manzano)
+  const addTier = tier && !tier.pars ? tier : undefined;
   const [holsterIndex, setHolsterIndex] = useDraft(`${drill.id}|holster`, () => 0);
   const [reloadIndex, setReloadIndex] = useDraft(`${drill.id}|reload`, () => 0);
   const handicaps = standard.handicaps;
@@ -1057,7 +1097,10 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
   const reload = handicaps?.reloads[reloadIndex];
   // the handicap added to one stage's raw time
   const handicapFor = (index: number) => handicaps ? (holster?.add ?? 0) + (handicaps.reloadStages.includes(index) ? reload?.add ?? 0 : 0) : 0;
-  const stages = standard.stages.map((stage) => ({ ...stage, par: Math.round((stage.par + (tier?.add ?? 0)) * 100) / 100 }));
+  const stages = standard.stages.map((stage, index) => ({
+    label: tier?.labels?.[index] ?? stage.label,
+    par: tier?.pars?.[index] ?? Math.round((stage.par + (tier?.add ?? 0)) * 100) / 100,
+  }));
   const [times, setTimes] = useDraft<string[]>(`${drill.id}|times`, () => stages.map(() => ''));
   const [misses, setMisses] = useDraft<string[]>(`${drill.id}|misses`, () => stages.map(() => ''));
   const countMisses = !!standard.countMisses;
@@ -1100,7 +1143,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
 
   const ptOptions = (
       <Card style={styles.scoreModeCard}>
-        <Text style={styles.scoreModeTitle}>{tier ? 'Choose a tier' : handicaps ? 'Choose your holster' : `${Unit} scoring`}</Text>
+        <Text style={styles.scoreModeTitle}>{tier ? standard.tierTitle ?? 'Choose a tier' : handicaps ? 'Choose your holster' : `${Unit} scoring`}</Text>
         {handicaps ? (
           <>
             <View style={styles.scoreModeRow}>
@@ -1123,7 +1166,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
             ))}
           </View>
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier && !addTier ? `Par times below are the selected level's. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
   );
@@ -1136,7 +1179,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
     return (
             <View style={styles.inlineScoreArea}>
               {withLabel ? <Text style={styles.stageDescription}>{stage.label}</Text> : null}
-              <WorksheetField label={tier || handicaps ? 'Raw time (seconds)' : 'Time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
+              <WorksheetField label={addTier || handicaps ? 'Raw time (seconds)' : 'Time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
               {countMisses ? <WorksheetField label="Misses (hits outside the required zone)" placeholder="0" value={misses[index] ?? ''} onChangeText={(value) => updateMisses(index, value)} /> : null}
               {standard.secondChance ? (
                 <View style={styles.scoreModeRow}>
@@ -1158,12 +1201,12 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
         <View style={styles.totalLine}><Text style={styles.totalLabel}>{Unit}s passed</Text><Text style={styles.totalValue}>{passedStages} / {stages.length}</Text></View>
         {standard.secondChance ? <View style={styles.totalLine}><Text style={styles.totalLabel}>Second chances used</Text><Text style={styles.totalValue}>{retryStrings.length ? `${retryStrings.length} (${unit}${retryStrings.length > 1 ? 's' : ''} ${retryStrings.map((index) => index + 1).join(', ')})` : 'None'}</Text></View> : null}
         {countMisses ? <View style={styles.totalLine}><Text style={styles.totalLabel}>Misses</Text><Text style={styles.totalValue}>{totalMisses}</Text></View> : null}
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>{tier ? 'Combined raw time' : handicaps ? 'Combined adjusted time' : 'Combined time'}</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>{addTier ? 'Combined raw time' : handicaps ? 'Combined adjusted time' : 'Combined time'}</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall result</Text><Text style={!complete ? styles.totalValue : overallPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : overallPassed ? 'PASS' : 'NEEDS WORK'}</Text></View>
       </Card>
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
-      {!complete && !saved ? <Text style={styles.footerHint}>{tier ? 'Enter a raw time for every string.' : handicaps ? `Enter a raw time for every ${unit}.` : `Enter a time for every ${unit}.`}</Text> : null}
+      {!complete && !saved ? <Text style={styles.footerHint}>{addTier ? 'Enter a raw time for every string.' : handicaps ? `Enter a raw time for every ${unit}.` : `Enter a time for every ${unit}.`}</Text> : null}
       <PrimaryButton disabled={!complete} label="Save standard" onPress={() => { onSave({
         drillId: drill.id,
         timeSeconds: totalTime,
@@ -1443,14 +1486,16 @@ export function SavedNote() {
   );
 }
 
-function Dropdown({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (option: string) => void }) {
+// The scorecards' drop-down list. `form`: the same list sized like the Log a result form's fields, for drills scored there
+// (BAER Standard's distance, user 2026-12-08: the distance choice should match the scorecards' Distance drop-down).
+export function Dropdown({ label, value, options, onChange, form = false }: { label: string; value: string; options: string[]; onChange: (option: string) => void; form?: boolean }) {
   const [open, setOpen] = useState(false);
   const fixed = options.length < 2;
   return (
-    <View style={styles.dropdown}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open, disabled: fixed }} disabled={fixed} onPress={() => setOpen((current) => !current)} style={[styles.input, styles.dropdownBox]}>
-        <Text style={styles.dropdownValue}>{value}</Text>
+    <View style={form ? styles.formDropdown : styles.dropdown}>
+      <Text style={form ? styles.formDropdownLabel : styles.fieldLabel}>{label}</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open, disabled: fixed }} disabled={fixed} onPress={() => setOpen((current) => !current)} style={[styles.input, styles.dropdownBox, form && styles.formDropdownBox]}>
+        <Text style={[styles.dropdownValue, form && styles.formDropdownValue]}>{value}</Text>
         {fixed ? null : <Ionicons color={colors.accent} name={open ? 'chevron-up' : 'chevron-down'} size={18} />}
       </Pressable>
       {open ? (
@@ -1505,6 +1550,11 @@ const styles = StyleSheet.create({
   dropdownRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 10 },
   dropdown: { flex: 1, gap: 5 },
   dropdownBox: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  // the form size matches Ui's Field (label, box height, corner and text size)
+  formDropdown: { gap: 7, marginBottom: 16 },
+  formDropdownLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  formDropdownBox: { borderRadius: 12, minHeight: 48, paddingHorizontal: 14 },
+  formDropdownValue: { fontSize: 16 },
   dropdownValue: { color: colors.text, fontSize: 15 },
   dropdownList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   dropdownOption: { paddingHorizontal: 11, paddingVertical: 10 },

@@ -90,6 +90,54 @@ COURSE RULES
     ],
   },
   {
+    // Cold start from the Achilles Heel Tactical card (user, 2026-12-08: "add ... the man card to cold starts"): the five-string card,
+    // titled "Man Card Drill" (the Word file's 14-stage "Rifle OWB" card is a longer version, not built). Manzano Tactical's
+    // 25-Yard C-Zone target prints the same five strings and is scaled for 5 yards (its second button; the card comes first so the
+    // source line names Achilles Heel Tactical).
+    id: 'imported-aht-man-card', name: 'Achilles Heel Man Card Drill', category: 'Speed',
+    description: 'Five one-round strings at 25 yards with pistol and rifle, ending in a rifle-to-pistol transition. Out of the C zone or over par fails.',
+    courseOfFire: `Target: the C zone of a USPSA target at 25 yards, or the printable 25-Yard C-Zone target at 5 yards.
+
+String 1:
+1. Start with the pistol at compressed ready.
+2. On the signal, fire 1 round.
+
+String 2:
+1. Start with the pistol holstered.
+2. On the signal, draw and fire 1 round.
+
+String 3:
+1. Start with the rifle at low ready (45 degrees).
+2. On the signal, fire 1 round.
+
+String 4:
+1. Start with the rifle at high ready.
+2. On the signal, fire 1 round.
+
+String 5:
+1. Start with the rifle at low or high ready.
+2. On the signal, fire 1 round with the rifle, transition to the pistol and fire 1 round.
+
+Scoring: FORMAT
+• Pass/Fail: out of the C zone or over par = fail
+• Shot cold: one attempt at each string
+
+PAR TIMES
+• String 1: 1.0 seconds
+• String 2: 1.5 seconds
+• String 3: 1.0 seconds
+• String 4: 1.0 seconds
+• String 5: 2.5 seconds`,
+    distanceYards: 25, rounds: 6, scoring: 'Pass/Fail', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 'general-target-image', extraResourceIds: ['manzano-c-zone'], source: 'Achilles Heel Tactical',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Pistol mag', rounds: 3, firearm: 'Pistol' }] },
+      { title: 'String 2', magazines: [{ label: 'Pistol mag', rounds: 2, firearm: 'Pistol' }] },
+      { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 3, firearm: 'Rifle' }] },
+      { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 2, firearm: 'Rifle' }] },
+      { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 1, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 1, firearm: 'Pistol' }] },
+    ],
+  },
+  {
     id: 'imported-ibx-cold-start', name: 'IBX Tactical Cold Start', category: 'Reload',
     description: 'A 14-round cold-start standard combining body hits, a slide-lock reload, and one-handed precision.',
     courseOfFire: `String 1:
@@ -215,6 +263,54 @@ Scoring: STANDARD
       note: '9 in the magazine plus 1 in the chamber; the reload holds at least 4.',
       magazines: [{ label: 'In gun', rounds: 10 }, { label: 'Reload', rounds: 4 }],
     }],
+  },
+  {
+    // Cold start from Manzano Tactical's Cold Standards sheet (user, 2026-12-08: "add the manzano tactical cold standards ... to cold
+    // starts"). The sheet gives each string as rounds / par / yards (3R3: 3 rounds, reload, 3 rounds) for Handgun and Rifle, each
+    // with a harder Demi God row; it names no start position or target. Par times per level: parTimeStandards (FiftyRoundWorksheet).
+    id: 'imported-manzano-cold-standards', name: 'Manzano Tactical Cold Standards', category: 'Speed',
+    description: 'Six strings at 5, 10 and 25 yards for handgun or rifle, each within its par time, with a harder Demi God level for each.',
+    courseOfFire: `String 1:
+1. Start at 5 yards.
+2. On the signal, fire 1 round.
+
+String 2:
+1. Start at 5 yards.
+2. On the signal, fire 5 rounds.
+
+String 3:
+1. Start at 10 yards.
+2. On the signal, fire 5 rounds.
+
+String 4:
+1. Start at 10 yards.
+2. On the signal, fire 3 rounds, reload and fire 3 rounds.
+
+String 5:
+1. Start at 25 yards.
+2. On the signal, fire 5 rounds.
+
+String 6:
+1. Start at 25 yards.
+2. On the signal, fire 1 round (Rifle Demi God: into the head box).
+
+Scoring: FORMAT
+• Pass/Fail: every string must be within its par time; 1 miss = fail
+
+PAR TIMES, STRINGS 1 TO 6 (SECONDS)
+• Handgun: 1.5, 2.5, 5, 7, 7, 2.5
+• Handgun Demi God: 0.85, 2, 2.5, 5, 5, 1.5
+• Rifle: 0.85, 2, 2.5, 5, 5, 1.5
+• Rifle Demi God: 0.43, 1, 1.25, 3.5, 3.5, 1.5`,
+    distanceYards: 0, rounds: 23, scoring: 'Pass/Fail', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 'manzano-cold', source: 'Manzano Tactical',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: 'String 4', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 3 }] },
+      { title: 'String 5', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: 'String 6', magazines: [{ label: 'Magazine', rounds: 1 }] },
+    ],
   },
   {
     id: 'imported-mongolian', name: 'Monsoon Tactical Mongolian Drill', category: 'Reload',
