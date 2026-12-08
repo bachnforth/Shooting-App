@@ -276,7 +276,7 @@ Scoring: • Tap Start a session below
   {
     // Brought back as a session from pp. 215-216 (Special Drills; the undated pages hold the same text) (user, 2026-12-06)
     id: 'skill-measurement-drill', name: 'Measurement Drill', category: 'Accuracy', skillArea: 'Recoil Control',
-    description: 'Learn how much energy it takes to return your pistol to the point of aim after a shot. Developed by Hwansik Kim.',
+    description: 'Learn how much energy it takes to return your pistol to the point of aim after a shot. Five yards is a good distance. Developed by Hwansik Kim.',
     courseOfFire: `String 1 - Measure:
 1. Grip the pistol properly.
 2. Fire 1 carefully aimed shot at the very center of the A zone.

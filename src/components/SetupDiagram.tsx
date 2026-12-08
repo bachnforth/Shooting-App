@@ -29,6 +29,8 @@ const line = (x: number, y: number, length: number, angle = 0, label?: string): 
 const guide = (x: number, y: number, length: number): DiagramElement => ({ kind: 'guide', x, y, length });
 const text = (x: number, y: number, label: string): DiagramElement => ({ kind: 'text', x, y, label });
 
+// Setup drawings only for entries with more than one target (user, 2026-12-07 for the Drills; 2026-12-08 for the whole app: "remove the
+// sketches for anything that only use a single target"). A one-target entry says its target in a "Target:" line instead.
 const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note?: string }> = {
   'skill-transition-entry-exit': {
     asset: require('../../assets/ui/skill-transition-exit-entry-setup.png'),
@@ -43,30 +45,10 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.158,
     note: 'Place the 15-yard target so no shot at one target can pass through into another.',
   },
-  'skill-practical-accuracy': {
-    asset: require('../../assets/ui/skill-practical-accuracy-setup.png'),
-    aspectRatio: 1.158,
-  },
-  'skill-doubles': {
-    asset: require('../../assets/ui/skill-doubles-setup.png'),
-    aspectRatio: 1.65,
-  },
-  'skill-sight-tracking': {
-    asset: require('../../assets/ui/skill-sight-tracking-setup.png'),
-    aspectRatio: 1.65,
-  },
-  'skill-trigger-control-speed': {
-    asset: require('../../assets/ui/skill-trigger-control-speed-setup.png'),
-    aspectRatio: 1.65,
-  },
   'skill-moving-targets': {
     asset: require('../../assets/ui/skill-moving-targets-setup.png'),
     aspectRatio: 1.435,
     note: 'An example. Use whatever props and activated targets you have: swingers, drop turners, max traps, windmills or others.',
-  },
-  'skill-group-shooting': {
-    asset: require('../../assets/ui/skill-group-shooting-setup.png'),
-    aspectRatio: 0.767,
   },
   'skill-single-handed': {
     asset: require('../../assets/ui/skill-single-handed-setup.png'),
@@ -89,7 +71,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'skill-go-stop': { asset: require('../../assets/ui/skill-go-stop-setup.png'), aspectRatio: 1.913, note: 'An example. Mark several shooting positions with cones, each with its own target.' },
   // Spot to Spot's sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 101), so it shows the same drawing
   'skill-spot-to-spot': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example. Use whatever targets you are training on.' },
-  'skill-measurement-drill': { asset: require('../../assets/ui/skill-measurement-drill-setup.png'), aspectRatio: 1.65 },
   'skill-bar-hop': { asset: require('../../assets/ui/skill-bar-hop-setup.png'), aspectRatio: 1.222, note: 'The stick only makes you move; it is not a fault line.' },
   'skill-mock-stage': { asset: require('../../assets/ui/skill-mock-stage-setup.png'), aspectRatio: 1.833, note: "An example, in this order: T1 to T4 from position 1, T3 to T6 from position 2, T2 and T3 from position 3. A target can be shot from more than one position." },
   // Target Transitions' sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 97)
@@ -114,14 +95,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     asset: require('../../assets/ui/skill-track-a-zone-setup.png'),
     aspectRatio: 1.32,
     note: 'Use opaque vision barriers. There are no fault lines, and you should not have to lean.',
-  },
-  'imported-wilson-5x5': {
-    asset: require('../../assets/ui/wilson-5x5-setup.png'),
-    aspectRatio: 0.742,
-  },
-  'imported-p1t-elite': {
-    asset: require('../../assets/ui/p1t-elite-standards-setup.png'),
-    aspectRatio: 0.978,
   },
   'imported-raven-wing': {
     asset: require('../../assets/ui/raven-wing-limited-setup.png'),
@@ -382,20 +355,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'uspsa-classifier-25-02': {
     asset: require('../../assets/ui/uspsa-25-02-setup.png'),
     aspectRatio: 0.34,
-  },
-  'imported-norstar-tier-one': {
-    asset: require('../../assets/ui/norstar-tier-one-setup.png'),
-    aspectRatio: 0.504,
-    note: 'A4 and A6 are standard international paper sizes. A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size. Both are used upright (portrait).',
-  },
-  'imported-candle-challenge': {
-    asset: require('../../assets/ui/candle-challenge-setup.png'),
-    aspectRatio: 0.504,
-    note: 'A4, A5 and A6 are standard international paper sizes, all used upright (portrait). A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A5 is 5.8 × 8.3 inches (148 × 210 mm), half an A4 sheet. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size.',
-  },
-  'imported-j3-standard': {
-    asset: require('../../assets/ui/j3-pistol-standards-setup.png'),
-    aspectRatio: 0.978,
   },
   'imported-ap-standards': {
     asset: require('../../assets/ui/ap-standards-setup.png'),
