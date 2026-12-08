@@ -62,6 +62,46 @@ const rightHanded: Record<HitDirection, Advice> = {
   },
 };
 
+// What the book says a trend leaving the main group usually means (user, 2026-12-08: put "the book's meaning beside each oval"), for a
+// right-handed shooter (mirrored for a left-handed one, like the advice above). From the correction pictures and Corrections sections;
+// see BOOK_NOTES.md section 3. short: the line beside the oval; meaning and tryThis: the tile.
+export type BookReading = { short: string; meaning: string; tryThis: string[]; pages: string };
+const bookReadings: Partial<Record<HitDirection, BookReading>> = {
+  'low-left': {
+    short: 'usually the firing hand pushing the gun as it fires', pages: 'pp. 82, 88, 148, 150-151',
+    meaning: 'The firing hand moves the gun as the shot breaks, pushing down into the recoil you expect.',
+    tryThis: ['Hold the firing hand still and press the trigger straight back.', 'Isolate the trigger finger. More attention on the sights will not help.', 'Notice how the gun feels in your hands. Once you feel the push, you stop doing it.'],
+  },
+  high: {
+    short: 'usually too little support-hand pressure, or your eyes on the sights', pages: 'pp. 88, 92, 150-151',
+    meaning: 'Too little support-hand pressure, or your eyes moved off the target onto the sights.',
+    tryThis: ['Grip harder with the support hand.', 'Keep your eyes on a coin-sized spot on the target. When they go to the sights, the hits climb.'],
+  },
+};
+
+// low left and high right together: the book's "quite common" Level 2 target (p. 92)
+export const gripChangedReading: BookReading = {
+  short: 'together, usually your grip changing as you shoot', pages: 'p. 92',
+  meaning: 'Your grip changes during the string: you push on the gun as it fires and let the support-hand pressure go. The book calls this a quite common target at Level 2.',
+  tryThis: ['Set your grip before the signal and hold the same pressure through the whole string.'],
+};
+
+// a direction the book has no picture for: its general advice for hits leaning one way (p. 150)
+export const otherDirectionNote = 'The book has no picture for this direction. For hits leaning one way it suggests small changes to grip pressure and to where the trigger finger sits: experiment to find what works (p. 150).';
+
+// the book's rule for reading hits (pp. 89, 152)
+export const readingNote = 'Flyers will happen: judge by where most hits go, and compare the pattern with how your hands felt as each shot broke (pp. 89, 152).';
+
+export function bookReading(direction: HitDirection, hand: ShootingHand) {
+  return bookReadings[hand === 'Left' ? mirrored[direction] : direction];
+}
+
+// low left and high right (high left and low right for a left-handed shooter) both present
+export function gripChanged(directions: HitDirection[], hand: ShootingHand) {
+  const own = directions.map((direction) => (hand === 'Left' ? mirrored[direction] : direction));
+  return own.includes('low-left') && own.includes('high-right');
+}
+
 export const hitAdviceNote = 'A pattern is a clue, not proof. If you saw the sights where the hit landed, check your aiming before your trigger.';
 
 export function hitAdvice(direction: HitDirection, hand: ShootingHand): Advice {

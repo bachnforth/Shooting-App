@@ -1053,7 +1053,7 @@ function DrillDetail({
               {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their
                   Hit patterns and Common mistakes stay */}
               {sessionConfig ? null : <ProgressTrend drill={drill} sessions={history} />}
-              <HitPatternTrend sessions={history} />
+              <HitPatternTrend drill={drill} sessions={history} />
               <SkillFaultTrend drill={drill} sessions={history} />
             </>
           ) : (

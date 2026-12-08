@@ -1,6 +1,9 @@
 // Skills (user, 2026-11-27): fundamentals drills are logged as a session of several reps. Each rep is either clean or marked with the
 // mistakes the shooter saw; the app counts them and shows the book's correction for the most common one. The mistakes and coaching are
 // written in our own words from Practical Shooting Training (Stoeger & Park); page photos in assets/resources/Practical Shooting Training/.
+import type { SkillRep } from '../types';
+import { HitStandard, meetsStandard } from './hitStandards';
+import { zoneWithNoShoot } from './uspsaTarget';
 
 export type SkillFault = {
   id: string;
@@ -34,6 +37,26 @@ export type SkillSessionConfig = {
 
 // A rep's result: the shooter's Clean / Not clean call, or, for reps saved before that switch existed, no mistake picked.
 export const repIsClean = (rep: { clean?: boolean; faults: string[] }) => rep.clean ?? rep.faults.length === 0;
+
+// the targets whose hits can be tapped for a rep of this type
+export const tapTargetsFor = (config: SkillSessionConfig, variant?: string): SkillTapTarget[] =>
+  config.variants?.find((item) => item.name === variant)?.targets ?? config.targets ?? [];
+
+// a rep's hits on the target, no-shoot hits left out (they are not hits on the target), and the rounds the rep should have
+export function repTapsOf(config: SkillSessionConfig, rep: SkillRep) {
+  const targets = tapTargetsFor(config, rep.variant);
+  const taps = (rep.hits ?? []).flatMap((hit) => {
+    const noShoot = targets.find((target) => target.name === hit.target)?.noShoot;
+    return hit.taps.filter((tap) => zoneWithNoShoot(tap, noShoot) !== 'ns');
+  });
+  return { taps, rounds: targets.reduce((sum, target) => sum + target.rounds, 0) };
+}
+
+// whether a rep met the hit standard for its distance: true, false, or undefined when not every round was tapped
+export const repMeetsStandard = (config: SkillSessionConfig, rep: SkillRep, standard: HitStandard) => {
+  const { taps, rounds } = repTapsOf(config, rep);
+  return meetsStandard(standard, taps, rounds);
+};
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98

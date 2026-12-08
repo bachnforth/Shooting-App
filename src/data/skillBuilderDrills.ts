@@ -1,3 +1,4 @@
+import { hitStandardDistances } from './hitStandards';
 import { Drill } from '../types';
 
 const source = 'Practical Shooting Training (Ben Stoeger & Joel Park)';
@@ -78,6 +79,8 @@ Scoring: • Tap Start a session below
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 25, rounds: 5, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    // shot at a distance you choose, with a hit standard for each (src/data/hitStandards.ts; user, 2026-12-08)
+    distanceChoices: hitStandardDistances,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 5 }], note: 'As many rounds as you like; a group of at least 5 is a good test of consistency.' }],
   },
   {
@@ -102,9 +105,11 @@ Scoring: • Tap Train Strong hand or Train Weak hand below to start a session
     ],
   },
   {
-    // Rebuilt as a session from pp. 87-89 (2026-12-06); the goal was wrongly "under 3 seconds" (the book: under four seconds)
+    // Rebuilt as a session from pp. 87-89 (2026-12-06); the goal was wrongly "under 3 seconds" (the book: under four seconds).
+    // "Push ... to the point of failure": the user's addition (2026-12-08), in line with the book (p. 151: always ask whether you could
+    // have shot sooner; p. 164: push yourself faster until mistakes show, then correct them)
     id: 'skill-practical-accuracy', name: 'Practical Accuracy', category: 'Accuracy', skillArea: 'Accuracy',
-    description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. Goal: all A\'s at 15 yards, consistently, in under four seconds for B class or under three seconds for Master and Grandmaster.',
+    description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. Goal: all A\'s at 15 yards, consistently, in under four seconds for B class or under three seconds for Master and Grandmaster. Push the pace to the point of failure, so you can see where your shooting fundamentals break down.',
     courseOfFire: `String 1:
 1. Start with the handgun holstered.
 2. On the signal, draw and fire 6 rounds at the center of the A zone.
@@ -114,12 +119,15 @@ Scoring: • Tap Start a session below; six reps at a time is recommended
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 15, rounds: 6, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    // shot at a distance you choose, with a hit standard for each (src/data/hitStandards.ts; user, 2026-12-08)
+    distanceChoices: hitStandardDistances,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
   {
-    // New from pp. 91-93 (2026-12-06); Recoil Control (user, 2026-12-05: "Doubles and Bill Drills are perfect for training recoil control")
+    // New from pp. 91-93 (2026-12-06); Recoil Control (user, 2026-12-05: "Doubles and Bill Drills are perfect for training recoil control").
+    // The push-to-failure sentence: the user's addition (2026-12-08), as on Practical Accuracy
     id: 'skill-doubles', name: 'Doubles', category: 'Speed', skillArea: 'Recoil Control',
-    description: 'Refine your grip and marksmanship, and learn predictive shooting. Goal for B class: hold the A zone at 7 yards at a practical pace, with splits under 0.25 seconds. For Master and Grandmaster: hold it while firing as fast as you can press the trigger, and shoot at a predictive pace out to 15 yards.',
+    description: 'Refine your grip and marksmanship, and learn predictive shooting. Goal for B class: hold the A zone at 7 yards at a practical pace, with splits under 0.25 seconds. For Master and Grandmaster: hold it while firing as fast as you can press the trigger, and shoot at a predictive pace out to 15 yards. Push the pace to the point of failure, so you can see where your shooting fundamentals break down.',
     courseOfFire: `String 1:
 1. On the signal, fire 4 pairs at the target, each pair as fast as you can press the trigger.
 2. Let the gun settle completely from recoil before each new pair.
@@ -129,6 +137,8 @@ Scoring: • Tap Start a session below; run several reps
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
 • Tap Get coaching for advice based on the session's reps`,
     distanceYards: 7, rounds: 8, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    // shot at a distance you choose, with a hit standard for each (src/data/hitStandards.ts; user, 2026-12-08)
+    distanceChoices: hitStandardDistances,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
   },
   {

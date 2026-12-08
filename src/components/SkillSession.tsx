@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { repIsClean, SkillFault, SkillSessionConfig, skillSessionConfigs, SkillTapTarget } from '../data/skillSessions';
-import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
+import { repIsClean, repMeetsStandard, repTapsOf, SkillFault, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
+import { HitStandard, hitStandardFor, standardWords } from '../data/hitStandards';
+import { countTapZones, Tap } from '../data/uspsaTarget';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
 import { TAP_HOLD_HINT, TargetPhotoField, TargetTapPad } from './HitPatterns';
@@ -32,10 +33,6 @@ const NO_MISTAKE = 'No mistake selected';
 
 const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
 
-// the targets whose hits can be tapped for a rep of this type
-const tapTargetsFor = (config: SkillSessionConfig, variant?: string): SkillTapTarget[] =>
-  config.variants?.find((item) => item.name === variant)?.targets ?? config.targets ?? [];
-
 // a rep's tapped hits in one line ("Hits A 4 · C 1 · NS 1"), zeros left out
 function hitsLine(config: SkillSessionConfig, rep: SkillRep) {
   if (!rep.hits?.length) return '';
@@ -47,6 +44,13 @@ function hitsLine(config: SkillSessionConfig, rep: SkillRep) {
   });
   const parts = (['a', 'c', 'd', 'm', 'ns'] as const).filter((key) => total[key]).map((key) => `${key.toUpperCase()} ${total[key]}`);
   return parts.length ? ` · Hits ${parts.join(' · ')}` : '';
+}
+
+// " · Standard: Pass" / " · Standard: Fail" in a rep's line, written like a standard's Result PASS / FAIL
+function standardLine(config: SkillSessionConfig, rep: SkillRep, standard?: HitStandard) {
+  if (!standard) return '';
+  const met = repMeetsStandard(config, rep, standard);
+  return met === undefined ? '' : ` · Standard: ${met ? 'Pass' : 'Fail'}`;
 }
 
 function Coaching({ label, lines, count, of }: { label: string; lines: string[]; count: number; of: number }) {
@@ -85,6 +89,9 @@ export function SkillSessionModal({ drill, variant, onClose, onSave }: { drill: 
 // trains (from its Train button); without it the rep type is chosen per rep.
 export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill; lockedVariant?: string; onSave: (session: NewSession) => void }) {
   const config = skillSessionConfigs[drill.id]!;
+  // the distance shot from, on drills with a hit standard per distance: the shared Distance drop-down, first on the form, as on Score
+  // a run (user, 2026-12-08: "Build 1, 2 and 3")
+  const [distance, setDistance] = useState(drill.distanceChoices?.[0]);
   const [variant, setVariant] = useState(lockedVariant ?? config.variants?.[0]?.name);
   const [result, setResult] = useState<'clean' | 'not'>();
   const [picked, setPicked] = useState<string[]>([]);
@@ -97,7 +104,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   const [notes, setNotes] = useState('');
   // coaching is shown only when asked for (user, 2026-11-27), for the reps logged so far; a new rep hides it again
   const [showCoaching, setShowCoaching] = useState(false);
-  useEffect(() => { setReps([]); setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); }, [drill.id]);
+  useEffect(() => { setDistance(drill.distanceChoices?.[0]); setReps([]); setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); }, [drill.id]);
 
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const timedVariant = config.variants?.find((item) => item.timed)?.name;
@@ -107,6 +114,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   const clean = reps.filter(repIsClean).length;
   const counts = useMemo(() => countFaults(config, reps), [config, reps]);
   const unexplained = unexplainedCount(config, reps);
+  const standard = hitStandardFor(drill.id, distance);
 
   const chooseVariant = (name: string) => { setVariant(name); setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); };
   const chooseResult = (value: 'clean' | 'not') => { setResult(value); if (value === 'clean') setPicked([]); };
@@ -123,12 +131,9 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
     const times = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
     // every tapped hit of the session on one target, for Hit patterns on the drill page (no-shoot hits left out: they are not
     // hits on the target)
-    const tapHits = reps.flatMap((rep) => (rep.hits ?? []).flatMap((hit) => {
-      const noShoot = tapTargetsFor(config, rep.variant).find((target) => target.name === hit.target)?.noShoot;
-      return hit.taps.filter((tap) => zoneWithNoShoot(tap, noShoot) !== 'ns');
-    }));
+    const tapHits = reps.flatMap((rep) => repTapsOf(config, rep).taps);
     onSave({
-      drillId: drill.id, hits: clean, shots: reps.length, penalties: 0, firearm: '', notes,
+      drillId: drill.id, hits: clean, shots: reps.length, penalties: 0, firearm: '', notes, ...(drill.distanceChoices && distance ? { distance } : {}),
       timeSeconds: average(times), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
     });
     // the session page then closes and the drill page shows "Saved" (user, 2026-12-05: Save returns to the drill page)
@@ -137,6 +142,8 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
   return (
     <View style={styles.wrap}>
       <Card style={styles.card}>
+        {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
+        {standard ? <Text style={styles.muted}>Standard at {distance}: {standardWords(standard)}. Tap every hit of a rep to see whether it passed.</Text> : null}
         <Text style={styles.muted}>Mark each rep Clean or Not clean.</Text>
         {config.variants && !lockedVariant ? (
           <Dropdown label="Part" value={variant ?? config.variants[0]!.name} options={config.variants.map((item) => item.name)} onChange={chooseVariant} />
@@ -188,7 +195,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
             <Text style={styles.summaryLine}>{reps.length} {reps.length === 1 ? 'rep' : 'reps'} · {clean} clean ({Math.round((clean / reps.length) * 100)}%)</Text>
             {reps.map((rep, index) => (
               <Text key={index} style={styles.repLine}>
-                {index + 1}. {rep.variant ? `${rep.variant} · ` : ''}{rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}{repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}{hitsLine(config, rep)}
+                {index + 1}. {rep.variant ? `${rep.variant} · ` : ''}{rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}{repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}{hitsLine(config, rep)}{standardLine(config, rep, standard)}
               </Text>
             ))}
           </View>

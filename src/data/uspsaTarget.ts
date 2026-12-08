@@ -69,15 +69,23 @@ const headBottom = Math.max(...targetZones.head.map((p) => p[1]!));
 // Where the hits outside the A zones went, as seen on the target: each one is placed in one of eight directions from the A zone it
 // was aimed at (the head's for hits at head height, else the body's). A direction counts when it holds at least a third of those hits;
 // four or more hits with none reaching two in five are "scattered".
+export const directionAngles = { right: 0, 'high-right': 45, high: 90, 'high-left': 135, left: 180, 'low-left': 225, low: 270, 'low-right': 315 } as const;
+export type HitHeading = keyof typeof directionAngles;
+
+// One hit's direction from the A zone it was aimed at (the head's for hits at head height, else the body's), and that zone's middle.
+export function directionOf(tap: Tap): { from: Tap; direction: HitHeading } {
+  const from = tap.y < headBottom ? headCenter : bodyCenter;
+  const angle = (Math.atan2(from.y - tap.y, tap.x - from.x) * 180) / Math.PI; // 0 = right, 90 = up
+  const sector = Math.round(((angle + 360) % 360) / 45) % 8;
+  return { from, direction: (Object.keys(directionAngles) as HitHeading[])[sector]! };
+}
+
 export function patternOf(taps: Tap[]): HitDirection[] {
   const off = taps.filter((tap) => zoneOf(tap) !== 'a');
   if (!off.length) return [];
   const counts = new Map<HitDirection, number>();
   off.forEach((tap) => {
-    const c = tap.y < headBottom ? headCenter : bodyCenter;
-    const angle = (Math.atan2(c.y - tap.y, tap.x - c.x) * 180) / Math.PI; // 0 = right, 90 = up
-    const sector = Math.round(((angle + 360) % 360) / 45) % 8;
-    const direction = (['right', 'high-right', 'high', 'high-left', 'left', 'low-left', 'low', 'low-right'] as const)[sector]!;
+    const { direction } = directionOf(tap);
     counts.set(direction, (counts.get(direction) ?? 0) + 1);
   });
   const top = Math.max(...counts.values());
