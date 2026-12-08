@@ -6,6 +6,15 @@
 > (fetch it; `main` matches it up to v419). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
 > Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 419).
 
+## Since this note (2026-12-08, live copy v420)
+
+- Work moved to branch `claude/chuting-depot-qc-approval-vohqm4` (it holds everything above; `main` matches it).
+- Approved and published: Drills headings (Printable targets, Cold starts, Hit-factor drills) and a Search box on every Train list;
+  the Resource library grouped like Train (Rules, Drills, Standards, Assessments, Zeroing targets, Other drills and targets) with
+  "For <entry>" on each file; the USPSA rulebook in Resources; the PDF viewer draws only the pages near the view (log 2026-12-08).
+- Next: Bill / Reload / Bill was presented (no change needed); waiting for "Bill / Reload / Bill approved".
+- Later, one at a time: the 17 files under "Other drills and targets" (build each as an entry or remove it).
+
 ## How to work
 
 - Rules: `.claude/skills/chuting-depot-qc/SKILL.md` (uniformity first; one item at a time; never guess numbers; flag interpretations).
