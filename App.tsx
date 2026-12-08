@@ -1405,8 +1405,8 @@ function TabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab) => voi
   );
 }
 
-// Resources arranged like Train (proposal, 2026-12-08): each file under the section of the entry that uses it, named "For <entry>";
-// zeroing targets and files with no entry in the app after them. Classifier briefs stay on their classifier pages.
+// Resources arranged like Train (user approved, 2026-12-08): the rulebook first, then each file under the section of the entry that
+// uses it, named "For <entry>"; zeroing targets and files with no entry in the app after them. Classifier briefs stay on their classifier pages.
 function ResourceLibrary({ resources, drills }: { resources: TrainingResource[]; drills: Drill[] }) {
   const [search, setSearch] = useState('');
   const query = squash(search);
@@ -1417,8 +1417,9 @@ function ResourceLibrary({ resources, drills }: { resources: TrainingResource[];
   const items = resources.map((resource) => {
     const users = drills.filter((drill) => drill.resourceId === resource.id || drill.extraResourceIds?.includes(resource.id));
     const first = users[0];
-    const group = first && sectionOf[first.collection] ? sectionOf[first.collection]!
-      : resource.id.startsWith('zero-') ? { label: 'Zeroing targets', order: 3 } : { label: 'Other drills and targets', order: 4 };
+    const group = resource.kind === 'Rules' ? { label: 'Rules', order: -1 }
+      : first && sectionOf[first.collection] ? sectionOf[first.collection]!
+        : resource.id.startsWith('zero-') ? { label: 'Zeroing targets', order: 3 } : { label: 'Other drills and targets', order: 4 };
     const subtitle = users.length ? `For ${users.map((drill) => drill.name).join(' and ')}` : resource.publisher;
     return { resource, group, subtitle, order: first ? drillOrder(first) : 0 };
   }).filter(({ resource, subtitle }) => !query || squash(`${resource.title} ${resource.publisher} ${subtitle}`).includes(query));

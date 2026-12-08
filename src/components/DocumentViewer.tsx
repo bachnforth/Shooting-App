@@ -6,7 +6,7 @@
 // PDFs are drawn with pdf.js, a free PDF-drawing library from Mozilla (user approved adding it, 2026-12-06): the iPhone's own
 // display showed only page 1, too large for the screen. pdf.js is not part of the app's code bundle; pwa/finish-build.mjs copies
 // it into the build's pdfjs/ folder and it is loaded the first time a PDF opens. If it cannot load, the phone's own display is used.
-import { createElement, useEffect, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { colors } from '../theme';
@@ -72,64 +72,121 @@ function loadPdfJs(): Promise<PdfJs> {
   return pdfJsLoading;
 }
 
-// Draws each page as a picture three times the screen width (sharp when zoomed), one page at a time so phones don't run out of memory.
-async function drawPages(uri: string, screenWidth: number, onCount: (total: number) => void, onPage: (picture: string) => void, stopped: () => boolean) {
-  const lib = await loadPdfJs();
-  const doc = await lib.getDocument({ url: uri, isEvalSupported: false, standardFontDataUrl: libraryFile('standard_fonts/') }).promise;
-  const canvas = document.createElement('canvas');
-  try {
-    onCount(doc.numPages);
-    for (let n = 1; n <= doc.numPages && !stopped(); n += 1) {
-      const page = await doc.getPage(n);
-      const viewport = page.getViewport({ scale: Math.min(screenWidth * 3, 2000) / page.getViewport({ scale: 1 }).width });
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('no canvas');
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: context, viewport }).promise;
-      page.cleanup();
-      const picture = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.9));
-      if (picture && !stopped()) onPage(URL.createObjectURL(picture));
-    }
-  } finally {
-    canvas.width = 0;
-    canvas.height = 0;
-    doc.destroy();
+// Draws one page as a picture three times the screen width (sharp when zoomed).
+async function drawPage(doc: PdfDocument, n: number, screenWidth: number, canvas: HTMLCanvasElement) {
+  const page = await doc.getPage(n);
+  const viewport = page.getViewport({ scale: Math.min(screenWidth * 3, 2000) / page.getViewport({ scale: 1 }).width });
+  canvas.width = Math.floor(viewport.width);
+  canvas.height = Math.floor(viewport.height);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('no canvas');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: context, viewport }).promise;
+  page.cleanup();
+  const picture = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.9));
+  return picture ? URL.createObjectURL(picture) : undefined;
+}
+
+// the box the PDF scrolls in (the viewer's ScrollView), so pages are drawn by their distance from what is on screen
+function scrollParent(node: HTMLElement): HTMLElement | null {
+  for (let el = node.parentElement; el; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el);
+    if (overflowY === 'auto' || overflowY === 'scroll') return el;
   }
+  return null;
+}
+
+type Draw = (n: number, wanted: () => boolean) => Promise<string | undefined>;
+
+// One page: a white box of the page's shape, drawn when it comes within about a screen and a half of the view and let go
+// again when it is five screens away, so a long file (the 127-page rulebook, 2026-12-08) never holds every page in memory.
+function PdfPageSlot({ n, ratio, title, draw }: { n: number; ratio: number; title: string; draw: Draw }) {
+  const [node, setNode] = useState<HTMLDivElement | null>(null);
+  const [picture, setPicture] = useState<string>();
+  useEffect(() => {
+    if (!node) return undefined;
+    const root = scrollParent(node);
+    let alive = true;
+    let wanted = false;
+    let current: string | undefined;
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting || wanted) return;
+      wanted = true;
+      draw(n, () => alive && wanted).then((url) => {
+        if (!url) { wanted = false; return; }
+        if (!alive || !wanted) { URL.revokeObjectURL(url); return; }
+        current = url;
+        setPicture(url);
+      });
+    }, { root, rootMargin: '150% 0px' });
+    const far = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) return;
+      wanted = false;
+      if (current) { URL.revokeObjectURL(current); current = undefined; setPicture(undefined); }
+    }, { root, rootMargin: '500% 0px' });
+    near.observe(node);
+    far.observe(node);
+    return () => { alive = false; near.disconnect(); far.disconnect(); if (current) URL.revokeObjectURL(current); };
+  }, [node]);
+  return (
+    <View style={styles.page}>
+      {createElement('div', { ref: setNode, style: { aspectRatio: `1 / ${ratio}`, background: '#ffffff', width: '100%' } },
+        picture ? createElement('img', { src: picture, alt: `${title}, page ${n}`, style: { display: 'block', width: '100%' } }) : null)}
+    </View>
+  );
 }
 
 function PdfPages({ uri, title, width, fallbackHeight }: { uri: string; title: string; width: number; fallbackHeight: number }) {
-  const [total, setTotal] = useState<number>();
-  const [pages, setPages] = useState<string[]>([]);
+  const [pdf, setPdf] = useState<{ doc: PdfDocument; ratios: number[] }>();
   const [failed, setFailed] = useState(false);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const canvas = useRef<HTMLCanvasElement>(undefined);
+  const screenWidth = useRef(width); // the first width is kept: a later width change keeps the pages already drawn
   useEffect(() => {
     let stopped = false;
-    const made: string[] = [];
-    drawPages(uri, width, setTotal, (picture) => { made.push(picture); setPages([...made]); }, () => stopped)
-      .catch(() => { if (!stopped) setFailed(true); });
-    return () => { stopped = true; made.forEach((picture) => URL.revokeObjectURL(picture)); };
-  }, [uri]); // drawn once per file; a later width change keeps the pictures already made
+    let doc: PdfDocument | undefined;
+    (async () => {
+      const lib = await loadPdfJs();
+      doc = await lib.getDocument({ url: uri, isEvalSupported: false, standardFontDataUrl: libraryFile('standard_fonts/') }).promise;
+      const ratios: number[] = [];
+      for (let n = 1; n <= doc.numPages && !stopped; n += 1) {
+        const page = await doc.getPage(n);
+        const size = page.getViewport({ scale: 1 });
+        ratios.push(size.height / size.width);
+      }
+      if (!stopped) setPdf({ doc, ratios });
+    })().catch(() => { if (!stopped) setFailed(true); });
+    return () => {
+      stopped = true;
+      doc?.destroy();
+      if (canvas.current) { canvas.current.width = 0; canvas.current.height = 0; }
+    };
+  }, [uri]);
 
-  if (failed && pages.length === 0) {
+  // one page is drawn at a time, in the order they come near the view; a page scrolled past before its turn is skipped
+  const draw: Draw = (n, wanted) => {
+    const job = queue.current.then(async () => {
+      if (!pdf || !wanted()) return undefined;
+      canvas.current ??= document.createElement('canvas');
+      return drawPage(pdf.doc, n, screenWidth.current, canvas.current);
+    }).catch(() => undefined);
+    queue.current = job;
+    return job;
+  };
+
+  if (failed) {
     return (
       <View style={[styles.frame, { height: fallbackHeight }]}>
         {createElement('iframe', { src: uri, title, style: { border: 0, height: '100%', width: '100%', background: '#ffffff' } })}
       </View>
     );
   }
-  const status = total === undefined ? 'Loading…'
-    : pages.length < total && !failed ? `Loading page ${pages.length + 1} of ${total}…`
-      : `${total} ${total === 1 ? 'page' : 'pages'}. Pinch to zoom.`;
+  const total = pdf?.ratios.length;
   return (
     <View style={styles.pages}>
-      <Text style={styles.status}>{status}</Text>
-      {pages.map((picture, index) => (
-        <View key={picture} style={styles.page}>
-          {createElement('img', { src: picture, alt: `${title}, page ${index + 1}`, style: { display: 'block', width: '100%' } })}
-        </View>
-      ))}
+      <Text style={styles.status}>{total === undefined ? 'Loading…' : `${total} ${total === 1 ? 'page' : 'pages'}. Pinch to zoom.`}</Text>
+      {pdf?.ratios.map((ratio, index) => <PdfPageSlot key={index} n={index + 1} ratio={ratio} title={title} draw={draw} />)}
     </View>
   );
 }

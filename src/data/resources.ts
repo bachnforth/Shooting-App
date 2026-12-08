@@ -1,6 +1,8 @@
 import { TrainingResource } from '../types';
 
 export const trainingResources: TrainingResource[] = [
+  // the rulebook the app quotes for penalties and scoring (user, 2026-12-08: "Can you add the rule book to resources?")
+  { id: 'uspsa-rules', title: 'USPSA Competition Rules (September 2026)', publisher: 'USPSA', kind: 'Rules', fileType: 'PDF', asset: require('../../assets/resources/USPSA/USPSA-Competition-Rules-2026-09.pdf') },
   // Chuting Depot printable scoring zones (user, 2026-11-30), made by tools/printables/scoring_zones.py; true size on US Letter
   { id: 'cd-3x5-card', title: 'Chuting Depot 3×5 Card', publisher: 'Chuting Depot', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Chuting Depot/Chuting Depot 3x5 Card.pdf') },
   { id: 'cd-4x4-head-zone', title: 'Chuting Depot 4×4 Head Zone', publisher: 'Chuting Depot', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Chuting Depot/Chuting Depot 4x4 Head Zone.pdf') },

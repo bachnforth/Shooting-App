@@ -91,7 +91,7 @@ export type TrainingResource = {
   id: string;
   title: string;
   publisher: string;
-  kind: 'Drill' | 'Standard' | 'Target' | 'Packet' | 'Scorecard';
+  kind: 'Drill' | 'Standard' | 'Target' | 'Packet' | 'Scorecard' | 'Rules';
   fileType: 'PDF' | 'DOCX' | 'XLSX' | 'PNG';
   asset: number;
   // a picture of the first page, shown above the button on drill pages (width / height in previewAspect)
