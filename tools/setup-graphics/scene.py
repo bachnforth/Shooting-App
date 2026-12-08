@@ -10,11 +10,12 @@ from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
 import glob, math, sys
 sys.path.insert(0, 'tools/setup-graphics')
 from angled import cover_sprite
+from cardboard import tint
 W = 660; SH = -0.17; DEP = 0.8; ZS = 0.75
 fb = [p for p in glob.glob('/usr/share/fonts/**/*.ttf', recursive=True) if 'Bold' in p and 'LiberationSans-' in p][0]
 F = lambda n: ImageFont.truetype(fb, n)
 amber = (246, 173, 40); light = (222, 224, 218); gray = (150, 152, 146); line = (125, 135, 130)
-tg = Image.open('assets/ui/uspsa-target-trex-standard.png').crop((14, 10, 139, 217))
+tg = Image.open('assets/ui/uspsa-target-trex-standard.png').crop((14, 10, 139, 217))   # cardboard brown since 2026-12-08 (cardboard.py)
 cov_right = cover_sprite(tg); cov_low = cover_sprite(tg, 'low')
 # ---- target art helpers (hard covers and the upside-down T5 are built from the brief's own pictures) ----
 # The sprite is the app's stylized target: a light cardboard "face" (head box on top, octagon body) on a dark holder
@@ -239,9 +240,10 @@ def make_classic_sprite(white=False, cover=None):
         d.polygon(outer, fill=(240, 240, 234, 255), outline=(34, 36, 32, 255))
         line_col = (196, 198, 190, 255)
     else:
-        d.polygon(outer, fill=(68, 69, 62, 255), outline=(20, 24, 20, 255))      # D zone (dark border, as on the metric art)
-        d.polygon(czone, fill=(148, 146, 139, 255))                               # C zone (light face)
-        line_col = (104, 102, 95, 255)
+        # cardboard brown like the metric art (user, 2026-12-08), each gray's lightness kept (cardboard.py)
+        d.polygon(outer, fill=tint((68, 69, 62, 255)), outline=(20, 24, 20, 255))  # D zone (dark border, as on the metric art)
+        d.polygon(czone, fill=tint((148, 146, 139, 255)))                           # C zone (light face)
+        line_col = tint((104, 102, 95, 255))
     pts = azone + [azone[0]]                                                       # A zone: a dotted perforation line
     for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
         n = max(1, int(math.hypot(x2 - x1, y2 - y1) // 3))

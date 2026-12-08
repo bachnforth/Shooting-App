@@ -176,7 +176,7 @@ Visual requirements:
 - For every USPSA/IPSC setup, reuse the shared target-and-stand artwork in `assets/ui/uspsa-target-trex-standard.png`. This asset is extracted from the approved T.REX assessment graphics. Do not redraw or approximate the USPSA silhouette when this asset can be placed directly.
 - Add only course-specific overlays to the shared target, such as a 4×4-inch P1T head-box zone or a 3×5-inch J3 zone. Preserve the underlying target proportions, layered cardboard, stand, edge highlights, and shading.
 - Dark green-black textured background matching the app.
-- Gray USPSA/IPSC target stands with restrained light edge highlights.
+- Cardboard-brown USPSA/IPSC targets (since 2026-12-08; `tools/setup-graphics/cardboard.py`) on gray stands with restrained light edge highlights.
 - Amber dashed guides and amber distance labels.
 - Gray horizontal firing-position markers.
 - Clean landscape composition with generous but purposeful spacing.

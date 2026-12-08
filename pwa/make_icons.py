@@ -1,20 +1,45 @@
-"""Draws the home-screen icon (amber target on the app's dark green) at the sizes iPhone and browsers ask for."""
+"""Draws the home-screen icon at the sizes iPhone and browsers ask for: a cardboard USPSA target with six hits in the A zone, on the
+app's dark green (user, 2026-12-08: "change the app icon to a Target with 6 rounds in the a-zone"). The target is the tap-to-score
+target's (tools/setup-graphics/uspsa_tap_target.py): the same outline and zones from src/data/uspsaTargetZones.json and the same
+cardboard colors, without the zone letters. The holes are drawn about three times a 9 mm hole so they still show at 180 px.
+    python3 pwa/make_icons.py
+"""
+import json
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
-BG, AMBER, TEXT = (16, 23, 20), (229, 169, 78), (242, 245, 240)
-S = 2048  # draw large, then shrink for smooth edges
-img = Image.new("RGB", (S, S), BG)
+ROOT = Path(__file__).resolve().parent.parent
+Z = json.load(open(ROOT / 'src' / 'data' / 'uspsaTargetZones.json'))
+BG = (16, 23, 20)
+CARD, CARD_DARK, LINE, BORDER = (196, 160, 112), (178, 142, 96), (92, 70, 44), (140, 108, 70)
+HOLE, GREASE = (26, 19, 13), (112, 82, 52)
+
+N = 2048                                   # drawn large, then shrunk for smooth edges
+TH = 0.86 * N                              # target height on the icon
+K = TH / Z['height']                       # px per cm
+OX, OY = (N - Z['width'] * K) / 2, (N - TH) / 2
+P = lambda poly: [(OX + x * K, OY + y * K) for x, y in poly]
+
+img = Image.new('RGB', (N, N), BG)
 d = ImageDraw.Draw(img)
-c = S / 2
-for r, w in [(700, 70), (480, 70), (260, 70)]:
-    d.ellipse([c - r, c - r, c + r, c + r], outline=AMBER, width=w)
-d.ellipse([c - 95, c - 95, c + 95, c + 95], fill=AMBER)
-for a, b in [((c, c - 880), (c, c - 340)), ((c, c + 340), (c, c + 880)),
-             ((c - 880, c), (c - 340, c)), ((c + 340, c), (c + 880, c))]:
-    d.line([a, b], fill=TEXT, width=56)
+d.polygon(P(Z['outline']), fill=BORDER)                      # the non-scoring border shows as a darker rim
+inner = Image.new('L', (N, N), 0); ImageDraw.Draw(inner).polygon(P(Z['outline']), fill=255)
+inner = inner.filter(ImageFilter.MinFilter(2 * round(Z['border'] * K * 1.6) + 1))   # border drawn a little wider so it reads small
+img.paste(CARD_DARK, (0, 0), inner)
+c = Image.new('L', (N, N), 0); cm = ImageDraw.Draw(c); cm.polygon(P(Z['bodyC']), fill=255); cm.polygon(P(Z['head']), fill=255)
+img.paste(CARD, (0, 0), Image.composite(c, Image.new('L', (N, N), 0), inner))
+for name in ('bodyC', 'bodyA', 'headA'):
+    p = P(Z[name]); d.line(p + [p[0]], fill=LINE, width=round(0.35 * K), joint='curve')
 
-out = Path(__file__).parent / "icons"
+# six hits in the body A zone (15-30 cm across, 20-48 cm down): a natural group around its middle
+R = 1.35                                                     # hole radius in cm (a 9 mm hole is 0.45)
+for x, y in ((20.4, 29.2), (24.6, 28.1), (26.2, 32.6), (21.6, 33.9), (23.9, 36.4), (19.2, 37.8)):
+    cx, cy = OX + x * K, OY + y * K
+    g = (R + 0.45) * K; d.ellipse((cx - g, cy - g, cx + g, cy + g), fill=GREASE)
+    r = R * K; d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=HOLE)
+
+out = Path(__file__).parent / 'icons'
 out.mkdir(exist_ok=True)
 for size in (180, 192, 512):
-    img.resize((size, size), Image.LANCZOS).save(out / f"icon-{size}.png", optimize=True)
+    img.resize((size, size), Image.LANCZOS).save(out / f'icon-{size}.png', optimize=True)
+print('icons written to', out)
