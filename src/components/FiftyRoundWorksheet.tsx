@@ -11,7 +11,7 @@ import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { CompactMagazineLoadout } from './MagazineLoadout';
 import { practicalShootingStandards } from '../data/practicalShootingStandards';
-import { Card, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb } from './Ui';
+import { Card, Dropdown, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb } from './Ui';
 
 const pistolStages = [
   { stage: 1, rounds: 2, label: '5m · Compressed ready · Left head box' },
@@ -292,6 +292,10 @@ function useDraft<T>(key: string, init: () => T) {
   return [value, setValue] as const;
 }
 
+// How a multi-string scorecard is filled in, chosen from a drop-down
+type ScoreMode = 'String by string' | 'End of course';
+const scoreModes: ScoreMode[] = ['String by string', 'End of course'];
+
 // Which part of a scorecard a page shows: one string (its index) or the results and Save; undefined shows the whole scorecard.
 export type ScoreFocus = number | 'results';
 
@@ -509,7 +513,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const aOf = (entry: Entry, rounds: number) => isAuto(entry) ? autoA(entry, rounds) : numberOf(entry.a);
   const shownZone = (entry: Entry, zone: 'a' | 'c' | 'd' | 'm', rounds: number) => zone === 'a' && isAuto(entry) ? String(autoA(entry, rounds)) : entry[zone];
   const [entries, setEntries] = useDraft<Entry[]>(`${drill.id}|entries`, startEntries);
-  const [scoreMode, setScoreMode] = useDraft<'String by string' | 'End of course'>(`${drill.id}|mode`, () => 'String by string');
+  const [scoreMode, setScoreMode] = useDraft<ScoreMode>(`${drill.id}|mode`, () => 'String by string');
   const [endScore, setEndScore] = useDraft<Entry>(`${drill.id}|end`, startEnd);
   const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
   const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
@@ -622,7 +626,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, [key]: value } : entry));
   };
 
-  const chooseScoreMode = (mode: 'String by string' | 'End of course') => {
+  const chooseScoreMode = (mode: ScoreMode) => {
     if (mode === 'End of course') {
       setEndScore({ time: '', a: '', c: stringTotals.c ? String(stringTotals.c) : '', d: stringTotals.d ? String(stringTotals.d) : '', m: stringTotals.m ? String(stringTotals.m) : '', ns: stringTotals.ns ? String(stringTotals.ns) : '', pen: stringTotals.pen ? String(stringTotals.pen) : '' });
     }
@@ -773,24 +777,19 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     <>
       {config.classifier ? (
         <View style={styles.dropdownRow}>
-          <Dropdown label="Division" value={division} options={[...classifierDivisions]} onChange={(option) => updateClassifierSettings(option, hhfs)} />
-          <Dropdown label="Power factor" value={powerFactor} options={majorAllowed ? ['Major', 'Minor'] : ['Minor']} onChange={(option) => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option as PowerFactor })} />
+          <Dropdown compact style={styles.flexOne} label="Division" value={division} options={[...classifierDivisions]} onChange={(option) => updateClassifierSettings(option, hhfs)} />
+          <Dropdown compact style={styles.flexOne} label="Power factor" value={powerFactor} options={majorAllowed ? ['Major', 'Minor'] : ['Minor']} onChange={(option) => updateClassifierSettings(division, hhfs, { ...powerFactors, [division]: option as PowerFactor })} />
         </View>
       ) : config.skill ? (
         <View style={styles.dropdownRow}>
-          <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
-          {drill.distanceChoices ? <Dropdown label="Distance" value={distanceText} options={drill.distanceChoices} onChange={setDistanceText} /> : null}
+          <Dropdown compact style={styles.flexOne} label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
+          {drill.distanceChoices ? <Dropdown compact style={styles.flexOne} label="Distance" value={distanceText} options={drill.distanceChoices} onChange={setDistanceText} /> : null}
         </View>
       ) : null}
       <Text style={styles.scoreModeHint}>{pointsLine}</Text>
       {multiString ? (
         <>
-          <Text style={styles.guidanceHeading}>How do you want to score?</Text>
-          <View style={styles.scoreModeRow}>
-            {(['String by string', 'End of course'] as const).map((mode) => (
-              <Pressable key={mode} onPress={() => chooseScoreMode(mode)}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
-            ))}
-          </View>
+          <Dropdown compact label="How do you want to score?" value={scoreMode} options={scoreModes} onChange={(mode) => chooseScoreMode(mode as ScoreMode)} />
           <Text style={styles.scoreModeHint}>{config.pointsOnly ? 'Time is optional; over par shows OVER PAR.' : 'Enter each string\'s time in either mode.'}</Text>
         </>
       ) : null}
@@ -929,8 +928,8 @@ type ParTimeStandard = {
   // Standards: Handgun, Rifle and a Demi God level of each); `labels` replaces a string's label on that level (by string index);
   // `firearm`: the loadout's magazines are drawn for that firearm on that level (user, 2026-12-08: rifle magazines on the Rifle levels).
   tiers?: Array<{ label: string; add: number; pars?: number[]; labels?: Record<number, string>; firearm?: 'Pistol' | 'Rifle' }>;
-  // the options card's heading for the tiers (default "Choose a tier")
-  tierTitle?: string;
+  // the tiers' drop-down label (default "Tier")
+  tierLabel?: string;
   // Time handicaps added to each stage's raw time (J3): one holster choice for every stage, plus a reload choice that adds time only on
   // the stages with a reload. The adjusted time is what is compared with par.
   // a Misses box under each stage's time: a stage with any miss fails, whatever its time (Raven Wing, J3, P1T; user 2026-11-26:
@@ -1045,7 +1044,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     countMisses: true,
     unit: 'string',
     requirement: 'Pass all six strings within their par times with no misses.',
-    tierTitle: 'Choose a level',
+    tierLabel: 'Level',
     tiers: [
       { label: 'Handgun', add: 0, pars: [1.5, 2.5, 5, 7, 7, 2.5] },
       { label: 'Handgun Demi God', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5] },
@@ -1085,14 +1084,23 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   },
 };
 
+// A string's loadout with the chosen level's magazines (Manzano's Rifle levels draw rifle magazines; user, 2026-12-08), for the drill
+// page's string cards and the scorecard: the level is the one last chosen on the scorecard (its draft), else the first.
+export function loadoutForLevel(drillId: string, group: InlineString['loadout']) {
+  const standard = parTimeStandards[drillId];
+  const tier = standard?.tiers?.[(drafts.get(`${drillId}|tier`) as number | undefined) ?? 0];
+  return tier?.firearm ? { ...group, magazines: group.magazines.map((item) => ({ ...item, firearm: tier.firearm })) } : group;
+}
+
+// an option with the time it adds, as its drop-down shows it ("OWB, no retention (+0.20s)")
+const handicapLabel = (option: { label: string; add: number }, digits: number) => option.add ? `${option.label} (+${option.add.toFixed(digits)}s)` : option.label;
+
 export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus | number[]; onDone?: (allEntered: boolean) => void }) {
   const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
   const [tierIndex, setTierIndex] = useDraft(`${drill.id}|tier`, () => 0);
   const tier = standard.tiers?.[tierIndex];
   // a tier that adds time (Norstar), as opposed to a level with its own par times (Manzano)
   const addTier = tier && !tier.pars ? tier : undefined;
-  // a string's loadout, with the chosen level's magazines (Manzano's Rifle levels draw rifle magazines)
-  const levelLoadout = (group: InlineString['loadout']) => tier?.firearm ? { ...group, magazines: group.magazines.map((item) => ({ ...item, firearm: tier.firearm })) } : group;
   const [holsterIndex, setHolsterIndex] = useDraft(`${drill.id}|holster`, () => 0);
   const [reloadIndex, setReloadIndex] = useDraft(`${drill.id}|reload`, () => 0);
   const handicaps = standard.handicaps;
@@ -1146,28 +1154,19 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
 
   const ptOptions = (
       <Card style={styles.scoreModeCard}>
-        <Text style={styles.scoreModeTitle}>{tier ? standard.tierTitle ?? 'Choose a tier' : handicaps ? 'Choose your holster' : `${Unit} scoring`}</Text>
+        <Text style={styles.scoreModeTitle}>{Unit} scoring</Text>
         {handicaps ? (
-          <>
-            <View style={styles.scoreModeRow}>
-              {handicaps.holsters.map((option, index) => (
-                <Pressable key={option.label} onPress={() => { setHolsterIndex(index); setSaved(false); }}><Pill active={holsterIndex === index}>{option.add ? `${option.label} (+${option.add.toFixed(2)}s)` : option.label}</Pill></Pressable>
-              ))}
-            </View>
-            <Text style={styles.scoreModeTitle}>Reloads</Text>
-            <View style={styles.scoreModeRow}>
-              {handicaps.reloads.map((option, index) => (
-                <Pressable key={option.label} onPress={() => { setReloadIndex(index); setSaved(false); }}><Pill active={reloadIndex === index}>{option.add ? `${option.label} (+${option.add.toFixed(2)}s)` : option.label}</Pill></Pressable>
-              ))}
-            </View>
-          </>
-        ) : null}
-        {standard.tiers ? (
-          <View style={styles.scoreModeRow}>
-            {standard.tiers.map((option, index) => (
-              <Pressable key={option.label} onPress={() => setTierIndex(index)}><Pill active={tierIndex === index}>{option.add ? `${option.label} (+${option.add.toFixed(1)}s)` : option.label}</Pill></Pressable>
-            ))}
+          // stacked, not side by side: the holster and reload labels are long and were cut off in two columns
+          <View style={styles.dropdownStack}>
+            <Dropdown compact label="Holster" value={handicapLabel(holster!, 2)} options={handicaps.holsters.map((option) => handicapLabel(option, 2))}
+              onChange={(option) => { setHolsterIndex(handicaps.holsters.findIndex((item) => handicapLabel(item, 2) === option)); setSaved(false); }} />
+            <Dropdown compact label="Reloads" value={handicapLabel(reload!, 2)} options={handicaps.reloads.map((option) => handicapLabel(option, 2))}
+              onChange={(option) => { setReloadIndex(handicaps.reloads.findIndex((item) => handicapLabel(item, 2) === option)); setSaved(false); }} />
           </View>
+        ) : null}
+        {standard.tiers && tier ? (
+          <Dropdown compact label={standard.tierLabel ?? 'Tier'} value={handicapLabel(tier, 1)} options={standard.tiers.map((option) => handicapLabel(option, 1))}
+            onChange={(option) => { setTierIndex(standard.tiers!.findIndex((item) => handicapLabel(item, 1) === option)); setSaved(false); }} />
         ) : null}
         <Text style={styles.scoreModeHint}>{tier && !addTier ? `Par times below are the selected level's. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
@@ -1263,7 +1262,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
               <Text style={styles.stageDescription}>{stages[index]!.label}</Text>
               <Text style={styles.inlineInstructions}>{string.instructions}</Text>
             </View>
-            <CompactMagazineLoadout group={levelLoadout(string.loadout)} />
+            <CompactMagazineLoadout group={tier?.firearm ? { ...string.loadout, magazines: string.loadout.magazines.map((item) => ({ ...item, firearm: tier.firearm })) } : string.loadout} />
           </View>
           {ptScore(index)}
         </Card>
@@ -1302,7 +1301,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
   const blank = () => standard.strings.map((): PdEntry => ({ time: '', zero: '', one: '', three: '', miss: '' }));
   const [entries, setEntries] = useDraft<PdEntry[]>(`${drill.id}|entries`, blank);
   // String by string, or one set of zone boxes for the whole course (times are still entered per string), as on the USPSA scorecard
-  const [scoreMode, setScoreMode] = useDraft<'String by string' | 'End of course'>(`${drill.id}|mode`, () => 'String by string');
+  const [scoreMode, setScoreMode] = useDraft<ScoreMode>(`${drill.id}|mode`, () => 'String by string');
   const [endEntry, setEndEntry] = useDraft<PdEntry>(`${drill.id}|end`, () => ({ time: '', zero: '', one: '', three: '', miss: '' }));
   const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
   const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
@@ -1342,12 +1341,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
   const pdOptions = (
     <>
       <Text style={styles.scoreModeHint}>Points down: −1 zone hit 1 · −3 zone hit 3 · miss 5. Each point down adds {standard.secondsPerPointDown.toFixed(2)} s. −0 fills itself in.</Text>
-      <Text style={styles.guidanceHeading}>How do you want to score?</Text>
-      <View style={styles.scoreModeRow}>
-        {(['String by string', 'End of course'] as const).map((mode) => (
-          <Pressable key={mode} onPress={() => { setScoreMode(mode); setSaved(false); }}><Pill active={scoreMode === mode}>{mode}</Pill></Pressable>
-        ))}
-      </View>
+      <Dropdown compact label="How do you want to score?" value={scoreMode} options={scoreModes} onChange={(mode) => { setScoreMode(mode as ScoreMode); setSaved(false); }} />
       <Text style={styles.scoreModeHint}>Enter each string's time in either mode.</Text>
     </>
   );
@@ -1489,31 +1483,6 @@ export function SavedNote() {
   );
 }
 
-// The scorecards' drop-down list. `form`: the same list sized like the Log a result form's fields, for drills scored there
-// (BAER Standard's distance, user 2026-12-08: the distance choice should match the scorecards' Distance drop-down).
-export function Dropdown({ label, value, options, onChange, form = false }: { label: string; value: string; options: string[]; onChange: (option: string) => void; form?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const fixed = options.length < 2;
-  return (
-    <View style={form ? styles.formDropdown : styles.dropdown}>
-      <Text style={form ? styles.formDropdownLabel : styles.fieldLabel}>{label}</Text>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open, disabled: fixed }} disabled={fixed} onPress={() => setOpen((current) => !current)} style={[styles.input, styles.dropdownBox, form && styles.formDropdownBox]}>
-        <Text style={[styles.dropdownValue, form && styles.formDropdownValue]}>{value}</Text>
-        {fixed ? null : <Ionicons color={colors.accent} name={open ? 'chevron-up' : 'chevron-down'} size={18} />}
-      </Pressable>
-      {open ? (
-        <View style={styles.dropdownList}>
-          {options.map((option) => (
-            <Pressable key={option} onPress={() => { onChange(option); setOpen(false); }} style={({ pressed }) => [styles.dropdownOption, pressed && styles.dropdownPressed]}>
-              <Text style={[styles.dropdownOptionText, option === value && styles.accent]}>{option}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
 function WorksheetField({ label, compact = false, textKeyboard = false, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
   return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={textKeyboard ? 'default' : 'decimal-pad'} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
 }
@@ -1551,18 +1520,8 @@ const styles = StyleSheet.create({
   savedText: { color: colors.accent, fontSize: 13, fontWeight: '800' },
   scorecardString: { borderTopColor: colors.border, borderTopWidth: 1, gap: 10, marginTop: 4, paddingTop: 12 },
   dropdownRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 10 },
-  dropdown: { flex: 1, gap: 5 },
-  dropdownBox: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  // the form size matches Ui's Field (label, box height, corner and text size)
-  formDropdown: { gap: 7, marginBottom: 16 },
-  formDropdownLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
-  formDropdownBox: { borderRadius: 12, minHeight: 48, paddingHorizontal: 14 },
-  formDropdownValue: { fontSize: 16 },
-  dropdownValue: { color: colors.text, fontSize: 15 },
-  dropdownList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
-  dropdownOption: { paddingHorizontal: 11, paddingVertical: 10 },
-  dropdownPressed: { backgroundColor: colors.accentSoft },
-  dropdownOptionText: { color: colors.text, fontSize: 15 },
+  dropdownStack: { gap: 12 },
+  flexOne: { flex: 1 },
   inlineStageCard: { gap: 0, padding: 0, overflow: 'hidden' },
   inlineCourseRow: { alignItems: 'stretch', flexDirection: 'row', gap: 10, padding: 14 },
   inlineCourseContent: { flex: 1, gap: 7 },

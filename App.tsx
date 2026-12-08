@@ -21,24 +21,14 @@ import {
 
 import { DocumentViewerHost, showDocument } from './src/components/DocumentViewer';
 import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest } from './src/analytics';
-import {
-  Card,
-  confirmThen,
-  Eyebrow,
-  Field,
-  Pill,
-  PrimaryButton,
-  SecondaryButton,
-  SectionTitle,
-  SheetPage,
-} from './src/components/Ui';
+import { Card, confirmThen, Dropdown, Eyebrow, Field, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
 import { skillSessionConfigs } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram } from './src/components/SetupDiagram';
-import { Dropdown, enteredStrings, FiftyRoundWorksheet, hasPointsDownScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
+import { enteredStrings, FiftyRoundWorksheet, loadoutForLevel, hasPointsDownScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -153,6 +143,10 @@ const interactiveTrexAssessments = [
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('Home');
+  // the bottom buttons go to a tab's top page (user, 2026-12-08: "if I'm in train -> drills -> cold starts and i select 'train' at the
+  // bottom, i want to be routed back to the top level train page"); every press gives the tab a new key, so it opens fresh
+  const [visit, setVisit] = useState(0);
+  const goTo = (next: Tab) => { setTab(next); setVisit((count) => count + 1); };
   const [sessions, setSessions] = useState<TrainingSession[]>([]);
   const [customDrills, setCustomDrills] = useState<Drill[]>([]);
   const [selectedDrill, setSelectedDrill] = useState<Drill>();
@@ -223,10 +217,11 @@ export default function App() {
         <>
           <View style={styles.appShell}>
             {tab === 'Home' ? (
-              <HomeHub onNavigate={setTab} />
+              <HomeHub onNavigate={goTo} />
             ) : null}
             {tab === 'Train' ? (
               <TrainHub
+                key={visit}
                 drills={drills}
                 sessions={sessions}
                 plans={plans}
@@ -240,11 +235,11 @@ export default function App() {
               />
             ) : null}
             {tab === 'History' ? (
-              <History drills={drillMap} sessions={sessions} onDelete={deleteSession} onBrowse={() => setTab('Train')} />
+              <History key={visit} drills={drillMap} sessions={sessions} onDelete={deleteSession} onBrowse={() => goTo('Train')} />
             ) : null}
-            {tab === 'Resources' ? <ResourceLibrary resources={trainingResources} drills={drills} /> : null}
+            {tab === 'Resources' ? <ResourceLibrary key={visit} resources={trainingResources} drills={drills} /> : null}
           </View>
-          {tab !== 'Home' ? <TabBar active={tab} onChange={setTab} /> : null}
+          {tab !== 'Home' ? <TabBar active={tab} onChange={goTo} /> : null}
         </>
       )}
 
@@ -507,42 +502,12 @@ function DrillLibrary({
           <Field label="Search" placeholder="Name or source" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
         </View>
       )}
+      {/* filters are drop-downs, the app's one way to choose an option (user, 2026-12-08) */}
       {sectionFormats.length > 1 ? (
-        <>
-          <Text style={styles.filterLabel}>Target format</Text>
-          <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-            {(['All targets', ...sectionFormats] as const).map((item) => (
-              <Pressable key={item} onPress={() => setTargetFormat(item)}>
-                <Pill active={targetFormat === item}>{item}</Pill>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </>
+        <Dropdown label="Target format" value={targetFormat} options={['All targets', ...sectionFormats]} onChange={(item) => setTargetFormat(item as typeof targetFormat)} />
       ) : null}
-      {hasTypes ? (
-        <>
-          <Text style={styles.filterLabel}>Type</Text>
-          <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-            {(['All', ...types] as const).map((item) => (
-              <Pressable key={item} onPress={() => setDrillType(item)}>
-                <Pill active={drillType === item}>{item}</Pill>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </>
-      ) : null}
-      {filters ? (
-        <>
-          <Text style={styles.filterLabel}>Training focus</Text>
-          <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-            {filters.map((item) => (
-              <Pressable key={item} onPress={() => setCategory(item)}>
-                <Pill active={category === item}>{item}</Pill>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </>
-      ) : null}
+      {hasTypes ? <Dropdown label="Type" value={drillType} options={['All', ...types]} onChange={(item) => setDrillType(item as typeof drillType)} /> : null}
+      {filters ? <Dropdown label="Training focus" value={category} options={filters} onChange={setCategory} /> : null}
       {showTiles ? (
         <View style={[styles.trainingSectionGrid, styles.categoryGrid]}>
           {tiles.map((group) => (
@@ -671,30 +636,11 @@ function ClassifierLibrary({
           )) : <Text style={styles.suggestionEmpty}>No classifier matches "{search.trim()}".</Text>}
         </View>
       ) : null}
-      <Text style={styles.filterLabel}>Group by</Text>
-      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-        {classifierGroupings.map((item) => (
-          <Pressable key={item} onPress={() => setGrouping(item)}>
-            <Pill active={grouping === item}>{item}</Pill>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <Text style={styles.filterLabel}>Targets</Text>
-      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-        {classifierTargetTypes.map((item) => (
-          <Pressable key={item} onPress={() => setTargetType(item)}>
-            <Pill active={targetType === item}>{item}</Pill>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <Text style={styles.filterLabel}>Movement</Text>
-      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-        {classifierMovementTypes.map((item) => (
-          <Pressable key={item} onPress={() => setMovement(item)}>
-            <Pill active={movement === item}>{item}</Pill>
-          </Pressable>
-        ))}
-      </ScrollView>
+      <View style={styles.filterGap}>
+        <Dropdown label="Group by" value={grouping} options={classifierGroupings} onChange={(item) => setGrouping(item as typeof grouping)} />
+        <Dropdown label="Targets" value={targetType} options={classifierTargetTypes} onChange={(item) => setTargetType(item as typeof targetType)} />
+        <Dropdown label="Movement" value={movement} options={classifierMovementTypes} onChange={(item) => setMovement(item as typeof movement)} />
+      </View>
       <Text style={styles.resultCount}>{visible.length} classifiers</Text>
       {groups.map((group) => (
         <View key={group.key}>
@@ -878,8 +824,10 @@ function DrillDetail({
   const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id));
   // standards and assessments: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
   const stringCount = pairedCourse?.strings.length ?? 0;
-  // classifiers with more than one string score the same way (user, 2026-11-30); a single-string classifier keeps Score a run
-  const perString = hasScorecard && (drill.collection === 'Standard' || drill.collection === 'Assessment' || (isClassifier && stringCount > 1));
+  // classifiers with more than one string score the same way (user, 2026-11-30), and so does every other scored entry with more than
+  // one string (user, 2026-12-08: "Reference the way that multiple strings are scored under standards"; the Cold starts' Manzano Cold
+  // Standards and Man Card); a single-string entry keeps Score a run
+  const perString = hasScorecard && (drill.collection === 'Standard' || drill.collection === 'Assessment' || stringCount > 1);
   // the units scored one page at a time: a string each, or a stage of several runs (P1T)
   const stageGroups = perString ? scoreGroupsFor(drill.id) : undefined;
   const units = !perString || !pairedCourse ? [] : stageGroups ?? pairedCourse.strings.map((string, index) => ({ title: string.title, strings: [index] }));
@@ -1041,7 +989,7 @@ function DrillDetail({
                             <Text style={styles.courseText}>{first.instructions}</Text>
                             {stageGroups && unit.strings.length > 1 ? <Text style={styles.runsNote}>Shoot this stage {unit.strings.length === 2 ? 'twice' : `${unit.strings.length} times`}: Run 2 right after Run 1.</Text> : null}
                           </View>
-                          <CompactMagazineLoadout group={first.loadout} />
+                          <CompactMagazineLoadout group={loadoutForLevel(drill.id, first.loadout)} />
                         </View>
                         {done ? <SecondaryButton label={label} onPress={open} /> : <PrimaryButton label={label} onPress={open} />}
                       </Card>
@@ -1145,6 +1093,9 @@ function pairCourseStringsWithLoadouts(drill: Drill) {
   };
 }
 
+// a printed time standard as its drop-down shows it ("From concealment (6.00 s)")
+const standardLabel = (option: { label: string; seconds: number }) => `${option.label} (${option.seconds.toFixed(2)} s)`;
+
 function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: () => void; onSave: (session: NewSession) => void }) {
   const [time, setTime] = useState('');
   const [points, setPoints] = useState('');
@@ -1214,16 +1165,13 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
               <>
                 {/* the same Distance drop-down as the scorecards, first, as the scorecards put their choices first (user, 2026-12-08) */}
                 {drill.distanceChoices && drill.distanceChoices.length > 1 && distance ? (
-                  <Dropdown form label="Distance" value={distance} options={drill.distanceChoices} onChange={(option) => setDistanceIndex(Math.max(0, drill.distanceChoices!.indexOf(option)))} />
+                  <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={(option: string) => setDistanceIndex(Math.max(0, drill.distanceChoices!.indexOf(option)))} />
                 ) : null}
                 <Field keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Total time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
                 <Field keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
                 {drill.timeStandards && drill.timeStandards.length > 1 ? (
-                  <View style={styles.choiceWrap}>
-                    {drill.timeStandards.map((option, index) => (
-                      <Pressable key={option.label} onPress={() => setStandardIndex(index)}><Pill active={standardIndex === index}>{`${option.label} (${option.seconds.toFixed(2)} s)`}</Pill></Pressable>
-                    ))}
-                  </View>
+                  <Dropdown label="Standard" value={standardLabel(drill.timeStandards[standardIndex]!)} options={drill.timeStandards.map(standardLabel)}
+                    onChange={(option) => setStandardIndex(Math.max(0, drill.timeStandards!.findIndex((item) => standardLabel(item) === option)))} />
                 ) : null}
                 {standard ? (
                   <Card style={styles.scorePreview}>
@@ -1332,24 +1280,9 @@ function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onCl
             <Field autoFocus label="Drill name" onChangeText={setName} placeholder="My accuracy standard" value={name} />
             <Field label="Short description" multiline onChangeText={setDescription} placeholder="What skill does this drill develop?" value={description} />
             <Field label="Course of fire" multiline onChangeText={setCourse} placeholder="Starting position, target, sequence, and success criteria" value={course} />
-            <Text style={styles.choiceLabel}>Category</Text>
-            <View style={styles.choiceWrap}>
-              {categories.slice(1).map((item) => (
-                <Pressable key={item} onPress={() => setCategory(item as DrillCategory)}><Pill active={category === item}>{item}</Pill></Pressable>
-              ))}
-            </View>
-            <Text style={styles.choiceLabel}>Scoring</Text>
-            <View style={styles.choiceWrap}>
-              {(['Time', 'Points', 'Hit Factor', 'Pass/Fail'] as const).map((item) => (
-                <Pressable key={item} onPress={() => setScoring(item)}><Pill active={scoring === item}>{item}</Pill></Pressable>
-              ))}
-            </View>
-            <Text style={styles.choiceLabel}>Target format</Text>
-            <View style={styles.choiceWrap}>
-              {(['Printable 8.5×11', 'USPSA/IPSC'] as const).map((item) => (
-                <Pressable key={item} onPress={() => setTargetFormat(item)}><Pill active={targetFormat === item}>{item}</Pill></Pressable>
-              ))}
-            </View>
+            <Dropdown label="Category" value={category} options={categories.slice(1)} onChange={(item) => setCategory(item as DrillCategory)} />
+            <Dropdown label="Scoring" value={scoring} options={['Time', 'Points', 'Hit Factor', 'Pass/Fail']} onChange={(item) => setScoring(item as Drill['scoring'])} />
+            <Dropdown label="Target format" value={targetFormat} options={['Printable 8.5×11', 'USPSA/IPSC']} onChange={(item) => setTargetFormat(item as TargetFormat)} />
             <View style={styles.formRow}>
               <View style={styles.flexOne}><Field keyboardType="number-pad" label="Distance (yards)" onChangeText={setDistance} value={distance} /></View>
               <View style={styles.flexOne}><Field keyboardType="number-pad" label="Round count" onChangeText={setRounds} value={rounds} /></View>
@@ -1671,6 +1604,7 @@ const styles = StyleSheet.create({
   safetyCompact: { marginBottom: 14 },
   safetyText: { color: colors.muted, flex: 1, fontSize: 11, lineHeight: 17 },
   filterRow: { gap: 8, paddingRight: 20 },
+  filterGap: { marginTop: 18 },
   filterLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 1.1, marginBottom: 8, marginTop: 18, textTransform: 'uppercase' },
   searchWrap: { marginTop: 14 },
   groupHeader: { color: colors.text, fontSize: 13, fontWeight: '900', letterSpacing: 0.8, marginBottom: 10, marginTop: 22, textTransform: 'uppercase' },

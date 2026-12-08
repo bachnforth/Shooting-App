@@ -6,7 +6,7 @@ import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
 import { TAP_HOLD_HINT, TargetPhotoField, TargetTapPad } from './HitPatterns';
-import { Card, Field, Pill, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
+import { Card, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
 
@@ -139,11 +139,7 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
       <Card style={styles.card}>
         <Text style={styles.muted}>Mark each rep Clean or Not clean.</Text>
         {config.variants && !lockedVariant ? (
-          <View style={styles.row}>
-            {config.variants.map((item) => (
-              <Pressable key={item.name} onPress={() => chooseVariant(item.name)}><Pill active={variant === item.name}>{item.name}</Pill></Pressable>
-            ))}
-          </View>
+          <Dropdown label="Part" value={variant ?? config.variants[0]!.name} options={config.variants.map((item) => item.name)} onChange={chooseVariant} />
         ) : null}
         <View style={styles.resultRow}>
           {(['clean', 'not'] as const).map((value) => {

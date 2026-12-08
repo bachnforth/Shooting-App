@@ -46,6 +46,10 @@ find the closest approved entry and copy its pattern exactly; never invent a sec
   pre-filled numbers.
 - **Plain words, no repeats.** Every fact in one place only; nothing the picture already shows; never mention "the brief" or where
   a number came from in the app.
+- **Reference similar builds first** (user, 2026-12-08). Before building, list the existing builds that do the same kind of thing
+  (matched by scoring, choices and content, not by section), copy their layout, scoring flow, option controls and wording, and say
+  in the reply which one you copied. Single choices are the shared `Dropdown` (pills are tags only); multi-string entries are scored
+  string by string like the Standards. Details in the skill (`.claude/skills/chuting-depot-qc/SKILL.md`, "Scorecards and input").
 - **Ask before a layout change** the user did not request; ask (AskUserQuestion, with a recommended option first) when the source
   is ambiguous. Never guess silently; log every interpretation in `QC_TRACKER.md` and tell the user.
 

@@ -14,6 +14,13 @@ option (config flag, `Scene` method), and you say whether it should apply to the
 others of its kind and offer to apply the change to all of them. Show only what applies to an entry (no unused filters, boxes,
 labels or notes). Patterns to copy are listed in `SESSION_HANDOVER.md` ("The patterns to copy").
 
+**Reference similar builds first (user, 2026-12-08: "when building something in the app, we need to reference preexisting builds that
+are similar to maintain uniformity").** Before writing any new page, scorecard, form, filter or option: (1) find every existing build
+that does the same kind of thing, matched by what it does (how it is scored, what is chosen, what is shown), not by which section it
+sits in; (2) copy its page layout, scoring flow, option controls and wording exactly; (3) in the reply, name the build you copied
+("scored like the Standards' per-string flow, J3"). If nothing similar exists, say so and propose the new pattern before building it.
+If two existing builds do the same thing differently, point it out and offer to make them match.
+
 ## Workflow
 - One item at a time. Compare the app entry with its source brief (`assets/resources/USPSA/NN-NN.pdf`; render pages with `pdftoppm`) before drawing or writing anything.
 - Run `npm run typecheck` and `npx expo export --platform web`, then publish the live copy so the user can review on their phone.
@@ -52,6 +59,15 @@ labels or notes). Patterns to copy are listed in `SESSION_HANDOVER.md` ("The pat
 - No line may run through a label, and no two labels may overlap (user, 2026-10-18: "a repeated issue during review"). Before sending any drawing for review: (1) read the generator's output: `stack()` prints `overlap check: no line runs through a label` or an `OVERLAP WARNING` line for every dimension arrow or dashed guide that crosses a label and every pair of overlapping labels (generators that save with `img.save` instead of `stack()` must call `check_overlaps()` themselves); fix every warning before publishing; (2) also look at each label at 3x zoom, because the check does not see lines drawn with `s.d.line` directly, walls, or target art. A label set on its own dark box on purpose (the 25-series `tag`) may interrupt a line. Move the label to the open side of its arrow, or break the guide line around it; never leave it for the user to find.
 
 ## Scorecards and input
+- Options (user, 2026-12-08: "let's have a standard for selecting options ... the drop downs maintain a cleaner look"): every single
+  choice (pick one from a list: a level, a distance, a filter, a scoring mode, a section, Yes/No) uses the shared `Dropdown` in
+  `src/components/Ui.tsx` (`compact` inside scorecards and side-by-side rows; `style={styles.flexOne}` to share a row). Pills are only
+  tags (labels on a page), never choices. Kept as they are: one on/off toggle ("Second chance used"), the Skills session's Clean /
+  Not clean rep buttons (each tap records a rep) and its mistake buttons (pick several).
+- Multiple strings (user, 2026-12-08: "Reference the way that multiple strings are scored under 'standards'"): every scored entry
+  with more than one string, in any section, is scored string by string like the Standards: "Score string N" with the string's
+  course and loadout, Enter, "✓ Entered / Edit", Next, then Results and save. Options that apply to the whole run (level, holster,
+  reloads) are chosen on string 1; later strings show "<choice> · set on string 1".
 - Every single-line input uses `Field` / `WorksheetField` (select on tap). Never store a typed zero as a default: empty box with a "0" placeholder.
 - Classifier scorecard config lives in `src/components/FiftyRoundWorksheet.tsx` (`classifierNNNNConfig`, `configFor`) and App.tsx `interactiveTrexAssessments`. Every classifier scorecard has an NS box (each hit on a no-shoot, rule 9.4.2) and a PEN box (each procedural penalty, rule 10.1.2), −10 each; neither counts toward a string's rounds: A + C + D + M must equal the rounds on every stage (user, 2026-11-23; replaces the old Virginia Count rule that a penalty counted as a round). Comstock stages count missing hits as M. Class cutoffs GM 95, M 85, A 75, B 60, C 40, D below, from the preloaded HHF (`src/data/classifierHhf.ts`).
 - Classifier page layout (user, 2026-11-23): Setup drawing, Setup notes card, then "Stage procedure & loadout" with ONE tile holding the start position and every string's course of fire and loadout, then the Scoring card (rules plus "Record as M / NS / PEN", only the penalties that can happen on that stage, with rule numbers), then the Scorecard tile (Division and Power factor drop-downs, scoring mode on multi-string stages, then each string's raw time and A, C, D, M, NS, PEN boxes), Stage totals, Classification (HHF, percent, class), notes, save.

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -117,6 +117,32 @@ export function selectAllOnWeb(event: { target: unknown }) {
   setTimeout(() => { if (input.value === before) selectAll(); }, 60);
 }
 
+// The app's one control for choosing one option from a list (user, 2026-12-08: "let's have a standard for selecting options ... the
+// drop downs maintain a cleaner look"): the chosen option in a box with a chevron; tapping it lists the options under it. Sized like
+// Field; `compact` is the scorecards' smaller size (their WorksheetField boxes). Pills are only tags (labels on a page), never choices.
+export function Dropdown({ label, value, options, onChange, compact = false, style }: { label: string; value: string; options: readonly string[]; onChange: (option: string) => void; compact?: boolean; style?: StyleProp<ViewStyle> }) {
+  const [open, setOpen] = useState(false);
+  const fixed = options.length < 2;
+  return (
+    <View style={[compact ? styles.dropdownCompact : styles.fieldWrap, style]}>
+      <Text style={compact ? styles.compactLabel : styles.fieldLabel}>{label}</Text>
+      <Pressable accessibilityHint={value} accessibilityLabel={label} accessibilityRole="button" accessibilityState={{ expanded: open, disabled: fixed }} disabled={fixed} onPress={() => setOpen((current) => !current)} style={[compact ? styles.compactBox : styles.field, styles.dropdownBox]}>
+        <Text numberOfLines={1} style={[styles.dropdownValue, compact && styles.compactValue]}>{value}</Text>
+        {fixed ? null : <Ionicons color={colors.accent} name={open ? 'chevron-up' : 'chevron-down'} size={18} />}
+      </Pressable>
+      {open ? (
+        <View style={styles.dropdownList}>
+          {options.map((option) => (
+            <Pressable accessibilityRole="button" key={option} onPress={() => { onChange(option); setOpen(false); }} style={({ pressed }) => [styles.dropdownOption, pressed && styles.dropdownPressed]}>
+              <Text style={[styles.dropdownOptionText, option === value && styles.dropdownChosen]}>{option}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={styles.fieldWrap}>
@@ -211,4 +237,16 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   fieldMultiline: { minHeight: 92, textAlignVertical: 'top' },
+  dropdownBox: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  dropdownValue: { color: colors.text, flexShrink: 1, fontSize: 16 },
+  dropdownList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
+  dropdownOption: { paddingHorizontal: 14, paddingVertical: 11 },
+  dropdownPressed: { backgroundColor: colors.accentSoft },
+  dropdownOptionText: { color: colors.text, fontSize: 15 },
+  dropdownChosen: { color: colors.accent },
+  // the scorecards' size (FiftyRoundWorksheet's WorksheetField)
+  dropdownCompact: { gap: 5 },
+  compactLabel: { color: colors.muted, fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
+  compactBox: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 10, borderWidth: 1, minHeight: 42, paddingHorizontal: 11, paddingVertical: 8 },
+  compactValue: { fontSize: 15 },
 });

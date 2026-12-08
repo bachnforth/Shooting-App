@@ -7,7 +7,7 @@ import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { TrainingSession } from '../types';
-import { Card, Pill, SecondaryButton } from './Ui';
+import { Card, Dropdown, SecondaryButton } from './Ui';
 
 const RECENT = 10;
 const RECENT_TAPPED = 5;
@@ -263,12 +263,7 @@ export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
         );
       })}
       <Text style={styles.muted}>{hitAdviceNote}</Text>
-      <View style={styles.handRow}>
-        <Text style={styles.muted}>Shooting hand</Text>
-        {(['Right', 'Left'] as const).map((option) => (
-          <Pressable key={option} onPress={() => chooseHand(option)}><Pill active={hand === option}>{option}</Pill></Pressable>
-        ))}
-      </View>
+      <Dropdown compact label="Shooting hand" value={hand} options={['Right', 'Left']} onChange={(option) => chooseHand(option as ShootingHand)} />
     </Card>
   );
 }
@@ -313,5 +308,4 @@ const styles = StyleSheet.create({
   summaryDone: { color: colors.accent },
   recentFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderRadius: 10 },
   recentDot: { backgroundColor: colors.accent, borderColor: '#101714', borderRadius: 3, borderWidth: 0.5, height: 6, opacity: 0.85, position: 'absolute', width: 6 },
-  handRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
 });

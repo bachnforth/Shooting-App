@@ -14,7 +14,7 @@ import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, PlanRun, RangePlan, RangePlanItem, RangeSetup, SkillArea, skillAreaOrder, TrainingSession } from '../types';
-import { Card, confirmThen, Eyebrow, Field, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './Ui';
+import { Card, confirmThen, Dropdown, Eyebrow, Field, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './Ui';
 
 const sectionOf: Record<Drill['collection'], string> = { Drill: 'Drills', 'Cold Start': 'Drills', Standard: 'Standards', Assessment: 'Assessments', Classifier: 'Classifiers', 'Skill Builder': 'Skills' };
 // the Train page order (user, 2026-12-05)
@@ -115,11 +115,7 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
 
       {/* ready-made plans, two for each training focus (user, 2026-12-06) */}
       <SectionTitle title="Ready-made plans" />
-      <View style={styles.choiceRow}>
-        {readyFocuses.map((area) => (
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: area === focus }} hitSlop={6} key={area} onPress={() => setFocus(area)}><Pill active={area === focus}>{area}</Pill></Pressable>
-        ))}
-      </View>
+      <Dropdown label="Training focus" value={focus} options={readyFocuses} onChange={(area) => setFocus(area as SkillArea)} />
       {readyPlans.filter((ready) => ready.focus === focus).map((ready) => {
         const plan: RangePlan = { id: ready.id, name: ready.name, items: ready.items, updatedAt: '' };
         return (
@@ -269,9 +265,7 @@ function EntryPicker({ drills, chosen, setup, onAdd, onClose, onChangeRange }: {
     <SheetPage eyebrow="Range plan" title="Add entries" onClose={onClose}>
       <View style={styles.sheetBody}>
         <TextInput placeholder="Search by name or classifier number" placeholderTextColor={colors.muted} style={styles.search} value={query} onChangeText={setQuery} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillRow}>
-          {sections.map((item) => <Pressable key={item} onPress={() => setSection(item)}><Pill active={section === item}>{item}</Pill></Pressable>)}
-        </ScrollView>
+        <Dropdown label="Section" value={section} options={sections} onChange={(item) => setSection(item as typeof section)} />
                 {hidden ? <Text style={styles.muted}>{hidden} hidden: {hidden === 1 ? 'needs' : 'they need'} {misfitReasons([...misfits.values()])}. <Text onPress={onChangeRange} style={styles.link}>Change your range</Text></Text> : null}
         {visible.map((drill) => {
           const count = chosen.filter((id) => id === drill.id).length;
@@ -306,23 +300,18 @@ function RangeSetupPage({ setup, drills, fresh, onClose, onDone }: { setup: Rang
         onChangeText={(text) => { const digits = text.replace(/[^0-9]/g, ''); set({ [key]: digits ? Number(digits) : undefined }); }} />
     </View>
   );
-  const choice = (label: string, active: boolean, onPress: () => void) => (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} hitSlop={6} key={label} onPress={onPress}><Pill active={active}>{label}</Pill></Pressable>
-  );
+  // every question is a drop-down, the app's one way to choose an option (user, 2026-12-08)
   const yesNo = (label: string, value: boolean, onChange: (value: boolean) => void) => (
-    <View style={styles.yesNoRow}>
-      <Text style={[styles.body, styles.flexOne]}>{label}</Text>
-      {choice('Yes', value, () => onChange(true))}
-      {choice('No', !value, () => onChange(false))}
-    </View>
+    <Dropdown label={label} value={value ? 'Yes' : 'No'} options={['Yes', 'No']} onChange={(option) => onChange(option === 'Yes')} />
   );
+  const firearms = ['Pistol', 'Rifle', 'Both'] as const;
   return (
     <SheetPage eyebrow="Range plan" title="Your range" onClose={onClose}>
       <View style={styles.sheetBody}>
         <Text style={styles.intro}>Entries that need more are hidden. Leave a box empty for no limit.</Text>
         <Card style={styles.block}>
-          <Text style={styles.question}>Firearm</Text>
-          <View style={styles.choiceRow}>{(['Pistol', 'Rifle', 'Both'] as const).map((firearm) => choice(firearmLabel[firearm], draft.firearm === firearm, () => set({ firearm })))}</View>
+          <Dropdown label="Firearm" value={firearmLabel[draft.firearm]} options={firearms.map((firearm) => firearmLabel[firearm])}
+            onChange={(option) => set({ firearm: firearms.find((firearm) => firearmLabel[firearm] === option) ?? 'Pistol' })} />
           <Text style={styles.muted}>PCC: pistol-caliber carbine.</Text>
         </Card>
         <Card style={styles.block}>
@@ -339,11 +328,7 @@ function RangeSetupPage({ setup, drills, fresh, onClose, onDone }: { setup: Rang
           {yesNo('Walls or barricades available', draft.barriers, (barriers) => set({ barriers }))}
         </Card>
         <Card style={styles.block}>
-          <Text style={styles.question}>Training focus</Text>
-          <View style={styles.choiceRow}>
-            {choice('None', !draft.focus, () => set({ focus: undefined }))}
-            {focuses.map((area) => choice(area, draft.focus === area, () => set({ focus: area })))}
-          </View>
+          <Dropdown label="Training focus" value={draft.focus ?? 'None'} options={['None', ...focuses]} onChange={(option) => set({ focus: option === 'None' ? undefined : option as SkillArea })} />
           <Text style={styles.muted}>Its Skills are listed first.</Text>
         </Card>
         <Text style={styles.totalLine}>{fitCount} of {drills.length} entries fit your range.</Text>
