@@ -239,7 +239,7 @@ export default function App() {
             {tab === 'History' ? (
               <History drills={drillMap} sessions={sessions} onDelete={deleteSession} onBrowse={() => setTab('Train')} />
             ) : null}
-            {tab === 'Resources' ? <ResourceLibrary resources={trainingResources} /> : null}
+            {tab === 'Resources' ? <ResourceLibrary resources={trainingResources} drills={drills} /> : null}
           </View>
           {tab !== 'Home' ? <TabBar active={tab} onChange={setTab} /> : null}
         </>
@@ -394,6 +394,7 @@ function TrainHub({
         filters={isSkills ? skillAreas : undefined}
         filterValue={isSkills ? (drill) => drill.skillArea ?? drill.category : undefined}
         typeFilter={!isSkills}
+        groupBy={section === 'Drills' ? drillGroup : undefined}
       />
     );
   }
@@ -447,6 +448,7 @@ function DrillLibrary({
   filters,
   filterValue = (drill) => drill.category,
   typeFilter = true,
+  groupBy,
 }: {
   drills: Drill[];
   eyebrow: string;
@@ -459,22 +461,35 @@ function DrillLibrary({
   filterValue?: (drill: Drill) => string;
   // the Type row (Cold starts, HF scoring); Skills has none (user, 2026-12-05: its HF scoring only found drills not built yet)
   typeFilter?: boolean;
+  // list headings in place of the Target format and Type rows (Drills: printable targets, cold starts, hit-factor drills)
+  groupBy?: (drill: Drill) => { label: string; order: number };
 }) {
   const [category, setCategory] = useState('All');
+  const [search, setSearch] = useState('');
+  const query = squash(search);
   const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
   // Sub-categories inside a section (Drills: cold starts), offered only when the section has them
   const [drillType, setDrillType] = useState<'All' | 'Cold starts' | 'HF scoring'>('All');
   // Type row (user, 2026-11-27): cold starts, and every drill scored by hit factor; offer only the types this section has
   const isType = (drill: Drill, item: 'Cold starts' | 'HF scoring') => item === 'Cold starts' ? drill.drillType === 'Cold Start' : drill.scoring === 'Hit Factor';
   const types = (['Cold starts', 'HF scoring'] as const).filter((item) => drills.some((drill) => isType(drill, item)));
-  const hasTypes = typeFilter && types.length > 0;
+  const hasTypes = !groupBy && typeFilter && types.length > 0;
   // Offer only the target formats this section has; with one format there is nothing to choose (user, 2026-11-26)
-  const sectionFormats = targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
+  const sectionFormats = groupBy ? [] : targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
   const visible = drills.filter((drill) =>
-    (!filters || category === 'All' || filterValue(drill) === category)
+    (!query || squash(drill.name).includes(query) || squash(drill.source ?? '').includes(query))
+    && (!filters || category === 'All' || filterValue(drill) === category)
     && (drillType === 'All' || isType(drill, drillType))
     && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
   );
+  // with groupBy, the list sits under headings in the order given; without it, one group with no heading
+  const groups = visible.reduce<{ label: string; order: number; items: Drill[] }[]>((list, drill) => {
+    const group = groupBy ? groupBy(drill) : { label: '', order: 0 };
+    const existing = list.find((item) => item.label === group.label);
+    if (existing) existing.items.push(drill);
+    else list.push({ ...group, items: [drill] });
+    return list;
+  }, []).sort((x, y) => x.order - y.order);
 
   return (
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
@@ -495,6 +510,9 @@ function DrillLibrary({
             <Ionicons color={colors.background} name="add" size={25} />
           </Pressable>
         ) : null}
+      </View>
+      <View style={styles.searchWrap}>
+        <Field label="Search" placeholder="Name or source" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
       </View>
       {sectionFormats.length > 1 ? (
         <>
@@ -533,37 +551,42 @@ function DrillLibrary({
         </>
       ) : null}
       <Text style={styles.resultCount}>{visible.length} {visible.length === 1 ? 'entry' : 'entries'}</Text>
-      <View style={styles.cardList}>
-        {visible.map((drill) => {
-          const best = personalBest(sessions, drill);
-          return (
-            <Pressable key={drill.id} onPress={() => onOpen(drill)}>
-              <Card style={styles.drillCard}>
-                {drill.collection !== 'Assessment' ? (
-                  <View style={styles.drillIcon}>
-                    <Ionicons color={colors.accent} name={drillIcon(drill)} size={22} />
+      {groups.map((group) => (
+        <View key={group.label || 'all'}>
+          {group.label ? <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text> : null}
+          <View style={styles.cardList}>
+            {group.items.map((drill) => {
+            const best = personalBest(sessions, drill);
+            return (
+              <Pressable key={drill.id} onPress={() => onOpen(drill)}>
+                <Card style={styles.drillCard}>
+                  {drill.collection !== 'Assessment' ? (
+                    <View style={styles.drillIcon}>
+                      <Ionicons color={colors.accent} name={drillIcon(drill)} size={22} />
+                    </View>
+                  ) : null}
+                  <View style={styles.flexOne}>
+                    <View style={styles.inlineTitleRow}>
+                      <Text style={styles.cardTitle}>{drill.name}</Text>
+                      {!drill.builtIn ? <Pill>Custom</Pill> : null}
+                    </View>
+                    <Text numberOfLines={2} style={styles.bodyText}>{drill.description}</Text>
+                    <View style={styles.metadataRow}>
+                      {drill.drillType && !groupBy ? <Meta icon={drillIcon(drill)} text={drillTypeLabel(drill)!} /> : null}
+                      <Meta icon="document-outline" text={drill.targetFormat ?? 'Printable 8.5×11'} />
+                      <Meta icon="navigate-outline" text={distanceLabel(drill)} />
+                      <Meta icon="disc-outline" text={roundsLabel(drill)} />
+                      {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
+                    </View>
                   </View>
-                ) : null}
-                <View style={styles.flexOne}>
-                  <View style={styles.inlineTitleRow}>
-                    <Text style={styles.cardTitle}>{drill.name}</Text>
-                    {!drill.builtIn ? <Pill>Custom</Pill> : null}
-                  </View>
-                  <Text numberOfLines={2} style={styles.bodyText}>{drill.description}</Text>
-                  <View style={styles.metadataRow}>
-                    {drill.drillType ? <Meta icon={drillIcon(drill)} text={drillTypeLabel(drill)!} /> : null}
-                    <Meta icon="document-outline" text={drill.targetFormat ?? 'Printable 8.5×11'} />
-                    <Meta icon="navigate-outline" text={distanceLabel(drill)} />
-                    <Meta icon="disc-outline" text={roundsLabel(drill)} />
-                    {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
-                  </View>
-                </View>
-                <Ionicons color={colors.muted} name="chevron-forward" size={20} />
-              </Card>
-            </Pressable>
-          );
-        })}
-      </View>
+                  <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+                </Card>
+              </Pressable>
+            );
+            })}
+          </View>
+        </View>
+      ))}
     </ScrollView>
   );
 }
@@ -583,8 +606,6 @@ function ClassifierLibrary({
   const [movement, setMovement] = useState<(typeof classifierMovementTypes)[number]>('All movement');
   const [grouping, setGrouping] = useState<(typeof classifierGroupings)[number]>('Series');
   const [search, setSearch] = useState('');
-  // Search ignores case, spaces and punctuation, so "0308", "03 08" and "take em" all match.
-  const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
   const query = squash(search);
   const matches = (drill: Drill) => !query || squash(drill.name).includes(query) || squash(drill.stageNumber ?? '').includes(query);
   const byStage = (a: Drill, b: Drill) => (a.stageNumber ?? '').localeCompare(b.stageNumber ?? '');
@@ -1384,35 +1405,58 @@ function TabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab) => voi
   );
 }
 
-function ResourceLibrary({ resources }: { resources: TrainingResource[] }) {
-  const kinds: Array<'All' | TrainingResource['kind']> = ['All', 'Drill', 'Standard', 'Target', 'Packet', 'Scorecard'];
-  const [kind, setKind] = useState<(typeof kinds)[number]>('All');
-  const visible = kind === 'All' ? resources : resources.filter((resource) => resource.kind === kind);
+// Resources arranged like Train (proposal, 2026-12-08): each file under the section of the entry that uses it, named "For <entry>";
+// zeroing targets and files with no entry in the app after them. Classifier briefs stay on their classifier pages.
+function ResourceLibrary({ resources, drills }: { resources: TrainingResource[]; drills: Drill[] }) {
+  const [search, setSearch] = useState('');
+  const query = squash(search);
+  const sectionOf: Partial<Record<Drill['collection'], { label: string; order: number }>> = {
+    Drill: { label: 'Drills', order: 0 }, Standard: { label: 'Standards', order: 1 }, Assessment: { label: 'Assessments', order: 2 },
+  };
+  const drillOrder = (drill: Drill) => drill.collection === 'Drill' ? drillGroup(drill).order * 1000 + drills.indexOf(drill) : drills.indexOf(drill);
+  const items = resources.map((resource) => {
+    const users = drills.filter((drill) => drill.resourceId === resource.id || drill.extraResourceIds?.includes(resource.id));
+    const first = users[0];
+    const group = first && sectionOf[first.collection] ? sectionOf[first.collection]!
+      : resource.id.startsWith('zero-') ? { label: 'Zeroing targets', order: 3 } : { label: 'Other drills and targets', order: 4 };
+    const subtitle = users.length ? `For ${users.map((drill) => drill.name).join(' and ')}` : resource.publisher;
+    return { resource, group, subtitle, order: first ? drillOrder(first) : 0 };
+  }).filter(({ resource, subtitle }) => !query || squash(`${resource.title} ${resource.publisher} ${subtitle}`).includes(query));
+  const groups = items.reduce<{ label: string; order: number; items: typeof items }[]>((list, item) => {
+    const existing = list.find((group) => group.label === item.group.label);
+    if (existing) existing.items.push(item);
+    else list.push({ ...item.group, items: [item] });
+    return list;
+  }, []).sort((x, y) => x.order - y.order);
+  groups.forEach((group) => group.items.sort((x, y) => x.order - y.order));
 
   return (
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
       <Eyebrow>Print and train</Eyebrow>
       <Text style={styles.pageTitle}>Resource library</Text>
-      <ScrollView contentContainerStyle={styles.filterRow} horizontal showsHorizontalScrollIndicator={false}>
-        {kinds.map((item) => (
-          <Pressable key={item} onPress={() => setKind(item)}><Pill active={kind === item}>{item}</Pill></Pressable>
-        ))}
-      </ScrollView>
-      <Text style={styles.resultCount}>{visible.length} resources</Text>
-      <View style={styles.cardList}>
-        {visible.map((resource) => (
-          <Pressable key={resource.id} onPress={() => openTrainingResource(resource)}>
-            <Card style={styles.resourceCard}>
-              <View style={styles.fileIcon}><Text style={styles.fileType}>{resource.fileType}</Text></View>
-              <View style={styles.flexOne}>
-                <Text style={styles.cardTitle}>{resource.title}</Text>
-                <Text style={styles.resourcePublisher}>{resource.publisher} · {resource.kind}</Text>
-              </View>
-              <Ionicons color={colors.accent} name="open-outline" size={20} />
-            </Card>
-          </Pressable>
-        ))}
+      <View style={styles.searchWrap}>
+        <Field label="Search" placeholder="File, drill or publisher" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
       </View>
+      <Text style={styles.resultCount}>{items.length} resources</Text>
+      {groups.map((group) => (
+        <View key={group.label}>
+          <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text>
+          <View style={styles.cardList}>
+            {group.items.map(({ resource, subtitle }) => (
+              <Pressable key={resource.id} onPress={() => openTrainingResource(resource)}>
+                <Card style={styles.resourceCard}>
+                  <View style={styles.fileIcon}><Text style={styles.fileType}>{resource.fileType}</Text></View>
+                  <View style={styles.flexOne}>
+                    <Text style={styles.cardTitle}>{resource.title}</Text>
+                    <Text style={styles.resourcePublisher}>{subtitle}</Text>
+                  </View>
+                  <Ionicons color={colors.accent} name="open-outline" size={20} />
+                </Card>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ))}
     </ScrollView>
   );
 }
@@ -1487,6 +1531,19 @@ function categoryIcon(category: DrillCategory): keyof typeof Ionicons.glyphMap {
   return 'home-outline';
 }
 
+// Search ignores case, spaces and punctuation, so "0308", "03 08" and "take em" all match.
+function squash(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// The Drills list's headings, as the Drills tile describes the section: printable targets, cold starts, hit-factor drills
+function drillGroup(drill: Drill) {
+  if (!drill.builtIn) return { label: 'Your drills', order: 3 };
+  if (drill.drillType === 'Cold Start') return { label: 'Cold starts', order: 1 };
+  if (drill.scoring === 'Hit Factor') return { label: 'Hit-factor drills', order: 2 };
+  return { label: 'Printable targets', order: 0 };
+}
+
 function drillTypeLabel(drill: Drill) {
   return drill.drillType === 'Cold Start' ? 'Cold start' : undefined;
 }
@@ -1556,6 +1613,7 @@ const styles = StyleSheet.create({
   safetyText: { color: colors.muted, flex: 1, fontSize: 11, lineHeight: 17 },
   filterRow: { gap: 8, paddingRight: 20 },
   filterLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 1.1, marginBottom: 8, marginTop: 18, textTransform: 'uppercase' },
+  searchWrap: { marginTop: 14 },
   groupHeader: { color: colors.text, fontSize: 13, fontWeight: '900', letterSpacing: 0.8, marginBottom: 10, marginTop: 22, textTransform: 'uppercase' },
   resultCount: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 12, marginTop: 18, textTransform: 'uppercase' },
   drillCard: { alignItems: 'center', flexDirection: 'row', gap: 12 },
