@@ -50,7 +50,8 @@ function Expandable({ title, summary, children }: { title: string; summary?: Rea
   );
 }
 
-function SubSection({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+// A small tile inside a card that folds open with a tap (the Scoring card's Rules, Misses and Penalties; Hit patterns' C, D and M hits).
+export function SubSection({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <View style={styles.sub}>

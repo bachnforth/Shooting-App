@@ -7,6 +7,7 @@ import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { TrainingSession } from '../types';
+import { SubSection } from './ClassifierInfo';
 import { Card, Dropdown, SecondaryButton } from './Ui';
 
 const RECENT = 10;
@@ -208,7 +209,9 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
 }
 
 // "Hit patterns" on a scored page: how often each area was marked over the recent runs, and for the most common one the
-// usual causes and what to try.
+// usual causes and what to try. The grid and its advice fold into a tile, like the Scoring card's Misses and Penalties
+// (user, 2026-12-08: "provide this feature as an expandable tile"); its note gives the answer while it is closed. With every
+// hit an A there is no grid, only that line.
 export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
@@ -235,35 +238,45 @@ export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
           <RecentHits taps={recentTaps} />
         </>
       ) : null}
-      <Text style={styles.muted}>Where your C, D and M hits went in your last {tagged.length === 1 ? 'run' : `${tagged.length} runs`}.</Text>
-      <View style={styles.grid}>
-        {hitGrid.map((direction) => {
-          const share = counts[direction] / tagged.length;
+      <SubSection title="Where your C, D and M hits went" note={most ? (top.length > 2 ? 'Several' : top.map((direction) => hitLabels[direction]).join(', ')) : "All A's"}>
+        {most ? (
+          <>
+            <Text style={styles.muted}>How many of your last {tagged.length === 1 ? 'run' : `${tagged.length} runs`} went each way, measured from the A zone.</Text>
+            <View style={styles.grid}>
+              {hitGrid.map((direction) => {
+                const share = counts[direction] / tagged.length;
+                return (
+                  <View key={direction} style={[styles.cell, counts[direction] ? { backgroundColor: `rgba(229, 169, 78, ${0.15 + 0.6 * share})`, borderColor: colors.accent } : null]}>
+                    <Text style={[styles.cellText, counts[direction] ? styles.countText : null]}>{counts[direction] || '·'}</Text>
+                    <Text style={styles.cellSmall}>{hitLabels[direction]}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          </>
+        ) : null}
+        <Text style={styles.summary}>
+          {most ? `Most common: ${top.map((direction) => hitLabels[direction]).join(', ')}, in ${most} of ${tagged.length} ${tagged.length === 1 ? 'run' : 'runs'}.` : 'Every tapped hit was an A. No pattern to fix.'}
+        </Text>
+        {(most ? top : []).map((direction) => {
+          const advice = hitAdvice(direction, hand);
           return (
-            <View key={direction} style={[styles.cell, counts[direction] ? { backgroundColor: `rgba(229, 169, 78, ${0.15 + 0.6 * share})`, borderColor: colors.accent } : null]}>
-              <Text style={[styles.cellText, counts[direction] ? styles.countText : null]}>{counts[direction] || '·'}</Text>
-              <Text style={styles.cellSmall}>{hitLabels[direction]}</Text>
+            <View key={direction} style={styles.adviceBlock}>
+              {top.length > 1 ? <Text style={styles.adviceTitle}>{hitLabels[direction]}</Text> : null}
+              <Text style={styles.heading}>Common causes</Text>
+              {advice.causes.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+              <Text style={styles.heading}>Try</Text>
+              {advice.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
             </View>
           );
         })}
-      </View>
-      <Text style={styles.summary}>
-        {most ? `Most common: ${top.map((direction) => hitLabels[direction]).join(', ')}, in ${most} of ${tagged.length} ${tagged.length === 1 ? 'run' : 'runs'}.` : 'Every tapped hit was an A. No pattern to fix.'}
-      </Text>
-      {(most ? top : []).map((direction) => {
-        const advice = hitAdvice(direction, hand);
-        return (
-          <View key={direction} style={styles.adviceBlock}>
-            {top.length > 1 ? <Text style={styles.adviceTitle}>{hitLabels[direction]}</Text> : null}
-            <Text style={styles.heading}>Common causes</Text>
-            {advice.causes.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
-            <Text style={styles.heading}>Try</Text>
-            {advice.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
-          </View>
-        );
-      })}
-      <Text style={styles.muted}>{hitAdviceNote}</Text>
-      <Dropdown compact label="Shooting hand" value={hand} options={['Right', 'Left']} onChange={(option) => chooseHand(option as ShootingHand)} />
+        {most ? (
+          <>
+            <Text style={styles.muted}>{hitAdviceNote}</Text>
+            <Dropdown compact label="Shooting hand" value={hand} options={['Right', 'Left']} onChange={(option) => chooseHand(option as ShootingHand)} />
+          </>
+        ) : null}
+      </SubSection>
     </Card>
   );
 }
