@@ -1069,6 +1069,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     countMisses: true,
     unit: 'string',
     requirement: 'Pass all five strings within their par times with every hit in the C zone. One attempt.',
+    missZone: 'C-zone',
     stages: [
       { par: 1.0, label: 'Pistol · Compressed ready · 1 round' },
       { par: 1.5, label: 'Pistol · Holster · 1 round' },
