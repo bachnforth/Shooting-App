@@ -238,7 +238,7 @@ export function HitPatternTrend({ sessions }: { sessions: TrainingSession[] }) {
           <RecentHits taps={recentTaps} />
         </>
       ) : null}
-      <SubSection title="Where your C, D and M hits went" note={most ? (top.length > 2 ? 'Several' : top.map((direction) => hitLabels[direction]).join(', ')) : "All A's"}>
+      <SubSection title="View hit pattern trends" note={most ? (top.length > 2 ? 'Several' : top.map((direction) => hitLabels[direction]).join(', ')) : "All A's"}>
         {most ? (
           <>
             <Text style={styles.muted}>How many of your last {tagged.length === 1 ? 'run' : `${tagged.length} runs`} went each way, measured from the A zone.</Text>
