@@ -31,14 +31,17 @@ for (const f of bundles) {
   writeFileSync(f, readFileSync(f, 'utf8').replaceAll('"/assets/', '"assets/'));
 }
 
-// 2. Icons and manifest. Each icon's file name carries a fingerprint of the picture (icon-180.1a2b3c4d.png), so a new icon gets a
-// new address and a phone adding the app can never be handed an old stored copy.
+// 2. Icons and manifest. The page names each icon by a fingerprint of the picture (icon-180.1a2b3c4d.png), so a new icon gets a
+// new address and a phone adding the app can never be handed an old stored copy. Each icon is also published under its plain name
+// (icon-180.png): a page Safari loaded before an icon change still asks for that name, and an iPhone that gets "not found" there
+// puts the app name's first letter on the Home Screen instead of the icon (user's screenshot, 2026-12-08: a "C").
 mkdirSync(join(out, 'icons'), { recursive: true });
 const icon = {};
 for (const size of [180, 192, 512]) {
   const src = join(here, 'icons', `icon-${size}.png`);
   icon[size] = `icons/icon-${size}.${createHash('sha256').update(readFileSync(src)).digest('hex').slice(0, 8)}.png`;
   copyFileSync(src, join(out, icon[size]));
+  copyFileSync(src, join(out, 'icons', `icon-${size}.png`));
 }
 // pdf.js (Mozilla's free PDF-drawing library) for the in-app PDF viewer (src/components/DocumentViewer.tsx).
 // It is loaded only when a PDF opens, so it stays out of the app's main code bundle.
