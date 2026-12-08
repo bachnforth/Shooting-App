@@ -69,7 +69,7 @@ Last updated: 2026-10-05
 - [x] Bill / Reload / Bill (Drills section; Practical Shooting Training; approved 2026-12-08)
 - [x] Blake Drill (Drills section; Practical Shooting Training; approved 2026-12-08)
 - [x] El Prez (Drills section; Practical Shooting Training; approved 2026-12-08)
-- [~] Criss Cross (Drills section; Practical Shooting Training par times)
+- [x] Criss Cross (Drills section; Practical Shooting Training; approved 2026-12-08)
 - [~] Strong Hand Only (Drills section; Practical Shooting Training par times)
 - [~] Weak Hand Only (Drills section; Practical Shooting Training par times)
 
@@ -875,3 +875,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-12-08: Bill / Reload / Bill approved (user: "Bill / Reload / Bill approved"; presented on v419 with no change: one target, 6 + 6 from slide lock, 3 to 25 yd, Reload). Marked [x]. Next: Blake Drill.
 - 2026-12-08: Blake Drill approved (user: "Blake Drill approved"; presented on v420 with no change: setup drawing, three targets 1 yd apart at 3 to 25 yd, 2 rounds per target, one 6-round magazine, Speed). Marked [x]. Next: El Prez.
 - 2026-12-08: El Prez approved (user: "El Prez approved"; presented on v420 with no change: setup drawing, 3 to 25 yd, back to the targets and holstered, 2 per target, reload, 2 more per target, 6 + 6 from slide lock, Reload). Marked [x]. Next: Criss Cross.
+- 2026-12-08: Criss Cross approved (user: "Cross cross approved", read as Criss Cross, the item presented; v420 with no change: setup drawing, 3 to 15 yd, 2 rounds per A zone alternating head and body, reload, the other A zones, 6 + 6 from slide lock, Reload; which A zone first and the second pass's direction left to the shooter, as presented). Marked [x]. Next: Strong Hand Only.
