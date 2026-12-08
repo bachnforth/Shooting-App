@@ -20,7 +20,6 @@ A4W, A4H = 210 / 304.8, 297 / 304.8
 A5W, A5H = 148 / 304.8, 210 / 304.8
 A6W, A6H = 105 / 304.8, 148 / 304.8
 HEAD = 5.2 * (1 - 17 / 207)               # head center (USPSA art: 207 px tall, head center row 17)
-HEAD_BOX = 5.2 * (1 - 14 / 207)           # center of the head box (J3, P1T)
 A4T = 5.2 * (1 - 29 / 207) - 1 / 12       # A4 top: one inch below the shoulder line (row 29)
 A4C = A4T - A4H / 2
 A6X, A4X = -2 / 66, -1 / 66               # the art's head and body sit a hair left of center
@@ -32,6 +31,23 @@ def usp_scene():
     e.U = lambda x, y, z=0: (e.OX + x * e.S, e.OY - z * e.S)
     e.target(0, 0, '', shadow=False)
     return e
+
+
+def head_center(e):
+    """The head's center (x ft, z ft) measured on the drawn art (user, 2026-12-08: J3 and P1T "look a bit off center to the right"
+    when centered on the target's center line: the art's head sits 3 px left of it and its middle 4 px below row 14)."""
+    px = e.img.convert('L').load()
+    top = next(y for y in range(e.H) if px[CX, y] > 120)
+    spans = []
+    for y in range(top, top + 200):
+        lit = [x for x in range(CX - 90, CX + 91) if px[x, y] > 120]          # the head's light outline, left and right
+        if not lit: break
+        l, r = min(lit), max(lit)
+        if spans and r - l > 1.15 * (spans[0][1] - spans[0][0]): break      # the shoulders
+        spans.append((l, r))
+    bottom = top + len(spans) - 1
+    x = sum(l + r for l, r in spans) / (2 * len(spans))
+    return (x - e.OX) / e.S, (e.OY - (top + bottom) / 2) / e.S
 
 
 def card(e, w, h, zc, cx=0):
@@ -63,16 +79,16 @@ card(e, A6W, A6H, HEAD, A6X); card(e, A4W, A4H, A4C, A4X); card(e, A5W, A5H, A4C
 leader(e, HEAD, A6X + A6W / 2, 'A6'); leader(e, A4T - 0.07, A4X + A4W / 2, 'A4'); leader(e, A4C, A4X + A5W / 2, 'A5')
 save(e, 'assets/ui/candle-challenge-target.png')
 
-# J3 Tactical Pistol Standards: the 3x5 card (5 in wide, 3 in high) centered in the head box
-e = usp_scene()
-card(e, 5 / 12, 3 / 12, HEAD_BOX)
-leader(e, HEAD_BOX, 5 / 24, '3×5 card')
+# J3 Tactical Pistol Standards: the 3x5 card (5 in wide, 3 in high) centered on the head
+e = usp_scene(); hx, hz = head_center(e)
+card(e, 5 / 12, 3 / 12, hz, hx)
+leader(e, hz, hx + 5 / 24, '3×5 card')
 save(e, 'assets/ui/j3-pistol-standards-target.png')
 
-# P1T Elite Performance Standards: the 4x4 head zone centered in the head box
-e = usp_scene()
-card(e, 4 / 12, 4 / 12, HEAD_BOX)
-leader(e, HEAD_BOX, 4 / 24, '4×4 head zone')
+# P1T Elite Performance Standards: the 4x4 head zone centered on the head
+e = usp_scene(); hx, hz = head_center(e)
+card(e, 4 / 12, 4 / 12, hz, hx)
+leader(e, hz, hx + 4 / 24, '4×4 head zone')
 save(e, 'assets/ui/p1t-elite-standards-target.png')
 
 # Wilson 5x5 Skill Test: the IDPA target with its zones named (s_wilson_5x5.py's enlarged view)
