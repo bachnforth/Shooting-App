@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { formatShortDate, sessionDivision, sessionMetric } from '../analytics';
+import { formatShortDate, sessionDistance, sessionDivision, sessionMetric } from '../analytics';
 import { classCutoffs, classFromPercent, classifierDivisions } from '../classification';
 import { classifierHhf } from '../data/classifierHhf';
 import { hitLabels } from '../data/hitPatterns';
@@ -36,14 +36,14 @@ function buildSeries(drill: Drill, sessions: TrainingSession[]): Series[] {
     // Skills sessions train one part each (Exit, Entry): one line per part (user, 2026-11-27)
     const part = drill.scoring === 'Reps' && session.reps?.length && session.reps.every((rep) => rep.variant === session.reps![0]!.variant) ? session.reps[0]!.variant : undefined;
     // drills shot at a distance you choose: one line per distance (user, 2026-12-06, the book drills)
-    const distance = drill.distanceChoices && session.distanceYards ? `${session.distanceYards} yd` : undefined;
+    const distance = drill.distanceChoices ? sessionDistance(session) : undefined;
     if (!isClassifier) { points.push({ session, value: metric, series: part ?? distance ?? drill.name }); return; }
     const division = sessionDivision(session);
     const hhf = division ? hhfFor(session, drill, division) : undefined;
     if (division && hhf && session.timeSeconds) points.push({ session, value: (metric / hhf) * 100, series: division, hhf });
   });
   const order = (name: string) => {
-    if (drill.distanceChoices) return parseFloat(name) || 999; // distances, nearest first
+    if (drill.distanceChoices) { const index = drill.distanceChoices.indexOf(name); return index < 0 ? 999 : index; } // in the drill's order
     const index = (classifierDivisions as readonly string[]).indexOf(name); return index < 0 ? 99 : index;
   };
   const names = [...new Set(points.map((point) => point.series))].sort((a, b) => order(a) - order(b));

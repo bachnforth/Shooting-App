@@ -1,6 +1,6 @@
 // Range-day coaching (user, 2026-11-30): at the end of a range plan, look at the results saved during it for trends and turn them
 // into feedback and dry-fire homework. Rule-based and offline, like the Skills coaching; findings are clues, not proof.
-import { sessionMetric } from './analytics';
+import { sessionDistance, sessionMetric } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { hitAdvice, HitDirection, hitLabels, ShootingHand } from './data/hitPatterns';
 import { repIsClean, skillSessionConfigs } from './data/skillSessions';
@@ -51,10 +51,10 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     const drill = drills.get(id);
     if (!drill) return;
     // a drill shot at a distance you choose is compared distance by distance, like with like (user, 2026-12-06)
-    const distances = drill.distanceChoices ? [...new Set(own.filter((session) => session.drillId === id).map((session) => session.distanceYards))] : [undefined];
-    distances.forEach((yards) => {
-      const same = (session: TrainingSession) => session.drillId === id && (!drill.distanceChoices || session.distanceYards === yards);
-      const name = drill.distanceChoices && yards ? `${drill.name} (${yards} yd)` : drill.name;
+    const distances = drill.distanceChoices ? [...new Set(own.filter((session) => session.drillId === id).map(sessionDistance))] : [undefined];
+    distances.forEach((distance) => {
+      const same = (session: TrainingSession) => session.drillId === id && (!drill.distanceChoices || sessionDistance(session) === distance);
+      const name = drill.distanceChoices && distance ? `${drill.name} (${distance})` : drill.name;
       const today = own.filter(same);
       const values = today.map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);
       if (!values.length) return;

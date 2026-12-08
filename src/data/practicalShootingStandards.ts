@@ -83,7 +83,7 @@ export const practicalShootingStandards: Drill[] = rows.map((row) => ({
   id: `pst-${row.id}`, name: row.name, category: row.category, description: row.description,
   courseOfFire: course(row),
   distanceYards: 0, rounds: row.rounds, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', targetFormat: 'USPSA/IPSC', source,
-  distanceChoices: row.yards,
+  distanceChoices: row.yards.map((yards) => `${yards} yd`),
   loadout: [{
     title: 'Course loadout',
     magazines: row.magazines.map((rounds, index) => ({ label: row.magazines.length > 1 ? `Magazine ${index + 1}` : 'Magazine', rounds })),

@@ -15,6 +15,11 @@ export function netPoints(session: TrainingSession) {
   return Math.max(0, scoredPoints - session.penalties);
 }
 
+// the distance a run was shot from (drills with distanceChoices), whether saved as a label or, before 2026-12-08, in yards
+export function sessionDistance(session: TrainingSession) {
+  return session.distance ?? (session.distanceYards ? `${session.distanceYards} yd` : undefined);
+}
+
 export function hitFactor(session: TrainingSession) {
   if (!session.timeSeconds) return 0;
   return netPoints(session) / session.timeSeconds;

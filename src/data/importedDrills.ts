@@ -52,6 +52,8 @@ DISTANCE
 • Pistol: 3, 5 or 7 meters
 • Rifle: 5, 7 or 10 meters`,
     distanceYards: 0, rounds: 13, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'baer-standards', source: 'BAER Solutions',
+    // the sheet's distances, per firearm (user, 2026-12-08: "Add the distance choice to BAER standard")
+    distanceChoices: ['Pistol 3 m', 'Pistol 5 m', 'Pistol 7 m', 'Rifle 5 m', 'Rifle 7 m', 'Rifle 10 m'],
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 3 }], note: 'Rifle: the same round counts in rifle magazines.' }],
   },
   {

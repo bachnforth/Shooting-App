@@ -57,9 +57,10 @@ export type Drill = {
   extraResourceIds?: string[];
   // printed time standards for a drill's Log a result form; under=true means strictly less than the time ("less than 7 seconds")
   timeStandards?: Array<{ label: string; seconds: number; under?: boolean }>;
-  // a drill shot at a distance you choose (yards): Score a run asks which one, the result keeps it, Your progress draws one line
-  // per distance and range-day coaching compares like with like (user, 2026-12-06: the book drills, no par times)
-  distanceChoices?: number[];
+  // a drill shot at a distance you choose: Score a run asks which one, the result keeps it, Your progress draws one line per
+  // distance and range-day coaching compares like with like (user, 2026-12-06: the book drills, '3 yd' ... '25 yd'; 2026-12-08:
+  // BAER Standard, 'Pistol 3 m' ... 'Rifle 10 m', its sheet's distances per firearm)
+  distanceChoices?: string[];
   // a drill scored by final time = raw time + missPenaltySeconds per miss, ranked in bands (best first; `under` = final time below it)
   missPenaltySeconds?: number;
   timeLevels?: Array<{ label: string; under?: number; atMost?: number }>;
@@ -118,7 +119,9 @@ export type TrainingSession = {
   shots: number;
   firearm: string;
   notes: string;
-  // the distance a run was shot from, on drills with distanceChoices (yards)
+  // the distance a run was shot from, on drills with distanceChoices: one of its labels ('7 yd', 'Pistol 5 m'); results saved
+  // before 2026-12-08 kept yards in distanceYards instead (read both with sessionDistance in analytics.ts)
+  distance?: string;
   distanceYards?: number;
   scoringMode?: 'String by string' | 'End of course';
   division?: string;

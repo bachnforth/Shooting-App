@@ -12,7 +12,7 @@
 - Approved and published: Drills headings (Printable targets, Cold starts, Hit-factor drills) and a Search box on every Train list;
   the Resource library grouped like Train (Rules, Drills, Standards, Assessments, Zeroing targets, Other drills and targets) with
   "For <entry>" on each file; the USPSA rulebook in Resources; the PDF viewer draws only the pages near the view (log 2026-12-08).
-- Bill / Reload / Bill, Blake Drill, El Prez, Criss Cross, Strong Hand Only and Weak Hand Only approved 2026-12-08: all ten book drills done (103 approved). Next: the BAER Standard Distance offer, then section B (Skills).
+- Bill / Reload / Bill, Blake Drill, El Prez, Criss Cross, Strong Hand Only and Weak Hand Only approved 2026-12-08: all ten book drills done (103 approved). BAER Standard Distance choice and category tiles on Drills and Resources done (v421). Next: section B (Skills).
 - Later, one at a time: the 17 files under "Other drills and targets" (build each as an entry or remove it).
 
 ## How to work

@@ -418,19 +418,7 @@ function TrainHub({
         </Pressable>
         {sections.map((item) => {
           const count = drills.filter((drill) => drill.collection === item.collection).length;
-          return (
-            <Pressable key={item.name} onPress={() => setSection(item.name)} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
-              <Card style={styles.trainingSectionCard}>
-                <View style={styles.homeDestinationIcon}><Ionicons color={colors.accent} name={item.icon} size={25} /></View>
-                <View style={styles.flexOne}>
-                  <Text style={styles.homeDestinationTitle}>{item.name}</Text>
-                  <Text style={styles.homeDestinationText}>{item.description}</Text>
-                  <Text style={styles.trainingSectionCount}>{count} {count === 1 ? 'entry' : 'entries'}</Text>
-                </View>
-                <Ionicons color={colors.muted} name="chevron-forward" size={20} />
-              </Card>
-            </Pressable>
-          );
+          return <SectionTile key={item.name} icon={item.icon} title={item.name} description={item.description} count={`${count} ${count === 1 ? 'entry' : 'entries'}`} onPress={() => setSection(item.name)} />;
         })}
       </View>
     </ScrollView>
@@ -461,12 +449,14 @@ function DrillLibrary({
   filterValue?: (drill: Drill) => string;
   // the Type row (Cold starts, HF scoring); Skills has none (user, 2026-12-05: its HF scoring only found drills not built yet)
   typeFilter?: boolean;
-  // list headings in place of the Target format and Type rows (Drills: printable targets, cold starts, hit-factor drills)
-  groupBy?: (drill: Drill) => { label: string; order: number };
+  // categories in place of the Target format and Type rows (Drills: printable targets, cold starts, hit-factor drills): the page
+  // opens on one tile per category (user, 2026-12-08: "let's add tiles to select the desired category"); a search lists matches
+  groupBy?: (drill: Drill) => Category;
 }) {
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const query = squash(search);
+  const [openGroup, setOpenGroup] = useState<string>();
   const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
   // Sub-categories inside a section (Drills: cold starts), offered only when the section has them
   const [drillType, setDrillType] = useState<'All' | 'Cold starts' | 'HF scoring'>('All');
@@ -476,44 +466,44 @@ function DrillLibrary({
   const hasTypes = !groupBy && typeFilter && types.length > 0;
   // Offer only the target formats this section has; with one format there is nothing to choose (user, 2026-11-26)
   const sectionFormats = groupBy ? [] : targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
+  // with categories: tiles until one is opened or something is searched; an open category lists only its own entries
+  const showTiles = Boolean(groupBy) && !openGroup && !query;
   const visible = drills.filter((drill) =>
-    (!query || squash(drill.name).includes(query) || squash(drill.source ?? '').includes(query))
+    (!openGroup || groupBy?.(drill).label === openGroup)
+    && (!query || squash(drill.name).includes(query) || squash(drill.source ?? '').includes(query))
     && (!filters || category === 'All' || filterValue(drill) === category)
     && (drillType === 'All' || isType(drill, drillType))
     && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
   );
   // with groupBy, the list sits under headings in the order given; without it, one group with no heading
-  const groups = visible.reduce<{ label: string; order: number; items: Drill[] }[]>((list, drill) => {
-    const group = groupBy ? groupBy(drill) : { label: '', order: 0 };
-    const existing = list.find((item) => item.label === group.label);
-    if (existing) existing.items.push(drill);
-    else list.push({ ...group, items: [drill] });
-    return list;
-  }, []).sort((x, y) => x.order - y.order);
+  const groups = groupItems(visible, (drill) => (groupBy && !openGroup ? groupBy(drill) : { label: '', order: 0 }));
+  const tiles = groupItems(drills, (drill) => groupBy?.(drill) ?? { label: '', order: 0 });
 
   return (
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
       <View style={styles.headerRow}>
         <View style={styles.headerTitleGroup}>
           {onBack ? (
-            <Pressable onPress={onBack} style={styles.backButton}>
+            <Pressable onPress={openGroup ? () => setOpenGroup(undefined) : onBack} style={styles.backButton}>
               <Ionicons color={colors.text} name="chevron-back" size={24} />
             </Pressable>
           ) : null}
           <View>
-            <Eyebrow>{eyebrow}</Eyebrow>
-            <Text style={styles.pageTitle}>{title}</Text>
+            <Eyebrow>{openGroup ? title : eyebrow}</Eyebrow>
+            <Text style={styles.pageTitle}>{openGroup ?? title}</Text>
           </View>
         </View>
-        {onCreate ? (
+        {onCreate && !openGroup ? (
           <Pressable onPress={onCreate} style={styles.roundButton}>
             <Ionicons color={colors.background} name="add" size={25} />
           </Pressable>
         ) : null}
       </View>
-      <View style={styles.searchWrap}>
-        <Field label="Search" placeholder="Name or source" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
-      </View>
+      {openGroup ? null : (
+        <View style={styles.searchWrap}>
+          <Field label="Search" placeholder="Name or source" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+        </View>
+      )}
       {sectionFormats.length > 1 ? (
         <>
           <Text style={styles.filterLabel}>Target format</Text>
@@ -550,8 +540,16 @@ function DrillLibrary({
           </ScrollView>
         </>
       ) : null}
-      <Text style={styles.resultCount}>{visible.length} {visible.length === 1 ? 'entry' : 'entries'}</Text>
-      {groups.map((group) => (
+      {showTiles ? (
+        <View style={[styles.trainingSectionGrid, styles.categoryGrid]}>
+          {tiles.map((group) => (
+            <SectionTile key={group.label} icon={group.icon ?? 'folder-outline'} title={group.label} description={group.description ?? ''}
+              count={`${group.items.length} ${group.items.length === 1 ? 'entry' : 'entries'}`} onPress={() => setOpenGroup(group.label)} />
+          ))}
+        </View>
+      ) : null}
+      {showTiles ? null : <Text style={styles.resultCount}>{visible.length} {visible.length === 1 ? 'entry' : 'entries'}</Text>}
+      {showTiles ? null : groups.map((group) => (
         <View key={group.label || 'all'}>
           {group.label ? <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text> : null}
           <View style={styles.cardList}>
@@ -1175,7 +1173,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
   const isDrill = drill.collection === 'Drill';
   const missCount = Math.max(0, Math.floor(Number(drillMisses) || 0));
   const standard = drill.timeStandards?.[standardIndex];
-  // a drill shot at a distance you choose (the book drills; user, 2026-12-06): the run keeps the distance
+  // a drill shot at a distance you choose (the book drills, 2026-12-06; BAER Standard, 2026-12-08): the run keeps the distance
   const distance = drill.distanceChoices?.[distanceIndex];
   const drillTime = Number(time) || 0;
   const drillPassed = standard && drillTime > 0 ? (standard.under ? drillTime < standard.seconds : drillTime <= standard.seconds) && missCount === 0 : undefined;
@@ -1217,8 +1215,8 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                   <>
                     <Text style={styles.choiceLabel}>Distance</Text>
                     <View style={styles.choiceWrap}>
-                      {drill.distanceChoices.map((yards, index) => (
-                        <Pressable key={yards} onPress={() => setDistanceIndex(index)}><Pill active={distanceIndex === index}>{`${yards} yd`}</Pill></Pressable>
+                      {drill.distanceChoices.map((choice, index) => (
+                        <Pressable key={choice} onPress={() => setDistanceIndex(index)}><Pill active={distanceIndex === index}>{choice}</Pill></Pressable>
                       ))}
                     </View>
                   </>
@@ -1285,8 +1283,8 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                   hits: Math.max(0, drill.rounds - missCount),
                   shots: drill.rounds,
                   firearm: firearm.trim(),
-                  distanceYards: distance,
-                  notes: [distance ? `${distance} yd` : '', standard ? `${drillPassed ? 'Pass' : 'Fail'} (${standard.label.toLowerCase()} ${standardText})` : '', level ? `${level.label} (raw ${drillTime.toFixed(2)} s)` : '', missCount ? `${missCount} miss${missCount === 1 ? '' : 'es'}` : '', notes.trim()].filter(Boolean).join(' · '),
+                  distance,
+                  notes: [distance ?? '', standard ? `${drillPassed ? 'Pass' : 'Fail'} (${standard.label.toLowerCase()} ${standardText})` : '', level ? `${level.label} (raw ${drillTime.toFixed(2)} s)` : '', missCount ? `${missCount} miss${missCount === 1 ? '' : 'es'}` : '', notes.trim()].filter(Boolean).join(' · '),
                   photoUri,
                 } : {
                   drillId: drill.id,
@@ -1406,58 +1404,89 @@ function TabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab) => voi
 }
 
 // Resources arranged like Train (user approved, 2026-12-08): the rulebook first, then each file under the section of the entry that
-// uses it, named "For <entry>"; zeroing targets and files with no entry in the app after them. Classifier briefs stay on their classifier pages.
+// uses it, named "For <entry>"; zeroing targets and files with no entry in the app after them. Classifier briefs stay on their
+// classifier pages. The page opens on one tile per category (user, 2026-12-08: "let's add tiles to select the desired category").
 function ResourceLibrary({ resources, drills }: { resources: TrainingResource[]; drills: Drill[] }) {
   const [search, setSearch] = useState('');
+  const [openGroup, setOpenGroup] = useState<string>();
   const query = squash(search);
-  const sectionOf: Partial<Record<Drill['collection'], { label: string; order: number }>> = {
-    Drill: { label: 'Drills', order: 0 }, Standard: { label: 'Standards', order: 1 }, Assessment: { label: 'Assessments', order: 2 },
+  const sectionOf: Partial<Record<Drill['collection'], Category>> = {
+    Drill: { label: 'Drills', order: 0, icon: 'flash-outline', description: 'Targets for the drills in Train.' },
+    Standard: { label: 'Standards', order: 1, icon: 'ribbon-outline', description: 'Briefs, targets and scoring cards for the standards.' },
+    Assessment: { label: 'Assessments', order: 2, icon: 'clipboard-outline', description: 'Scorecards and briefs for the assessments.' },
   };
   const drillOrder = (drill: Drill) => drill.collection === 'Drill' ? drillGroup(drill).order * 1000 + drills.indexOf(drill) : drills.indexOf(drill);
-  const items = resources.map((resource) => {
+  const all = resources.map((resource) => {
     const users = drills.filter((drill) => drill.resourceId === resource.id || drill.extraResourceIds?.includes(resource.id));
     const first = users[0];
-    const group = resource.kind === 'Rules' ? { label: 'Rules', order: -1 }
+    const group: Category = resource.kind === 'Rules' ? { label: 'Rules', order: -1, icon: 'book-outline', description: 'The USPSA rulebook.' }
       : first && sectionOf[first.collection] ? sectionOf[first.collection]!
-        : resource.id.startsWith('zero-') ? { label: 'Zeroing targets', order: 3 } : { label: 'Other drills and targets', order: 4 };
+        : resource.id.startsWith('zero-') ? { label: 'Zeroing targets', order: 3, icon: 'scan-outline', description: 'Targets for zeroing a red dot.' }
+          : { label: 'Other drills and targets', order: 4, icon: 'folder-outline', description: 'More drills and targets to print.' };
     const subtitle = users.length ? `For ${users.map((drill) => drill.name).join(' and ')}` : resource.publisher;
     return { resource, group, subtitle, order: first ? drillOrder(first) : 0 };
-  }).filter(({ resource, subtitle }) => !query || squash(`${resource.title} ${resource.publisher} ${subtitle}`).includes(query));
-  const groups = items.reduce<{ label: string; order: number; items: typeof items }[]>((list, item) => {
-    const existing = list.find((group) => group.label === item.group.label);
-    if (existing) existing.items.push(item);
-    else list.push({ ...item.group, items: [item] });
+  });
+  const sortGroups = (list: ReturnType<typeof groupItems<(typeof all)[number]>>) => {
+    list.forEach((group) => group.items.sort((x, y) => x.order - y.order));
     return list;
-  }, []).sort((x, y) => x.order - y.order);
-  groups.forEach((group) => group.items.sort((x, y) => x.order - y.order));
+  };
+  const tiles = groupItems(all, (item) => item.group);
+  const items = all.filter((item) => (!openGroup || item.group.label === openGroup)
+    && (!query || squash(`${item.resource.title} ${item.resource.publisher} ${item.subtitle}`).includes(query)));
+  const groups = sortGroups(groupItems(items, (item) => (openGroup ? { label: '', order: 0 } : item.group)));
+  const showTiles = !openGroup && !query;
 
   return (
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
-      <Eyebrow>Print and train</Eyebrow>
-      <Text style={styles.pageTitle}>Resource library</Text>
-      <View style={styles.searchWrap}>
-        <Field label="Search" placeholder="File, drill or publisher" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
-      </View>
-      <Text style={styles.resultCount}>{items.length} resources</Text>
-      {groups.map((group) => (
-        <View key={group.label}>
-          <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text>
-          <View style={styles.cardList}>
-            {group.items.map(({ resource, subtitle }) => (
-              <Pressable key={resource.id} onPress={() => openTrainingResource(resource)}>
-                <Card style={styles.resourceCard}>
-                  <View style={styles.fileIcon}><Text style={styles.fileType}>{resource.fileType}</Text></View>
-                  <View style={styles.flexOne}>
-                    <Text style={styles.cardTitle}>{resource.title}</Text>
-                    <Text style={styles.resourcePublisher}>{subtitle}</Text>
-                  </View>
-                  <Ionicons color={colors.accent} name="open-outline" size={20} />
-                </Card>
-              </Pressable>
-            ))}
+      <View style={styles.headerRow}>
+        <View style={styles.headerTitleGroup}>
+          {openGroup ? (
+            <Pressable onPress={() => setOpenGroup(undefined)} style={styles.backButton}>
+              <Ionicons color={colors.text} name="chevron-back" size={24} />
+            </Pressable>
+          ) : null}
+          <View>
+            <Eyebrow>{openGroup ? 'Resource library' : 'Print and train'}</Eyebrow>
+            <Text style={styles.pageTitle}>{openGroup ?? 'Resource library'}</Text>
           </View>
         </View>
-      ))}
+      </View>
+      {openGroup ? null : (
+        <View style={styles.searchWrap}>
+          <Field label="Search" placeholder="File, drill or publisher" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+        </View>
+      )}
+      {showTiles ? (
+        <View style={[styles.trainingSectionGrid, styles.categoryGrid]}>
+          {tiles.map((group) => (
+            <SectionTile key={group.label} icon={group.icon ?? 'folder-outline'} title={group.label} description={group.description ?? ''}
+              count={`${group.items.length} ${group.items.length === 1 ? 'file' : 'files'}`} onPress={() => setOpenGroup(group.label)} />
+          ))}
+        </View>
+      ) : (
+        <>
+          <Text style={styles.resultCount}>{items.length} {items.length === 1 ? 'file' : 'files'}</Text>
+          {groups.map((group) => (
+            <View key={group.label || 'all'}>
+              {group.label ? <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text> : null}
+              <View style={styles.cardList}>
+                {group.items.map(({ resource, subtitle }) => (
+                  <Pressable key={resource.id} onPress={() => openTrainingResource(resource)}>
+                    <Card style={styles.resourceCard}>
+                      <View style={styles.fileIcon}><Text style={styles.fileType}>{resource.fileType}</Text></View>
+                      <View style={styles.flexOne}>
+                        <Text style={styles.cardTitle}>{resource.title}</Text>
+                        <Text style={styles.resourcePublisher}>{subtitle}</Text>
+                      </View>
+                      <Ionicons color={colors.accent} name="open-outline" size={20} />
+                    </Card>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ))}
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -1537,12 +1566,43 @@ function squash(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-// The Drills list's headings, as the Drills tile describes the section: printable targets, cold starts, hit-factor drills
-function drillGroup(drill: Drill) {
-  if (!drill.builtIn) return { label: 'Your drills', order: 3 };
-  if (drill.drillType === 'Cold Start') return { label: 'Cold starts', order: 1 };
-  if (drill.scoring === 'Hit Factor') return { label: 'Hit-factor drills', order: 2 };
-  return { label: 'Printable targets', order: 0 };
+// A category of a list: its tile (icon, name, a short description) and its place in the order.
+type Category = { label: string; order: number; icon?: keyof typeof Ionicons.glyphMap; description?: string };
+
+// Puts items into their categories, in the categories' order (items keep their own order inside each).
+function groupItems<T>(items: T[], categoryOf: (item: T) => Category) {
+  return items.reduce<Array<Category & { items: T[] }>>((list, item) => {
+    const category = categoryOf(item);
+    const existing = list.find((group) => group.label === category.label);
+    if (existing) existing.items.push(item);
+    else list.push({ ...category, items: [item] });
+    return list;
+  }, []).sort((x, y) => x.order - y.order);
+}
+
+// The Drills categories, as the Drills tile describes the section: printable targets, cold starts, hit-factor drills
+function drillGroup(drill: Drill): Category {
+  if (!drill.builtIn) return { label: 'Your drills', order: 3, icon: 'create-outline', description: 'Drills you made with the + button.' };
+  if (drill.drillType === 'Cold Start') return { label: 'Cold starts', order: 1, icon: 'snow-outline', description: 'Printable-target tests shot once, cold.' };
+  if (drill.scoring === 'Hit Factor') return { label: 'Hit-factor drills', order: 2, icon: 'flash-outline', description: 'Practical Shooting Training drills on USPSA targets.' };
+  return { label: 'Printable targets', order: 0, icon: 'print-outline', description: 'Print the target sheet; timed runs.' };
+}
+
+// One tile of a page of categories (Train, Drills, Resources): icon, name, description and how many entries it holds.
+function SectionTile({ icon, title, description, count, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; description: string; count: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
+      <Card style={styles.trainingSectionCard}>
+        <View style={styles.homeDestinationIcon}><Ionicons color={colors.accent} name={icon} size={25} /></View>
+        <View style={styles.flexOne}>
+          <Text style={styles.homeDestinationTitle}>{title}</Text>
+          <Text style={styles.homeDestinationText}>{description}</Text>
+          <Text style={styles.trainingSectionCount}>{count}</Text>
+        </View>
+        <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+      </Card>
+    </Pressable>
+  );
 }
 
 function drillTypeLabel(drill: Drill) {
@@ -1594,6 +1654,7 @@ const styles = StyleSheet.create({
   homeDestinationText: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 5, paddingRight: 18 },
   homeDestinationArrow: { position: 'absolute', right: 14, top: 16 },
   trainingSectionGrid: { gap: 10, marginTop: 8 },
+  categoryGrid: { marginTop: 18 },
   trainingSectionPressable: { width: '100%' },
   trainingSectionCard: { alignItems: 'center', flexDirection: 'row', gap: 13, minHeight: 116 },
   trainingSectionCount: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },

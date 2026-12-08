@@ -519,8 +519,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
   const [skillPowerFactor, setSkillPowerFactor] = useState<PowerFactor>('Minor');
   // a drill shot at a distance you choose (the book drills): kept for the next run, saved with the result
-  const [distanceText, setDistanceText] = useDraft<string>(`${drill.id}|distance`, () => drill.distanceChoices?.[0] ? `${drill.distanceChoices[0]} yd` : '');
-  const distance = drill.distanceChoices ? Number.parseFloat(distanceText) || undefined : undefined;
+  const [distanceText, setDistanceText] = useDraft<string>(`${drill.id}|distance`, () => drill.distanceChoices?.[0] ?? '');
+  const distance = drill.distanceChoices?.includes(distanceText) ? distanceText : undefined;
   const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
   // tapped hits per string ('0', '1', ...) or for the whole course ('end'), in cm on the USPSA target (user, 2026-11-30)
   const [taps, setTaps] = useDraft<Record<string, Tap[]>>(`${drill.id}|taps`, () => ({}));
@@ -725,8 +725,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         hits: totals.a + totals.c + totals.d,
         shots: totals.shots,
         firearm,
-        notes: [distance ? `${distance} yd` : '', achievedClass && percent !== undefined ? `Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})` : '', notes].filter(Boolean).join(' · '),
-        ...(distance ? { distanceYards: distance } : {}),
+        notes: [distance ?? '', achievedClass && percent !== undefined ? `Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})` : '', notes].filter(Boolean).join(' · '),
+        ...(distance ? { distance } : {}),
         scoringMode: scoreMode,
         ...(config.classifier ? { division, powerFactor } : config.skill ? {
           powerFactor,
@@ -779,7 +779,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       ) : config.skill ? (
         <View style={styles.dropdownRow}>
           <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
-          {drill.distanceChoices ? <Dropdown label="Distance" value={distanceText} options={drill.distanceChoices.map((yards) => `${yards} yd`)} onChange={setDistanceText} /> : null}
+          {drill.distanceChoices ? <Dropdown label="Distance" value={distanceText} options={drill.distanceChoices} onChange={setDistanceText} /> : null}
         </View>
       ) : null}
       <Text style={styles.scoreModeHint}>{pointsLine}</Text>
