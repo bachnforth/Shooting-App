@@ -37,7 +37,8 @@ def head_center(e):
     """The head's center (x ft, z ft) measured on the drawn art (user, 2026-12-08: J3 and P1T "look a bit off center to the right"
     when centered on the target's center line: the art's head sits 3 px left of it and its middle 4 px below row 14)."""
     import numpy as np
-    lum = np.array(e.img.convert('RGB')).mean(axis=2)                      # lightness as cardboard.py keeps it (mean of R, G, B)
+    from cardboard import DARK
+    lum = np.array(e.img.convert('RGB')).mean(axis=2) / DARK               # lightness as at full cardboard (mean of R, G, B; cardboard.DARK)
     px = {(x, y): lum[y, x] for y in range(lum.shape[0]) for x in range(lum.shape[1])}
     top = next(y for y in range(e.H) if px[CX, y] > 120)
     spans = []

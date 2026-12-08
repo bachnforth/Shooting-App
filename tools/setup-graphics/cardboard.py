@@ -6,21 +6,33 @@ lightness (the mean of R, G and B), so every lightness test in scene.py (the fac
 than 50) finds the same pixels as on the gray art, and hard covers, no-shoots and turned targets land exactly where they did. The dark
 D-zone ring becomes dark cardboard, the face light cardboard; black outlines, hard covers and white no-shoots are not touched.
 
+DARK darkens the brown as a whole (1 = the tap target's cardboard as first drawn). Every lightness test that finds a target's parts
+(scene.py, s_standard_targets.py) measures the art at DARK = 1, so a darker brown moves nothing. To preview another shade without
+changing this file, set CARDBOARD_DARK, e.g. CARDBOARD_DARK=0.8.
+
 Run once to rebuild the art (reads the gray originals kept in this folder):
     python3 tools/setup-graphics/cardboard.py
 """
+import os
 import numpy as np
 from PIL import Image, ImageDraw
 
 CARD = (196, 160, 112)
 K = np.array(CARD, float) / (sum(CARD) / 3)           # the brown's share of each channel, averaging 1 (lightness kept)
+DARK = float(os.environ.get('CARDBOARD_DARK', 1.0))
 
 
-def tint_array(rgb, mask=None):
-    """rgb: H x W x 3 array of gray art. Returns it in cardboard brown, lightness kept; pixels darker than 50 (outlines) unchanged."""
+def shade(color):
+    """A fixed cardboard color (the tap target's, the icon's) at the chosen darkness; alpha kept."""
+    return tuple(int(round(v * DARK)) for v in color[:3]) + tuple(color[3:])
+
+
+def tint_array(rgb, mask=None, dark=None):
+    """rgb: H x W x 3 array of gray art. Returns it in cardboard brown at lightness x DARK (dark overrides); pixels darker than 50
+    (outlines) unchanged."""
     rgb = np.asarray(rgb, float); L = rgb.mean(axis=-1, keepdims=True)
     strength = np.clip((250 - L) / 70, 0.4, 1.0)      # full brown up to 180, fading toward cream in the bright bevel
-    out = L + strength * (L * K - L)
+    out = (L + strength * (L * K - L)) * (DARK if dark is None else dark)
     keep = (L[..., 0] < 50)
     if mask is not None: keep |= ~mask
     out[keep] = rgb[keep]
@@ -64,14 +76,19 @@ def canted_plate_mask(arr):
     return _grow(np.array(m) > 0, 2)
 
 
+def make_sprite(kind, dark=None):
+    """The 'standard' (upright) or 'canted' target art in cardboard brown, from the gray original kept in this folder."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uspsa-target-gray.png' if kind == 'standard' else 'uspsa-target-canted-gray.png')
+    arr = np.array(Image.open(src).convert('RGBA'))
+    mask = upright_plate_mask(arr.shape[1::-1]) if kind == 'standard' else canted_plate_mask(arr)
+    arr[..., :3] = tint_array(arr[..., :3], mask, dark)
+    return Image.fromarray(arr, 'RGBA').copy()     # .copy(): fromarray's image is read-only, and scene.py draws into the canted art
+
+
 def build():
-    here = 'tools/setup-graphics/'
-    for src, out, maskf in (('uspsa-target-gray.png', 'assets/ui/uspsa-target-trex-standard.png', None),
-                            ('uspsa-target-canted-gray.png', 'assets/ui/uspsa-target-trex-canted.png', canted_plate_mask)):
-        arr = np.array(Image.open(here + src).convert('RGBA'))
-        mask = upright_plate_mask(arr.shape[1::-1]) if maskf is None else maskf(arr)
-        arr[..., :3] = tint_array(arr[..., :3], mask)
-        Image.fromarray(arr, 'RGBA').save(out); print(out)
+    for kind in ('standard', 'canted'):
+        out = f'assets/ui/uspsa-target-trex-{kind}.png'
+        make_sprite(kind).save(out); print(out)
 
 
 if __name__ == '__main__':

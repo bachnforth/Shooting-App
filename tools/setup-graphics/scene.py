@@ -10,12 +10,18 @@ from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
 import glob, math, sys
 sys.path.insert(0, 'tools/setup-graphics')
 from angled import cover_sprite
-from cardboard import tint
+from cardboard import tint, make_sprite as cardboard_sprite   # scene.py has its own make_sprite (covers, no-shoots)
 W = 660; SH = -0.17; DEP = 0.8; ZS = 0.75
 fb = [p for p in glob.glob('/usr/share/fonts/**/*.ttf', recursive=True) if 'Bold' in p and 'LiberationSans-' in p][0]
 F = lambda n: ImageFont.truetype(fb, n)
 amber = (246, 173, 40); light = (222, 224, 218); gray = (150, 152, 146); line = (125, 135, 130)
-tg = Image.open('assets/ui/uspsa-target-trex-standard.png').crop((14, 10, 139, 217))   # cardboard brown since 2026-12-08 (cardboard.py)
+tg = cardboard_sprite('standard').crop((14, 10, 139, 217))   # cardboard brown since 2026-12-08 (cardboard.py; the file assets/ui/uspsa-target-trex-standard.png)
+# Every lightness test below (the face lighter than 100, outlines darker than 50) reads the art at full lightness (cardboard.DARK = 1), so
+# a darker brown finds exactly the same pixels.
+def _tg_lum():
+    import numpy as np
+    return np.array(cardboard_sprite('standard', dark=1.0).crop((14, 10, 139, 217)))[..., :3].mean(axis=2)
+TG_LUM = _tg_lum()
 cov_right = cover_sprite(tg); cov_low = cover_sprite(tg, 'low')
 # ---- target art helpers (hard covers and the upside-down T5 are built from the brief's own pictures) ----
 # The sprite is the app's stylized target: a light cardboard "face" (head box on top, octagon body) on a dark holder
@@ -23,7 +29,7 @@ cov_right = cover_sprite(tg); cov_low = cover_sprite(tg, 'low')
 def _face_mask():
     import numpy as np
     from collections import deque
-    arr = np.array(tg); lum = arr[..., :3].mean(axis=2); al = arr[..., 3]
+    arr = np.array(tg); lum = TG_LUM; al = arr[..., 3]
     cand = (al > 150) & (lum > 100); cand[:, :18] = False; cand[:, 108:] = False; cand[97:] = False
     seen = np.zeros(cand.shape, bool); q = deque([(60, 60)]); seen[60, 60] = True
     while q:
@@ -79,7 +85,7 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
         # The art has a thin black outline around the whole target. Against a black cover that outline merges with the cover and
         # makes it look a few pixels bigger than the target, so remove the outline right next to the covered edges: the cover
         # then ends exactly on the plate's edge. The head box, the corner posts and the legs keep their outlines.
-        arr = np.array(art); lum = arr[..., :3].mean(axis=2); H_, W_ = covered.shape
+        arr = np.array(art); lum = np.where(covered, 6.0, TG_LUM); H_, W_ = covered.shape   # covered pixels are (6, 6, 6)
         near = covered.copy()
         for _ in range(5):
             g = near.copy(); g[1:] |= near[:-1]; g[:-1] |= near[1:]; g[:, 1:] |= near[:, :-1]; g[:, :-1] |= near[:, 1:]; near = g
@@ -98,7 +104,7 @@ def make_sprite(cover=None, inverted=False, ns_white=False):
         U = (np.array(ring) > 0) | head
         sprite = np.array(tg)
         # stand layer: the original with the target (and its dark outline halo) removed
-        lum = sprite[..., :3].mean(axis=2)
+        lum = TG_LUM
         grown = U.copy()
         for _ in range(2):
             g = grown.copy(); g[1:] |= grown[:-1]; g[:-1] |= grown[1:]; g[:, 1:] |= grown[:, :-1]; g[:, :-1] |= grown[:, 1:]; grown = g
@@ -156,7 +162,7 @@ def make_stack_sprite():
     grown = U.copy()
     for _ in range(2):
         g = grown.copy(); g[1:] |= grown[:-1]; g[:-1] |= grown[1:]; g[:, 1:] |= grown[:, :-1]; g[:, :-1] |= grown[:, 1:]; grown = g
-    halo = grown & ~U & (arr[..., :3].mean(axis=2) < 50) & (arr[..., 3] > 0)
+    halo = grown & ~U & (TG_LUM < 50) & (arr[..., 3] > 0)
     upper[halo] = arr[halo]
     off_lower = int(round(16.5 * PX)); off_white = int(round(13.5 * PX))
     base_y = PAD - off_lower                        # y of the upper target's top in the output
@@ -287,7 +293,7 @@ def ns_face_art():
 # ---- canted (turned) target, cut from the approved T.REX Close Quarters Rifle drawing (user's request 2026-10-16) ----
 # It faces right; mirror it for a target turned to face left. Hard covers and no-shoots are mapped onto it with an affine fit of
 # eight matching corners of the light face (upright art -> canted art).
-cant_art = Image.open('assets/ui/uspsa-target-trex-canted.png').convert('RGBA')
+cant_art = cardboard_sprite('canted')   # the file assets/ui/uspsa-target-trex-canted.png
 _UP = [(40, 5), (82, 5), (21, 33), (103, 33), (21, 72), (103, 72), (43, 92), (82, 92)]
 _CA = [(48, 8), (83, 3), (28, 40), (102, 27), (28, 83), (100, 70), (46, 97), (84, 90)]
 

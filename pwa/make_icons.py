@@ -5,14 +5,19 @@ cardboard colors, without the zone letters. The holes are drawn about three time
     python3 pwa/make_icons.py
 """
 import json
+import os
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools' / 'setup-graphics'))
+from cardboard import shade   # the cardboard at the app's chosen darkness (cardboard.DARK)
+
 Z = json.load(open(ROOT / 'src' / 'data' / 'uspsaTargetZones.json'))
 BG = (16, 23, 20)
-CARD, CARD_DARK, LINE, BORDER = (196, 160, 112), (178, 142, 96), (92, 70, 44), (140, 108, 70)
-HOLE, GREASE = (26, 19, 13), (112, 82, 52)
+CARD, CARD_DARK, LINE, BORDER = (shade(c) for c in ((196, 160, 112), (178, 142, 96), (92, 70, 44), (140, 108, 70)))
+HOLE, GREASE = (26, 19, 13), shade((112, 82, 52))
 
 N = 2048                                   # drawn large, then shrunk for smooth edges
 TH = 0.86 * N                              # target height on the icon
@@ -38,7 +43,7 @@ for x, y in ((20.4, 29.2), (24.6, 28.1), (26.2, 32.6), (21.6, 33.9), (23.9, 36.4
     g = (R + 0.45) * K; d.ellipse((cx - g, cy - g, cx + g, cy + g), fill=GREASE)
     r = R * K; d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=HOLE)
 
-out = Path(__file__).parent / 'icons'
+out = Path(os.environ.get('ICON_DIR', Path(__file__).parent / 'icons'))   # ICON_DIR: write somewhere else (a preview)
 out.mkdir(exist_ok=True)
 for size in (180, 192, 512):
     img.resize((size, size), Image.LANCZOS).save(out / f'icon-{size}.png', optimize=True)
