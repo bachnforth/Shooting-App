@@ -854,22 +854,25 @@ function DrillDetail({
   const scoreButton = hasSkillSession(drill.id) || perString ? null : (
     <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} /></View>
   );
+  // a picture of each file above its buttons, tapping one opens that file: Drills since 2026-11-26 ("provide a preview of the pdf above
+  // the button"), then every entry with a file (user, 2026-12-08: "search for other places to preview the png"; Candle Challenge, Norstar)
+  const previewFiles = isClassifier ? [] : [...(resource && resource.fileType !== 'XLSX' ? [resource] : []), ...extraResources].filter((item) => item.preview);
+  const previewRow = previewFiles.length ? (
+    <View style={styles.previewRow}>
+      {previewFiles.map((item, index, all) => {
+        // a fixed height and the page's own shape for the width, so the pictures sit side by side without stretching
+        const height = all.length > 1 ? 150 : 210;
+        return (
+          <Pressable key={item.id} onPress={() => openTrainingResource(item)}>
+            <Image resizeMode="contain" source={item.preview!} style={[styles.previewImage, { height, width: Math.round(height * (item.previewAspect ?? 1.29)) }]} />
+          </Pressable>
+        );
+      })}
+    </View>
+  ) : null;
   const sourceBlock = (resource && resource.fileType !== 'XLSX' ? (
             <View style={styles.resourceAction}>
-              {/* Drills show a picture of each printable target above its button (user, 2026-11-26); tapping a picture opens that file. */}
-              {drill.collection === 'Drill' && [resource, ...extraResources].some((item) => item.preview) ? (
-                <View style={styles.previewRow}>
-                  {[resource, ...extraResources].filter((item) => item.preview).map((item, index, all) => {
-                    // a fixed height and the page's own shape for the width, so the pictures sit side by side without stretching
-                    const height = all.length > 1 ? 150 : 210;
-                    return (
-                      <Pressable key={item.id} onPress={() => openTrainingResource(item)}>
-                        <Image resizeMode="contain" source={item.preview!} style={[styles.previewImage, { height, width: Math.round(height * (item.previewAspect ?? 1.29)) }]} />
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              ) : null}
+              {previewRow}
               {/* Drills name each printable file on its button (user, 2026-11-26: a drill page is the course of fire and its printable target). */}
               <SecondaryButton label={isClassifier ? 'Open the official stage brief (PDF)' : drill.collection === 'Drill' ? `Open ${resource.title} (${resource.fileType})` : `Open ${resource.fileType} target / instructions`} onPress={() => openTrainingResource(resource)} />
               {extraResources.map((extra) => (
@@ -879,6 +882,7 @@ function DrillDetail({
             </View>
           ) : drill.sourceUrl ? (
             <View style={styles.resourceAction}>
+              {previewRow}
               <SecondaryButton label={isClassifier ? 'Open official USPSA diagram & briefing' : 'Open the source web page'} onPress={() => Linking.openURL(drill.sourceUrl!)} />
               {/* printable scoring zones (user, 2026-11-30) sit with the source on standards that link a web page */}
               {extraResources.map((extra) => (
