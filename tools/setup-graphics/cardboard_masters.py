@@ -1,11 +1,14 @@
 """Cardboard brown for the targets in the eight setup drawings that have no generator script (the T.REX assessments and XRay Alpha
-CQB; user, 2026-12-08). Recolors them in place; the gray versions are in git history (before 2026-12-08's cardboard commit).
+CQB; user, 2026-12-08). Reads each drawing's gray original from git (commit GRAY, the last one before the cardboard change) and
+writes the brown version to assets/ui, so it can be rerun after any change to cardboard.py (its shade, DARK).
 Each target's light face is found as a large light-gray area; its bevel (the bright edge) and its dark D-zone ring are the gray
 pixels around it, tinted with cardboard.py's brown, lightness kept, as in the scripted drawings. The stand (lighter gray legs and
 posts), labels, lines and the amber outlines are not touched. T.REX 50-Round Carbine draws its targets as dark silhouettes; their
-faces are lifted to the same light cardboard as the other drawings. A second run changes nothing (brown is no longer gray).
+faces are lifted to the same light cardboard as the other drawings.
     python3 tools/setup-graphics/cardboard_masters.py
 """
+import io
+import subprocess
 import sys
 from collections import deque
 import numpy as np
@@ -15,7 +18,8 @@ from cardboard import tint_array, _grow
 
 LIGHT = ['trex-50-pistol-setup', 'trex-carry-pistol-setup', 'trex-close-quarters-rifle-setup', 'trex-intermediate-carbine-setup',
          'trex-scrambler-setup', 'trex-secondary-pistol-setup', 'xray-alpha-cqb-setup-v2']
-DARK = ['trex-50-carbine-setup']
+SILHOUETTE = ['trex-50-carbine-setup']
+GRAY = 'cf33fdf'   # the commit before the cardboard change: the gray originals
 
 
 def components(mask, min_area):
@@ -36,7 +40,8 @@ def components(mask, min_area):
 
 def recolor(name, dark):
     path = f'assets/ui/{name}.png'
-    a = np.array(Image.open(path).convert('RGB')).astype(float)
+    gray = subprocess.run(['git', 'show', f'{GRAY}:{path}'], capture_output=True, check=True).stdout
+    a = np.array(Image.open(io.BytesIO(gray)).convert('RGB')).astype(float)
     lum = a.mean(axis=2); sat = a.max(axis=2) - a.min(axis=2)
     faces = components(((lum > 55) & (lum < 95) if dark else (lum > 110) & (lum < 215)) & (sat < 22), 300 if dark else 800)
     for pts in faces:
@@ -57,4 +62,4 @@ def recolor(name, dark):
 
 if __name__ == '__main__':
     for n in LIGHT: recolor(n, False)
-    for n in DARK: recolor(n, True)
+    for n in SILHOUETTE: recolor(n, True)

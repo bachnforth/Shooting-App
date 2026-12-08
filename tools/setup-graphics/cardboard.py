@@ -6,7 +6,7 @@ lightness (the mean of R, G and B), so every lightness test in scene.py (the fac
 than 50) finds the same pixels as on the gray art, and hard covers, no-shoots and turned targets land exactly where they did. The dark
 D-zone ring becomes dark cardboard, the face light cardboard; black outlines, hard covers and white no-shoots are not touched.
 
-DARK darkens the brown as a whole (1 = the tap target's cardboard as first drawn). Every lightness test that finds a target's parts
+DARK darkens the brown as a whole (1 = the tap target's cardboard as first drawn; 0.75 since the user chose sample C on 2026-12-08). Every lightness test that finds a target's parts
 (scene.py, s_standard_targets.py) measures the art at DARK = 1, so a darker brown moves nothing. To preview another shade without
 changing this file, set CARDBOARD_DARK, e.g. CARDBOARD_DARK=0.8.
 
@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw
 
 CARD = (196, 160, 112)
 K = np.array(CARD, float) / (sum(CARD) / 3)           # the brown's share of each channel, averaging 1 (lightness kept)
-DARK = float(os.environ.get('CARDBOARD_DARK', 1.0))
+DARK = float(os.environ.get('CARDBOARD_DARK', 0.75))   # two shades darker than the tap target's first cardboard (user's pick C, 2026-12-08)
 
 
 def shade(color):

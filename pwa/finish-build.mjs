@@ -31,10 +31,14 @@ for (const f of bundles) {
   writeFileSync(f, readFileSync(f, 'utf8').replaceAll('"/assets/', '"assets/'));
 }
 
-// 2. Icons and manifest.
+// 2. Icons and manifest. Each icon's file name carries a fingerprint of the picture (icon-180.1a2b3c4d.png), so a new icon gets a
+// new address and a phone adding the app can never be handed an old stored copy.
 mkdirSync(join(out, 'icons'), { recursive: true });
+const icon = {};
 for (const size of [180, 192, 512]) {
-  copyFileSync(join(here, 'icons', `icon-${size}.png`), join(out, 'icons', `icon-${size}.png`));
+  const src = join(here, 'icons', `icon-${size}.png`);
+  icon[size] = `icons/icon-${size}.${createHash('sha256').update(readFileSync(src)).digest('hex').slice(0, 8)}.png`;
+  copyFileSync(src, join(out, icon[size]));
 }
 // pdf.js (Mozilla's free PDF-drawing library) for the in-app PDF viewer (src/components/DocumentViewer.tsx).
 // It is loaded only when a PDF opens, so it stays out of the app's main code bundle.
@@ -56,8 +60,8 @@ writeFileSync(
       background_color: BG,
       theme_color: BG,
       icons: [
-        { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: icon[192], sizes: '192x192', type: 'image/png' },
+        { src: icon[512], sizes: '512x512', type: 'image/png' },
       ],
     },
     null,
@@ -76,7 +80,7 @@ html = html
     <meta name="apple-mobile-web-app-title" content="Chuting Depot" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="${BG}" />
-    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="apple-touch-icon" href="${icon[180]}" />
     <link rel="manifest" href="manifest.webmanifest" />
     <style>html,body{background:${BG}}</style>
   </head>`,
