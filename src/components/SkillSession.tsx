@@ -199,6 +199,14 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
   const chooseResult = (value: 'clean' | 'not') => {
     setDraft((current) => ({ ...current, result: value, picked: value === 'clean' ? [] : current.picked }));
   };
+  // guided: once every hit of the rep is marked, the page scrolls on to the call (user, 2026-12-09, on a phone: "after I tap, I then need
+  // to scroll down after the "undo last/clear all" options appear")
+  const hitsDone = tapMode === EACH_REP && tapTargets.length > 0 && tapTargets.every((item, index) => (draft.taps[index]?.length ?? 0) >= item.rounds);
+  useEffect(() => {
+    if (!hitsDone || stage !== 'rep') return undefined;
+    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+    return () => clearTimeout(timer);
+  }, [hitsDone, stage]);
   // guided: when the mistakes open under Not clean, the page scrolls them into view above the bottom bar (after they have been laid out)
   useEffect(() => {
     if (draft.result !== 'not' || stage !== 'rep') return undefined;
@@ -310,7 +318,6 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
 
   // one rep
   const target = tapTargets[targetIndex];
-  const allMarked = tapTargets.every((item, index) => (draft.taps[index]?.length ?? 0) >= item.rounds);
   let step = 0;
   const stepTitle = (label: string, done: boolean) => {
     step += 1;
@@ -349,7 +356,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
         <Card style={styles.card}>
           {tapEach && target ? (
             <>
-              {stepTitle(rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, allMarked)}
+              {stepTitle(rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, hitsDone)}
               {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ' A tap on the white no-shoot is an NS.' : ''} {TAP_HOLD_HINT}</Text> : null}
               {tapTargets.length > 1 ? <Dropdown compact label="Target" value={targetName(targetIndex)} options={tapTargets.map((_, index) => targetName(index))} onChange={(name) => setTargetIndex(Math.max(0, tapTargets.findIndex((_, index) => targetName(index) === name)))} /> : null}
               <TargetTapPad key={targetIndex} noShoot={target.noShoot} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
