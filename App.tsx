@@ -28,7 +28,7 @@ import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/compo
 import { skillSessionConfigs } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
-import { enteredStrings, FiftyRoundWorksheet, loadoutForLevel, hasPointsDownScorecard, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
+import { enteredStrings, FiftyRoundWorksheet, loadoutForLevel, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -677,6 +677,13 @@ function ClassifierLibrary({
   );
 }
 
+// a result's count line in History: clean reps of a Skills session, strings or stages passed of a par-time standard (its hits / shots
+// count those), or hits
+const countLine = (session: TrainingSession) => {
+  const unit = parTimeUnit(session.drillId);
+  return session.reps ? `${session.hits}/${session.shots} clean reps` : unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
+};
+
 function History({
   drills,
   sessions,
@@ -689,7 +696,9 @@ function History({
   onBrowse: () => void;
 }) {
   const uniqueDrills = new Set(sessions.map((session) => session.drillId)).size;
-  const liveRounds = sessions.reduce((sum, session) => sum + session.shots, 0);
+  // rounds fired: a par-time standard's shots count its strings or stages, so the entry's round count is used (user, 2026-12-09: J3 was
+  // counted as 6 rounds, not 18)
+  const liveRounds = sessions.reduce((sum, session) => sum + (parTimeUnit(session.drillId) ? drills.get(session.drillId)?.rounds ?? 0 : session.shots), 0);
 
   return (
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
@@ -721,7 +730,7 @@ function History({
                     <Text style={styles.resultMetric}>{formatMetric(session, drill)}</Text>
                   </View>
                   <View style={styles.resultDetails}>
-                    <Meta icon="radio-button-on-outline" text={session.reps ? `${session.hits}/${session.shots} clean reps` : `${session.hits}/${session.shots} hits`} />
+                    <Meta icon="radio-button-on-outline" text={countLine(session)} />
                     {session.zoneHits ? (
                       <Text style={styles.zoneSummary}>
                         A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}
@@ -791,8 +800,12 @@ function DrillDetail({
   const [scrollToUnit, setScrollToUnit] = useState<number>();
   // Save on a Skills session closes it and shows "Saved" under the button it was started from (user, 2026-12-05)
   const [skillSaved, setSkillSaved] = useState<string>();
+  // Save on the Results page returns to the drill page, which says "Saved to History." where Results and save was (user, 2026-12-09:
+  // the page stayed open and reset to 0 / 6 and Pending; copied from the Skills session's Save, 2026-12-05)
+  const [runSaved, setRunSaved] = useState(false);
+  useEffect(() => { if (!runSaved) return undefined; const timer = setTimeout(() => setRunSaved(false), 6000); return () => clearTimeout(timer); }, [runSaved]);
   useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
-  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); unitLayouts.current = {}; }, [drill?.id]);
+  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); unitLayouts.current = {}; }, [drill?.id]);
   useEffect(() => {
     if (scrollToUnit === undefined) return;
     const layout = unitLayouts.current[scrollToUnit];
@@ -844,10 +857,11 @@ function DrillDetail({
     const next = units.findIndex((unit) => !unit.strings.every((index) => nowEntered[index]));
     if (next >= 0) setTimeout(() => setScrollToUnit(next), 350);
   };
+  const saveRun = (session: NewSession) => { onSave(session); if (scoreView === 'results') { setRunSaved(true); setScoreView(undefined); } };
   const renderScorecard = (focus?: ScoreFocus | number[]) => !pairedCourse ? null
-    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} focus={focus} onDone={afterEnter} />
-    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />
-    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={onSave} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />;
+    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} focus={focus} onDone={afterEnter} />
+    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />
+    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />;
   const sheetTitle = scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results'
     : Array.isArray(scoreView) ? `Score ${units.find((unit) => unit.strings[0] === scoreView[0])?.title.toLowerCase() ?? 'stage'}`
     : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
@@ -955,6 +969,7 @@ function DrillDetail({
               </Card>
               </View>
               {perString && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
+              {perString && runSaved ? <SavedNote /> : null}
               <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
               {/* the scorecard and classification open from a button (user, 2026-11-28) */}
               {scoreButton}
@@ -1024,6 +1039,7 @@ function DrillDetail({
                 })}
               {/* only needed when the Results page was closed without saving a complete run */}
               {perString && stringCount > 1 && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
+              {perString && stringCount > 1 && runSaved ? <SavedNote /> : null}
               {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
               {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 && skillSaved === '' ? <SavedNote /> : null}
               {scoreButton}
@@ -1461,7 +1477,7 @@ function ResultRow({ drill, session }: { drill: Drill; session: TrainingSession 
   return (
     <Card style={styles.resultRow}>
       <View style={styles.resultIcon}><Ionicons color={colors.success} name="checkmark" size={18} /></View>
-      <View style={styles.flexOne}><Text style={styles.cardTitle}>{drill.name}</Text><Text style={styles.resultDate}>{formatShortDate(session.completedAt)} · {session.hits}/{session.shots} hits</Text></View>
+      <View style={styles.flexOne}><Text style={styles.cardTitle}>{drill.name}</Text><Text style={styles.resultDate}>{formatShortDate(session.completedAt)} · {countLine(session)}</Text></View>
       <Text style={styles.resultMetric}>{formatMetric(session, drill)}</Text>
     </Card>
   );

@@ -321,6 +321,9 @@ export const enteredStrings = (drillId: string, count: number): boolean[] =>
 
 // strings that are scored together on one page (P1T stages), or undefined
 export const scoreGroupsFor = (drillId: string) => parTimeStandards[drillId]?.scoreGroups;
+// what a saved par-time run's hits / shots count: its strings or stages passed, of all of them (undefined for other entries). History
+// says "4/6 strings passed", like the Results page's "Strings passed 4 / 6" (user, 2026-12-09: it said "4/6 hits" on J3).
+export const parTimeUnit = (drillId: string) => (parTimeStandards[drillId] ? parTimeStandards[drillId]!.unit ?? 'stage' : undefined);
 
 // On strings after the first, the options chosen on string 1 apply; one line says what they are.
 function OptionsNote({ text }: { text: string }) {
