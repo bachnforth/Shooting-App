@@ -60,7 +60,7 @@ Scoring: • Tap Start a session below
     description: 'Learn to press the trigger straight.',
     courseOfFire: `String 1:
 1. Start with the gun mounted and a perfect sight picture on the target, your trigger finger just off the trigger.
-2. On the signal, fire 1 round in under 0.25 seconds. A slower shot fails the rep.
+2. On the signal, fire 1 round in under 0.25 seconds.
 
 Scoring: • Tap Start a session below
 • Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
