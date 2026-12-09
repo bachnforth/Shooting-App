@@ -32,6 +32,8 @@ export type SkillSessionConfig = {
   faults: SkillFault[];
   // what to try when reps were not clean and no mistake was picked (the drill's general correction, when the book gives one)
   unexplained?: string[];
+  // how many reps to run, shown when a session starts (moved from the drill page's old How to log card, 2026-12-09)
+  repsNote?: string;
 };
 
 // A rep's result: the shooter's Clean / Not clean call, or, for reps saved before that switch existed, no mistake picked.
@@ -126,6 +128,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 87-89 (cues, corrections and tips), and the Level 3 pages 149-152. Mistakes named for what the shooter did, not where the hits went (user, 2026-12-03);
   // "Pushed the gun" and "Rushed the shots" as on Distance Changeup, "Not target focused" as on every Skill.
   'skill-practical-accuracy': {
+    repsNote: 'Six reps at a time is recommended.',
     timed: 'Time (seconds, optional)',
     targets: [{ rounds: 6 }],
     unexplained: ['Treat this as a grip exercise first: focus on your hands, not on how the sight picture looks.', 'Compare where the hits went with how your hands felt as each shot broke. Connecting the two is how the errors go away.'],
@@ -159,6 +162,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // pp. 91-93 (cues, corrections and tips). "Pushed the gun" and "Too little support-hand pressure" as on Practical Accuracy.
   'skill-doubles': {
+    repsNote: 'Run several reps.',
     timed: 'Slowest split (seconds, optional)',
     targets: [{ rounds: 8 }],
     unexplained: ['Treat this as a grip exercise first: focus on your hands, not on how the sight picture looks.', 'Watch how the sights move in recoil, and compare where the hits went with how your hands felt.'],
@@ -373,6 +377,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // pp. 125-127 (cue, correction and tips). The drill builds no technique; its only mistake is not using the chosen confirmation.
   'skill-confirmation': {
+    repsNote: 'For example, 10 reps of each confirmation level.',
     variants: [1, 2, 3].map((n) => ({ name: `Confirmation ${n}`, timed: 'Time (seconds, optional)', targets: [{ rounds: 1 }] })),
     unexplained: ['This drill builds no technique: compare the times and the hits of each level. Higher levels take longer, but the hits are much cleaner.'],
     faults: [

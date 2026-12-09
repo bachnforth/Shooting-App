@@ -18,9 +18,8 @@ const RECENT_TAPPED = 5;
 
 // Tap-on-target scoring (user, 2026-11-30, replaces the 3 x 3 grid): tap where each shot hit on a USPSA target, outside it for a miss.
 // Each tap is scored by its zone; the A, C, D and M boxes fill in from the taps. All the targets of a string share one picture.
-const TARGET_W = 190; // px on screen
-const PX = TARGET_W / targetZones.width; // px per cm
-const TARGET_H = targetZones.height * PX;
+const TARGET_W = 190; // px on screen, unless a page asks for another size (the Skills rep page: TAP_W_REP)
+export const TAP_W_REP = 160; // the rep page's target, so a whole rep fits on one phone screen (user, 2026-12-09)
 const GUTTER = 26; // tappable border around the target for misses
 const tapTarget = require('../../assets/ui/uspsa-tap-target.png');
 // the same target with a no-shoot hung over it, lowered by targetZones.noShootDrop (Distance Changeup's far target)
@@ -36,18 +35,19 @@ const PICK = 14; // px: a hold this close to a marked shot picks that shot up
 const LOUPE = 108; // magnifier, px across
 const ZOOM = 3;
 const LOUPE_GAP = 40; // px between the finger and the magnifier
-const HOLE = 0.9 * PX * ZOOM; // a 9 mm hole, magnified: the ring in the middle of the magnifier
 const zoneNames = { a: 'A', c: 'C', d: 'D', m: 'Miss', ns: 'No-shoot' } as const;
 type Drag = { index: number | null; x: number; y: number }; // index: the shot being moved, null for a new one; x, y: px in the frame
 
 // prompt: the line above the target (null leaves it out, e.g. when several targets share one prompt above them); noShoot: the target has
 // a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS).
-export function TargetTapPad({ taps, rounds, onChange, prompt = `Tap each hit; outside the target is a miss. ${TAP_HOLD_HINT} The boxes fill in from your taps.`, noShoot }: {
-  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean;
+export function TargetTapPad({ taps, rounds, onChange, prompt = `Tap each hit; outside the target is a miss. ${TAP_HOLD_HINT} The boxes fill in from your taps.`, noShoot, width = TARGET_W }: {
+  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; width?: number;
 }) {
+  const PX = width / targetZones.width; // px per cm
+  const HOLE = 0.9 * PX * ZOOM; // a 9 mm hole, magnified: the ring in the middle of the magnifier
   const counts = countTapZones(taps, noShoot);
   const pictureH = (targetZones.height + (noShoot ? targetZones.noShootDrop : 0)) * PX;
-  const frameW = TARGET_W + 2 * GUTTER;
+  const frameW = width + 2 * GUTTER;
   const frameH = pictureH + 2 * GUTTER;
   const full = taps.length >= rounds;
   const frame = useRef<View>(null);
@@ -139,10 +139,10 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = `Tap each hit; o
         onResponderTerminationRequest={() => !press.current?.dragging}
         onStartShouldSetResponder={() => true}
         ref={frame}
-        style={[styles.tapFrame, { height: frameH }]}
+        style={[styles.tapFrame, { height: frameH, width: frameW }]}
       >
         <View pointerEvents="none" style={styles.tapInner}>
-          <Image source={picture} style={{ height: pictureH, left: GUTTER, position: 'absolute', top: GUTTER, width: TARGET_W }} />
+          <Image source={picture} style={{ height: pictureH, left: GUTTER, position: 'absolute', top: GUTTER, width }} />
           {shown.map((tap, index) => {
             const zone = zoneWithNoShoot(tap, noShoot);
             return (
@@ -153,7 +153,7 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = `Tap each hit; o
           })}
           {drag && dragTap ? (
             <View style={[styles.loupe, { left: loupeLeft, top: loupeTop }]}>
-              <Image source={picture} style={{ height: pictureH * ZOOM, left: LOUPE / 2 + (GUTTER - drag.x) * ZOOM, position: 'absolute', top: LOUPE / 2 + (GUTTER - drag.y) * ZOOM, width: TARGET_W * ZOOM }} />
+              <Image source={picture} style={{ height: pictureH * ZOOM, left: LOUPE / 2 + (GUTTER - drag.x) * ZOOM, position: 'absolute', top: LOUPE / 2 + (GUTTER - drag.y) * ZOOM, width: width * ZOOM }} />
               {shown.map((tap, index) => {
                 if (index === activeIndex) return null;
                 const p = toPx(tap); const zone = zoneWithNoShoot(tap, noShoot);
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   heading: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 6, textTransform: 'uppercase' },
   line: { color: colors.text, fontSize: 12, lineHeight: 18 },
   tapBlock: { gap: 8 },
-  tapFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderColor: colors.border, borderRadius: 12, borderWidth: 1, height: TARGET_H + 2 * GUTTER, width: TARGET_W + 2 * GUTTER },
+  tapFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderColor: colors.border, borderRadius: 12, borderWidth: 1 },
   tapInner: { height: '100%', width: '100%' },
   dot: { alignItems: 'center', backgroundColor: colors.accent, borderColor: '#101714', borderRadius: 8, borderWidth: 1.5, height: 16, justifyContent: 'center', position: 'absolute', width: 16 },
   dotMiss: { backgroundColor: colors.danger },

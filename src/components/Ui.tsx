@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ReactNode, useState } from 'react';
+import { ReactNode, RefObject, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -27,12 +27,14 @@ export function confirmThen(title: string, message: string, action: string, onYe
 }
 
 // A full-screen page that slides up over the drill page (Score a run on classifiers, Train Exit / Entry on Skills drills).
-export function SheetPage({ eyebrow, title, onClose, children }: { eyebrow: string; title: string; onClose: () => void; children: ReactNode }) {
+// footer: buttons in a bar fixed at the bottom, outside the scrolling page (the Skills rep pages, user 2026-12-09: "guided and easy
+// with minimal searching/scrolling"); scrollRef: lets a page scroll a new part into view.
+export function SheetPage({ eyebrow, title, onClose, children, footer, scrollRef }: { eyebrow: string; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; scrollRef?: RefObject<ScrollView | null> }) {
   return (
     <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
       <SafeAreaView style={styles.sheetPage}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetFlex}>
-          <ScrollView contentContainerStyle={styles.sheetContent} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={styles.sheetContent} keyboardShouldPersistTaps="handled" ref={scrollRef}>
             <View style={styles.sheetHeader}>
               <View style={styles.sheetFlex}>
                 <Text style={styles.sheetEyebrow}>{eyebrow}</Text>
@@ -42,6 +44,7 @@ export function SheetPage({ eyebrow, title, onClose, children }: { eyebrow: stri
             </View>
             {children}
           </ScrollView>
+          {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
@@ -163,6 +166,7 @@ const styles = StyleSheet.create({
   sheetPage: { backgroundColor: colors.background, flex: 1 },
   sheetFlex: { flex: 1 },
   sheetContent: { paddingBottom: 36, paddingHorizontal: 20, paddingTop: 18 },
+  sheetFooter: { backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 10, paddingBottom: 18, paddingHorizontal: 20, paddingTop: 12 },
   sheetHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 18 },
   sheetEyebrow: { color: colors.accent, fontSize: 11, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
   sheetTitle: { color: colors.text, fontSize: 24, fontWeight: '900', marginTop: 3 },

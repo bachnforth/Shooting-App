@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { repIsClean, repTapsOf, SkillFault, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { countTapZones, Tap } from '../data/uspsaTarget';
+import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
+import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
-import { TAP_HOLD_HINT, TargetPhotoField, TargetTapPad } from './HitPatterns';
+import { TAP_HOLD_HINT, TAP_W_REP, TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { Card, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
@@ -77,141 +78,213 @@ function groupsOf(faults: SkillFault[]) {
 
 const average = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : undefined;
 
-// The Train button on a course card (user, 2026-11-27: "Train Exit") opens a full-screen session log for that part of the drill.
+// Guided rep logging (user, 2026-12-09: "the process of logging each rep is kind of clunky and burdensome. I want it to be guided and
+// easy with minimal searching/scrolling"; "Yes" to the mockup, design/rep-logging-proposal.png). A session runs as pages:
+//   setup   the choices for the whole session (Distance, Tap hits, Times), shared drop-downs, remembered per drill; skipped when the
+//           drill has nothing to choose
+//   rep     one page per rep that fits a phone screen: tap the hit(s), then the call (Clean / Not clean, the mistakes opening in
+//           place), then the time if Times is on; Finish and Next rep in a bar fixed at the bottom; after Next a "Rep N saved" line
+//           with Undo
+//   taps    with "Once, at the end": every hit of the session tapped on one target per target, after the last rep
+//   results copied from the Standards' Results and save page: the reps (Edit opens one again), the coaching, photo, notes, Save
+type Stage = 'setup' | 'rep' | 'taps' | 'results';
+const EACH_REP = 'After each rep';
+const AT_END = 'Once, at the end';
+const NO_TAPS = "Don't tap";
+const TAP_MODES = [EACH_REP, AT_END, NO_TAPS];
+const TIMES = ['Off', 'On'];
+type Draft = { result?: 'clean' | 'not'; picked: string[]; time: string; taps: Tap[][] };
+const emptyDraft: Draft = { picked: [], time: '', taps: [] };
+
+// The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
 export function SkillSessionModal({ drill, variant, onClose, onSave }: { drill: Drill; variant?: string; onClose: () => void; onSave: (session: NewSession) => void }) {
-  return (
-    <SheetPage eyebrow={drill.name} title={variant ? `Train ${variant}` : 'Training session'} onClose={onClose}>
-      <SkillSessionLog drill={drill} lockedVariant={variant} onSave={onSave} />
-    </SheetPage>
-  );
+  return <SkillSessionLog drill={drill} lockedVariant={variant} onClose={onClose} onSave={onSave} />;
 }
 
-// Log a session of reps on a fundamentals drill: mark each rep Clean or Not clean, and for a rep that was not clean the mistake(s) seen,
-// if known (user, 2026-12-03: the result first, the mistakes as its optional why). lockedVariant: the part of the drill this session
-// trains (from its Train button); without it the rep type is chosen per rep.
-export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill; lockedVariant?: string; onSave: (session: NewSession) => void }) {
+// Log a session of reps on a fundamentals drill: each rep's hits (optional), the shooter's call, Clean or Not clean, and for a rep that
+// was not clean the mistake(s) seen, if known (user, 2026-12-03: the result first, the mistakes as its optional why). lockedVariant:
+// the part of the drill this session trains (from its Train button).
+export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { drill: Drill; lockedVariant?: string; onClose: () => void; onSave: (session: NewSession) => void }) {
   const config = skillSessionConfigs[drill.id]!;
-  // the distance shot from, on drills with a hit goal per distance: the shared Distance drop-down, first on the form, as on Score
-  // a run (user, 2026-12-08: "Build 1, 2 and 3")
+  // one scroll handle for every page of the session: the page is created once, and on the web its scroll area takes the handle only then
+  const scrollRef = useRef<ScrollView>(null);
   const [distance, setDistance] = useState(drill.distanceChoices?.[0]);
   const [variant, setVariant] = useState(lockedVariant ?? config.variants?.[0]?.name);
-  const [result, setResult] = useState<'clean' | 'not'>();
-  const [picked, setPicked] = useState<string[]>([]);
-  const [time, setTime] = useState('');
-  // the hits tapped for the rep being logged, one list per target (optional; user, 2026-12-05)
-  const [repTaps, setRepTaps] = useState<Tap[][]>([]);
-  const [tapOpen, setTapOpen] = useState(false);
+  const [tapMode, setTapMode] = useState(EACH_REP);
+  const [times, setTimes] = useState('Off');
+  const tapTargets = tapTargetsFor(config, variant);
+  const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
+  const choosePart = Boolean(config.variants && !lockedVariant);
+  const hasSetup = Boolean(drill.distanceChoices || tapTargets.length || timedLabel || choosePart);
+  const [stage, setStage] = useState<Stage>(hasSetup ? 'setup' : 'rep');
   const [reps, setReps] = useState<SkillRep[]>([]);
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [targetIndex, setTargetIndex] = useState(0);
+  // the rep being edited from the Results page, and the rep just saved (its "Rep N saved" line with Undo)
+  const [editing, setEditing] = useState<number | null>(null);
+  const [justSaved, setJustSaved] = useState<number | null>(null);
+  const [endTaps, setEndTaps] = useState<Tap[][]>([]);
   const [photoUri, setPhotoUri] = useState<string>();
   const [notes, setNotes] = useState('');
-  // coaching is shown only when asked for (user, 2026-11-27), for the reps logged so far; a new rep hides it again
-  const [showCoaching, setShowCoaching] = useState(false);
-  useEffect(() => { setDistance(drill.distanceChoices?.[0]); setReps([]); setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); setPhotoUri(undefined); setNotes(''); setShowCoaching(false); }, [drill.id]);
 
-  const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
-  const timedVariant = config.variants?.find((item) => item.timed)?.name;
+  // last session's choices for this drill
+  useEffect(() => {
+    loadClassifierHhf().then((store) => {
+      const kept = store.skillSetup?.[drill.id];
+      if (!kept) return;
+      if (kept.distance && drill.distanceChoices?.includes(kept.distance)) setDistance(kept.distance);
+      if (kept.tapHits && TAP_MODES.includes(kept.tapHits)) setTapMode(kept.tapHits);
+      if (kept.times && TIMES.includes(kept.times)) setTimes(kept.times);
+    });
+  }, [drill.id]);
+
+  const goal = hitGoalFor(drill.id, distance);
   const options = faultsFor(config, variant);
-  const tapTargets = tapTargetsFor(config, variant);
-  const showTaps = tapOpen || repTaps.some((taps) => taps.length);
+  const tapEach = tapMode === EACH_REP && tapTargets.length > 0;
+  const timed = Boolean(timedLabel) && times === 'On';
   const clean = reps.filter(repIsClean).length;
   const counts = useMemo(() => countFaults(config, reps), [config, reps]);
   const unexplained = unexplainedCount(config, reps);
-  const goal = hitGoalFor(drill.id, distance);
+  const repNumber = (editing ?? reps.length) + 1;
+  const targetName = (index: number) => tapTargets[index]?.name ?? `Target ${index + 1}`;
+  const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
 
-  const chooseVariant = (name: string) => { setVariant(name); setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); };
-  const chooseResult = (value: 'clean' | 'not') => { setResult(value); if (value === 'clean') setPicked([]); };
-  const toggle = (id: string) => setPicked((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
-  const addRep = () => {
-    if (!result) return;
-    const seconds = Number(time);
-    const isClean = result === 'clean';
-    const hits = tapTargets.map((target, index) => ({ ...(target.name ? { target: target.name } : {}), taps: repTaps[index] ?? [] })).filter((hit) => hit.taps.length);
-    setReps((current) => [...current, { variant, clean: isClean, faults: isClean ? [] : picked, ...(timedLabel && seconds > 0 ? { seconds } : {}), ...(hits.length ? { hits } : {}) }]);
-    setResult(undefined); setPicked([]); setTime(''); setRepTaps([]); setTapOpen(false); setShowCoaching(false);
+  const start = () => {
+    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times } } }));
+    setStage('rep');
   };
+  const repOf = (from: Draft): SkillRep => {
+    const isClean = from.result === 'clean';
+    const seconds = Number(from.time);
+    const hits = tapTargets.map((target, index) => ({ ...(target.name ? { target: target.name } : {}), taps: from.taps[index] ?? [] })).filter((hit) => hit.taps.length);
+    return { variant, clean: isClean, faults: isClean ? [] : from.picked, ...(timed && seconds > 0 ? { seconds } : {}), ...(hits.length ? { hits } : {}) };
+  };
+  const draftOf = (rep: SkillRep): Draft => ({
+    result: repIsClean(rep) ? 'clean' : 'not', picked: rep.faults, time: rep.seconds ? String(rep.seconds) : '',
+    taps: tapTargets.map((target) => rep.hits?.find((hit) => hit.target === target.name)?.taps ?? []),
+  });
+  const fresh = () => { setDraft(emptyDraft); setTargetIndex(0); scrollRef.current?.scrollTo({ y: 0, animated: false }); };
+  const nextRep = () => {
+    if (!draft.result) return;
+    setReps((current) => [...current, repOf(draft)]);
+    setJustSaved(reps.length);
+    fresh();
+  };
+  const undo = () => {
+    const last = reps[reps.length - 1];
+    if (!last) return;
+    setReps((current) => current.slice(0, -1));
+    setDraft(draftOf(last)); setTargetIndex(0); setJustSaved(null);
+  };
+  const finish = () => {
+    const all = draft.result ? [...reps, repOf(draft)] : reps;
+    if (draft.result) setReps(all);
+    setJustSaved(null); fresh();
+    if (!all.length) return;
+    setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'results');
+  };
+  const edit = (index: number) => { setEditing(index); setDraft(draftOf(reps[index]!)); setTargetIndex(0); setJustSaved(null); setStage('rep'); };
+  const saveEdit = () => {
+    if (editing === null || !draft.result) return;
+    setReps((current) => current.map((rep, index) => (index === editing ? repOf(draft) : rep)));
+    setEditing(null); fresh(); setStage('results');
+  };
+  const cancelEdit = () => { setEditing(null); fresh(); setStage('results'); };
+  const setTaps = (index: number, next: Tap[]) => {
+    setDraft((current) => { const taps = tapTargets.map((_, i) => current.taps[i] ?? []); taps[index] = next; return { ...current, taps }; });
+    // guided: once a target's hits are all marked, the next target comes up
+    const target = tapTargets[index];
+    if (target && next.length >= target.rounds && index < tapTargets.length - 1) setTargetIndex(index + 1);
+  };
+  const chooseResult = (value: 'clean' | 'not') => {
+    setDraft((current) => ({ ...current, result: value, picked: value === 'clean' ? [] : current.picked }));
+  };
+  // guided: when the mistakes open under Not clean, the page scrolls them into view above the bottom bar (after they have been laid out)
+  useEffect(() => {
+    if (draft.result !== 'not' || stage !== 'rep') return undefined;
+    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+    return () => clearTimeout(timer);
+  }, [draft.result, stage]);
+  const toggle = (id: string) => setDraft((current) => ({ ...current, picked: current.picked.includes(id) ? current.picked.filter((item) => item !== id) : [...current.picked, id] }));
   const save = () => {
-    const times = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
-    // every tapped hit of the session on one target, for Hit patterns on the drill page (no-shoot hits left out: they are not
-    // hits on the target)
-    const tapHits = reps.flatMap((rep) => repTapsOf(config, rep).taps);
+    const secondsList = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
+    // every tapped hit of the session on one target, for Hit patterns on the drill page (no-shoot hits left out: they are not hits
+    // on the target): each rep's, or the hits tapped once at the end
+    const tapHits = tapMode === AT_END
+      ? tapTargets.flatMap((target, index) => (endTaps[index] ?? []).filter((tap) => zoneWithNoShoot(tap, target.noShoot) !== 'ns'))
+      : reps.flatMap((rep) => repTapsOf(config, rep).taps);
     onSave({
       drillId: drill.id, hits: clean, shots: reps.length, penalties: 0, firearm: '', notes, ...(drill.distanceChoices && distance ? { distance } : {}),
-      timeSeconds: average(times), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
+      timeSeconds: average(secondsList), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
     });
-    // the session page then closes and the drill page shows "Saved" (user, 2026-12-05: Save returns to the drill page)
+    // the page then closes and the drill page shows "Saved to History." (user, 2026-12-05)
   };
+  const repSummary = (rep: SkillRep) => `${rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}${repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}${hitsLine(config, rep)}${groupLine(config, rep, goal)}`;
+  const footer = (left: { label: string; onPress: () => void } | null, right: { label: string; onPress: () => void; disabled?: boolean }) => (
+    <>
+      {left ? <View style={styles.flexOne}><SecondaryButton label={left.label} onPress={left.onPress} /></View> : null}
+      <View style={styles.flexTwo}><PrimaryButton disabled={right.disabled} label={right.label} onPress={right.onPress} /></View>
+    </>
+  );
 
-  return (
-    <View style={styles.wrap}>
-      <Card style={styles.card}>
-        {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
-        {goal ? <Text style={styles.muted}>Goal at {distance}: {goal.words}. Tap your hits, and the drill page shows your group against the goal and where hits leave it.</Text> : null}
-        <Text style={styles.muted}>Mark each rep Clean or Not clean.</Text>
-        {config.variants && !lockedVariant ? (
-          <Dropdown label="Part" value={variant ?? config.variants[0]!.name} options={config.variants.map((item) => item.name)} onChange={chooseVariant} />
-        ) : null}
-        <View style={styles.resultRow}>
-          {(['clean', 'not'] as const).map((value) => {
-            const active = result === value;
-            return (
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={value} onPress={() => chooseResult(value)} style={[styles.chip, styles.resultChip, active && styles.chipActive]}>
-                <Text style={[styles.chipText, styles.resultText, active && styles.chipTextActive]}>{value === 'clean' ? 'Clean' : 'Not clean'}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        {result === 'not' ? <Text style={styles.muted}>Select the mistake(s), if known.</Text> : null}
-        {result === 'not' ? groupsOf(options).map(({ group, faults }) => (
-          <View key={group ?? 'all'} style={styles.group}>
-            {group ? <Text style={styles.heading}>{group}</Text> : null}
-            <View style={styles.chips}>
-              {faults.map((fault) => {
-                const active = picked.includes(fault.id);
-                return (
-                  <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={fault.id} onPress={() => toggle(fault.id)} style={[styles.chip, active && styles.chipActive]}>
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{fault.chip ?? fault.label}</Text>
-                  </Pressable>
-                );
-              })}
+  if (stage === 'setup') {
+    return (
+      <SheetPage eyebrow={drill.name} title="New session" onClose={onClose} scrollRef={scrollRef} footer={footer(null, { label: 'Start rep 1', onPress: start })}>
+        <Card style={styles.card}>
+          {choosePart ? <Dropdown label="Part" value={variant ?? config.variants![0]!.name} options={config.variants!.map((item) => item.name)} onChange={setVariant} /> : null}
+          {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
+          {goal ? <Text style={styles.muted}>Goal at {distance}: {goal.words}.</Text> : null}
+          {tapTargets.length ? (
+            <>
+              <Dropdown label="Tap hits" value={tapMode} options={TAP_MODES} onChange={setTapMode} />
+              <Text style={styles.muted}>{tapMode === EACH_REP ? 'Tap where each rep hit, then make your call.' : tapMode === AT_END ? 'Shoot every rep on one target, then tap all the hits at the end.' : 'Log only your call on each rep.'}{goal && tapMode === NO_TAPS ? ' The goal needs your hits tapped.' : ''}</Text>
+            </>
+          ) : null}
+          {timedLabel ? <Dropdown label="Times" value={times} options={TIMES} onChange={setTimes} /> : null}
+          {config.repsNote ? <Text style={styles.muted}>{config.repsNote}</Text> : null}
+          <Text style={styles.muted}>These choices are kept for your next session.</Text>
+        </Card>
+      </SheetPage>
+    );
+  }
+
+  if (stage === 'taps') {
+    return (
+      <SheetPage eyebrow={eyebrow} title="Tap your hits" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage('rep') }, { label: 'See results', onPress: () => setStage('results') })}>
+        <Card style={styles.card}>
+          <Text style={styles.muted}>Tap every hit of the session ({plural(reps.length)}). Outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''} {TAP_HOLD_HINT}</Text>
+          {tapTargets.map((target, index) => (
+            <View key={target.name ?? index} style={styles.group}>
+              {tapTargets.length > 1 ? <Text style={styles.heading}>{targetName(index)}</Text> : null}
+              <TargetTapPad noShoot={target.noShoot} prompt={null} rounds={target.rounds * reps.length} taps={endTaps[index] ?? []} onChange={(next) => setEndTaps((current) => {
+                const copy = tapTargets.map((_, i) => current[i] ?? []); copy[index] = next; return copy;
+              })} />
             </View>
-          </View>
-        )) : null}
-        {tapTargets.length ? (showTaps ? (
-          <View style={styles.tapGroup}>
-            <Text style={styles.muted}>Tap each hit; outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''} {TAP_HOLD_HINT}</Text>
-            {tapTargets.map((target, index) => (
-              <View key={target.name ?? index} style={styles.group}>
-                {target.name ? <Text style={styles.heading}>{target.name}</Text> : null}
-                <TargetTapPad noShoot={target.noShoot} prompt={null} rounds={target.rounds} taps={repTaps[index] ?? []} onChange={(next) => setRepTaps((current) => {
-                  const copy = tapTargets.map((_, i) => current[i] ?? []); copy[index] = next; return copy;
-                })} />
-              </View>
-            ))}
-          </View>
-        ) : <SecondaryButton label={tapTargets.length > 1 ? 'Tap hits on the targets' : 'Tap hits on the target'} onPress={() => setTapOpen(true)} />) : null}
-        {timedLabel ? <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={setTime} placeholder="0.00" value={time} />
-          : timedVariant && !lockedVariant ? <Text style={styles.muted}>{timedVariant} reps can be timed: choose {timedVariant} to enter a time.</Text> : null}
-        <PrimaryButton disabled={!result} label="Add rep" onPress={addRep} />
-        {reps.length ? (
-          <View style={styles.repList}>
-            <Text style={styles.summaryLine}>{reps.length} {reps.length === 1 ? 'rep' : 'reps'} · {clean} clean ({Math.round((clean / reps.length) * 100)}%)</Text>
-            {reps.map((rep, index) => (
-              <Text key={index} style={styles.repLine}>
-                {index + 1}. {rep.variant ? `${rep.variant} · ` : ''}{rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}{repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}{hitsLine(config, rep)}{groupLine(config, rep, goal)}
-              </Text>
-            ))}
-          </View>
-        ) : null}
-        {reps.length ? (
-          // Undo as a full amber button, like the tap target's Undo / Clear (user, 2026-12-05; it was a small underlined link)
-          <View style={styles.row}>
-            <View style={styles.flexOne}><SecondaryButton accent label="Undo last rep" onPress={() => { setReps((current) => current.slice(0, -1)); setShowCoaching(false); }} /></View>
-            <View style={styles.flexOne}><SecondaryButton label={showCoaching ? 'Hide coaching' : 'Get coaching'} onPress={() => setShowCoaching((current) => !current)} /></View>
-          </View>
-        ) : null}
-        {showCoaching && reps.length ? (
-          <View style={styles.coaching}>
-            <Text style={styles.summaryLine}>Coaching for this session ({plural(reps.length)})</Text>
+          ))}
+        </Card>
+      </SheetPage>
+    );
+  }
+
+  if (stage === 'results') {
+    const sessionTaps = tapMode === AT_END ? endTaps.flat() : reps.flatMap((rep) => repTapsOf(config, rep).taps);
+    const span = goal?.kind === 'group' ? groupWidth(sessionTaps) : undefined;
+    return (
+      <SheetPage eyebrow={eyebrow} title="Results" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
+        <View style={styles.wrap}>
+          <Card style={styles.card}>
+            <Text style={styles.summaryLine}>{plural(reps.length)} · {clean} clean ({Math.round((clean / Math.max(1, reps.length)) * 100)}%){span ? ` · Group ${inches(span)} in` : ''}</Text>
+            <View>
+              {reps.map((rep, index) => (
+                <View key={index} style={[styles.repRow, index > 0 && styles.repRowDivider]}>
+                  <Text style={[styles.repLine, styles.flexOne]}>{index + 1}. {repSummary(rep)}</Text>
+                  <Pressable accessibilityRole="button" hitSlop={8} onPress={() => edit(index)}><Text style={styles.editLink}>Edit</Text></Pressable>
+                </View>
+              ))}
+            </View>
+          </Card>
+          <Card style={styles.card}>
+            <Text style={styles.title}>Coaching</Text>
             {counts.map(({ fault, count }) => (
               <View key={fault.id} style={styles.coachItem}>
                 <Text style={styles.heading}>{fault.label}: {count} of {plural(reps.length)}</Text>
@@ -225,18 +298,99 @@ export function SkillSessionLog({ drill, lockedVariant, onSave }: { drill: Drill
               </View>
             ) : null}
             {!counts.length && !unexplained ? <Text style={styles.line}>Every rep was clean. Push the pace until mistakes show.</Text> : null}
+          </Card>
+          <Card style={styles.card}>
+            <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
+            <Field label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What did you notice?" value={notes} />
+          </Card>
+        </View>
+      </SheetPage>
+    );
+  }
+
+  // one rep
+  const target = tapTargets[targetIndex];
+  const allMarked = tapTargets.every((item, index) => (draft.taps[index]?.length ?? 0) >= item.rounds);
+  let step = 0;
+  const stepTitle = (label: string, done: boolean) => {
+    step += 1;
+    return (
+      <View style={styles.stepRow}>
+        <View style={[styles.stepNumber, done && styles.stepDone]}><Text style={styles.stepNumberText}>{step}</Text></View>
+        <Text style={styles.stepLabel}>{label}</Text>
+      </View>
+    );
+  };
+  const rounds = tapTargets.reduce((sum, item) => sum + item.rounds, 0);
+  const saved = justSaved !== null && editing === null ? reps[justSaved] : undefined;
+  return (
+    <SheetPage
+      eyebrow={eyebrow}
+      title={`Rep ${repNumber}`}
+      onClose={onClose}
+      scrollRef={scrollRef}
+      footer={editing !== null
+        ? footer({ label: 'Cancel', onPress: cancelEdit }, { label: 'Save rep', onPress: saveEdit, disabled: !draft.result })
+        : footer({ label: 'Finish', onPress: finish }, { label: 'Next rep →', onPress: nextRep, disabled: !draft.result })}
+    >
+      <View style={styles.wrap}>
+        {saved ? (
+          <View style={[styles.statusRow, styles.savedRow]}>
+            <Text style={[styles.statusText, styles.flexOne]}><Text style={styles.savedKey}>Rep {justSaved! + 1} saved:</Text> {repSummary(saved)}</Text>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={undo}><Text style={styles.editLink}>Undo</Text></Pressable>
+          </View>
+        ) : reps.length && editing === null ? (
+          <View style={styles.statusRow}>
+            <Text style={[styles.statusText, styles.flexOne]}><Text style={styles.statusStrong}>{plural(reps.length)}</Text> · {clean} clean</Text>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setStage('results')}><Text style={styles.editLink}>See reps</Text></Pressable>
           </View>
         ) : null}
-      </Card>
-      {reps.length ? (
+        {!hasSetup && config.repsNote && !reps.length && editing === null ? <Text style={styles.muted}>{config.repsNote}</Text> : null}
         <Card style={styles.card}>
-          <Text style={styles.title}>Save the session</Text>
-          <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
-          <Field label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What did you notice?" value={notes} />
-          <PrimaryButton label={`Save session (${reps.length} ${reps.length === 1 ? 'rep' : 'reps'})`} onPress={save} />
+          {tapEach && target ? (
+            <>
+              {stepTitle(rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, allMarked)}
+              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ' A tap on the white no-shoot is an NS.' : ''} {TAP_HOLD_HINT}</Text> : null}
+              {tapTargets.length > 1 ? <Dropdown compact label="Target" value={targetName(targetIndex)} options={tapTargets.map((_, index) => targetName(index))} onChange={(name) => setTargetIndex(Math.max(0, tapTargets.findIndex((_, index) => targetName(index) === name)))} /> : null}
+              <TargetTapPad key={targetIndex} noShoot={target.noShoot} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
+            </>
+          ) : null}
+          {stepTitle('Your call', Boolean(draft.result))}
+          <View style={styles.resultRow}>
+            {(['clean', 'not'] as const).map((value) => {
+              const active = draft.result === value;
+              return (
+                <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={value} onPress={() => chooseResult(value)} style={[styles.chip, styles.resultChip, active && styles.chipActive]}>
+                  <Text style={[styles.chipText, styles.resultText, active && styles.chipTextActive]}>{value === 'clean' ? 'Clean' : 'Not clean'}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {draft.result === 'not' ? <Text style={styles.muted}>What went wrong? (optional, pick any)</Text> : null}
+          {draft.result === 'not' ? groupsOf(options).map(({ group, faults }) => (
+            <View key={group ?? 'all'} style={styles.group}>
+              {group ? <Text style={styles.heading}>{group}</Text> : null}
+              <View style={styles.chips}>
+                {faults.map((fault) => {
+                  const active = draft.picked.includes(fault.id);
+                  return (
+                    <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={fault.id} onPress={() => toggle(fault.id)} style={[styles.chip, active && styles.chipActive]}>
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>{fault.chip ?? fault.label}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          )) : null}
+          {timed && timedLabel ? (
+            <>
+              {stepTitle('Your time', Boolean(draft.time))}
+              <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={(time) => setDraft((current) => ({ ...current, time }))} placeholder="0.00" value={draft.time} />
+            </>
+          ) : null}
         </Card>
-      ) : null}
-    </View>
+      </View>
+    </SheetPage>
   );
 }
 
@@ -292,6 +446,20 @@ const styles = StyleSheet.create({
   group: { gap: 6 },
   tapGroup: { gap: 12 },
   flexOne: { flex: 1 },
+  flexTwo: { flex: 2 },
+  stepRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  stepNumber: { alignItems: 'center', backgroundColor: colors.accent, borderRadius: 11, height: 22, justifyContent: 'center', width: 22 },
+  stepDone: { backgroundColor: colors.success },
+  stepNumberText: { color: colors.background, fontSize: 12, fontWeight: '900' },
+  stepLabel: { color: colors.text, fontSize: 15, fontWeight: '900' },
+  statusRow: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 10, paddingHorizontal: 12, paddingVertical: 9 },
+  savedRow: { backgroundColor: '#203328', borderColor: colors.success },
+  statusText: { color: colors.muted, fontSize: 12, lineHeight: 17 },
+  statusStrong: { color: colors.text, fontWeight: '800' },
+  savedKey: { color: colors.success, fontWeight: '800' },
+  editLink: { color: colors.accent, fontSize: 13, fontWeight: '800' },
+  repRow: { alignItems: 'center', flexDirection: 'row', gap: 10, paddingVertical: 7 },
+  repRowDivider: { borderTopColor: colors.border, borderTopWidth: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 12, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },

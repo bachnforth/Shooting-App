@@ -91,6 +91,7 @@ user says "approved".
 | Pass/fail par-time standard | J3 layout (numbered steps per string; FORMAT, PAR TIMES, COURSE RULES, ...) | `InlineParTimeWorksheet` (`parTimeStandards`) with the Misses box (`countMisses: true`); handicaps/tiers where printed |
 | Time + points down (IDPA) | J3 layout, IDPA drawing (`Scene.idpa`) | `InlinePointsDownWorksheet` (-0 fills itself in; string-by-string or end-of-course) |
 | Printable-target drill | One-line description, PDF preview picture above each PDF button, numbered course + loadout, printed standard | "Log a result": time and misses; `timeStandards` (pass/fail) or `timeLevels` (+ `missPenaltySeconds`) |
+| Skills drill (reps) | Course cards with Train / Start a session buttons; no How to log card (2026-12-09) | Guided session pages (`SkillSessionLog`): set-up, one screen per rep with a fixed bottom bar, taps once at the end if chosen, Results and save like the Standards' |
 A skill builder will most likely follow the **drill** pattern (or a standard's, if it is scored); confirm with the user on the first
 one, then apply the same pattern to all 19.
 
@@ -157,6 +158,6 @@ Every time the live copy (artifact) is published, also merge the working branch 
   its mistakes from the book's Corrections/Cues with the fixes in our own words, scoring 'Reps', a setup drawing (k_*.py), move it out of
   `setAsideSkillBuilders` if set aside. Do not build the others until the user approves the prototype.
 - Two sessions worked on the app on 2026-11-27 (this one on `claude/chuting-depot-skills-iwuhh5`, another on `claude/99-series-classifiers-hs50ib`); this branch merged the other at its v348 state. Before publishing the live copy, fetch both branches and merge any newer work first.
-- Skills page wording (user, 2026-11-27): section "How to log" (not Scoring), tile "Tracks", course cards named by part ("Exit", "Entry"; write them as "String N - Name:" in the data, the prefix is hidden).
+- Skills page wording (user, 2026-11-27; the "How to log" card was removed 2026-12-09, the guided session pages say what to do): section "How to log" (not Scoring), tile "Tracks", course cards named by part ("Exit", "Entry"; write them as "String N - Name:" in the data, the prefix is hidden).
 - Skills sessions start from a Train button on each part's course card (SkillSessionModal); one session = one part; progress draws one line per part.
 

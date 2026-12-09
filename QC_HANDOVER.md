@@ -1,14 +1,14 @@
-# QC handover: everything still open (2026-12-09, live copy v445, 105 approved)
+# QC handover: everything still open (2026-12-09, live copy v446, 105 approved)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch
-> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v445). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
+> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v446). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
 > "Where we stopped"), then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 445). First, ask me what still needs changing on
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 446). First, ask me what still needs changing on
 > Trigger Control at Speed.
 
-## Where we stopped (2026-12-09, live copy v445)
+## Where we stopped (2026-12-09, live copy v446)
 
 - **Last item: Trigger Control at Speed (Skills).** Since 2026-12-08: its drawing removed (one target); the Distance drop-down and hit
   goals added; "A slower shot fails the rep." removed; description now "Train how to break shots aggressively without disrupting your
@@ -17,8 +17,8 @@
   "your group" and called the 3 clean hits on the aim point a high trend. Fixed in v444 (log 2026-12-09 "Hit patterns read from the
   aim point"): hits are read from the aim point (A zone's middle), the goal ring sits round the most hits (consistency); v445 draws
   the hit dots on top. The user called it "an improvement for sure" and asked for the rep logging to be "guided and easy with
-  minimal searching/scrolling". **Next: the rep logging redesign proposed with the mockup `design/rep-logging-proposal.png` (log
-  2026-12-09 "Rep logging redesign proposed"); waiting for the user's yes or changes, then build it for every Skills drill.**
+  minimal searching/scrolling"; the user said "Yes" to the mockup `design/rep-logging-proposal.png` and it was built for every Skills
+  drill in v446 (log 2026-12-09 "Guided rep logging built"). **Next: ask whether the guided rep logging is approved (one question).**
   Trigger Control at Speed itself stays [~].
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
@@ -57,8 +57,8 @@ Earlier chats kept a copy of the live files in their scratchpad (a temporary fol
 2. Check the change: serve `<scratchpad>/dist` with `python3 -m http.server 8765` and drive it with Playwright at 390 x 844
    (Train > section > entry; close a sheet with `[aria-label="Close"]`; use `.last()` for buttons inside an open sheet). Send the user
    a phone-sized screenshot.
-3. `list_files` on the artifact gives the live version id and the old bundle's path (at v445:
-   `appjs/static/js/web/index-810495bbfb902c04213354f906faad08.js`).
+3. `list_files` on the artifact gives the live version id and the old bundle's path (at v446:
+   `appjs/static/js/web/index-f5a4b1e8d89908e3345f7e72223b6df8.js`).
 4. Copy the new `<scratchpad>/dist/_expo/static/js/web/index-*.js` to `<scratchpad>/live/appjs/static/js/web/` and run
    `sed -i 's#"/assets/#"assets/#g'` on it. Write `<scratchpad>/live/index.html` with exactly these four lines (new bundle name):
    `<title>Chuting Depot</title>`,

@@ -9,7 +9,9 @@ const PLAN_KEY = '@shooting-progress/range-plans-v1';
 const PLAN_RUN_KEY = '@shooting-progress/plan-runs-v1';
 
 // powerFactor is remembered per division (e.g. Limited major, Carry Optics minor).
-export type ClassifierHhfStore = { division?: string; hhf: Record<string, string>; powerFactor?: Record<string, 'Major' | 'Minor'>; skillPowerFactor?: 'Major' | 'Minor'; shootingHand?: 'Right' | 'Left' };
+export type ClassifierHhfStore = { division?: string; hhf: Record<string, string>; powerFactor?: Record<string, 'Major' | 'Minor'>; skillPowerFactor?: 'Major' | 'Minor'; shootingHand?: 'Right' | 'Left';
+  // each Skills drill's last session set-up (Distance, Tap hits, Times), offered again on the next session (user, 2026-12-09)
+  skillSetup?: Record<string, { distance?: string; tapHits?: string; times?: string }> };
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
   try {

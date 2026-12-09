@@ -15,11 +15,7 @@ const catalog: Drill[] = [
 String 2 - Entry:
 1. Start with the handgun aimed at one target, eyes on that target.
 2. On the signal, move the gun to the other target.
-3. Get an appropriate sight picture and fire 1 round.
-
-Scoring: • Tap Train Exit or Train Entry below to start a session
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. Get an appropriate sight picture and fire 1 round.`,
     distanceYards: 10, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [
       { magazines: [{ label: 'Magazine', rounds: 1 }] },
@@ -33,11 +29,7 @@ Scoring: • Tap Train Exit or Train Entry below to start a session
     courseOfFire: `String 1:
 1. Start with the handgun holstered.
 2. On the signal, draw and fire 2 rounds at each target.
-3. Change the target order between reps: left to right, right to left, near to far, or far to near.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. Change the target order between reps: left to right, right to left, near to far, or far to near.`,
     distanceYards: 15, rounds: 6, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 6 }] }],
   },
@@ -46,11 +38,7 @@ Scoring: • Tap Start a session below
     id: 'skill-moving-targets', name: 'Moving Targets', category: 'Accuracy', skillArea: 'Vision',
     description: 'Learn to shoot moving targets. For Master and Grandmaster, also learn to sequence them so you spend as little time as possible waiting on them.',
     courseOfFire: `String 1:
-1. On the signal, engage each target in your scenario.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+1. On the signal, engage each target in your scenario.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your scenario.' }],
   },
@@ -60,11 +48,7 @@ Scoring: • Tap Start a session below
     description: 'Train how to break shots aggressively without disrupting your sight picture.',
     courseOfFire: `String 1:
 1. Start with the gun mounted and a perfect sight picture on the target, your trigger finger just off the trigger.
-2. On the signal, fire 1 round in under 0.25 seconds.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+2. On the signal, fire 1 round in under 0.25 seconds.`,
     distanceYards: 0, rounds: 1, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     // "any desired distance" (p. 85): picked from the same choices, with the same hit goal for each, measured over the session's
     // reps (one shot each; user, 2026-12-08: "Did you include trigger control at speed for the distance drop downs and the group sizes?")
@@ -76,11 +60,7 @@ Scoring: • Tap Start a session below
     id: 'skill-group-shooting', name: 'Group Shooting', category: 'Accuracy', skillArea: 'Accuracy',
     description: 'Shoot A-zone hits with no time pressure. Goal: all A\'s at 25 yards; for Master and Grandmaster, also every hit on a small area, such as a USPSA head box.',
     courseOfFire: `String 1:
-1. With no time limit, fire a group of 5 rounds at the target.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+1. With no time limit, fire a group of 5 rounds at the target.`,
     distanceYards: 25, rounds: 5, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     // shot at a distance you choose, with a hit goal for each (src/data/hitGoals.ts; user, 2026-12-08)
     distanceChoices: hitGoalDistances,
@@ -96,11 +76,7 @@ Scoring: • Tap Start a session below
 
 String 2 - Weak hand:
 1. Start with the handgun holstered.
-2. On the signal, draw, move the gun to your weak hand and engage the targets with that hand only.
-
-Scoring: • Tap Train Strong hand or Train Weak hand below to start a session
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+2. On the signal, draw, move the gun to your weak hand and engage the targets with that hand only.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [
       { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' },
@@ -116,11 +92,7 @@ Scoring: • Tap Train Strong hand or Train Weak hand below to start a session
     courseOfFire: `String 1:
 1. Start with the handgun holstered.
 2. On the signal, draw and fire 6 rounds at the center of the A zone.
-3. Fire each follow-up shot as soon as the sights recover. There is no time limit.
-
-Scoring: • Tap Start a session below; six reps at a time is recommended
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. Fire each follow-up shot as soon as the sights recover. There is no time limit.`,
     distanceYards: 15, rounds: 6, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     // shot at a distance you choose, with a hit goal for each (src/data/hitGoals.ts; user, 2026-12-08)
     distanceChoices: hitGoalDistances,
@@ -134,11 +106,7 @@ Scoring: • Tap Start a session below; six reps at a time is recommended
     courseOfFire: `String 1:
 1. On the signal, fire 4 pairs at the target, each pair as fast as you can press the trigger.
 2. Let the gun settle completely from recoil before each new pair.
-3. Relax your trigger finger between pairs.
-
-Scoring: • Tap Start a session below; run several reps
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. Relax your trigger finger between pairs.`,
     distanceYards: 7, rounds: 8, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     // shot at a distance you choose, with a hit goal for each (src/data/hitGoals.ts; user, 2026-12-08)
     distanceChoices: hitGoalDistances,
@@ -151,11 +119,7 @@ Scoring: • Tap Start a session below; run several reps
     courseOfFire: `String 1:
 1. Point the handgun in a safe direction into the backstop. Use no target, and do not aim at any particular spot.
 2. Fire, watching the sights closely.
-3. Assess how the sights moved.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. Assess how the sights moved.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
@@ -173,11 +137,7 @@ String 2 - Confirmation 2:
 
 String 3 - Confirmation 3:
 1. Start with a two-handed grip on the gun, aimed at the bottom of T3's stand.
-2. On the signal, fire 1 round at the very center of T3's A zone once your dot is stopped and steady there (a dot, not a streak), or with iron sights, once the front sight is stopped in the rear notch.
-
-Scoring: • Tap Train Confirmation 1, Train Confirmation 2 or Train Confirmation 3 below to start a session; for example, 10 reps of each
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+2. On the signal, fire 1 round at the very center of T3's A zone once your dot is stopped and steady there (a dot, not a streak), or with iron sights, once the front sight is stopped in the rear notch.`,
     distanceYards: 5, rounds: 1, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [
       { magazines: [{ label: 'Magazine', rounds: 1 }] },
@@ -191,11 +151,7 @@ Scoring: • Tap Train Confirmation 1, Train Confirmation 2 or Train Confirmatio
     description: 'Learn proper wide transition technique.',
     courseOfFire: `String 1:
 1. On the signal, engage all the targets in both arrays.
-2. Pay particular attention to the transition time between the two arrays.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+2. Pay particular attention to the transition time between the two arrays.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
@@ -205,11 +161,7 @@ Scoring: • Tap Start a session below
     description: 'Learn proper technique to move into and out of shooting positions. The positions are far enough apart that it makes sense to take the gun down completely and run aggressively.',
     courseOfFire: `String 1:
 1. On the signal, engage the targets from position 1.
-2. Move to position 2 and engage its targets.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+2. Move to position 2 and engage its targets.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
@@ -219,11 +171,7 @@ Scoring: • Tap Start a session below
     description: 'Make short movements with the gun mounted and ready to fire. Shoot as the sights dictate.',
     courseOfFire: `String 1:
 1. Start in either position.
-2. On the signal, engage each target from its position.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+2. On the signal, engage each target from its position.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
@@ -234,11 +182,7 @@ Scoring: • Tap Start a session below
     courseOfFire: `String 1:
 1. Start in position 1. On the signal, engage its target.
 2. Move to position 2 and engage its targets through the opening.
-3. Move back to position 1 and engage its target again.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. Move back to position 1 and engage its target again.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
@@ -249,11 +193,7 @@ Scoring: • Tap Start a session below
     courseOfFire: `String 1:
 1. On the signal, engage the target at position 1, then start moving to position 2.
 2. While you move, engage the targets in the free-fire zone as effectively as you can.
-3. Engage the target at position 2 when you arrive.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. Engage the target at position 2 when you arrive.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
@@ -264,11 +204,7 @@ Scoring: • Tap Start a session below
     courseOfFire: `String 1:
 1. Start at position 1. On the signal, engage its target.
 2. Move to position 2 and engage its target, then move back to position 1 and engage its target again.
-3. Continue in the order 1-2-1-3-1-4-1, finishing back at position 1.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. Continue in the order 1-2-1-3-1-4-1, finishing back at position 1.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
@@ -278,11 +214,7 @@ Scoring: • Tap Start a session below
     description: 'Accurate and precise transitions: move your eyes to the exact spot you want to hit on each target.',
     courseOfFire: `String 1:
 1. Use whatever targets you are training on. Do not fire; this is done with your eyes only.
-2. Move your vision to exactly where you want the rounds to go on each target, in sequence.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+2. Move your vision to exactly where you want the rounds to go on each target, in sequence.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [], note: 'No rounds: a dry drill done with your eyes during training.' }],
   },
@@ -300,11 +232,7 @@ String 2 - Return:
 1. Grip the pistol properly.
 2. Fire 1 carefully aimed shot at the very center of the A zone.
 3. Return the muzzle to the original point of aim and fire a second shot.
-4. Start slowly (1 or 2 seconds between shots) and build up until you are shooting as fast as you can pull the trigger.
-
-Scoring: • Tap Train Measure or Train Return below to start a session
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+4. Start slowly (1 or 2 seconds between shots) and build up until you are shooting as fast as you can pull the trigger.`,
     distanceYards: 5, rounds: 2, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [
       { magazines: [{ label: 'Magazine', rounds: 2 }] },
@@ -319,11 +247,7 @@ Scoring: • Tap Train Measure or Train Return below to start a session
 1. Start in a proper shooting stance on one side of the stick.
 2. On the signal, fire 2 rounds at each target.
 3. Move to the other side of the stick and fire 2 more rounds at each target.
-4. Finish in a proper shooting stance, balanced and ready to move.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+4. Finish in a proper shooting stance, balanced and ready to move.`,
     distanceYards: 0, rounds: 8, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
   },
@@ -334,11 +258,7 @@ Scoring: • Tap Start a session below
     courseOfFire: `String 1:
 1. Build a stage with several shooting positions and targets, and decide which targets you shoot from each position and in what order.
 2. On the signal, shoot the stage to the best of your ability, accurate and disciplined, without needing to think about the next step.
-3. For Master and Grandmaster: after each run, change the position or target order for the next run.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. For Master and Grandmaster: after each run, change the position or target order for the next run.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your stage.' }],
   },
@@ -350,11 +270,7 @@ Scoring: • Tap Start a session below
 1. Set up targets of mixed distance and shot difficulty (steel plates or poppers are optional), a plain cross-section of what you expect at matches, and choose an order.
 2. On the signal, engage each target in that order.
 3. Keep the same order for a few reps. Start at your practical match pace and go faster as you feel comfortable.
-4. Restore the targets after you assess them; change the order for the next set if you wish.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+4. Restore the targets after you assess them; change the order for the next set if you wish.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
@@ -367,11 +283,7 @@ Scoring: • Tap Start a session below
 2. On the signal, shoot the designated target, then another target.
 3. Return to the designated target and shoot it again, then a target you have not shot yet. Continue until every target is shot.
 4. Finish by shooting the designated target again. Reload as needed.
-Example with five targets, T3 designated and 10-round magazines: 3 1 3 2 3, reload, 4 3 5 3.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+Example with five targets, T3 designated and 10-round magazines: 3 1 3 2 3, reload, 4 3 5 3.`,
     distanceYards: 0, rounds: 18, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ title: 'Five-target example', note: 'Two rounds per engagement; more targets use more rounds.', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 8 }] }],
   },
@@ -382,11 +294,7 @@ Scoring: • Tap Start a session below
     courseOfFire: `String 1:
 1. Choose a rhythm: every split and every transition takes the same time (for example .50 seconds). Start slowly.
 2. On the signal, draw and shoot the targets to that rhythm, every shot evenly spaced, whatever you see.
-3. Speed up the rhythm until you reach your breaking point, then back off a little: that is your training zone.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+3. Speed up the rhythm until you reach your breaking point, then back off a little: that is your training zone.`,
     distanceYards: 7, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
@@ -396,11 +304,7 @@ Scoring: • Tap Start a session below
     description: 'Move around a stage while keeping the gun pointed in a safe direction: move as aggressively as possible, set up ready to move again, and be ready to shoot when you arrive.',
     courseOfFire: `String 1:
 1. On the signal, engage the required targets from position 1.
-2. Move to position 2 and engage the required targets.
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+2. Move to position 2 and engage the required targets.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
@@ -410,11 +314,7 @@ Scoring: • Tap Start a session below
     description: 'Become comfortable with non-standard scenarios you may see in matches, such as off-body starts, awkward positions or shooting one-handed.',
     courseOfFire: `String 1:
 1. Build a small, simple, focused challenge you expect to see in matches: a lean, a crouch, kneeling, prone, one-handed or an off-body start.
-2. On the signal, engage the targets while keeping to the special condition you set (for example, kneeling if you are working on kneeling).
-
-Scoring: • Tap Start a session below
-• Mark each rep Clean or Not clean; for a rep that was not clean, select the applicable mistake(s) if you know them
-• Tap Get coaching for advice based on the session's reps`,
+2. On the signal, engage the targets while keeping to the special condition you set (for example, kneeling if you are working on kneeling).`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },

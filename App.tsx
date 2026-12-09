@@ -272,23 +272,6 @@ export default function App() {
   );
 }
 
-// "How to log" text on Skills drills: the names of the Train buttons sit in an amber oval like the button itself (user, 2026-11-30).
-// Each word is its own piece so a line wraps naturally around the ovals. "Train Strong hand" / "Train Weak hand" and
-// "Train Confirmation 1" are one oval each (Single-handed Shooting, Confirmation Drill).
-function LogText({ text }: { text: string }) {
-  return (
-    <View>
-      {text.split('\n').map((line, lineIndex) => (
-        <View key={lineIndex} style={styles.logLine}>
-          {line.split(/(Train \w+(?: hand| \d)?|Start a session(?= below))/).flatMap((part, partIndex) => /^(Train \w+(?: hand| \d)?|Start a session)$/.test(part)
-            ? [<View key={`p${partIndex}`} style={styles.logPill}><Text style={styles.logPillText}>{part}</Text></View>]
-            : part.split(/(?<= )/).filter(Boolean).map((word, wordIndex) => <Text key={`${partIndex}-${wordIndex}`} style={styles.courseText}>{word.replace(/^ /, '\u00a0').replace(/ $/, '\u00a0')}</Text>))}
-        </View>
-      ))}
-    </View>
-  );
-}
-
 function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
   const destinations: Array<{ tab: Exclude<Tab, 'Home'>; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
     { tab: 'Train', icon: 'locate-outline', description: 'Range plans, skills, drills, assessments, standards, classifiers.' }, // user, 2026-12-05: the Train page's order
@@ -986,13 +969,9 @@ function DrillDetail({
             <>
               {pairedCourse.outro ? (
                 <>
-                  {/* Skills drills are logged, not scored (user, 2026-11-27); Scoring folds open like the classifiers' (user, 2026-11-28) */}
-                  {drill.collection === 'Skill Builder' ? (
-                    <>
-                      <SectionTitle title="How to log" />
-                      <Card><LogText text={pairedCourse.outro} /></Card>
-                    </>
-                  ) : <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View>}
+                  {/* Scoring folds open like the classifiers' (user, 2026-11-28). Skills drills have no How to log card since the guided
+                      session pages say what to do at each step (user, 2026-12-09) */}
+                  <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View>
                 </>
               ) : null}
               <SectionTitle title="Course of fire & loadout" />
@@ -1683,9 +1662,6 @@ const styles = StyleSheet.create({
   detailTitle: { color: colors.text, fontSize: 35, fontWeight: '900', letterSpacing: -1 },
   detailDescription: { color: colors.muted, fontSize: 16, lineHeight: 24, marginTop: 9 },
   courseText: { color: colors.text, fontSize: 15, lineHeight: 23 },
-  logLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap' },
-  logPill: { borderColor: colors.accent, borderRadius: 999, borderWidth: 1.5, marginVertical: 2, paddingHorizontal: 9, paddingVertical: 1 },
-  logPillText: { color: colors.accent, fontSize: 15, fontWeight: '800', lineHeight: 21 },
   classifierInfo: { marginTop: 18 },
   suggestionList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, marginTop: -4, overflow: 'hidden' },
   suggestionRow: { alignItems: 'center', flexDirection: 'row', gap: 10, minHeight: 46, paddingHorizontal: 14, paddingVertical: 10 },
