@@ -41,6 +41,14 @@ export const repIsClean = (rep: { clean?: boolean; faults: string[] }) => rep.cl
 export const tapTargetsFor = (config: SkillSessionConfig, variant?: string): SkillTapTarget[] =>
   config.variants?.find((item) => item.name === variant)?.targets ?? config.targets ?? [];
 
+// rounds fired in a session, for History's count: each rep's rounds from its tap targets (by rep type), or the entry's round count per
+// rep where it has none; a drill whose round count varies (0) or a dry-fire drill adds none
+export const skillSessionRounds = (config: SkillSessionConfig, reps: SkillRep[], roundsPerRep: number) =>
+  reps.reduce((sum, rep) => {
+    const targets = tapTargetsFor(config, rep.variant);
+    return sum + (targets.length ? targets.reduce((total, target) => total + target.rounds, 0) : roundsPerRep);
+  }, 0);
+
 // a rep's hits on the target, no-shoot hits left out (they are not hits on the target), and the rounds the rep should have
 export function repTapsOf(config: SkillSessionConfig, rep: SkillRep) {
   const targets = tapTargetsFor(config, rep.variant);

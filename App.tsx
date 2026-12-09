@@ -25,7 +25,7 @@ import { Card, confirmThen, Dropdown, Eyebrow, Field, Pill, PrimaryButton, Secon
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
-import { skillSessionConfigs } from './src/data/skillSessions';
+import { skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
 import { enteredStrings, FiftyRoundWorksheet, loadoutForLevel, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
@@ -697,8 +697,15 @@ function History({
 }) {
   const uniqueDrills = new Set(sessions.map((session) => session.drillId)).size;
   // rounds fired: a par-time standard's shots count its strings or stages, so the entry's round count is used (user, 2026-12-09: J3 was
-  // counted as 6 rounds, not 18)
-  const liveRounds = sessions.reduce((sum, session) => sum + (parTimeUnit(session.drillId) ? drills.get(session.drillId)?.rounds ?? 0 : session.shots), 0);
+  // counted as 6 rounds, not 18); a Skills session's shots count its reps, so its rounds come from each rep's (user, 2026-12-09: "Yes",
+  // a six-rep Practical Accuracy session counted 6 rounds, not 36)
+  const roundsOf = (session: TrainingSession) => {
+    const drill = drills.get(session.drillId);
+    const config = skillSessionConfigs[session.drillId];
+    if (session.reps && config) return drill?.category === 'Dry Fire' ? 0 : skillSessionRounds(config, session.reps, drill?.rounds ?? 0);
+    return parTimeUnit(session.drillId) ? drill?.rounds ?? 0 : session.shots;
+  };
+  const liveRounds = sessions.reduce((sum, session) => sum + roundsOf(session), 0);
 
   return (
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
@@ -800,8 +807,9 @@ function DrillDetail({
   const [scrollToUnit, setScrollToUnit] = useState<number>();
   // Save on a Skills session closes it and shows "Saved" under the button it was started from (user, 2026-12-05)
   const [skillSaved, setSkillSaved] = useState<string>();
-  // Save on the Results page returns to the drill page, which says "Saved to History." where Results and save was (user, 2026-12-09:
-  // the page stayed open and reset to 0 / 6 and Pending; copied from the Skills session's Save, 2026-12-05)
+  // Save on the Results page, or on a single-run Score a run page, returns to the drill page, which says "Saved to History." where
+  // Results and save or Score a run was (user, 2026-12-09: the page stayed open and reset to 0 / 6 and Pending, "Yes" to the same for
+  // Score a run; copied from the Skills session's Save, 2026-12-05)
   const [runSaved, setRunSaved] = useState(false);
   useEffect(() => { if (!runSaved) return undefined; const timer = setTimeout(() => setRunSaved(false), 6000); return () => clearTimeout(timer); }, [runSaved]);
   useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
@@ -857,7 +865,7 @@ function DrillDetail({
     const next = units.findIndex((unit) => !unit.strings.every((index) => nowEntered[index]));
     if (next >= 0) setTimeout(() => setScrollToUnit(next), 350);
   };
-  const saveRun = (session: NewSession) => { onSave(session); if (scoreView === 'results') { setRunSaved(true); setScoreView(undefined); } };
+  const saveRun = (session: NewSession) => { onSave(session); setRunSaved(true); setScoreView(undefined); };
   const renderScorecard = (focus?: ScoreFocus | number[]) => !pairedCourse ? null
     : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} focus={focus} onDone={afterEnter} />
     : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />
@@ -866,7 +874,7 @@ function DrillDetail({
     : Array.isArray(scoreView) ? `Score ${units.find((unit) => unit.strings[0] === scoreView[0])?.title.toLowerCase() ?? 'stage'}`
     : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
   const scoreButton = hasSkillSession(drill.id) || perString ? null : (
-    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} /></View>
+    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} />{runSaved ? <SavedNote /> : null}</View>
   );
   // a picture of each file above its buttons, tapping one opens that file: Drills since 2026-11-26 ("provide a preview of the pdf above
   // the button"), then every entry with a file (user, 2026-12-08: "search for other places to preview the png"; Candle Challenge, Norstar)
@@ -1012,6 +1020,7 @@ function DrillDetail({
                           <CompactMagazineLoadout group={loadoutForLevel(drill.id, first.loadout)} />
                         </View>
                         {done ? <SecondaryButton label={label} onPress={open} /> : <PrimaryButton label={label} onPress={open} />}
+                        {stringCount === 1 && runSaved ? <SavedNote /> : null}
                       </Card>
                     </View>
                   );
