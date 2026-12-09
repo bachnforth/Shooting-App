@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { sessionDistance } from '../analytics';
-import { groupsOf, inches } from '../data/hitGroups';
+import { inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, gripChanged, gripChangedReading, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
-import { HitGoal, hitGoalFor, outsideGoal } from '../data/hitGoals';
+import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, targetZones, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
@@ -188,25 +188,30 @@ function Ring({ x, y, rx, ry, degrees = 0, dashed, color = colors.white }: { x: 
   return <>{ring(1, '#101714', 4)}{ring(0, color, 2)}</>;
 }
 
-// The hits of recent runs drawn on one target, faint, with a circle round the main group, a dashed oval round each trend of hits
-// leaving it (user, 2026-12-08) and, where the goal is a group size (7 and 10 yards), an amber ring that size round the group's middle. Drawn larger than before (150 px)
+// The hits of recent runs drawn on one target, faint, with a cross on the aim point (the A zone's middle), a circle round the hits on it
+// and a dashed oval round each group away from it, reaching back to the aim point (user, 2026-12-08 and 2026-12-09), and, where the goal
+// is a group size (7 and 10 yards), an amber ring that size placed round as many hits as it holds. Drawn larger than before (150 px)
 // so a fist-sized group reads (user approved the larger picture in the 2026-12-08 sample).
 const RECENT_W = 230;
-function RecentHits({ taps, groups, goal }: { taps: Tap[]; groups: ReturnType<typeof groupsOf>; goal?: HitGoal }) {
+const AIM_GAP = 8; const AIM_TICK = 7; // px: the aim cross is four ticks round an open middle, so hits on the aim point stay visible
+function RecentHits({ taps, read, ring, goal }: { taps: Tap[]; read: ReturnType<typeof readFromAim>; ring?: Tap; goal?: HitGoal }) {
   const scale = RECENT_W / targetZones.width;
   const px = (tap: Tap) => ({ x: 12 + tap.x * scale, y: 12 + tap.y * scale });
-  const main = groups.main;
   return (
     <View style={[styles.recentFrame, { height: targetZones.height * scale + 24, width: RECENT_W + 24 }]}>
       <Image source={tapTarget} style={{ height: targetZones.height * scale, left: 12, position: 'absolute', top: 12, width: RECENT_W }} />
       {taps.map((tap, index) => (
         <View key={index} style={[styles.recentDot, zoneOf(tap) === 'm' && styles.dotMiss, { left: 12 + Math.max(-11, Math.min(targetZones.width + 11 / scale, tap.x)) * scale - 3, top: 12 + Math.max(-11 / scale, Math.min(targetZones.height + 11 / scale, tap.y)) * scale - 3 }]} />
       ))}
-      {main && goal?.kind === 'group' ? <Ring color={colors.accent} rx={(goal.cm / 2) * scale} ry={(goal.cm / 2) * scale} x={px(main.center).x} y={px(main.center).y} /> : null}
-      {main ? <Ring rx={Math.max(5, main.radius * scale)} ry={Math.max(5, main.radius * scale)} x={px(main.center).x} y={px(main.center).y} /> : null}
-      {groups.trends.map((trend, index) => (
-        <Ring dashed degrees={trend.degrees} key={index} rx={trend.along * scale} ry={trend.across * scale} x={px(trend.center).x} y={px(trend.center).y} />
+      {ring && goal?.kind === 'group' ? <Ring color={colors.accent} rx={(goal.cm / 2) * scale} ry={(goal.cm / 2) * scale} x={px(ring).x} y={px(ring).y} /> : null}
+      {read.groups.map((group, index) => (
+        <Ring dashed={!group.onAim} degrees={group.degrees} key={index} rx={Math.max(5, group.along * scale)} ry={Math.max(5, group.across * scale)} x={px(group.center).x} y={px(group.center).y} />
       ))}
+      {read.aims.map((aim, index) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => (
+        <View key={`${index}${dx}${dy}`} pointerEvents="none" style={[styles.crossArm, {
+          height: dx ? 3 : AIM_TICK, left: px(aim).x + dx! * (AIM_GAP + AIM_TICK / 2) - (dx ? AIM_TICK : 3) / 2, top: px(aim).y + dy! * (AIM_GAP + AIM_TICK / 2) - (dx ? 3 : AIM_TICK) / 2, width: dx ? AIM_TICK : 3,
+        }]} />
+      )))}
     </View>
   );
 }
@@ -231,16 +236,18 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
 }
 
 // "Hit patterns" on a scored page (user, 2026-12-08: "identify the main point of impact with a small circle, and then identify trending
-// impacts outside of the main impact with an oval"; "Build 1, 2 and 3"): the tapped hits of the last few runs on one target, a circle
-// round the main group and an oval round each trend leaving it, each oval with what the book says it usually means. On a drill shot at a
-// distance you choose, only runs from one distance are drawn together (a Distance drop-down picks which, when there are several), and on
-// Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed the goal for that distance follows (src/data/hitGoals.ts): how
-// many hits land outside it, and where (a trend, the edge of the main group, a stray), never a pass or fail. The book's
-// corrections fold into the "View hit pattern trends" tile, like the Scoring card's Misses and Penalties; its note names the trends.
-// It replaced the 3 x 3 grid of directions measured from the A zone, which could not see a tail of A hits leaving a tight group.
+// impacts outside of the main impact with an oval"; "Build 1, 2 and 3"; 2026-12-09: read from where you aimed, "The shooter would be
+// aiming center mass"): the tapped hits of the last few runs on one target, a cross on the aim point, a circle round the hits on it and an
+// oval round each group away from it, each oval with what the book says it usually means. On a drill shot at a distance you choose, only
+// runs from one distance are drawn together (a Distance drop-down picks which, when there are several), and on Practical Accuracy,
+// Doubles, Group Shooting and Trigger Control at Speed the goal for that distance follows (src/data/hitGoals.ts): at 7 and 10 yards a
+// ring that size placed round as many hits as it holds (consistency), at 15 and 25 every hit an A; how many hits land outside it and
+// where, never a pass or fail. The book's corrections fold into the "View hit pattern trends" tile, like the Scoring card's Misses and
+// Penalties; its note names the directions. It replaced the 3 x 3 grid of directions measured from the A zone, which could not see a
+// tail of A hits leaving a tight group.
 const NOT_RECORDED = 'Not recorded';
 const lower = (direction: HitDirection) => hitLabels[direction].toLowerCase();
-const hitsWord = (count: number) => (count === 1 ? '1 hit' : `${count} hits`);
+const ofHits = (count: number, total: number) => `${count} of ${total} hits`;
 
 export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
@@ -262,59 +269,63 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const distance = byDistance ? (pickedDistance && distances.includes(pickedDistance) ? pickedDistance : distanceOf(last)) : undefined;
   const shown = tapped.filter((session) => !distance || distanceOf(session) === distance).slice(-RECENT_TAPPED);
   const taps = shown.flatMap((session) => session.tapHits!);
-  const groups = groupsOf(taps);
-  const main = groups.main;
+  const read = readFromAim(taps);
+  const onAim = read.groups.filter((group) => group.onAim);
+  const away = read.groups.filter((group) => !group.onAim);
+  const awayCount = away.reduce((sum, group) => sum + group.hits.length, 0);
   const goal = distance && distance !== NOT_RECORDED ? hitGoalFor(drill.id, distance) : undefined;
   const ringed = goal?.kind === 'group' ? goal : undefined;
-  const wide = main ? inches(2 * main.radius) : 0;
-  const directions = groups.trends.map((trend) => trend.direction);
+  const directions = away.map((group) => group.direction);
   const together = gripChanged(directions, hand);
-  // the hits outside the goal and where they are: in a trend, at the edge of the main group (a group wider than the goal), or strays
-  const outside = goal && (goal.kind === 'all-a' || main) ? outsideGoal(goal, taps, main?.center) : undefined;
-  const whereOutside = outside ? [
-    ...groups.trends.map((trend) => ({ count: outside.filter((tap) => trend.hits.includes(tap)).length, words: `in the ${lower(trend.direction)} trend` })),
-    { count: outside.filter((tap) => groups.flyers.includes(tap)).length, words: 'stray' },
-  ] : [];
-  const atEdge = outside ? outside.length - whereOutside.reduce((sum, part) => sum + part.count, 0) : 0;
-  const outsideWords = [...whereOutside.filter((part) => part.words !== 'stray'), { count: atEdge, words: 'at the edge of your main group' }, ...whereOutside.filter((part) => part.words === 'stray')]
-    .filter((part) => part.count).map((part) => `${part.count} ${part.words === 'stray' && part.count > 1 ? 'strays' : part.words}`).join(', ');
+  const aimWords = read.aims.length > 1 ? 'the middle of each A zone' : 'the middle of the A zone';
+  // the goal ring (placed round as many hits as it holds) and the hits outside it: in the circle, in an oval, or strays
+  const check = goal && read.groups.length ? goalRing(goal, taps) : undefined;
+  const outside = check?.outside;
+  const outsideWords = outside ? [
+    ...read.groups.map((group) => ({ count: outside.filter((tap) => group.hits.includes(tap)).length, words: group.onAim ? 'in the circle' : `in the ${lower(group.direction)} oval` })),
+    { count: outside.filter((tap) => read.flyers.includes(tap)).length, words: 'stray' },
+  ].filter((part) => part.count).map((part) => `${part.count} ${part.words === 'stray' && part.count > 1 ? 'strays' : part.words}`).join(', ') : '';
+  const span = ringed ? groupWidth(taps) : undefined;
   const runsWord = shown.length === 1 ? 'tapped run' : `${shown.length} tapped runs`;
+  const awayLine = (group: (typeof away)[number]) => `${ofHits(group.hits.length, taps.length)} about ${Math.max(0.5, inches(group.offset))} in ${lower(group.direction)} of where you aimed`;
 
   return (
     <Card style={styles.card}>
       <Text style={styles.title}>Hit patterns</Text>
       {distances.length > 1 ? <Dropdown compact label="Distance" value={distance!} options={distances} onChange={setPickedDistance} /> : null}
       <Text style={styles.muted}>Your hits in your last {runsWord}{distance && distance !== NOT_RECORDED ? ` at ${distance}` : distance ? ' with no distance recorded' : ''}.</Text>
-      <RecentHits goal={goal} groups={groups} taps={taps} />
-      {main ? (
+      <RecentHits goal={goal} read={read} ring={check?.center} taps={taps} />
+      {read.groups.length ? (
         <View style={styles.legend}>
-          <Text style={styles.legendLine}><Text style={styles.legendKey}>Circle:</Text> your main group, {main.count} of {taps.length} hits, about {wide} in across{ringed ? (2 * main.radius <= ringed.cm ? ', inside the goal' : ', wider than the goal') : ''}.</Text>
-          {ringed ? <Text style={styles.legendLine}><Text style={styles.legendKey}>Amber ring:</Text> the goal at {distance}, {ringed.ring}, round the middle of your group.</Text> : null}
+          <Text style={styles.legendLine}><Text style={styles.legendKey}>Cross:</Text> where you aimed, {aimWords}.</Text>
+          {onAim.length ? <Text style={styles.legendLine}><Text style={styles.legendKey}>Circle:</Text> on your aim point, {ofHits(onAim.reduce((sum, group) => sum + group.hits.length, 0), taps.length)}.</Text> : null}
           {together ? (
-            <Text style={styles.legendLine}><Text style={styles.legendKey}>Ovals:</Text> {groups.trends.map((trend) => `${hitsWord(trend.count)} trending ${lower(trend.direction)}`).join(' and ')} of the group: {gripChangedReading.short} ({gripChangedReading.pages}).</Text>
-          ) : groups.trends.map((trend, index) => {
-            const reading = bookReading(trend.direction, hand);
-            return <Text key={index} style={styles.legendLine}><Text style={styles.legendKey}>Oval:</Text> {hitsWord(trend.count)} trending {lower(trend.direction)} of the group{reading ? `: ${reading.short} (${reading.pages})` : '. The book has no picture for this direction'}.</Text>;
+            <Text style={styles.legendLine}><Text style={styles.legendKey}>Ovals:</Text> {away.map(awayLine).join(' and ')}: {gripChangedReading.short} ({gripChangedReading.pages}).</Text>
+          ) : away.map((group, index) => {
+            const reading = bookReading(group.direction, hand);
+            return <Text key={index} style={styles.legendLine}><Text style={styles.legendKey}>Oval:</Text> {awayLine(group)}{reading ? `: ${reading.short} (${reading.pages})` : '. The book has no picture for this direction'}.</Text>;
           })}
-          {groups.flyers.length ? <Text style={styles.legendLine}>{groups.flyers.length === 1 ? '1 stray hit is' : `${groups.flyers.length} stray hits are`} left out: flyers happen.</Text> : null}
-          {!groups.trends.length ? <Text style={styles.legendLine}>No trend outside the group.</Text> : null}
+          {ringed ? <Text style={styles.legendLine}><Text style={styles.legendKey}>Amber ring:</Text> the goal at {distance}, {ringed.ring}, placed round as many of your hits as it holds.</Text> : null}
+          {read.flyers.length ? <Text style={styles.legendLine}>{read.flyers.length === 1 ? '1 stray hit is' : `${read.flyers.length} stray hits are`} left out: flyers happen.</Text> : null}
+          {!away.length ? <Text style={styles.legendLine}>No group away from your aim point.</Text> : null}
+          {2 * awayCount > taps.length ? <Text style={styles.legendLine}>Most of your hits landed away from where you aimed. Work on grip pressure and the trigger finger first (p. 150); if a tight group keeps landing in the same wrong place, have a friend shoot the gun to check the sights (p. 82).</Text> : null}
         </View>
       ) : <Text style={styles.muted}>Tap at least 3 hits to see your group.</Text>}
       {goal ? (
         <Text style={styles.summary}>
-          Goal at {distance}: {goal.words}.{outside ? (outside.length ? ` ${outside.length} of ${taps.length} hits ${outside.length === 1 ? 'lands' : 'land'} outside it: ${outsideWords}.` : ' Every hit is inside it.') : ''}
+          Goal at {distance}: {goal.words}.{span ? ` Your hits span about ${inches(span)} in.` : ''}{outside ? (outside.length ? ` ${outside.length} of ${taps.length} hits ${outside.length === 1 ? 'lands' : 'land'} outside it: ${outsideWords}.` : ' Every hit is inside it.') : ''}
         </Text>
       ) : null}
-      {main ? (
-        <SubSection title="View hit pattern trends" note={groups.trends.length ? directions.map((direction) => hitLabels[direction]).join(', ') : 'No trend'}>
+      {read.groups.length ? (
+        <SubSection title="View hit pattern trends" note={away.length ? directions.map((direction) => hitLabels[direction]).join(', ') : 'No trend'}>
           {together ? <TrendAdvice reading={gripChangedReading} title={directions.map((direction) => hitLabels[direction]).join(' and ')} /> : null}
-          {!together ? groups.trends.map((trend) => {
-            const reading = bookReading(trend.direction, hand);
-            const title = groups.trends.length > 1 ? hitLabels[trend.direction] : undefined;
-            if (reading) return <TrendAdvice key={trend.direction} reading={reading} title={title} />;
-            const advice = hitAdvice(trend.direction, hand);
+          {!together ? away.map((group) => {
+            const reading = bookReading(group.direction, hand);
+            const title = away.length > 1 ? hitLabels[group.direction] : undefined;
+            if (reading) return <TrendAdvice key={group.direction} reading={reading} title={title} />;
+            const advice = hitAdvice(group.direction, hand);
             return (
-              <View key={trend.direction} style={styles.adviceBlock}>
+              <View key={group.direction} style={styles.adviceBlock}>
                 {title ? <Text style={styles.adviceTitle}>{title}</Text> : null}
                 <Text style={styles.line}>{otherDirectionNote}</Text>
                 <Text style={styles.heading}>Common causes (not from the book)</Text>
@@ -324,9 +335,9 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
               </View>
             );
           }) : null}
-          {!groups.trends.length ? (
+          {!away.length ? (
             <View style={styles.adviceBlock}>
-              <Text style={styles.summary}>No trend outside your main group.</Text>
+              <Text style={styles.summary}>Your hits are on your aim point.</Text>
               <Text style={styles.line}>With hits this good, ask whether you could have fired sooner: push the pace until a trend shows (pp. 151, 163).</Text>
             </View>
           ) : null}
@@ -389,5 +400,6 @@ const styles = StyleSheet.create({
   legend: { gap: 2 },
   legendLine: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   legendKey: { color: colors.text, fontWeight: '800' },
+  crossArm: { backgroundColor: colors.white, borderColor: '#101714', borderWidth: 0.5, position: 'absolute' },
   recentDot: { backgroundColor: colors.accent, borderColor: '#101714', borderRadius: 3, borderWidth: 0.5, height: 6, opacity: 0.85, position: 'absolute', width: 6 },
 });

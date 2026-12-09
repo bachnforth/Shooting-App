@@ -59,9 +59,27 @@ export function enclosingCircle(points: Tap[]): { center: Tap; radius: number } 
 // how wide a rep's hits are, in cm, to the holes' outer edges (two hits or more)
 export const groupWidth = (taps: Tap[]) => (taps.length < 2 ? undefined : 2 * enclosingCircle(taps).radius + HOLE_CM);
 
-// the hits outside the goal: beyond the goal circle round the group's middle, or outside the A zone
-export function outsideGoal(goal: HitGoal, taps: Tap[], middle?: Tap): Tap[] {
-  if (goal.kind === 'all-a') return taps.filter((tap) => zoneOf(tap) !== 'a');
-  if (!middle) return [];
-  return taps.filter((tap) => Math.hypot(tap.x - middle.x, tap.y - middle.y) + HOLE_CM / 2 > goal.cm / 2);
+// The goal ring and the hits outside it. A group-size goal (7 and 10 yards) is a ring placed where it holds as many hits as it can (user,
+// 2026-12-09: "Keep the goal ring around as many hits as possible. That gives us a good metric of consistency"), wherever that is on
+// the target: where the hits sit against the aim point is read separately (readFromAim, src/data/hitGroups.ts). A hit counts as inside
+// when its whole hole is. An all-A goal (15 and 25 yards): the hits outside the A zones.
+export function goalRing(goal: HitGoal, taps: Tap[]): { center?: Tap; outside: Tap[] } {
+  if (goal.kind === 'all-a') return { outside: taps.filter((tap) => zoneOf(tap) !== 'a') };
+  if (!taps.length) return { outside: [] };
+  const reach = goal.cm / 2 - HOLE_CM / 2; // how far a hit's middle may be from the ring's middle
+  const holds = (center: Tap) => taps.filter((tap) => Math.hypot(tap.x - center.x, tap.y - center.y) <= reach + 1e-6);
+  // the best ring passes through two hits or is centred on one: try every hit and, for every pair close enough, both rings through them
+  const centers: Tap[] = [...taps];
+  taps.forEach((a, i) => taps.slice(i + 1).forEach((b) => {
+    const half = Math.hypot(b.x - a.x, b.y - a.y) / 2;
+    if (half > reach || half === 0) return;
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const h = Math.sqrt(reach ** 2 - half ** 2);
+    const ux = (b.x - a.x) / (2 * half); const uy = (b.y - a.y) / (2 * half);
+    centers.push({ x: mid.x - uy * h, y: mid.y + ux * h }, { x: mid.x + uy * h, y: mid.y - ux * h });
+  }));
+  const inside = centers.map(holds).reduce((best, next) => (next.length > best.length ? next : best), [] as Tap[]);
+  // centre the ring on the hits it holds (the smallest circle round them fits inside the ring, so none leaves it)
+  const center = enclosingCircle(inside).center;
+  return { center, outside: taps.filter((tap) => !inside.includes(tap)) };
 }
