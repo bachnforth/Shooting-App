@@ -19,8 +19,10 @@
   the hit dots on top. The user called it "an improvement for sure" and asked for the rep logging to be "guided and easy with
   minimal searching/scrolling"; the user said "Yes" to the mockup `design/rep-logging-proposal.png` and it was built for every Skills
   drill in v446 (log 2026-12-09 "Guided rep logging built"); v447 scrolls to the call once the hits are marked (the user's phone
-  report). **Next: the offered fix for the gap under every page on the iPhone home-screen app (log 2026-12-09 "scrolls on to Your
-  call", "Found, not changed"); then ask whether the guided rep logging is approved (one question at a time).**
+  report). The gap under every page on the iPhone home-screen app was fixed
+  in the phone app only (log 2026-12-09 "pages now reach the bottom of the screen"; the review copy is unchanged). **Next: the user
+  to check on the phone that the bottom bar now sits at the bottom of the screen; then ask whether the guided rep logging is approved
+  (one question at a time).**
   Trigger Control at Speed itself stays [~].
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
