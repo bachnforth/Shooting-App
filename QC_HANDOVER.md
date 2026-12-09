@@ -1,12 +1,72 @@
-# QC handover: everything still open (2026-12-07, live copy v419, 97 approved)
+# QC handover: everything still open (2026-12-09, live copy v443, 105 approved)
 
 ## Paste this into the new chat
 
-> Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch `claude/bold-franklin-taclfu`
-> (fetch it; `main` matches it up to v419). Read `QC_HANDOVER.md` first, then load the chuting-depot-qc skill.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 419).
+> Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch
+> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v443). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
+> "Where we stopped"), then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 443). First, ask me what still needs changing on
+> Trigger Control at Speed.
 
-## Since this note (2026-12-08, live copy v420)
+## Where we stopped (2026-12-09, live copy v443)
+
+- **Last item: Trigger Control at Speed (Skills).** Since 2026-12-08: its drawing removed (one target); the Distance drop-down and hit
+  goals added; "A slower shot fails the rep." removed; description now "Train how to break shots aggressively without disrupting your
+  sight picture." (the user's wording). Asked "Do you approve the Trigger Control at Speed page as it is now?"; the user answered "No"
+  and asked for this handover without saying what to change. **Next: ask what still needs changing (one question); do not guess.**
+- **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
+  1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
+     (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the
+     card says how many hits land outside it and where. `src/data/hitGoals.ts`; log 2026-12-08 "Hit goals reworked" and 2026-12-09
+     "10 yd hit goal changed to an open hand print".
+  2. Hit patterns rebuilt: a circle round the main group, an oval per trend reaching back to the group's mean point of impact, the
+     book's meaning on each oval's line, the "View hit pattern trends" tile (What it usually means / Try), a Distance drop-down on the
+     card. `src/components/HitPatterns.tsx`, `src/data/hitPatterns.ts`, `src/data/hitGroups.ts`; log 2026-12-08 "Hit patterns rebuilt".
+  3. Practical Accuracy and Doubles descriptions end "Push the pace to the point of failure, so you can see where your shooting
+     fundamentals break down."
+  4. J3 target picture centred (v438).
+  5. Saving and History (v439, v440; the user said "Yes" to each fix): saving any scorecard closes it and shows "Saved to History.";
+     par-time standards say "4/6 strings passed" ("stages" on P1T and Raven Wing) in History; History's rounds count each entry's real
+     rounds (par-time standards their round count, Skills sessions each rep's rounds, dry fire 0).
+- **The book:** `BOOK_NOTES.md` holds what *Practical Shooting Training* says, page by page (all 115 photos read 2026-12-08). Answer
+  the user's questions from it and the photos, never from memory, and say plainly when the book does not say.
+
+## Still open, in order
+
+1. Trigger Control at Speed (above), then the rest of section B (Skills), one per reply, in the table's order. Moving Targets: the
+   user said to come back to it later.
+2. The five items waiting for approval (above).
+3. Whether to build the 14-string long Man Card (the Word file's "Rifle OWB").
+4. Later, one at a time: the 17 files under "Other drills and targets" (build each as an entry or remove it); candidate standards
+   from `research/STANDARDS_DIRECTORY.md` (the user's list, made with ChatGPT; read each standard's own page first).
+5. Sections C and D below, and "Offers waiting for a yes or no".
+
+## Publishing in a new chat
+
+Earlier chats kept a copy of the live files in their scratchpad (a temporary folder); a new chat starts without it. Steps:
+
+1. `npm run -s typecheck`, then `npx expo export --platform web --output-dir <scratchpad>/dist` and
+   `node pwa/finish-build.mjs <scratchpad>/dist`. If `node_modules` is missing, run `pnpm install --frozen-lockfile` first.
+2. Check the change: serve `<scratchpad>/dist` with `python3 -m http.server 8765` and drive it with Playwright at 390 x 844
+   (Train > section > entry; close a sheet with `[aria-label="Close"]`; use `.last()` for buttons inside an open sheet). Send the user
+   a phone-sized screenshot.
+3. `list_files` on the artifact gives the live version id and the old bundle's path (at v443:
+   `appjs/static/js/web/index-30281db70dcf6669efc5e1ca0921645c.js`).
+4. Copy the new `<scratchpad>/dist/_expo/static/js/web/index-*.js` to `<scratchpad>/live/appjs/static/js/web/` and run
+   `sed -i 's#"/assets/#"assets/#g'` on it. Write `<scratchpad>/live/index.html` with exactly these four lines (new bundle name):
+   `<title>Chuting Depot</title>`,
+   `<style>html,body{height:100%}body{overflow:hidden;background:#0d1512}#root{display:flex;height:100%;flex:1}</style>`,
+   `<div id="root"></div>`, `<script src="appjs/static/js/web/index-<hash>.js" defer></script>`.
+5. Pictures and files: the app names many files that were never uploaded (the viewer cannot open PDFs), so upload only what the
+   change added or replaced under `assets/` (git shows it): its built copy is under `<scratchpad>/dist/assets/...`, served at the
+   same path the bundle names (`assets/assets/...`, as `list_files` shows); remove the replaced one.
+6. `publish_files`: base_version = the live version, files = index.html + the new bundle (+ new pictures), remove = the old bundle
+   (+ replaced pictures).
+7. Add the new version id to the change's `QC_TRACKER.md` line, commit, push the branch, then fast-forward `main`
+   (`git fetch origin main`, check `origin/main` is an ancestor of HEAD, `git push origin HEAD:main`) and wait for the "Publish phone
+   app" GitHub Actions run to finish green (`gh api "repos/bachnforth/Shooting-App/actions/runs?branch=main&per_page=1"`).
+
+## Earlier: since the 2026-12-07 note (2026-12-08, live copy v420 to v433)
 
 - Work moved to branch `claude/chuting-depot-qc-approval-vohqm4` (it holds everything above; `main` matches it).
 - Approved and published: Drills headings (Printable targets, Cold starts, Hit-factor drills) and a Search box on every Train list;
@@ -25,7 +85,7 @@
 - Local preview: `npx expo export --platform web --output-dir <scratchpad>/web`, serve it with `python3 -m http.server 8765` from that
   folder (restart it after each export), and drive it with Playwright at 390 x 844 (Train > Drills > the entry).
 - Approval: mark `[x]` in `QC_TRACKER.md` only when the user writes "<item> approved". Add a dated log line and update the approved
-  count and list in `HANDOVER.md` (97 approved now).
+  count and list in `HANDOVER.md` (105 approved now).
 - After every change: typecheck (`npm run -s typecheck`), web export, phone-app build (`node pwa/finish-build.mjs`), a phone-sized
   browser check, then publish the live copy (steps in the skill, "Live review copy"). **Every publish: also merge into `main` and push
   `main`** (the iPhone app rebuilds from it); fetch first and confirm the GitHub Actions run is green.
@@ -39,7 +99,7 @@
 
 Each item's full log is the dated `QC_TRACKER.md` entry named below. Check each page in the live copy against its book photos.
 
-### A. Drills: the book's 10 standard drills (log 2026-12-06 "The book's ten standard drills" and every later log line about them)
+### A. Drills: the book's 10 standard drills (all ten approved 2026-12-08; kept for reference; log 2026-12-06 "The book's ten standard drills")
 
 **Approved (2026-12-07):** One Per Target, Pairs on One Target, 4 Aces, Bill Drill.
 **Next, one per reply in this order:** Bill / Reload / Bill, Blake Drill, El Prez, Criss Cross, Strong Hand Only, Weak Hand Only.
@@ -73,7 +133,7 @@ What to say about each remaining drill (the book's p. 79 / 141 procedure in quot
 Also in review: the classifier **training goal line** on every classifier's Classification card (log 2026-12-06, "Classifier training
 goal added"), and dry Skills' list card now reads "Variable distance" instead of "At home" (log 2026-12-06, "Four set-aside drills").
 
-### B. Skills: 23 in review
+### B. Skills: 23 in review (Moving Targets and Trigger Control at Speed presented; next after them: Practical Accuracy)
 
 Common to all, to confirm once: mistake names are ours unless shared (Not target focused, Pushed the gun, Rushed the shots, Not ready
 to move, Over-confirmed, Under-confirmed, Overswing, Shot dragged, Broke shot early, Rough stop, Tense shoulders, Overcorrected the
@@ -83,7 +143,7 @@ book's levels are named "B class" and "Master and Grandmaster".
 | Skill | Pages | Log entry (2026-12-06 unless noted) | Item-specific interpretations |
 |---|---|---|---|
 | Moving Targets *(presented 2026-12-08; user: come back to it later)* | 115-116, 183-184 | "Moving Targets rebuilt", "Level 3 pages 183-184" | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order" |
-| Trigger Control at Speed | 85-86, 147-148 | "Trigger Control at Speed rebuilt" | No drawing (removed 2026-12-08, one target); "Tense firing hand", "Other fingers moved" |
+| Trigger Control at Speed *(presented 2026-12-08; changed through v443; user: "No" to approving it as on v443, see "Where we stopped")* | 85-86, 147-148 | "Trigger Control at Speed rebuilt", "Hit goals reworked", the 2026-12-09 lines | No drawing (removed 2026-12-08, one target); "Tense firing hand", "Other fingers moved"; Distance drop-down and hit goals; the user's description |
 | Practical Accuracy | 87-89, 149-152 | "Practical Accuracy rebuilt" (+ its correction) | No drawing (one target); "Too little support-hand pressure"; "Grip pressure or finger placement off" |
 | Doubles | 91-93, 153-155 | "Doubles added" | No start position; category Speed; time box is the slowest split |
 | Sight Tracking | 131, 217 | "Sight Tracking added" | Recoil Control focus; category Accuracy; no round count (Full) |

@@ -1,4 +1,8 @@
-# Current state (2026-11-30): read this first
+# Current state (2026-12-09): read this first
+- **Start from `QC_HANDOVER.md`** ("Paste this into the new chat" and "Where we stopped"). Branch `claude/chuting-depot-qc-approval-vohqm4`;
+  `main` matches it. Live review copy v443. 105 approved. The notes below are older history.
+
+# Earlier state (2026-11-30)
 - **Branch for review: `claude/sharp-darwin-z1gr2n`** holds all the work (2026-12-01): it merged `claude/beautiful-dijkstra-72qbhk`
   (Candle Challenge plus the `claude/stoic-allen-516kdq` work below). `main` stops at the Candle Challenge merge (111df09); bring it up when the user asks.
 - **All 63 classifiers are approved**; 97 items approved in total (see `HANDOVER.md`). Do not resume at 23-01: that note was main's old
