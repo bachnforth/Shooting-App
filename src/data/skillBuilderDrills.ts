@@ -57,7 +57,7 @@ Scoring: • Tap Start a session below
   {
     // Rebuilt as a session from pp. 85-86 (2026-12-06)
     id: 'skill-trigger-control-speed', name: 'Trigger Control at Speed', category: 'Speed', skillArea: 'Trigger Control',
-    description: 'Train how to break shots quickly without disrupting your sight picture.',
+    description: 'Train how to break shots aggressively without disrupting your sight picture.',
     courseOfFire: `String 1:
 1. Start with the gun mounted and a perfect sight picture on the target, your trigger finger just off the trigger.
 2. On the signal, fire 1 round in under 0.25 seconds.
