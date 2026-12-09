@@ -97,9 +97,10 @@ the hands felt as each shot broke (pp. 89, 152, 155). Patterns are clues, not pr
   at about 25 yards, all A's.
 - **In the app (built 2026-12-08, `src/data/hitGoals.ts`)**: Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed
   ask for the distance (7, 10, 15 or 25 yd). Goals, never pass or fail (user: "The purpose is simply to identify trends and short falls
-  in technique"): 7 yd a group about the size of a fist (4 in); 10 yd about 5 3/4 in, the fist scaled by 10/7 because groups open in
-  proportion to distance (user: all A's at 10 yd was "a little under zealous. The zone is pretty large vertically"; the A zone is about
-  6 in wide but 11 in tall); 15 and 25 yd every hit an A. The same scaling would give 8.6 in at 15 yd and 14.3 in at 25 yd, so all A's
+  in technique"): 7 yd a group about the size of a fist (4 in); 10 yd an open hand print, about 7 in (user: all A's at 10 yd was "a little
+  under zealous. The zone is pretty large vertically"; the A zone is about 6 in wide but 11 in tall. Scaling the fist by 10/7, as groups
+  open in proportion to distance, gives 5.7 in; the user asked for a size people can picture: "Something like and open hand print makes
+  more sense"); 15 and 25 yd every hit an A. The same scaling would give 8.6 in at 15 yd and 14.3 in at 25 yd, so all A's
   there is tighter side to side than a scaled fist (and at 25 yd tighter both ways). The hit-reading table above (section 3) is what the
   ovals' lines and the "View hit pattern trends" tile say (`bookReading` in `src/data/hitPatterns.ts`).
 

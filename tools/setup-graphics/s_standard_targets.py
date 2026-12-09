@@ -26,8 +26,8 @@ A6X, A4X = -2 / 66, -1 / 66               # the art's head and body sit a hair l
 FACE_BOTTOM = 5.2 * (1 - 108 / 207)       # crop just below the face
 
 
-def usp_scene():
-    e = Scene(TOP + round(5.2 * S) + 4, S, CX, TOP + round(5.2 * S), YO=0, dep=0.0, zs=1.0, tw=1.9)
+def usp_scene(cx=CX):
+    e = Scene(TOP + round(5.2 * S) + 4, S, cx, TOP + round(5.2 * S), YO=0, dep=0.0, zs=1.0, tw=1.9)
     e.U = lambda x, y, z=0: (e.OX + x * e.S, e.OY - z * e.S)
     e.target(0, 0, '', shadow=False)
     return e
@@ -40,6 +40,7 @@ def head_center(e):
     from cardboard import DARK
     lum = np.array(e.img.convert('RGB')).mean(axis=2) / DARK               # lightness as at full cardboard (mean of R, G, B; cardboard.DARK)
     px = {(x, y): lum[y, x] for y in range(lum.shape[0]) for x in range(lum.shape[1])}
+    CX = round(e.OX)                                                        # the target's center line in this picture
     top = next(y for y in range(e.H) if px[CX, y] > 120)
     spans = []
     for y in range(top, top + 200):
@@ -58,8 +59,8 @@ def card(e, w, h, zc, cx=0):
     e.d.rectangle((round(l), round(t), round(r), round(b)), fill=CARD, outline=EDGE, width=3)
 
 
-def leader(e, z, edge_x, name):
-    x0, y0 = e.U(edge_x, 0, z); x1, _ = e.U(LEADER_END, 0, z)
+def leader(e, z, edge_x, name, end=LEADER_END):
+    x0, y0 = e.U(edge_x, 0, z); x1, _ = e.U(end, 0, z)
     e.d.line((x0, y0, x1, y0), fill=LEAD, width=3)
     e.d.ellipse((x0 - 4, y0 - 4, x0 + 4, y0 + 4), fill=LEAD)
     e.d.text((x1 + 8, y0), name, font=F(26), fill=light, anchor='lm')
@@ -82,10 +83,12 @@ card(e, A6W, A6H, HEAD, A6X); card(e, A4W, A4H, A4C, A4X); card(e, A5W, A5H, A4C
 leader(e, HEAD, A6X + A6W / 2, 'A6'); leader(e, A4T - 0.07, A4X + A4W / 2, 'A4'); leader(e, A4C, A4X + A5W / 2, 'A5')
 save(e, 'assets/ui/candle-challenge-target.png')
 
-# J3 Tactical Pistol Standards: the 3x5 card (5 in wide, 3 in high) centered on the head
-e = usp_scene(); hx, hz = head_center(e)
+# J3 Tactical Pistol Standards: the 3x5 card (5 in wide, 3 in high) centered on the head. The target is centered in the picture (user,
+# 2026-12-09: "please center the sketch on J3"); its one label is at head height, where only the stand's posts reach out (to 0.81 ft),
+# so the leader ends at 0.9 ft and "3×5 card" still fits to the right.
+e = usp_scene(scene.W // 2); hx, hz = head_center(e)
 card(e, 5 / 12, 3 / 12, hz, hx)
-leader(e, hz, hx + 5 / 24, '3×5 card')
+leader(e, hz, hx + 5 / 24, '3×5 card', end=0.9)
 save(e, 'assets/ui/j3-pistol-standards-target.png')
 
 # P1T Elite Performance Standards: the 4x4 head zone centered on the head

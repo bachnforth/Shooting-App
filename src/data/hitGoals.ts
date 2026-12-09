@@ -6,8 +6,10 @@
 //
 // 10 yards (user, 2026-12-08: "Jumping straight to all A's at 10 yards seems a little under zealous. The zone is pretty large
 // vertically. Please do some math and compare the ratio of 7 yards to 10 yards"): a group opens in proportion to the distance (the book:
-// groups open concentrically, pp. 89, 152, 155), so the fist at 7 yards becomes 4 in x 10/7 = 5.7 in at 10 yards, about 5 3/4 in. All
-// A's would have allowed 5.9 in side to side but 11 in up and down (the body A zone is 15 x 28 cm), nearly twice the goal.
+// groups open concentrically, pp. 89, 152, 155), so the fist at 7 yards becomes 4 in x 10/7 = 5.7 in at 10 yards. All A's would have
+// allowed 5.9 in side to side but 11 in up and down (the body A zone is 15 x 28 cm), nearly twice that. The goal is put as a size you
+// can picture (user, 2026-12-09: "The 5 3/4" is not a practical measurement. Something like and open hand print makes more sense"): an
+// adult's open hand print fits in a circle about 7 in across (a hand is about 7 to 7.5 in from the wrist to the middle fingertip).
 // 15 and 25 yards keep all A's: the book's goal at 15 (Practical Accuracy, pp. 87, 149) and 25 (Group Shooting, p. 81), and the user's
 // at 25.
 import { Tap, zoneOf } from './uspsaTarget';
@@ -20,9 +22,10 @@ export const hitGoalDistances = ['7 yd', '10 yd', '15 yd', '25 yd'];
 const goalDrills = ['skill-practical-accuracy', 'skill-doubles', 'skill-group-shooting', 'skill-trigger-control-speed'];
 
 const FIST_CM = 10.16; // a fist, about 4 inches across
+const HAND_CM = 17.78; // an open hand print, about 7 inches across
 const goals: Record<string, HitGoal> = {
   '7 yd': { kind: 'group', cm: FIST_CM, words: 'a group about the size of a fist (4 in across)', ring: 'a fist, 4 in across' },
-  '10 yd': { kind: 'group', cm: (FIST_CM * 10) / 7, words: 'a group about 5 3/4 in across (the 7 yd fist, scaled to 10 yd)', ring: '5 3/4 in across, the fist scaled to 10 yd' },
+  '10 yd': { kind: 'group', cm: HAND_CM, words: 'a group about the size of an open hand print (about 7 in across)', ring: 'an open hand print, about 7 in across' },
   '15 yd': { kind: 'all-a', words: 'every hit in the A zone' },
   '25 yd': { kind: 'all-a', words: 'every hit in the A zone' },
 };
