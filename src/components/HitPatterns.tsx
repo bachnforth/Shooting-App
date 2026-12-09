@@ -200,9 +200,6 @@ function RecentHits({ taps, read, ring, goal }: { taps: Tap[]; read: ReturnType<
   return (
     <View style={[styles.recentFrame, { height: targetZones.height * scale + 24, width: RECENT_W + 24 }]}>
       <Image source={tapTarget} style={{ height: targetZones.height * scale, left: 12, position: 'absolute', top: 12, width: RECENT_W }} />
-      {taps.map((tap, index) => (
-        <View key={index} style={[styles.recentDot, zoneOf(tap) === 'm' && styles.dotMiss, { left: 12 + Math.max(-11, Math.min(targetZones.width + 11 / scale, tap.x)) * scale - 3, top: 12 + Math.max(-11 / scale, Math.min(targetZones.height + 11 / scale, tap.y)) * scale - 3 }]} />
-      ))}
       {ring && goal?.kind === 'group' ? <Ring color={colors.accent} rx={(goal.cm / 2) * scale} ry={(goal.cm / 2) * scale} x={px(ring).x} y={px(ring).y} /> : null}
       {read.groups.map((group, index) => (
         <Ring dashed={!group.onAim} degrees={group.degrees} key={index} rx={Math.max(5, group.along * scale)} ry={Math.max(5, group.across * scale)} x={px(group.center).x} y={px(group.center).y} />
@@ -212,6 +209,10 @@ function RecentHits({ taps, read, ring, goal }: { taps: Tap[]; read: ReturnType<
           height: dx ? 3 : AIM_TICK, left: px(aim).x + dx! * (AIM_GAP + AIM_TICK / 2) - (dx ? AIM_TICK : 3) / 2, top: px(aim).y + dy! * (AIM_GAP + AIM_TICK / 2) - (dx ? 3 : AIM_TICK) / 2, width: dx ? AIM_TICK : 3,
         }]} />
       )))}
+      {/* the hits last, on top of every line, so none hides under a ring (user, 2026-12-09) */}
+      {taps.map((tap, index) => (
+        <View key={index} style={[styles.recentDot, zoneOf(tap) === 'm' && styles.dotMiss, { left: 12 + Math.max(-11, Math.min(targetZones.width + 11 / scale, tap.x)) * scale - 3, top: 12 + Math.max(-11 / scale, Math.min(targetZones.height + 11 / scale, tap.y)) * scale - 3 }]} />
+      ))}
     </View>
   );
 }

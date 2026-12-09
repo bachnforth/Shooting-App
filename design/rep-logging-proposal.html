@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e9ece9;font-family:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif;padding:24px;display:flex;gap:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font-size:15px;font-weight:800;color:#1b2420;width:390px;text-align:center}
+.sub{font-size:12px;color:#4a5752;width:390px;text-align:center;line-height:1.4;min-height:34px}
+.phone{width:390px;height:844px;background:#101714;border-radius:28px;position:relative;overflow:hidden;color:#F2F5F0;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.page{padding:22px 20px 0}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.eye{color:#E5A94E;font-size:11px;font-weight:900;letter-spacing:.4px;text-transform:uppercase}
+.title{font-size:26px;font-weight:900;margin-top:2px}
+.x{width:36px;height:36px;border-radius:18px;background:#202B26;display:flex;align-items:center;justify-content:center;font-size:20px}
+.card{background:#18211D;border:1px solid #304039;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.label{color:#9EABA4;font-size:12px;font-weight:800}
+.dd{background:#202B26;border:1px solid #304039;border-radius:12px;height:46px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.dd::after{content:"⌄";color:#E5A94E;font-size:20px;margin-top:-8px}
+.muted{color:#9EABA4;font-size:12px;line-height:1.45}
+.step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900}
+.num{width:22px;height:22px;border-radius:11px;background:#E5A94E;color:#101714;font-size:12px;display:flex;align-items:center;justify-content:center}
+.num.done{background:#75C69A}
+.row{display:flex;gap:8px}
+.btn{flex:1;height:52px;border-radius:12px;border:1px solid #304039;background:#202B26;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#9EABA4}
+.btn.on{background:#3B3020;border-color:#E5A94E;color:#E5A94E}
+.chip{height:40px;border-radius:12px;border:1px solid #304039;background:#202B26;display:inline-flex;align-items:center;padding:0 12px;font-size:13px;font-weight:800;color:#9EABA4}
+.chip.on{background:#3B3020;border-color:#E5A94E;color:#E5A94E}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tgt{align-self:center;position:relative;width:206px;height:316px;background:#1F3A2C;border-radius:12px;border:1px solid #304039}
+.tgt img{position:absolute;left:18px;top:16px;width:170px}
+.dot{position:absolute;width:16px;height:16px;border-radius:8px;background:#E5A94E;border:1.5px solid #101714;font-size:8px;font-weight:900;color:#101714;display:flex;align-items:center;justify-content:center}
+.marked{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}
+.undo{color:#E5A94E;font-size:12px;font-weight:800}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:12px 20px 26px;background:#101714;border-top:1px solid #304039;display:flex;gap:10px}
+.primary{flex:2;height:52px;border-radius:14px;background:#E5A94E;color:#101714;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center}
+.secondary{flex:1;height:52px;border-radius:14px;border:1px solid #304039;background:#202B26;color:#F2F5F0;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.status{display:flex;justify-content:space-between;align-items:center;background:#18211D;border:1px solid #304039;border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:12px}
+.status b{color:#F2F5F0}
+.status span{color:#9EABA4}
+.toast{background:#203328;border:1px solid #75C69A;color:#cfeedd;border-radius:12px;padding:8px 12px;font-size:12px;display:flex;justify-content:space-between;margin-bottom:10px}
+.toast b{color:#75C69A}
+.rep{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid #263430}
+.rep:last-child{border-bottom:0}
+.rep .e{color:#E5A94E;font-weight:800}
+.h{color:#E5A94E;font-size:11px;font-weight:900;text-transform:uppercase;margin-top:2px}
+.big{font-size:15px;font-weight:900}
+.small{font-size:12px;line-height:1.5}
+.photo{display:flex;gap:8px}
+.photo div{flex:1;height:42px;border:1px solid #304039;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:#202B26}
+.field{background:#202B26;border:1px solid #304039;border-radius:12px;height:44px;padding:0 14px;display:flex;align-items:center;color:#6f7d76;font-size:14px}
+</style></head><body>
+
+<div class="col">
+  <div class="cap">1 · Set up once</div>
+  <div class="sub">Choices for the whole session on one short page, remembered for next time. Tap Start.</div>
+  <div class="phone"><div class="page">
+    <div class="hdr"><div><div class="eye">Trigger Control at Speed</div><div class="title">New session</div></div><div class="x">✕</div></div>
+    <div class="card">
+      <div class="label">Distance</div><div class="dd">7 yd</div>
+      <div class="muted">Goal at 7 yd: a group about the size of a fist (4 in across).</div>
+      <div class="label">Tap hits</div><div class="dd">After each rep</div>
+      <div class="muted">Or "Once, at the end" if you shoot all the reps on one target before you look, or "Don't tap".</div>
+      <div class="label">Times</div><div class="dd">Off</div>
+      <div class="muted">Your last session's choices are kept.</div>
+    </div>
+  </div>
+  <div class="bar"><div class="primary">Start rep 1</div></div></div>
+</div>
+
+<div class="col">
+  <div class="cap">2 · Each rep: tap the hit, make the call</div>
+  <div class="sub">Everything for one rep fits on the screen: no scrolling. Steps go in range order: look, tap, call.</div>
+  <div class="phone"><div class="page">
+    <div class="hdr"><div><div class="eye">Trigger Control at Speed · 7 yd</div><div class="title">Rep 3</div></div><div class="x">✕</div></div>
+    <div class="toast"><span><b>Rep 2 saved:</b> Not clean, Pushed the gun · C</span><span class="undo">Undo</span></div>
+    <div class="card">
+      <div class="step"><div class="num done">1</div>Tap your hit</div>
+      <div class="tgt"><img src="../assets/ui/uspsa-tap-target.png"><div class="dot" style="left:96px;top:166px">1</div></div>
+      <div class="marked"><span>1 of 1 marked · A 1</span><span class="undo">Undo hit</span></div>
+      <div class="step"><div class="num">2</div>Your call</div>
+      <div class="row"><div class="btn on">Clean</div><div class="btn">Not clean</div></div>
+    </div>
+  </div>
+  <div class="bar"><div class="secondary">Finish</div><div class="primary">Next rep →</div></div></div>
+</div>
+
+<div class="col">
+  <div class="cap">2b · Not clean: the why, right below</div>
+  <div class="sub">The mistakes open in place under the call, optional. A drill with no target to tap skips step 1.</div>
+  <div class="phone"><div class="page">
+    <div class="hdr"><div><div class="eye">Trigger Control at Speed · 7 yd</div><div class="title">Rep 4</div></div><div class="x">✕</div></div>
+    <div class="status"><span><b>3 reps</b> · 2 clean</span><span class="undo">See reps</span></div>
+    <div class="card">
+      <div class="step"><div class="num done">1</div>Tap your hit</div>
+      <div class="tgt" style="height:268px;width:176px"><img src="../assets/ui/uspsa-tap-target.png" style="width:144px;left:16px;top:14px"><div class="dot" style="left:70px;top:162px">1</div></div>
+      <div class="marked"><span>1 of 1 marked · C 1</span><span class="undo">Undo hit</span></div>
+      <div class="step"><div class="num">2</div>Your call</div>
+      <div class="row"><div class="btn">Clean</div><div class="btn on">Not clean</div></div>
+      <div class="muted">What went wrong? (optional, pick any)</div>
+      <div class="chips"><div class="chip on">Pushed the gun</div><div class="chip">Tense firing hand</div><div class="chip">Other fingers moved</div></div>
+    </div>
+  </div>
+  <div class="bar"><div class="secondary">Finish</div><div class="primary">Next rep →</div></div></div>
+</div>
+
+<div class="col">
+  <div class="cap">3 · Results and save</div>
+  <div class="sub">Copied from the Standards' Results and save page: the reps (tap one to edit), the coaching, photo, notes, Save.</div>
+  <div class="phone"><div class="page">
+    <div class="hdr"><div><div class="eye">Trigger Control at Speed · 7 yd</div><div class="title">Results</div></div><div class="x">✕</div></div>
+    <div class="card" style="gap:6px">
+      <div class="big">8 reps · 5 clean (63%) · Group 3 in</div>
+      <div class="rep"><span>1. Clean · A</span><span class="e">Edit</span></div>
+      <div class="rep"><span>2. Not clean: Pushed the gun · C</span><span class="e">Edit</span></div>
+      <div class="rep"><span>3. Clean · A</span><span class="e">Edit</span></div>
+      <div class="rep"><span class="muted">+ 5 more</span><span class="e">Show all</span></div>
+    </div>
+    <div class="card" style="margin-top:12px;gap:4px">
+      <div class="big">Most common: Pushed the gun, 3 of 8 reps</div>
+      <div class="h">What to try</div>
+      <div class="small">• Hold your hand still: low-left shots are the most common miss.</div>
+      <div class="small">• Isolate your trigger finger. More attention on the sights will not help.</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="photo"><div>Take photo</div><div>Choose photo</div></div>
+      <div class="field">Notes (optional)</div>
+    </div>
+  </div>
+  <div class="bar"><div class="secondary">Back</div><div class="primary">Save session</div></div></div>
+</div>
+
+</body></html>
