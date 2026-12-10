@@ -272,9 +272,7 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
 // an A; how many hits land outside it, never a pass or fail. What a trend usually means and what to try fold into the "View hit pattern
 // trends" tile, like the Scoring card's Misses and Penalties; its note names the directions (BOOK_NOTES.md section 3).
 const NOT_RECORDED = 'Not recorded';
-const lower = (direction: HitDirection) => hitLabels[direction].toLowerCase();
 const percent = (count: number, total: number) => `${count} (${Math.round((100 * count) / total)}%)`;
-const listed = (directions: HitDirection[]) => directions.map(lower).join(' and ');
 const PAIR_GAP = 8; // px between the two targets
 
 // one set of hits read from the aim point: the groups on it and away from it, the goal ring and the hits outside it
@@ -328,16 +326,8 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   };
   const anyGroups = sets.some((set) => set.read.groups.length);
   const strays = sets.some((set) => set.read.flyers.length);
-  // a trend in both, only in the latest, or only in the ones before it
+  // a trend in both sets, for the advice titles; how the trends changed is left to the two pictures (user, 2026-12-10)
   const shared = before ? latest.directions.filter((direction) => before.directions.includes(direction)) : [];
-  const fresh = before ? latest.directions.filter((direction) => !shared.includes(direction)) : [];
-  const gone = before ? before.directions.filter((direction) => !shared.includes(direction)) : [];
-  const trendWords = (list: HitDirection[]) => `${listed(list)} trend${list.length > 1 ? 's' : ''}`;
-  const changes = [
-    shared.length ? `The ${trendWords(shared)} ${shared.length > 1 ? 'are' : 'is'} still there.` : '',
-    gone.length ? `The ${trendWords(gone)} ${gone.length > 1 ? 'are' : 'is'} gone.` : '',
-    fresh.length ? `${fresh.length > 1 ? 'New' : 'A new'} ${trendWords(fresh)} showed up.` : '',
-  ].filter(Boolean).join(' ');
   // most hits away from the aim point (the fundamentals, pp. 82, 150)
   const mostlyAway = (set?: HitRead) => Boolean(set && 2 * set.awayCount > set.taps.length);
   const fundamentals = mostlyAway(latest) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
@@ -384,7 +374,6 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
           </View>
         ))}
       </View>
-      {changes ? <Text style={styles.summary}>{changes}</Text> : null}
       {fundamentals ? <Text style={styles.line}>{fundamentals} of your hits landed away from where you aimed. Work on grip pressure and the trigger finger first; if a tight group keeps landing in the same wrong place, have a friend shoot the gun to check the sights.</Text> : null}
       {anyGroups ? null : <Text style={styles.muted}>Tap at least 3 hits to see your group.</Text>}
       {anyGroups ? (
