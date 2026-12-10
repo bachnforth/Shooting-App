@@ -1,14 +1,14 @@
-# QC handover: everything still open (2026-12-09, live copy v447, 105 approved)
+# QC handover: everything still open (2026-12-10, live copy v448, 105 approved)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch
-> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v447). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
+> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v448). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
 > "Where we stopped"), then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 447). First, ask me what still needs changing on
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 448). First, ask me what still needs changing on
 > Trigger Control at Speed.
 
-## Where we stopped (2026-12-09, live copy v447)
+## Where we stopped (2026-12-10, live copy v448)
 
 - **Last item: Trigger Control at Speed (Skills).** Since 2026-12-08: its drawing removed (one target); the Distance drop-down and hit
   goals added; "A slower shot fails the rep." removed; description now "Train how to break shots aggressively without disrupting your
@@ -22,9 +22,10 @@
   report). The gap under every page on the iPhone home-screen app was fixed
   in the phone app only (log 2026-12-09 "pages now reach the bottom of the screen"; the review copy is unchanged). The user did not
   say yet whether the bottom bar now sits at the bottom. On 2026-12-10 the user asked to set the latest session against the 5 before it
-  on the Hit patterns card; built on the branch (log 2026-12-10, four lines; the fourth try puts both sets on one target in two colors), NOT published: the branch is ahead of `main` and the live
-  copy (v447) by that change. **Next: the user's answer on the fourth try (`design/hit-patterns-compare-proposal.png`); publish only once approved;
-  then ask about the bottom bar and whether the guided rep logging is approved (one question at a time).**
+  on the Hit patterns card; after four tries (log 2026-12-10, five lines) the user said "Yes, publish it" to the fourth (both sets on
+  one target in two colors, `design/hit-patterns-compare-proposal.png`): live in v448 and the phone app. **Next: ask whether the bottom
+  bar now sits at the bottom of the home-screen app, then whether the guided rep logging and the Hit patterns card are approved (one
+  question at a time).**
   Trigger Control at Speed itself stays [~].
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
@@ -33,9 +34,10 @@
      "10 yd hit goal changed to an open hand print".
   2. Hit patterns rebuilt, read from the aim point since v444: an oval per group away from the aim point reaching back to it, the
      goal ring round the most hits, the "View hit pattern trends" tile (What it usually means / Try), a Distance drop-down on the card;
-     being reworked on the branch (2026-12-10, not published): the latest run beside the 5 before it with a Latest / 5 before table,
-     no circle, the aim mark only for a head aim, nothing under the table the pictures or table already show. `src/components/HitPatterns.tsx`, `src/data/hitPatterns.ts`, `src/data/hitGroups.ts`; log 2026-12-08 "Hit patterns rebuilt" and
-     2026-12-09 "Hit patterns read from the aim point".
+     since v448 the latest run (blue, on top) and the 5 before it (orange, faded) on one target, with a Latest / 5 before table keyed by
+     color; no circle, the aim mark only for a head aim, nothing under the table the picture or table already show.
+     `src/components/HitPatterns.tsx`, `src/data/hitPatterns.ts`, `src/data/hitGroups.ts`; log 2026-12-08 "Hit patterns rebuilt",
+     2026-12-09 "Hit patterns read from the aim point" and 2026-12-10 (five lines).
   3. Practical Accuracy and Doubles descriptions end "Push the pace to the point of failure, so you can see where your shooting
      fundamentals break down."
   4. J3 target picture centred (v438).
@@ -64,8 +66,8 @@ Earlier chats kept a copy of the live files in their scratchpad (a temporary fol
 2. Check the change: serve `<scratchpad>/dist` with `python3 -m http.server 8765` and drive it with Playwright at 390 x 844
    (Train > section > entry; close a sheet with `[aria-label="Close"]`; use `.last()` for buttons inside an open sheet). Send the user
    a phone-sized screenshot.
-3. `list_files` on the artifact gives the live version id and the old bundle's path (at v447:
-   `appjs/static/js/web/index-e29706554599e738f22753a2232da2be.js`).
+3. `list_files` on the artifact gives the live version id and the old bundle's path (at v448:
+   `appjs/static/js/web/index-c1c5c18ccc92663b7b25c8b61945f0f2.js`).
 4. Copy the new `<scratchpad>/dist/_expo/static/js/web/index-*.js` to `<scratchpad>/live/appjs/static/js/web/` and run
    `sed -i 's#"/assets/#"assets/#g'` on it. Write `<scratchpad>/live/index.html` with exactly these four lines (new bundle name):
    `<title>Chuting Depot</title>`,
