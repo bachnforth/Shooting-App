@@ -25,24 +25,18 @@
   on the Hit patterns card; after four tries (log 2026-12-10, five lines) the user said "Yes, publish it" to the fourth (both sets on
   one target in two colors, `design/hit-patterns-compare-proposal.png`): live in v448 and the phone app. The user then reported the bottom bar
   "slightly cut off at the bottom" in the home-screen app; the fit script was reworked (log 2026-12-10 "bottom bar ran off the bottom").
-  The user's next screenshot showed the bar exactly at the bottom. The guided rep logging was approved (log 2026-12-10).
-  **Next: ask whether the Hit patterns card (item 2 below) is approved.**
+  The user's next screenshot showed the bar exactly at the bottom. The guided rep logging and the Hit patterns card were approved (log 2026-12-10).
+  **Next: ask whether the Trigger Control at Speed page is approved as it is now.**
   Trigger Control at Speed itself stays [~].
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the
      card says how many hits land outside it and where. `src/data/hitGoals.ts`; log 2026-12-08 "Hit goals reworked" and 2026-12-09
      "10 yd hit goal changed to an open hand print".
-  2. Hit patterns rebuilt, read from the aim point since v444: an oval per group away from the aim point reaching back to it, the
-     goal ring round the most hits, the "View hit pattern trends" tile (What it usually means / Try), a Distance drop-down on the card;
-     since v448 the latest run (blue, on top) and the 5 before it (orange, faded) on one target, with a Latest / 5 before table keyed by
-     color; no circle, the aim mark only for a head aim, nothing under the table the picture or table already show.
-     `src/components/HitPatterns.tsx`, `src/data/hitPatterns.ts`, `src/data/hitGroups.ts`; log 2026-12-08 "Hit patterns rebuilt",
-     2026-12-09 "Hit patterns read from the aim point" and 2026-12-10 (five lines).
-  3. Practical Accuracy and Doubles descriptions end "Push the pace to the point of failure, so you can see where your shooting
+  2. Practical Accuracy and Doubles descriptions end "Push the pace to the point of failure, so you can see where your shooting
      fundamentals break down."
-  4. J3 target picture centred (v438).
-  5. Saving and History (v439, v440; the user said "Yes" to each fix): saving any scorecard closes it and shows "Saved to History.";
+  3. J3 target picture centred (v438).
+  4. Saving and History (v439, v440; the user said "Yes" to each fix): saving any scorecard closes it and shows "Saved to History.";
      par-time standards say "4/6 strings passed" ("stages" on P1T and Raven Wing) in History; History's rounds count each entry's real
      rounds (par-time standards their round count, Skills sessions each rep's rounds, dry fire 0).
 - **The book:** `BOOK_NOTES.md` holds what *Practical Shooting Training* says, page by page (all 115 photos read 2026-12-08). Answer
@@ -52,7 +46,7 @@
 
 1. Trigger Control at Speed (above), then the rest of section B (Skills), one per reply, in the table's order. Moving Targets: the
    user said to come back to it later.
-2. The five items waiting for approval (above).
+2. The four items waiting for approval (above).
 3. Whether to build the 14-string long Man Card (the Word file's "Rifle OWB").
 4. Later, one at a time: the 17 files under "Other drills and targets" (build each as an entry or remove it); candidate standards
    from `research/STANDARDS_DIRECTORY.md` (the user's list, made with ChatGPT; read each standard's own page first).
