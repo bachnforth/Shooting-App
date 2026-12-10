@@ -5,16 +5,13 @@ import { formatShortDate, sessionDistance, sessionDivision, sessionMetric } from
 import { classCutoffs, classFromPercent, classifierDivisions } from '../classification';
 import { classifierHhf } from '../data/classifierHhf';
 import { hitLabels } from '../data/hitPatterns';
-import { colors } from '../theme';
+import { colors, seriesColors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 
 // "Your progress": a small table (latest, best, last-five average) and a line chart of the results over time.
 // Classifiers plot percent of HHF, one line per division, with hairlines where each class starts; other entries
 // plot their own measure. Drawn with plain views (no chart library), so it works the same on the web and the phone.
 
-// Chart-palette blue, orange and aqua (then yellow, magenta, green, violet, red), stepped for a dark surface and
-// checked for colorblind separation on the app's card color. Divisions take them in division order on each stage.
-const seriesColors = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#0ca30c', '#9085e9', '#e66767'];
 const MAX_RUNS = 15;
 const CHART_HEIGHT = 210;
 const PAD = { left: 38, right: 28, top: 10, bottom: 22 };

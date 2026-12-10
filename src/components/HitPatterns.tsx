@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatShortDate, sessionDistance } from '../analytics';
 import { inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, gripChanged, gripChangedReading, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { bodyAim, countTapZones, Tap, targetZones, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
+import { bodyAim, countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
-import { colors } from '../theme';
+import { colors, seriesColors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 import { SubSection } from './ClassifierInfo';
 import { Card, Dropdown, SecondaryButton } from './Ui';
@@ -187,14 +187,14 @@ function Ring({ x, y, rx, ry, degrees = 0, dashed, color = colors.white }: { x: 
   return <>{ring(1, '#101714', 4)}{ring(0, color, 2)}</>;
 }
 
-// The hits of recent runs drawn on one target, faint, with a cross on the aim point (the A zone's middle), a circle round the hits on it
-// and a dashed oval round each group away from it, reaching back to the aim point (user, 2026-12-08 and 2026-12-09), and, where the goal
-// is a group size (7 and 10 yards), an amber ring that size placed round as many hits as it holds. Drawn larger than before (150 px)
-// so a fist-sized group reads (user approved the larger picture in the 2026-12-08 sample); two side by side (the latest run and the ones
-// before it) share the card's width.
+// The latest run and the runs before it drawn on one target, each set in its own color (user, 2026-12-10: "use different colors on one
+// target to identify the most recent session and the previous five"): a dashed oval round each group away from the aim point, reaching
+// back to it (user, 2026-12-08 and 2026-12-09), and, where the goal is a group size (7 and 10 yards), a ring that size placed round as
+// many hits as it holds; the aim mark only for an aim other than the body's A zone. The runs before sit under the latest, a little
+// faded. Zoomed in round every hit across the card's width; one run alone, the whole target 230 px wide.
 const RECENT_W = 230;
 const AIM_GAP = 8; const AIM_TICK = 7; // px at 230 px: the aim cross is four ticks round an open middle, so hits on the aim point stay visible
-// the part of the target two pictures side by side show, in cm: round every hit and aim point of both, the same for both
+// the part of the target the picture shows when it holds two sets, in cm: round every hit and aim point of both
 type ZoomArea = { x: number; y: number; w: number; h: number };
 const VIEW_PAD = 4; const VIEW_MIN_W = 24; const VIEW_EDGE = 6; // cm: room round the hits, narrowest view, green border shown
 function viewOf(points: Tap[]): ZoomArea {
@@ -210,31 +210,39 @@ function viewOf(points: Tap[]): ZoomArea {
   };
 }
 
-function RecentHits({ taps, read, ring, goal, width = RECENT_W, view }: { taps: Tap[]; read: ReturnType<typeof readFromAim>; ring?: Tap; goal?: HitGoal; width?: number; view?: ZoomArea }) {
+// one set of hits on the picture: the latest run, or the runs before it
+type HitLayer = { taps: Tap[]; read: ReturnType<typeof readFromAim>; ring?: Tap; color: string; faded?: boolean };
+function RecentHits({ layers, goal, width = RECENT_W, view }: { layers: HitLayer[]; goal?: HitGoal; width?: number; view?: ZoomArea }) {
   const edge = view ? 0 : 12; // px of green round the whole target, where misses show; a zoomed view has its own
   const scale = view ? width / view.w : width / targetZones.width;
   const area = view ?? { x: -edge / scale, y: -edge / scale }; // the target's point at the picture's top left corner, in cm
   const frameW = view ? width : width + 2 * edge; const frameH = view ? view.h * scale : targetZones.height * scale + 2 * edge;
   const gap = view ? 6 : AIM_GAP; const tick = view ? 6 : AIM_TICK;
-  const dot = 6;
+  const dot = view ? 8 : 7; // px; a little larger on the zoomed picture, so the two colors are easy to tell apart
   const px = (tap: Tap) => ({ x: (tap.x - area.x) * scale, y: (tap.y - area.y) * scale });
   const inside = (value: number, size: number) => Math.max(dot / 2 + 1, Math.min(size - dot / 2 - 1, value)); // a miss off the picture sits at its edge
+  // an aim other than the body's A zone (the head's), each drawn once
+  const aims = [...new Map(layers.flatMap((layer) => layer.read.aims).filter((aim) => aim.x !== bodyAim.x || aim.y !== bodyAim.y).map((aim) => [`${aim.x},${aim.y}`, aim])).values()];
   return (
     <View style={[styles.recentFrame, { height: frameH, width: frameW }]}>
       <Image source={tapTarget} style={{ height: targetZones.height * scale, left: -area.x * scale, position: 'absolute', top: -area.y * scale, width: targetZones.width * scale }} />
-      {ring && goal?.kind === 'group' ? <Ring color={colors.accent} rx={(goal.cm / 2) * scale} ry={(goal.cm / 2) * scale} x={px(ring).x} y={px(ring).y} /> : null}
-      {read.groups.filter((group) => !group.onAim).map((group, index) => (
-        <Ring dashed degrees={group.degrees} key={index} rx={Math.max(5, group.along * scale)} ry={Math.max(5, group.across * scale)} x={px(group.center).x} y={px(group.center).y} />
+      {layers.map((layer, number) => (
+        <Fragment key={number}>
+          {layer.ring && goal?.kind === 'group' ? <Ring color={layer.color} rx={(goal.cm / 2) * scale} ry={(goal.cm / 2) * scale} x={px(layer.ring).x} y={px(layer.ring).y} /> : null}
+          {layer.read.groups.filter((group) => !group.onAim).map((group, index) => (
+            <Ring color={layer.color} dashed degrees={group.degrees} key={index} rx={Math.max(5, group.along * scale)} ry={Math.max(5, group.across * scale)} x={px(group.center).x} y={px(group.center).y} />
+          ))}
+        </Fragment>
       ))}
-      {read.aims.filter((aim) => aim.x !== bodyAim.x || aim.y !== bodyAim.y).map((aim, index) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => (
+      {aims.map((aim, index) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => (
         <View key={`${index}${dx}${dy}`} pointerEvents="none" style={[styles.crossArm, {
           height: dx ? 3 : tick, left: px(aim).x + dx! * (gap + tick / 2) - (dx ? tick : 3) / 2, top: px(aim).y + dy! * (gap + tick / 2) - (dx ? 3 : tick) / 2, width: dx ? tick : 3,
         }]} />
       )))}
       {/* the hits last, on top of every line, so none hides under a ring (user, 2026-12-09) */}
-      {taps.map((tap, index) => (
-        <View key={index} style={[styles.recentDot, zoneOf(tap) === 'm' && styles.dotMiss, { borderRadius: dot / 2, height: dot, width: dot, left: inside(px(tap).x, frameW) - dot / 2, top: inside(px(tap).y, frameH) - dot / 2 }]} />
-      ))}
+      {layers.map((layer, number) => layer.taps.map((tap, index) => (
+        <View key={`${number}-${index}`} style={[styles.recentDot, { backgroundColor: layer.color, borderRadius: dot / 2, height: dot, opacity: layer.faded ? 0.75 : 1, width: dot, left: inside(px(tap).x, frameW) - dot / 2, top: inside(px(tap).y, frameH) - dot / 2 }]} />
+      )))}
     </View>
   );
 }
@@ -261,9 +269,9 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
 // "Hit patterns" on a scored page (user, 2026-12-08: "identify the main point of impact with a small circle, and then identify trending
 // impacts outside of the main impact with an oval"; "Build 1, 2 and 3"; 2026-12-09: read from where you aimed, "The shooter would be
 // aiming center mass"): the tapped hits on a target and a dashed oval round each group away from the aim point. The latest tapped run is
-// set against the 5 tapped runs before it, two targets side by side with a Latest / 5 before table under them (user, 2026-12-10:
-// "contrast the most recent session from the historic five recent sessions"; the latest is not in the 5, and older runs are left out;
-// the table copies Your progress's Latest / Last 5 avg table). 2026-12-10 too: no line above the pictures (they are labelled), no white
+// set against the 5 tapped runs before it, both on one target in two colors with a Latest / 5 before table under it (user, 2026-12-10:
+// "contrast the most recent session from the historic five recent sessions"; "use different colors on one target"; the latest is not in
+// the 5, and older runs are left out; the colors and the table's color keys copy Your progress). 2026-12-10 too: no line above the picture, no white
 // circle round the hits on the aim point, the aim mark only where the aim was not the body's A zone (the head's), nothing under the table
 // that the pictures or the table already show, and no "the book" or page numbers in the app's text (the pages stay in these comments).
 // On a drill shot at a distance you choose, only runs from one distance are compared (a Distance drop-down picks which, when there are
@@ -273,7 +281,6 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
 // trends" tile, like the Scoring card's Misses and Penalties; its note names the directions (BOOK_NOTES.md section 3).
 const NOT_RECORDED = 'Not recorded';
 const percent = (count: number, total: number) => `${count} (${Math.round((100 * count) / total)}%)`;
-const PAIR_GAP = 8; // px between the two targets
 
 // one set of hits read from the aim point: the groups on it and away from it, the goal ring and the hits outside it
 function readHits(taps: Tap[], goal?: HitGoal) {
@@ -336,10 +343,15 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const directions = [...new Set(sets.flatMap((set) => set.directions))];
   const together = gripChanged(directions, hand);
   const where = (direction: HitRead['directions'][number]) => !before ? '' : shared.includes(direction) ? ` (latest and ${beforeHead})` : latest.directions.includes(direction) ? ' (latest)' : ` (${beforeHead})`;
-  const pictureWidth = before ? Math.min(RECENT_W, Math.floor((rowWidth - PAIR_GAP) / 2)) : RECENT_W;
-  // two targets side by side are zoomed in on the same part of the target, round every hit and aim point, so a group reads as large as on one
+  // the latest in the first chart color, the runs before it in the second (Your progress's line colors); with both, zoomed in round every hit
+  const columns = [{ name: 'Latest', color: seriesColors[0]!, runs: [latestRun] }, ...(before ? [{ name: beforeHead, color: seriesColors[1]!, runs: beforeRuns }] : [])];
+  const layers: HitLayer[] = [
+    ...(before ? [{ taps: before.taps, read: before.read, ring: before.check?.center, color: columns[1]!.color, faded: true }] : []),
+    { taps: latest.taps, read: latest.read, ring: latest.check?.center, color: columns[0]!.color },
+  ];
   const view = before ? viewOf([...latest.taps, ...before.taps, ...latest.read.aims, ...before.read.aims]) : undefined;
   const rows: { label: string; values: string[] }[] = [
+    { label: 'Dates', values: columns.map((column) => dates(column.runs)) },
     { label: 'Hits', values: sets.map((set) => String(set.taps.length)) },
     { label: 'On your aim point', values: sets.map((set) => (set.read.groups.length ? percent(set.onAim, set.taps.length) : '–')) },
     ...(ringed ? [{ label: 'Group span', values: sets.map((set) => (set.span ? `${inches(set.span)} in` : '–')) }] : []),
@@ -352,20 +364,20 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
     <Card style={styles.card}>
       <Text style={styles.title}>Hit patterns</Text>
       {distances.length > 1 ? <Dropdown compact label="Distance" value={distance!} options={distances} onChange={setPickedDistance} /> : null}
-      <View onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)} style={styles.pairRow}>
-        {before && !rowWidth ? null : sets.map((set, index) => (
-          <View key={index} style={styles.pairColumn}>
-            <Text style={styles.pairHead}>{index ? beforeHead : 'Latest'}</Text>
-            <Text style={styles.pairDate}>{dates(index ? beforeRuns : [latestRun])}</Text>
-            <RecentHits goal={goal} read={set.read} ring={set.check?.center} taps={set.taps} view={view} width={pictureWidth} />
-          </View>
-        ))}
+      {/* both sets: the card's full width, so overlapping rings stay apart; one run: the whole target at 230 px */}
+      <View onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}>
+        {before && !rowWidth ? null : <RecentHits goal={goal} layers={layers} view={view} width={before ? rowWidth : RECENT_W} />}
       </View>
       <View>
+        {/* each column's color key beside its name, as Your progress's table keys its lines */}
         <View style={styles.tableRow}>
           <Text style={[styles.tableHead, styles.tableName]}> </Text>
-          <Text style={styles.tableHead}>Latest</Text>
-          {before ? <Text style={styles.tableHead}>{beforeHead}</Text> : null}
+          {columns.map((column) => (
+            <View key={column.name} style={styles.tableKeyCell}>
+              <View style={[styles.tableKey, { backgroundColor: column.color }]} />
+              <Text style={styles.tableHeadText}>{column.name}</Text>
+            </View>
+          ))}
         </View>
         {rows.map((row) => (
           <View key={row.label} style={[styles.tableRow, styles.tableLine]}>
@@ -457,16 +469,15 @@ const styles = StyleSheet.create({
   loupeZone: { alignSelf: 'center', backgroundColor: 'rgba(16, 23, 20, 0.8)', borderRadius: 8, bottom: 8, color: colors.white, fontSize: 11, fontWeight: '900', overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 1, position: 'absolute' },
   summaryDone: { color: colors.accent },
   recentFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderRadius: 10, overflow: 'hidden' },
-  pairRow: { flexDirection: 'row', gap: PAIR_GAP, justifyContent: 'center' },
-  pairColumn: { alignItems: 'center', gap: 2 },
-  pairHead: { color: colors.text, fontSize: 13, fontWeight: '900' },
-  pairDate: { color: colors.muted, fontSize: 11, marginBottom: 4 },
   tableRow: { alignItems: 'center', flexDirection: 'row', gap: 6, paddingVertical: 6 },
   tableLine: { borderTopColor: colors.border, borderTopWidth: 1 },
   tableHead: { color: colors.muted, flex: 1, fontSize: 10, fontWeight: '800', letterSpacing: 0.6, textAlign: 'right', textTransform: 'uppercase' },
   tableName: { flex: 1.3, textAlign: 'left' },
+  tableKeyCell: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 5, justifyContent: 'flex-end' },
+  tableKey: { borderColor: '#101714', borderRadius: 4, borderWidth: 1, height: 8, width: 8 },
+  tableHeadText: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
   tableLabel: { color: colors.muted, fontSize: 12, fontWeight: '800' },
   tableCell: { color: colors.text, flex: 1, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '800', textAlign: 'right' },
   crossArm: { backgroundColor: colors.white, borderColor: '#101714', borderWidth: 0.5, position: 'absolute' },
-  recentDot: { backgroundColor: colors.accent, borderColor: '#101714', borderWidth: 0.5, opacity: 0.85, position: 'absolute' },
+  recentDot: { borderColor: '#101714', borderWidth: 1, position: 'absolute' },
 });

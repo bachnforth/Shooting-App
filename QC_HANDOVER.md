@@ -22,8 +22,8 @@
   report). The gap under every page on the iPhone home-screen app was fixed
   in the phone app only (log 2026-12-09 "pages now reach the bottom of the screen"; the review copy is unchanged). The user did not
   say yet whether the bottom bar now sits at the bottom. On 2026-12-10 the user asked to set the latest session against the 5 before it
-  on the Hit patterns card; built on the branch (log 2026-12-10, three lines; the third try drops the trend-change line), NOT published: the branch is ahead of `main` and the live
-  copy (v447) by that change. **Next: the user's answer on the third try (`design/hit-patterns-compare-proposal.png`); publish only once approved;
+  on the Hit patterns card; built on the branch (log 2026-12-10, four lines; the fourth try puts both sets on one target in two colors), NOT published: the branch is ahead of `main` and the live
+  copy (v447) by that change. **Next: the user's answer on the fourth try (`design/hit-patterns-compare-proposal.png`); publish only once approved;
   then ask about the bottom bar and whether the guided rep logging is approved (one question at a time).**
   Trigger Control at Speed itself stays [~].
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
