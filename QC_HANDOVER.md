@@ -25,8 +25,8 @@
   on the Hit patterns card; after four tries (log 2026-12-10, five lines) the user said "Yes, publish it" to the fourth (both sets on
   one target in two colors, `design/hit-patterns-compare-proposal.png`): live in v448 and the phone app. The user then reported the bottom bar
   "slightly cut off at the bottom" in the home-screen app; the fit script was reworked (log 2026-12-10 "bottom bar ran off the bottom").
-  The user's next screenshot showed the bar exactly at the bottom. **Next: ask whether the guided rep logging is approved, then the
-  Hit patterns card (one question at a time).**
+  The user's next screenshot showed the bar exactly at the bottom. The guided rep logging was approved (log 2026-12-10).
+  **Next: ask whether the Hit patterns card (item 2 below) is approved.**
   Trigger Control at Speed itself stays [~].
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
