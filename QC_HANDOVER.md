@@ -1,14 +1,14 @@
-# QC handover: everything still open (2026-12-10, live copy v448, 106 approved)
+# QC handover: everything still open (2026-12-10, live copy v449, 106 approved)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch
-> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v448). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
+> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v449). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
 > "Where we stopped"), then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 448). First, present Practical Accuracy (the next
-> Skills entry) for my approval.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 449). First, ask me whether Practical Accuracy (the next Skills
+> entry) is approved, quoting the book's wording beside the app's.
 
-## Where we stopped (2026-12-10, live copy v448)
+## Where we stopped (2026-12-10, live copy v449)
 
 - **Last item: Trigger Control at Speed (Skills), approved 2026-12-10.** Since 2026-12-08: its drawing removed (one target); the Distance drop-down and hit
   goals added; "A slower shot fails the rep." removed; description now "Train how to break shots aggressively without disrupting your
@@ -26,7 +26,8 @@
   one target in two colors, `design/hit-patterns-compare-proposal.png`): live in v448 and the phone app. The user then reported the bottom bar
   "slightly cut off at the bottom" in the home-screen app; the fit script was reworked (log 2026-12-10 "bottom bar ran off the bottom").
   The user's next screenshot showed the bar exactly at the bottom. The guided rep logging, the Hit patterns card and then Trigger Control at Speed itself
-  were approved (log 2026-12-10; 106 approved). **Next: present Practical Accuracy, the next Skills entry in the table below.**
+  were approved (log 2026-12-10; 106 approved). Practical Accuracy presented; its description shortened in v449 (log 2026-12-10). **Next: the user's answer on approving Practical
+  Accuracy (book wording was quoted beside ours: new rule in SKILL.md, "Book wording beside ours").**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the
@@ -60,8 +61,8 @@ Earlier chats kept a copy of the live files in their scratchpad (a temporary fol
 2. Check the change: serve `<scratchpad>/dist` with `python3 -m http.server 8765` and drive it with Playwright at 390 x 844
    (Train > section > entry; close a sheet with `[aria-label="Close"]`; use `.last()` for buttons inside an open sheet). Send the user
    a phone-sized screenshot.
-3. `list_files` on the artifact gives the live version id and the old bundle's path (at v448:
-   `appjs/static/js/web/index-c1c5c18ccc92663b7b25c8b61945f0f2.js`).
+3. `list_files` on the artifact gives the live version id and the old bundle's path (at v449:
+   `appjs/static/js/web/index-4d4d8211b669c9637cf18b16a2457858.js`).
 4. Copy the new `<scratchpad>/dist/_expo/static/js/web/index-*.js` to `<scratchpad>/live/appjs/static/js/web/` and run
    `sed -i 's#"/assets/#"assets/#g'` on it. Write `<scratchpad>/live/index.html` with exactly these four lines (new bundle name):
    `<title>Chuting Depot</title>`,

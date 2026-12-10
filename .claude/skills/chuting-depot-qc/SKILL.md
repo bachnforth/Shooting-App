@@ -27,6 +27,11 @@ application for the utility of this app." Read `BOOK_NOTES.md` (every page on fi
 designing coaching, hit reading, standards or any Skills feature. Ground each idea in the book, cite the page in the code comment and
 the reply, say when the book does not cover something, and ask the user for photos of pages not on file (the notes list the gaps).
 New page photos: read them all, then update `BOOK_NOTES.md`.
+- Book wording beside ours (user, 2026-12-10: "when you provide a paraphrase or modify information from the book, please provide the
+  original phrasing for me to review in contrast with your own"): whenever a reply shows app text that paraphrases, shortens or changes
+  the book (descriptions, courses of fire, mistake names, coaching), quote the book's own words from the page photos
+  (`assets/resources/Practical Shooting Training/`, not `BOOK_NOTES.md`, which is in our words) beside ours, with the page, and mark
+  anything that is ours alone. When presenting a Skill for approval, do this for every book-based line on its page and its session.
 
 ## Workflow
 - One item at a time. Compare the app entry with its source brief (`assets/resources/USPSA/NN-NN.pdf`; render pages with `pdftoppm`) before drawing or writing anything.

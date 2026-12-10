@@ -88,7 +88,9 @@ String 2 - Weak hand:
     // "Push ... to the point of failure": the user's addition (2026-12-08), in line with the book (p. 151: always ask whether you could
     // have shot sooner; p. 164: push yourself faster until mistakes show, then correct them)
     id: 'skill-practical-accuracy', name: 'Practical Accuracy', category: 'Accuracy', skillArea: 'Accuracy',
-    description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. Goal: all A\'s at 15 yards, consistently, in under four seconds for B class or under three seconds for Master and Grandmaster. Push the pace to the point of failure, so you can see where your shooting fundamentals break down.',
+    // the book's class times and 15-yard goal left out (user, 2026-12-10: "Yes", to dropping them; the class levels are only the book's
+    // progression targets, and the New session page shows each distance's goal)
+    description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. Push the pace to the point of failure, so you can see where your shooting fundamentals break down.',
     courseOfFire: `String 1:
 1. Start with the handgun holstered.
 2. On the signal, draw and fire 6 rounds at the center of the A zone.
