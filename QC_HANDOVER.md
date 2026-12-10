@@ -26,8 +26,10 @@
   one target in two colors, `design/hit-patterns-compare-proposal.png`): live in v448 and the phone app. The user then reported the bottom bar
   "slightly cut off at the bottom" in the home-screen app; the fit script was reworked (log 2026-12-10 "bottom bar ran off the bottom").
   The user's next screenshot showed the bar exactly at the bottom. The guided rep logging, the Hit patterns card and then Trigger Control at Speed itself
-  were approved (log 2026-12-10; 106 approved). Practical Accuracy presented; its description shortened in v449 (log 2026-12-10). **Next: the user's answer on approving Practical
-  Accuracy (book wording was quoted beside ours: new rule in SKILL.md, "Book wording beside ours").**
+  were approved (log 2026-12-10; 106 approved). Practical Accuracy presented; its description shortened in v449 (log 2026-12-10). The user then asked whether a 7 yd Practical Accuracy session's Hit
+  patterns card "looks right"; a correction to the grouping was built on the branch, NOT published (log 2026-12-10 "Hit patterns
+  correction proposed"; the branch is ahead of `main` and v449 by it). **Next: the user's answer on publishing that correction, then on
+  approving Practical Accuracy (book wording quoted beside ours: SKILL.md "Book wording beside ours").**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the

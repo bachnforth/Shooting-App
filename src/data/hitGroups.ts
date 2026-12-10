@@ -103,6 +103,18 @@ export function readFromAim(taps: Tap[]): { groups: AimGroup[]; flyers: Tap[]; a
     const same = parts.findIndex((other) => other.aim === part.aim && other.onAim === part.onAim && (part.onAim || other.direction === part.direction));
     if (same < 0) parts.push(part); else parts[same] = partOf([...parts[same]!.hits, ...part.hits]);
   });
+  // With nothing on the aim point, groups on the same side of it (no more than 90 degrees apart, seen from it) are one group leaning
+  // that way, read again from their joint middle (user's 7 yd Practical Accuracy run, 2026-12-10: one tall string about an inch left of
+  // the aim point was cut in two at the aim point's height and read as low left and high left, with nothing on the aim point). Low left
+  // and high right stay apart: the book's picture of the grip changing during the string (p. 92).
+  const sideGap = (a: Part, b: Part) => Math.abs(((directionAngles[a.direction] - directionAngles[b.direction] + 540) % 360) - 180);
+  for (let merged = true; merged && !parts.some((part) => part.onAim);) {
+    merged = false;
+    for (let i = 0; i < parts.length && !merged; i += 1) {
+      const j = parts.findIndex((other, index) => index > i && other.aim === parts[i]!.aim && sideGap(parts[i]!, other) <= 90);
+      if (j > 0) { parts[i] = partOf([...parts[i]!.hits, ...parts[j]!.hits]); parts.splice(j, 1); merged = true; }
+    }
+  }
   const groups = parts.map((part): AimGroup => {
     if (!part.onAim) {
       const { direction: _ignored, ...oval } = ovalFrom(part.aim, part.hits);
