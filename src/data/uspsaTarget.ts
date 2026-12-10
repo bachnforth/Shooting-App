@@ -64,6 +64,7 @@ const center = (poly: Poly) => {
 };
 const headCenter = center(targetZones.headA);
 const bodyCenter = center(targetZones.bodyA);
+export const bodyAim = bodyCenter; // where a shooter aims on the body: the A zone's middle (center mass)
 const headBottom = Math.max(...targetZones.head.map((p) => p[1]!));
 
 // Where the hits outside the A zones went, as seen on the target: each one is placed in one of eight directions from the A zone it

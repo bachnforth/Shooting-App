@@ -22,8 +22,8 @@
   report). The gap under every page on the iPhone home-screen app was fixed
   in the phone app only (log 2026-12-09 "pages now reach the bottom of the screen"; the review copy is unchanged). The user did not
   say yet whether the bottom bar now sits at the bottom. On 2026-12-10 the user asked to set the latest session against the 5 before it
-  on the Hit patterns card; built on the branch (log 2026-12-10), NOT published: the branch is ahead of `main` and the live copy (v447)
-  by that change. **Next: the user's answer on the proposal (`design/hit-patterns-compare-proposal.png`); publish only once approved;
+  on the Hit patterns card; built on the branch (log 2026-12-10, both lines), NOT published: the branch is ahead of `main` and the live
+  copy (v447) by that change. **Next: the user's answer on the second try (`design/hit-patterns-compare-proposal.png`); publish only once approved;
   then ask about the bottom bar and whether the guided rep logging is approved (one question at a time).**
   Trigger Control at Speed itself stays [~].
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
@@ -31,9 +31,10 @@
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the
      card says how many hits land outside it and where. `src/data/hitGoals.ts`; log 2026-12-08 "Hit goals reworked" and 2026-12-09
      "10 yd hit goal changed to an open hand print".
-  2. Hit patterns rebuilt, read from the aim point since v444: an aim mark on the A zone's middle, a circle round the hits on it, an
-     oval per group away from it reaching back to the aim point, the goal ring round the most hits, the book's meaning on each oval's line, the "View hit pattern trends" tile (What it usually means / Try), a Distance drop-down on the
-     card. `src/components/HitPatterns.tsx`, `src/data/hitPatterns.ts`, `src/data/hitGroups.ts`; log 2026-12-08 "Hit patterns rebuilt" and
+  2. Hit patterns rebuilt, read from the aim point since v444: an oval per group away from the aim point reaching back to it, the
+     goal ring round the most hits, the "View hit pattern trends" tile (What it usually means / Try), a Distance drop-down on the card;
+     being reworked on the branch (2026-12-10, not published): the latest run beside the 5 before it with a Latest / 5 before table,
+     no circle, the aim mark only for a head aim, nothing under the table the pictures or table already show. `src/components/HitPatterns.tsx`, `src/data/hitPatterns.ts`, `src/data/hitGroups.ts`; log 2026-12-08 "Hit patterns rebuilt" and
      2026-12-09 "Hit patterns read from the aim point".
   3. Practical Accuracy and Doubles descriptions end "Push the pace to the point of failure, so you can see where your shooting
      fundamentals break down."
