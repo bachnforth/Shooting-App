@@ -75,19 +75,16 @@ writeFileSync(
 // The bottom of the screen in the iPhone home-screen app. With the see-through status bar ("black-translucent") the page is
 // drawn from the very top of the screen, under the status bar, but iPhones size it as if it started below the status bar, so
 // every page stops short of the bottom (user's screenshots, 2026-12-09: about 57 pt of empty space under the bottom bar).
-// This measures how short the page is and stretches it, and the pop-up pages (which sit on the screen, not in the page), to
-// the bottom. It runs only in the home-screen app (navigator.standalone), only when the window is the whole width of the
-// screen, and only for a shortfall no bigger than the status bar: a bigger one is the keyboard, and none means the iPhone
-// sized the page correctly, so both leave the page as it is.
+// This sets the page, and the pop-up pages (which sit on the screen, not in the page), to the screen's own height. It never
+// adds the shortfall to the page's height: on the user's iPhone (2026-12-10) that pushed the pop-up pages' bottom bar about as
+// far below the screen as the gap had been above it, the page being full height by then. It runs only in the home-screen app
+// (navigator.standalone), only when the window is the whole width of the screen, and only for a shortfall no bigger than the
+// status bar: a bigger one is the keyboard, and none means the iPhone sized the page correctly, so both leave the page as it is.
 const FIT_SCREEN = `(function () {
   if (!navigator.standalone) return;
   var root = document.documentElement;
   var probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;top:0;bottom:0;left:0;width:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
-  function gap(name, short, inset) {
-    if (inset > 0 && short > 0 && short <= inset + 8) { root.style.setProperty('--' + name, short + 'px'); root.classList.add(name); }
-    else if (short <= 0 || inset <= 0) root.classList.remove(name);
-  }
   function fit() {
     root.appendChild(probe);
     var fixedHeight = probe.getBoundingClientRect().height;
@@ -96,9 +93,11 @@ const FIT_SCREEN = `(function () {
     var portrait = matchMedia('(orientation: portrait)').matches;
     var big = Math.max(screen.width, screen.height), small = Math.min(screen.width, screen.height);
     var screenHeight = portrait ? big : small, screenWidth = portrait ? small : big;
-    if (Math.abs(innerWidth - screenWidth) > 1) return;
-    gap('page-gap', Math.round(screenHeight - root.clientHeight), inset);
-    gap('fixed-gap', Math.round(screenHeight - fixedHeight), inset);
+    if (Math.abs(innerWidth - screenWidth) > 1) { root.classList.remove('fit-screen'); return; }
+    var short = Math.round(screenHeight - Math.min(root.clientHeight, fixedHeight));
+    if (short > inset + 8) return;
+    if (inset > 0 && short > 0) { root.style.setProperty('--screen-h', screenHeight + 'px'); root.classList.add('fit-screen'); }
+    else root.classList.remove('fit-screen');
   }
   fit();
   addEventListener('resize', fit);
@@ -119,7 +118,7 @@ html = html
     <meta name="theme-color" content="${BG}" />
     <link rel="apple-touch-icon" href="${icon[180]}" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <style>html,body{background:${BG}}html.page-gap{height:calc(100% + var(--page-gap))}html.fixed-gap [aria-modal="true"]{bottom:calc(0px - var(--fixed-gap))!important}</style>
+    <style>html,body{background:${BG}}html.fit-screen{height:var(--screen-h)!important}html.fit-screen [aria-modal="true"]{bottom:auto!important;height:var(--screen-h)!important}</style>
     <script>${FIT_SCREEN}</script>
   </head>`,
   )

@@ -23,9 +23,10 @@
   in the phone app only (log 2026-12-09 "pages now reach the bottom of the screen"; the review copy is unchanged). The user did not
   say yet whether the bottom bar now sits at the bottom. On 2026-12-10 the user asked to set the latest session against the 5 before it
   on the Hit patterns card; after four tries (log 2026-12-10, five lines) the user said "Yes, publish it" to the fourth (both sets on
-  one target in two colors, `design/hit-patterns-compare-proposal.png`): live in v448 and the phone app. **Next: ask whether the bottom
-  bar now sits at the bottom of the home-screen app, then whether the guided rep logging and the Hit patterns card are approved (one
-  question at a time).**
+  one target in two colors, `design/hit-patterns-compare-proposal.png`): live in v448 and the phone app. The user then reported the bottom bar
+  "slightly cut off at the bottom" in the home-screen app; the fit script was reworked (log 2026-12-10 "bottom bar ran off the bottom").
+  **Next: ask whether the bottom bar now sits at the bottom of the home-screen app, then whether the guided rep logging and the Hit
+  patterns card are approved (one question at a time).**
   Trigger Control at Speed itself stays [~].
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
