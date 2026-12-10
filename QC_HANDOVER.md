@@ -1,16 +1,16 @@
-# QC handover: everything still open (2026-12-10, live copy v448, 105 approved)
+# QC handover: everything still open (2026-12-10, live copy v448, 106 approved)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch
 > `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v448). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
 > "Where we stopped"), then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 448). First, ask me what still needs changing on
-> Trigger Control at Speed.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 448). First, present Practical Accuracy (the next
+> Skills entry) for my approval.
 
 ## Where we stopped (2026-12-10, live copy v448)
 
-- **Last item: Trigger Control at Speed (Skills).** Since 2026-12-08: its drawing removed (one target); the Distance drop-down and hit
+- **Last item: Trigger Control at Speed (Skills), approved 2026-12-10.** Since 2026-12-08: its drawing removed (one target); the Distance drop-down and hit
   goals added; "A slower shot fails the rep." removed; description now "Train how to break shots aggressively without disrupting your
   sight picture." (the user's wording). Asked "Do you approve the Trigger Control at Speed page as it is now?"; the user answered "No"
   and asked for a handover. In the next chat the user showed a 7 yd practice run's Hit patterns card: the card took the 5 low hits as
@@ -25,9 +25,8 @@
   on the Hit patterns card; after four tries (log 2026-12-10, five lines) the user said "Yes, publish it" to the fourth (both sets on
   one target in two colors, `design/hit-patterns-compare-proposal.png`): live in v448 and the phone app. The user then reported the bottom bar
   "slightly cut off at the bottom" in the home-screen app; the fit script was reworked (log 2026-12-10 "bottom bar ran off the bottom").
-  The user's next screenshot showed the bar exactly at the bottom. The guided rep logging and the Hit patterns card were approved (log 2026-12-10).
-  **Next: ask whether the Trigger Control at Speed page is approved as it is now.**
-  Trigger Control at Speed itself stays [~].
+  The user's next screenshot showed the bar exactly at the bottom. The guided rep logging, the Hit patterns card and then Trigger Control at Speed itself
+  were approved (log 2026-12-10; 106 approved). **Next: present Practical Accuracy, the next Skills entry in the table below.**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the
@@ -44,7 +43,7 @@
 
 ## Still open, in order
 
-1. Trigger Control at Speed (above), then the rest of section B (Skills), one per reply, in the table's order. Moving Targets: the
+1. The rest of section B (Skills), one per reply, in the table's order, starting with Practical Accuracy. Moving Targets: the
    user said to come back to it later.
 2. The four items waiting for approval (above).
 3. Whether to build the 14-string long Man Card (the Word file's "Rifle OWB").
@@ -154,7 +153,6 @@ book's levels are named "B class" and "Master and Grandmaster".
 | Skill | Pages | Log entry (2026-12-06 unless noted) | Item-specific interpretations |
 |---|---|---|---|
 | Moving Targets *(presented 2026-12-08; user: come back to it later)* | 115-116, 183-184 | "Moving Targets rebuilt", "Level 3 pages 183-184" | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order" |
-| Trigger Control at Speed *(presented 2026-12-08; changed through v443; user: "No" to approving it as on v443, see "Where we stopped")* | 85-86, 147-148 | "Trigger Control at Speed rebuilt", "Hit goals reworked", the 2026-12-09 lines | No drawing (removed 2026-12-08, one target); "Tense firing hand", "Other fingers moved"; Distance drop-down and hit goals; the user's description |
 | Practical Accuracy | 87-89, 149-152 | "Practical Accuracy rebuilt" (+ its correction) | No drawing (one target); "Too little support-hand pressure"; "Grip pressure or finger placement off" |
 | Doubles | 91-93, 153-155 | "Doubles added" | No start position; category Speed; time box is the slowest split |
 | Sight Tracking | 131, 217 | "Sight Tracking added" | Recoil Control focus; category Accuracy; no round count (Full) |
