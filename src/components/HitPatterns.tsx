@@ -337,22 +337,33 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   };
   const anyGroups = sets.some((set) => set.read.groups.length);
   const strays = sets.some((set) => set.read.flyers.length);
-  const beforeDirections = [...new Set(before.flatMap((set) => set.directions))];
+  // The runs before show one overall trend, the most recurring (user, 2026-12-11: "limit the trend for the previous sessions to 1 overall
+  // trend", then "instead of most severe, I should have said most recurring"): the direction that showed in the most of them; a tie goes
+  // to the one with more hits in it over those runs (our choice)
+  type Direction = HitRead['directions'][number];
+  const tally = new Map<Direction, { runs: number; hits: number }>();
+  before.forEach((set) => set.away.forEach((group) => {
+    const count = tally.get(group.direction) ?? { runs: 0, hits: 0 };
+    tally.set(group.direction, { runs: count.runs + 1, hits: count.hits + group.hits.length });
+  }));
+  const beforeTop = [...tally.entries()].sort((a, b) => b[1].runs - a[1].runs || b[1].hits - a[1].hits)[0]?.[0];
   // most hits away from the aim point (the fundamentals, pp. 82, 150); the runs before counted together
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const mostlyAway = (list: HitRead[]) => list.length > 0 && 2 * sum(list.map((set) => set.awayCount)) > sum(list.map((set) => set.taps.length));
   const fundamentals = mostlyAway([latest]) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
     : mostlyAway([latest]) ? `In your latest ${unit}, most` : mostlyAway(before) ? `In ${beforeName}, most` : '';
-  // what every direction in any run usually means, each said once, titled with where it showed; how the trends changed is left to the
-  // picture (user, 2026-12-10). Low left and high right in one run are the grip changing during the string (p. 92): one reading for the
-  // pair, and either direction has its own only where it showed without the other (runs read one by one, user, 2026-12-11)
-  type Direction = HitRead['directions'][number];
-  const directions = [...new Set(sets.flatMap((set) => set.directions))];
-  const whereOf = (has: (set: HitRead) => boolean) => !before.length ? '' : has(latest) && before.some(has) ? ` (latest and ${before.length} before)` : has(latest) ? ' (latest)' : ` (${before.length} before)`;
-  const pairIn = (set: HitRead) => gripChanged(set.directions, hand);
-  const inPair = (set: HitRead, direction: Direction) => pairIn(set) && !gripChanged(set.directions.filter((other) => other !== direction), hand);
-  const pair = directions.filter((direction) => sets.some((set) => inPair(set, direction)));
-  const alone = directions.filter((direction) => sets.some((set) => set.directions.includes(direction) && !inPair(set, direction)));
+  // what the latest run's trends and the runs before's one trend usually mean, each said once, titled with where it showed; how the trends
+  // changed is left to the picture (user, 2026-12-10). Low left and high right in the latest run are the grip changing during the string
+  // (p. 92): one reading for the pair, and either direction has its own only where it showed without the other
+  type Trends = { directions: Direction[] };
+  const beforeTrends: Trends | undefined = beforeTop ? { directions: [beforeTop] } : undefined;
+  const trendSets: Trends[] = [latest, ...(beforeTrends ? [beforeTrends] : [])];
+  const directions = [...new Set(trendSets.flatMap((set) => set.directions))];
+  const whereOf = (has: (set: Trends) => boolean) => !before.length ? '' : has(latest) && beforeTrends && has(beforeTrends) ? ` (latest and ${before.length} before)` : has(latest) ? ' (latest)' : ` (${before.length} before)`;
+  const pairIn = (set: Trends) => gripChanged(set.directions, hand);
+  const inPair = (set: Trends, direction: Direction) => pairIn(set) && !gripChanged(set.directions.filter((other) => other !== direction), hand);
+  const pair = directions.filter((direction) => trendSets.some((set) => inPair(set, direction)));
+  const alone = directions.filter((direction) => trendSets.some((set) => set.directions.includes(direction) && !inPair(set, direction)));
   // the latest in the first chart color, the runs before it in the second (Your progress's line colors); with both, zoomed in round every hit
   const columns = [{ name: 'Latest', color: seriesColors[0]!, runs: [latestRun] }, ...(before.length ? [{ name: beforeHead, color: seriesColors[1]!, runs: beforeRuns }] : [])];
   const beforeTaps = before.flatMap((set) => set.taps);
@@ -362,16 +373,14 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
     { taps: latest.taps, groups: latest.read.groups, aims: latest.read.aims, ring: latest.check?.center, color: columns[0]!.color },
   ];
   const view = before.length ? viewOf([...latest.taps, ...beforeTaps, ...latest.read.aims, ...beforeAims]) : undefined;
-  // the runs before: the average per run (whole numbers, as Your progress rounds its points), the share of all their hits, and each
-  // trend with how many of them showed it ("×2": in 2 of them; "2 of 3" did not fit the column); trends one to a line, so none breaks across two
+  // the runs before: the average per run (whole numbers, as Your progress rounds its points), the share of all their hits, and their one
+  // trend; the latest's trends one to a line, so none breaks across two
   const average = (values: number[]) => sum(values) / values.length;
   const read = before.filter((set) => set.read.groups.length);
   const spans = before.flatMap((set) => (set.span ? [set.span] : []));
   const checked = before.filter((set) => set.check);
   const outside = (list: HitRead[]) => sum(list.map((set) => set.check!.outside.length));
-  const trendCount = (direction: HitRead['directions'][number]) => before.filter((set) => set.directions.includes(direction)).length;
-  const beforeTrend = !read.length ? '–' : !beforeDirections.length ? 'None'
-    : [...beforeDirections].sort((a, b) => trendCount(b) - trendCount(a)).map((direction) => `${hitLabels[direction]}${trendCount(direction) > 1 ? ` ×${trendCount(direction)}` : ''}`).join('\n');
+  const beforeTrend = !read.length ? '–' : beforeTop ? hitLabels[beforeTop] : 'None';
   const latestTrend = !latest.read.groups.length ? '–' : latest.away.length ? latest.directions.map((direction) => hitLabels[direction]).join('\n') : 'None';
   const beforeValues = (value: string) => (before.length ? [value] : []);
   const rows: { label: string; values: string[] }[] = [

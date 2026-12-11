@@ -32,7 +32,8 @@
   on the branch too, NOT published (log 2026-12-11, `design/hit-patterns-no-aim-row-proposal.png`). The user then logged simulation
   sessions and asked for problems: the "N before" column reads the earlier sessions pooled as one (log 2026-12-11 "before column pooled");
   the user said "Yes" to reading them run by run; built on the branch, NOT published (log 2026-12-11 "read run by run",
-  `design/hit-patterns-before-by-run-proposal.png`). **Next: the user's answer on publishing all three Hit patterns changes, then on
+  `design/hit-patterns-before-by-run-proposal.png`); then one overall trend for the runs before, the most recurring (log 2026-12-11 "one
+  overall trend"). **Next: the user's answer on publishing all the Hit patterns changes, then on
   approving Practical Accuracy (book wording quoted beside ours: SKILL.md "Book wording beside ours").**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
