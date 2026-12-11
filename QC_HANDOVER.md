@@ -35,8 +35,10 @@
   the most recurring (log 2026-12-11 "one overall trend"). All of it published in v450 and the phone app ("Yes, publish it"; log
   2026-12-11 "v450"). Practical Accuracy approved 2026-12-11 ("Yes"; 107 approved). Doubles presented; its description
   shortened and the 0.25 s split goal moved to the New session page's goal line at 7 yd (log 2026-12-11 "Doubles description
-  shortened", `design/doubles-split-goal-proposal.png`); published in v451 ("Yes"). **Next: quote the book's wording beside every
-  line of Doubles (SKILL.md "Book wording beside ours") and ask whether it is approved.**
+  shortened", `design/doubles-split-goal-proposal.png`); published in v451 ("Yes"). Book wording quoted beside every line and "Is
+  Doubles approved as it is now?" asked; the user answered with a Results page screenshot asking for this session's Hit patterns
+  target there: built on the branch, NOT published (log 2026-12-11 "Skills Results page", `design/results-hit-patterns-proposal.png`).
+  **Next: ask to publish it, then ask again whether Doubles is approved.**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the

@@ -8,7 +8,7 @@ import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
-import { TAP_HOLD_HINT, TAP_W_REP, TargetPhotoField, TargetTapPad } from './HitPatterns';
+import { HitPatternTrend, TAP_HOLD_HINT, TAP_W_REP, TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { Card, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
@@ -215,19 +215,20 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
     return () => clearTimeout(timer);
   }, [draft.result, stage]);
   const toggle = (id: string) => setDraft((current) => ({ ...current, picked: current.picked.includes(id) ? current.picked.filter((item) => item !== id) : [...current.picked, id] }));
-  const save = () => {
+  const sessionOf = (): NewSession => {
     const secondsList = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
     // every tapped hit of the session on one target, for Hit patterns on the drill page (no-shoot hits left out: they are not hits
     // on the target): each rep's, or the hits tapped once at the end
     const tapHits = tapMode === AT_END
       ? tapTargets.flatMap((target, index) => (endTaps[index] ?? []).filter((tap) => zoneWithNoShoot(tap, target.noShoot) !== 'ns'))
       : reps.flatMap((rep) => repTapsOf(config, rep).taps);
-    onSave({
+    return {
       drillId: drill.id, hits: clean, shots: reps.length, penalties: 0, firearm: '', notes, ...(drill.distanceChoices && distance ? { distance } : {}),
       timeSeconds: average(secondsList), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
-    });
-    // the page then closes and the drill page shows "Saved to History." (user, 2026-12-05)
+    };
   };
+  // the page then closes and the drill page shows "Saved to History." (user, 2026-12-05)
+  const save = () => onSave(sessionOf());
   const repSummary = (rep: SkillRep) => `${rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}${repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}${hitsLine(config, rep)}${groupLine(config, rep, goal)}`;
   const footer = (left: { label: string; onPress: () => void } | null, right: { label: string; onPress: () => void; disabled?: boolean }) => (
     <>
@@ -276,13 +277,14 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
   }
 
   if (stage === 'results') {
-    const sessionTaps = tapMode === AT_END ? endTaps.flat() : reps.flatMap((rep) => repTapsOf(config, rep).taps);
-    const span = goal?.kind === 'group' ? groupWidth(sessionTaps) : undefined;
+    // this session's Hit patterns card, the drill page's card without the sessions before it (user, 2026-12-11: "I feel like a hit
+    // pattern target without the previous sessions belongs on this page"); the summary line's "Group N in" left to its Group span row
+    const current: TrainingSession = { ...sessionOf(), id: 'current', completedAt: new Date().toISOString() };
     return (
       <SheetPage eyebrow={eyebrow} title="Results" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
         <View style={styles.wrap}>
           <Card style={styles.card}>
-            <Text style={styles.summaryLine}>{plural(reps.length)} · {clean} clean ({Math.round((clean / Math.max(1, reps.length)) * 100)}%){span ? ` · Group ${inches(span)} in` : ''}</Text>
+            <Text style={styles.summaryLine}>{plural(reps.length)} · {clean} clean ({Math.round((clean / Math.max(1, reps.length)) * 100)}%)</Text>
             <View>
               {reps.map((rep, index) => (
                 <View key={index} style={[styles.repRow, index > 0 && styles.repRowDivider]}>
@@ -292,6 +294,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
               ))}
             </View>
           </Card>
+          <HitPatternTrend current drill={drill} sessions={[current]} />
           <Card style={styles.card}>
             <Text style={styles.title}>Coaching</Text>
             {counts.map(({ fault, count }) => (

@@ -298,7 +298,10 @@ function readHits(taps: Tap[], goal?: HitGoal) {
 }
 type HitRead = ReturnType<typeof readHits>;
 
-export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
+// current: the session on its Results page, not saved yet (user, 2026-12-11: "I feel like a hit pattern target without the previous
+// sessions belongs on this page"): that session alone, without the Dates row and the column heading, which would only repeat today and
+// "Latest"
+export function HitPatternTrend({ drill, sessions, current }: { drill: Drill; sessions: TrainingSession[]; current?: boolean }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   const [pickedDistance, setPickedDistance] = useState<string>();
   const [rowWidth, setRowWidth] = useState(0);
@@ -350,7 +353,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   // most hits away from the aim point (the fundamentals, pp. 82, 150); the runs before counted together
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const mostlyAway = (list: HitRead[]) => list.length > 0 && 2 * sum(list.map((set) => set.awayCount)) > sum(list.map((set) => set.taps.length));
-  const fundamentals = mostlyAway([latest]) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
+  const fundamentals = current ? (mostlyAway([latest]) ? 'In this session, most' : '') : mostlyAway([latest]) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
     : mostlyAway([latest]) ? `In your latest ${unit}, most` : mostlyAway(before) ? `In ${beforeName}, most` : '';
   // what the latest run's trends and the runs before's one trend usually mean, each said once, titled with where it showed; how the trends
   // changed is left to the picture (user, 2026-12-10). Low left and high right in the latest run are the grip changing during the string
@@ -384,7 +387,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const latestTrend = !latest.read.groups.length ? '–' : latest.away.length ? latest.directions.map((direction) => hitLabels[direction]).join('\n') : 'None';
   const beforeValues = (value: string) => (before.length ? [value] : []);
   const rows: { label: string; values: string[] }[] = [
-    { label: 'Dates', values: columns.map((column) => dates(column.runs)) },
+    ...(current ? [] : [{ label: 'Dates', values: columns.map((column) => dates(column.runs)) }]),
     { label: 'Hits', values: [String(latest.taps.length), ...beforeValues(String(Math.round(average(before.map((set) => set.taps.length)))))] },
     ...(ringed ? [{ label: 'Group span', values: [latest.span ? `${inches(latest.span)} in` : '–', ...beforeValues(spans.length ? `${inches(average(spans))} in` : '–')] }] : []),
     ...(goal ? [{ label: 'Outside the goal', values: [
@@ -396,7 +399,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   ];
 
   return (
-    <Card style={styles.card}>
+    <Card style={[styles.card, current && styles.cardInPage]}>
       <Text style={styles.title}>Hit patterns</Text>
       {distances.length > 1 ? <Dropdown compact label="Distance" value={distance!} options={distances} onChange={setPickedDistance} /> : null}
       {/* both sets: the card's full width, so overlapping rings stay apart; one run: the whole target at 230 px */}
@@ -405,7 +408,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
       </View>
       <View>
         {/* each column's color key beside its name, as Your progress's table keys its lines */}
-        <View style={styles.tableRow}>
+        {current ? null : <View style={styles.tableRow}>
           <Text style={[styles.tableHead, styles.tableName]}> </Text>
           {columns.map((column) => (
             <View key={column.name} style={styles.tableKeyCell}>
@@ -413,7 +416,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
               <Text style={styles.tableHeadText}>{column.name}</Text>
             </View>
           ))}
-        </View>
+        </View>}
         {rows.map((row) => (
           <View key={row.label} style={[styles.tableRow, styles.tableLine]}>
             <Text style={[styles.tableLabel, styles.tableName]}>{row.label}</Text>
@@ -480,6 +483,7 @@ const styles = StyleSheet.create({
   buttonRow: { flexDirection: 'row', gap: 8 },
   flexOne: { flex: 1 },
   card: { gap: 10, marginTop: 12 },
+  cardInPage: { marginTop: 0 }, // on the Results page, whose cards are spaced by the page
   title: { color: colors.text, fontSize: 18, fontWeight: '900' },
   muted: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   summary: { color: colors.text, fontSize: 13, fontWeight: '800', lineHeight: 19 },
