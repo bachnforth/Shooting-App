@@ -28,7 +28,9 @@
   The user's next screenshot showed the bar exactly at the bottom. The guided rep logging, the Hit patterns card and then Trigger Control at Speed itself
   were approved (log 2026-12-10; 106 approved). Practical Accuracy presented; its description shortened in v449 (log 2026-12-10). The user then asked whether a 7 yd Practical Accuracy session's Hit
   patterns card "looks right"; a correction to the grouping was built on the branch, NOT published (log 2026-12-10 "Hit patterns
-  correction proposed"; the branch is ahead of `main` and v449 by it). **Next: the user's answer on publishing that correction, then on
+  correction proposed"; the branch is ahead of `main` and v449 by it). The user then asked to remove the table's "On your aim point" row: done
+  on the branch too, NOT published (log 2026-12-11, `design/hit-patterns-no-aim-row-proposal.png`). **Next: the user's answer on publishing
+  both, then on
   approving Practical Accuracy (book wording quoted beside ours: SKILL.md "Book wording beside ours").**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist

@@ -282,13 +282,13 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
 const NOT_RECORDED = 'Not recorded';
 const percent = (count: number, total: number) => `${count} (${Math.round((100 * count) / total)}%)`;
 
-// one set of hits read from the aim point: the groups on it and away from it, the goal ring and the hits outside it
+// one set of hits read from the aim point: the groups away from it, the goal ring and the hits outside it. No "On your aim point" row
+// (user, 2026-12-11: 'Remove "on your Aimpoint"'); the picture shows where the hits sit
 function readHits(taps: Tap[], goal?: HitGoal) {
   const read = readFromAim(taps);
   const away = read.groups.filter((group) => !group.onAim);
   return {
     taps, read, away,
-    onAim: read.groups.filter((group) => group.onAim).reduce((sum, group) => sum + group.hits.length, 0),
     awayCount: away.reduce((sum, group) => sum + group.hits.length, 0),
     check: goal && read.groups.length ? goalRing(goal, taps) : undefined,
     span: goal?.kind === 'group' && read.groups.length ? groupWidth(taps) : undefined,
@@ -353,7 +353,6 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const rows: { label: string; values: string[] }[] = [
     { label: 'Dates', values: columns.map((column) => dates(column.runs)) },
     { label: 'Hits', values: sets.map((set) => String(set.taps.length)) },
-    { label: 'On your aim point', values: sets.map((set) => (set.read.groups.length ? percent(set.onAim, set.taps.length) : '–')) },
     ...(ringed ? [{ label: 'Group span', values: sets.map((set) => (set.span ? `${inches(set.span)} in` : '–')) }] : []),
     ...(goal ? [{ label: 'Outside the goal', values: sets.map((set) => (set.check ? percent(set.check.outside.length, set.taps.length) : '–')) }] : []),
     { label: 'Trend', values: sets.map((set) => (!set.read.groups.length ? '–' : set.away.length ? set.directions.map((direction) => hitLabels[direction]).join(', ') : 'None')) },
