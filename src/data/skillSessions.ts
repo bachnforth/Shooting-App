@@ -34,8 +34,9 @@ export type SkillSessionConfig = {
   unexplained?: string[];
   // how many reps to run, shown when a session starts (moved from the drill page's old How to log card, 2026-12-09)
   repsNote?: string;
-  // a time goal at one distance, shown with that distance's hit goal on the New session page; a goal, never pass or fail
-  timeGoal?: { distance: string; words: string };
+  // a time goal at one distance, shown with that distance's hit goal on the New session page (words) and under the time on the Results
+  // page (short); a goal, never pass or fail
+  timeGoal?: { distance: string; words: string; short: string };
 };
 
 // A rep's result: the shooter's Clean / Not clean call, or, for reps saved before that switch existed, no mistake picked.
@@ -168,7 +169,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     timed: 'Slowest split (seconds, optional)',
     // p. 91: "Hold the A zone at 7 yards while firing your pistol at practical pace. Splits should be under .25 seconds." Kept as a goal
     // at 7 yd (user, 2026-12-11: "You can keep the .25 second goal, but splits over .25 seconds shouldn't mean a "failure" of the drill")
-    timeGoal: { distance: '7 yd', words: 'splits under 0.25 seconds' },
+    timeGoal: { distance: '7 yd', words: 'splits under 0.25 seconds', short: 'goal: under 0.25 s' },
     targets: [{ rounds: 8 }],
     unexplained: ['Treat this as a grip exercise first: focus on your hands, not on how the sight picture looks.', 'Watch how the sights move in recoil, and compare where the hits went with how your hands felt.'],
     faults: [

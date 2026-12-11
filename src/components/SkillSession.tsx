@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -8,7 +9,7 @@ import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
-import { HitPatternTrend, TAP_HOLD_HINT, TAP_W_REP, TargetPhotoField, TargetTapPad } from './HitPatterns';
+import { readHits, ResultStat, SessionResultCard, TAP_HOLD_HINT, TAP_W_REP, TargetPhotoField, TargetTapPad, WorkOnCard, WorkOnItem } from './HitPatterns';
 import { Card, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
@@ -35,16 +36,21 @@ const NO_MISTAKE = 'No mistake selected';
 
 const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
 
-// a rep's tapped hits in one line ("Hits A 4 · C 1 · NS 1"), zeros left out
-function hitsLine(config: SkillSessionConfig, rep: SkillRep) {
-  if (!rep.hits?.length) return '';
+// a rep's tapped hits by zone ("A 4", "C 1", "NS 1"), zeros left out
+function hitParts(config: SkillSessionConfig, rep: SkillRep) {
+  if (!rep.hits?.length) return [];
   const targets = tapTargetsFor(config, rep.variant);
   const total = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
   rep.hits.forEach((hit) => {
     const counts = countTapZones(hit.taps, targets.find((target) => target.name === hit.target)?.noShoot);
     (Object.keys(total) as Array<keyof typeof total>).forEach((key) => { total[key] += counts[key]; });
   });
-  const parts = (['a', 'c', 'd', 'm', 'ns'] as const).filter((key) => total[key]).map((key) => `${key.toUpperCase()} ${total[key]}`);
+  return (['a', 'c', 'd', 'm', 'ns'] as const).filter((key) => total[key]).map((key) => `${key.toUpperCase()} ${total[key]}`);
+}
+
+// a rep's tapped hits in one line ("Hits A 4 · C 1 · NS 1"), for the "Rep N saved" line
+function hitsLine(config: SkillSessionConfig, rep: SkillRep) {
+  const parts = hitParts(config, rep);
   return parts.length ? ` · Hits ${parts.join(' · ')}` : '';
 }
 
@@ -277,39 +283,63 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
   }
 
   if (stage === 'results') {
-    // this session's Hit patterns card, the drill page's card without the sessions before it (user, 2026-12-11: "I feel like a hit
-    // pattern target without the previous sessions belongs on this page"); the summary line's "Group N in" left to its Group span row
-    const current: TrainingSession = { ...sessionOf(), id: 'current', completedAt: new Date().toISOString() };
+    // The page as redesigned (user, 2026-12-11: "It seems clunky to me and not well thought out"; "Yes, build it", to
+    // design/results-page-proposal.png): the result first (the hits beside the numbers), then one list of what to work on, then the reps
+    // as a short table (tap a row to change that rep, in place of the Edit links), then the photo and notes
+    const sessionHits = sessionOf().tapHits ?? [];
+    const hits = sessionHits.length ? readHits(sessionHits, goal) : undefined;
+    const seconds = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
+    const timeName = (timedLabel ?? '').replace(/\s*\(.*\)$/, '').toLowerCase();
+    const stats: ResultStat[] = [
+      { value: `${clean} of ${reps.length}`, label: 'clean reps' },
+      ...(goal?.kind === 'group' && hits?.span ? [{ value: `${inches(hits.span)} in`, label: 'group', goal: goal.short }] : []),
+      ...(goal && hits?.check ? [{ value: `${hits.check.outside.length} of ${hits.taps.length}`, label: 'hits outside the goal', goal: goal.kind === 'all-a' ? goal.short : undefined }] : []),
+      ...(seconds.length ? [{ value: `${average(seconds)!.toFixed(2)} s`, label: `avg ${timeName}`, goal: config.timeGoal && config.timeGoal.distance === distance ? config.timeGoal.short : undefined }] : []),
+    ];
+    const mistakes: WorkOnItem[] = [
+      ...counts.map(({ fault, count }) => ({ title: fault.label, note: `${count} of ${plural(reps.length)}`, lines: fault.tryThis })),
+      ...(unexplained ? [{ title: 'No mistake picked', note: `${unexplained} of ${plural(reps.length)}`, lines: unexplainedAdvice(config) }] : []),
+    ];
+    // the reps table's columns: hits and group only when reps were tapped one by one, the time when any rep has one
+    const zonesOf = (rep: SkillRep) => hitParts(config, rep).join('\n');
+    const groupOf = (rep: SkillRep) => (goal?.kind === 'group' ? groupWidth(repTapsOf(config, rep).taps) : undefined);
+    const showHits = reps.some((rep) => zonesOf(rep));
+    const showGroup = reps.some((rep) => groupOf(rep) !== undefined);
+    const timeHead = /split/i.test(timeName) ? 'Split' : /rhythm/i.test(timeName) ? 'Rhythm' : 'Time';
     return (
       <SheetPage eyebrow={eyebrow} title="Results" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
         <View style={styles.wrap}>
+          <SessionResultCard goal={goal} hits={hits} stats={stats} />
+          <WorkOnCard empty="Every rep was clean. Push the pace until mistakes show." hits={hits} mistakes={mistakes} />
           <Card style={styles.card}>
-            <Text style={styles.summaryLine}>{plural(reps.length)} · {clean} clean ({Math.round((clean / Math.max(1, reps.length)) * 100)}%)</Text>
+            <Text style={styles.title}>Reps</Text>
             <View>
-              {reps.map((rep, index) => (
-                <View key={index} style={[styles.repRow, index > 0 && styles.repRowDivider]}>
-                  <Text style={[styles.repLine, styles.flexOne]}>{index + 1}. {repSummary(rep)}</Text>
-                  <Pressable accessibilityRole="button" hitSlop={8} onPress={() => edit(index)}><Text style={styles.editLink}>Edit</Text></Pressable>
-                </View>
-              ))}
+              <View style={styles.tableRow}>
+                <Text style={[styles.tableHead, styles.repNumber]}>#</Text>
+                <Text style={[styles.tableHead, styles.callCell]}>Call</Text>
+                {showHits ? <Text style={[styles.tableHead, styles.numberCell]}>Hits</Text> : null}
+                {showGroup ? <Text style={[styles.tableHead, styles.numberCell]}>Group</Text> : null}
+                {seconds.length ? <Text style={[styles.tableHead, styles.numberCell]}>{timeHead}</Text> : null}
+                <View style={styles.rowChevron} />
+              </View>
+              {reps.map((rep, index) => {
+                const width = groupOf(rep);
+                const mistakeNames = rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ');
+                return (
+                  <Pressable accessibilityLabel={`Change rep ${index + 1}`} accessibilityRole="button" key={index} onPress={() => edit(index)} style={({ pressed }) => [styles.tableRow, styles.tableLine, pressed && styles.pressed]}>
+                    <Text style={[styles.tableCell, styles.repNumber]}>{index + 1}</Text>
+                    <View style={styles.callCell}>
+                      <Text style={styles.tableCell}>{repIsClean(rep) ? 'Clean' : 'Not clean'}</Text>
+                      {mistakeNames ? <Text style={styles.callNote}>{mistakeNames}</Text> : null}
+                    </View>
+                    {showHits ? <Text style={[styles.tableCell, styles.numberCell]}>{zonesOf(rep) || '–'}</Text> : null}
+                    {showGroup ? <Text style={[styles.tableCell, styles.numberCell]}>{width === undefined ? '–' : `${inches(width)} in`}</Text> : null}
+                    {seconds.length ? <Text style={[styles.tableCell, styles.numberCell]}>{rep.seconds ? `${rep.seconds.toFixed(2)} s` : '–'}</Text> : null}
+                    <Ionicons color={colors.accent} name="chevron-forward" size={16} style={styles.rowChevron} />
+                  </Pressable>
+                );
+              })}
             </View>
-          </Card>
-          <HitPatternTrend current drill={drill} sessions={[current]} />
-          <Card style={styles.card}>
-            <Text style={styles.title}>Coaching</Text>
-            {counts.map(({ fault, count }) => (
-              <View key={fault.id} style={styles.coachItem}>
-                <Text style={styles.heading}>{fault.label}: {count} of {plural(reps.length)}</Text>
-                {fault.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
-              </View>
-            ))}
-            {unexplained ? (
-              <View style={styles.coachItem}>
-                <Text style={styles.heading}>Not clean, no mistake selected: {unexplained} of {plural(reps.length)}</Text>
-                {unexplainedAdvice(config).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
-              </View>
-            ) : null}
-            {!counts.length && !unexplained ? <Text style={styles.line}>Every rep was clean. Push the pace until mistakes show.</Text> : null}
           </Card>
           <Card style={styles.card}>
             <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
@@ -469,8 +499,17 @@ const styles = StyleSheet.create({
   statusStrong: { color: colors.text, fontWeight: '800' },
   savedKey: { color: colors.success, fontWeight: '800' },
   editLink: { color: colors.accent, fontSize: 13, fontWeight: '800' },
-  repRow: { alignItems: 'center', flexDirection: 'row', gap: 10, paddingVertical: 7 },
-  repRowDivider: { borderTopColor: colors.border, borderTopWidth: 1 },
+  // the Results page's reps table, its styles copied from Hit patterns' table
+  tableRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 6, paddingVertical: 7 },
+  tableLine: { borderTopColor: colors.border, borderTopWidth: 1 },
+  tableHead: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
+  tableCell: { color: colors.text, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '800' },
+  numberCell: { textAlign: 'right', width: 52 },
+  repNumber: { width: 20 },
+  callCell: { flex: 1 },
+  callNote: { color: colors.muted, fontSize: 11, fontWeight: '700', marginTop: 2 },
+  rowChevron: { marginTop: 1, width: 16 },
+  pressed: { opacity: 0.6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 12, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
@@ -479,11 +518,8 @@ const styles = StyleSheet.create({
   resultRow: { flexDirection: 'row', gap: 8 },
   resultChip: { alignItems: 'center', flex: 1, minHeight: 52 },
   resultText: { fontSize: 15 },
-  repList: { gap: 4 },
-  repLine: { color: colors.text, fontSize: 12, lineHeight: 18 },
   summaryLine: { color: colors.text, fontSize: 13, fontWeight: '800', lineHeight: 19 },
   coaching: { borderTopColor: colors.border, borderTopWidth: 1, gap: 3, paddingTop: 10 },
-  coachItem: { gap: 3, marginTop: 4 },
   heading: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 4, textTransform: 'uppercase' },
   line: { color: colors.text, fontSize: 12, lineHeight: 18 },
   barRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },

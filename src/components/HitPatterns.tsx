@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatShortDate, sessionDistance } from '../analytics';
@@ -285,7 +285,7 @@ const percent = (count: number, total: number) => `${count} (${Math.round((100 *
 
 // one set of hits read from the aim point: the groups away from it, the goal ring and the hits outside it. No "On your aim point" row
 // (user, 2026-12-11: 'Remove "on your Aimpoint"'); the picture shows where the hits sit
-function readHits(taps: Tap[], goal?: HitGoal) {
+export function readHits(taps: Tap[], goal?: HitGoal) {
   const read = readFromAim(taps);
   const away = read.groups.filter((group) => !group.onAim);
   return {
@@ -296,12 +296,9 @@ function readHits(taps: Tap[], goal?: HitGoal) {
     directions: away.map((group) => group.direction),
   };
 }
-type HitRead = ReturnType<typeof readHits>;
+export type HitRead = ReturnType<typeof readHits>;
 
-// current: the session on its Results page, not saved yet (user, 2026-12-11: "I feel like a hit pattern target without the previous
-// sessions belongs on this page"): that session alone, without the Dates row and the column heading, which would only repeat today and
-// "Latest"
-export function HitPatternTrend({ drill, sessions, current }: { drill: Drill; sessions: TrainingSession[]; current?: boolean }) {
+export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   const [pickedDistance, setPickedDistance] = useState<string>();
   const [rowWidth, setRowWidth] = useState(0);
@@ -353,7 +350,7 @@ export function HitPatternTrend({ drill, sessions, current }: { drill: Drill; se
   // most hits away from the aim point (the fundamentals, pp. 82, 150); the runs before counted together
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const mostlyAway = (list: HitRead[]) => list.length > 0 && 2 * sum(list.map((set) => set.awayCount)) > sum(list.map((set) => set.taps.length));
-  const fundamentals = current ? (mostlyAway([latest]) ? 'In this session, most' : '') : mostlyAway([latest]) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
+  const fundamentals = mostlyAway([latest]) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
     : mostlyAway([latest]) ? `In your latest ${unit}, most` : mostlyAway(before) ? `In ${beforeName}, most` : '';
   // what the latest run's trends and the runs before's one trend usually mean, each said once, titled with where it showed; how the trends
   // changed is left to the picture (user, 2026-12-10). Low left and high right in the latest run are the grip changing during the string
@@ -387,7 +384,7 @@ export function HitPatternTrend({ drill, sessions, current }: { drill: Drill; se
   const latestTrend = !latest.read.groups.length ? '–' : latest.away.length ? latest.directions.map((direction) => hitLabels[direction]).join('\n') : 'None';
   const beforeValues = (value: string) => (before.length ? [value] : []);
   const rows: { label: string; values: string[] }[] = [
-    ...(current ? [] : [{ label: 'Dates', values: columns.map((column) => dates(column.runs)) }]),
+    { label: 'Dates', values: columns.map((column) => dates(column.runs)) },
     { label: 'Hits', values: [String(latest.taps.length), ...beforeValues(String(Math.round(average(before.map((set) => set.taps.length)))))] },
     ...(ringed ? [{ label: 'Group span', values: [latest.span ? `${inches(latest.span)} in` : '–', ...beforeValues(spans.length ? `${inches(average(spans))} in` : '–')] }] : []),
     ...(goal ? [{ label: 'Outside the goal', values: [
@@ -399,7 +396,7 @@ export function HitPatternTrend({ drill, sessions, current }: { drill: Drill; se
   ];
 
   return (
-    <Card style={[styles.card, current && styles.cardInPage]}>
+    <Card style={styles.card}>
       <Text style={styles.title}>Hit patterns</Text>
       {distances.length > 1 ? <Dropdown compact label="Distance" value={distance!} options={distances} onChange={setPickedDistance} /> : null}
       {/* both sets: the card's full width, so overlapping rings stay apart; one run: the whole target at 230 px */}
@@ -408,7 +405,7 @@ export function HitPatternTrend({ drill, sessions, current }: { drill: Drill; se
       </View>
       <View>
         {/* each column's color key beside its name, as Your progress's table keys its lines */}
-        {current ? null : <View style={styles.tableRow}>
+        <View style={styles.tableRow}>
           <Text style={[styles.tableHead, styles.tableName]}> </Text>
           {columns.map((column) => (
             <View key={column.name} style={styles.tableKeyCell}>
@@ -416,7 +413,7 @@ export function HitPatternTrend({ drill, sessions, current }: { drill: Drill; se
               <Text style={styles.tableHeadText}>{column.name}</Text>
             </View>
           ))}
-        </View>}
+        </View>
         {rows.map((row) => (
           <View key={row.label} style={[styles.tableRow, styles.tableLine]}>
             <Text style={[styles.tableLabel, styles.tableName]}>{row.label}</Text>
@@ -433,17 +430,7 @@ export function HitPatternTrend({ drill, sessions, current }: { drill: Drill; se
             const reading = bookReading(direction, hand);
             const title = directions.length > 1 || before.length ? `${hitLabels[direction]}${whereOf((set) => set.directions.includes(direction))}` : undefined;
             if (reading) return <TrendAdvice key={direction} reading={reading} title={title} />;
-            const advice = hitAdvice(direction, hand);
-            return (
-              <View key={direction} style={styles.adviceBlock}>
-                {title ? <Text style={styles.adviceTitle}>{title}</Text> : null}
-                <Text style={styles.line}>{otherDirectionNote}</Text>
-                <Text style={styles.heading}>Common causes</Text>
-                {advice.causes.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
-                <Text style={styles.heading}>Try</Text>
-                {advice.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
-              </View>
-            );
+            return <DirectionAdvice direction={direction} hand={hand} key={direction} title={title} />;
           })}
           {!directions.length ? (
             <View style={styles.adviceBlock}>
@@ -456,6 +443,21 @@ export function HitPatternTrend({ drill, sessions, current }: { drill: Drill; se
         </SubSection>
       ) : null}
     </Card>
+  );
+}
+
+// a direction the book gives no reading for: common causes and what to try
+function DirectionAdvice({ direction, hand, title }: { direction: HitDirection; hand: ShootingHand; title?: string }) {
+  const advice = hitAdvice(direction, hand);
+  return (
+    <View style={styles.adviceBlock}>
+      {title ? <Text style={styles.adviceTitle}>{title}</Text> : null}
+      <Text style={styles.line}>{otherDirectionNote}</Text>
+      <Text style={styles.heading}>Common causes</Text>
+      {advice.causes.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+      <Text style={styles.heading}>Try</Text>
+      {advice.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+    </View>
   );
 }
 
@@ -472,6 +474,87 @@ function TrendAdvice({ reading, title }: { reading: BookReading; title?: string 
   );
 }
 
+// The Skills Results page (user, 2026-12-11: "Please spend some time thinking about the format of this page. It seems clunky to me and not
+// well thought out. Maybe reference some other apps for ideas."; "Yes, build it", to design/results-page-proposal.png). Ideas from other
+// apps: MantisX's shot list with session averages and coaching from the shot pattern, archery scoring apps' hit map with the group beside
+// the numbers, Strava's summary numbers first and the details after. It opens on the answer: the session's hits, zoomed in as on the
+// drill page's two-set picture, beside the numbers, each goal under its number (the numbers styled like History's summary strip).
+export type ResultStat = { value: string; label: string; goal?: string };
+const RESULT_PIC_W = 140;
+export function SessionResultCard({ hits, goal, stats }: { hits?: HitRead; goal?: HitGoal; stats: ResultStat[] }) {
+  const picture = hits?.taps.length ? hits : undefined;
+  const statViews = stats.map((stat, index) => (
+    <View key={stat.label} style={[picture ? styles.statItem : styles.statCell, index > 0 && (picture ? styles.statLineTop : styles.statLineLeft)]}>
+      <Text style={[styles.statValue, !picture && styles.centered]}>{stat.value}</Text>
+      <Text style={[styles.statLabel, !picture && styles.centered]}>{stat.label}</Text>
+      {stat.goal ? <Text style={[styles.statGoal, !picture && styles.centered]}>{stat.goal}</Text> : null}
+    </View>
+  ));
+  if (!picture) return <Card style={styles.resultCard}><View style={styles.statRow}>{statViews}</View></Card>;
+  const layer: HitLayer = { taps: picture.taps, groups: picture.read.groups, aims: picture.read.aims, ring: picture.check?.center, color: seriesColors[0]! };
+  return (
+    <Card style={styles.resultCard}>
+      <View style={styles.resultRow}>
+        <RecentHits goal={goal} layers={[layer]} view={viewOf([...picture.taps, ...picture.read.aims])} width={RESULT_PIC_W} />
+        <View style={styles.statColumn}>{statViews}</View>
+      </View>
+      {picture.read.groups.length ? null : <Text style={styles.muted}>Tap at least 3 hits to see your group.</Text>}
+    </Card>
+  );
+}
+
+// "What to work on": one list in place of the Hit patterns card's paragraph and trends tile and the old Coaching card. The trends read
+// from the hits come first (most hits first; low left with high right as one, the grip changing, p. 92), then "Away from your aim
+// point" when most hits are (the fundamentals, pp. 82, 150), then the mistakes picked on the reps, most often first, each the app's
+// fold-out tile with the first one open; the Shooting hand drop-down last, as in the trends tile.
+export type WorkOnItem = { title: string; note: string; lines: string[] };
+export function WorkOnCard({ hits, mistakes, empty }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string }) {
+  const [hand, setHand] = useState<ShootingHand>('Right');
+  useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
+  const chooseHand = (next: ShootingHand) => {
+    setHand(next);
+    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, shootingHand: next }));
+  };
+  const total = hits?.taps.length ?? 0;
+  const directions = hits?.directions ?? [];
+  const inPair = (direction: HitDirection) => gripChanged(directions, hand) && !gripChanged(directions.filter((other) => other !== direction), hand);
+  const pair = directions.filter(inPair);
+  const hitsIn = (list: HitDirection[]) => (hits?.away ?? []).filter((group) => list.includes(group.direction)).reduce((sum, group) => sum + group.hits.length, 0);
+  type Entry = { key: string; title: string; note?: string; body: ReactNode; count: number };
+  const trends: Entry[] = [
+    ...(pair.length ? [{ key: 'pair', title: pair.map((direction) => hitLabels[direction]).join(' and '), count: hitsIn(pair), body: <TrendAdvice reading={gripChangedReading} /> }] : []),
+    ...directions.filter((direction) => !inPair(direction)).map((direction) => {
+      const reading = bookReading(direction, hand);
+      return { key: direction, title: hitLabels[direction], count: hitsIn([direction]), body: reading ? <TrendAdvice reading={reading} /> : <DirectionAdvice direction={direction} hand={hand} /> };
+    }),
+  ].sort((a, b) => b.count - a.count).map((entry) => ({ ...entry, note: `${entry.count} of ${total} hits` }));
+  const fromHits: Entry[] = [
+    ...trends,
+    ...(hits && 2 * hits.awayCount > total ? [{ key: 'away', title: 'Away from your aim point', note: `${hits.awayCount} of ${total} hits`, count: hits.awayCount,
+      body: <Text style={styles.line}>Most of your hits landed away from where you aimed. Work on grip pressure and the trigger finger first; if a tight group keeps landing in the same wrong place, have a friend shoot the gun to check the sights.</Text> }] : []),
+    ...(hits?.read.groups.length && !directions.length ? [{ key: 'none', title: 'No trend in your hits', count: 0,
+      body: <Text style={styles.line}>Your hits are on your aim point. With hits this good, ask whether you could have fired sooner: push the pace until a trend shows.</Text> }] : []),
+  ];
+  const entries: Entry[] = [
+    ...fromHits,
+    ...mistakes.map((item) => ({ key: `mistake-${item.title}`, title: item.title, note: item.note, count: 0, body: item.lines.map((line) => <Text key={line} style={styles.line}>• {line}</Text>) })),
+  ];
+  return (
+    <Card style={styles.resultCard}>
+      <Text style={styles.title}>What to work on</Text>
+      {entries.length ? entries.map((entry, index) => (
+        <SubSection key={entry.key} note={entry.note} startOpen={index === 0} title={entry.title}>{entry.body}</SubSection>
+      )) : <Text style={styles.line}>{empty}</Text>}
+      {directions.length ? (
+        <>
+          <Text style={styles.muted}>{readingNote}</Text>
+          <Dropdown compact label="Shooting hand" value={hand} options={['Right', 'Left']} onChange={(option) => chooseHand(option as ShootingHand)} />
+        </>
+      ) : null}
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   block: { gap: 10 },
   prompt: { color: colors.text, fontSize: 12, lineHeight: 18 },
@@ -483,7 +566,18 @@ const styles = StyleSheet.create({
   buttonRow: { flexDirection: 'row', gap: 8 },
   flexOne: { flex: 1 },
   card: { gap: 10, marginTop: 12 },
-  cardInPage: { marginTop: 0 }, // on the Results page, whose cards are spaced by the page
+  resultCard: { gap: 10 },
+  resultRow: { flexDirection: 'row', gap: 14 },
+  statColumn: { flex: 1, justifyContent: 'space-between' },
+  statRow: { flexDirection: 'row' },
+  statItem: { paddingVertical: 4 },
+  statCell: { flex: 1, paddingHorizontal: 4 },
+  statLineTop: { borderTopColor: colors.border, borderTopWidth: 1 },
+  statLineLeft: { borderLeftColor: colors.border, borderLeftWidth: 1 },
+  statValue: { color: colors.text, fontSize: 21, fontWeight: '900' },
+  statLabel: { color: colors.muted, fontSize: 11, marginTop: 1 },
+  statGoal: { color: colors.text, fontSize: 11, fontWeight: '800', marginTop: 1 },
+  centered: { textAlign: 'center' },
   title: { color: colors.text, fontSize: 18, fontWeight: '900' },
   muted: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   summary: { color: colors.text, fontSize: 13, fontWeight: '800', lineHeight: 19 },

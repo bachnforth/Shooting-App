@@ -38,9 +38,10 @@
   shortened", `design/doubles-split-goal-proposal.png`); published in v451 ("Yes"). Book wording quoted beside every line and "Is
   Doubles approved as it is now?" asked; the user answered with a Results page screenshot asking for this session's Hit patterns
   target there: built on the branch, NOT published (log 2026-12-11 "Skills Results page", `design/results-hit-patterns-proposal.png`).
-  The user then called the page "clunky" and asked for a rethink with other apps for ideas: redesign proposed, not built (log
-  2026-12-11 "Skills Results page redesign proposed", `design/results-page-proposal.png`). **Next: the user's answer on the
-  redesign; then publish, then ask again whether Doubles is approved.**
+  The user then called the page "clunky" and asked for a rethink with other apps for ideas: redesign proposed (log
+  2026-12-11 "Skills Results page redesign proposed", `design/results-page-proposal.png`); the user said "Yes, build it" and it is
+  built on the branch, not published (log 2026-12-11 "Skills Results page redesign built", `design/results-page-built.png`).
+  **Next: the user's answer on publishing it; then ask again whether Doubles is approved.**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the

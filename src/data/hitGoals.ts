@@ -15,7 +15,8 @@
 import { Tap, zoneOf } from './uspsaTarget';
 
 // group: every hit inside a circle this many cm across, round the group's middle; all-a: every hit in the A zone
-export type HitGoal = { kind: 'group'; cm: number; words: string; ring: string } | { kind: 'all-a'; words: string };
+// short: the goal as the Skills Results page puts it under its number (under the group size, or under the hits outside an all-A goal)
+export type HitGoal = { kind: 'group'; cm: number; words: string; ring: string; short: string } | { kind: 'all-a'; words: string; short: string };
 
 // the distances these drills offer, in the order of the book's standards tables
 export const hitGoalDistances = ['7 yd', '10 yd', '15 yd', '25 yd'];
@@ -24,10 +25,10 @@ const goalDrills = ['skill-practical-accuracy', 'skill-doubles', 'skill-group-sh
 const FIST_CM = 10.16; // a fist, about 4 inches across
 const HAND_CM = 17.78; // an open hand print, about 7 inches across
 const goals: Record<string, HitGoal> = {
-  '7 yd': { kind: 'group', cm: FIST_CM, words: 'a group about the size of a fist (4 in across)', ring: 'a fist, 4 in across' },
-  '10 yd': { kind: 'group', cm: HAND_CM, words: 'a group about the size of an open hand print (about 7 in across)', ring: 'an open hand print, about 7 in across' },
-  '15 yd': { kind: 'all-a', words: 'every hit in the A zone' },
-  '25 yd': { kind: 'all-a', words: 'every hit in the A zone' },
+  '7 yd': { kind: 'group', cm: FIST_CM, words: 'a group about the size of a fist (4 in across)', ring: 'a fist, 4 in across', short: 'goal: 4 in' },
+  '10 yd': { kind: 'group', cm: HAND_CM, words: 'a group about the size of an open hand print (about 7 in across)', ring: 'an open hand print, about 7 in across', short: 'goal: about 7 in' },
+  '15 yd': { kind: 'all-a', words: 'every hit in the A zone', short: 'goal: every hit an A' },
+  '25 yd': { kind: 'all-a', words: 'every hit in the A zone', short: 'goal: every hit an A' },
 };
 
 export function hitGoalFor(drillId: string, distance?: string): HitGoal | undefined {
