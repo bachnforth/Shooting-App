@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatShortDate, sessionDistance } from '../analytics';
-import { inches, readFromAim } from '../data/hitGroups';
+import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, gripChanged, gripChangedReading, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { bodyAim, countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
@@ -210,8 +210,9 @@ function viewOf(points: Tap[]): ZoomArea {
   };
 }
 
-// one set of hits on the picture: the latest run, or the runs before it
-type HitLayer = { taps: Tap[]; read: ReturnType<typeof readFromAim>; ring?: Tap; color: string; faded?: boolean };
+// one set of hits on the picture: the latest run with its ovals and ring, or the runs before it as dots only (each was read on its own,
+// so their rings and ovals sit in as many places; user, 2026-12-11: "Yes", to dropping them)
+type HitLayer = { taps: Tap[]; groups: AimGroup[]; aims: Tap[]; ring?: Tap; color: string; faded?: boolean };
 function RecentHits({ layers, goal, width = RECENT_W, view }: { layers: HitLayer[]; goal?: HitGoal; width?: number; view?: ZoomArea }) {
   const edge = view ? 0 : 12; // px of green round the whole target, where misses show; a zoomed view has its own
   const scale = view ? width / view.w : width / targetZones.width;
@@ -222,14 +223,14 @@ function RecentHits({ layers, goal, width = RECENT_W, view }: { layers: HitLayer
   const px = (tap: Tap) => ({ x: (tap.x - area.x) * scale, y: (tap.y - area.y) * scale });
   const inside = (value: number, size: number) => Math.max(dot / 2 + 1, Math.min(size - dot / 2 - 1, value)); // a miss off the picture sits at its edge
   // an aim other than the body's A zone (the head's), each drawn once
-  const aims = [...new Map(layers.flatMap((layer) => layer.read.aims).filter((aim) => aim.x !== bodyAim.x || aim.y !== bodyAim.y).map((aim) => [`${aim.x},${aim.y}`, aim])).values()];
+  const aims = [...new Map(layers.flatMap((layer) => layer.aims).filter((aim) => aim.x !== bodyAim.x || aim.y !== bodyAim.y).map((aim) => [`${aim.x},${aim.y}`, aim])).values()];
   return (
     <View style={[styles.recentFrame, { height: frameH, width: frameW }]}>
       <Image source={tapTarget} style={{ height: targetZones.height * scale, left: -area.x * scale, position: 'absolute', top: -area.y * scale, width: targetZones.width * scale }} />
       {layers.map((layer, number) => (
         <Fragment key={number}>
           {layer.ring && goal?.kind === 'group' ? <Ring color={layer.color} rx={(goal.cm / 2) * scale} ry={(goal.cm / 2) * scale} x={px(layer.ring).x} y={px(layer.ring).y} /> : null}
-          {layer.read.groups.filter((group) => !group.onAim).map((group, index) => (
+          {layer.groups.filter((group) => !group.onAim).map((group, index) => (
             <Ring color={layer.color} dashed degrees={group.degrees} key={index} rx={Math.max(5, group.along * scale)} ry={Math.max(5, group.across * scale)} x={px(group.center).x} y={px(group.center).y} />
           ))}
         </Fragment>
@@ -322,41 +323,67 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const goal = distance && distance !== NOT_RECORDED ? hitGoalFor(drill.id, distance) : undefined;
   const ringed = goal?.kind === 'group' ? goal : undefined;
   const latest = readHits(latestRun.tapHits!, goal);
-  const before = beforeRuns.length ? readHits(beforeRuns.flatMap((session) => session.tapHits!), goal) : undefined;
-  const sets = before ? [latest, before] : [latest];
+  // The runs before it, each read on its own and then averaged, as Your progress's "Last 5 avg" column (user, 2026-12-11: "Yes", to
+  // reading them run by run; pooled into one set, runs grouped in different places blurred into one cloud round the aim point that read
+  // as no trend, one goal ring could not hold their groups, and the span only grew with every run added)
+  const before = beforeRuns.map((session) => readHits(session.tapHits!, goal));
+  const sets = [latest, ...before];
   const unit = drill.scoring === 'Reps' ? 'session' : 'run';
-  const beforeName = beforeRuns.length === 1 ? `the ${unit} before it` : `the ${beforeRuns.length} before it`;
-  const beforeHead = `${beforeRuns.length} before`;
+  const beforeName = before.length === 1 ? `the ${unit} before it` : `the ${before.length} before it`;
+  const beforeHead = before.length === 1 ? '1 before' : `${before.length} before avg`;
   const dates = (list: TrainingSession[]) => {
     const first = formatShortDate(list[0]!.completedAt); const last = formatShortDate(list[list.length - 1]!.completedAt);
     return first === last ? first : `${first} – ${last}`;
   };
   const anyGroups = sets.some((set) => set.read.groups.length);
   const strays = sets.some((set) => set.read.flyers.length);
-  // a trend in both sets, for the advice titles; how the trends changed is left to the two pictures (user, 2026-12-10)
-  const shared = before ? latest.directions.filter((direction) => before.directions.includes(direction)) : [];
-  // most hits away from the aim point (the fundamentals, pp. 82, 150)
-  const mostlyAway = (set?: HitRead) => Boolean(set && 2 * set.awayCount > set.taps.length);
-  const fundamentals = mostlyAway(latest) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
-    : mostlyAway(latest) ? `In your latest ${unit}, most` : mostlyAway(before) ? `In ${beforeName}, most` : '';
-  // what every direction in either set usually means, each said once
+  const beforeDirections = [...new Set(before.flatMap((set) => set.directions))];
+  // most hits away from the aim point (the fundamentals, pp. 82, 150); the runs before counted together
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const mostlyAway = (list: HitRead[]) => list.length > 0 && 2 * sum(list.map((set) => set.awayCount)) > sum(list.map((set) => set.taps.length));
+  const fundamentals = mostlyAway([latest]) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
+    : mostlyAway([latest]) ? `In your latest ${unit}, most` : mostlyAway(before) ? `In ${beforeName}, most` : '';
+  // what every direction in any run usually means, each said once, titled with where it showed; how the trends changed is left to the
+  // picture (user, 2026-12-10). Low left and high right in one run are the grip changing during the string (p. 92): one reading for the
+  // pair, and either direction has its own only where it showed without the other (runs read one by one, user, 2026-12-11)
+  type Direction = HitRead['directions'][number];
   const directions = [...new Set(sets.flatMap((set) => set.directions))];
-  const together = gripChanged(directions, hand);
-  const where = (direction: HitRead['directions'][number]) => !before ? '' : shared.includes(direction) ? ` (latest and ${beforeHead})` : latest.directions.includes(direction) ? ' (latest)' : ` (${beforeHead})`;
+  const whereOf = (has: (set: HitRead) => boolean) => !before.length ? '' : has(latest) && before.some(has) ? ` (latest and ${before.length} before)` : has(latest) ? ' (latest)' : ` (${before.length} before)`;
+  const pairIn = (set: HitRead) => gripChanged(set.directions, hand);
+  const inPair = (set: HitRead, direction: Direction) => pairIn(set) && !gripChanged(set.directions.filter((other) => other !== direction), hand);
+  const pair = directions.filter((direction) => sets.some((set) => inPair(set, direction)));
+  const alone = directions.filter((direction) => sets.some((set) => set.directions.includes(direction) && !inPair(set, direction)));
   // the latest in the first chart color, the runs before it in the second (Your progress's line colors); with both, zoomed in round every hit
-  const columns = [{ name: 'Latest', color: seriesColors[0]!, runs: [latestRun] }, ...(before ? [{ name: beforeHead, color: seriesColors[1]!, runs: beforeRuns }] : [])];
+  const columns = [{ name: 'Latest', color: seriesColors[0]!, runs: [latestRun] }, ...(before.length ? [{ name: beforeHead, color: seriesColors[1]!, runs: beforeRuns }] : [])];
+  const beforeTaps = before.flatMap((set) => set.taps);
+  const beforeAims = before.flatMap((set) => set.read.aims);
   const layers: HitLayer[] = [
-    ...(before ? [{ taps: before.taps, read: before.read, ring: before.check?.center, color: columns[1]!.color, faded: true }] : []),
-    { taps: latest.taps, read: latest.read, ring: latest.check?.center, color: columns[0]!.color },
+    ...(before.length ? [{ taps: beforeTaps, groups: [], aims: beforeAims, color: columns[1]!.color, faded: true }] : []),
+    { taps: latest.taps, groups: latest.read.groups, aims: latest.read.aims, ring: latest.check?.center, color: columns[0]!.color },
   ];
-  const view = before ? viewOf([...latest.taps, ...before.taps, ...latest.read.aims, ...before.read.aims]) : undefined;
+  const view = before.length ? viewOf([...latest.taps, ...beforeTaps, ...latest.read.aims, ...beforeAims]) : undefined;
+  // the runs before: the average per run (whole numbers, as Your progress rounds its points), the share of all their hits, and each
+  // trend with how many of them showed it ("×2": in 2 of them; "2 of 3" did not fit the column); trends one to a line, so none breaks across two
+  const average = (values: number[]) => sum(values) / values.length;
+  const read = before.filter((set) => set.read.groups.length);
+  const spans = before.flatMap((set) => (set.span ? [set.span] : []));
+  const checked = before.filter((set) => set.check);
+  const outside = (list: HitRead[]) => sum(list.map((set) => set.check!.outside.length));
+  const trendCount = (direction: HitRead['directions'][number]) => before.filter((set) => set.directions.includes(direction)).length;
+  const beforeTrend = !read.length ? '–' : !beforeDirections.length ? 'None'
+    : [...beforeDirections].sort((a, b) => trendCount(b) - trendCount(a)).map((direction) => `${hitLabels[direction]}${trendCount(direction) > 1 ? ` ×${trendCount(direction)}` : ''}`).join('\n');
+  const latestTrend = !latest.read.groups.length ? '–' : latest.away.length ? latest.directions.map((direction) => hitLabels[direction]).join('\n') : 'None';
+  const beforeValues = (value: string) => (before.length ? [value] : []);
   const rows: { label: string; values: string[] }[] = [
     { label: 'Dates', values: columns.map((column) => dates(column.runs)) },
-    { label: 'Hits', values: sets.map((set) => String(set.taps.length)) },
-    ...(ringed ? [{ label: 'Group span', values: sets.map((set) => (set.span ? `${inches(set.span)} in` : '–')) }] : []),
-    ...(goal ? [{ label: 'Outside the goal', values: sets.map((set) => (set.check ? percent(set.check.outside.length, set.taps.length) : '–')) }] : []),
-    { label: 'Trend', values: sets.map((set) => (!set.read.groups.length ? '–' : set.away.length ? set.directions.map((direction) => hitLabels[direction]).join(', ') : 'None')) },
-    ...(strays ? [{ label: 'Strays', values: sets.map((set) => String(set.read.flyers.length)) }] : []),
+    { label: 'Hits', values: [String(latest.taps.length), ...beforeValues(String(Math.round(average(before.map((set) => set.taps.length)))))] },
+    ...(ringed ? [{ label: 'Group span', values: [latest.span ? `${inches(latest.span)} in` : '–', ...beforeValues(spans.length ? `${inches(average(spans))} in` : '–')] }] : []),
+    ...(goal ? [{ label: 'Outside the goal', values: [
+      latest.check ? percent(latest.check.outside.length, latest.taps.length) : '–',
+      ...beforeValues(checked.length ? `${Math.round(outside(checked) / checked.length)} (${Math.round((100 * outside(checked)) / sum(checked.map((set) => set.taps.length)))}%)` : '–'),
+    ] }] : []),
+    { label: 'Trend', values: [latestTrend, ...beforeValues(beforeTrend)] },
+    ...(strays ? [{ label: 'Strays', values: [String(latest.read.flyers.length), ...beforeValues(String(Math.round(average(before.map((set) => set.read.flyers.length)))))] }] : []),
   ];
 
   return (
@@ -365,7 +392,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
       {distances.length > 1 ? <Dropdown compact label="Distance" value={distance!} options={distances} onChange={setPickedDistance} /> : null}
       {/* both sets: the card's full width, so overlapping rings stay apart; one run: the whole target at 230 px */}
       <View onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}>
-        {before && !rowWidth ? null : <RecentHits goal={goal} layers={layers} view={view} width={before ? rowWidth : RECENT_W} />}
+        {before.length && !rowWidth ? null : <RecentHits goal={goal} layers={layers} view={view} width={before.length ? rowWidth : RECENT_W} />}
       </View>
       <View>
         {/* each column's color key beside its name, as Your progress's table keys its lines */}
@@ -389,10 +416,10 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
       {anyGroups ? null : <Text style={styles.muted}>Tap at least 3 hits to see your group.</Text>}
       {anyGroups ? (
         <SubSection title="View hit pattern trends" note={directions.length ? directions.map((direction) => hitLabels[direction]).join(', ') : 'No trend'}>
-          {together ? <TrendAdvice reading={gripChangedReading} title={directions.map((direction) => hitLabels[direction]).join(' and ')} /> : null}
-          {!together ? directions.map((direction) => {
+          {pair.length ? <TrendAdvice reading={gripChangedReading} title={`${pair.map((direction) => hitLabels[direction]).join(' and ')}${whereOf(pairIn)}`} /> : null}
+          {alone.map((direction) => {
             const reading = bookReading(direction, hand);
-            const title = directions.length > 1 || before ? `${hitLabels[direction]}${where(direction)}` : undefined;
+            const title = directions.length > 1 || before.length ? `${hitLabels[direction]}${whereOf((set) => set.directions.includes(direction))}` : undefined;
             if (reading) return <TrendAdvice key={direction} reading={reading} title={title} />;
             const advice = hitAdvice(direction, hand);
             return (
@@ -405,7 +432,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
                 {advice.tryThis.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
               </View>
             );
-          }) : null}
+          })}
           {!directions.length ? (
             <View style={styles.adviceBlock}>
               <Text style={styles.summary}>Your hits are on your aim point.</Text>

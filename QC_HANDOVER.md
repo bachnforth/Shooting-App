@@ -31,7 +31,8 @@
   correction proposed"; the branch is ahead of `main` and v449 by it). The user then asked to remove the table's "On your aim point" row: done
   on the branch too, NOT published (log 2026-12-11, `design/hit-patterns-no-aim-row-proposal.png`). The user then logged simulation
   sessions and asked for problems: the "N before" column reads the earlier sessions pooled as one (log 2026-12-11 "before column pooled");
-  a per-session fix was suggested, NOT built. **Next: the user's answer on building that fix, on publishing all three, then on
+  the user said "Yes" to reading them run by run; built on the branch, NOT published (log 2026-12-11 "read run by run",
+  `design/hit-patterns-before-by-run-proposal.png`). **Next: the user's answer on publishing all three Hit patterns changes, then on
   approving Practical Accuracy (book wording quoted beside ours: SKILL.md "Book wording beside ours").**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
