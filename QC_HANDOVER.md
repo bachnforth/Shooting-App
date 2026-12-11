@@ -1,14 +1,14 @@
-# QC handover: everything still open (2026-12-11, live copy v450, 107 approved)
+# QC handover: everything still open (2026-12-11, live copy v451, 107 approved)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch
-> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v450). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
+> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v451). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
 > "Where we stopped"), then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 450). First, present Doubles (the next Skills
-> entry), quoting the book's wording beside the app's, and ask whether it is approved.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 451). First, quote the book's wording beside every line of
+> Doubles (the next Skills entry) and ask whether it is approved.
 
-## Where we stopped (2026-12-11, live copy v450)
+## Where we stopped (2026-12-11, live copy v451)
 
 - **Last item: Trigger Control at Speed (Skills), approved 2026-12-10.** Since 2026-12-08: its drawing removed (one target); the Distance drop-down and hit
   goals added; "A slower shot fails the rep." removed; description now "Train how to break shots aggressively without disrupting your
@@ -34,9 +34,9 @@
   2026-12-11 "read run by run", `design/hit-patterns-before-by-run-proposal.png`), then asked for one overall trend for the runs before,
   the most recurring (log 2026-12-11 "one overall trend"). All of it published in v450 and the phone app ("Yes, publish it"; log
   2026-12-11 "v450"). Practical Accuracy approved 2026-12-11 ("Yes"; 107 approved). Doubles presented; its description
-  shortened and the 0.25 s split goal moved to the New session page's goal line at 7 yd, on the branch, NOT published (log
-  2026-12-11 "Doubles description shortened", `design/doubles-split-goal-proposal.png`). **Next: ask to publish it, then quote the
-  book's wording beside every line of Doubles (SKILL.md "Book wording beside ours") and ask whether it is approved.**
+  shortened and the 0.25 s split goal moved to the New session page's goal line at 7 yd (log 2026-12-11 "Doubles description
+  shortened", `design/doubles-split-goal-proposal.png`); published in v451 ("Yes"). **Next: quote the book's wording beside every
+  line of Doubles (SKILL.md "Book wording beside ours") and ask whether it is approved.**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the
@@ -70,8 +70,8 @@ Earlier chats kept a copy of the live files in their scratchpad (a temporary fol
 2. Check the change: serve `<scratchpad>/dist` with `python3 -m http.server 8765` and drive it with Playwright at 390 x 844
    (Train > section > entry; close a sheet with `[aria-label="Close"]`; use `.last()` for buttons inside an open sheet). Send the user
    a phone-sized screenshot.
-3. `list_files` on the artifact gives the live version id and the old bundle's path (at v450:
-   `appjs/static/js/web/index-f5212676b5292050714c894d22c949dd.js`).
+3. `list_files` on the artifact gives the live version id and the old bundle's path (at v451:
+   `appjs/static/js/web/index-0b7d687abf234817573d07f65ed32946.js`).
 4. Copy the new `<scratchpad>/dist/_expo/static/js/web/index-*.js` to `<scratchpad>/live/appjs/static/js/web/` and run
    `sed -i 's#"/assets/#"assets/#g'` on it. Write `<scratchpad>/live/index.html` with exactly these four lines (new bundle name):
    `<title>Chuting Depot</title>`,
