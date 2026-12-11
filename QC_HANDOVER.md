@@ -1,12 +1,12 @@
-# QC handover: everything still open (2026-12-11, live copy v450, 106 approved)
+# QC handover: everything still open (2026-12-11, live copy v450, 107 approved)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch
 > `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v450). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
 > "Where we stopped"), then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 450). First, ask me whether Practical Accuracy (the next Skills
-> entry) is approved, quoting the book's wording beside the app's.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 450). First, present Doubles (the next Skills
+> entry), quoting the book's wording beside the app's, and ask whether it is approved.
 
 ## Where we stopped (2026-12-11, live copy v450)
 
@@ -33,14 +33,14 @@
   read the earlier sessions pooled as one (log 2026-12-11 "before column pooled"); the user said "Yes" to reading them run by run (log
   2026-12-11 "read run by run", `design/hit-patterns-before-by-run-proposal.png`), then asked for one overall trend for the runs before,
   the most recurring (log 2026-12-11 "one overall trend"). All of it published in v450 and the phone app ("Yes, publish it"; log
-  2026-12-11 "v450"). **Next: ask whether Practical Accuracy is approved (book wording quoted beside ours: SKILL.md "Book wording
-  beside ours").**
+  2026-12-11 "v450"). Practical Accuracy approved 2026-12-11 ("Yes"; 107 approved). **Next: present Doubles (book wording
+  quoted beside ours: SKILL.md "Book wording beside ours").**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the
      card says how many hits land outside it and where. `src/data/hitGoals.ts`; log 2026-12-08 "Hit goals reworked" and 2026-12-09
      "10 yd hit goal changed to an open hand print".
-  2. Practical Accuracy and Doubles descriptions end "Push the pace to the point of failure, so you can see where your shooting
+  2. Doubles description ends (Practical Accuracy's was approved with its page 2026-12-11) "Push the pace to the point of failure, so you can see where your shooting
      fundamentals break down."
   3. J3 target picture centred (v438).
   4. Saving and History (v439, v440; the user said "Yes" to each fix): saving any scorecard closes it and shows "Saved to History.";
@@ -51,7 +51,7 @@
 
 ## Still open, in order
 
-1. The rest of section B (Skills), one per reply, in the table's order, starting with Practical Accuracy. Moving Targets: the
+1. The rest of section B (Skills), one per reply, in the table's order, starting with Doubles. Moving Targets: the
    user said to come back to it later.
 2. The four items waiting for approval (above).
 3. Whether to build the 14-string long Man Card (the Word file's "Rifle OWB").
@@ -151,7 +151,7 @@ What to say about each remaining drill (the book's p. 79 / 141 procedure in quot
 Also in review: the classifier **training goal line** on every classifier's Classification card (log 2026-12-06, "Classifier training
 goal added"), and dry Skills' list card now reads "Variable distance" instead of "At home" (log 2026-12-06, "Four set-aside drills").
 
-### B. Skills: 23 in review (Moving Targets and Trigger Control at Speed presented; next after them: Practical Accuracy)
+### B. Skills: 21 in review (Moving Targets presented, come back to it later; next: Doubles)
 
 Common to all, to confirm once: mistake names are ours unless shared (Not target focused, Pushed the gun, Rushed the shots, Not ready
 to move, Over-confirmed, Under-confirmed, Overswing, Shot dragged, Broke shot early, Rough stop, Tense shoulders, Overcorrected the
@@ -161,7 +161,6 @@ book's levels are named "B class" and "Master and Grandmaster".
 | Skill | Pages | Log entry (2026-12-06 unless noted) | Item-specific interpretations |
 |---|---|---|---|
 | Moving Targets *(presented 2026-12-08; user: come back to it later)* | 115-116, 183-184 | "Moving Targets rebuilt", "Level 3 pages 183-184" | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order" |
-| Practical Accuracy | 87-89, 149-152 | "Practical Accuracy rebuilt" (+ its correction) | No drawing (one target); "Too little support-hand pressure"; "Grip pressure or finger placement off" |
 | Doubles | 91-93, 153-155 | "Doubles added" | No start position; category Speed; time box is the slowest split |
 | Sight Tracking | 131, 217 | "Sight Tracking added" | Recoil Control focus; category Accuracy; no round count (Full) |
 | Group Shooting | 81-83, 143-144 | "Group Shooting added" | A rep is one 5-round group; no drawing (one target); "Pressed all at once" |
