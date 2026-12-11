@@ -1,14 +1,14 @@
-# QC handover: everything still open (2026-12-10, live copy v449, 106 approved)
+# QC handover: everything still open (2026-12-11, live copy v450, 106 approved)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch
-> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v449). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
+> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v450). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
 > "Where we stopped"), then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 449). First, ask me whether Practical Accuracy (the next Skills
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 450). First, ask me whether Practical Accuracy (the next Skills
 > entry) is approved, quoting the book's wording beside the app's.
 
-## Where we stopped (2026-12-10, live copy v449)
+## Where we stopped (2026-12-11, live copy v450)
 
 - **Last item: Trigger Control at Speed (Skills), approved 2026-12-10.** Since 2026-12-08: its drawing removed (one target); the Distance drop-down and hit
   goals added; "A slower shot fails the rep." removed; description now "Train how to break shots aggressively without disrupting your
@@ -28,13 +28,13 @@
   The user's next screenshot showed the bar exactly at the bottom. The guided rep logging, the Hit patterns card and then Trigger Control at Speed itself
   were approved (log 2026-12-10; 106 approved). Practical Accuracy presented; its description shortened in v449 (log 2026-12-10). The user then asked whether a 7 yd Practical Accuracy session's Hit
   patterns card "looks right"; a correction to the grouping was built on the branch, NOT published (log 2026-12-10 "Hit patterns
-  correction proposed"; the branch is ahead of `main` and v449 by it). The user then asked to remove the table's "On your aim point" row: done
-  on the branch too, NOT published (log 2026-12-11, `design/hit-patterns-no-aim-row-proposal.png`). The user then logged simulation
-  sessions and asked for problems: the "N before" column reads the earlier sessions pooled as one (log 2026-12-11 "before column pooled");
-  the user said "Yes" to reading them run by run; built on the branch, NOT published (log 2026-12-11 "read run by run",
-  `design/hit-patterns-before-by-run-proposal.png`); then one overall trend for the runs before, the most recurring (log 2026-12-11 "one
-  overall trend"). **Next: the user's answer on publishing all the Hit patterns changes, then on
-  approving Practical Accuracy (book wording quoted beside ours: SKILL.md "Book wording beside ours").**
+  correction proposed"). The user then asked to remove the table's "On your aim point" row (log 2026-12-11,
+  `design/hit-patterns-no-aim-row-proposal.png`). The user then logged simulation sessions and asked for problems: the "N before" column
+  read the earlier sessions pooled as one (log 2026-12-11 "before column pooled"); the user said "Yes" to reading them run by run (log
+  2026-12-11 "read run by run", `design/hit-patterns-before-by-run-proposal.png`), then asked for one overall trend for the runs before,
+  the most recurring (log 2026-12-11 "one overall trend"). All of it published in v450 and the phone app ("Yes, publish it"; log
+  2026-12-11 "v450"). **Next: ask whether Practical Accuracy is approved (book wording quoted beside ours: SKILL.md "Book wording
+  beside ours").**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the
@@ -68,8 +68,8 @@ Earlier chats kept a copy of the live files in their scratchpad (a temporary fol
 2. Check the change: serve `<scratchpad>/dist` with `python3 -m http.server 8765` and drive it with Playwright at 390 x 844
    (Train > section > entry; close a sheet with `[aria-label="Close"]`; use `.last()` for buttons inside an open sheet). Send the user
    a phone-sized screenshot.
-3. `list_files` on the artifact gives the live version id and the old bundle's path (at v449:
-   `appjs/static/js/web/index-4d4d8211b669c9637cf18b16a2457858.js`).
+3. `list_files` on the artifact gives the live version id and the old bundle's path (at v450:
+   `appjs/static/js/web/index-f5212676b5292050714c894d22c949dd.js`).
 4. Copy the new `<scratchpad>/dist/_expo/static/js/web/index-*.js` to `<scratchpad>/live/appjs/static/js/web/` and run
    `sed -i 's#"/assets/#"assets/#g'` on it. Write `<scratchpad>/live/index.html` with exactly these four lines (new bundle name):
    `<title>Chuting Depot</title>`,
