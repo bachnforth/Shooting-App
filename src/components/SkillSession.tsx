@@ -139,6 +139,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
   }, [drill.id]);
 
   const goal = hitGoalFor(drill.id, distance);
+  const timeGoal = config.timeGoal && config.timeGoal.distance === distance ? config.timeGoal.words : undefined;
   const options = faultsFor(config, variant);
   const tapEach = tapMode === EACH_REP && tapTargets.length > 0;
   const timed = Boolean(timedLabel) && times === 'On';
@@ -241,7 +242,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
         <Card style={styles.card}>
           {choosePart ? <Dropdown label="Part" value={variant ?? config.variants![0]!.name} options={config.variants!.map((item) => item.name)} onChange={setVariant} /> : null}
           {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
-          {goal ? <Text style={styles.muted}>Goal at {distance}: {goal.words}.</Text> : null}
+          {goal || timeGoal ? <Text style={styles.muted}>Goal at {distance}: {[goal?.words, timeGoal].filter(Boolean).join(', with ')}.</Text> : null}
           {tapTargets.length ? (
             <>
               <Dropdown label="Tap hits" value={tapMode} options={TAP_MODES} onChange={setTapMode} />

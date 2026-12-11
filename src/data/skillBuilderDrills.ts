@@ -104,7 +104,9 @@ String 2 - Weak hand:
     // New from pp. 91-93 (2026-12-06); Recoil Control (user, 2026-12-05: "Doubles and Bill Drills are perfect for training recoil control").
     // The push-to-failure sentence: the user's addition (2026-12-08), as on Practical Accuracy
     id: 'skill-doubles', name: 'Doubles', category: 'Speed', skillArea: 'Recoil Control',
-    description: 'Refine your grip and marksmanship, and learn predictive shooting. Goal for B class: hold the A zone at 7 yards at a practical pace, with splits under 0.25 seconds. For Master and Grandmaster: hold it while firing as fast as you can press the trigger, and shoot at a predictive pace out to 15 yards. Push the pace to the point of failure, so you can see where your shooting fundamentals break down.',
+    // the book's B class and Master/Grandmaster goals left out, as on Practical Accuracy (user, 2026-12-11: "Yes"); the split goal moved
+    // to the New session page (skillSessions.ts, timeGoal)
+    description: 'Refine your grip and marksmanship, and learn predictive shooting. Push the pace to the point of failure, so you can see where your shooting fundamentals break down.',
     courseOfFire: `String 1:
 1. On the signal, fire 4 pairs at the target, each pair as fast as you can press the trigger.
 2. Let the gun settle completely from recoil before each new pair.
