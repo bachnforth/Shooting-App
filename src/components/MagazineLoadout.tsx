@@ -45,7 +45,9 @@ export function MagazineLoadout({ loadout }: { loadout: NonNullable<Drill['loado
 
 export function CompactMagazineLoadout({ group }: { group: NonNullable<Drill['loadout']>[number] }) {
   return (
-    <View style={styles.compactLoadout}>
+    // One magazine with no note needs only one 70px column, so the steps get the
+    // rest of the card (Eric, 2026-12-12: step 1 wrapped to a lone word).
+    <View style={[styles.compactLoadout, group.magazines.length === 1 && !group.note && styles.compactLoadoutSingle]}>
       <Text style={styles.compactEyebrow}>Loadout</Text>
       <View style={styles.compactRow}>
         {group.magazines.map((item, index) => {
@@ -86,6 +88,7 @@ const styles = StyleSheet.create({
   artworkCrop: { backgroundColor: colors.surface, height: 140, overflow: 'hidden', width: 82 },
   artwork: { height: 140, width: 82 },
   compactLoadout: { alignItems: 'center', borderLeftColor: colors.border, borderLeftWidth: 1, flexShrink: 0, gap: 5, paddingLeft: 10, width: 154 },
+  compactLoadoutSingle: { width: 90 },
   compactEyebrow: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase' },
   compactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center', rowGap: 8 },
   compactItem: { alignItems: 'center', width: 70 },

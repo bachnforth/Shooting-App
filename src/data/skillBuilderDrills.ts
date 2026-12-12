@@ -127,7 +127,7 @@ String 2 - Weak hand:
     id: 'skill-sight-tracking', name: 'Sight Tracking', category: 'Accuracy', skillArea: 'Recoil Control',
     description: 'Learn to watch your sights, and test how your grip changes the way they move.',
     courseOfFire: `String 1:
-1. Point the handgun at a backstop, with no target and no particular spot to aim at.
+1. Point the handgun at a backstop, with no target or aim point.
 2. Fire, watching the sights closely.
 3. Assess how the sights moved.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
