@@ -76,12 +76,12 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - Rule: "A one-target entry says its target in a 'Target:' line at the top of the course of fire (the Man Card Drill and book
     drill wording: 'Target: one USPSA target ...')", everywhere in the app.
   - Fix: copy the book drills' line: "Target: one USPSA target at 7, 10, 15 or 25 yards."
-- [~] **R4. The ten book drills put Distance second on the scorecard.**
+- [x] **R4. The ten book drills put Distance second on the scorecard.** Done (user 2026-12-12: "Yes, make the swap"); Distance now first; v456.
   - One Per Target, Pairs, 4 Aces, Bill Drill, Bill / Reload / Bill, Blake, El Prez, Criss Cross, Strong Hand, Weak Hand: Power
     factor first, Distance second. BAER's form and the Skills set-up page put Distance first.
   - Rule: "Picked with the shared Distance drop-down, first on the form".
   - Fix: swap the two drop-downs on the shared hit-factor scorecard when a drill has distance choices.
-- [ ] **R5. Xray Alpha CQB's drawing is cut off at top and bottom.**
+- [~] **R5. Xray Alpha CQB's drawing is cut off at top and bottom.**
   - `SetupDiagram.tsx` gives `aspectRatio: 1.5`; the file is 1496 x 1051 (1.42). The picture is drawn "cover", so about 5% of its
     height is cropped.
   - Rule: "After regenerating an image, recompute its aspectRatio".

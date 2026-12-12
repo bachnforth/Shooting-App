@@ -785,8 +785,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         </View>
       ) : config.skill ? (
         <View style={styles.dropdownRow}>
-          <Dropdown compact style={styles.flexOne} label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
+          {/* Distance first (app review R4, user 2026-12-12: "Yes, make the swap") */}
           {drill.distanceChoices ? <Dropdown compact style={styles.flexOne} label="Distance" value={distanceText} options={drill.distanceChoices} onChange={setDistanceText} /> : null}
+          <Dropdown compact style={styles.flexOne} label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
         </View>
       ) : null}
       <Text style={styles.scoreModeHint}>{pointsLine}</Text>
