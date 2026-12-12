@@ -70,13 +70,13 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - "Pass/Fail using the source-defined par time for each string" (J3 only).
   - Rule: as R1 ("say where a number came from").
   - Fix: "Pass/Fail: every string within its par time" (Manzano Cold Standards' wording).
-- [~] **R3. The three approved one-target Skills have no "Target:" line.**
+- [x] **R3. The three approved one-target Skills have no "Target:" line.** Done the user's way (2026-12-12: "Instead of the target line, just include a blurb in the description that as proficiency increases at closer ranges the shooter should continue to increase range"): each description ends "Start at 7 yards, and move back as you become proficient at closer ranges, out to 25 yards."; v455. Group Shooting (in review) to get the same.
   - Doubles, Practical Accuracy, Trigger Control at Speed (and Group Shooting, in review): the page never says what target or what
     distance; the distance is chosen on the session's set-up page.
   - Rule: "A one-target entry says its target in a 'Target:' line at the top of the course of fire (the Man Card Drill and book
     drill wording: 'Target: one USPSA target ...')", everywhere in the app.
   - Fix: copy the book drills' line: "Target: one USPSA target at 7, 10, 15 or 25 yards."
-- [ ] **R4. The ten book drills put Distance second on the scorecard.**
+- [~] **R4. The ten book drills put Distance second on the scorecard.**
   - One Per Target, Pairs, 4 Aces, Bill Drill, Bill / Reload / Bill, Blake, El Prez, Criss Cross, Strong Hand, Weak Hand: Power
     factor first, Distance second. BAER's form and the Skills set-up page put Distance first.
   - Rule: "Picked with the shared Distance drop-down, first on the form".

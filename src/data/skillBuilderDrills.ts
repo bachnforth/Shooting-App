@@ -45,7 +45,8 @@ String 2 - Entry:
   {
     // Rebuilt as a session from pp. 85-86 (2026-12-06)
     id: 'skill-trigger-control-speed', name: 'Trigger Control at Speed', category: 'Speed', skillArea: 'Trigger Control',
-    description: 'Train how to break shots aggressively without disrupting your sight picture.',
+    // no Target: line; the description says to move back (app review R3, user 2026-12-12: "Instead of the target line, just include a blurb in the description that as proficiency increases at closer ranges the shooter should continue to increase range")
+    description: 'Train how to break shots aggressively without disrupting your sight picture. Start at 7 yards, and move back as you become proficient at closer ranges, out to 25 yards.',
     courseOfFire: `String 1:
 1. Start with the gun mounted and a perfect sight picture on the target, your trigger finger just off the trigger.
 2. On the signal, fire 1 round in under 0.25 seconds.`,
@@ -90,7 +91,8 @@ String 2 - Weak hand:
     id: 'skill-practical-accuracy', name: 'Practical Accuracy', category: 'Accuracy', skillArea: 'Accuracy',
     // the book's class times and 15-yard goal left out (user, 2026-12-10: "Yes", to dropping them; the class levels are only the book's
     // progression targets, and the New session page shows each distance's goal)
-    description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. Push the pace to the point of failure, so you can see where your shooting fundamentals break down.',
+    // no Target: line; the description says to move back (app review R3, user 2026-12-12: "Instead of the target line, just include a blurb in the description that as proficiency increases at closer ranges the shooter should continue to increase range")
+    description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. Push the pace to the point of failure, so you can see where your shooting fundamentals break down. Start at 7 yards, and move back as you become proficient at closer ranges, out to 25 yards.',
     courseOfFire: `String 1:
 1. Start with the handgun holstered.
 2. On the signal, draw and fire 6 rounds at the center of the A zone.
@@ -106,7 +108,8 @@ String 2 - Weak hand:
     id: 'skill-doubles', name: 'Doubles', category: 'Speed', skillArea: 'Recoil Control',
     // the book's B class and Master/Grandmaster goals left out, as on Practical Accuracy (user, 2026-12-11: "Yes"); the split goal moved
     // to the New session page (skillSessions.ts, timeGoal)
-    description: 'Refine your grip and marksmanship, and learn predictive shooting. Push the pace to the point of failure, so you can see where your shooting fundamentals break down.',
+    // no Target: line; the description says to move back (app review R3, user 2026-12-12: "Instead of the target line, just include a blurb in the description that as proficiency increases at closer ranges the shooter should continue to increase range")
+    description: 'Refine your grip and marksmanship, and learn predictive shooting. Push the pace to the point of failure, so you can see where your shooting fundamentals break down. Start at 7 yards, and move back as you become proficient at closer ranges, out to 25 yards.',
     courseOfFire: `String 1:
 1. On the signal, fire 4 pairs at the target, each pair as fast as you can press the trigger.
 2. Let the gun settle completely from recoil before each new pair.
