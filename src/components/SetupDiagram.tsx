@@ -381,43 +381,36 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'imported-trex-50-pistol': {
     asset: require('../../assets/ui/trex-50-pistol-setup.png'),
     aspectRatio: 1.346,
-    note: 'Three targets spaced 5 meters apart, with firing markers at 5, 10, and 20 meters and a 20-meter lateral boundary.',
   },
   'imported-trex-50-carbine': {
     asset: require('../../assets/ui/trex-50-carbine-setup.png'),
     aspectRatio: 1.5,
-    note: 'Three targets spaced 5 meters apart, with center firing markers at 5 and 10 meters and outer 25-meter paths ending at a 10-meter-wide stick boundary.',
   },
   'imported-trex-carry-pistol': {
     asset: require('../../assets/ui/trex-carry-pistol-setup.png'),
     aspectRatio: 0.686,
     maxWidth: 420,
-    note: 'Two targets spaced 5 yards apart, with center firing markers at 5, 7, 10, and 25 yards and a 15-yard lateral firing line.',
   },
   'imported-trex-scrambler': {
     asset: require('../../assets/ui/trex-scrambler-setup.png'),
     aspectRatio: 1.448,
-    note: 'Three targets spaced 5 meters apart. A and B form the 20-meter rear line; D and C form the 10-meter forward line, creating a 10-by-10-meter movement box.',
   },
   'imported-trex-close-quarters-rifle': {
     asset: require('../../assets/ui/trex-close-quarters-rifle-setup.png'),
     aspectRatio: 1.423,
-    note: 'Four targets across a 10-yard line with the center pair adjacent, center firing markers at 5, 15, and 50 yards, and three-position lateral lines at 10 and 25 yards.',
   },
   'imported-trex-secondary-pistol': {
     asset: require('../../assets/ui/trex-secondary-pistol-setup.png'),
     aspectRatio: 1.25,
-    note: 'Three targets spaced 4 yards apart with a tuxedo target in the center, center firing markers at 5, 7, 15, and 25 yards, and a three-position lateral line at 10 yards.',
+    note: 'The center target is a tuxedo target.', // only what the drawing cannot show; the other assessments have no caption (app review R9, user 2026-12-12: "Yes, fix it")
   },
   'imported-trex-intermediate-carbine': {
     asset: require('../../assets/ui/trex-intermediate-carbine-setup.png'),
     aspectRatio: 1.087,
-    note: 'Four targets arranged in depth at 50, 100, 200, and 300 yards, with a barricade at the firing line and a start marker 5 yards behind it.',
   },
   'imported-xa-cqb': {
     asset: require('../../assets/ui/xray-alpha-cqb-setup-v2.png'),
     aspectRatio: 1.423, // file is 1496 x 1051 (app review R5, user 2026-12-12: "Yes, fix it")
-    note: 'Two scorable IPSC targets with centered firing markers at 7, 10, 20, and 40 meters.',
   },
 };
 

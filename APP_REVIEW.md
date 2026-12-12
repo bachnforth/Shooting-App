@@ -104,7 +104,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
     the tags "Virginia Count · 16 rounds · 80 points" further down the page (checked: all 63 repeat all three facts).
   - Rule: "Never repeat a fact in two places on a page".
   - Fix: the Scoring card shows only its title when folded, like every other Scoring card.
-- [~] **R9. Assessment captions repeat their drawings, and Xray Alpha says "IPSC targets".**
+- [x] **R9. Assessment captions repeat their drawings, and Xray Alpha says "IPSC targets".** Done (user 2026-12-12: "Yes, fix it"); captions removed, Secondary Pistol keeps "The center target is a tuxedo target."; v461.
   - All 8: a caption under the drawing restates the drawn labels ("Three targets spaced 5 meters apart, with firing markers at 5,
     10, and 20 meters and a 20-meter lateral boundary."). Xray Alpha: "Two scorable IPSC targets ..." for USPSA targets.
   - Rules: notes give "ONLY what cannot be read from the setup drawing"; "call it a 'USPSA target'".
@@ -112,7 +112,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
 
 ## 3. Differences
 
-- [ ] **S1. The second magazine has five names.**
+- [~] **S1. The second magazine has five names.**
   - "Magazine 1 / Reload" (26 strings, classifiers); "Magazine 1 / Magazine 2" (19: Standards, book drills, Drills);
     "In gun / Reload" (Candle, Norstar); "Inserted / Reload" (P1T Cold, T1C); "In gun / On belt" (Triple Ten); plus "Rifle mag /
     Pistol mag" on carbine entries.
