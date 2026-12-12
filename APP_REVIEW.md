@@ -66,7 +66,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - Fix: "Training goal: shoot the classifier consistently without penalties, over 60% of the HHF (B class) and then over 85%
     (Master)." One line, no source.
   - Picture: `design/review/R1-classification-card.png`.
-- [ ] **R2. J3's Scoring card says where its par times came from.**
+- [~] **R2. J3's Scoring card says where its par times came from.**
   - "Pass/Fail using the source-defined par time for each string" (J3 only).
   - Rule: as R1 ("say where a number came from").
   - Fix: "Pass/Fail: every string within its par time" (Manzano Cold Standards' wording).
