@@ -168,7 +168,7 @@ Scoring: PERFORMANCE STANDARDS
 
 Scoring: FORMAT
 • Hit factor: total points divided by raw time
-• A = 5, C = 3, D = 1, miss = -10
+• A\u00A0=\u00A05, C\u00A0=\u00A03, D\u00A0=\u00A01, miss\u00A0=\u00A0-10
 • Each target must have 3 rounds; no makeup shots
 • The A\u00A0zone is extended for this drill to include the entire head box
 
@@ -620,17 +620,29 @@ Scoring: LEVELS (final time = raw time + 0.50 seconds for each miss)
   {
     id: 'imported-xa-cqb', name: 'Xray Alpha CQB Assessment', category: 'Movement',
     description: 'A six-string rifle/pistol assessment spanning 7 to 40 meters with movement, positions, transitions, and reloads.',
-    courseOfFire: `String 1 - 40 meters: From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
+    courseOfFire: `String 1 - 40 meters:
+1. From standing, fire 2 rifle rounds per target.
+2. Move to prone and fire 2 rifle rounds per target.
 
-String 2 - 40 to 20 meters: At 40 meters, fire 2 rifle rounds per target from standing. Move to the 20-meter line and fire 2 rifle rounds per target.
+String 2 - 40 to 20 meters:
+1. At 40 meters, fire 2 rifle rounds per target from standing.
+2. Move to the 20-meter line and fire 2 rifle rounds per target.
 
-String 3 - 20 to 10 meters: At 20 meters, fire 2 rifle rounds per target from standing. Move to the 10-meter line and fire 2 rifle rounds per target.
+String 3 - 20 to 10 meters:
+1. At 20 meters, fire 2 rifle rounds per target from standing.
+2. Move to the 10-meter line and fire 2 rifle rounds per target.
 
-String 4 - 10 meters: From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
+String 4 - 10 meters:
+1. From standing, fire 3 rifle rounds per target.
+2. Transition to the pistol and fire 3 pistol rounds per target.
 
-String 5 - 7 meters: Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
+String 5 - 7 meters:
+1. Start standing with an empty rifle aimed through the sights.
+2. On the signal, transition to the pistol and fire 3 pistol rounds per target.
 
-String 6 - 7 meters: Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
+String 6 - 7 meters:
+1. Start standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target.
+2. On the signal, change magazines and fire 3 rifle rounds per target.
 
 Scoring: TARGET TOTALS
 • Each target receives 18 rifle and 6 pistol rounds.
@@ -652,21 +664,47 @@ ASSESSMENT STANDARD
   {
     id: 'imported-trex-50-pistol', name: 'T.REX ARMS 50-Round Pistol COF', category: 'Movement',
     description: 'An eight-string pistol assessment combining head-box accuracy, one-handed shooting, reloads, movement, and target transitions from 5 to 20 meters.',
-    courseOfFire: `String 1 - 5 meters: Compressed ready, standing in front of the left target. Fire 2 rounds to the head box.
+    courseOfFire: `String 1 - 5 meters:
+1. Start at compressed ready, standing in front of the left target.
+2. On the signal, fire 2 rounds to the head box.
 
-String 2 - 5 meters: Start holstered, standing in front of the middle target. Draw and fire 2 rounds to the head box.
+String 2 - 5 meters:
+1. Start holstered, standing in front of the middle target.
+2. On the signal, draw and fire 2 rounds to the head box.
 
-String 3 - 5 meters: Start holstered, standing in front of the right target. Draw and fire 2 rounds to the head box using one hand.
+String 3 - 5 meters:
+1. Start holstered, standing in front of the right target.
+2. On the signal, draw and fire 2 rounds to the head box using one hand.
 
-String 4 - 10 meters: Fire 1 round on the center target, 2 on the left target, 3 on the right target, then 4 on the center target.
+String 4 - 10 meters:
+1. Fire 1 round on the center target.
+2. Fire 2 rounds on the left target.
+3. Fire 3 rounds on the right target.
+4. Fire 4 rounds on the center target.
 
-String 5 - 10 meters: Begin facing uprange. Turn 180 degrees and fire 5 rounds on the left target, perform a slide-lock reload, then fire 5 rounds on the right target.
+String 5 - 10 meters:
+1. Start facing uprange.
+2. On the signal, turn 180 degrees and fire 5 rounds on the left target.
+3. Perform a slide-lock reload.
+4. Fire 5 rounds on the right target.
 
-String 6 - 10 to 20 meters: Fire 2 rounds on the left target, move to the 20-meter position, then fire 2 rounds on the right target.
+String 6 - 10 to 20 meters:
+1. Fire 2 rounds on the left target.
+2. Move to the 20-meter position.
+3. Fire 2 rounds on the right target.
 
-String 7 - 20 to 20 meters: From the left or right position, fire 2 rounds on each target. Move to the opposite position while reloading, then fire 2 more rounds on each target.
+String 7 - 20 to 20 meters:
+1. From the left or right position, fire 2 rounds on each target.
+2. Move to the opposite position while reloading.
+3. Fire 2 more rounds on each target.
 
-String 8 - 20 to 5 meters: Move toward the 5-meter line and fire 4 rounds on each target in any order.`,
+String 8 - 20 to 5 meters:
+1. Move toward the 5-meter line and fire 4 rounds on each target in any order.
+
+Scoring: FORMAT
+• Hit factor: total points divided by the total time of all strings
+• A\u00A0=\u00A05, C\u00A0=\u00A03, D\u00A0=\u00A01, miss\u00A0=\u00A0-10
+• 50 rounds · 250 points`,
     distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-scorecard', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 2 }] },
@@ -682,19 +720,43 @@ String 8 - 20 to 5 meters: Move toward the 5-meter line and fire 4 rounds on eac
   {
     id: 'imported-trex-50-carbine', name: 'T.REX ARMS 50-Round Carbine COF', category: 'Movement',
     description: 'A seven-string carbine assessment combining ready positions, head-box accuracy, reloads, movement, and target transitions from 5 to 25 meters.',
-    courseOfFire: `String 1 - 5 meters: From low ready, standing in front of the center target, fire 1 round to the head box.
+    courseOfFire: `String 1 - 5 meters:
+1. Start at low ready, standing in front of the center target.
+2. On the signal, fire 1 round to the head box.
 
-String 2 - 5 meters: From high ready, standing in front of the center target, fire 1 round to the head box.
+String 2 - 5 meters:
+1. Start at high ready, standing in front of the center target.
+2. On the signal, fire 1 round to the head box.
 
-String 3 - 10 meters: Fire 1 round on the center target, 2 on the left target, 3 on the right target, then 4 on the center target.
+String 3 - 10 meters:
+1. Fire 1 round on the center target.
+2. Fire 2 rounds on the left target.
+3. Fire 3 rounds on the right target.
+4. Fire 4 rounds on the center target.
 
-String 4 - 10 meters: Begin facing uprange. Turn 180 degrees and fire 5 rounds on the left target, perform a bolt-lock reload, then fire 5 rounds on the right target.
+String 4 - 10 meters:
+1. Start facing uprange.
+2. On the signal, turn 180 degrees and fire 5 rounds on the left target.
+3. Perform a bolt-lock reload.
+4. Fire 5 rounds on the right target.
 
-String 5 - 10 to 25 meters: Fire 2 rounds into the left target head box, move to the 25-meter position, then fire 2 rounds into the right target head box.
+String 5 - 10 to 25 meters:
+1. Fire 2 rounds into the left target head box.
+2. Move to the 25-meter position.
+3. Fire 2 rounds into the right target head box.
 
-String 6 - 25 to 25 meters: From the left or right position, fire 2 rounds on each target. Move to the opposite position, then fire 2 more rounds on each target.
+String 6 - 25 to 25 meters:
+1. From the left or right position, fire 2 rounds on each target.
+2. Move to the opposite position.
+3. Fire 2 more rounds on each target.
 
-String 7 - 25 to 5 meters: Move toward the 5-meter line and fire 4 rounds on each target in any order.`,
+String 7 - 25 to 5 meters:
+1. Move toward the 5-meter line and fire 4 rounds on each target in any order.
+
+Scoring: FORMAT
+• Hit factor: total points divided by the total time of all strings
+• A\u00A0=\u00A05, C\u00A0=\u00A03, D\u00A0=\u00A01, miss\u00A0=\u00A0-10
+• 50 rounds · 250 points`,
     distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-scorecard', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 1, firearm: 'Rifle' }] },
@@ -709,19 +771,57 @@ String 7 - 25 to 5 meters: Move toward the 5-meter line and fire 4 rounds on eac
   {
     id: 'imported-trex-carry-pistol', name: 'T.REX ARMS Carry Pistol Assessment', category: 'Movement',
     description: 'A seven-string, 60-round carry-pistol assessment combining bilateral target engagement, one-handed shooting, reloads, turns, and movement from 5 to 25 yards.',
-    courseOfFire: `String 1 - 5 yards: Draw and fire 5 rounds on each target.
+    courseOfFire: `String 1 - 5 yards:
+1. Start holstered.
+2. On the signal, draw and fire 5 rounds on each target.
 
-String 2 - 7 yards: Using the strong hand only, draw and fire 3 rounds to the right target head box, then fire 3 rounds into the left target.
+String 2 - 7 yards:
+1. Start holstered.
+2. On the signal, draw using the strong hand only and fire 3 rounds to the right target head box.
+3. Fire 3 rounds into the left target.
 
-String 3 - 7 yards: Using the support hand only, draw and fire 3 rounds to the left target head box, then fire 3 rounds into the right target.
+String 3 - 7 yards:
+1. Start holstered.
+2. On the signal, draw using the support hand only and fire 3 rounds to the left target head box.
+3. Fire 3 rounds into the right target.
 
-String 4 - 10 yards: Begin facing uprange. On the signal, turn 180 degrees and fire 4 rounds into the left target, perform a slide-lock reload, then fire 4 rounds into the right target.
+String 4 - 10 yards:
+1. Start holstered, facing uprange.
+2. On the signal, turn 180 degrees, draw and fire 4 rounds into the left target.
+3. Perform a slide-lock reload.
+4. Fire 4 rounds into the right target.
 
-String 5 - 15 to 15 yards: Start at the left stick and fire 3 rounds into the left target. Move to the rightmost position and fire 3 rounds into the right target, perform a mandatory reload, fire 3 more rounds into the right target, return to the leftmost position, and fire 3 rounds into the left target.
+String 5 - 15 to 15 yards:
+1. Start holstered at the left stick.
+2. On the signal, draw and fire 3 rounds into the left target.
+3. Move to the rightmost position and fire 3 rounds into the right target.
+4. Perform a mandatory reload and fire 3 more rounds into the right target.
+5. Return to the leftmost position and fire 3 rounds into the left target.
 
-String 6 - 15 to 25 yards: Fire 3 rounds into each target, retreat to the 25-yard line, then fire 2 rounds into each target.
+String 6 - 15 to 25 yards:
+1. Start holstered.
+2. On the signal, draw and fire 3 rounds into each target.
+3. Retreat to the 25-yard line and fire 2 rounds into each target.
 
-String 7 - 25 to 5 yards: Fire 3 rounds into each target, sprint to the 5-yard line, then fire 1 round into each head box.`,
+String 7 - 25 to 5 yards:
+1. Start holstered.
+2. On the signal, draw and fire 3 rounds into each target.
+3. Sprint to the 5-yard line and fire 1 round into each head box.
+
+Scoring: FORMAT
+• Hit factor: total points divided by the total time of all strings
+• A\u00A0=\u00A05, C\u00A0=\u00A03, D\u00A0=\u00A01, miss\u00A0=\u00A0-10, no-shoot\u00A0=\u00A0-20
+• 60 rounds · 300 points
+
+DAY STANDARDS
+• Minuteman: 5.0+ HF
+• Militiaman: 3.0–4.9 HF
+• Prepared Citizen: 1.5–2.9 HF
+
+NIGHT STANDARDS
+• Minuteman: 4.5+ HF
+• Militiaman: 2.5–4.4 HF
+• Prepared Citizen: 1.0–2.4 HF`,
     distanceYards: 0, rounds: 60, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-carry-pistol', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
@@ -736,17 +836,54 @@ String 7 - 25 to 5 yards: Fire 3 rounds into each target, sprint to the 5-yard l
   {
     id: 'imported-trex-close-quarters-rifle', name: 'T.REX ARMS Close Quarters Rifle Assessment', category: 'Movement',
     description: 'A six-string, 60-round rifle assessment combining ready positions, head-box work, a bolt-lock reload, lateral movement, prone and kneeling positions, and advancing fire from 5 to 50 yards.',
-    courseOfFire: `String 1 - 5 yards: From high ready, perform a box drill on the center-left and center-right targets: 2 torso rounds and 1 head-box round on each.
+    courseOfFire: `String 1 - 5 yards:
+1. Start at high ready.
+2. On the signal, perform a box drill on the center-left and center-right targets: 2 torso rounds and 1 head-box round on each.
 
-String 2 - 10 to 10 yards: Begin on the center 10-yard line from low ready. Fire 2 rounds to the center-left head box, move to the left 10-yard position and fire 2 rounds to the far-left torso, move to the right 10-yard position and fire 2 rounds to the far-right torso, then return to center and fire 2 rounds to the center-right head box.
+String 2 - 10 to 10 yards:
+1. Start at low ready on the center 10-yard line.
+2. On the signal, fire 2 rounds to the center-left head box.
+3. Move to the left 10-yard position and fire 2 rounds to the far-left torso.
+4. Move to the right 10-yard position and fire 2 rounds to the far-right torso.
+5. Return to center and fire 2 rounds to the center-right head box.
 
-String 3 - 15 yards: Begin facing uprange from high ready. Turn 180 degrees and fire 3 rounds to the center-left target and 3 to the center-right target, perform a bolt-lock reload, then fire 3 rounds to the far-left target and 3 to the far-right target.
+String 3 - 15 yards:
+1. Start at high ready, facing uprange.
+2. On the signal, turn 180 degrees and fire 3 rounds to the center-left target and 3 to the center-right target.
+3. Perform a bolt-lock reload.
+4. Fire 3 rounds to the far-left target and 3 to the far-right target.
 
-String 4 - 25 to 25 yards: From the left position at low ready, fire 2 rounds to the far-left head box. Move to the right position while firing 2 torso rounds into each center target, then fire 2 rounds to the far-right head box from the right position.
+String 4 - 25 to 25 yards:
+1. Start at low ready in the left position.
+2. On the signal, fire 2 rounds to the far-left head box.
+3. Move to the right position while firing 2 torso rounds into each center target.
+4. From the right position, fire 2 rounds to the far-right head box.
 
-String 5 - 50 to 25 yards: From low ready at 50 yards, fire 2 torso rounds into each outside target, drop prone and fire 2 torso rounds into each center target, sprint to the 25-yard line and fire 2 torso rounds into each outside target, then drop to kneeling and fire 2 torso rounds into each center target.
+String 5 - 50 to 25 yards:
+1. Start at low ready at 50 yards.
+2. On the signal, fire 2 torso rounds into each outside target.
+3. Drop prone and fire 2 torso rounds into each center target.
+4. Sprint to the 25-yard line and fire 2 torso rounds into each outside target.
+5. Drop to kneeling and fire 2 torso rounds into each center target.
 
-String 6 - 25 to 10 yards: From high ready, advance toward the 10-yard line while firing 5 rounds into each outside target.`,
+String 6 - 25 to 10 yards:
+1. Start at high ready.
+2. On the signal, advance toward the 10-yard line while firing 5 rounds into each outside target.
+
+Scoring: FORMAT
+• Hit factor: total points divided by the total time of all strings
+• A\u00A0=\u00A05, C\u00A0=\u00A03, D\u00A0=\u00A01, miss\u00A0=\u00A0-10, no-shoot\u00A0=\u00A0-20
+• 60 rounds · 300 points
+
+DAY STANDARDS
+• Minuteman: 4.0+ HF
+• Militiaman: 2.5–3.9 HF
+• Prepared Citizen: 1.0–2.4 HF
+
+NIGHT STANDARDS
+• Minuteman: 3.5+ HF
+• Militiaman: 2.0–3.4 HF
+• Prepared Citizen: 1.0–1.9 HF`,
     distanceYards: 0, rounds: 60, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-close-quarters-rifle', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }] },
@@ -760,9 +897,31 @@ String 6 - 25 to 10 yards: From high ready, advance toward the 10-yard line whil
   {
     id: 'imported-trex-scrambler', name: 'T.REX ARMS Scrambler Assessment', category: 'Movement',
     description: 'A two-string, 28-round pistol-or-rifle assessment built around continuous movement through four positions and repeated engagements on three targets. No make-up shots are allowed.',
-    courseOfFire: `String 1 - 10 meters: Start at position A and fire 2 rounds into the target directly ahead. Move toward B while firing 2 rounds into the center target. At B, fire 2 rounds into the target directly ahead. Move diagonally to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead. Move across to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead.
+    courseOfFire: `String 1 - 10 meters:
+1. Start at position A.
+2. On the signal, fire 2 rounds into the target directly ahead.
+3. Move toward B while firing 2 rounds into the center target.
+4. At B, fire 2 rounds into the target directly ahead.
+5. Move diagonally to D while firing 2 rounds into the center target.
+6. At D, fire 2 rounds into the target directly ahead.
+7. Move across to C while firing 2 rounds into the center target.
+8. At C, fire 2 rounds into the target directly ahead.
 
-String 2 - 10 meters: Start at position B and fire 2 rounds into the target directly ahead. Move toward A while firing 2 rounds into the center target. At A, fire 2 rounds into the target directly ahead. Move diagonally to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead. Move across to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead.`,
+String 2 - 10 meters:
+1. Start at position B.
+2. On the signal, fire 2 rounds into the target directly ahead.
+3. Move toward A while firing 2 rounds into the center target.
+4. At A, fire 2 rounds into the target directly ahead.
+5. Move diagonally to C while firing 2 rounds into the center target.
+6. At C, fire 2 rounds into the target directly ahead.
+7. Move across to D while firing 2 rounds into the center target.
+8. At D, fire 2 rounds into the target directly ahead.
+
+Scoring: FORMAT
+• Hit factor: total points divided by the total time of all strings
+• A\u00A0=\u00A05, C\u00A0=\u00A03, D\u00A0=\u00A01, miss\u00A0=\u00A0-10
+• 28 rounds · 140 points
+• No make-up shots`,
     distanceYards: 0, rounds: 28, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-scrambler', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Pistol / rifle mag', rounds: 14 }], note: 'Use a magazine appropriate for the firearm selected for this run.' },
@@ -772,19 +931,57 @@ String 2 - 10 meters: Start at position B and fire 2 rounds into the target dire
   {
     id: 'imported-trex-secondary-pistol', name: 'T.REX ARMS Secondary Pistol Assessment', category: 'Movement',
     description: 'A seven-string rifle-to-pistol assessment combining transitions, movement, a pistol reload, box drills, and head-box work from 5 to 25 yards. Source discrepancy: the header declares 50 pistol and 10 rifle rounds, but the seven written strings total 48 pistol and 10 rifle rounds; the app continues to follow the written 58-round course without inventing shots.',
-    courseOfFire: `String 1 - 25 yards: From rifle low ready, fire 2 rounds into the center target, transition to the handgun, then fire 4 rounds into the left target and 4 into the right target.
+    courseOfFire: `String 1 - 25 yards:
+1. Start with the rifle at low ready.
+2. On the signal, fire 2 rounds into the center target.
+3. Transition to the handgun and fire 4 rounds into the left target and 4 into the right target.
 
-String 2 - 25 to 15 yards: From rifle low ready, fire 2 rounds into the center target, sprint to the 15-yard line while transitioning to the handgun, then fire 3 rounds into each outside target.
+String 2 - 25 to 15 yards:
+1. Start with the rifle at low ready.
+2. On the signal, fire 2 rounds into the center target.
+3. Sprint to the 15-yard line while transitioning to the handgun.
+4. Fire 3 rounds into each outside target.
 
-String 3 - 15 to 5 yards: From rifle low ready, fire 2 rounds into the center target, advance toward the 5-yard line while transitioning to the handgun, and fire 3 rounds into each outside target while advancing.
+String 3 - 15 to 5 yards:
+1. Start with the rifle at low ready.
+2. On the signal, fire 2 rounds into the center target.
+3. Advance toward the 5-yard line while transitioning to the handgun, and fire 3 rounds into each outside target while advancing.
 
-String 4 - 10 to 10 yards: From rifle low ready on the center 10-yard line, fire 2 rounds into the center target, transition to the handgun, move to the left position and fire 3 rounds into the left target, then move to the right position and fire 3 rounds into the right target.
+String 4 - 10 to 10 yards:
+1. Start with the rifle at low ready on the center 10-yard line.
+2. On the signal, fire 2 rounds into the center target.
+3. Transition to the handgun, move to the left position and fire 3 rounds into the left target.
+4. Move to the right position and fire 3 rounds into the right target.
 
-String 5 - 7 yards: From rifle low ready, fire 2 rounds into the center target, transition to the handgun, then perform a box drill on the left and right targets: 2 torso rounds and 1 head-box round on each.
+String 5 - 7 yards:
+1. Start with the rifle at low ready.
+2. On the signal, fire 2 rounds into the center target.
+3. Transition to the handgun and perform a box drill on the left and right targets: 2 torso rounds and 1 head-box round on each.
 
-String 6 - 7 yards: With the rifle slung and handgun at compressed ready, fire 6 rounds into the left target, perform a slide-lock reload, then fire 6 rounds into the right target.
+String 6 - 7 yards:
+1. Start with the rifle slung and the handgun at compressed ready.
+2. On the signal, fire 6 rounds into the left target.
+3. Perform a slide-lock reload.
+4. Fire 6 rounds into the right target.
 
-String 7 - 5 yards: With the rifle slung and handgun at compressed ready, fire 2 rounds into the left head box and 2 into the right head box.`,
+String 7 - 5 yards:
+1. Start with the rifle slung and the handgun at compressed ready.
+2. On the signal, fire 2 rounds into the left head box and 2 into the right head box.
+
+Scoring: FORMAT
+• Hit factor: total points divided by the total time of all strings
+• A\u00A0=\u00A05, C\u00A0=\u00A03, D\u00A0=\u00A01, miss\u00A0=\u00A0-10, no-shoot\u00A0=\u00A0-20
+• 58 rounds · 290 points
+
+DAY STANDARDS
+• Minuteman: 5.5+ HF
+• Militiaman: 3.5–5.4 HF
+• Prepared Citizen: 2.0–3.4 HF
+
+NIGHT STANDARDS
+• Minuteman: 5.0+ HF
+• Militiaman: 3.0–4.9 HF
+• Prepared Citizen: 1.5–2.9 HF`,
     distanceYards: 0, rounds: 58, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-secondary-pistol', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 2, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 8 }] },
@@ -799,15 +996,46 @@ String 7 - 5 yards: With the rifle slung and handgun at compressed ready, fire 2
   {
     id: 'imported-trex-intermediate-carbine', name: 'T.REX ARMS Intermediate Carbine Assessment', category: 'Accuracy',
     description: 'A five-string, 40-round carbine assessment testing supported and unsupported positions, reloads, movement, and target transitions from 50 to 300 yards. A barricade is required, and all shooting is performed from the firing line or barricade.',
-    courseOfFire: `String 1 - 50 yards: From high or low ready at the firing line, perform a six-round bill drill on the 50-yard target from standing.
+    courseOfFire: `String 1 - 50 yards:
+1. Start at high or low ready at the firing line.
+2. On the signal, perform a six-round bill drill on the 50-yard target from standing.
 
-String 2 - 100 yards: From high or low ready at the firing line, fire 4 rounds into the 100-yard target from kneeling, reload, drop prone, and fire 2 rounds into the 100-yard head box.
+String 2 - 100 yards:
+1. Start at high or low ready at the firing line.
+2. On the signal, fire 4 rounds into the 100-yard target from kneeling.
+3. Reload and drop prone.
+4. Fire 2 rounds into the 100-yard head box.
 
-String 3 - 200 yards: Begin at the 5-yard start position, sprint to the firing line, and perform a six-round bill drill on the 200-yard target from prone.
+String 3 - 200 yards:
+1. Start at the 5-yard start position.
+2. On the signal, sprint to the firing line.
+3. Perform a six-round bill drill on the 200-yard target from prone.
 
-String 4 - 50 to 200 yards: Begin at the 5-yard start position, move to the barricade, and from supported kneeling fire 2 rounds to the 50-yard torso, 2 to the 100-yard torso, 4 to the 200-yard torso, 2 to the 100-yard torso, and 2 to the 50-yard torso.
+String 4 - 50 to 200 yards:
+1. Start at the 5-yard start position.
+2. On the signal, move to the barricade.
+3. From supported kneeling, fire 2 rounds to the 50-yard torso, 2 to the 100-yard torso, 4 to the 200-yard torso, 2 to the 100-yard torso, and 2 to the 50-yard torso.
 
-String 5 - 300 yards: Begin at the 5-yard start position and move to the firing line next to the barricade. Fire 4 rounds into the 300-yard torso from prone, move to the barricade and fire 2 rounds supported standing, 2 rounds supported kneeling, and 2 rounds supported low kneeling.`,
+String 5 - 300 yards:
+1. Start at the 5-yard start position.
+2. On the signal, move to the firing line next to the barricade.
+3. Fire 4 rounds into the 300-yard torso from prone.
+4. Move to the barricade and fire 2 rounds supported standing, 2 rounds supported kneeling, and 2 rounds supported low kneeling.
+
+Scoring: FORMAT
+• Hit factor: total points divided by the total time of all strings
+• A\u00A0=\u00A010, C\u00A0=\u00A06, D\u00A0=\u00A02, miss\u00A0=\u00A0-10
+• 40 rounds · 400 points
+
+DAY STANDARDS
+• Minuteman: 4.0+ HF
+• Militiaman: 2.5–3.9 HF
+• Prepared Citizen: 1.0–2.4 HF
+
+NIGHT STANDARDS
+• Minuteman: 3.5+ HF
+• Militiaman: 2.0–3.4 HF
+• Prepared Citizen: 1.0–1.9 HF`,
     distanceYards: 0, rounds: 40, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-intermediate-carbine', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }] },

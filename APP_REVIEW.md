@@ -142,9 +142,10 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
 - [x] **S6. "A-zone" or "A zone".** Done (user 2026-12-12: "Yes"); "A zone" as a noun with a non-breaking space, hyphen before a noun, "On the signal"; v467. Standards (J3, P1T, Raven Wing, IBX Pistol) and the Man Card write "the A-zone",
   "C-zone"; classifiers, book drills and Skills write "the A zone". Also Raven Wing's "On the timer's signal" (88 other pages:
   "On the signal"). Recommend "A zone" as a noun (hyphen only before another noun: "A-zone hits"), "On the signal".
-- [~] **S7. Seven T.REX assessments have no Scoring card.** Xray Alpha has one, as does every Standard and Drill; a T.REX page
+- [x] **S7. Seven T.REX assessments have no Scoring card.** Xray Alpha has one, as does every Standard and Drill; a T.REX page
   never says how it is scored. Their strings are also prose, not numbered steps, titled "String 1 - 5m". Recommend a Scoring card
   (hit factor, best hits, penalties from each COF) and numbered steps, copied from Xray Alpha and the Standards.
+  Done v468 (user, 2026-12-12: "Yes, fix it."): Scoring card (hit factor over the total time of all strings, point values, rounds and points, Day/Night standards where T.REX prints them, Scrambler "No make-up shots") on all seven T.REX assessments, from the T.REX scorecards; numbered steps on every string of the seven and Xray Alpha. "String by string" / "End of course" scoring unchanged. Open source question: T.REX's 50-Round spreadsheet gives D hits 0 points; the app keeps D = 1.
 - [ ] **S8. Skills start buttons.** "Start a session" (4 Skills) / "Train Exit", "Train Entry" (Transition Exit / Entry).
   Recommend "Start a session" on each part's card.
 - [ ] **S9. The source credit moves.** Centred under the file buttons on pages with files; left-aligned on pages without
