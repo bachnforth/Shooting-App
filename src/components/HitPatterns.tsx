@@ -4,7 +4,7 @@ import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, Vi
 import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, gripChanged, gripChangedReading, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
-import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
+import { goalRing, groupWidth, HitGoal, hitGoalFor, HOLE_CM } from '../data/hitGoals';
 import { bodyAim, countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
@@ -194,6 +194,10 @@ function Ring({ x, y, rx, ry, degrees = 0, dashed, color = colors.white }: { x: 
 // faded. Zoomed in round every hit across the card's width; one run alone, the whole target 230 px wide.
 const RECENT_W = 230;
 const AIM_GAP = 8; const AIM_TICK = 7; // px at 230 px: the aim cross is four ticks round an open middle, so hits on the aim point stay visible
+// each hit is drawn the size of a 9 mm hole at the picture's scale (user, 2026-12-12: "Can you make the hits in the hit pattern a bit more
+// proportional?", with a photo of a pasted target), so the hits, the goal ring and the ovals are all to scale; never under MIN_DOT px,
+// so a hit stays easy to see on the smallest picture
+const MIN_DOT = 4;
 // the part of the target the picture shows when it holds two sets, in cm: round every hit and aim point of both
 type ZoomArea = { x: number; y: number; w: number; h: number };
 const VIEW_PAD = 4; const VIEW_MIN_W = 24; const VIEW_EDGE = 6; // cm: room round the hits, narrowest view, green border shown
@@ -219,7 +223,7 @@ function RecentHits({ layers, goal, width = RECENT_W, view }: { layers: HitLayer
   const area = view ?? { x: -edge / scale, y: -edge / scale }; // the target's point at the picture's top left corner, in cm
   const frameW = view ? width : width + 2 * edge; const frameH = view ? view.h * scale : targetZones.height * scale + 2 * edge;
   const gap = view ? 6 : AIM_GAP; const tick = view ? 6 : AIM_TICK;
-  const dot = view ? 8 : 7; // px; a little larger on the zoomed picture, so the two colors are easy to tell apart
+  const dot = Math.max(MIN_DOT, Math.round(HOLE_CM * scale)); // whole pixels, size and place, so each dot draws round
   const px = (tap: Tap) => ({ x: (tap.x - area.x) * scale, y: (tap.y - area.y) * scale });
   const inside = (value: number, size: number) => Math.max(dot / 2 + 1, Math.min(size - dot / 2 - 1, value)); // a miss off the picture sits at its edge
   // an aim other than the body's A zone (the head's), each drawn once
@@ -242,7 +246,7 @@ function RecentHits({ layers, goal, width = RECENT_W, view }: { layers: HitLayer
       )))}
       {/* the hits last, on top of every line, so none hides under a ring (user, 2026-12-09) */}
       {layers.map((layer, number) => layer.taps.map((tap, index) => (
-        <View key={`${number}-${index}`} style={[styles.recentDot, { backgroundColor: layer.color, borderRadius: dot / 2, height: dot, opacity: layer.faded ? 0.75 : 1, width: dot, left: inside(px(tap).x, frameW) - dot / 2, top: inside(px(tap).y, frameH) - dot / 2 }]} />
+        <View key={`${number}-${index}`} style={[styles.recentDot, { backgroundColor: layer.color, borderRadius: dot / 2, height: dot, opacity: layer.faded ? 0.75 : 1, width: dot, left: Math.round(inside(px(tap).x, frameW) - dot / 2), top: Math.round(inside(px(tap).y, frameH) - dot / 2) }]} />
       )))}
     </View>
   );
@@ -612,5 +616,5 @@ const styles = StyleSheet.create({
   tableLabel: { color: colors.muted, fontSize: 12, fontWeight: '800' },
   tableCell: { color: colors.text, flex: 1, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '800', textAlign: 'right' },
   crossArm: { backgroundColor: colors.white, borderColor: '#101714', borderWidth: 0.5, position: 'absolute' },
-  recentDot: { borderColor: '#101714', borderWidth: 1, position: 'absolute' },
+  recentDot: { borderColor: '#101714', borderWidth: StyleSheet.hairlineWidth, position: 'absolute' },
 });
