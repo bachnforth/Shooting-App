@@ -101,7 +101,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - Fix: drop the tag and the line under the title (the count above the list stays, as in the other lists).
 - [~] **R8. Classifier Scoring card repeats the description.**
   - All 63: the description says "A 16-round, 80-point, two-string Virginia Count stage ..." and the folded Scoring card shows
-    the tags "Virginia Count · 16 rounds · 80 points" right below.
+    the tags "Virginia Count · 16 rounds · 80 points" further down the page (checked: all 63 repeat all three facts).
   - Rule: "Never repeat a fact in two places on a page".
   - Fix: the Scoring card shows only its title when folded, like every other Scoring card.
 - [ ] **R9. Assessment captions repeat their drawings, and Xray Alpha says "IPSC targets".**
