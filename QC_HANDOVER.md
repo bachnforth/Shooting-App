@@ -176,7 +176,7 @@ book's levels are named "B class" and "Master and Grandmaster".
 |---|---|---|---|
 | Moving Targets *(presented 2026-12-08; user: come back to it later)* | 115-116, 183-184 | "Moving Targets rebuilt", "Level 3 pages 183-184" | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order" |
 | ~~Doubles~~ *(approved 2026-12-12)* | 91-93, 153-155 | "Doubles added" | No start position; category Speed; time box is the slowest split |
-| Sight Tracking | 131, 217 | "Sight Tracking added" | Recoil Control focus; category Accuracy; no round count (Full) |
+| ~~Sight Tracking~~ *(approved 2026-12-12)* | 131, 217 | "Sight Tracking added" | Recoil Control focus; category Accuracy; no round count (Full) |
 | Group Shooting | 81-83, 143-144 | "Group Shooting added" | A rep is one 5-round group; no drawing (one target); "Pressed all at once" |
 | Single-handed Shooting | 95-96, 157-158 | "Single-handed Shooting added" | Trigger Control focus; "strong / weak hand" for dominant / non-dominant; fifth target left out of the drawing |
 | Confirmation Drill | 125-127, 211-213 | "Confirmation Drill added" | Vision focus; one target per level, T1-T3; iron-sight "2.5" tip left out |
