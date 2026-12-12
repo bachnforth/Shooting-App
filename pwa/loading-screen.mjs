@@ -32,14 +32,14 @@ const hits = C.hits
   .join('');
 // When the last hit has landed, and how long the finished target stays before the app may take the screen away.
 const ANIMATION_END = HIT_START + HIT_SPLIT * (C.hits.length - 1) + 0.14;
-const HOLD = 0.3;
+const HOLD = 0.8; // user, 2026-12-12: "another half second or so after the completion of the loading screen" (was 0.3)
 const lines = ['bodyC', 'bodyA', 'headA']
   .map((name) => `<polygon class="cdl-line" points="${pts(Z[name])}" fill="none" stroke="${C.line}" stroke-width="0.35" stroke-linejoin="round"/>`)
   .join('');
 
 // The page around either design (this target, or the magazine in pwa/loading-magazine.mjs): the dark background, the drawing,
 // the app's name under it, and the script that tells the app (src/loadingScreen.ts) when the animation has finished and been held.
-export function loadingScreen({ svg, css, end, hold = 0.3 }) {
+export function loadingScreen({ svg, css, end, hold = HOLD }) {
   return `<div id="cd-loading" aria-hidden="true">
 ${svg}
 <p>Chuting Depot</p>
