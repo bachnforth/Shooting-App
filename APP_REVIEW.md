@@ -99,12 +99,12 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
     says the count twice ("63 active classifiers." under the title and "63 CLASSIFIERS" above the list).
   - Rule: "Show only what applies to an entry (no unused filters, boxes, labels or notes)" and "each fact in one place".
   - Fix: drop the tag and the line under the title (the count above the list stays, as in the other lists).
-- [~] **R8. Classifier Scoring card repeats the description.**
+- [x] **R8. Classifier Scoring card repeats the description.** Done (user 2026-12-12: "Yes, fix it"); folded card shows title only; v460.
   - All 63: the description says "A 16-round, 80-point, two-string Virginia Count stage ..." and the folded Scoring card shows
     the tags "Virginia Count · 16 rounds · 80 points" further down the page (checked: all 63 repeat all three facts).
   - Rule: "Never repeat a fact in two places on a page".
   - Fix: the Scoring card shows only its title when folded, like every other Scoring card.
-- [ ] **R9. Assessment captions repeat their drawings, and Xray Alpha says "IPSC targets".**
+- [~] **R9. Assessment captions repeat their drawings, and Xray Alpha says "IPSC targets".**
   - All 8: a caption under the drawing restates the drawn labels ("Three targets spaced 5 meters apart, with firing markers at 5,
     10, and 20 meters and a 20-meter lateral boundary."). Xray Alpha: "Two scorable IPSC targets ..." for USPSA targets.
   - Rules: notes give "ONLY what cannot be read from the setup drawing"; "call it a 'USPSA target'".

@@ -128,21 +128,12 @@ export function ScoringTextCard({ text }: { text: string }) {
 
 export function ScoringCard({ drill }: { drill: Drill }) {
   const [headline, ...rest] = (drill.scoringDetails ?? drill.scoring).split('\n');
-  const chips = (headline ?? '').split(' · ').filter(Boolean);
   const rules = toBullets(rest.join(' '));
   const scored = drill.rounds > 0;
   const guide = recordGuide(drill);
+  // folded: title only; the description already gives the method, rounds and points (app review R8, user 2026-12-12: "Yes, fix it")
   return (
-    <Expandable
-      title="Scoring"
-      summary={
-        <View style={styles.chips}>
-          {chips.map((chip) => (
-            <View key={chip} style={styles.chip}><Text style={styles.chipText}>{chip}</Text></View>
-          ))}
-        </View>
-      }
-    >
+    <Expandable title="Scoring">
       <Text style={styles.targetsLine}>
         Targets: {[drill.paperTargets ? `${drill.paperTargets} paper` : '', drill.steelTargets ? `${drill.steelTargets} steel` : ''].filter(Boolean).join(' · ')}
       </Text>
@@ -178,9 +169,6 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surfaceRaised },
   headerText: { flex: 1, gap: 8 },
   title: { color: colors.text, fontSize: 17, fontWeight: '900' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { backgroundColor: colors.accentSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  chipText: { color: colors.accent, fontSize: 12, fontWeight: '800' },
   body: { borderTopColor: colors.border, borderTopWidth: 1, gap: 8, paddingBottom: 16, paddingHorizontal: 16, paddingTop: 12 },
   groupLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 0.8, marginTop: 6, textTransform: 'uppercase' },
   groupValue: { color: colors.text, fontSize: 15, fontWeight: '800' },
