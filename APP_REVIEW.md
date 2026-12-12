@@ -54,7 +54,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
 
 ## 2. Rule breaks
 
-- [x] **R1. The book is named inside a coaching line (all 63 classifiers).** Fixed as proposed (user, 2026-12-12: "Yes"); v453.
+- [x] **R1. The book is named inside a coaching line (all 63 classifiers).** Line removed (user, 2026-12-12: "Just remove the \"training goals\". The class percentages are already provided for each classifier."); v454.
   - Where: every classifier's scoring page, Classification card, last line: "Training goal (Practical Shooting Training): shoot
     the classifier consistently without penalties, over 60% of the HHF for B class and over 85% for Master and Grandmaster."
     (`src/components/FiftyRoundWorksheet.tsx:678`).
@@ -66,11 +66,11 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - Fix: "Training goal: shoot the classifier consistently without penalties, over 60% of the HHF (B class) and then over 85%
     (Master)." One line, no source.
   - Picture: `design/review/R1-classification-card.png`.
-- [~] **R2. J3's Scoring card says where its par times came from.**
+- [x] **R2. J3's Scoring card says where its par times came from.** Fixed as proposed (user, 2026-12-12: "Fix J3 as recommended"); v454.
   - "Pass/Fail using the source-defined par time for each string" (J3 only).
   - Rule: as R1 ("say where a number came from").
   - Fix: "Pass/Fail: every string within its par time" (Manzano Cold Standards' wording).
-- [ ] **R3. The three approved one-target Skills have no "Target:" line.**
+- [~] **R3. The three approved one-target Skills have no "Target:" line.**
   - Doubles, Practical Accuracy, Trigger Control at Speed (and Group Shooting, in review): the page never says what target or what
     distance; the distance is chosen on the session's set-up page.
   - Rule: "A one-target entry says its target in a 'Target:' line at the top of the course of fire (the Man Card Drill and book

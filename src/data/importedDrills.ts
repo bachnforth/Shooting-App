@@ -208,7 +208,7 @@ String 6:
 2. On the signal, draw from concealment and fire 1 shot into the USPSA A-zone.
 
 Scoring: FORMAT
-• Pass/Fail using the source-defined par time for each string
+• Pass/Fail: every string within its par time
 • Enter the raw time for each string; the scorecard adds the holster and reload time you choose; all required hits must land in the specified scoring area
 
 PAR TIMES
