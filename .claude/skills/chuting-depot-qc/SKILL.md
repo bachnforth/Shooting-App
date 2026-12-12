@@ -177,4 +177,15 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
 - Pictures shown large on a page (the Standards' target pictures) are at least 3 pixels per point of their shown width (about 1000 px across a phone-wide card); draw them from the 8x target art (`uspsa_art.py` for USPSA, `idpa_art.py` for IDPA), never by enlarging the 155 px traced sprite. Every target is cardboard brown, IDPA included (app review S11, user 2026-12-12).
 - Text sizes are 12, 13, 15, 18, 22 or 29 only (12 is the smallest, never 7-11); corner rounding 8, 14 or 999 (dots and circles half their size); UI colors only from `colors` in src/theme.ts (drawings keep their own). A new style picks from these (app review S12, user 2026-12-12: "Yes").
 - Every tap target is at least 44 x 44 points (close, back, icon buttons 44 x 44; boxes 44 tall; tab items 48 tall) (app review S13, user 2026-12-12: "Yes").
+- A list row's icon tile shows its source's own mark, redrawn in one color (accent gold) on the usual accentSoft tile, never the
+  logo's own colors or box; rows with no source keep the category icon. Marks are 90 px PNGs in assets/ui/source-logos (30-point
+  mark, 3 px per point), cut from logos the user sends; originals in tools/source-logos. A logo too detailed for one color gets a
+  plain drawing of its idea (Candle: a candle). Ask the user for a screenshot rather than guess a logo from search results
+  (app review S14, user 2026-12-12).
+- A list row's distance is the nearest to the farthest the entry is shot from, in the source's own unit ("3–25 m"), never a
+- Every Scoring card reads FORMAT first (one bullet on how the run is scored, e.g. "Time: raw time"), then STANDARD (levels or the
+  pass mark), then PENALTIES where the source has them; source-specific blocks (PAR TIMES, DAY/NIGHT STANDARDS, TIERS) keep their
+  names. A miss rule reads "One miss fails the string" or "One miss fails the standard". No one person's runs on a card. Reword for
+  uniformity only: never the drill's intent or how it is scored (app review S15, user 2026-12-12).
+  conversion and never "Variable distance" when the strings say the distances (app review S14).
 - Before publishing the live copy, read its current index.html (another session may have published): keep what it holds and change only the bundle name.

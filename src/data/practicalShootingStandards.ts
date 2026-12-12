@@ -75,7 +75,7 @@ function course(row: Row) {
   return `String 1:
 ${[start, ...row.steps].map((step, index) => `${index + 1}. ${step}`).join('\n')}
 
-Scoring: HIT FACTOR
+Scoring: FORMAT
 • Hit factor: total points divided by raw time`;
 }
 

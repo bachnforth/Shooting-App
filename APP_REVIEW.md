@@ -167,13 +167,22 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
 - [x] **S13. Some buttons are smaller than a fingertip.** Close (X) and back 36 x 36, tab bar items 39 tall, boxes 42 tall.
   Recommend 44 x 44 at least (gloves, sweat, sun).
   Done v475 (user, 2026-12-12: "Yes"): close, back, sheet close and the range-plan move / remove / step buttons 44 x 44; the round button 44; tab bar items 48 tall; compact boxes and score boxes 44 tall.
-- [ ] **S14. Lists show different facts per row.** Assessment rows have no icon (every other list has one). Distance: "15 yd"
+- [x] **S14. Lists show different facts per row.** Assessment rows have no icon (every other list has one). Distance: "15 yd"
   (the longest, J3), "Variable distance" (Norstar, 3 to 25 m), "44 yd" (Xray Alpha, its 40 m turned into yards). Recommend an
   icon on every row and a range ("3–25 m") where distances vary, in the source's units.
-- [ ] **S15. Scoring card wording.** Headings "PERFORMANCE STANDARDS" / "PERFORMANCE STANDARD" / "ASSESSMENT STANDARD" /
+  Done (user, 2026-12-12: "Yes", after "I don't like the icon design. Can you create something like these instead?", "Can you make
+  them fit the aesthetic of the app please?" and logo screenshots one by one; live v477): every sourced row shows its source's mark
+  in the accent gold on the usual icon tile (15 sources; the Candle Challenge's cartoon patch was too detailed, so a plain gold
+  candle); rows with no source keep the category icon. Distance reads nearest to farthest in the source's unit ("7–40 m").
+- [x] **S15. Scoring card wording.** Headings "PERFORMANCE STANDARDS" / "PERFORMANCE STANDARD" / "ASSESSMENT STANDARD" /
   "LEVELS (final time = ...)" / "FORMAT"; miss rules "Any miss is an automatic failure" / "1 miss = fail" / "One miss fails the
   standard"; Blake's card says "HIT FACTOR • Hit factor: ..." (the word twice). Triple Ten lists "Lucas's time: 14.72 (13.72 + 1)",
   a person's run no other page shows. Recommend one heading set ("Format", "Standard", "Penalties") and one miss sentence.
+  Done (user, 2026-12-12: "As long as it doesn't change the intent of the drill or the actual method of scoring you can change the
+  wording for uniformity"; live v478): every Scoring card opens with FORMAT (how the run is scored: "Time: raw time", "Hit factor:
+  total points divided by raw time"), then STANDARD (levels or pass mark), then PENALTIES where a source has them; source blocks
+  (par times, day/night standards, tiers) kept. Misses: "One miss fails the string" (par-time standards, as the app scores them)
+  or "One miss fails the standard" (AP). Lucas's time removed. Scoring unchanged.
 - [ ] **S16. J3's 3x5 card and P1T's 4x4 box sit from the old head value** (row 14 of the target art); Norstar uses the
   measured one (row 17). Offer to re-centre them (known open point).
 - [ ] **S17. "What to work on" means two things on Skills.** The drill page's last card and the Results page's list share the

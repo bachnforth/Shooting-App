@@ -2,8 +2,8 @@
 // into feedback and dry-fire homework. Rule-based and offline, like the Skills coaching; findings are clues, not proof.
 import { sessionDistance, sessionMetric } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
-import { hitAdvice, HitDirection, hitLabels, ShootingHand } from './data/hitPatterns';
-import { repIsClean, skillSessionConfigs } from './data/skillSessions';
+import { gripTrend, hitAdvice, HitDirection, hitLabels, ShootingHand } from './data/hitPatterns';
+import { hasGripFault, isNoteDrill, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
 import { countZones, patternOf } from './data/uspsaTarget';
 import { Drill, PlanRun, RangePlanItem, TrainingSession } from './types';
 
@@ -49,7 +49,8 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   // 1. Each entry: today against your earlier results, and how today went from the first run to the last.
   drillIds.forEach((id) => {
     const drill = drills.get(id);
-    if (!drill) return;
+    // a Skills drill logged as notes has no result to compare (Sight Tracking, 2026-12-12)
+    if (!drill || isNoteDrill(id)) return;
     // a drill shot at a distance you choose is compared distance by distance, like with like (user, 2026-12-06)
     const distances = drill.distanceChoices ? [...new Set(own.filter((session) => session.drillId === id).map(sessionDistance))] : [undefined];
     distances.forEach((distance) => {
@@ -133,18 +134,26 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
       if (!label) return;
       counts.set(id, { label, count: (counts.get(id)?.count ?? 0) + 1 });
     }));
-    const clean = reps.filter(({ rep }) => repIsClean(rep)).length;
+    // reps logged as notes have no Clean / Not clean, so they are left out of the share of clean reps
+    const called = reps.filter(({ drillId }) => !isNoteDrill(drillId));
+    const clean = called.filter(({ rep }) => repIsClean(rep)).length;
     const top = [...counts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
-    if (top && top[1].count >= 2) findings.push({ tone: 'work', weight: 3, title: `Most common mistake: ${top[1].label}`, detail: `In ${top[1].count} of ${reps.length} reps (${clean} clean).`, focus: faultFocus[top[0]] ?? ['consistency'] });
-    else if (clean / reps.length >= 0.8) findings.push({ tone: 'good', weight: 1, title: 'Clean skill reps', detail: `${clean} of ${reps.length} reps were clean. Push the pace until mistakes show up.` });
+    if (top && top[1].count >= 2) findings.push({ tone: 'work', weight: 3, title: `Most common mistake: ${top[1].label}`, detail: `In ${top[1].count} of ${reps.length} reps${called.length ? ` (${clean} clean)` : ''}.`, focus: faultFocus[top[0]] ?? ['consistency'] });
+    else if (!called.length) { /* only reps logged as notes: nothing to count */ }
+    else if (clean / called.length >= 0.8) findings.push({ tone: 'good', weight: 1, title: 'Clean skill reps', detail: `${clean} of ${called.length} reps were clean. Push the pace until mistakes show up.` });
     // no mistake came up twice and under 80% were clean: still say what was logged (user, 2026-12-05: a bad session must not go silent)
     else findings.push({
-      tone: 'work', weight: 2, title: `Skill reps: ${clean} of ${reps.length} clean`,
+      tone: 'work', weight: 2, title: `Skill reps: ${clean} of ${called.length} clean`,
       detail: counts.size ? `Mistakes marked once each: ${[...counts.values()].map((item) => item.label).join(', ')}. The one that repeats shows what to work on.`
         : 'No mistakes marked. Marking them picks better homework.',
       focus: counts.size ? [...new Set([...counts.keys()].flatMap((id): CoachFocus[] => faultFocus[id] ?? ['consistency']))] : ['consistency'],
     });
   }
+
+  // 5. Sight Tracking, when the day points to the grip (user, 2026-12-12): a grip mistake on a Skills rep, or a hit trend read as grip;
+  // not when Sight Tracking was shot today
+  const gripDay = hasGripFault(reps.flatMap(({ rep }) => rep.faults)) || gripTrend(directions.slice(0, 2), hand);
+  if (gripDay && !drillIds.includes(SIGHT_TRACKING_ID)) findings.push({ tone: 'work', weight: 2, title: sightTrackingTip.title, detail: sightTrackingTip.line, focus: ['grip'] });
 
   findings.sort((a, b) => (a.tone === b.tone ? b.weight - a.weight : a.tone === 'work' ? -1 : 1));
   return { findings, homework: prescribe(findings), resultCount: own.length };
