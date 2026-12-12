@@ -32,7 +32,7 @@ const hits = C.hits
   .join('');
 // When the last hit has landed, and how long the finished target stays before the app may take the screen away.
 const ANIMATION_END = HIT_START + HIT_SPLIT * (C.hits.length - 1) + 0.14;
-const HOLD = 0.8; // user, 2026-12-12: "another half second or so after the completion of the loading screen" (was 0.3)
+const HOLD = 1.0; // user, 2026-12-12: "Make it a full second" (was 0.8, before that 0.3)
 const lines = ['bodyC', 'bodyA', 'headA']
   .map((name) => `<polygon class="cdl-line" points="${pts(Z[name])}" fill="none" stroke="${C.line}" stroke-width="0.35" stroke-linejoin="round"/>`)
   .join('');

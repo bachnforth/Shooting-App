@@ -19,7 +19,7 @@ import {
 } from 'react-native';
 
 import { DocumentViewerHost, showDocument } from './src/components/DocumentViewer';
-import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest } from './src/analytics';
+import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionDistance, sessionMetric } from './src/analytics';
 import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
@@ -511,15 +511,7 @@ function DrillLibrary({
             return (
               <Pressable key={drill.id} onPress={() => onOpen(drill)}>
                 <Card style={styles.drillCard}>
-                  {drill.source && sourceLogos[drill.source] ? (
-                    <View style={styles.drillIcon}>
-                      <Image accessibilityLabel={`${drill.source} logo`} resizeMode="contain" source={sourceLogos[drill.source]} style={styles.sourceLogo} />
-                    </View>
-                  ) : (
-                    <View style={styles.drillIcon}>
-                      <Ionicons color={colors.accent} name={drillIcon(drill)} size={22} />
-                    </View>
-                  )}
+                  <EntryTile drill={drill} />
                   <View style={styles.flexOne}>
                     <View style={styles.inlineTitleRow}>
                       <Text style={styles.cardTitle}>{drill.name}</Text>
@@ -697,60 +689,83 @@ function History({
   };
   const liveRounds = sessions.reduce((sum, session) => sum + roundsOf(session), 0);
 
+  // app review I1 (user, 2026-12-12: "Yes"): this week first, then the results grouped by day, one line each (name, distance, the number, a trend arrow against the
+  // last five runs of the same entry); a tap opens the line's details, where Delete lives
+  const [open, setOpen] = useState<string>();
+  const weekStart = new Date(); weekStart.setHours(0, 0, 0, 0); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const thisWeek = sessions.filter((session) => new Date(session.completedAt) >= weekStart);
+  const dayKey = (iso: string) => new Date(iso).toDateString();
+  const days: Array<{ key: string; items: TrainingSession[] }> = [];
+  sessions.forEach((session) => { const key = dayKey(session.completedAt); const last = days[days.length - 1]; if (last?.key === key) last.items.push(session); else days.push({ key, items: [session] }); });
+  const today = new Date().toDateString(); const yesterday = new Date(Date.now() - 86400000).toDateString();
+  const dayTitle = (key: string) => key === today ? 'Today' : key === yesterday ? 'Yesterday' : new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(key));
+  const trend = (session: TrainingSession, drill: Drill) => {
+    if (drill.scoring === 'Pass/Fail' || isNoteDrill(drill.id)) return undefined;
+    const earlier = sessions.filter((other) => other.drillId === session.drillId && other.completedAt < session.completedAt).slice(0, 5);
+    if (!earlier.length) return undefined;
+    const avg = earlier.reduce((sum, other) => sum + sessionMetric(other, drill), 0) / earlier.length;
+    const now = sessionMetric(session, drill);
+    if (!avg || now === avg) return undefined;
+    return (drill.scoring === 'Time' ? now < avg : now > avg) ? 'up' : 'down';
+  };
+
   return (
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
       <Eyebrow>Every rep counts</Eyebrow>
       <Text style={styles.pageTitle}>Training history</Text>
       <View style={styles.historySummary}>
-        <View><Text style={styles.summaryValue}>{sessions.length}</Text><Text style={styles.summaryLabel}>sessions</Text></View>
+        <View><Text style={styles.summaryValue}>{thisWeek.length}</Text><Text style={styles.summaryLabel}>sessions this week</Text></View>
         <View style={styles.summaryDivider} />
-        <View><Text style={styles.summaryValue}>{uniqueDrills}</Text><Text style={styles.summaryLabel}>drills trained</Text></View>
+        <View><Text style={styles.summaryValue}>{thisWeek.reduce((sum, session) => sum + roundsOf(session), 0)}</Text><Text style={styles.summaryLabel}>rounds this week</Text></View>
         <View style={styles.summaryDivider} />
-        <View><Text style={styles.summaryValue}>{liveRounds}</Text><Text style={styles.summaryLabel}>rounds</Text></View>
+        <View><Text style={styles.summaryValue}>{liveRounds}</Text><Text style={styles.summaryLabel}>rounds in all</Text></View>
       </View>
-      <SectionTitle title="All results" />
-      {sessions.length ? (
-        <View style={styles.cardList}>
-          {sessions.map((session) => {
-            const drill = drills.get(session.drillId);
-            if (!drill) return null;
-            return (
-              <View key={session.id}>
-                <Card>
-                  <View style={styles.resultTopRow}>
+      {sessions.length ? days.map((day) => (
+        <View key={day.key}>
+          <SectionTitle title={`${dayTitle(day.key)} · ${day.items.length} ${day.items.length === 1 ? 'result' : 'results'} · ${day.items.reduce((sum, session) => sum + roundsOf(session), 0)} rounds`} />
+          <Card>
+            {day.items.map((session, index) => {
+              const drill = drills.get(session.drillId);
+              if (!drill) return null;
+              const arrow = trend(session, drill);
+              const distance = sessionDistance(session);
+              const isOpen = open === session.id;
+              return (
+                <View key={session.id} style={index ? styles.historyRowDivider : undefined}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`${drill.name} details`} onPress={() => setOpen(isOpen ? undefined : session.id)} style={styles.historyRow}>
+                    <EntryTile drill={drill} />
                     <View style={styles.flexOne}>
-                      <Text style={styles.cardTitle}>{drill.name}</Text>
-                      <Text style={styles.resultDate}>
-                        {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(session.completedAt))}
-                      </Text>
+                      <Text numberOfLines={1} style={styles.cardTitle}>{drill.name}</Text>
+                      <Text style={styles.resultDate}>{new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(session.completedAt))}{distance ? ` · ${distance}` : ''}</Text>
                     </View>
-                    <Text style={styles.resultMetric}>{formatMetric(session, drill)}</Text>
-                  </View>
-                  <View style={styles.resultDetails}>
-                    <Meta icon="radio-button-on-outline" text={countLine(session)} />
-                    {session.zoneHits ? (
-                      <Text style={styles.zoneSummary}>
-                        A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}
-                      </Text>
-                    ) : null}
-                    {session.hitPattern?.length ? <Text style={styles.zoneSummary}>Pattern: {session.hitPattern.map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
-                    {session.firearm ? <Meta icon="construct-outline" text={session.firearm} /> : null}
-                    {session.penalties ? <Meta icon="warning-outline" text={penaltyText(session)} /> : null}
-                  </View>
-                  {session.notes ? <Text style={styles.historyNotes}>{session.notes}</Text> : null}
-                  {session.photoUri ? <Image source={{ uri: session.photoUri }} style={styles.targetThumb} /> : null}
-                  <View style={styles.resultActions}>
-                    <Pressable accessibilityLabel={`Delete ${drill.name} result`} accessibilityRole="button" onPress={() => onDelete(session)} style={styles.resultDelete}>
-                      <Ionicons color={colors.danger} name="trash-outline" size={15} />
-                      <Text style={styles.resultDeleteText}>Delete</Text>
-                    </Pressable>
-                  </View>
-                </Card>
-              </View>
-            );
-          })}
+                    <Text style={styles.historyMetric}>{formatMetric(session, drill)}</Text>
+                    {arrow ? <Ionicons accessibilityLabel={arrow === 'up' ? 'better than your last 5' : 'below your last 5'} color={arrow === 'up' ? colors.success : colors.danger} name={arrow === 'up' ? 'arrow-up' : 'arrow-down'} size={15} /> : <View style={{ width: 15 }} />}
+                  </Pressable>
+                  {isOpen ? (
+                    <View style={styles.historyDetails}>
+                      <View style={styles.resultDetails}>
+                        <Meta icon="radio-button-on-outline" text={countLine(session)} />
+                        {session.zoneHits ? <Text style={styles.zoneSummary}>A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}</Text> : null}
+                        {session.hitPattern?.length ? <Text style={styles.zoneSummary}>Pattern: {session.hitPattern.map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
+                        {session.firearm ? <Meta icon="construct-outline" text={session.firearm} /> : null}
+                        {session.penalties ? <Meta icon="warning-outline" text={penaltyText(session)} /> : null}
+                      </View>
+                      {session.notes ? <Text style={styles.historyNotes}>{session.notes}</Text> : null}
+                      {session.photoUri ? <Image source={{ uri: session.photoUri }} style={styles.targetThumb} /> : null}
+                      <View style={styles.resultActions}>
+                        <Pressable accessibilityLabel={`Delete ${drill.name} result`} accessibilityRole="button" onPress={() => onDelete(session)} style={styles.resultDelete}>
+                          <Ionicons color={colors.danger} name="trash-outline" size={15} />
+                          <Text style={styles.resultDeleteText}>Delete</Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+          </Card>
         </View>
-      ) : (
+      )) : (
         <EmptyState
           icon="time-outline"
           title="No sessions yet"
@@ -1577,6 +1592,19 @@ function drillIcon(drill: Drill): keyof typeof Ionicons.glyphMap {
 // A source's own mark on its list rows, in place of the category icon (app review S14): cut from the logos the user sent (P1T from
 // its own site; the Candle Challenge's cartoon patch is too detailed, so a plain candle) and redrawn in the accent gold on the usual
 // icon tile; 90 px, which is 3 px per point of the 30-point mark. Originals are in tools/source-logos.
+// an entry's tile: its source's mark, else its category icon (lists and History)
+function EntryTile({ drill }: { drill: Drill }) {
+  return drill.source && sourceLogos[drill.source] ? (
+    <View style={styles.drillIcon}>
+      <Image accessibilityLabel={`${drill.source} logo`} resizeMode="contain" source={sourceLogos[drill.source]} style={styles.sourceLogo} />
+    </View>
+  ) : (
+    <View style={styles.drillIcon}>
+      <Ionicons color={colors.accent} name={drillIcon(drill)} size={22} />
+    </View>
+  );
+}
+
 const sourceLogos: Record<string, number> = {
   'T.REX ARMS': require('./assets/ui/source-logos/trex-arms.png'),
   'Xray Alpha': require('./assets/ui/source-logos/xray-alpha.png'),
@@ -1670,6 +1698,10 @@ const styles = StyleSheet.create({
   cardTitle: { color: colors.text, fontSize: 15, fontWeight: '800' },
   resultDate: { color: colors.muted, fontSize: 12, marginTop: 4 },
   resultMetric: { color: colors.accent, fontSize: 18, fontWeight: '900' },
+  historyMetric: { color: colors.accent, fontSize: 15, fontWeight: '900' },
+  historyRow: { alignItems: 'center', flexDirection: 'row', gap: 10, minHeight: 56 },
+  historyRowDivider: { borderTopColor: colors.border, borderTopWidth: 1, marginTop: 10, paddingTop: 10 },
+  historyDetails: { marginTop: 4 },
   safetyNote: { alignItems: 'flex-start', flexDirection: 'row', gap: 10, marginHorizontal: 4, marginTop: 32 },
   safetyCompact: { marginBottom: 14 },
   safetyText: { color: colors.muted, flex: 1, fontSize: 12, lineHeight: 19 },
