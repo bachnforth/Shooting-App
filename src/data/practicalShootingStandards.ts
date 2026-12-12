@@ -47,11 +47,11 @@ const rows: Row[] = [
     // 12 rounds and one reload (user, 2026-12-06, a screenshot: "Round count: 12 rounds", "Reloads: 1", "two passes across the targets,
     // alternating between the upper and lower A-zones, with a mandatory reload between passes", "four rounds per target"); the book
     // prints only "Engage each of the 6 A zones in a criss cross pattern" and a goal reload time. Two rounds per A zone is our reading.
-    id: 'criss-cross', name: 'Criss Cross', category: 'Reload', description: 'Draw and fire a pair into each of the six A zones of three targets in a criss-cross pattern, with a reload halfway.',
+    id: 'criss-cross', name: 'Criss Cross', category: 'Reload', description: 'Draw and fire a pair into each of the six A\u00A0zones of three targets in a criss-cross pattern, with a reload halfway.',
     steps: [
-      'On the signal, draw and fire 2 rounds into one A zone of each target, alternating head and body A zones from target to target.',
+      'On the signal, draw and fire 2 rounds into one A\u00A0zone of each target, alternating head and body A\u00A0zones from target to target.',
       'Reload.',
-      'Fire 2 rounds into the other A zone of each target, again alternating head and body.',
+      'Fire 2 rounds into the other A\u00A0zone of each target, again alternating head and body.',
     ],
     rounds: 12, magazines: [6, 6], yards: to15,
   },

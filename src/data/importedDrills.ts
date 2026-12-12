@@ -95,8 +95,8 @@ COURSE RULES
     // 25-Yard C-Zone target prints the same five strings and is scaled for 5 yards (its second button; the card comes first so the
     // source line names Achilles Heel Tactical).
     id: 'imported-aht-man-card', name: 'Achilles Heel Man Card Drill', category: 'Speed',
-    description: 'Five one-round strings at 25 yards with pistol and rifle, ending in a rifle-to-pistol transition. Out of the C zone or over par fails.',
-    courseOfFire: `Target: the C zone of a USPSA target at 25 yards, or the printable 25-Yard C-Zone target at 5 yards.
+    description: 'Five one-round strings at 25 yards with pistol and rifle, ending in a rifle-to-pistol transition. Out of the C\u00A0zone or over par fails.',
+    courseOfFire: `Target: the C\u00A0zone of a USPSA target at 25 yards, or the printable 25-Yard C-Zone target at 5 yards.
 
 String 1:
 1. Start with the pistol at compressed ready.
@@ -119,7 +119,7 @@ String 5:
 2. On the signal, fire 1 round with the rifle, transition to the pistol and fire 1 round.
 
 Scoring: FORMAT
-• Pass/Fail: out of the C zone or over par = fail
+• Pass/Fail: out of the C\u00A0zone or over par = fail
 • Shot cold: one attempt at each string
 
 PAR TIMES
@@ -170,7 +170,7 @@ Scoring: FORMAT
 • Hit factor: total points divided by raw time
 • A = 5, C = 3, D = 1, miss = -10
 • Each target must have 3 rounds; no makeup shots
-• The A-zone is extended for this drill to include the entire head box
+• The A\u00A0zone is extended for this drill to include the entire head box
 
 COURSE RULES
 • Engage T2 only from the outside (left) side of the left barricade, and T3 only from the outside (right) side of the right barricade`,
@@ -183,11 +183,11 @@ COURSE RULES
     courseOfFire: `String 1:
 1. Start at 3 yards with the handgun concealed.
 2. On the signal, draw from concealment.
-3. Fire 3 shots into the USPSA A-zone and 2 shots into the 3×5-inch target.
+3. Fire 3 shots into the USPSA A\u00A0zone and 2 shots into the 3×5-inch target.
 
 String 2:
 1. Start at 3 yards with the handgun concealed.
-2. On the signal, draw from concealment and move backward while firing 2 shots into the USPSA A-zone.
+2. On the signal, draw from concealment and move backward while firing 2 shots into the USPSA A\u00A0zone.
 3. Reload, then fire 1 shot into the 3×5-inch target. Keep moving backward until the reload is complete.
 
 String 3:
@@ -196,7 +196,7 @@ String 3:
 
 String 4:
 1. Start at 5 yards with the handgun concealed.
-2. On the signal, draw from concealment and fire 1 shot into the USPSA A-zone.
+2. On the signal, draw from concealment and fire 1 shot into the USPSA A\u00A0zone.
 
 String 5:
 1. Start at 7 yards with the handgun concealed.
@@ -205,7 +205,7 @@ String 5:
 
 String 6:
 1. Start at 15 yards with the handgun concealed.
-2. On the signal, draw from concealment and fire 1 shot into the USPSA A-zone.
+2. On the signal, draw from concealment and fire 1 shot into the USPSA A\u00A0zone.
 
 Scoring: FORMAT
 • Pass/Fail: every string within its par time
@@ -480,7 +480,7 @@ Scoring: PERFORMANCE STANDARDS
     description: 'Four concealment stages run twice, testing distance accuracy, head-box precision, reloads, and backward movement.',
     courseOfFire: `String 1 · Stage 1, Run 1:
 1. Start at 15 yards with the handgun concealed.
-2. On the signal, draw from concealment and fire 5 rounds into the USPSA A-zone.
+2. On the signal, draw from concealment and fire 5 rounds into the USPSA A\u00A0zone.
 
 String 2 · Stage 1, Run 2:
 1. Shoot Stage 1 again, right after Run 1.
@@ -502,7 +502,7 @@ String 6 · Stage 3, Run 2:
 
 String 7 · Stage 4, Run 1:
 1. Start at 3 yards with the handgun concealed and your hands high thoracic (held high at the chest).
-2. On the signal, start walking backward, draw from concealment and fire 6 rounds into the USPSA A-zone.
+2. On the signal, start walking backward, draw from concealment and fire 6 rounds into the USPSA A\u00A0zone.
 3. Keep walking backward until the course of fire is complete: no pausing, rolling or leaning.
 
 String 8 · Stage 4, Run 2:
@@ -548,13 +548,13 @@ EQUIPMENT ADJUSTMENTS
     description: 'Two stages combining a close reload test and rapid transitions across 7-, 15-, and 25-yard targets.',
     courseOfFire: `String 1 · Unkindness:
 1. Start at 5 yards with the handgun holstered.
-2. On the timer's signal, draw and fire 2 rounds into the body A-zone, then 2 rounds into the head A-zone.
+2. On the signal, draw and fire 2 rounds into the body A\u00A0zone, then 2 rounds into the head A\u00A0zone.
 3. Perform an in-battery or slide-lock reload.
-4. Fire 2 rounds into the head A-zone, then 2 rounds into the body A-zone.
+4. Fire 2 rounds into the head A\u00A0zone, then 2 rounds into the body A\u00A0zone.
 
 String 2 · Treachery:
 1. Start at the firing position with the handgun holstered, and stay standing still for the whole string.
-2. On the timer's signal, draw and fire 2 rounds into the body A-zone of each target, in any order, but do not engage T1 first.
+2. On the signal, draw and fire 2 rounds into the body A\u00A0zone of each target, in any order, but do not engage T1 first.
 
 Scoring: FORMAT
 • Pass/Fail using each stage's par time

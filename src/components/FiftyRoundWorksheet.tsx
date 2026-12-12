@@ -480,25 +480,25 @@ const assessmentGuidance: Record<string, {
     day: ['Minuteman: 5.0+ HF', 'Militiaman: 3.0–4.9 HF', 'Prepared Citizen: 1.5–2.9 HF'],
     night: ['Minuteman: 4.5+ HF', 'Militiaman: 2.5–4.4 HF', 'Prepared Citizen: 1.0–2.4 HF'],
     easy: 'Replace all head-box shots with regular torso hits and replace all single-hand shooting with a standard two-handed grip.',
-    hard: 'Add one no-shoot target to each target. One covers one third of the center A-zone, and the other covers half of either the left or right target’s C-zone.',
+    hard: 'Add one no-shoot target to each target. One covers one third of the center A\u00A0zone, and the other covers half of either the left or right target’s C\u00A0zone.',
   },
   'imported-trex-close-quarters-rifle': {
     day: ['Minuteman: 4.0+ HF', 'Militiaman: 2.5–3.9 HF', 'Prepared Citizen: 1.0–2.4 HF'],
     night: ['Minuteman: 3.5+ HF', 'Militiaman: 2.0–3.4 HF', 'Prepared Citizen: 1.0–1.9 HF'],
     easy: 'Replace all head-box shots with regular torso hits.',
-    hard: 'Add one no-shoot target covering one third of the center A-zone on either center target, and one no-shoot target covering half of the C-zone on either outside target.',
+    hard: 'Add one no-shoot target covering one third of the center A\u00A0zone on either center target, and one no-shoot target covering half of the C\u00A0zone on either outside target.',
   },
   'imported-trex-secondary-pistol': {
     day: ['Minuteman: 5.5+ HF', 'Militiaman: 3.5–5.4 HF', 'Prepared Citizen: 2.0–3.4 HF'],
     night: ['Minuteman: 5.0+ HF', 'Militiaman: 3.0–4.9 HF', 'Prepared Citizen: 1.5–2.9 HF'],
     easy: 'Replace the tuxedo target with a standard USPSA/IPSC target and replace all head-box shots with regular torso hits.',
-    hard: 'Add two no-shoot targets to the center target covering the left and right sides of the C and D zones, plus one no-shoot target covering half of the center A-zone on either outside target.',
+    hard: 'Add two no-shoot targets to the center target covering the left and right sides of the C and D\u00A0zones, plus one no-shoot target covering half of the center A\u00A0zone on either outside target.',
   },
   'imported-trex-intermediate-carbine': {
     day: ['Minuteman: 4.0+ HF', 'Militiaman: 2.5–3.9 HF', 'Prepared Citizen: 1.0–2.4 HF'],
     night: ['Minuteman: 3.5+ HF', 'Militiaman: 2.0–3.4 HF', 'Prepared Citizen: 1.0–1.9 HF'],
     easy: 'Replace all head-box standards with regular torso hits and perform the 300-yard drills on the 200-yard target.',
-    hard: 'Use four redacted D-zone USPSA/IPSC targets. Hits in the D-zone are considered hard-cover hits and score as misses.',
+    hard: 'Use four redacted D-zone USPSA/IPSC targets. Hits in the D\u00A0zone are considered hard-cover hits and score as misses.',
   },
 };
 
@@ -976,12 +976,12 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
       reloadStages: [1, 4],
     },
     stages: [
-    { par: 1.99, label: '3 yd · 3 A-zone + 2 card' },
-    { par: 4.00, label: '3 yd · Moving A-zone · Reload · Card' },
+    { par: 1.99, label: '3 yd · 3 A\u00A0zone + 2 card' },
+    { par: 4.00, label: '3 yd · Moving A\u00A0zone · Reload · Card' },
     { par: 1.99, label: '5 yd · 2 card' },
-    { par: 0.99, label: '5 yd · 1 A-zone' },
+    { par: 0.99, label: '5 yd · 1 A\u00A0zone' },
     { par: 6.00, label: '7 yd · 2 card · Reload · 4 card' },
-    { par: 1.50, label: '15 yd · 1 A-zone' },
+    { par: 1.50, label: '15 yd · 1 A\u00A0zone' },
     ],
   },
   'imported-p1t-elite': {
@@ -1005,14 +1005,14 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
       reloadWhere: 'both Stage 3 runs',
     },
     stages: [
-      { par: 2.60, label: 'Stage 1 · Run 1 · 15 yd · 5 A-zone' },
-      { par: 2.60, label: 'Stage 1 · Run 2 · 15 yd · 5 A-zone' },
+      { par: 2.60, label: 'Stage 1 · Run 1 · 15 yd · 5 A\u00A0zone' },
+      { par: 2.60, label: 'Stage 1 · Run 2 · 15 yd · 5 A\u00A0zone' },
       { par: 1.90, label: 'Stage 2 · Run 1 · 10 yd · 2 head box' },
       { par: 1.90, label: 'Stage 2 · Run 2 · 10 yd · 2 head box' },
       { par: 4.99, label: 'Stage 3 · Run 1 · 7 yd · Reload · 6 head box' },
       { par: 4.99, label: 'Stage 3 · Run 2 · 7 yd · Reload · 6 head box' },
-      { par: 1.99, label: 'Stage 4 · Run 1 · 3 yd · Moving · 6 A-zone' },
-      { par: 1.99, label: 'Stage 4 · Run 2 · 3 yd · Moving · 6 A-zone' },
+      { par: 1.99, label: 'Stage 4 · Run 1 · 3 yd · Moving · 6 A\u00A0zone' },
+      { par: 1.99, label: 'Stage 4 · Run 2 · 3 yd · Moving · 6 A\u00A0zone' },
     ],
   },
   'imported-norstar-tier-one': {
@@ -1052,7 +1052,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     unit: 'string',
     requirement: 'Pass all six strings within their par times with no misses.',
     tierLabel: 'Level',
-    missZone: 'C-zone',
+    missZone: 'C\u00A0zone',
     tiers: [
       { label: 'Handgun', add: 0, pars: [1.5, 2.5, 5, 7, 7, 2.5] },
       { label: 'Handgun Demi God', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5] },
@@ -1072,8 +1072,8 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     minimumPasses: 5,
     countMisses: true,
     unit: 'string',
-    requirement: 'Pass all five strings within their par times with every hit in the C zone. One attempt.',
-    missZone: 'C-zone',
+    requirement: 'Pass all five strings within their par times with every hit in the C\u00A0zone. One attempt.',
+    missZone: 'C\u00A0zone',
     stages: [
       { par: 1.0, label: 'Pistol · Compressed ready · 1 round' },
       { par: 1.5, label: 'Pistol · Holster · 1 round' },
@@ -1088,7 +1088,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     requirement: 'Pass both stages within their par times with all required hits.',
     stages: [
       { par: 4.50, label: '5 yd · Body/head · Reload · Head/body' },
-      { par: 3.75, label: '7, 15 and 25 yd · 2 A-zone each' },
+      { par: 3.75, label: '7, 15 and 25 yd · 2 A\u00A0zone each' },
     ],
   },
 };

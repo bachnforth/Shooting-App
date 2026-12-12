@@ -180,7 +180,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Accuracy',
     courseOfFire: 'String 1: On the audible start signal, turn, then draw and, from Box A only, engage T1 through T6 with only one round per target. Perform a mandatory reload, then engage T1 through T6 with only one round per target (PCC: no turn).',
     startPosition: 'Handgun: standing in Box A facing uprange, toes of both feet against the back edge of the box, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, heels of both feet against the back edge of the box, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
-    setupNotes: 'T1, T3, T4 and T6 are 5 feet high at the shoulders. T2 and T5 are set so the top of the head A zone is level with the shoulders of T1 and T6. The hard covers on T3 and T4 reach up to the bottom perforation of the lower A zone.',
+    setupNotes: 'T1, T3, T4 and T6 are 5 feet high at the shoulders. T2 and T5 are set so the top of the head A\u00A0zone is level with the shoulders of T1 and T6. The hard covers on T3 and T4 reach up to the bottom perforation of the lower A\u00A0zone.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
   '99-11': {
@@ -297,7 +297,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     extraRule: 'Targets engaged from one box may not be re-engaged from the other.',
     courseOfFire: 'String 1: On the audible start signal, from Box A only, engage either T1 through T4 or PP1 through PP4. Move to Box B and, from Box B only, engage the remaining targets.',
     startPosition: 'Handgun: standing in Box A facing the targets, arms hanging relaxed at sides; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
-    setupNotes: 'All paper targets are 5 feet high at the shoulders. The hard cover on T3 reaches up to the center of the A zone. On T1 and T4 the hard-cover line runs from the top of the shoulder to the top of the hip. On T2 the hard cover reaches the edges of the A zone.',
+    setupNotes: 'All paper targets are 5 feet high at the shoulders. The hard cover on T3 reaches up to the center of the A\u00A0zone. On T1 and T4 the hard-cover line runs from the top of the shoulder to the top of the hip. On T2 the hard cover reaches the edges of the A\u00A0zone.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
   '99-62': {
@@ -341,7 +341,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets from within the shooting area.',
     startPosition: 'Handgun: completely outside the shooting area, toes touching the rear fault line, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, loaded carbine with safety on, stock on belt.',
-    setupNotes: 'All targets are 5 feet high at the top of the head. On T2, T5 and T11 the no-shoot\'s top edge is 6 inches below the top of the A zone. T8\'s hard cover, hidden behind W4 in the drawing, covers everything below a line from its left shoulder. T3 to T6 are turned to face the shooting area. T3 to T5 stand 1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2, T5 and T11 the no-shoot\'s top edge is 6 inches below the top of the A\u00A0zone. T8\'s hard cover, hidden behind W4 in the drawing, covers everything below a line from its left shoulder. T3 to T6 are turned to face the shooting area. T3 to T5 stand 1 ft apart edge to edge, each 1 ft farther uprange than the target to its right.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 24 }] }],
   },
   '24-06': {
@@ -498,7 +498,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
     startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine, safety on, stock on belt, muzzle pointing generally downrange.',
-    setupNotes: 'All paper targets are 5 feet high at the top of the head. On T2 and T3 the no-shoot\'s top edge is 5 inches below the top of the target\'s A zone. Seen from the shooting area, T3\'s left stand leg lines up with the far wall\'s right end.',
+    setupNotes: 'All paper targets are 5 feet high at the top of the head. On T2 and T3 the no-shoot\'s top edge is 5 inches below the top of the target\'s A\u00A0zone. Seen from the shooting area, T3\'s left stand leg lines up with the far wall\'s right end.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
   '20-02': {
@@ -509,7 +509,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
     startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine, safety on, stock touching the belt, muzzle pointing generally downrange.',
-    setupNotes: 'All targets are 5 feet high at the top of the head. On T2, T4 and T5 the no-shoot\'s top edge is 5 inches below the top of the target\'s A zone. Seen from the shooting area, T4\'s right stand leg lines up with the far wall\'s left end, and T5\'s left stand leg with its right end. T3 is turned to face the shooting area.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. On T2, T4 and T5 the no-shoot\'s top edge is 5 inches below the top of the target\'s A\u00A0zone. Seen from the shooting area, T4\'s right stand leg lines up with the far wall\'s left end, and T5\'s left stand leg with its right end. T3 is turned to face the shooting area.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
   '20-01': {
@@ -520,7 +520,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
     startPosition: 'Handgun: standing inside the shooting area, feet touching the start marks, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine, safety on, stock touching the belt, muzzle pointing generally downrange.',
-    setupNotes: 'All paper targets are 5 feet high at the top of the head. The no-shoot\'s top edge is 5 inches below the top of T3\'s A zone.',
+    setupNotes: 'All paper targets are 5 feet high at the top of the head. The no-shoot\'s top edge is 5 inches below the top of T3\'s A\u00A0zone.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 12 }] }],
   },
   '19-04': {
@@ -531,7 +531,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, engage the targets as they become available from within the shooting area.',
     startPosition: 'Handgun: standing inside the shooting area, heels touching the mark, wrists below the belt; gun loaded and holstered.\n\nPCC: the same position, holding the loaded carbine, safety on, stock on belt, muzzle pointing downrange.',
-    setupNotes: 'All targets except T7 are 5 feet high at the top of the head. On T1 and T6 the no-shoot\'s top lines up with the top of the letter A in the target\'s lower A zone. T7\'s head top lines up with the C/D line of the no-shoot above it. T3\'s and T4\'s hard cover runs to the A-zone line. Square the front wall to the shooting area before measuring the 9.5 feet that sets the angled wall.',
+    setupNotes: 'All targets except T7 are 5 feet high at the top of the head. On T1 and T6 the no-shoot\'s top lines up with the top of the letter A in the target\'s lower A\u00A0zone. T7\'s head top lines up with the C/D line of the no-shoot above it. T3\'s and T4\'s hard cover runs to the A-zone line. Square the front wall to the shooting area before measuring the 9.5 feet that sets the angled wall.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine', rounds: 14 }] }],
   },
   '19-02': {
@@ -581,7 +581,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Accuracy',
     courseOfFire: 'String 1: On the audible start signal, engage T1 through T4 from Box A with only one round per target, perform a mandatory reload, and engage T5 through T8 from Box B with only one round per target.\n\nString 2: On the audible start signal, engage T5 through T8 from Box B with only one round per target, perform a mandatory reload, and engage T1 through T4 from Box A with only one round per target.',
     startPosition: 'Handgun: standing inside the string\'s starting box (A for string 1, B for string 2), facing uprange, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing inside the string\'s starting box, holding the loaded carbine, stock on belt, muzzle pointing downrange, safety on.',
-    setupNotes: 'All targets are 5 feet high at the top of the head. The hard cover on T2, T3, T6 and T7 is set to the low corner and the low shoulder. On T4 and T8 the no-shoot\'s left edge lines up with the left edge of the target\'s A zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
+    setupNotes: 'All targets are 5 feet high at the top of the head. The hard cover on T2, T3, T6 and T7 is set to the low corner and the low shoulder. On T4 and T8 the no-shoot\'s left edge lines up with the left edge of the target\'s A\u00A0zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine 1 (Box A)', rounds: 4 }, { label: 'Magazine 2 (Box B)', rounds: 4 }] },
       { title: 'String 2', magazines: [{ label: 'Magazine 1 (Box B)', rounds: 4 }, { label: 'Magazine 2 (Box A)', rounds: 4 }] },
@@ -595,7 +595,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, from within the box, engage T1 through T3 or P1 and P2, perform a mandatory reload, then engage the remaining targets.',
     startPosition: 'Handgun: standing inside the box, facing downrange, wrists below the belt; gun loaded and holstered.\n\nPCC: standing inside the box, facing downrange, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
-    setupNotes: 'All paper targets are 5 feet high at the top of the head. On T1 the no-shoot\'s left edge lines up with the left edge of the target\'s A zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
+    setupNotes: 'All paper targets are 5 feet high at the top of the head. On T1 the no-shoot\'s left edge lines up with the left edge of the target\'s A\u00A0zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Paper array', rounds: 6 }, { label: 'Steel array', rounds: 2 }] }],
   },
   '18-05': {
@@ -606,7 +606,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Speed',
     courseOfFire: 'String 1: On the audible start signal, from within the box, engage T1, T2 and P1 through P4, or T3 through T6; perform a mandatory reload between the arrays, then engage the remaining targets. The arrays may be engaged in either order.',
     startPosition: 'Handgun: standing inside the box, wrists below the belt; gun loaded and holstered.\n\nPCC: standing inside the box, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
-    setupNotes: 'All paper targets are 5 feet high at the top of the head. T1\'s and T2\'s hard cover is set to both edges of the A zone. On T4 and T5 the no-shoot\'s left edge lines up with the left edge of the target\'s A zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
+    setupNotes: 'All paper targets are 5 feet high at the top of the head. T1\'s and T2\'s hard cover is set to both edges of the A\u00A0zone. On T4 and T5 the no-shoot\'s left edge lines up with the left edge of the target\'s A\u00A0zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (first array)', rounds: 8 }, { label: 'Magazine 2 (second array)', rounds: 8 }] }],
   },
   '18-03': {
@@ -650,7 +650,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (on the table)', rounds: 8 }, { label: 'Magazine 2 (from the table)', rounds: 8 }] }],
   },
   '13-02': {
-    description: 'USPSA classifier 13-02. An 8-round, 40-point Virginia Count stage fired from a box at four USPSA targets set one behind another down the middle of the bay, each with hard cover on both sides of its A zone.',
+    description: 'USPSA classifier 13-02. An 8-round, 40-point Virginia Count stage fired from a box at four USPSA targets set one behind another down the middle of the bay, each with hard cover on both sides of its A\u00A0zone.',
     rounds: 8,
     points: 40,
     method: 'Virginia Count',
@@ -658,7 +658,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Accuracy',
     courseOfFire: 'String 1: On the audible start signal, engage each target with only two rounds from Box A only.',
     startPosition: 'Handgun: standing inside Box A, facing downrange, hands naturally at sides; gun loaded and holstered.\n\nPCC: standing inside Box A, facing downrange, loaded carbine held in both hands with stock on belt, muzzle downrange, safety on.',
-    setupNotes: 'All targets are 5 feet high at the shoulders. Each target is set half a target width closer to the centerline than the one in front of it, and faces Box A, so no shot can pass through one target into another. The hard covers run edge to edge of the A zone.',
+    setupNotes: 'All targets are 5 feet high at the shoulders. Each target is set half a target width closer to the centerline than the one in front of it, and faces Box A, so no shot can pass through one target into another. The hard covers run edge to edge of the A\u00A0zone.',
   },
   '09-10': {
     description: 'USPSA classifier 09-10. A 12-round, 60-point Comstock stage fired from a shooting area behind a U-shaped barricade with a low port, at six USPSA targets, one tilted and partly hidden behind a no-shoot.',
@@ -677,7 +677,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     category: 'Accuracy',
     courseOfFire: 'String 1: On the audible start signal, turn, then draw and engage T1, T2, USP1 and PP1 as they become visible from Box A only (PCC: no turn).',
     startPosition: 'Handgun: standing in Box A facing uprange, shoulders square to the back of the box and toes against its back edge, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
-    setupNotes: 'T1 and T2 are 5 feet high at the shoulders. T1\'s hard cover covers everything left of its A zone, up to the left edge of its head; T2\'s is the mirror image on the right. USP1 is a mini-popper and PP1 a full-size pepper popper.',
+    setupNotes: 'T1 and T2 are 5 feet high at the shoulders. T1\'s hard cover covers everything left of its A\u00A0zone, up to the left edge of its head; T2\'s is the mirror image on the right. USP1 is a mini-popper and PP1 a full-size pepper popper.',
   },
   '08-02': {
     classic: true,
@@ -714,7 +714,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     bestHits: 2,
     courseOfFire: 'String 1: On the audible start signal, from within Box A, draw and engage T1 and T2 only from the left side of the barricade, then T3 and T4 only from the right side of the barricade. Move to Box B and, from within Box B, engage only PP1 through PP3, from either side of the barricade.',
     startPosition: 'Handgun: standing in Box A, hands hanging naturally at sides; gun loaded and holstered.\n\nPCC: standing in Box A; carbine loaded, muzzle touching the mark, stock on belt, held in both hands with safety on. The mark for the PCC muzzle is 3 feet above the ground, centered on the barricade.',
-    setupNotes: 'All paper targets are 5 feet high at the shoulders. Each no-shoot (between T1 and T2, and between T3 and T4) overlaps both targets: its border perforations overlay the perforations of their lower A zones.',
+    setupNotes: 'All paper targets are 5 feet high at the shoulders. Each no-shoot (between T1 and T2, and between T3 and T4) overlaps both targets: its border perforations overlay the perforations of their lower A\u00A0zones.',
   },
   '25-01': {
     description: 'USPSA classifier 25-01. A 19-round, 95-point Comstock stage fired from a wide shooting area with a central block at nine USPSA targets and one popper, with hard covers on four targets.',
@@ -735,14 +735,14 @@ const seriesDetails: Record<string, SeriesDetail> = {
     rounds: 14,
     points: 70,
     bestHits: 2,
-    setupNotes: 'All targets are 5 feet high at the shoulders. In the T6/T7 stack, the no-shoot\'s edge is 5-1/2 inches below the top of the upper target\'s A zone, and the hard cover on the bottom target lines up with the bottom of its A zone. The hard covers on T3 cover both sides of the A zone, leaving a strip the width of the A zone. The barrel stack only has to block the view of T3 from where T4 and T5 are shot. Stage footprint: 28 ft wide by 26 ft deep; suggested minimum bay 30 ft by 30 ft.',
+    setupNotes: 'All targets are 5 feet high at the shoulders. In the T6/T7 stack, the no-shoot\'s edge is 5-1/2 inches below the top of the upper target\'s A\u00A0zone, and the hard cover on the bottom target lines up with the bottom of its A\u00A0zone. The hard covers on T3 cover both sides of the A\u00A0zone, leaving a strip the width of the A\u00A0zone. The barrel stack only has to block the view of T3 from where T4 and T5 are shot. Stage footprint: 28 ft wide by 26 ft deep; suggested minimum bay 30 ft by 30 ft.',
   },
   '25-06': {
     description: 'USPSA classifier 25-06. A 14-round, 70-point Comstock stage fired from an odd-shaped shooting area at seven USPSA targets and a no-shoot, with hard covers on four targets and two hits scored per target.',
     rounds: 14,
     points: 70,
     bestHits: 2,
-    setupNotes: 'All targets are 5 feet high at the shoulders. In the T1/T2 stack, the no-shoot\'s edge is 5-1/2 inches below the top of the upper target\'s A zone, and the hard cover on the bottom target lines up with the bottom of its A zone. The hard covers on T5, T6 and T7 also line up with the bottom of the A zone. Stage footprint: 27 ft wide by 49 ft deep; suggested minimum bay 30 ft by 50 ft.',
+    setupNotes: 'All targets are 5 feet high at the shoulders. In the T1/T2 stack, the no-shoot\'s edge is 5-1/2 inches below the top of the upper target\'s A\u00A0zone, and the hard cover on the bottom target lines up with the bottom of its A\u00A0zone. The hard covers on T5, T6 and T7 also line up with the bottom of the A\u00A0zone. Stage footprint: 27 ft wide by 49 ft deep; suggested minimum bay 30 ft by 50 ft.',
   },
   '25-09': {
     description: 'USPSA classifier 25-09. A 12-round, 60-point Virginia Count stage fired from a box at four USPSA targets angled toward the box, with a mandatory reload and weak hand only.',
@@ -761,7 +761,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     description: 'USPSA classifier 25-08. A 10-round, 50-point Comstock stage fired from inside a shooting area at five USPSA targets behind a long wall, with a hard cover on T1 and T3 and an upside-down T5 carrying a no-shoot.',
     rounds: 10,
     points: 50,
-    setupNotes: 'All targets except T5 are 5 feet high at the shoulders. T5 is upside down, with its shoulders 3 feet off the ground and the white no-shoot 7 inches above them. T1\'s and T2\'s stands touch. T3\'s hard cover covers everything left of its A zone. Stage footprint: 18 ft wide by 35 ft deep; suggested minimum bay 20 ft by 40 ft.',
+    setupNotes: 'All targets except T5 are 5 feet high at the shoulders. T5 is upside down, with its shoulders 3 feet off the ground and the white no-shoot 7 inches above them. T1\'s and T2\'s stands touch. T3\'s hard cover covers everything left of its A\u00A0zone. Stage footprint: 18 ft wide by 35 ft deep; suggested minimum bay 20 ft by 40 ft.',
   },
 };
 
@@ -824,7 +824,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       totalTargets: 3,
       startPosition: 'Handgun: standing in Area A, facing uprange, fingers touching the head above the ears; gun loaded and holstered.\n\nPCC: standing in Area A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
       scoringDetails: 'Virginia Count · 18 rounds · 90 points\nBest 6 hits score on each USPSA target. Audible start; time stops on the last shot.',
-      setupNotes: 'All targets are 5 feet high at the shoulders. Align the inner edges of the two no-shoots with the edges of T2’s C zone.',
+      setupNotes: 'All targets are 5 feet high at the shoulders. Align the inner edges of the two no-shoots with the edges of T2’s C\u00A0zone.',
       loadout: [
         {
           title: 'String 1',
@@ -864,7 +864,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       totalTargets: 4,
       startPosition: 'Handgun: standing at either end of the shooting area for string 1 and at the opposite end for string 2, heels touching the X marks, facing downrange with hands hanging naturally at sides; gun loaded and holstered.\n\nPCC: same positions, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
       scoringDetails: 'Virginia Count · 16 rounds · 80 points\nBest 4 hits score on each USPSA target. Audible start; time stops on the last shot.',
-      setupNotes: 'All targets are 5 feet high at the shoulders. The no-shoot\'s border perforations overlay the perforations of the lower A zones on T2 and T3.',
+      setupNotes: 'All targets are 5 feet high at the shoulders. The no-shoot\'s border perforations overlay the perforations of the lower A\u00A0zones on T2 and T3.',
       loadout: [
         { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 8 }] },
         { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 8 }] },
@@ -895,7 +895,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       totalTargets: 5,
       startPosition: 'Handgun: standing anywhere inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: standing anywhere inside the shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
       scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need.',
-      setupNotes: 'All targets are 5 feet high at the shoulders. The hard cover on T4 aligns with the perforation on the right side of the lower A-zone. Stage footprint: 15 ft wide by 42 ft deep; suggested minimum bay 20 ft by 45 ft.',
+      setupNotes: 'All targets are 5 feet high at the shoulders. The hard cover on T4 aligns with the perforation on the right side of the lower A\u00A0zone. Stage footprint: 15 ft wide by 42 ft deep; suggested minimum bay 20 ft by 45 ft.',
       loadout: [
         { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
       ],
@@ -955,7 +955,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
       totalTargets: 5,
       startPosition: 'Handgun: standing anywhere inside either shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: standing anywhere inside either shooting area; carbine loaded with stock on belt.\n\nThe make-ready position is the same as the start position.',
       scoringDetails: 'Comstock · 10 rounds · 50 points\nBest 2 hits score on each USPSA target. Audible start; time stops on the last shot. Fire as many rounds as you need.',
-      setupNotes: 'All targets are 5 feet high at the shoulders. T1\'s hard cover starts at the bottom of the A zone and covers everything below it. The 5 ft between T4 and T5 is measured center to center. Stage footprint: 27 ft wide by 32 ft deep; suggested minimum bay 30 ft by 35 ft.',
+      setupNotes: 'All targets are 5 feet high at the shoulders. T1\'s hard cover starts at the bottom of the A\u00A0zone and covers everything below it. The 5 ft between T4 and T5 is measured center to center. Stage footprint: 27 ft wide by 32 ft deep; suggested minimum bay 30 ft by 35 ft.',
       loadout: [
         { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
       ],

@@ -139,10 +139,10 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - Time: "12.40s" (History, Your progress), "12.40 s" in the same History card, "0.00 sec" (totals), "PAR 1.99 SEC", "seconds"
     (Scoring cards).
   - Recommend: words in sentences ("7 yards", "4 seconds"); "yd", "m", "s" with a space where only numbers are shown.
-- [~] **S6. "A-zone" or "A zone".** Standards (J3, P1T, Raven Wing, IBX Pistol) and the Man Card write "the A-zone",
+- [x] **S6. "A-zone" or "A zone".** Done (user 2026-12-12: "Yes"); "A zone" as a noun with a non-breaking space, hyphen before a noun, "On the signal"; v467. Standards (J3, P1T, Raven Wing, IBX Pistol) and the Man Card write "the A-zone",
   "C-zone"; classifiers, book drills and Skills write "the A zone". Also Raven Wing's "On the timer's signal" (88 other pages:
   "On the signal"). Recommend "A zone" as a noun (hyphen only before another noun: "A-zone hits"), "On the signal".
-- [ ] **S7. Seven T.REX assessments have no Scoring card.** Xray Alpha has one, as does every Standard and Drill; a T.REX page
+- [~] **S7. Seven T.REX assessments have no Scoring card.** Xray Alpha has one, as does every Standard and Drill; a T.REX page
   never says how it is scored. Their strings are also prose, not numbered steps, titled "String 1 - 5m". Recommend a Scoring card
   (hit factor, best hits, penalties from each COF) and numbered steps, copied from Xray Alpha and the Standards.
 - [ ] **S8. Skills start buttons.** "Start a session" (4 Skills) / "Train Exit", "Train Entry" (Transition Exit / Entry).

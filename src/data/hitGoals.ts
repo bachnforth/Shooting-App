@@ -27,8 +27,8 @@ const HAND_CM = 17.78; // an open hand print, about 7 inches across
 const goals: Record<string, HitGoal> = {
   '7 yd': { kind: 'group', cm: FIST_CM, words: 'a group about the size of a fist (4 in across)', ring: 'a fist, 4 in across', short: 'goal: 4 in' },
   '10 yd': { kind: 'group', cm: HAND_CM, words: 'a group about the size of an open hand print (about 7 in across)', ring: 'an open hand print, about 7 in across', short: 'goal: about 7 in' },
-  '15 yd': { kind: 'all-a', words: 'every hit in the A zone', short: 'goal: every hit an A' },
-  '25 yd': { kind: 'all-a', words: 'every hit in the A zone', short: 'goal: every hit an A' },
+  '15 yd': { kind: 'all-a', words: 'every hit in the A\u00A0zone', short: 'goal: every hit an A' },
+  '25 yd': { kind: 'all-a', words: 'every hit in the A\u00A0zone', short: 'goal: every hit an A' },
 };
 
 export function hitGoalFor(drillId: string, distance?: string): HitGoal | undefined {

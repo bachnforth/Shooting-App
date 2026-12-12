@@ -84,7 +84,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'early', label: 'Broke shot early', variants: ['Entry'],
-        tryThis: ['Let the gun arrive where you are looking and get an appropriate sight picture before you press.', 'Pressing early drags the hit onto the target, anywhere from between the targets to just outside the A zone.'],
+        tryThis: ['Let the gun arrive where you are looking and get an appropriate sight picture before you press.', 'Pressing early drags the hit onto the target, anywhere from between the targets to just outside the A\u00A0zone.'],
       },
       {
         id: 'sight', label: 'Not target focused',
@@ -124,7 +124,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'early', label: 'Broke shot early', group: 'Transitions',
-        tryThis: ['Let the gun arrive where you are looking and get an appropriate sight picture before you press.', 'Pressing early drags the hit onto the target, anywhere from between the targets to just outside the A zone.'],
+        tryThis: ['Let the gun arrive where you are looking and get an appropriate sight picture before you press.', 'Pressing early drags the hit onto the target, anywhere from between the targets to just outside the A\u00A0zone.'],
       },
     ],
   },
@@ -483,7 +483,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'early', label: 'Broke shot early',
-        tryThis: ['Pressing before the gun gets to the aim point drags the hit onto the target: anything from a shot between the targets to an edge D, a C or a hit on the A zone line.', 'It often comes from attacking a target very fast. See your sights show up on the new target before you fire.'],
+        tryThis: ['Pressing before the gun gets to the aim point drags the hit onto the target: anything from a shot between the targets to an edge D, a C or a hit on the A\u00A0zone line.', 'It often comes from attacking a target very fast. See your sights show up on the new target before you fire.'],
       },
       {
         id: 'vertical', label: 'Missed the vertical change',
@@ -557,7 +557,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'wrong-spot', label: 'Looked at the wrong spot',
-        tryThis: ['Hits clustered outside the A zone mean you looked at the wrong spot on the target.', 'Get your vision to the center of the target to drive the gun there.'],
+        tryThis: ['Hits clustered outside the A\u00A0zone mean you looked at the wrong spot on the target.', 'Get your vision to the center of the target to drive the gun there.'],
       },
       {
         id: 'tense', label: 'Tense shoulders',

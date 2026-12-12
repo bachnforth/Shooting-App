@@ -95,7 +95,7 @@ String 2 - Weak hand:
     description: 'Shoot with acceptable accuracy at a practical pace, and learn to grip the gun properly. Push the pace to the point of failure, so you can see where your shooting fundamentals break down. Start at 7 yards, and move back as you become proficient at closer ranges, out to 25 yards.',
     courseOfFire: `String 1:
 1. Start with the handgun holstered.
-2. On the signal, draw and fire 6 rounds at the center of the A zone.
+2. On the signal, draw and fire 6 rounds at the center of the A\u00A0zone.
 3. Fire each follow-up shot as soon as the sights recover. There is no time limit.`,
     distanceYards: 15, rounds: 6, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     // shot at a distance you choose, with a hit goal for each (src/data/hitGoals.ts; user, 2026-12-08)
@@ -136,15 +136,15 @@ String 2 - Weak hand:
     description: 'Learn how different levels of confirmation (aiming schemes) change your time and your hits.',
     courseOfFire: `String 1 - Confirmation 1:
 1. Start with a two-handed grip on the gun, aimed at the bottom of T1's stand.
-2. On the signal, fire 1 round at the very center of T1's A zone by feel only: when your arms feel pointed at the right place, shoot. No visual confirmation.
+2. On the signal, fire 1 round at the very center of T1's A\u00A0zone by feel only: when your arms feel pointed at the right place, shoot. No visual confirmation.
 
 String 2 - Confirmation 2:
 1. Start with a two-handed grip on the gun, aimed at the bottom of T2's stand.
-2. On the signal, fire 1 round at the very center of T2's A zone as soon as you see the color of your dot or front sight cross that spot.
+2. On the signal, fire 1 round at the very center of T2's A\u00A0zone as soon as you see the color of your dot or front sight cross that spot.
 
 String 3 - Confirmation 3:
 1. Start with a two-handed grip on the gun, aimed at the bottom of T3's stand.
-2. On the signal, fire 1 round at the very center of T3's A zone once your dot is stopped and steady there (a dot, not a streak), or with iron sights, once the front sight is stopped in the rear notch.`,
+2. On the signal, fire 1 round at the very center of T3's A\u00A0zone once your dot is stopped and steady there (a dot, not a streak), or with iron sights, once the front sight is stopped in the rear notch.`,
     distanceYards: 5, rounds: 1, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [
       { magazines: [{ label: 'Magazine', rounds: 1 }] },
@@ -231,13 +231,13 @@ String 3 - Confirmation 3:
     description: 'Learn how much energy it takes to return your pistol to the point of aim after a shot. Five yards is a good distance. Developed by Hwansik Kim.',
     courseOfFire: `String 1 - Measure:
 1. Grip the pistol properly.
-2. Fire 1 carefully aimed shot at the very center of the A zone.
+2. Fire 1 carefully aimed shot at the very center of the A\u00A0zone.
 3. Do not push the gun back down: fire a second shot where the gun recoiled to, without re-aiming.
 4. The distance between the two hits shows how far the muzzle rises. Repeat until you have a good sense of it.
 
 String 2 - Return:
 1. Grip the pistol properly.
-2. Fire 1 carefully aimed shot at the very center of the A zone.
+2. Fire 1 carefully aimed shot at the very center of the A\u00A0zone.
 3. Return the muzzle to the original point of aim and fire a second shot.
 4. Start slowly (1 or 2 seconds between shots) and build up until you are shooting as fast as you can pull the trigger.`,
     distanceYards: 5, rounds: 2, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
@@ -361,7 +361,7 @@ Scoring: HIT FACTOR
   },
   {
     id: 'skill-track-a-zone', name: 'Track the A Zone', category: 'Movement',
-    description: 'Learn to "track" the A zone around and through vision barriers while moving efficiently.',
+    description: 'Learn to "track" the A\u00A0zone around and through vision barriers while moving efficiently.',
     courseOfFire: `String 1:
 1. Start with the handgun holstered.
 2. On the signal, draw and fire 2 rounds at each target, in any order you choose.
