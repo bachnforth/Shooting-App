@@ -383,6 +383,11 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         id: 'all-at-once', label: 'Jerked the trigger',
         tryThis: ['Pressing the whole trigger the moment the sights look right often moves them off the target. It usually comes with pushing down into the recoil.', 'Press slowly and continually until the shot breaks, adding pressure in one smooth motion. Accept a little wobble in the sight picture.'],
       },
+      {
+        // added at Eric's request (2026-12-12); not on pp. 81-83 or 143-144. Same name, id and wording as Go / Stop's (one target here)
+        id: 'under-confirmed', label: 'Under-confirmed',
+        tryThis: ['Widely scattered hits mean you shot before you had an acceptable sight picture.', 'Make sure you wait for the sight picture you need before each shot.'],
+      },
     ],
   },
   // pp. 95-96 (cue, correction and tips). "Pushed the gun" and "Rushed the shots" as on the other Skills.
