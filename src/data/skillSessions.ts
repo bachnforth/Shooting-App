@@ -40,6 +40,11 @@ export type SkillSessionConfig = {
   // each rep is logged as a short note, in place of the Clean / Not clean call (user, 2026-12-12, Sight Tracking: "The clean/not clean
   // selection doesn't really make sense here"; "Use a note"): the box's label and an example; the mistakes stay, optional
   note?: { label: string; placeholder: string };
+  // what to watch for, shown above the first rep (user, 2026-12-12, Sight Tracking: the What to work on tile "would be more useful in the
+  // description or something before the user does the drill")
+  before?: string[];
+  // fired at no target (Sight Tracking: into a backstop), so the Results page has no target photo (user, 2026-12-12)
+  noTarget?: boolean;
 };
 
 // a drill whose reps are logged as notes (no Clean / Not clean, so no share of clean reps)
@@ -213,9 +218,10 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // to score, only "Assess how the sights move" and "Notice how the sights track differently as you adjust your hand pressure".
   'skill-sight-tracking': {
     note: { label: 'Grip and sights', placeholder: 'More support hand: the dot came straight back down.' },
-    // the cue, then the correction (p. 131), shown under What to work on; the "Did not see the sights move" button was removed (user,
+    // the cue, then the correction (p. 131), shown above the first rep; the "Did not see the sights move" button was removed (user,
     // 2026-12-12: "Get rid of the did not see sights button"), so its correction now sits here
-    unexplained: ['Pay attention to your hands, and notice how the sights move differently as you change your hand pressure.', 'Keep your eyes open. If you are not sure what you just saw, you did not see enough.'],
+    noTarget: true,
+    before: ['Pay attention to your hands, and notice how the sights move differently as you change your hand pressure.', 'Keep your eyes open. If you are not sure what you just saw, you did not see enough.'],
     faults: [],
   },
   // pp. 85-86 (cues and corrections). "Pushed the gun" as on Practical Accuracy and Doubles.

@@ -188,21 +188,26 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   Closed, no change (user, 2026-12-12: "Yes, close it with no change"). Already fixed: since the S11 redraw, J3's card and P1T's box
   are centred on the head measured on the drawing. Tried the same for Norstar's and Candle's A6: it pushed the card up against the
   top of the head (design/review/S16.png), so they keep the fixed head height, which centres the near head-sized A6 better.
-- [ ] **S17. "What to work on" means two things on Skills.** The drill page's last card and the Results page's list share the
+- [x] **S17. "What to work on" means two things on Skills.** The drill page's last card and the Results page's list share the
   title; on the drill page it also holds Hit patterns. Every other page ends with "Your progress". Recommend "Your progress" on
   the drill page (Hit patterns and the mistakes trend inside), "What to work on" on Results only.
+  Done (user, 2026-12-12: "Yes"; live v480): the Skills drill page's last section is "Your progress" (same content: Hit patterns
+  and Common mistakes, no chart); "What to work on" is the Results page's list only. Replaces the 2026-12-05 heading choice.
 
 Noted, not findings: the Scoring card comes after the course on classifiers and before it elsewhere (both are the user's
 layouts); Home has no tab bar (its three tiles are the tabs).
 
 ## 4. Ideas (biggest gain for the effort first; a phone-size before / after mockup is made when each is shown)
 
-- [ ] **I1. History that answers "how am I doing?" (D8).** Problem: one long list, newest first, a verdict word and a Delete on
+- [x] **I1. History that answers "how am I doing?" (D8).** Problem: one long list, newest first, a verdict word and a Delete on
   every card; the summary (sessions, drills trained, rounds) does not change what you do next; a Skills line drops its distance
   and says "67% clean" and "2/3 clean reps" (the same fact twice). Idea: group by day ("Today · 3 results · 54 rounds"), one line
   per result (name, distance, the number that matters, a trend arrow against the last 5), tap a line to open its details (where
   Delete and, later, Edit live); summary "This week: 4 sessions · 88 rounds". Borrowed from Strava's activity feed (grouped by day,
   one line each, detail on tap). Effort medium. Touches `History` in `App.tsx`, `formatMetric`.
+  Done (user, 2026-12-12: "Yes"; live v481): History groups results by day ("Today · 3 results · 48 rounds"), one line each (the
+  list's tile, name, time, distance, result, a green up / red down arrow against the last 5 runs of that entry; none on pass/fail or
+  notes drills); a tap opens the details and Delete. Summary: sessions this week, rounds this week, rounds in all (week from Monday).
 - [ ] **I2. Home that starts where you left off.** Problem: Home's three tiles repeat the tab bar, and the app's name is not on
   it. Idea: "Chuting Depot" title, then "Continue" (the last entry, one tap to Score a run), the last three results and personal
   bests, then the three tiles smaller. Borrowed from MantisX and fitness apps' home (recent sessions first). Effort medium.
