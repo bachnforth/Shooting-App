@@ -1002,7 +1002,7 @@ function DrillDetail({
                     </View>
                   );
                 }) : pairedCourse.strings.map((string, index) => {
-                  // Skills drills: each part's card has its own Train button (user, 2026-11-27)
+                  // Skills drills: each part's card has its own session button, labelled "Start a session" like the one-part Skills (app review S8, user 2026-12-12: "Yes")
                   // a drill without parts has one session button, inside its course card like the Train buttons (user, 2026-11-30)
                   const single = Boolean(sessionConfig && !sessionConfig.variants && pairedCourse.strings.length === 1);
                   const trainable = single || sessionConfig?.variants?.some((item) => item.name === string.title);
@@ -1018,7 +1018,7 @@ function DrillDetail({
                   return trainable ? (
                     <Card key={`${string.title}-${index}`} style={styles.trainCard}>
                       <View style={styles.trainCardRow}>{content}</View>
-                      <PrimaryButton label={single ? 'Start a session' : `Train ${string.title}`} onPress={() => setTraining(single ? '' : string.title)} />
+                      <PrimaryButton label="Start a session" onPress={() => setTraining(single ? '' : string.title)} />
                       {skillSaved === (single ? '' : string.title) ? <SavedNote /> : null}
                     </Card>
                   ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;

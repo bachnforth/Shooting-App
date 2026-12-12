@@ -146,8 +146,9 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   never says how it is scored. Their strings are also prose, not numbered steps, titled "String 1 - 5m". Recommend a Scoring card
   (hit factor, best hits, penalties from each COF) and numbered steps, copied from Xray Alpha and the Standards.
   Done v468 (user, 2026-12-12: "Yes, fix it."): Scoring card (hit factor over the total time of all strings, point values, rounds and points, Day/Night standards where T.REX prints them, Scrambler "No make-up shots") on all seven T.REX assessments, from the T.REX scorecards; numbered steps on every string of the seven and Xray Alpha. "String by string" / "End of course" scoring unchanged. Open source question: T.REX's 50-Round spreadsheet gives D hits 0 points; the app keeps D = 1.
-- [ ] **S8. Skills start buttons.** "Start a session" (4 Skills) / "Train Exit", "Train Entry" (Transition Exit / Entry).
+- [x] **S8. Skills start buttons.** "Start a session" (4 Skills) / "Train Exit", "Train Entry" (Transition Exit / Entry).
   Recommend "Start a session" on each part's card.
+  Done v469 (user, 2026-12-12: "Yes"): every Skills session button reads "Start a session"; the rep page header still names the part ("Transition Exit / Entry · Entry").
 - [ ] **S9. The source credit moves.** Centred under the file buttons on pages with files; left-aligned on pages without
   (book drills, Skills). Recommend centred everywhere.
 - [ ] **S10. "Course of fire & loadout", then "Course of fire" again.** Every one-string entry outside classifiers (Skills, book
