@@ -1657,7 +1657,8 @@ const styles = StyleSheet.create({
   previewImage: { backgroundColor: colors.white, borderColor: colors.border, borderRadius: 6, borderWidth: 1 },
   resourceAction: { gap: 9, marginTop: 12 },
   sourceText: { color: colors.muted, fontSize: 10, textAlign: 'center' },
-  detailSourceText: { color: colors.muted, fontSize: 11, marginTop: 12 },
+  // centred and small like the credit under file buttons (app review S9, user 2026-12-12: "Yes")
+  detailSourceText: { color: colors.muted, fontSize: 10, textAlign: 'center', marginTop: 12 },
   resourceCard: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   fileIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 12, height: 42, justifyContent: 'center', width: 48 },
   fileType: { color: colors.accent, fontSize: 10, fontWeight: '900' },

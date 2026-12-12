@@ -149,8 +149,9 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
 - [x] **S8. Skills start buttons.** "Start a session" (4 Skills) / "Train Exit", "Train Entry" (Transition Exit / Entry).
   Recommend "Start a session" on each part's card.
   Done v469 (user, 2026-12-12: "Yes"): every Skills session button reads "Start a session"; the rep page header still names the part ("Transition Exit / Entry · Entry").
-- [ ] **S9. The source credit moves.** Centred under the file buttons on pages with files; left-aligned on pages without
+- [x] **S9. The source credit moves.** Centred under the file buttons on pages with files; left-aligned on pages without
   (book drills, Skills). Recommend centred everywhere.
+  Done v470 (user, 2026-12-12: "Yes"): the Source line is small and centred on every page, as under the file buttons.
 - [ ] **S10. "Course of fire & loadout", then "Course of fire" again.** Every one-string entry outside classifiers (Skills, book
   drills, printable drills, IBX Pistol): the heading and the card's first line say the same words. Classifiers avoid it ("Stage
   procedure & loadout"). Recommend leaving out the card's "Course of fire" title when there is only one string.
