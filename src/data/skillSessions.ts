@@ -372,7 +372,8 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 81-83 (cue, corrections and tips). "Pushed the gun" as on Practical Accuracy, Doubles and Trigger Control at Speed.
   'skill-group-shooting': {
     targets: [{ rounds: 5 }],
-    unexplained: ['Focus on the feel of your firing hand rather than on how the sights look; it usually gives better groups.', 'A small group in the wrong spot may mean your sights need adjusting. If you are not sure whether it is you or the sights, have a friend shoot your gun to confirm the zero.'],
+    // the wrong-spot tip moved to its own mistake (Eric, 2026-12-12), so it no longer shows here
+    unexplained: ['Focus on the feel of your firing hand rather than on how the sights look; it usually gives better groups.'],
     faults: [
       {
         id: 'pushed', label: 'Pushed the gun',
@@ -382,6 +383,11 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         // label renamed from 'Pressed all at once' (Eric, 2026-12-12); id kept so saved sessions still match
         id: 'all-at-once', label: 'Jerked the trigger',
         tryThis: ['Pressing the whole trigger the moment the sights look right often moves them off the target. It usually comes with pushing down into the recoil.', 'Press slowly and continually until the shot breaks, adding pressure in one smooth motion. Accept a little wobble in the sight picture.'],
+      },
+      {
+        // pp. 82, 144: a small group in the wrong spot (added as a mistake at Eric's request, 2026-12-12)
+        id: 'wrong-spot', label: 'Group in the wrong spot',
+        tryThis: ['A small group in the wrong spot may mean your sights need adjusting.', 'If you are not sure whether it is you or the sights, have a friend shoot your gun to confirm the zero.'],
       },
       {
         // added at Eric's request (2026-12-12); not on pp. 81-83 or 143-144. Same name, id and wording as Go / Stop's (one target here)
