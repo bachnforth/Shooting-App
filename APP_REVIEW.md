@@ -118,7 +118,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
     Pistol mag" on carbine entries.
   - Recommend "Magazine 1 / Magazine 2" (and "Rifle mag 1 / 2", "Pistol mag") everywhere, keeping only the brief's place words in
     brackets ("(on the table)"). Most common outside classifiers, and it needs no rules knowledge.
-- [~] **S2. The scoring pages name the same things differently.**
+- [x] **S2. The scoring pages name the same things differently.** Done (user 2026-12-12: "Yes"); Scorecard / Totals / Time / scored hits on classifiers / Save result; "Raw time" kept where seconds are added; v463. With it (user: "search the app for other places this target line appears and adjust it to be uniform with our fix earlier"): the four one-target book drills and Group Shooting say "Start at N yards, and move back ..." in the description and have no Target: line.
   - Card title: "Scorecard" / "String scoring" (J3, Man Card) / "Stage scoring" (P1T).
   - Totals: "Totals" (drills) / "Stage totals" (classifiers) / "Standard totals" (IBX Pistol).
   - Count line: "11/11 scored hits" (one-string classifiers) / "8/8 shots" (multi-string classifiers, everything else).
@@ -127,7 +127,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - Misses box: "(hits outside the required zone)" / "(hits outside the C-zone)".
   - Save button: "Save result" / "Save standard" / "Save stage result" / "Save session (3 reps)".
   - Recommend: "Scorecard", "Totals", "shots", "Raw time (seconds)", "Save result" ("Save session" on Skills).
-- [ ] **S3. Two looks for the same form.**
+- [~] **S3. Two looks for the same form.**
   - The time-and-misses form (printable drills, cold starts, BAER) uses large sentence-case labels; every scorecard uses small
     capital labels. Notes: "Notes (optional)" on Skills, "NOTES (OPTIONAL)" elsewhere. Photo: a "Target photo" card (hit-factor
     drills), two loose buttons (time drills, Skills), none (Standards, classifiers).

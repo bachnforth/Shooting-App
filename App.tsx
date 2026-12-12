@@ -1174,7 +1174,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                 {drill.distanceChoices && drill.distanceChoices.length > 1 && distance ? (
                   <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={(option: string) => setDistanceIndex(Math.max(0, drill.distanceChoices!.indexOf(option)))} />
                 ) : null}
-                <Field keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Total time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
+                <Field keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
                 <Field keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
                 {drill.timeStandards && drill.timeStandards.length > 1 ? (
                   <Dropdown label="Standard" value={standardLabel(drill.timeStandards[standardIndex]!)} options={drill.timeStandards.map(standardLabel)}
@@ -1195,7 +1195,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                 {drill.missPenaltySeconds ? <Text style={styles.drillFormHint}>Each miss adds {drill.missPenaltySeconds.toFixed(2)} seconds to the final time.</Text> : null}
               </>
             ) : null}
-            {!isDrill && timeRequired ? <Field keyboardType="decimal-pad" label="Total time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
+            {!isDrill && timeRequired ? <Field keyboardType="decimal-pad" label="Time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
             {!isDrill && pointsRequired ? <Field keyboardType="decimal-pad" label="Points" onChangeText={setPoints} placeholder="28" value={points} /> : null}
             {isDrill ? null : usesZones ? (
               <>

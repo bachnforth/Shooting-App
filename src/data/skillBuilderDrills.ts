@@ -57,9 +57,9 @@ String 2 - Entry:
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 1 }] }],
   },
   {
-    // New from pp. 81-83 (2026-12-06)
+    // New from pp. 81-83 (2026-12-06); the move-back sentence as on the other distance-choice Skills (app review S2, user 2026-12-12)
     id: 'skill-group-shooting', name: 'Group Shooting', category: 'Accuracy', skillArea: 'Accuracy',
-    description: 'Shoot A-zone hits with no time pressure. Goal: all A\'s at 25 yards; for Master and Grandmaster, also every hit on a small area, such as a USPSA head box.',
+    description: 'Shoot A-zone hits with no time pressure. Goal: all A\'s at 25 yards; for Master and Grandmaster, also every hit on a small area, such as a USPSA head box. Start at 7 yards, and move back as you become proficient at closer ranges, out to 25 yards.',
     courseOfFire: `String 1:
 1. With no time limit, fire a group of 5 rounds at the target.`,
     distanceYards: 25, rounds: 5, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,

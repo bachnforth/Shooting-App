@@ -66,13 +66,13 @@ const rows: Row[] = [
 ];
 
 function course(row: Row) {
-  const at = `${row.yards.slice(0, -1).join(', ')} or ${row.yards[row.yards.length - 1]} yards`;
   // the three-target drills have a setup drawing (targets, 1 yd spacing, distances) and no setup text; no cone (user, 2026-12-07:
-  // "Remove the 'mark the shooting position with a cone' blurb", "COF should read something like 'start at the desired distance...'")
-  const setup = row.oneTarget ? `Target: one USPSA target at ${at}.\n\n` : '';
+  // "Remove the 'mark the shooting position with a cone' blurb", "COF should read something like 'start at the desired distance...'").
+  // The one-target drills have no "Target:" line either; their description says to move back, as on the Skills (app review S2, user
+  // 2026-12-12: "search the app for other places this target line appears and adjust it to be uniform with our fix earlier")
   const start = row.id === 'el-prez' ? 'Start at the desired distance with your back to the targets and the handgun holstered.' : 'Start at the desired distance with the handgun holstered.';
   // the Scoring card as on the book's other hit-factor drills (Accelerator, MXAD, Track the A Zone)
-  return `${setup}String 1:
+  return `String 1:
 ${[start, ...row.steps].map((step, index) => `${index + 1}. ${step}`).join('\n')}
 
 Scoring: HIT FACTOR
@@ -80,7 +80,8 @@ Scoring: HIT FACTOR
 }
 
 export const practicalShootingStandards: Drill[] = rows.map((row) => ({
-  id: `pst-${row.id}`, name: row.name, category: row.category, description: row.description,
+  id: `pst-${row.id}`, name: row.name, category: row.category,
+  description: row.oneTarget ? `${row.description} Start at ${row.yards[0]} yards, and move back as you become proficient at closer ranges, out to ${row.yards[row.yards.length - 1]} yards.` : row.description,
   courseOfFire: course(row),
   distanceYards: 0, rounds: row.rounds, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', targetFormat: 'USPSA/IPSC', source,
   distanceChoices: row.yards.map((yards) => `${yards} yd`),
