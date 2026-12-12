@@ -35,7 +35,7 @@ export function hitGoalFor(drillId: string, distance?: string): HitGoal | undefi
   return goalDrills.includes(drillId) && distance ? goals[distance] : undefined;
 }
 
-export const HOLE_CM = 0.9; // a 9 mm hole: groups are measured to the holes' outer edges, and the hit pictures draw each hit this size
+const HOLE_CM = 0.9; // a 9 mm hole: groups are measured to the holes' outer edges
 
 // the smallest circle round a set of points (few points per rep, so every circle through two or three of them is tried)
 export function enclosingCircle(points: Tap[]): { center: Tap; radius: number } {

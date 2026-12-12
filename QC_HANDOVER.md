@@ -43,8 +43,8 @@
   built and published in v452 ("Yes"; log 2026-12-11 "Skills Results page redesign built", `design/results-page-built.png`).
   On 2026-12-12 the user asked whether a phone Results page looked right; it did, and the user said "No" to measuring the group as
   the main cluster only (log 2026-12-12). Then the user asked for the hits to be more proportional (with a target photo): each hit
-  is now drawn the size of a 9 mm hole, on the branch, not published (log 2026-12-12 "Hit pictures drawn to scale",
-  `design/hit-dots-to-scale.png`). **Next: the user's answer on publishing it; then ask again whether Doubles is approved.**
+  was drawn the size of a 9 mm hole, then undone at the user's word ("Nevermind go back to the initial design"; log 2026-12-12).
+  App code matches v452. **Next: ask again whether Doubles is approved as it is now.**
 - **Built at the user's request and shown, not yet "approved"** (present each once Trigger Control at Speed is settled, or when asked):
   1. Hit goals per distance on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed: 7 yd a group the size of a fist
      (4 in), 10 yd an open hand print (about 7 in), 15 and 25 yd every hit in the A zone. Never pass or fail: the word is "Goal", and the
