@@ -78,16 +78,16 @@ function MagazineArtwork({ empty, compact = false }: { empty: boolean; compact?:
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 13, overflow: 'hidden' },
+  card: { gap: 12, overflow: 'hidden' },
   eyebrow: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 1.4, textAlign: 'center', textTransform: 'uppercase' },
   group: { alignItems: 'stretch', borderTopColor: colors.border, borderTopWidth: 1, gap: 8, paddingTop: 12 },
   groupTitle: { color: colors.text, fontSize: 13, fontWeight: '900', textAlign: 'center' },
   note: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
   item: { alignItems: 'center', width: 90 },
   artworkCrop: { backgroundColor: colors.surface, height: 140, overflow: 'hidden', width: 82 },
   artwork: { height: 140, width: 82 },
-  compactLoadout: { alignItems: 'center', borderLeftColor: colors.border, borderLeftWidth: 1, flexShrink: 0, gap: 5, paddingLeft: 10, width: 154 },
+  compactLoadout: { alignItems: 'center', borderLeftColor: colors.border, borderLeftWidth: 1, flexShrink: 0, gap: 4, paddingLeft: 12, width: 154 },
   compactLoadoutSingle: { width: 90 },
   compactEyebrow: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase' },
   compactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center', rowGap: 8 },

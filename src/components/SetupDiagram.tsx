@@ -420,6 +420,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 14, borderWidth: 1, overflow: 'hidden', padding: 12 },
   setupImageFrame: { borderRadius: 14, overflow: 'hidden', width: '100%' },
   setupImage: { height: '100%', width: '100%' },
-  note: { color: colors.text, fontSize: 12, lineHeight: 18, marginTop: 10 },
-  disclaimer: { color: colors.muted, fontSize: 12, lineHeight: 19, marginTop: 5 },
+  note: { color: colors.text, fontSize: 12, lineHeight: 18, marginTop: 12 },
+  disclaimer: { color: colors.muted, fontSize: 12, lineHeight: 19, marginTop: 4 },
 });
