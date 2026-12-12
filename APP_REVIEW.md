@@ -188,9 +188,11 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   Closed, no change (user, 2026-12-12: "Yes, close it with no change"). Already fixed: since the S11 redraw, J3's card and P1T's box
   are centred on the head measured on the drawing. Tried the same for Norstar's and Candle's A6: it pushed the card up against the
   top of the head (design/review/S16.png), so they keep the fixed head height, which centres the near head-sized A6 better.
-- [ ] **S17. "What to work on" means two things on Skills.** The drill page's last card and the Results page's list share the
+- [x] **S17. "What to work on" means two things on Skills.** The drill page's last card and the Results page's list share the
   title; on the drill page it also holds Hit patterns. Every other page ends with "Your progress". Recommend "Your progress" on
   the drill page (Hit patterns and the mistakes trend inside), "What to work on" on Results only.
+  Done (user, 2026-12-12: "Yes"; live v480): the Skills drill page's last section is "Your progress" (same content: Hit patterns
+  and Common mistakes, no chart); "What to work on" is the Results page's list only. Replaces the 2026-12-05 heading choice.
 
 Noted, not findings: the Scoring card comes after the course on classifiers and before it elsewhere (both are the user's
 layouts); Home has no tab bar (its three tiles are the tabs).

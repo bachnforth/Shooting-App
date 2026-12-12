@@ -187,6 +187,8 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   (app review S14, user 2026-12-12).
 - A list row's distance is the nearest to the farthest the entry is shot from, in the source's own unit ("3–25 m"), never a
 - Every Scoring card reads FORMAT first (one bullet on how the run is scored, e.g. "Time: raw time"), then STANDARD (levels or the
+- Every entry page ends with "Your progress" (Skills drill pages too, holding Hit patterns and Common mistakes); "What to work on"
+  is only the Skills Results page's list (app review S17, user 2026-12-12: "Yes").
   pass mark), then PENALTIES where the source has them; source-specific blocks (PAR TIMES, DAY/NIGHT STANDARDS, TIERS) keep their
   names. A miss rule reads "One miss fails the string" or "One miss fails the standard". No one person's runs on a card. Reword for
   uniformity only: never the drill's intent or how it is scored (app review S15, user 2026-12-12).
