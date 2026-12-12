@@ -318,8 +318,12 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
       <SheetPage eyebrow={eyebrow} title="Results" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
         <View style={styles.wrap}>
           <SessionResultCard goal={goal} hits={hits} stats={stats} />
-          <WorkOnCard empty={noteMode ? unexplainedAdvice(config).join(' ') : 'Every rep was clean. Push the pace until mistakes show.'} hits={hits} mistakes={mistakes}
-            sightTracking={drill.id !== SIGHT_TRACKING_ID && hasGripFault(reps.flatMap((rep) => rep.faults))} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} />
+          {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
+              (Sight Tracking, user, 2026-12-12) */}
+          {noteMode && !mistakes.length && !hits ? null : (
+            <WorkOnCard empty="Every rep was clean. Push the pace until mistakes show." hits={hits} mistakes={mistakes}
+              sightTracking={drill.id !== SIGHT_TRACKING_ID && hasGripFault(reps.flatMap((rep) => rep.faults))} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} />
+          )}
           <Card style={styles.card}>
             <Text style={styles.title}>Reps</Text>
             <View>
@@ -350,11 +354,15 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
               })}
             </View>
           </Card>
-          <Card style={styles.card}>
-            <Text style={styles.photoTitle}>Target photo</Text>
-            <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
-          </Card>
-          <Field small label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What did you notice?" value={notes} />
+          {/* no target photo on a drill fired at no target, and no second notes box on a drill whose reps carry notes (user, 2026-12-12:
+              "The target photo tile is useless here"; "There is also 2 places for notes currently. That seems unnecessary.") */}
+          {config.noTarget ? null : (
+            <Card style={styles.card}>
+              <Text style={styles.photoTitle}>Target photo</Text>
+              <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
+            </Card>
+          )}
+          {noteMode ? null : <Field small label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What did you notice?" value={notes} />}
         </View>
       </SheetPage>
     );
@@ -397,6 +405,12 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
           </View>
         ) : null}
         {!hasSetup && config.repsNote && !reps.length && editing === null ? <Text style={styles.muted}>{config.repsNote}</Text> : null}
+        {config.before && !reps.length && editing === null ? (
+          <Card style={styles.card}>
+            <Text style={styles.heading}>What to watch for</Text>
+            {config.before.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+          </Card>
+        ) : null}
         <Card style={styles.card}>
           {tapEach && target ? (
             <>
