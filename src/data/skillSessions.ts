@@ -379,7 +379,8 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         tryThis: ['Hits low and left (low and right for a left-handed shooter) are the classic sign of pushing down into the recoil you expect.', 'Hold your firing hand still while you press the trigger straight.'],
       },
       {
-        id: 'all-at-once', label: 'Pressed all at once',
+        // label renamed from 'Pressed all at once' (Eric, 2026-12-12); id kept so saved sessions still match
+        id: 'all-at-once', label: 'Jerked the trigger',
         tryThis: ['Pressing the whole trigger the moment the sights look right often moves them off the target. It usually comes with pushing down into the recoil.', 'Press slowly and continually until the shot breaks, adding pressure in one smooth motion. Accept a little wobble in the sight picture.'],
       },
     ],
