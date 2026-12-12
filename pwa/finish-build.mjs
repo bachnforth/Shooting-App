@@ -9,12 +9,14 @@
 //  2. Adds the iPhone home-screen tags, the app icon and a web app manifest.
 //  3. Adds a service worker: a small script the phone keeps that stores the app's
 //     files, so it opens with no signal (at the range, for example).
-//  4. Adds the loading screen (pwa/loading-screen.mjs), shown while the app's code loads.
+//  4. Adds the loading screen (pwa/loading-screen.mjs, the target; LOADING_DESIGN=magazine picks pwa/loading-magazine.mjs), shown
+//     while the app's code loads.
 import { readFileSync, writeFileSync, readdirSync, statSync, copyFileSync, cpSync, mkdirSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { LOADING_SCREEN } from './loading-screen.mjs';
+import { LOADING_SCREEN_MAGAZINE } from './loading-magazine.mjs';
 
 const out = process.argv[2];
 if (!out) throw new Error('Give the build folder: node pwa/finish-build.mjs dist');
@@ -130,7 +132,7 @@ html = html
     <script>${FIT_SCREEN}</script>
   </head>`,
   )
-  .replace('<body>', `<body>\n${LOADING_SCREEN}`)
+  .replace('<body>', `<body>\n${process.env.LOADING_DESIGN === 'magazine' ? LOADING_SCREEN_MAGAZINE : LOADING_SCREEN}`)
   .replace(
     '</body>',
     `<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js'); }); }</script>

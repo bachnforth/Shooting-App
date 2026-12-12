@@ -1057,8 +1057,9 @@ function DrillDetail({
           {/* the source, just above Your progress on every page (user, 2026-11-27/28; Drills too since 2026-12-07: "I thought we were
               putting that towards the bottom") */}
           {sourceBlock}
-          {/* Skills sessions: "What to work on" over Hit patterns and Common mistakes (user, 2026-12-05; they have no progress chart) */}
-          <SectionTitle title={sessionConfig ? 'What to work on' : 'Your progress'} />
+          {/* every page ends with "Your progress"; on Skills drills it holds Hit patterns and Common mistakes (no progress chart, user
+              2026-12-05), and "What to work on" is the Results page's list only (app review S17) */}
+          <SectionTitle title="Your progress" />
           {history.length ? (
             <>
               {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their

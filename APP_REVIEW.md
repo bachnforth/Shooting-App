@@ -183,11 +183,16 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   total points divided by raw time"), then STANDARD (levels or pass mark), then PENALTIES where a source has them; source blocks
   (par times, day/night standards, tiers) kept. Misses: "One miss fails the string" (par-time standards, as the app scores them)
   or "One miss fails the standard" (AP). Lucas's time removed. Scoring unchanged.
-- [ ] **S16. J3's 3x5 card and P1T's 4x4 box sit from the old head value** (row 14 of the target art); Norstar uses the
+- [-] **S16. J3's 3x5 card and P1T's 4x4 box sit from the old head value** (row 14 of the target art); Norstar uses the
   measured one (row 17). Offer to re-centre them (known open point).
-- [ ] **S17. "What to work on" means two things on Skills.** The drill page's last card and the Results page's list share the
+  Closed, no change (user, 2026-12-12: "Yes, close it with no change"). Already fixed: since the S11 redraw, J3's card and P1T's box
+  are centred on the head measured on the drawing. Tried the same for Norstar's and Candle's A6: it pushed the card up against the
+  top of the head (design/review/S16.png), so they keep the fixed head height, which centres the near head-sized A6 better.
+- [x] **S17. "What to work on" means two things on Skills.** The drill page's last card and the Results page's list share the
   title; on the drill page it also holds Hit patterns. Every other page ends with "Your progress". Recommend "Your progress" on
   the drill page (Hit patterns and the mistakes trend inside), "What to work on" on Results only.
+  Done (user, 2026-12-12: "Yes"; live v480): the Skills drill page's last section is "Your progress" (same content: Hit patterns
+  and Common mistakes, no chart); "What to work on" is the Results page's list only. Replaces the 2026-12-05 heading choice.
 
 Noted, not findings: the Scoring card comes after the course on classifiers and before it elsewhere (both are the user's
 layouts); Home has no tab bar (its three tiles are the tabs).

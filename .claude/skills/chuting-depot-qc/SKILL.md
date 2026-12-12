@@ -114,6 +114,9 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
 - One scorecard for USPSA-style (A/C/D/M hit-factor) scoring everywhere (user, 2026-11-26): the classifier "Scorecard" card in `InlineFiftyRoundWorksheet` (self-filling A box, points line, same totals); division, power factor and HHF only for classifiers. A new hit-factor entry goes in `interactiveTrexAssessments` with a config in `configFor`; never build a separate scorecard.
 - Pass/fail par-time standards (`parTimeStandards` in `FiftyRoundWorksheet.tsx`) get a Misses box under each stage time (`countMisses: true`): a stage with any miss fails. Apply it to every standard with this type of scoring as it is reviewed (user, 2026-11-26; on for Raven Wing, J3, P1T, Norstar).
 - Scoring zones on a standard (a 3x5 card, a 4x4 box, A6 / A4 cards, and similar) are drawn at true size on the shared USPSA target art, never as loose cards on their own stand (user, 2026-11-26; J3, P1T, Norstar).
+- Small head zones (J3's 3x5 card, P1T's 4x4 box) are centred on the head measured on the drawing (head_center); the A6 on Norstar
+  and Candle stays on the fixed head height (row 17), which centres a card nearly as tall as the head better. Judge by eye, not by
+  one rule (app review S16, user 2026-12-12: "Yes, close it with no change").
 
 ## Live review copy (Artifact)
 Every time the live copy (artifact) is published, also merge the working branch into `main` and push `main` (user, 2026-12-05). The iPhone home-screen app (https://bachnforth.github.io/Shooting-App/) rebuilds from `main` on every push (`.github/workflows/deploy-phone-app.yml`), so this keeps it identical to the artifact. Fetch `main` first and merge it into the branch if other sessions moved it; check the Actions run went green.
@@ -184,6 +187,8 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   (app review S14, user 2026-12-12).
 - A list row's distance is the nearest to the farthest the entry is shot from, in the source's own unit ("3–25 m"), never a
 - Every Scoring card reads FORMAT first (one bullet on how the run is scored, e.g. "Time: raw time"), then STANDARD (levels or the
+- Every entry page ends with "Your progress" (Skills drill pages too, holding Hit patterns and Common mistakes); "What to work on"
+  is only the Skills Results page's list (app review S17, user 2026-12-12: "Yes").
   pass mark), then PENALTIES where the source has them; source-specific blocks (PAR TIMES, DAY/NIGHT STANDARDS, TIERS) keep their
   names. A miss rule reads "One miss fails the string" or "One miss fails the standard". No one person's runs on a card. Reword for
   uniformity only: never the drill's intent or how it is scored (app review S15, user 2026-12-12).
