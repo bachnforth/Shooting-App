@@ -24,7 +24,7 @@ import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButto
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
-import { skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { isNoteDrill, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
 import { enteredStrings, FiftyRoundWorksheet, loadoutForLevel, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
@@ -669,6 +669,8 @@ function ClassifierLibrary({
 // count those), or hits
 const countLine = (session: TrainingSession) => {
   const unit = parTimeUnit(session.drillId);
+  // a Skills drill logged as notes (Sight Tracking, 2026-12-12): how many reps carry one
+  if (session.reps && isNoteDrill(session.drillId)) return `notes on ${session.reps.filter((rep) => rep.note).length} of ${session.shots} reps`;
   return session.reps ? `${session.hits}/${session.shots} clean reps` : unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
 };
 

@@ -1,5 +1,6 @@
 import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
+import { isNoteDrill } from './data/skillSessions';
 
 export function netPoints(session: TrainingSession) {
   // Classifier results (they carry a division) keep the scorecard's own total, which already applies the zero floor per string.
@@ -41,6 +42,8 @@ export function sessionMetric(session: TrainingSession, drill: Drill) {
 }
 
 export function formatMetric(session: TrainingSession, drill: Drill) {
+  // a Skills drill logged as notes has no share of clean reps (Sight Tracking, 2026-12-12)
+  if (isNoteDrill(drill.id)) return `${session.shots} ${session.shots === 1 ? 'rep' : 'reps'}`;
   const metric = sessionMetric(session, drill);
   switch (drill.scoring) {
     case 'Time':
@@ -63,6 +66,7 @@ export function sessionDivision(session: TrainingSession) {
 }
 
 export function personalBest(sessions: TrainingSession[], drill: Drill) {
+  if (isNoteDrill(drill.id)) return undefined;
   const candidates = sessions.filter((session) => session.drillId === drill.id);
   if (!candidates.length) return undefined;
   return candidates.reduce((best, current) => {
