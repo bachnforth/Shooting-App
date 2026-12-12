@@ -167,9 +167,13 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
 - [x] **S13. Some buttons are smaller than a fingertip.** Close (X) and back 36 x 36, tab bar items 39 tall, boxes 42 tall.
   Recommend 44 x 44 at least (gloves, sweat, sun).
   Done v475 (user, 2026-12-12: "Yes"): close, back, sheet close and the range-plan move / remove / step buttons 44 x 44; the round button 44; tab bar items 48 tall; compact boxes and score boxes 44 tall.
-- [ ] **S14. Lists show different facts per row.** Assessment rows have no icon (every other list has one). Distance: "15 yd"
+- [x] **S14. Lists show different facts per row.** Assessment rows have no icon (every other list has one). Distance: "15 yd"
   (the longest, J3), "Variable distance" (Norstar, 3 to 25 m), "44 yd" (Xray Alpha, its 40 m turned into yards). Recommend an
   icon on every row and a range ("3–25 m") where distances vary, in the source's units.
+  Done (user, 2026-12-12: "Yes", after "I don't like the icon design. Can you create something like these instead?", "Can you make
+  them fit the aesthetic of the app please?" and logo screenshots one by one; live v477): every sourced row shows its source's mark
+  in the accent gold on the usual icon tile (15 sources; the Candle Challenge's cartoon patch was too detailed, so a plain gold
+  candle); rows with no source keep the category icon. Distance reads nearest to farthest in the source's unit ("7–40 m").
 - [ ] **S15. Scoring card wording.** Headings "PERFORMANCE STANDARDS" / "PERFORMANCE STANDARD" / "ASSESSMENT STANDARD" /
   "LEVELS (final time = ...)" / "FORMAT"; miss rules "Any miss is an automatic failure" / "1 miss = fail" / "One miss fails the
   standard"; Blake's card says "HIT FACTOR • Hit factor: ..." (the word twice). Triple Ten lists "Lucas's time: 14.72 (13.72 + 1)",
