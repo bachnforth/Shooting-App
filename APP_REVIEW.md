@@ -208,9 +208,14 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   Done (user, 2026-12-12: "Yes"; live v481): History groups results by day ("Today · 3 results · 48 rounds"), one line each (the
   list's tile, name, time, distance, result, a green up / red down arrow against the last 5 runs of that entry; none on pass/fail or
   notes drills); a tap opens the details and Delete. Summary: sessions this week, rounds this week, rounds in all (week from Monday).
-- [ ] **I2. Home that starts where you left off.** Problem: Home's three tiles repeat the tab bar, and the app's name is not on
+- [x] **I2. Home that starts where you left off.** Problem: Home's three tiles repeat the tab bar, and the app's name is not on
   it. Idea: "Chuting Depot" title, then "Continue" (the last entry, one tap to Score a run), the last three results and personal
   bests, then the three tiles smaller. Borrowed from MantisX and fitness apps' home (recent sessions first). Effort medium.
+  Done 2026-12-12. User: "I like everything except for having the three main tiles on the bottom", then "the continue tiles, etc.
+  should only appear after the history tile is selected. The order of the tiles on the home screen should be train, history then
+  resources", then "Yes". Home: the title and the three big tiles, Train, History, Resources (the tab bar in the same order).
+  History: Continue and Personal bests under the week's totals, above the days; "Recent results" left out (the days repeat it).
+  Pictures: design/review/I2*.png. Live review copy v484.
 - [ ] **I3. Remember the last choices.** Blake opens on 3 yd every time; Division / Power factor and Holster / Reloads should
   start on your last pick for that entry (Skills already keep theirs, `skillSetup`). Effort small. To test first: which ones
   already remember.
