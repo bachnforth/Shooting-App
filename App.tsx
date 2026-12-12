@@ -944,7 +944,7 @@ function DrillDetail({
                       <View style={styles.procedureString}>
                         <View style={styles.stringCourseContent}>
                           <View style={styles.unitTitleRow}>
-                            <Text style={styles.stringTitle}>{string.title}</Text>
+                            {string.title === 'Course of fire' ? null : <Text style={styles.stringTitle}>{string.title}</Text>}
                             {done ? <Text style={styles.enteredTag}>✓ Entered</Text> : isNext ? <Text style={styles.nextTag}>Next</Text> : null}
                           </View>
                           <Text style={styles.courseText}>{string.instructions}</Text>
@@ -988,7 +988,7 @@ function DrillDetail({
                         <View style={styles.trainCardRow}>
                           <View style={styles.stringCourseContent}>
                             <View style={styles.unitTitleRow}>
-                              <Text style={styles.stringTitle}>{stageGroups ? unit.title : first.title}</Text>
+                              {!stageGroups && first.title === 'Course of fire' ? null : <Text style={styles.stringTitle}>{stageGroups ? unit.title : first.title}</Text>}
                               {stringCount > 1 && done ? <Text style={styles.enteredTag}>✓ Entered</Text> : isNext ? <Text style={styles.nextTag}>Next</Text> : null}
                             </View>
                             <Text style={styles.courseText}>{first.instructions}</Text>
@@ -1009,7 +1009,7 @@ function DrillDetail({
                   const content = (
                     <>
                       <View style={styles.stringCourseContent}>
-                        <Text style={styles.stringTitle}>{string.title}</Text>
+                        {string.title === 'Course of fire' ? null : <Text style={styles.stringTitle}>{string.title}</Text>}
                         <Text style={styles.courseText}>{string.instructions}</Text>
                       </View>
                       <CompactMagazineLoadout group={string.loadout} />
@@ -1089,6 +1089,7 @@ function pairCourseStringsWithLoadouts(drill: Drill) {
       const separator = paragraph.indexOf(':');
       return {
         // A classifier, standard, drill or skill builder fired as one string is headed "Course of fire" rather than "String 1".
+        // The cards leave that title out, as the section heading already says "Course of fire & loadout" (app review S10, user 2026-12-12: "Yes").
         // Skills drills name their parts without "String N" (user, 2026-11-27: "String 1 - Exit" shows as "Exit")
         title: (drill.collection === 'Classifier' || drill.collection === 'Standard' || drill.collection === 'Drill' || drill.collection === 'Skill Builder') && numberedStrings.length === 1 ? 'Course of fire'
           : separator >= 0 ? (drill.collection === 'Skill Builder' ? paragraph.slice(0, separator).replace(/^String \d+\s*-\s*/, '') : paragraph.slice(0, separator)) : `String ${index + 1}`,

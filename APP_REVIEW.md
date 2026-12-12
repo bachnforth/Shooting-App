@@ -152,9 +152,10 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
 - [x] **S9. The source credit moves.** Centred under the file buttons on pages with files; left-aligned on pages without
   (book drills, Skills). Recommend centred everywhere.
   Done v470 (user, 2026-12-12: "Yes"): the Source line is small and centred on every page, as under the file buttons.
-- [ ] **S10. "Course of fire & loadout", then "Course of fire" again.** Every one-string entry outside classifiers (Skills, book
+- [x] **S10. "Course of fire & loadout", then "Course of fire" again.** Every one-string entry outside classifiers (Skills, book
   drills, printable drills, IBX Pistol): the heading and the card's first line say the same words. Classifiers avoid it ("Stage
   procedure & loadout"). Recommend leaving out the card's "Course of fire" title when there is only one string.
+  Done v471 (user, 2026-12-12: "Yes"): one-string cards no longer repeat "Course of fire" under the "Course of fire & loadout" heading (page and score sheets); "String N" and Skills part names stay.
 - [ ] **S11. The five target pictures look soft on an iPhone.** Wilson, J3, P1T, Norstar, Candle: 530 px wide, shown about 326
   points wide (1.6 times; 2 is the minimum for a sharp iPhone picture, 3 is best). Every other picture is 2 times or more.
   Recommend re-running `s_standard_targets.py` at 1000 px wide.

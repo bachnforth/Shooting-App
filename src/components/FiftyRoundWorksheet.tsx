@@ -911,7 +911,7 @@ function CourseScoreCard({ string, children }: { string: InlineString; children:
     <Card style={styles.inlineStageCard}>
       <View style={styles.inlineCourseRow}>
         <View style={styles.inlineCourseContent}>
-          <Text style={styles.inlineStringTitle}>{string.title}</Text>
+          {string.title === 'Course of fire' ? null : <Text style={styles.inlineStringTitle}>{string.title}</Text>}
           <Text style={styles.inlineInstructions}>{string.instructions}</Text>
         </View>
         <CompactMagazineLoadout group={string.loadout} />
@@ -1267,7 +1267,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
         <Card key={`${string.title}-${index}`} style={styles.inlineStageCard}>
           <View style={styles.inlineCourseRow}>
             <View style={styles.inlineCourseContent}>
-              <Text style={styles.inlineStringTitle}>{string.title}</Text>
+              {string.title === 'Course of fire' ? null : <Text style={styles.inlineStringTitle}>{string.title}</Text>}
               <Text style={styles.stageDescription}>{stages[index]!.label}</Text>
               <Text style={styles.inlineInstructions}>{string.instructions}</Text>
             </View>
