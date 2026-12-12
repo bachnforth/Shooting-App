@@ -9,11 +9,12 @@
 //  2. Adds the iPhone home-screen tags, the app icon and a web app manifest.
 //  3. Adds a service worker: a small script the phone keeps that stores the app's
 //     files, so it opens with no signal (at the range, for example).
-//  4. Adds the loading screen (pwa/loading-screen.mjs, the target; LOADING_DESIGN=magazine picks pwa/loading-magazine.mjs), shown
+//  4. Adds plain dark launch pictures for iPhones, then the loading screen (pwa/loading-screen.mjs, the target; LOADING_DESIGN=magazine picks pwa/loading-magazine.mjs), shown
 //     while the app's code loads.
 import { readFileSync, writeFileSync, readdirSync, statSync, copyFileSync, cpSync, mkdirSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
 import { createHash } from 'node:crypto';
+import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { LOADING_SCREEN } from './loading-screen.mjs';
 import { LOADING_SCREEN_MAGAZINE } from './loading-magazine.mjs';
@@ -47,6 +48,54 @@ for (const size of [180, 192, 512]) {
   copyFileSync(src, join(out, icon[size]));
   copyFileSync(src, join(out, 'icons', `icon-${size}.png`));
 }
+// Launch pictures. With none, an iPhone shows a white screen while the home-screen app starts, then the dark loading screen, which
+// reads as a flash (user, 2026-12-12: "very abrupt", "a smoother transition"). Apple's guidance is a launch screen nearly
+// identical to the first screen, a plain colour if the app starts on one, so each picture is the app's dark background alone,
+// one per iPhone screen size (an iPhone uses only a picture whose size matches its screen exactly).
+const solidPng = (w, h, hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const row = Buffer.alloc(1 + w * 3);
+  for (let x = 0; x < w; x++) row.set([r, g, b], 1 + x * 3);
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (buf) => {
+    let c = 0xffffffff;
+    for (const byte of buf) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(body));
+    return Buffer.concat([len, body, sum]);
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(w, 0);
+  head.writeUInt32BE(h, 4);
+  head.set([8, 2, 0, 0, 0], 8); // 8 bits a channel, colour (RGB), no interlace
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', head),
+    chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: h }, () => row)))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+};
+// Screen width and height in points, and pixels per point, for each iPhone screen size.
+const IPHONE_SCREENS = [
+  [440, 956, 3], [402, 874, 3], [420, 912, 3], [430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3],
+  [375, 812, 3], [360, 780, 3], [414, 896, 3], [414, 896, 2], [375, 667, 2], [414, 736, 3], [320, 568, 2],
+];
+const launchLinks = IPHONE_SCREENS.map(([w, h, d]) => {
+  const name = `icons/launch-${w * d}x${h * d}.png`;
+  writeFileSync(join(out, name), solidPng(w * d, h * d, BG));
+  return `    <link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)" href="${name}" />`;
+}).join('\n');
+
 // pdf.js (Mozilla's free PDF-drawing library) for the in-app PDF viewer (src/components/DocumentViewer.tsx).
 // It is loaded only when a PDF opens, so it stays out of the app's main code bundle.
 const pdfjs = join(here, '..', 'node_modules', 'pdfjs-dist');
@@ -128,6 +177,7 @@ html = html
     <meta name="theme-color" content="${BG}" />
     <link rel="apple-touch-icon" href="${icon[180]}" />
     <link rel="manifest" href="manifest.webmanifest" />
+${launchLinks}
     <style>html,body{background:${BG}}html.fit-screen{height:var(--screen-h)!important}html.fit-screen [aria-modal="true"]{bottom:auto!important;height:var(--screen-h)!important}</style>
     <script>${FIT_SCREEN}</script>
   </head>`,
