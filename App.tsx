@@ -600,8 +600,10 @@ function ClassifierLibrary({
           </View>
         </View>
       </View>
-      <Text style={styles.libraryIntro}>63 active classifiers.</Text>
-      <Field label="Search" placeholder="Name or stage number, e.g. 25-04" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+      {/* no count line under the title, and the search sits as in the other lists; no "Full scorecard" tag (app review R7, user 2026-12-12: "Yes, fix it") */}
+      <View style={styles.searchWrap}>
+        <Field label="Search" placeholder="Name or stage number, e.g. 25-04" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+      </View>
       {query ? (
         <View style={styles.suggestionList}>
           {suggestions.length ? suggestions.map((drill, index) => (
@@ -612,7 +614,6 @@ function ClassifierLibrary({
             >
               <Text style={styles.suggestionStage}>{drill.stageNumber}</Text>
               <Text numberOfLines={1} style={styles.suggestionName}>{drill.name}</Text>
-              {interactiveTrexAssessments.includes(drill.id) ? <Ionicons color={colors.accent} name="checkmark-circle-outline" size={16} /> : null}
               <Ionicons color={colors.muted} name="chevron-forward" size={16} />
             </Pressable>
           )) : <Text style={styles.suggestionEmpty}>No classifier matches "{search.trim()}".</Text>}
@@ -630,7 +631,6 @@ function ClassifierLibrary({
           <View style={styles.cardList}>
             {group.items.map((drill) => {
               const bests = bestsByDivision(sessions, drill);
-              const rebuilt = interactiveTrexAssessments.includes(drill.id);
               return (
                 <Pressable key={drill.id} onPress={() => onOpen(drill)}>
                   <Card style={styles.drillCard}>
@@ -642,7 +642,6 @@ function ClassifierLibrary({
                       <View style={styles.metadataRow}>
                         <Meta icon="swap-horizontal-outline" text={drill.classifierMovement ?? 'Unclassified'} />
                         <Meta icon="layers-outline" text={`${drill.paperTargets ?? 0} paper · ${drill.steelTargets ?? 0} steel · ${drill.totalTargets ?? 0} total`} />
-                        {rebuilt ? <Meta icon="checkmark-circle-outline" text="Full scorecard" accent /> : null}
                         {bests.length ? <Meta icon="trophy-outline" text={`Best: ${bests.map(({ division, session }) => `${division} ${formatMetric(session, drill)}`).join(' · ')}`} accent /> : null}
                       </View>
                     </View>
