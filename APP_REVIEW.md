@@ -86,7 +86,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
     height is cropped.
   - Rule: "After regenerating an image, recompute its aspectRatio".
   - Fix: `aspectRatio: 1.423`.
-- [~] **R6. "Unable to open resource" never shows on the web or the home-screen app.**
+- [x] **R6. "Unable to open resource" never shows on the web or the home-screen app.** Done (user 2026-12-12: "Yes, make the fix"); shared `notice()`; v458.
   - `App.tsx:1449` uses the phone-only dialog (`Alert`), which shows nothing on the web, so a file that fails to open gives no
     message. Its text also says "Try sharing it from the resource library again", which is wrong when opened from an entry page.
   - Rule: one way to do a thing; `confirmThen` (`src/components/Ui.tsx`) already shows dialogs on the web.
@@ -94,7 +94,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - Re-checked 2026-12-12: the phone app is the home-screen web app, so PDFs and pictures open in the in-app viewer, which already
     falls back to the browser's own display if drawing fails. This message runs only if the file itself cannot be loaded at all
     (rare: for example, offline before the file was ever saved). Low impact; the fix is a tidy-up.
-- [ ] **R7. Classifier list: a tag on every row that says nothing.**
+- [~] **R7. Classifier list: a tag on every row that says nothing.**
   - "Full scorecard" (a check mark tag) is on all 63 rows: it marked rebuilt stages, and every stage is rebuilt now. The page also
     says the count twice ("63 active classifiers." under the title and "63 CLASSIFIERS" above the list).
   - Rule: "Show only what applies to an entry (no unused filters, boxes, labels or notes)" and "each fact in one place".

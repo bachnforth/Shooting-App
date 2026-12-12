@@ -4,7 +4,6 @@ import * as Sharing from 'expo-sharing';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   Dimensions,
   Image,
   KeyboardAvoidingView,
@@ -21,7 +20,7 @@ import {
 
 import { DocumentViewerHost, showDocument } from './src/components/DocumentViewer';
 import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest } from './src/analytics';
-import { Card, confirmThen, Dropdown, Eyebrow, Field, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
+import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
@@ -1446,7 +1445,7 @@ async function openTrainingResource(resource: TrainingResource) {
     }
     await Linking.openURL(uri);
   } catch {
-    Alert.alert('Unable to open resource', 'The file could not be opened on this device. Try sharing it from the resource library again.');
+    notice('Unable to open file', 'This file could not be opened. Try again.');
   }
 }
 

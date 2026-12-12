@@ -26,6 +26,13 @@ export function confirmThen(title: string, message: string, action: string, onYe
   Alert.alert(title, message, [{ text: 'Cancel', style: 'cancel' }, { text: action, style: 'destructive', onPress: onYes }]);
 }
 
+// Tell the user something went wrong: the phone's own dialog, or plain alert() on the web (Alert shows nothing there; app review R6,
+// user 2026-12-12: "Yes, make the fix")
+export function notice(title: string, message: string) {
+  if (Platform.OS === 'web') { globalThis.alert?.(`${title}\n\n${message}`); return; }
+  Alert.alert(title, message);
+}
+
 // A full-screen page that slides up over the drill page (Score a run on classifiers, Train Exit / Entry on Skills drills).
 // footer: buttons in a bar fixed at the bottom, outside the scrolling page (the Skills rep pages, user 2026-12-09: "guided and easy
 // with minimal searching/scrolling"); scrollRef: lets a page scroll a new part into view.
