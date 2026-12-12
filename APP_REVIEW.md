@@ -160,9 +160,10 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   points wide (1.6 times; 2 is the minimum for a sharp iPhone picture, 3 is best). Every other picture is 2 times or more.
   Recommend re-running `s_standard_targets.py` at 1000 px wide.
   Done v472 (user, 2026-12-12: "I'm ok with you redrawing for the USPSA target artwork. Do the best job that you can. Can you make the IDPA target brown like all the others as well?"): the USPSA target redrawn as shapes 8x larger (uspsa_art.py, the traced art's colors), the five pictures drawn at 1060 px (3.3 px per point on a phone), the IDPA target in the same cardboard brown with the redrawn stand. Card sizes, placement and labels as approved.
-- [ ] **S12. The look has drifted (type, rounding, colors).** 22 font sizes, 19 roundings, 11 colors outside the theme, and
+- [x] **S12. The look has drifted (type, rounding, colors).** 22 font sizes, 19 roundings, 11 colors outside the theme, and
   text as small as 7 to 9 px (loadout labels "Magazine 1", "2 rds", "LOADOUT", the drawing disclaimer), hard to read outdoors.
   Recommend about 6 text sizes (12 smallest), 3 roundings (8, 14, 999), theme colors only. Before / after mockup when shown.
+  Done v473 (user, 2026-12-12: "Yes"): text sizes 12, 13, 15, 18, 22, 29 only; corner rounding 8 / 14 / 999 (dots and circles kept); two stray greens are theme `successSoft`, `#101714` is `colors.background`; loadout column 136 wide with 60 px items and two-line labels; list detail row tightened (icon 12, gap 8). The unused code-drawn setup diagram (empty list) and its 7-8 px styles removed.
 - [ ] **S13. Some buttons are smaller than a fingertip.** Close (X) and back 36 x 36, tab bar items 39 tall, boxes 42 tall.
   Recommend 44 x 44 at least (gloves, sweat, sun).
 - [ ] **S14. Lists show different facts per row.** Assessment rows have no icon (every other list has one). Distance: "15 yd"

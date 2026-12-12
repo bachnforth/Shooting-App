@@ -55,7 +55,7 @@ export function CompactMagazineLoadout({ group }: { group: NonNullable<Drill['lo
               <View style={styles.compactArtworkCrop}>
                 {item.firearm === 'Rifle' ? <RifleMagazineArtwork compact empty={empty} /> : <MagazineArtwork compact empty={empty} />}
               </View>
-              <Text numberOfLines={1} style={styles.compactMagLabel}>{item.label}</Text>
+              <Text numberOfLines={2} style={styles.compactMagLabel}>{item.label}</Text>
               <Text style={styles.compactRounds}>{typeof item.rounds === 'number' ? `${item.rounds} ${item.rounds === 1 ? 'rd' : 'rds'}` : item.rounds}</Text>
             </View>
           );
@@ -77,27 +77,27 @@ function MagazineArtwork({ empty, compact = false }: { empty: boolean; compact?:
 
 const styles = StyleSheet.create({
   card: { gap: 13, overflow: 'hidden' },
-  eyebrow: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 1.4, textAlign: 'center', textTransform: 'uppercase' },
+  eyebrow: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 1.4, textAlign: 'center', textTransform: 'uppercase' },
   group: { alignItems: 'stretch', borderTopColor: colors.border, borderTopWidth: 1, gap: 8, paddingTop: 12 },
   groupTitle: { color: colors.text, fontSize: 13, fontWeight: '900', textAlign: 'center' },
-  note: { color: colors.muted, fontSize: 11, lineHeight: 16, textAlign: 'center' },
+  note: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
   item: { alignItems: 'center', width: 90 },
   artworkCrop: { backgroundColor: colors.surface, height: 140, overflow: 'hidden', width: 82 },
   artwork: { height: 140, width: 82 },
-  compactLoadout: { alignItems: 'center', borderLeftColor: colors.border, borderLeftWidth: 1, flexShrink: 0, gap: 5, paddingLeft: 10, width: 112 },
-  compactEyebrow: { color: colors.muted, fontSize: 8, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase' },
+  compactLoadout: { alignItems: 'center', borderLeftColor: colors.border, borderLeftWidth: 1, flexShrink: 0, gap: 5, paddingLeft: 10, width: 136 },
+  compactEyebrow: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase' },
   compactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center', rowGap: 8 },
-  compactItem: { alignItems: 'center', width: 47 },
+  compactItem: { alignItems: 'center', width: 60 },
   compactArtworkCrop: { alignItems: 'center', backgroundColor: colors.surface, height: 70, justifyContent: 'center', overflow: 'hidden', width: 41 },
   compactArtwork: { height: 70, width: 41 },
-  compactMagLabel: { color: colors.text, fontSize: 7, fontWeight: '800', marginTop: 3, maxWidth: 47 },
-  compactRounds: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 1 },
-  compactNote: { color: colors.muted, fontSize: 7, lineHeight: 10, textAlign: 'center' },
+  compactMagLabel: { color: colors.text, fontSize: 12, fontWeight: '800', lineHeight: 15, marginTop: 3, maxWidth: 60, textAlign: 'center' },
+  compactRounds: { color: colors.accent, fontSize: 12, fontWeight: '900', marginTop: 1 },
+  compactNote: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' },
   labelBracket: { alignItems: 'stretch', flexDirection: 'row', marginTop: 8, minHeight: 45 },
   labelText: { alignItems: 'center', justifyContent: 'center', minWidth: 68, paddingHorizontal: 3 },
-  magLabel: { color: colors.text, fontSize: 10, fontWeight: '900' },
-  rounds: { color: colors.accent, fontSize: 17, fontWeight: '900', marginTop: 2 },
+  magLabel: { color: colors.text, fontSize: 12, fontWeight: '900' },
+  rounds: { color: colors.accent, fontSize: 18, fontWeight: '900', marginTop: 2 },
   bracketLeft: { borderBottomColor: colors.accent, borderBottomWidth: 3, borderLeftColor: colors.accent, borderLeftWidth: 3, borderTopColor: colors.accent, borderTopWidth: 3, width: 8 },
   bracketRight: { borderBottomColor: colors.accent, borderBottomWidth: 3, borderRightColor: colors.accent, borderRightWidth: 3, borderTopColor: colors.accent, borderTopWidth: 3, width: 8 },
   emptyRifleArtwork: { opacity: 0.5 },
