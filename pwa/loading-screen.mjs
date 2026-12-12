@@ -4,7 +4,9 @@
 //
 // It is plain HTML, SVG and CSS put straight into index.html by pwa/finish-build.mjs, so it shows on the first paint, before any of
 // the app's code has loaded. The app takes it away (src/loadingScreen.ts) as soon as it has its saved data and has drawn its first
-// page: it never adds a wait of its own. If the app loads before the animation ends, it simply fades out part way through.
+// page, but never before the animation has finished and held the finished target for a moment (user, 2026-12-12: "The loading
+// screen doesn't run its whole course before being interrupted by the Home Screen. Can you fix that?"). If the app takes longer,
+// the finished target simply stays until it is ready.
 //
 // The target is the icon's (pwa/make_icons.py): the same outline and zones (src/data/uspsaTargetZones.json), and the colors and
 // hits make_icons.py writes to pwa/icons/icon-target.json, so a new cardboard shade reaches both when the icon is redrawn.
@@ -28,6 +30,9 @@ const hits = C.hits
     return `<g class="cdl-hit" style="animation-delay:${delay}s"><circle cx="${x}" cy="${y}" r="${C.holeRadius + C.greaseWidth}" fill="${C.grease}"/><circle cx="${x}" cy="${y}" r="${C.holeRadius}" fill="${C.hole}"/></g>`;
   })
   .join('');
+// When the last hit has landed, and how long the finished target stays before the app may take the screen away.
+const ANIMATION_END = HIT_START + HIT_SPLIT * (C.hits.length - 1) + 0.14;
+const HOLD = 0.3;
 const lines = ['bodyC', 'bodyA', 'headA']
   .map((name) => `<polygon class="cdl-line" points="${pts(Z[name])}" fill="none" stroke="${C.line}" stroke-width="0.35" stroke-linejoin="round"/>`)
   .join('');
@@ -60,5 +65,6 @@ ${lines}${hits}
 @keyframes cdl-hit{0%{opacity:0;transform:scale(0)}45%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#cd-loading *{animation:none!important}}
 </style>
-<script>setTimeout(function(){var e=document.getElementById('cd-loading');if(e)e.remove();},20000);</script>`;
+<script>window.cdLoadingEnds=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:performance.now()+${Math.round((ANIMATION_END + HOLD) * 1000)};
+setTimeout(function(){var e=document.getElementById('cd-loading');if(e)e.remove();},20000);</script>`;
 // The 20-second fallback above only matters if the app's code never starts: the page underneath is then shown, not a frozen target.
