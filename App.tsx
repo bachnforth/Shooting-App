@@ -237,7 +237,7 @@ export default function App() {
               />
             ) : null}
             {tab === 'History' ? (
-              <History key={visit} drills={drillMap} sessions={sessions} onDelete={deleteSession} onBrowse={() => goTo('Train')} />
+              <History key={visit} drills={drillMap} sessions={sessions} onDelete={deleteSession} onBrowse={() => goTo('Train')} onOpen={setSelectedDrill} />
             ) : null}
             {tab === 'Resources' ? <ResourceLibrary key={visit} resources={trainingResources} drills={drills} /> : null}
           </View>
@@ -274,11 +274,38 @@ export default function App() {
   );
 }
 
+// a result against the average of the last 5 earlier runs of the same entry: 'up' is better (a lower time, a higher score); none on
+// pass/fail or notes drills or a first run (app review I1)
+function trendArrow(sessions: TrainingSession[], session: TrainingSession, drill: Drill): 'up' | 'down' | undefined {
+  if (drill.scoring === 'Pass/Fail' || isNoteDrill(drill.id)) return undefined;
+  const earlier = sessions.filter((other) => other.drillId === session.drillId && other.completedAt < session.completedAt).slice(0, 5);
+  if (!earlier.length) return undefined;
+  const avg = earlier.reduce((sum, other) => sum + sessionMetric(other, drill), 0) / earlier.length;
+  const now = sessionMetric(session, drill);
+  if (!avg || now === avg) return undefined;
+  return (drill.scoring === 'Time' ? now < avg : now > avg) ? 'up' : 'down';
+}
+
+// one result as a line: the entry's tile, name, a second line, the result and its trend arrow (History and Home)
+function ResultLine({ drill, session, detail, arrow, onPress, label }: { drill: Drill; session: TrainingSession; detail: string; arrow?: 'up' | 'down'; onPress: () => void; label: string }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.historyRow}>
+      <EntryTile drill={drill} />
+      <View style={styles.flexOne}>
+        <Text numberOfLines={1} style={styles.cardTitle}>{drill.name}</Text>
+        <Text style={styles.resultDate}>{detail}</Text>
+      </View>
+      <Text style={styles.historyMetric}>{formatMetric(session, drill)}</Text>
+      {arrow ? <Ionicons accessibilityLabel={arrow === 'up' ? 'better than your last 5' : 'below your last 5'} color={arrow === 'up' ? colors.success : colors.danger} name={arrow === 'up' ? 'arrow-up' : 'arrow-down'} size={15} /> : <View style={{ width: 15 }} />}
+    </Pressable>
+  );
+}
+
 function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
   const destinations: Array<{ tab: Exclude<Tab, 'Home'>; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
     { tab: 'Train', icon: 'locate-outline', description: 'Range plans, skills, drills, assessments, standards, classifiers.' }, // user, 2026-12-05: the Train page's order
+    { tab: 'History', icon: 'stats-chart-outline', description: 'Saved results and progress.' }, // app review I2 (user, 2026-12-12): Train, History, then Resources
     { tab: 'Resources', icon: 'folder-open-outline', description: 'Targets, scorecards and source files.' },
-    { tab: 'History', icon: 'stats-chart-outline', description: 'Saved results and progress.' },
   ];
 
   return (
@@ -288,24 +315,27 @@ function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
           <Ionicons color={colors.background} name="locate" size={31} />
         </View>
         <Eyebrow>Marksmanship training</Eyebrow>
-        <View style={styles.homeGrid}>
-          {destinations.map((destination) => (
-            <Pressable
-              key={destination.tab}
-              onPress={() => onNavigate(destination.tab)}
-              style={({ pressed }) => [styles.homeDestinationPressable, pressed && styles.homeDestinationPressed]}
-            >
-              <Card style={styles.homeDestinationCard}>
-                <View style={styles.homeDestinationIcon}>
-                  <Ionicons color={colors.accent} name={destination.icon} size={25} />
-                </View>
-                <Text style={styles.homeDestinationTitle}>{destination.tab}</Text>
-                <Text style={styles.homeDestinationText}>{destination.description}</Text>
-                <Ionicons color={colors.muted} name="arrow-forward" size={17} style={styles.homeDestinationArrow} />
-              </Card>
-            </Pressable>
-          ))}
-        </View>
+        <Text style={styles.pageTitle}>Chuting Depot</Text>
+        {(
+          <View style={styles.homeGrid}>
+            {destinations.map((destination) => (
+              <Pressable
+                key={destination.tab}
+                onPress={() => onNavigate(destination.tab)}
+                style={({ pressed }) => [styles.homeDestinationPressable, pressed && styles.homeDestinationPressed]}
+              >
+                <Card style={styles.homeDestinationCard}>
+                  <View style={styles.homeDestinationIcon}>
+                    <Ionicons color={colors.accent} name={destination.icon} size={25} />
+                  </View>
+                  <Text style={styles.homeDestinationTitle}>{destination.tab}</Text>
+                  <Text style={styles.homeDestinationText}>{destination.description}</Text>
+                  <Ionicons color={colors.muted} name="arrow-forward" size={17} style={styles.homeDestinationArrow} />
+                </Card>
+              </Pressable>
+            ))}
+          </View>
+        )}
       </View>
     </ScrollView>
   );
@@ -671,11 +701,13 @@ function History({
   sessions,
   onDelete,
   onBrowse,
+  onOpen,
 }: {
   drills: Map<string, Drill>;
   sessions: TrainingSession[];
   onDelete: (session: TrainingSession) => void;
   onBrowse: () => void;
+  onOpen: (drill: Drill) => void;
 }) {
   const uniqueDrills = new Set(sessions.map((session) => session.drillId)).size;
   // rounds fired: a par-time standard's shots count its strings or stages, so the entry's round count is used (user, 2026-12-09: J3 was
@@ -699,15 +731,16 @@ function History({
   sessions.forEach((session) => { const key = dayKey(session.completedAt); const last = days[days.length - 1]; if (last?.key === key) last.items.push(session); else days.push({ key, items: [session] }); });
   const today = new Date().toDateString(); const yesterday = new Date(Date.now() - 86400000).toDateString();
   const dayTitle = (key: string) => key === today ? 'Today' : key === yesterday ? 'Yesterday' : new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(key));
-  const trend = (session: TrainingSession, drill: Drill) => {
-    if (drill.scoring === 'Pass/Fail' || isNoteDrill(drill.id)) return undefined;
-    const earlier = sessions.filter((other) => other.drillId === session.drillId && other.completedAt < session.completedAt).slice(0, 5);
-    if (!earlier.length) return undefined;
-    const avg = earlier.reduce((sum, other) => sum + sessionMetric(other, drill), 0) / earlier.length;
-    const now = sessionMetric(session, drill);
-    if (!avg || now === avg) return undefined;
-    return (drill.scoring === 'Time' ? now < avg : now > avg) ? 'up' : 'down';
-  };
+  const trend = (session: TrainingSession, drill: Drill) => trendArrow(sessions, session, drill);
+
+  // app review I2 (user, 2026-12-12: "the continue tiles, etc. should only appear after the history tile is selected", then "Yes"): under the week, where you
+  // left off (the last entry, one tap back to it) and the bests of the three entries trained most; Home keeps only its tiles, Train, History, Resources
+  const known = sessions.filter((session) => drills.has(session.drillId));
+  const last = known[0];
+  const counts = new Map<string, number>(); known.forEach((session) => counts.set(session.drillId, (counts.get(session.drillId) ?? 0) + 1));
+  const bests = [...counts.entries()].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => drills.get(id)!).filter((drill) => !isNoteDrill(drill.id))
+    .map((drill) => ({ drill, best: personalBest(known, drill) })).filter((item): item is { drill: Drill; best: TrainingSession } => Boolean(item.best));
+  const when = (iso: string) => formatShortDate(iso);
 
   return (
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
@@ -720,6 +753,35 @@ function History({
         <View style={styles.summaryDivider} />
         <View><Text style={styles.summaryValue}>{liveRounds}</Text><Text style={styles.summaryLabel}>rounds in all</Text></View>
       </View>
+      {last ? (
+        <>
+          <SectionTitle title="Continue" />
+          <Pressable accessibilityRole="button" accessibilityLabel={`Continue ${drills.get(last.drillId)!.name}`} onPress={() => onOpen(drills.get(last.drillId)!)} style={({ pressed }) => [pressed && styles.homeDestinationPressed]}>
+            <Card>
+              <View style={styles.historyRow}>
+                <EntryTile drill={drills.get(last.drillId)!} />
+                <View style={styles.flexOne}>
+                  <Text numberOfLines={1} style={styles.cardTitle}>{drills.get(last.drillId)!.name}</Text>
+                  <Text style={styles.resultDate}>Last run {when(last.completedAt)} · {formatMetric(last, drills.get(last.drillId)!)}</Text>
+                </View>
+                <Ionicons color={colors.accent} name="arrow-forward" size={18} />
+              </View>
+            </Card>
+          </Pressable>
+          {bests.length ? (
+            <>
+              <SectionTitle title="Personal bests" />
+              <Card>
+                {bests.map(({ drill, best }, index) => (
+                  <View key={drill.id} style={index ? styles.historyRowDivider : undefined}>
+                    <ResultLine drill={drill} session={best} label={`Open ${drill.name}`} onPress={() => onOpen(drill)} detail={`${when(best.completedAt)} · ${counts.get(drill.id)} ${counts.get(drill.id) === 1 ? 'run' : 'runs'}`} />
+                  </View>
+                ))}
+              </Card>
+            </>
+          ) : null}
+        </>
+      ) : null}
       {sessions.length ? days.map((day) => (
         <View key={day.key}>
           <SectionTitle title={`${dayTitle(day.key)} · ${day.items.length} ${day.items.length === 1 ? 'result' : 'results'} · ${day.items.reduce((sum, session) => sum + roundsOf(session), 0)} rounds`} />
@@ -732,15 +794,8 @@ function History({
               const isOpen = open === session.id;
               return (
                 <View key={session.id} style={index ? styles.historyRowDivider : undefined}>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`${drill.name} details`} onPress={() => setOpen(isOpen ? undefined : session.id)} style={styles.historyRow}>
-                    <EntryTile drill={drill} />
-                    <View style={styles.flexOne}>
-                      <Text numberOfLines={1} style={styles.cardTitle}>{drill.name}</Text>
-                      <Text style={styles.resultDate}>{new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(session.completedAt))}{distance ? ` · ${distance}` : ''}</Text>
-                    </View>
-                    <Text style={styles.historyMetric}>{formatMetric(session, drill)}</Text>
-                    {arrow ? <Ionicons accessibilityLabel={arrow === 'up' ? 'better than your last 5' : 'below your last 5'} color={arrow === 'up' ? colors.success : colors.danger} name={arrow === 'up' ? 'arrow-up' : 'arrow-down'} size={15} /> : <View style={{ width: 15 }} />}
-                  </Pressable>
+                  <ResultLine drill={drill} session={session} arrow={arrow} label={`${drill.name} details`} onPress={() => setOpen(isOpen ? undefined : session.id)}
+                    detail={`${new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(session.completedAt))}${distance ? ` · ${distance}` : ''}`} />
                   {isOpen ? (
                     <View style={styles.historyDetails}>
                       <View style={styles.resultDetails}>
@@ -1357,8 +1412,8 @@ function TabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab) => voi
   const tabs: Array<{ label: Tab; icon: keyof typeof Ionicons.glyphMap }> = [
     { label: 'Home', icon: 'grid-outline' },
     { label: 'Train', icon: 'locate-outline' },
-    { label: 'Resources', icon: 'folder-open-outline' },
     { label: 'History', icon: 'stats-chart-outline' },
+    { label: 'Resources', icon: 'folder-open-outline' },
   ];
   return (
     <View style={styles.tabBar}>
