@@ -37,15 +37,11 @@ const lines = ['bodyC', 'bodyA', 'headA']
   .map((name) => `<polygon class="cdl-line" points="${pts(Z[name])}" fill="none" stroke="${C.line}" stroke-width="0.35" stroke-linejoin="round"/>`)
   .join('');
 
-export const LOADING_SCREEN = `<div id="cd-loading" aria-hidden="true">
-<svg viewBox="-1 -1 ${Z.width + 2} ${Z.height + 2}">
-<defs><clipPath id="cdl-clip"><polygon points="${pts(Z.outline)}"/></clipPath></defs>
-<polygon class="cdl-frame" points="${pts(Z.outline)}" fill="${C.cardDark}"/>
-<polygon class="cdl-body" points="${pts(Z.bodyC)}" fill="${C.card}" clip-path="url(#cdl-clip)"/>
-<polygon class="cdl-head" points="${pts(Z.head)}" fill="${C.card}" clip-path="url(#cdl-clip)"/>
-<polygon class="cdl-frame" points="${pts(Z.outline)}" fill="none" stroke="${C.border}" stroke-width="${Z.border * 3.2}" clip-path="url(#cdl-clip)"/>
-${lines}${hits}
-</svg>
+// The page around either design (this target, or the magazine in pwa/loading-magazine.mjs): the dark background, the drawing,
+// the app's name under it, and the script that tells the app (src/loadingScreen.ts) when the animation has finished and been held.
+export function loadingScreen({ svg, css, end, hold = 0.3 }) {
+  return `<div id="cd-loading" aria-hidden="true">
+${svg}
 <p>Chuting Depot</p>
 </div>
 <style>
@@ -53,7 +49,24 @@ ${lines}${hits}
 #cd-loading.cd-done{opacity:0;pointer-events:none}
 #cd-loading svg{height:min(36vh,300px);width:auto;overflow:visible}
 #cd-loading p{margin:0;color:${ACCENT};font:900 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:1.7px;text-transform:uppercase}
-#cd-loading .cdl-frame{transform-box:fill-box;transform-origin:center;animation:cdl-frame .2s cubic-bezier(.3,.7,.4,1) both}
+${css}@media (prefers-reduced-motion:reduce){#cd-loading *{animation:none!important}}
+</style>
+<script>window.cdLoadingEnds=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:performance.now()+${Math.round((end + hold) * 1000)};
+setTimeout(function(){var e=document.getElementById('cd-loading');if(e)e.remove();},20000);</script>`;
+}
+
+export const LOADING_SCREEN = loadingScreen({
+  end: ANIMATION_END,
+  hold: HOLD,
+  svg: `<svg viewBox="-1 -1 ${Z.width + 2} ${Z.height + 2}">
+<defs><clipPath id="cdl-clip"><polygon points="${pts(Z.outline)}"/></clipPath></defs>
+<polygon class="cdl-frame" points="${pts(Z.outline)}" fill="${C.cardDark}"/>
+<polygon class="cdl-body" points="${pts(Z.bodyC)}" fill="${C.card}" clip-path="url(#cdl-clip)"/>
+<polygon class="cdl-head" points="${pts(Z.head)}" fill="${C.card}" clip-path="url(#cdl-clip)"/>
+<polygon class="cdl-frame" points="${pts(Z.outline)}" fill="none" stroke="${C.border}" stroke-width="${Z.border * 3.2}" clip-path="url(#cdl-clip)"/>
+${lines}${hits}
+</svg>`,
+  css: `#cd-loading .cdl-frame{transform-box:fill-box;transform-origin:center;animation:cdl-frame .2s cubic-bezier(.3,.7,.4,1) both}
 #cd-loading .cdl-body{animation:cdl-body .25s .1s cubic-bezier(.3,.7,.4,1) both}
 #cd-loading .cdl-head{animation:cdl-head .25s .2s cubic-bezier(.3,.7,.4,1) both}
 #cd-loading .cdl-line{stroke-dasharray:200;animation:cdl-line .3s .4s ease-out both}
@@ -63,8 +76,6 @@ ${lines}${hits}
 @keyframes cdl-head{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes cdl-line{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
 @keyframes cdl-hit{0%{opacity:0;transform:scale(0)}45%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#cd-loading *{animation:none!important}}
-</style>
-<script>window.cdLoadingEnds=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:performance.now()+${Math.round((ANIMATION_END + HOLD) * 1000)};
-setTimeout(function(){var e=document.getElementById('cd-loading');if(e)e.remove();},20000);</script>`;
+`,
+});
 // The 20-second fallback above only matters if the app's code never starts: the page underneath is then shown, not a frozen target.
