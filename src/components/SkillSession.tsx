@@ -410,7 +410,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
             <>
               {stepTitle(noteMode.label, Boolean(draft.note.trim()))}
               <Field label="What you saw (optional)" multiline onChangeText={(note) => setDraft((current) => ({ ...current, note }))} placeholder={noteMode.placeholder} value={draft.note} />
-              <Text style={styles.muted}>What went wrong? (optional, pick any)</Text>
+              {options.length ? <Text style={styles.muted}>What went wrong? (optional, pick any)</Text> : null}
               <View style={styles.chips}>
                 {options.map((fault) => {
                   const active = draft.picked.includes(fault.id);
@@ -481,7 +481,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
   const times = recent.map((session) => average(session.reps!.filter((rep) => rep.seconds).map((rep) => rep.seconds!))).filter((value): value is number => value !== undefined);
   return (
     <Card style={styles.trendCard}>
-      <Text style={styles.title}>Common mistakes</Text>
+      <Text style={styles.title}>{config.faults.length ? 'Common mistakes' : 'Your notes'}</Text>
       <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}: {plural(reps.length)}{config.note ? '' : `, ${reps.filter(repIsClean).length} clean`}.</Text>
       {counts.map(({ fault, count }) => (
         <View key={fault.id} style={styles.barRow}>
@@ -497,7 +497,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
           <Text style={styles.barCount}>{unexplained}</Text>
         </View>
       ) : null}
-      {!counts.length && !unexplained ? <Text style={styles.line}>{config.note ? 'No mistakes logged.' : 'No mistakes logged. Push the pace.'}</Text> : null}
+      {!counts.length && !unexplained && config.faults.length ? <Text style={styles.line}>{config.note ? 'No mistakes logged.' : 'No mistakes logged. Push the pace.'}</Text> : null}
       {top ? <Coaching label={top.label} lines={top.lines} count={top.count} of={reps.length} /> : null}
       {/* a drill logged as notes: the latest session's notes, to compare what each grip did (Sight Tracking, 2026-12-12) */}
       {config.note && latestNotes.length ? (

@@ -1068,7 +1068,7 @@ function DrillDetail({
               <SkillFaultTrend drill={drill} sessions={history} />
             </>
           ) : (
-            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save 2 results to see a trend.' : sessionConfig ? 'Save a session to see common mistakes.' : 'Save 2 results to see a trend.'}</Text></Card>
+            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save 2 results to see a trend.' : sessionConfig ? (sessionConfig.faults.length ? 'Save a session to see common mistakes.' : 'Save a session to see your notes.') : 'Save 2 results to see a trend.'}</Text></Card>
           )}
           <SafetyNote compact />
         </ScrollView>
