@@ -223,7 +223,14 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   hits and Times; the book drills' Distance, Holster, Reloads, Tier and "How do you want to score?" lasted only while the app was
   open; Distance and Standard on drills like BAER and the Skills' Part never. Now every one starts on the last saved run's choice
   for that entry. Picture: design/review/I3.png. Live review copy v485.
-- [ ] **I4. A type and spacing scale** shared by every page (goes with S12). Effort large; touches every style sheet.
+- [x] **I4. A type and spacing scale** shared by every page (goes with S12). Effort large; touches every style sheet.
+  Done 2026-12-12 (user: "Yes proceed, but check your work to make sure nothing weird happens to the layout anywhere on the
+  app"). Type was already six sizes (S12). Spacing: 166 values in 11 files rounded to steps of 4 (most common: gap 10 -> 12, page
+  edge 22 -> 24); 1-3 px nudges kept. Checked 65 screens before and after at 390 and 375 wide (every Train section and list,
+  entries and score screens of each kind, Skills sessions and reps, tap target, range plan builder, create drill, History,
+  Resources and a file): no text past the screen edge, no new cut-off text, no page errors. Two found and fixed: a long page
+  title ("Other drills and targets") now wraps instead of running off the page (it already did at 375 wide), and History rows
+  keep gap 8 so "P1T Pistol Cold Standard" is not cut. Pictures: design/review/I4*.png. Live review copy v487.
 - [ ] **I5. Edit a saved result** (known open point; History has only Delete). Effort medium.
 - [ ] **I6. One search for all of Train** above the section tiles, finding any entry by name, stage number or source. Borrowed
   from the Resource library's own search above its tiles. Effort small.
