@@ -37,6 +37,24 @@ export type SkillSessionConfig = {
   // a time goal at one distance, shown with that distance's hit goal on the New session page (words) and under the time on the Results
   // page (short); a goal, never pass or fail
   timeGoal?: { distance: string; words: string; short: string };
+  // each rep is logged as a short note, in place of the Clean / Not clean call (user, 2026-12-12, Sight Tracking: "The clean/not clean
+  // selection doesn't really make sense here"; "Use a note"): the box's label and an example; the mistakes stay, optional
+  note?: { label: string; placeholder: string };
+};
+
+// a drill whose reps are logged as notes (no Clean / Not clean, so no share of clean reps)
+export const isNoteDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.note);
+
+// Sight Tracking as a suggestion (user, 2026-12-12: "let's have the app recognize when this exercise could be useful to a user based on the
+// results that are being saved. It can be a recommendation as part of the coaching feature"). Its purpose is to "test the cause and
+// effect relationships related to your grip" (p. 131), so it is offered when saved results point to the grip (our reading): one of these
+// mistakes marked on a Skills rep, or a hit trend the app reads as grip (gripTrend in src/data/hitPatterns.ts). Never on Sight Tracking.
+export const SIGHT_TRACKING_ID = 'skill-sight-tracking';
+const gripFaults = new Set(['support', 'grip-finger', 'grip-changed', 'overcorrected', 'pushed-down']);
+export const hasGripFault = (faults: string[]) => faults.some((id) => gripFaults.has(id));
+export const sightTrackingTip = {
+  title: 'Try Sight Tracking',
+  line: 'In Skills, Recoil Control: with no target, fire into a backstop and watch how the sights move as you change your grip pressure.',
 };
 
 // A rep's result: the shooter's Clean / Not clean call, or, for reps saved before that switch existed, no mistake picked.
@@ -191,8 +209,10 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // p. 131 (cues and corrections). No target, so no tap target and no time.
+  // p. 131 (cues and corrections). No target, so no tap target and no time. A note on each rep (user, 2026-12-12): the page gives nothing
+  // to score, only "Assess how the sights move" and "Notice how the sights track differently as you adjust your hand pressure".
   'skill-sight-tracking': {
+    note: { label: 'Grip and sights', placeholder: 'More support hand: the dot came straight back down.' },
     unexplained: ['Pay attention to your hands, and notice how the sights move differently as you change your hand pressure.'],
     faults: [
       {

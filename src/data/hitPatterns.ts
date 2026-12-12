@@ -102,6 +102,14 @@ export function gripChanged(directions: HitDirection[], hand: ShootingHand) {
   return own.includes('low-left') && own.includes('high-right');
 }
 
+// Hit trends the app reads as the grip, for a right-handed shooter (mirrored for a left-handed one), where Sight Tracking is suggested
+// (user, 2026-12-12; our reading): high (too little support-hand pressure, pp. 88, 92), high right, high left and low right (the grip, in
+// the hit advice above). High right also covers the grip changing during the string (with low left, p. 92).
+const gripDirections: HitDirection[] = ['high', 'high-right', 'high-left', 'low-right'];
+export function gripTrend(directions: HitDirection[], hand: ShootingHand) {
+  return directions.some((direction) => gripDirections.includes(hand === 'Left' ? mirrored[direction] : direction));
+}
+
 export const hitAdviceNote = 'A pattern is a clue, not proof. If you saw the sights where the hit landed, check your aiming before your trigger.';
 
 export function hitAdvice(direction: HitDirection, hand: ShootingHand): Advice {

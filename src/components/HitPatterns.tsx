@@ -3,7 +3,8 @@ import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, Vi
 
 import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
-import { BookReading, bookReading, gripChanged, gripChangedReading, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
+import { BookReading, bookReading, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
+import { SIGHT_TRACKING_ID, sightTrackingTip } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { bodyAim, countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
@@ -432,6 +433,13 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
             if (reading) return <TrendAdvice key={direction} reading={reading} title={title} />;
             return <DirectionAdvice direction={direction} hand={hand} key={direction} title={title} />;
           })}
+          {/* a trend the app reads as grip suggests Sight Tracking (user, 2026-12-12) */}
+          {drill.id !== SIGHT_TRACKING_ID && gripTrend(directions, hand) ? (
+            <View style={styles.adviceBlock}>
+              <Text style={styles.adviceTitle}>{sightTrackingTip.title}</Text>
+              <Text style={styles.line}>{sightTrackingTip.line}</Text>
+            </View>
+          ) : null}
           {!directions.length ? (
             <View style={styles.adviceBlock}>
               <Text style={styles.summary}>Your hits are on your aim point.</Text>
@@ -508,7 +516,9 @@ export function SessionResultCard({ hits, goal, stats }: { hits?: HitRead; goal?
 // point" when most hits are (the fundamentals, pp. 82, 150), then the mistakes picked on the reps, most often first, each the app's
 // fold-out tile with the first one open; the Shooting hand drop-down last, as in the trends tile.
 export type WorkOnItem = { title: string; note: string; lines: string[] };
-export function WorkOnCard({ hits, mistakes, empty }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string }) {
+// sightTracking: a grip mistake was marked, so Sight Tracking is suggested; offerSightTracking: it may also be suggested from a grip trend in
+// the hits (not on Sight Tracking itself) (user, 2026-12-12)
+export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
   const chooseHand = (next: ShootingHand) => {
@@ -535,9 +545,11 @@ export function WorkOnCard({ hits, mistakes, empty }: { hits?: HitRead; mistakes
     ...(hits?.read.groups.length && !directions.length ? [{ key: 'none', title: 'No trend in your hits', count: 0,
       body: <Text style={styles.line}>Your hits are on your aim point. With hits this good, ask whether you could have fired sooner: push the pace until a trend shows.</Text> }] : []),
   ];
+  const suggest = sightTracking || (offerSightTracking && gripTrend(directions, hand));
   const entries: Entry[] = [
     ...fromHits,
     ...mistakes.map((item) => ({ key: `mistake-${item.title}`, title: item.title, note: item.note, count: 0, body: item.lines.map((line) => <Text key={line} style={styles.line}>• {line}</Text>) })),
+    ...(suggest ? [{ key: 'sight-tracking', title: sightTrackingTip.title, count: 0, body: <Text style={styles.line}>{sightTrackingTip.line}</Text> }] : []),
   ];
   return (
     <Card style={styles.resultCard}>
