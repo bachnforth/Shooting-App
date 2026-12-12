@@ -379,8 +379,14 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         tryThis: ['Hits low and left (low and right for a left-handed shooter) are the classic sign of pushing down into the recoil you expect.', 'Hold your firing hand still while you press the trigger straight.'],
       },
       {
-        id: 'all-at-once', label: 'Pressed all at once',
+        // label renamed from 'Pressed all at once' (Eric, 2026-12-12); id kept so saved sessions still match
+        id: 'all-at-once', label: 'Jerked the trigger',
         tryThis: ['Pressing the whole trigger the moment the sights look right often moves them off the target. It usually comes with pushing down into the recoil.', 'Press slowly and continually until the shot breaks, adding pressure in one smooth motion. Accept a little wobble in the sight picture.'],
+      },
+      {
+        // added at Eric's request (2026-12-12); not on pp. 81-83 or 143-144. Same name, id and wording as Go / Stop's (one target here)
+        id: 'under-confirmed', label: 'Under-confirmed',
+        tryThis: ['Widely scattered hits mean you shot before you had an acceptable sight picture.', 'Make sure you wait for the sight picture you need before each shot.'],
       },
     ],
   },
