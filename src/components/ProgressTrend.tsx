@@ -53,7 +53,7 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
   const isClassifier = drill.collection === 'Classifier';
   const lowerIsBetter = drill.scoring === 'Time';
   const series = buildSeries(drill, sessions);
-  const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : drill.scoring === 'Time' ? `${value.toFixed(2)}s` : drill.scoring === 'Hit Factor' ? value.toFixed(2) : drill.scoring === 'Pass/Fail' ? (value === 1 ? 'Pass' : 'Fail') : drill.scoring === 'Reps' ? `${Math.round(value)}%` : `${Math.round(value)} pts`;
+  const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : drill.scoring === 'Time' ? `${value.toFixed(2)} s` : drill.scoring === 'Hit Factor' ? value.toFixed(2) : drill.scoring === 'Pass/Fail' ? (value === 1 ? 'Pass' : 'Fail') : drill.scoring === 'Reps' ? `${Math.round(value)}%` : `${Math.round(value)} pts`;
   const better = (a: number, b: number) => lowerIsBetter ? (a < b ? a : b) : (a > b ? a : b);
 
   const summary = series.map((line) => {

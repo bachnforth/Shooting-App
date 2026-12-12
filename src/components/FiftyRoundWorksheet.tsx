@@ -14,24 +14,24 @@ import { practicalShootingStandards } from '../data/practicalShootingStandards';
 import { Card, Dropdown, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb } from './Ui';
 
 const pistolStages = [
-  { stage: 1, rounds: 2, label: '5m · Compressed ready · Left head box' },
-  { stage: 2, rounds: 2, label: '5m · Holstered · Center head box' },
-  { stage: 3, rounds: 2, label: '5m · Holstered · Right head box · One hand' },
-  { stage: 4, rounds: 10, label: '10m · 1 center, 2 left, 3 right, 4 center' },
-  { stage: 5, rounds: 10, label: '10m · 180° turn · 5 left · Reload · 5 right' },
-  { stage: 6, rounds: 4, label: '10m to 20m · 2 left · Move · 2 right' },
-  { stage: 7, rounds: 8, label: '20m lateral · 2 each · Reload/move · 2 each' },
-  { stage: 8, rounds: 12, label: '20m toward 5m · 4 on each target' },
+  { stage: 1, rounds: 2, label: '5 m · Compressed ready · Left head box' },
+  { stage: 2, rounds: 2, label: '5 m · Holstered · Center head box' },
+  { stage: 3, rounds: 2, label: '5 m · Holstered · Right head box · One hand' },
+  { stage: 4, rounds: 10, label: '10 m · 1 center, 2 left, 3 right, 4 center' },
+  { stage: 5, rounds: 10, label: '10 m · 180° turn · 5 left · Reload · 5 right' },
+  { stage: 6, rounds: 4, label: '10 to 20 m · 2 left · Move · 2 right' },
+  { stage: 7, rounds: 8, label: '20 m lateral · 2 each · Reload/move · 2 each' },
+  { stage: 8, rounds: 12, label: '20 to 5 m · 4 on each target' },
 ];
 
 const carbineStages = [
-  { stage: 1, rounds: 1, label: '5m · Low ready · Center head box' },
-  { stage: 2, rounds: 1, label: '5m · High ready · Center head box' },
-  { stage: 3, rounds: 10, label: '10m · 1 center, 2 left, 3 right, 4 center' },
-  { stage: 4, rounds: 10, label: '10m · 180° turn · 5 left · Reload · 5 right' },
-  { stage: 5, rounds: 4, label: '10m to 25m · 2 left head · Move · 2 right head' },
-  { stage: 6, rounds: 12, label: '25m lateral · 2 each · Move · 2 each' },
-  { stage: 7, rounds: 12, label: '25m toward 5m · 4 on each target' },
+  { stage: 1, rounds: 1, label: '5 m · Low ready · Center head box' },
+  { stage: 2, rounds: 1, label: '5 m · High ready · Center head box' },
+  { stage: 3, rounds: 10, label: '10 m · 1 center, 2 left, 3 right, 4 center' },
+  { stage: 4, rounds: 10, label: '10 m · 180° turn · 5 left · Reload · 5 right' },
+  { stage: 5, rounds: 4, label: '10 to 25 m · 2 left head · Move · 2 right head' },
+  { stage: 6, rounds: 12, label: '25 m lateral · 2 each · Move · 2 each' },
+  { stage: 7, rounds: 12, label: '25 to 5 m · 4 on each target' },
 ];
 
 const carryPistolStages = [
@@ -393,7 +393,7 @@ export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill;
 
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <View style={styles.summaryGrid}>
-              <Summary label="Total time" value={totals.time ? `${totals.time.toFixed(2)}s` : '—'} />
+              <Summary label="Total time" value={totals.time ? `${totals.time.toFixed(2)} s` : '—'} />
               <Summary label="Total points" value={String(totals.points)} />
               <Summary label="Hit factor" value={totals.time ? overallHitFactor.toFixed(3) : '—'} accent />
               <Summary label="Shots" value={`${totals.shots}/${config.totalRounds}`} warning={totals.shots !== config.totalRounds} />
@@ -432,7 +432,7 @@ export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill;
               <View style={styles.totalZones}>
                 <ZoneTotal label="A" value={totals.a} /><ZoneTotal label="C" value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}
               </View>
-              <View style={styles.totalLine}><Text style={styles.totalLabel}>Total time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>
+              <View style={styles.totalLine}><Text style={styles.totalLabel}>Total time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} s</Text></View>
               <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
               <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>
             </Card>
@@ -644,7 +644,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         <View style={styles.totalZones}>
           <ZoneTotal label="A" value={totals.a} /><ZoneTotal label={cLabel} value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
         </View>
-        {config.pointsOnly ? null : <View style={styles.totalLine}><Text style={styles.totalLabel}>Total time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} sec</Text></View>}
+        {config.pointsOnly ? null : <View style={styles.totalLine}><Text style={styles.totalLabel}>Total time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} s</Text></View>}
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
         {config.pointsOnly ? (
           <>
@@ -810,7 +810,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         <WorksheetField label={config.pointsOnly ? 'Time (seconds, optional)' : 'Time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
         {stage.par ? (
           <View style={styles.stageMetrics}>
-            <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} SEC</Text>
+            <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>
             {row.timeSeconds > stage.par ? <Text style={styles.failResult}>OVER PAR</Text> : null}
           </View>
         ) : null}
@@ -1198,8 +1198,8 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
                 </View>
               ) : null}
               <View style={styles.stageMetrics}>
-                <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} SEC</Text>
-                {handicaps && time > 0 && handicapFor(index) > 0 ? <Text style={styles.stageMetric}>ADJUSTED {time.toFixed(2)} SEC</Text> : null}
+                <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>
+                {handicaps && time > 0 && handicapFor(index) > 0 ? <Text style={styles.stageMetric}>ADJUSTED {time.toFixed(2)} s</Text> : null}
                 <Text style={!time ? styles.stageMetric : passed ? styles.passResult : styles.failResult}>{!time ? 'PENDING' : passed ? 'PASS' : missed && time <= stage.par ? 'MISS' : missed ? 'OVER PAR · MISS' : 'OVER PAR'}</Text>
               </View>
             </View>
@@ -1212,7 +1212,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
         <View style={styles.totalLine}><Text style={styles.totalLabel}>{Unit}s passed</Text><Text style={styles.totalValue}>{passedStages} / {stages.length}</Text></View>
         {standard.secondChance ? <View style={styles.totalLine}><Text style={styles.totalLabel}>Second chances used</Text><Text style={styles.totalValue}>{retryStrings.length ? `${retryStrings.length} (${unit}${retryStrings.length > 1 ? 's' : ''} ${retryStrings.map((index) => index + 1).join(', ')})` : 'None'}</Text></View> : null}
         {countMisses ? <View style={styles.totalLine}><Text style={styles.totalLabel}>Misses</Text><Text style={styles.totalValue}>{totalMisses}</Text></View> : null}
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>{addTier ? 'Combined raw time' : handicaps ? 'Combined adjusted time' : 'Combined time'}</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>{addTier ? 'Combined raw time' : handicaps ? 'Combined adjusted time' : 'Combined time'}</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} s</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall result</Text><Text style={!complete ? styles.totalValue : overallPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : overallPassed ? 'PASS' : 'NEEDS WORK'}</Text></View>
       </Card>
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
@@ -1390,9 +1390,9 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
     <>
       <Card style={styles.totalsCard}>
         <Text style={styles.totalsTitle}>Results</Text>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} sec</Text></View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Points down</Text><Text style={styles.totalValue}>{pointsDown} (+{penalty.toFixed(2)} sec)</Text></View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Final score</Text><Text style={styles.totalAccent}>{totalTime ? `${finalScore.toFixed(2)} sec` : '—'}</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Total raw time</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} s</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Points down</Text><Text style={styles.totalValue}>{pointsDown} (+{penalty.toFixed(2)} s)</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Final score</Text><Text style={styles.totalAccent}>{totalTime ? `${finalScore.toFixed(2)} s` : '—'}</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Classification</Text><Text style={level ? styles.totalAccent : styles.totalValue}>{level?.label ?? 'Pending'}</Text></View>
       </Card>
       <Card style={styles.guidanceCard}>

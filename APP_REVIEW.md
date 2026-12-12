@@ -134,12 +134,12 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - Recommend the scorecard look for all, and one "Target photo" card wherever a photo can be added.
 - [x] **S4. Pass and fail have three words.** Done (user 2026-12-12: "Yes, use Fail everywhere"); v465. Results say "PASS" / "FAIL"; History and Your progress say "Pass" / "Needs
   work"; string cards say "PENDING". Recommend "Pass" / "Fail" in all three (or "Needs work" in all three; your call).
-- [~] **S5. Units are written seven ways.**
+- [x] **S5. Units are written seven ways.** Done (user 2026-12-12: "Yes"); words in sentences, "m" / "yd" / "s" with a space where only numbers show; v466.
   - Lists "15 yd"; text "yards"; T.REX titles "5m" (no space) beside "meters" in their descriptions.
   - Time: "12.40s" (History, Your progress), "12.40 s" in the same History card, "0.00 sec" (totals), "PAR 1.99 SEC", "seconds"
     (Scoring cards).
   - Recommend: words in sentences ("7 yards", "4 seconds"); "yd", "m", "s" with a space where only numbers are shown.
-- [ ] **S6. "A-zone" or "A zone".** Standards (J3, P1T, Raven Wing, IBX Pistol) and the Man Card write "the A-zone",
+- [~] **S6. "A-zone" or "A zone".** Standards (J3, P1T, Raven Wing, IBX Pistol) and the Man Card write "the A-zone",
   "C-zone"; classifiers, book drills and Skills write "the A zone". Also Raven Wing's "On the timer's signal" (88 other pages:
   "On the signal"). Recommend "A zone" as a noun (hyphen only before another noun: "A-zone hits"), "On the signal".
 - [ ] **S7. Seven T.REX assessments have no Scoring card.** Xray Alpha has one, as does every Standard and Drill; a T.REX page

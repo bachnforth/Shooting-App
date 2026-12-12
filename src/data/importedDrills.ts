@@ -620,17 +620,17 @@ Scoring: LEVELS (final time = raw time + 0.50 seconds for each miss)
   {
     id: 'imported-xa-cqb', name: 'Xray Alpha CQB Assessment', category: 'Movement',
     description: 'A six-string rifle/pistol assessment spanning 7 to 40 meters with movement, positions, transitions, and reloads.',
-    courseOfFire: `String 1 - 40m line: From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
+    courseOfFire: `String 1 - 40 meters: From standing, fire 2 rifle rounds per target. Move to prone and fire 2 rifle rounds per target.
 
-String 2 - 40m to 20m: At 40m, fire 2 rifle rounds per target from standing. Move to the 20m line and fire 2 rifle rounds per target.
+String 2 - 40 to 20 meters: At 40 meters, fire 2 rifle rounds per target from standing. Move to the 20-meter line and fire 2 rifle rounds per target.
 
-String 3 - 20m to 10m: At 20m, fire 2 rifle rounds per target from standing. Move to the 10m line and fire 2 rifle rounds per target.
+String 3 - 20 to 10 meters: At 20 meters, fire 2 rifle rounds per target from standing. Move to the 10-meter line and fire 2 rifle rounds per target.
 
-String 4 - 10m line: From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
+String 4 - 10 meters: From standing, fire 3 rifle rounds per target, transition to the pistol, then fire 3 pistol rounds per target.
 
-String 5 - 7m line: Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
+String 5 - 7 meters: Begin standing with an empty rifle aimed through the sights. On the signal, transition to the pistol and fire 3 pistol rounds per target.
 
-String 6 - 7m line: Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
+String 6 - 7 meters: Begin standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target. On the signal, change magazines and fire 3 rifle rounds per target.
 
 Scoring: TARGET TOTALS
 • Each target receives 18 rifle and 6 pistol rounds.
@@ -652,21 +652,21 @@ ASSESSMENT STANDARD
   {
     id: 'imported-trex-50-pistol', name: 'T.REX ARMS 50-Round Pistol COF', category: 'Movement',
     description: 'An eight-string pistol assessment combining head-box accuracy, one-handed shooting, reloads, movement, and target transitions from 5 to 20 meters.',
-    courseOfFire: `String 1 - 5m: Compressed ready, standing in front of the left target. Fire 2 rounds to the head box.
+    courseOfFire: `String 1 - 5 meters: Compressed ready, standing in front of the left target. Fire 2 rounds to the head box.
 
-String 2 - 5m: Start holstered, standing in front of the middle target. Draw and fire 2 rounds to the head box.
+String 2 - 5 meters: Start holstered, standing in front of the middle target. Draw and fire 2 rounds to the head box.
 
-String 3 - 5m: Start holstered, standing in front of the right target. Draw and fire 2 rounds to the head box using one hand.
+String 3 - 5 meters: Start holstered, standing in front of the right target. Draw and fire 2 rounds to the head box using one hand.
 
-String 4 - 10m: Fire 1 round on the center target, 2 on the left target, 3 on the right target, then 4 on the center target.
+String 4 - 10 meters: Fire 1 round on the center target, 2 on the left target, 3 on the right target, then 4 on the center target.
 
-String 5 - 10m: Begin facing uprange. Turn 180 degrees and fire 5 rounds on the left target, perform a slide-lock reload, then fire 5 rounds on the right target.
+String 5 - 10 meters: Begin facing uprange. Turn 180 degrees and fire 5 rounds on the left target, perform a slide-lock reload, then fire 5 rounds on the right target.
 
-String 6 - 10m to 20m: Fire 2 rounds on the left target, move to the 20m position, then fire 2 rounds on the right target.
+String 6 - 10 to 20 meters: Fire 2 rounds on the left target, move to the 20-meter position, then fire 2 rounds on the right target.
 
-String 7 - 20m lateral movement: From the left or right position, fire 2 rounds on each target. Move to the opposite position while reloading, then fire 2 more rounds on each target.
+String 7 - 20 to 20 meters: From the left or right position, fire 2 rounds on each target. Move to the opposite position while reloading, then fire 2 more rounds on each target.
 
-String 8 - 20m toward 5m: Move toward the 5m line and fire 4 rounds on each target in any order.`,
+String 8 - 20 to 5 meters: Move toward the 5-meter line and fire 4 rounds on each target in any order.`,
     distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-scorecard', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 2 }] },
@@ -682,19 +682,19 @@ String 8 - 20m toward 5m: Move toward the 5m line and fire 4 rounds on each targ
   {
     id: 'imported-trex-50-carbine', name: 'T.REX ARMS 50-Round Carbine COF', category: 'Movement',
     description: 'A seven-string carbine assessment combining ready positions, head-box accuracy, reloads, movement, and target transitions from 5 to 25 meters.',
-    courseOfFire: `String 1 - 5m: From low ready, standing in front of the center target, fire 1 round to the head box.
+    courseOfFire: `String 1 - 5 meters: From low ready, standing in front of the center target, fire 1 round to the head box.
 
-String 2 - 5m: From high ready, standing in front of the center target, fire 1 round to the head box.
+String 2 - 5 meters: From high ready, standing in front of the center target, fire 1 round to the head box.
 
-String 3 - 10m: Fire 1 round on the center target, 2 on the left target, 3 on the right target, then 4 on the center target.
+String 3 - 10 meters: Fire 1 round on the center target, 2 on the left target, 3 on the right target, then 4 on the center target.
 
-String 4 - 10m: Begin facing uprange. Turn 180 degrees and fire 5 rounds on the left target, perform a bolt-lock reload, then fire 5 rounds on the right target.
+String 4 - 10 meters: Begin facing uprange. Turn 180 degrees and fire 5 rounds on the left target, perform a bolt-lock reload, then fire 5 rounds on the right target.
 
-String 5 - 10m to 25m: Fire 2 rounds into the left target head box, move to the 25m position, then fire 2 rounds into the right target head box.
+String 5 - 10 to 25 meters: Fire 2 rounds into the left target head box, move to the 25-meter position, then fire 2 rounds into the right target head box.
 
-String 6 - 25m lateral movement: From the left or right position, fire 2 rounds on each target. Move to the opposite position, then fire 2 more rounds on each target.
+String 6 - 25 to 25 meters: From the left or right position, fire 2 rounds on each target. Move to the opposite position, then fire 2 more rounds on each target.
 
-String 7 - 25m toward 5m: Move toward the 5m line and fire 4 rounds on each target in any order.`,
+String 7 - 25 to 5 meters: Move toward the 5-meter line and fire 4 rounds on each target in any order.`,
     distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-scorecard', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 1, firearm: 'Rifle' }] },
@@ -760,9 +760,9 @@ String 6 - 25 to 10 yards: From high ready, advance toward the 10-yard line whil
   {
     id: 'imported-trex-scrambler', name: 'T.REX ARMS Scrambler Assessment', category: 'Movement',
     description: 'A two-string, 28-round pistol-or-rifle assessment built around continuous movement through four positions and repeated engagements on three targets. No make-up shots are allowed.',
-    courseOfFire: `String 1 - 20 to 10 meters: Start at position A and fire 2 rounds into the target directly ahead. Move toward B while firing 2 rounds into the center target. At B, fire 2 rounds into the target directly ahead. Move diagonally to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead. Move across to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead.
+    courseOfFire: `String 1 - 10 meters: Start at position A and fire 2 rounds into the target directly ahead. Move toward B while firing 2 rounds into the center target. At B, fire 2 rounds into the target directly ahead. Move diagonally to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead. Move across to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead.
 
-String 2 - 20 to 10 meters: Start at position B and fire 2 rounds into the target directly ahead. Move toward A while firing 2 rounds into the center target. At A, fire 2 rounds into the target directly ahead. Move diagonally to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead. Move across to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead.`,
+String 2 - 10 meters: Start at position B and fire 2 rounds into the target directly ahead. Move toward A while firing 2 rounds into the center target. At A, fire 2 rounds into the target directly ahead. Move diagonally to C while firing 2 rounds into the center target. At C, fire 2 rounds into the target directly ahead. Move across to D while firing 2 rounds into the center target. At D, fire 2 rounds into the target directly ahead.`,
     distanceYards: 0, rounds: 28, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', targetFormat: 'USPSA/IPSC', resourceId: 'trex-scrambler', source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Pistol / rifle mag', rounds: 14 }], note: 'Use a magazine appropriate for the firearm selected for this run.' },

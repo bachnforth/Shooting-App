@@ -44,7 +44,7 @@ export function formatMetric(session: TrainingSession, drill: Drill) {
   const metric = sessionMetric(session, drill);
   switch (drill.scoring) {
     case 'Time':
-      return metric ? `${metric.toFixed(2)}s` : '—';
+      return metric ? `${metric.toFixed(2)} s` : '—';
     case 'Hit Factor':
       return `${metric.toFixed(2)} HF`;
     case 'Pass/Fail':
