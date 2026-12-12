@@ -156,9 +156,10 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   drills, printable drills, IBX Pistol): the heading and the card's first line say the same words. Classifiers avoid it ("Stage
   procedure & loadout"). Recommend leaving out the card's "Course of fire" title when there is only one string.
   Done v471 (user, 2026-12-12: "Yes"): one-string cards no longer repeat "Course of fire" under the "Course of fire & loadout" heading (page and score sheets); "String N" and Skills part names stay.
-- [ ] **S11. The five target pictures look soft on an iPhone.** Wilson, J3, P1T, Norstar, Candle: 530 px wide, shown about 326
+- [x] **S11. The five target pictures look soft on an iPhone.** Wilson, J3, P1T, Norstar, Candle: 530 px wide, shown about 326
   points wide (1.6 times; 2 is the minimum for a sharp iPhone picture, 3 is best). Every other picture is 2 times or more.
   Recommend re-running `s_standard_targets.py` at 1000 px wide.
+  Done v472 (user, 2026-12-12: "I'm ok with you redrawing for the USPSA target artwork. Do the best job that you can. Can you make the IDPA target brown like all the others as well?"): the USPSA target redrawn as shapes 8x larger (uspsa_art.py, the traced art's colors), the five pictures drawn at 1060 px (3.3 px per point on a phone), the IDPA target in the same cardboard brown with the redrawn stand. Card sizes, placement and labels as approved.
 - [ ] **S12. The look has drifted (type, rounding, colors).** 22 font sizes, 19 roundings, 11 colors outside the theme, and
   text as small as 7 to 9 px (loadout labels "Magazine 1", "2 rds", "LOADOUT", the drawing disclaimer), hard to read outdoors.
   Recommend about 6 text sizes (12 smallest), 3 roundings (8, 14, 999), theme colors only. Before / after mockup when shown.

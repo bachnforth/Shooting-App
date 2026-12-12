@@ -13,7 +13,9 @@ OUTLINE = [(0.316, 0), (0.674, 0), (0.674, 0.19), (0.872, 0.19), (1.0, 0.295), (
            (0.0, 0.295), (0.122, 0.19), (0.316, 0.19)]
 FACE = [(0.333, 0.012), (0.657, 0.012), (0.657, 0.2), (0.825, 0.293), (0.825, 0.617), (0.66, 0.787), (0.33, 0.787), (0.168, 0.617),
         (0.168, 0.293), (0.333, 0.2)]
-DARK, EDGE, LIGHT, HIGHLIGHT, ZONE = (56, 57, 51), (22, 23, 21), (147, 145, 137), (206, 206, 198), (104, 104, 98)
+# cardboard brown like every USPSA target (app review S11, user 2026-12-12: "Can you make the IDPA target brown like all the others as
+# well?"): the USPSA redraw's own colors (uspsa_art.py), rim, face, bevel; the -0 circles a darker brown
+DARK, EDGE, LIGHT, HIGHLIGHT, ZONE = (62, 51, 36), (22, 23, 21), (132, 108, 76), (192, 171, 144), (92, 74, 51)
 
 
 def P(fx, fy): return ((X0 + fx * PW) * K, (fy * PH) * K)
@@ -21,10 +23,11 @@ def P(fx, fy): return ((X0 + fx * PW) * K, (fy * PH) * K)
 
 img = Image.new('RGBA', (W * K, H * K), (0, 0, 0, 0))
 # the stand: the USPSA art below its plate (legs and crossbar), narrowed to the plate's width
-usp = Image.open('assets/ui/uspsa-target-trex-standard.png').convert('RGBA').crop((14, 10, 139, 217))
-legs = usp.crop((0, 104, W, H))
+# (from the 8x USPSA redraw, uspsa_art.py, on the same canvas, so the posts stay sharp too)
+usp = Image.open('tools/setup-graphics/uspsa-target-stand-hd.png').convert('RGBA')
+legs = usp.crop((0, 104 * K, W * K, H * K))
 lw = round(PW * 0.97)
-legs = legs.resize((lw * K, legs.height * K), Image.LANCZOS)
+legs = legs.resize((lw * K, legs.height), Image.LANCZOS)
 top = round(PH - 6) * K                       # tuck the top of the posts behind the plate
 img.alpha_composite(legs, (round((W * K - legs.width) / 2), top))
 img = img.crop((0, 0, W * K, H * K))

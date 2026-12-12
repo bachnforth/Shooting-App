@@ -8,12 +8,13 @@
 # Usage: python3 tools/setup-graphics/s_standard_targets.py   (writes all five into assets/ui)
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 import scene
-scene.W = 530
+Z = 2                                     # drawn twice the first size, sharp on a phone (app review S11, user 2026-12-12)
+scene.W = 530 * Z
 from scene import *
 
-S = 150                                   # px per foot
-TOP = 24                                  # margin above the target
-CX = 160                                  # the target's center line, labels to its right
+S = 150 * Z                               # px per foot
+TOP = 24 * Z                              # margin above the target
+CX = 160 * Z                              # the target's center line, labels to its right
 LEADER_END = 1.02                         # ft right of center where every leader ends
 CARD = (244, 244, 238); EDGE = (30, 34, 32); LEAD = (200, 206, 200)
 A4W, A4H = 210 / 304.8, 297 / 304.8
@@ -22,14 +23,20 @@ A6W, A6H = 105 / 304.8, 148 / 304.8
 HEAD = 5.2 * (1 - 17 / 207)               # head center (USPSA art: 207 px tall, head center row 17)
 A4T = 5.2 * (1 - 29 / 207) - 1 / 12       # A4 top: one inch below the shoulder line (row 29)
 A4C = A4T - A4H / 2
-A6X, A4X = -2 / 66, -1 / 66               # the art's head and body sit a hair left of center
+A6X, A4X = 0, 0                           # the redrawn art is symmetric on its center line (the traced art leaned left)
 FACE_BOTTOM = 5.2 * (1 - 108 / 207)       # crop just below the face
 
 
+USP_HD = Image.open('tools/setup-graphics/uspsa-target-stand-hd.png')   # uspsa_art.py: the target redrawn 8x (app review S11)
+
+
 def usp_scene(cx=CX):
-    e = Scene(TOP + round(5.2 * S) + 4, S, cx, TOP + round(5.2 * S), YO=0, dep=0.0, zs=1.0, tw=1.9)
+    # the target art is pasted where Scene.target puts it (1.9 ft wide, 5.2 ft tall, feet on the floor line), from the 8x redraw so the
+    # enlarged picture stays sharp
+    e = Scene(TOP + round(5.2 * S) + 4 * Z, S, cx, TOP + round(5.2 * S), YO=0, dep=0.0, zs=1.0, tw=1.9)
     e.U = lambda x, y, z=0: (e.OX + x * e.S, e.OY - z * e.S)
-    e.target(0, 0, '', shadow=False)
+    sp = USP_HD.resize((round(1.9 * S), round(5.2 * S)), Image.LANCZOS)
+    e.img.paste(sp, (round(e.OX - sp.width / 2), round(e.OY - sp.height)), sp)
     return e
 
 
@@ -43,8 +50,8 @@ def head_center(e):
     CX = round(e.OX)                                                        # the target's center line in this picture
     top = next(y for y in range(e.H) if px[CX, y] > 120)
     spans = []
-    for y in range(top, top + 200):
-        lit = [x for x in range(CX - 90, CX + 91) if px[x, y] > 120]          # the head's light outline, left and right
+    for y in range(top, top + 200 * Z):
+        lit = [x for x in range(CX - 90 * Z, CX + 90 * Z + 1) if px[x, y] > 120]          # the head's light outline, left and right
         if not lit: break
         l, r = min(lit), max(lit)
         if spans and r - l > 1.15 * (spans[0][1] - spans[0][0]): break      # the shoulders
@@ -56,18 +63,18 @@ def head_center(e):
 
 def card(e, w, h, zc, cx=0):
     (l, b), (r, t) = e.U(cx - w / 2, 0, zc - h / 2), e.U(cx + w / 2, 0, zc + h / 2)
-    e.d.rectangle((round(l), round(t), round(r), round(b)), fill=CARD, outline=EDGE, width=3)
+    e.d.rectangle((round(l), round(t), round(r), round(b)), fill=CARD, outline=EDGE, width=3 * Z)
 
 
 def leader(e, z, edge_x, name, end=LEADER_END):
     x0, y0 = e.U(edge_x, 0, z); x1, _ = e.U(end, 0, z)
-    e.d.line((x0, y0, x1, y0), fill=LEAD, width=3)
-    e.d.ellipse((x0 - 4, y0 - 4, x0 + 4, y0 + 4), fill=LEAD)
-    e.d.text((x1 + 8, y0), name, font=F(26), fill=light, anchor='lm')
+    e.d.line((x0, y0, x1, y0), fill=LEAD, width=3 * Z)
+    e.d.ellipse((x0 - 4 * Z, y0 - 4 * Z, x0 + 4 * Z, y0 + 4 * Z), fill=LEAD)
+    e.d.text((x1 + 8 * Z, y0), name, font=F(26 * Z), fill=light, anchor='lm')
 
 
 def save(e, out):
-    bottom = round(e.U(0, 0, FACE_BOTTOM)[1]) + 16
+    bottom = round(e.U(0, 0, FACE_BOTTOM)[1]) + 16 * Z
     stack([e.img.crop((0, 0, scene.W, bottom))], out)
 
 
@@ -101,10 +108,10 @@ save(e, 'assets/ui/p1t-elite-standards-target.png')
 art = Image.open('tools/setup-graphics/idpa-target-stand.png')
 kx, ky = 1.9 * S / 125, 5.2 * S / 207
 big = art.resize((round(125 * kx), round(207 * ky)), Image.LANCZOS).crop((0, 0, round(125 * kx), round(108 * ky)))
-e = Scene(big.height + TOP + 16, S, CX, 0, YO=0, dep=0.0, zs=1.0, tw=1.9)
+e = Scene(big.height + TOP + 16 * Z, S, CX, 0, YO=0, dep=0.0, zs=1.0, tw=1.9)
 bx0, by0 = round(scene.W / 2 - big.width / 2), TOP
 e.img.paste(big, (bx0, by0), big)
 X0, PW, PH = (125 - 1.5 / (1.9 / 125)) / 2, 1.5 / (1.9 / 125), 2.5 / (5.2 / 207)
 for fx, fy, name in ((0.493, 0.105, '−0'), (0.496, 0.428, '−0'), (0.497, 0.25, '−1'), (0.497, 0.66, '−1'), (0.075, 0.5, '−3'), (0.925, 0.5, '−3')):
-    e.d.text((bx0 + (X0 + fx * PW) * kx, by0 + fy * PH * ky), name, font=F(30), fill=(236, 238, 232), anchor='mm')
+    e.d.text((bx0 + (X0 + fx * PW) * kx, by0 + fy * PH * ky), name, font=F(30 * Z), fill=(236, 238, 232), anchor='mm')
 stack([e.img], 'assets/ui/wilson-5x5-target.png')
