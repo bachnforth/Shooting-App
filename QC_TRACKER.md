@@ -158,7 +158,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Doubles (Skills session, approved 2026-12-12)
 - [x] Sight Tracking
 - [x] Group Shooting
-- [~] Single-handed Shooting
+- [x] Single-handed Shooting
 - [~] Confirmation Drill
 - [~] Wide Transitions
 - [~] Spot to Spot Transitions (Skills session, 2026-12-06)
@@ -1020,3 +1020,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-12-12: Group Shooting gains a fourth mistake, Group in the wrong spot (user asked what it was, then "Yes"): the book's correction for a small group in the wrong spot (pp. 82, 144), until now shown only when no mistake was logged: "A small group in the wrong spot may mean your sights need adjusting." / "If you are not sure whether it is you or the sights, have a friend shoot your gun to confirm the zero." That line leaves the no-mistake coaching, which keeps the feel-of-the-firing-hand line. Order: Pushed the gun, Jerked the trigger, Group in the wrong spot, Under-confirmed. On branch, not yet in the phone app.
 - 2026-12-12: Phone app updated with Group Shooting's Group in the wrong spot mistake (user: "Publish"): main at a156f7f, "Publish phone app" run 49035160520 passed.
 - 2026-12-12: **Group Shooting approved** (user: "Approved"). 110 approved. Next: Single-handed Shooting.
+- 2026-12-12: **Single-handed Shooting approved** (user: "Approved"). 111 approved. Next: Confirmation Drill.

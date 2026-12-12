@@ -1,4 +1,4 @@
-# QC handover: everything still open (2026-12-12, live copy v452, 110 approved; Sight Tracking and Group Shooting approved 2026-12-12)
+# QC handover: everything still open (2026-12-12, live copy v452, 111 approved; Sight Tracking, Group Shooting and Single-handed Shooting approved 2026-12-12)
 
 ## Paste this into the new chat
 
@@ -117,7 +117,7 @@ Earlier chats kept a copy of the live files in their scratchpad (a temporary fol
 - Local preview: `npx expo export --platform web --output-dir <scratchpad>/web`, serve it with `python3 -m http.server 8765` from that
   folder (restart it after each export), and drive it with Playwright at 390 x 844 (Train > Drills > the entry).
 - Approval: mark `[x]` in `QC_TRACKER.md` only when the user writes "<item> approved" (or answers "Yes" to "Is <item> approved?").
-  Add a dated log line and update the approved count and list in `HANDOVER.md` (110 approved now).
+  Add a dated log line and update the approved count and list in `HANDOVER.md` (111 approved now).
 - After every change: typecheck (`npm run -s typecheck`), web export, phone-app build (`node pwa/finish-build.mjs`), a phone-sized
   browser check, then publish the live copy (steps in the skill, "Live review copy"). **Every publish: also merge into `main` and push
   `main`** (the iPhone app rebuilds from it); fetch first and confirm the GitHub Actions run is green.
@@ -178,7 +178,7 @@ book's levels are named "B class" and "Master and Grandmaster".
 | ~~Doubles~~ *(approved 2026-12-12)* | 91-93, 153-155 | "Doubles added" | No start position; category Speed; time box is the slowest split |
 | ~~Sight Tracking~~ *(approved 2026-12-12)* | 131, 217 | "Sight Tracking added" | Recoil Control focus; category Accuracy; no round count (Full) |
 | ~~Group Shooting~~ *(approved 2026-12-12)* | 81-83, 143-144 | "Group Shooting added" | A rep is one 5-round group; no drawing (one target); "Jerked the trigger" (renamed from "Pressed all at once" 2026-12-12) |
-| Single-handed Shooting | 95-96, 157-158 | "Single-handed Shooting added" | Trigger Control focus; "strong / weak hand" for dominant / non-dominant; fifth target left out of the drawing |
+| ~~Single-handed Shooting~~ *(approved 2026-12-12)* | 95-96, 157-158 | "Single-handed Shooting added" | Trigger Control focus; "strong / weak hand" for dominant / non-dominant; fifth target left out of the drawing |
 | Confirmation Drill | 125-127, 211-213 | "Confirmation Drill added" | Vision focus; one target per level, T1-T3; iron-sight "2.5" tip left out |
 | Wide Transitions | 165-166 | "Wide Transitions rebuilt" | Two targets per array, 45 degrees each side, 11 ft out; "Transition time" box |
 | Unmounted Movement | 189-191 | "Five movement Skills rebuilt" | Shared with the next four: cones drawn as firing lines named Position 1, 2; printed spacings labelled as printed; round counts vary |
