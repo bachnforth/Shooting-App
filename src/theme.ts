@@ -1,3 +1,5 @@
+// App review S12 (user, 2026-12-12: "Yes"): text sizes 12, 13, 15, 18, 22, 29 only (12 is the smallest); corner rounding 8 (small parts),
+// 14 (cards, boxes, buttons) or 999 (pills), dots and circles half their size; UI colors from this list only (drawings keep their own).
 export const colors = {
   background: '#101714',
   surface: '#18211D',
@@ -7,6 +9,7 @@ export const colors = {
   muted: '#9EABA4',
   accent: '#E5A94E',
   accentSoft: '#3B3020',
+  successSoft: '#1E3529',   // a saved or passed result's tint (app review S12)
   success: '#75C69A',
   danger: '#E3786E',
   white: '#FFFFFF',

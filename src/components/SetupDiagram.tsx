@@ -1,33 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../theme';
-
-type ElementKind = 'arrow' | 'barrier' | 'cone' | 'guide' | 'line' | 'position' | 'shooter' | 'target' | 'movingTarget' | 'text';
-
-type DiagramElement = {
-  kind: ElementKind;
-  x: number;
-  y: number;
-  label?: string;
-  angle?: number;
-  length?: number;
-};
-
-type Diagram = {
-  note: string;
-  elements: DiagramElement[];
-};
-
-const target = (x: number, y: number, label?: string): DiagramElement => ({ kind: 'target', x, y, label });
-const movingTarget = (x: number, y: number, label?: string): DiagramElement => ({ kind: 'movingTarget', x, y, label });
-const position = (x: number, y: number, label: string): DiagramElement => ({ kind: 'position', x, y, label });
-const barrier = (x: number, y: number, label?: string): DiagramElement => ({ kind: 'barrier', x, y, label });
-const cone = (x: number, y: number, label: string): DiagramElement => ({ kind: 'cone', x, y, label });
-const arrow = (x: number, y: number, angle = 0, label?: string): DiagramElement => ({ kind: 'arrow', x, y, angle, label });
-const line = (x: number, y: number, length: number, angle = 0, label?: string): DiagramElement => ({ kind: 'line', x, y, length, angle, label });
-const guide = (x: number, y: number, length: number): DiagramElement => ({ kind: 'guide', x, y, length });
-const text = (x: number, y: number, label: string): DiagramElement => ({ kind: 'text', x, y, label });
 
 // Setup drawings only for entries with more than one target (user, 2026-12-07 for the Drills; 2026-12-08 for the whole app: "remove the
 // sketches for anything that only use a single target"). One-target Standards whose scoring zones are not the plain USPSA zones show a
@@ -416,11 +389,9 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
 
 const trexUspsaTarget = require('../../assets/ui/uspsa-target-trex-standard.png');
 
-const diagrams: Record<string, Diagram> = {
-};
 
 export function hasSetupDiagram(drillId: string) {
-  return Boolean(diagrams[drillId] || imageDiagrams[drillId]);
+  return Boolean(imageDiagrams[drillId]);
 }
 
 // the heading over the picture: "Setup" for a range drawing, "Target" for a target picture
@@ -442,144 +413,13 @@ export function SetupDiagram({ drillId }: { drillId: string }) {
       </View>
     );
   }
-  const diagram = diagrams[drillId];
-  if (!diagram) return null;
-
-  return (
-    <View style={styles.card}>
-      <View style={styles.range}>
-        <View style={styles.downrangeBand}><Text style={styles.directionLabel}>DOWNRANGE</Text></View>
-        {diagram.elements.map((element, index) => <DiagramItem element={element} key={`${element.kind}-${index}`} />)}
-        <View style={styles.uprangeLine} />
-      </View>
-      <View style={styles.legendRow}>
-        <Legend icon="stop-outline" label="Target" />
-        <Legend icon="radio-button-on-outline" label="Position" />
-        <Legend icon="tablet-landscape-outline" label="Barrier" />
-      </View>
-      <Text style={styles.note}>{diagram.note}</Text>
-      <Text style={styles.disclaimer}>Not to scale · confirm safe distances and range-specific angles before setup.</Text>
-    </View>
-  );
-}
-
-function DiagramItem({ element }: { element: DiagramElement }) {
-  const placed = { left: `${element.x}%` as `${number}%`, top: `${element.y}%` as `${number}%` };
-
-  if (element.kind === 'target' || element.kind === 'movingTarget') {
-    return (
-      <View style={[styles.item, styles.targetWrap, placed]}>
-        <View style={styles.targetHead}><View style={styles.aZone} /></View>
-        <View style={styles.targetStand} />
-        {element.kind === 'movingTarget' ? <Ionicons color={colors.success} name="swap-horizontal" size={16} style={styles.movingIcon} /> : null}
-        {element.label ? <Text style={styles.itemLabel}>{element.label}</Text> : null}
-      </View>
-    );
-  }
-  if (element.kind === 'position' || element.kind === 'shooter') {
-    return (
-      <View style={[styles.item, styles.positionWrap, placed]}>
-        <View style={styles.positionDot}><Ionicons color={colors.background} name="locate" size={13} /></View>
-        {element.label ? <Text style={styles.itemLabel}>{element.label}</Text> : null}
-      </View>
-    );
-  }
-  if (element.kind === 'barrier') {
-    return (
-      <View style={[styles.item, styles.barrierWrap, placed]}>
-        <View style={styles.barrier} />
-        {element.label ? <Text style={styles.itemLabel}>{element.label}</Text> : null}
-      </View>
-    );
-  }
-  if (element.kind === 'cone') {
-    return (
-      <View style={[styles.item, styles.coneWrap, placed]}>
-        <View style={styles.cone} />
-        <Text style={styles.itemLabel}>{element.label}</Text>
-      </View>
-    );
-  }
-  if (element.kind === 'arrow') {
-    return (
-      <View style={[styles.item, styles.arrowWrap, placed, { transform: [{ rotate: `${element.angle ?? 0}deg` }] }]}>
-        <Ionicons color={colors.success} name="arrow-forward" size={25} />
-        {element.label ? <Text style={styles.arrowLabel}>{element.label}</Text> : null}
-      </View>
-    );
-  }
-  if (element.kind === 'line') {
-    return (
-      <View style={[styles.item, styles.lineWrap, placed]}>
-        <View style={[styles.line, { width: element.length ?? 30, transform: [{ rotate: `${element.angle ?? 0}deg` }] }]} />
-        {element.label ? <Text style={styles.lineLabel}>{element.label}</Text> : null}
-      </View>
-    );
-  }
-  if (element.kind === 'guide') {
-    return <View style={[styles.item, styles.guide, placed, { height: element.length ?? 40 }]} />;
-  }
-  return <Text style={[styles.item, styles.diagramText, placed]}>{element.label}</Text>;
-}
-
-function Legend({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
-  return <View style={styles.legend}><Ionicons color={colors.muted} name={icon} size={13} /><Text style={styles.legendText}>{label}</Text></View>;
+  return null;
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, overflow: 'hidden', padding: 12 },
-  setupImageFrame: { borderRadius: 13, overflow: 'hidden', width: '100%' },
+  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 14, borderWidth: 1, overflow: 'hidden', padding: 12 },
+  setupImageFrame: { borderRadius: 14, overflow: 'hidden', width: '100%' },
   setupImage: { height: '100%', width: '100%' },
-  roscoeRange: { aspectRatio: 1.35, backgroundColor: '#071813', borderColor: colors.border, borderRadius: 13, borderWidth: 1, overflow: 'hidden', position: 'relative', width: '100%' },
-  roscoeTargetStation: { alignItems: 'center', position: 'absolute', top: '14%', width: 58 },
-  roscoeT1: { left: '5%' },
-  roscoeT3: { right: '5%' },
-  roscoeTargetLabel: { color: colors.accent, fontSize: 8, fontWeight: '900', letterSpacing: 0.5, marginBottom: 3, textAlign: 'center' },
-  roscoeTarget: { height: 86, width: 52 },
-  roscoeCenterArray: { alignItems: 'center', left: '50%', marginLeft: -73, position: 'absolute', top: '14%', width: 146 },
-  roscoeCenterTargets: { alignItems: 'flex-start', flexDirection: 'row', justifyContent: 'center' },
-  roscoeScoringTarget: { marginHorizontal: -5, zIndex: 3 },
-  roscoeNoShoot: { height: 86, position: 'relative', width: 52, zIndex: 2 },
-  roscoeNoShootImage: { opacity: 0.55 },
-  roscoeNoShootSlash: { backgroundColor: colors.accent, height: 3, left: 5, position: 'absolute', top: 41, width: 43 },
-  roscoeNoShootSlashForward: { transform: [{ rotate: '53deg' }] },
-  roscoeNoShootSlashBack: { transform: [{ rotate: '-53deg' }] },
-  roscoeSpacing: { borderTopColor: colors.muted, borderTopWidth: 1, position: 'absolute', top: '40%', width: '17%' },
-  roscoeSpacingLeft: { left: '19%' },
-  roscoeSpacingRight: { right: '19%' },
-  roscoeSpacingText: { backgroundColor: '#071813', color: colors.muted, fontSize: 7, fontWeight: '900', left: '34%', paddingHorizontal: 3, position: 'absolute', top: -5 },
-  roscoeDistanceLine: { borderLeftColor: colors.accent, borderLeftWidth: 1, borderStyle: 'dashed', bottom: '19%', left: '50%', position: 'absolute', top: '48%', width: 1 },
-  roscoeDistanceText: { backgroundColor: '#071813', color: colors.accent, fontSize: 8, fontWeight: '900', left: 7, paddingVertical: 3, position: 'absolute', top: '38%', width: 70 },
-  roscoeStartBox: { alignItems: 'center', borderColor: colors.text, borderWidth: 1, bottom: '5%', height: 50, justifyContent: 'center', left: '50%', marginLeft: -41, position: 'absolute', width: 82 },
-  roscoeStartTitle: { color: colors.text, fontSize: 9, fontWeight: '900', marginTop: 1 },
-  roscoeStartSize: { color: colors.muted, fontSize: 7, fontWeight: '800' },
-  range: { aspectRatio: 1.52, backgroundColor: '#111C17', borderColor: colors.border, borderRadius: 13, borderWidth: 1, overflow: 'hidden', position: 'relative', width: '100%' },
-  downrangeBand: { alignItems: 'center', backgroundColor: colors.accentSoft, left: 0, paddingVertical: 4, position: 'absolute', right: 0, top: 0 },
-  directionLabel: { color: colors.accent, fontSize: 8, fontWeight: '900', letterSpacing: 1.5 },
-  uprangeLine: { backgroundColor: colors.border, bottom: '12%', height: 1, left: '5%', position: 'absolute', right: '5%' },
-  item: { position: 'absolute' },
-  targetWrap: { alignItems: 'center', marginLeft: -20, marginTop: -18, width: 40 },
-  targetHead: { alignItems: 'center', backgroundColor: '#B7A77E', borderColor: '#E7D7A6', borderRadius: 4, borderWidth: 1, height: 30, justifyContent: 'center', width: 22 },
-  aZone: { borderColor: '#716749', borderRadius: 2, borderWidth: 1, height: 16, width: 8 },
-  targetStand: { borderLeftColor: colors.muted, borderLeftWidth: 1, borderRightColor: colors.muted, borderRightWidth: 1, height: 11, width: 18 },
-  movingIcon: { position: 'absolute', right: -4, top: 7 },
-  itemLabel: { color: colors.text, fontSize: 8, fontWeight: '800', marginTop: 2, textAlign: 'center' },
-  positionWrap: { alignItems: 'center', marginLeft: -30, marginTop: -13, width: 60 },
-  positionDot: { alignItems: 'center', backgroundColor: colors.accent, borderRadius: 13, height: 25, justifyContent: 'center', width: 25 },
-  barrierWrap: { alignItems: 'center', marginLeft: -15, marginTop: -29, width: 30 },
-  barrier: { backgroundColor: '#44544C', borderColor: '#6E8178', borderRadius: 3, borderWidth: 1, height: 56, width: 14 },
-  coneWrap: { alignItems: 'center', marginLeft: -18, marginTop: -11, width: 36 },
-  cone: { borderBottomColor: colors.accent, borderBottomWidth: 17, borderLeftColor: 'transparent', borderLeftWidth: 8, borderRightColor: 'transparent', borderRightWidth: 8, height: 0, width: 0 },
-  arrowWrap: { alignItems: 'center', marginLeft: -27, marginTop: -12, width: 54 },
-  arrowLabel: { color: colors.success, fontSize: 7, fontWeight: '800', textAlign: 'center' },
-  lineWrap: { alignItems: 'center', marginLeft: -16, marginTop: -4 },
-  line: { backgroundColor: colors.muted, height: 2 },
-  lineLabel: { color: colors.muted, fontSize: 7, fontWeight: '700', marginTop: 4 },
-  guide: { borderLeftColor: colors.muted, borderLeftWidth: 1, borderStyle: 'dashed', width: 1 },
-  diagramText: { color: colors.accent, fontSize: 9, fontWeight: '900', marginLeft: -8 },
-  legendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 10 },
-  legend: { alignItems: 'center', flexDirection: 'row', gap: 4 },
-  legendText: { color: colors.muted, fontSize: 9, fontWeight: '700' },
   note: { color: colors.text, fontSize: 12, lineHeight: 18, marginTop: 10 },
-  disclaimer: { color: colors.muted, fontSize: 9, lineHeight: 14, marginTop: 5 },
+  disclaimer: { color: colors.muted, fontSize: 12, lineHeight: 19, marginTop: 5 },
 });

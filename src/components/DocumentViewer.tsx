@@ -213,7 +213,7 @@ export function DocumentViewerHost() {
 
 const styles = StyleSheet.create({
   body: { gap: 12 },
-  frame: { backgroundColor: '#ffffff', borderRadius: 12, overflow: 'hidden' },
+  frame: { backgroundColor: '#ffffff', borderRadius: 14, overflow: 'hidden' },
   hint: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' },
   page: { backgroundColor: '#ffffff', borderRadius: 8, overflow: 'hidden' },
   pages: { gap: 10 },
