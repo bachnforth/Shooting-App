@@ -38,7 +38,8 @@ for name in ('bodyC', 'bodyA', 'headA'):
 
 # six hits in the body A zone (15-30 cm across, 20-48 cm down): a natural group around its middle
 R = 1.35                                                     # hole radius in cm (a 9 mm hole is 0.45)
-for x, y in ((20.4, 29.2), (24.6, 28.1), (26.2, 32.6), (21.6, 33.9), (23.9, 36.4), (19.2, 37.8)):
+HITS = ((20.4, 29.2), (24.6, 28.1), (26.2, 32.6), (21.6, 33.9), (23.9, 36.4), (19.2, 37.8))
+for x, y in HITS:
     cx, cy = OX + x * K, OY + y * K
     g = (R + 0.45) * K; d.ellipse((cx - g, cy - g, cx + g, cy + g), fill=GREASE)
     r = R * K; d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=HOLE)
@@ -47,4 +48,9 @@ out = Path(os.environ.get('ICON_DIR', Path(__file__).parent / 'icons'))   # ICON
 out.mkdir(exist_ok=True)
 for size in (180, 192, 512):
     img.resize((size, size), Image.LANCZOS).save(out / f'icon-{size}.png', optimize=True)
+# The loading screen (pwa/loading-screen.mjs) builds this same target, so it reads the colors and hits from here.
+hexc = lambda c: '#%02x%02x%02x' % c
+json.dump({'card': hexc(CARD), 'cardDark': hexc(CARD_DARK), 'line': hexc(LINE), 'border': hexc(BORDER), 'hole': hexc(HOLE),
+           'grease': hexc(GREASE), 'holeRadius': R, 'greaseWidth': 0.45, 'hits': HITS, 'background': hexc(BG)},
+          open(out / 'icon-target.json', 'w'), indent=1)
 print('icons written to', out)

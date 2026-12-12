@@ -1,0 +1,64 @@
+// The loading screen of the phone web app (user, 2026-12-12: "Build the target"): while the phone loads and starts the app's
+// code (about 1.5 MB), the page would otherwise show only the dark background. This draws the home-screen icon's cardboard target
+// putting itself together, then its six hits landing in the A zone, so the last frame is the icon that was just tapped.
+//
+// It is plain HTML, SVG and CSS put straight into index.html by pwa/finish-build.mjs, so it shows on the first paint, before any of
+// the app's code has loaded. The app takes it away (src/loadingScreen.ts) as soon as it has its saved data and has drawn its first
+// page: it never adds a wait of its own. If the app loads before the animation ends, it simply fades out part way through.
+//
+// The target is the icon's (pwa/make_icons.py): the same outline and zones (src/data/uspsaTargetZones.json), and the colors and
+// hits make_icons.py writes to pwa/icons/icon-target.json, so a new cardboard shade reaches both when the icon is redrawn.
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const Z = JSON.parse(readFileSync(join(here, '..', 'src', 'data', 'uspsaTargetZones.json'), 'utf8'));
+const C = JSON.parse(readFileSync(join(here, 'icons', 'icon-target.json'), 'utf8'));
+const ACCENT = '#E5A94E'; // colors.accent in src/theme.ts
+
+const pts = (poly) => poly.map(([x, y]) => `${x},${y}`).join(' ');
+
+// Timing in seconds: the frame, the body panel rising, the head dropping, the zone lines drawing, then six hits a fast string apart.
+const HIT_START = 0.75;
+const HIT_SPLIT = 0.09;
+const hits = C.hits
+  .map(([x, y], i) => {
+    const delay = (HIT_START + HIT_SPLIT * i).toFixed(2);
+    return `<g class="cdl-hit" style="animation-delay:${delay}s"><circle cx="${x}" cy="${y}" r="${C.holeRadius + C.greaseWidth}" fill="${C.grease}"/><circle cx="${x}" cy="${y}" r="${C.holeRadius}" fill="${C.hole}"/></g>`;
+  })
+  .join('');
+const lines = ['bodyC', 'bodyA', 'headA']
+  .map((name) => `<polygon class="cdl-line" points="${pts(Z[name])}" fill="none" stroke="${C.line}" stroke-width="0.35" stroke-linejoin="round"/>`)
+  .join('');
+
+export const LOADING_SCREEN = `<div id="cd-loading" aria-hidden="true">
+<svg viewBox="-1 -1 ${Z.width + 2} ${Z.height + 2}">
+<defs><clipPath id="cdl-clip"><polygon points="${pts(Z.outline)}"/></clipPath></defs>
+<polygon class="cdl-frame" points="${pts(Z.outline)}" fill="${C.cardDark}"/>
+<polygon class="cdl-body" points="${pts(Z.bodyC)}" fill="${C.card}" clip-path="url(#cdl-clip)"/>
+<polygon class="cdl-head" points="${pts(Z.head)}" fill="${C.card}" clip-path="url(#cdl-clip)"/>
+<polygon class="cdl-frame" points="${pts(Z.outline)}" fill="none" stroke="${C.border}" stroke-width="${Z.border * 3.2}" clip-path="url(#cdl-clip)"/>
+${lines}${hits}
+</svg>
+<p>Chuting Depot</p>
+</div>
+<style>
+#cd-loading{position:fixed;inset:0;z-index:2147483647;background:${C.background};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .2s ease}
+#cd-loading.cd-done{opacity:0;pointer-events:none}
+#cd-loading svg{height:min(36vh,300px);width:auto;overflow:visible}
+#cd-loading p{margin:0;color:${ACCENT};font:900 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:1.7px;text-transform:uppercase}
+#cd-loading .cdl-frame{transform-box:fill-box;transform-origin:center;animation:cdl-frame .2s cubic-bezier(.3,.7,.4,1) both}
+#cd-loading .cdl-body{animation:cdl-body .25s .1s cubic-bezier(.3,.7,.4,1) both}
+#cd-loading .cdl-head{animation:cdl-head .25s .2s cubic-bezier(.3,.7,.4,1) both}
+#cd-loading .cdl-line{stroke-dasharray:200;animation:cdl-line .3s .4s ease-out both}
+#cd-loading .cdl-hit{transform-box:fill-box;transform-origin:center;animation:cdl-hit .14s cubic-bezier(.3,.7,.4,1) both}
+@keyframes cdl-frame{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes cdl-body{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cdl-head{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes cdl-line{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+@keyframes cdl-hit{0%{opacity:0;transform:scale(0)}45%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#cd-loading *{animation:none!important}}
+</style>
+<script>setTimeout(function(){var e=document.getElementById('cd-loading');if(e)e.remove();},20000);</script>`;
+// The 20-second fallback above only matters if the app's code never starts: the page underneath is then shown, not a frozen target.

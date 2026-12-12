@@ -37,6 +37,7 @@ import { RangePlans } from './src/components/RangePlans';
 import { miniStageDrills, skillBuilderDrills } from './src/data/skillBuilderDrills';
 import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
+import { hideLoadingScreen } from './src/loadingScreen';
 import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions, loadPlanRuns, loadPlans, savePlanRuns, savePlans } from './src/storage';
 import { colors } from './src/theme';
 import { Drill, DrillCategory, NewSession, SkillArea, skillAreaOrder, TargetFormat, TrainingResource, TrainingSession, PlanRun, RangePlan } from './src/types';
@@ -169,6 +170,8 @@ export default function App() {
       setReady(true);
     });
   }, []);
+  // the web app's loading screen stays until the first page is drawn (user, 2026-12-12: the target loading screen)
+  useEffect(() => { if (ready) hideLoadingScreen(); }, [ready]);
 
   const addSession = async (input: NewSession) => {
     const next: TrainingSession[] = [
