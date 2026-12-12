@@ -24,10 +24,14 @@ const pts = (poly) => poly.map(([x, y]) => `${x},${y}`).join(' ');
 // Timing in seconds: the frame, the body panel rising, the head dropping, the zone lines drawing, then six hits a fast string apart.
 const HIT_START = 0.75;
 const HIT_SPLIT = 0.09;
+// Hole size in cm on the 45 x 75 cm target. The icon draws its holes about three times true size so they show at 180 px;
+// here they are true 9 mm holes with a thin dark rim (user, 2026-12-12: "more proportional to pistol caliber"; was 1.35 + 0.45).
+const HOLE_RADIUS = 0.45;
+const RIM_WIDTH = 0.2;
 const hits = C.hits
   .map(([x, y], i) => {
     const delay = (HIT_START + HIT_SPLIT * i).toFixed(2);
-    return `<g class="cdl-hit" style="animation-delay:${delay}s"><circle cx="${x}" cy="${y}" r="${C.holeRadius + C.greaseWidth}" fill="${C.grease}"/><circle cx="${x}" cy="${y}" r="${C.holeRadius}" fill="${C.hole}"/></g>`;
+    return `<g class="cdl-hit" style="animation-delay:${delay}s"><circle cx="${x}" cy="${y}" r="${HOLE_RADIUS + RIM_WIDTH}" fill="${C.grease}"/><circle cx="${x}" cy="${y}" r="${HOLE_RADIUS}" fill="${C.hole}"/></g>`;
   })
   .join('');
 // When the last hit has landed, and how long the finished target stays before the app may take the screen away.
