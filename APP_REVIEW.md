@@ -132,9 +132,9 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
     capital labels. Notes: "Notes (optional)" on Skills, "NOTES (OPTIONAL)" elsewhere. Photo: a "Target photo" card (hit-factor
     drills), two loose buttons (time drills, Skills), none (Standards, classifiers).
   - Recommend the scorecard look for all, and one "Target photo" card wherever a photo can be added.
-- [~] **S4. Pass and fail have three words.** Results say "PASS" / "FAIL"; History and Your progress say "Pass" / "Needs
+- [x] **S4. Pass and fail have three words.** Done (user 2026-12-12: "Yes, use Fail everywhere"); v465. Results say "PASS" / "FAIL"; History and Your progress say "Pass" / "Needs
   work"; string cards say "PENDING". Recommend "Pass" / "Fail" in all three (or "Needs work" in all three; your call).
-- [ ] **S5. Units are written seven ways.**
+- [~] **S5. Units are written seven ways.**
   - Lists "15 yd"; text "yards"; T.REX titles "5m" (no space) beside "meters" in their descriptions.
   - Time: "12.40s" (History, Your progress), "12.40 s" in the same History card, "0.00 sec" (totals), "PAR 1.99 SEC", "seconds"
     (Scoring cards).
