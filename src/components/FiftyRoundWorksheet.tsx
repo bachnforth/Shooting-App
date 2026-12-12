@@ -674,8 +674,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
           <View style={styles.totalLine}><Text style={styles.totalLabel}>Percent of HHF</Text><Text style={styles.totalValue}>{percent === undefined ? '—' : `${percent.toFixed(2)}%`}</Text></View>
           <View style={styles.totalLine}><Text style={styles.totalLabel}>Class</Text><Text style={achievedClass ? styles.totalAccent : styles.totalValue}>{achievedClass ? `${achievedClass.label} · ${achievedClass.name}` : highHitFactor > 0 ? 'Enter a raw time' : 'Enter the HHF'}</Text></View>
           {classCutoffs.map((cutoff) => <Text key={cutoff.label} style={[styles.guidanceText, achievedClass?.label === cutoff.label && styles.activeClass]}>{cutoff.label}: {cutoff.range}</Text>)}
-          {/* the book's classifier training goal (Practical Shooting Training p. 133 and its Level 3 page; user, 2026-12-06) */}
-          <Text style={styles.scoreModeHint}>Training goal (Practical Shooting Training): shoot the classifier consistently without penalties, over 60% of the HHF for B class and over 85% for Master and Grandmaster.</Text>
+          {/* the book's classifier training goal (Practical Shooting Training p. 133 and its Level 3 page; user, 2026-12-06); no source named in
+              the line (app review R1, user 2026-12-12: "Yes") */}
+          <Text style={styles.scoreModeHint}>Training goal: shoot the classifier consistently without penalties, over 60% of the HHF (B class) and then over 85% (Master).</Text>
         </Card>
       ) : null}
       {drill.id === 'imported-ibx-standard' ? (

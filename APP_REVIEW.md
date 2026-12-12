@@ -54,7 +54,7 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
 
 ## 2. Rule breaks
 
-- [ ] **R1. The book is named inside a coaching line (all 63 classifiers).**
+- [x] **R1. The book is named inside a coaching line (all 63 classifiers).** Fixed as proposed (user, 2026-12-12: "Yes"); v453.
   - Where: every classifier's scoring page, Classification card, last line: "Training goal (Practical Shooting Training): shoot
     the classifier consistently without penalties, over 60% of the HHF for B class and over 85% for Master and Grandmaster."
     (`src/components/FiftyRoundWorksheet.tsx:678`).
