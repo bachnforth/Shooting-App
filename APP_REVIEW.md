@@ -216,9 +216,13 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   resources", then "Yes". Home: the title and the three big tiles, Train, History, Resources (the tab bar in the same order).
   History: Continue and Personal bests under the week's totals, above the days; "Recent results" left out (the days repeat it).
   Pictures: design/review/I2*.png. Live review copy v484.
-- [ ] **I3. Remember the last choices.** Blake opens on 3 yd every time; Division / Power factor and Holster / Reloads should
+- [x] **I3. Remember the last choices.** Blake opens on 3 yd every time; Division / Power factor and Holster / Reloads should
   start on your last pick for that entry (Skills already keep theirs, `skillSetup`). Effort small. To test first: which ones
   already remember.
+  Done 2026-12-12 (user: "Yes"). Found: remembered already were Division, Power factor, Shooting hand and the Skills' Distance, Tap
+  hits and Times; the book drills' Distance, Holster, Reloads, Tier and "How do you want to score?" lasted only while the app was
+  open; Distance and Standard on drills like BAER and the Skills' Part never. Now every one starts on the last saved run's choice
+  for that entry. Picture: design/review/I3.png. Live review copy v485.
 - [ ] **I4. A type and spacing scale** shared by every page (goes with S12). Effort large; touches every style sheet.
 - [ ] **I5. Edit a saved result** (known open point; History has only Delete). Effort medium.
 - [ ] **I6. One search for all of Train** above the section tiles, finding any entry by name, stage number or source. Borrowed

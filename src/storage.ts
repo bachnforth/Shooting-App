@@ -11,7 +11,10 @@ const PLAN_RUN_KEY = '@shooting-progress/plan-runs-v1';
 // powerFactor is remembered per division (e.g. Limited major, Carry Optics minor).
 export type ClassifierHhfStore = { division?: string; hhf: Record<string, string>; powerFactor?: Record<string, 'Major' | 'Minor'>; skillPowerFactor?: 'Major' | 'Minor'; shootingHand?: 'Right' | 'Left';
   // each Skills drill's last session set-up (Distance, Tap hits, Times), offered again on the next session (user, 2026-12-09)
-  skillSetup?: Record<string, { distance?: string; tapHits?: string; times?: string }> };
+  skillSetup?: Record<string, { distance?: string; tapHits?: string; times?: string; part?: string }>;
+  // each entry's last saved run set-up (Distance, Standard, Holster, Reloads, Tier, How do you want to score?), offered again on the next
+  // run, as the Skills keep theirs (app review I3)
+  entrySetup?: Record<string, Record<string, string | number>> };
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
   try {
@@ -29,6 +32,9 @@ export const saveSessions = (sessions: TrainingSession[]) =>
 export const saveCustomDrills = (drills: Drill[]) =>
   AsyncStorage.setItem(CUSTOM_DRILL_KEY, JSON.stringify(drills));
 export const loadClassifierHhf = () => readJson<ClassifierHhfStore>(CLASSIFIER_HHF_KEY, { hhf: {} });
+export const loadEntrySetup = (drillId: string) => loadClassifierHhf().then((store) => store.entrySetup?.[drillId]);
+export const keepEntrySetup = (drillId: string, setup: Record<string, string | number>) =>
+  loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, entrySetup: { ...store.entrySetup, [drillId]: setup } }));
 export const saveClassifierHhf = (store: ClassifierHhfStore) =>
   AsyncStorage.setItem(CLASSIFIER_HHF_KEY, JSON.stringify(store)).catch(() => undefined);
 export const loadPlans = () => readJson<RangePlan[]>(PLAN_KEY, []);

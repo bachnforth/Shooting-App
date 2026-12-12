@@ -38,7 +38,7 @@ import { miniStageDrills, skillBuilderDrills } from './src/data/skillBuilderDril
 import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
 import { hideLoadingScreen } from './src/loadingScreen';
-import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions, loadPlanRuns, loadPlans, savePlanRuns, savePlans } from './src/storage';
+import { keepEntrySetup, loadCustomDrills, loadEntrySetup, loadSessions, saveCustomDrills, saveSessions, loadPlanRuns, loadPlans, savePlanRuns, savePlans } from './src/storage';
 import { colors } from './src/theme';
 import { Drill, DrillCategory, NewSession, SkillArea, skillAreaOrder, TargetFormat, TrainingResource, TrainingSession, PlanRun, RangePlan } from './src/types';
 
@@ -1207,6 +1207,11 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
       setTime(''); setPoints(''); setAHits(drill.rounds ? String(drill.rounds) : ''); setCHits(''); setDHits(''); setMisses('');
       setPenalties(''); setHits(drill.rounds ? String(drill.rounds) : ''); setShots(drill.rounds ? String(drill.rounds) : '');
       setFirearm(''); setNotes(''); setPhotoUri(undefined);
+      // the last saved run's Distance and Standard (app review I3, as the Skills keep theirs)
+      loadEntrySetup(drill.id).then((kept) => {
+        if (typeof kept?.distance === 'number' && kept.distance < (drill.distanceChoices?.length ?? 0)) setDistanceIndex(kept.distance);
+        if (typeof kept?.standard === 'number' && kept.standard < (drill.timeStandards?.length ?? 0)) setStandardIndex(kept.standard);
+      });
     }
   }, [drill]);
 
@@ -1318,7 +1323,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
               <PrimaryButton
                 disabled={!valid}
                 label="Save result"
-                onPress={() => onSave(isDrill ? {
+                onPress={() => { if (isDrill) keepEntrySetup(drill.id, { distance: distanceIndex, standard: standardIndex }); onSave(isDrill ? {
                   drillId: drill.id,
                   timeSeconds: (drill.missPenaltySeconds ? finalTime : drillTime) || undefined,
                   penalties: 0,
@@ -1339,7 +1344,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                   firearm: firearm.trim(),
                   notes: notes.trim(),
                   photoUri,
-                })}
+                }); }}
               />
             </View>
           </ScrollView>

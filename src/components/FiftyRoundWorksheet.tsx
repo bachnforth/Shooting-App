@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent, majorDivisions, PowerFactor, powerFactorPoints } from '../classification';
 import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
-import { loadClassifierHhf, saveClassifierHhf } from '../storage';
+import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
@@ -292,6 +292,21 @@ function useDraft<T>(key: string, init: () => T) {
   return [value, setValue] as const;
 }
 
+// A scorecard's choices start on the last saved run's (app review I3, user 2026-12-12: "Yes"; as the Skills keep theirs): read once when the entry is first
+// opened in this visit (a choice already made in this visit wins), and kept again when a run is saved. fields: name -> [value, set, ok?]
+type KeptField = readonly [string | number, (value: any) => void, ((value: string | number) => boolean)?];
+function useKeptSetup(drillId: string, fields: Record<string, KeptField>) {
+  const fresh = useRef(Object.keys(fields).every((name) => !drafts.has(`${drillId}|${name}`)));
+  useEffect(() => {
+    if (!fresh.current) return;
+    loadEntrySetup(drillId).then((kept) => {
+      if (!kept) return;
+      Object.entries(fields).forEach(([name, [, set, ok]]) => { const value = kept[name]; if (value !== undefined && (!ok || ok(value))) set(value); });
+    });
+  }, [drillId]);
+  return () => { keepEntrySetup(drillId, Object.fromEntries(Object.entries(fields).map(([name, [value]]) => [name, value]))); };
+}
+
 // How a multi-string scorecard is filled in, chosen from a drop-down
 type ScoreMode = 'String by string' | 'End of course';
 const scoreModes: ScoreMode[] = ['String by string', 'End of course'];
@@ -527,6 +542,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const [skillPowerFactor, setSkillPowerFactor] = useState<PowerFactor>('Minor');
   // a drill shot at a distance you choose (the book drills): kept for the next run, saved with the result
   const [distanceText, setDistanceText] = useDraft<string>(`${drill.id}|distance`, () => drill.distanceChoices?.[0] ?? '');
+  const keepSetup = useKeptSetup(drill.id, { mode: [scoreMode, setScoreMode, (value) => scoreModes.includes(value as ScoreMode)], distance: [distanceText, setDistanceText, (value) => Boolean(drill.distanceChoices?.includes(String(value)))] });
   const distance = drill.distanceChoices?.includes(distanceText) ? distanceText : undefined;
   const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
   // tapped hits per string ('0', '1', ...) or for the whole course ('end'), in cm on the USPSA target (user, 2026-11-30)
@@ -723,7 +739,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { onSave({
+      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: totals.time,
         points: totals.points,
@@ -1112,6 +1128,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
   const addTier = tier && !tier.pars ? tier : undefined;
   const [holsterIndex, setHolsterIndex] = useDraft(`${drill.id}|holster`, () => 0);
   const [reloadIndex, setReloadIndex] = useDraft(`${drill.id}|reload`, () => 0);
+  const keepSetup = useKeptSetup(drill.id, { tier: [tierIndex, setTierIndex, (value) => typeof value === 'number' && value >= 0], holster: [holsterIndex, setHolsterIndex, (value) => typeof value === 'number' && value >= 0], reload: [reloadIndex, setReloadIndex, (value) => typeof value === 'number' && value >= 0] });
   const handicaps = standard.handicaps;
   const holster = handicaps?.holsters[holsterIndex];
   const reload = handicaps?.reloads[reloadIndex];
@@ -1218,7 +1235,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{addTier ? 'Enter a raw time for every string.' : handicaps ? `Enter a raw time for every ${unit}.` : `Enter a time for every ${unit}.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { onSave({
+      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: totalTime,
         points: passedStages,
@@ -1311,6 +1328,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
   const [entries, setEntries] = useDraft<PdEntry[]>(`${drill.id}|entries`, blank);
   // String by string, or one set of zone boxes for the whole course (times are still entered per string), as on the USPSA scorecard
   const [scoreMode, setScoreMode] = useDraft<ScoreMode>(`${drill.id}|mode`, () => 'String by string');
+  const keepSetup = useKeptSetup(drill.id, { mode: [scoreMode, setScoreMode, (value) => scoreModes.includes(value as ScoreMode)] });
   const [endEntry, setEndEntry] = useDraft<PdEntry>(`${drill.id}|end`, () => ({ time: '', zero: '', one: '', three: '', miss: '' }));
   const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
   const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
@@ -1402,7 +1420,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>Enter a raw time for every string; each string's hits and misses must total its rounds.</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { onSave({
+      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: finalScore,
         points: pointsDown,

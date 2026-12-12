@@ -192,6 +192,7 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   result and a trend arrow against the last 5 runs of that entry (time: lower is better; no arrow on pass/fail or notes drills);
   details and Delete open on tap, never on every line (app review I1, user 2026-12-12: "Yes").
 - Home holds only the app's name and the three big tiles, in the order Train, History, Resources, and the tab bar follows the same order (Home, Train, History, Resources). Where-you-left-off (Continue, Personal bests) lives on History, under the week totals, never on Home; do not repeat on History what its day list already shows (app review I2, user 2026-12-12: "the continue tiles, etc. should only appear after the history tile is selected", then "Yes").
+- Every choice on a score screen (Distance, Standard, Holster, Reloads, Tier, Part, "How do you want to score?", Division, Power factor, Shooting hand) starts on the last saved run's pick for that entry, kept after the app closes (`entrySetup` / `skillSetup` in storage; `useKeptSetup` on the scorecards). A new choice gets the same; typed values (times, firearm, notes) start empty (app review I3, user 2026-12-12: "Yes").
   is only the Skills Results page's list (app review S17, user 2026-12-12: "Yes").
   pass mark), then PENALTIES where the source has them; source-specific blocks (PAR TIMES, DAY/NIGHT STANDARDS, TIERS) keep their
   names. A miss rule reads "One miss fails the string" or "One miss fails the standard". No one person's runs on a card. Reword for

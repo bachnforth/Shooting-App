@@ -141,6 +141,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
       if (kept.distance && drill.distanceChoices?.includes(kept.distance)) setDistance(kept.distance);
       if (kept.tapHits && TAP_MODES.includes(kept.tapHits)) setTapMode(kept.tapHits);
       if (kept.times && TIMES.includes(kept.times)) setTimes(kept.times);
+      if (kept.part && !lockedVariant && config.variants?.some((item) => item.name === kept.part)) setVariant(kept.part);
     });
   }, [drill.id]);
 
@@ -162,7 +163,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
   const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
 
   const start = () => {
-    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times } } }));
+    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times, part: choosePart ? variant : undefined } } }));
     setStage('rep');
   };
   const repOf = (from: Draft): SkillRep => {
