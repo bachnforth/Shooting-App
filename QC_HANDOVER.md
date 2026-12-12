@@ -1,4 +1,4 @@
-# QC handover: everything still open (2026-12-12, live copy v452, 108 approved)
+# QC handover: everything still open (2026-12-12, live copy v452, 109 approved; Sight Tracking approved 2026-12-12)
 
 ## Paste this into the new chat
 
@@ -117,7 +117,7 @@ Earlier chats kept a copy of the live files in their scratchpad (a temporary fol
 - Local preview: `npx expo export --platform web --output-dir <scratchpad>/web`, serve it with `python3 -m http.server 8765` from that
   folder (restart it after each export), and drive it with Playwright at 390 x 844 (Train > Drills > the entry).
 - Approval: mark `[x]` in `QC_TRACKER.md` only when the user writes "<item> approved" (or answers "Yes" to "Is <item> approved?").
-  Add a dated log line and update the approved count and list in `HANDOVER.md` (108 approved now).
+  Add a dated log line and update the approved count and list in `HANDOVER.md` (109 approved now).
 - After every change: typecheck (`npm run -s typecheck`), web export, phone-app build (`node pwa/finish-build.mjs`), a phone-sized
   browser check, then publish the live copy (steps in the skill, "Live review copy"). **Every publish: also merge into `main` and push
   `main`** (the iPhone app rebuilds from it); fetch first and confirm the GitHub Actions run is green.

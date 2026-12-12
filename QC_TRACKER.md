@@ -156,7 +156,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Trigger Control at Speed (Skills session, approved 2026-12-10)
 - [x] Practical Accuracy (Skills session, approved 2026-12-11)
 - [x] Doubles (Skills session, approved 2026-12-12)
-- [~] Sight Tracking
+- [x] Sight Tracking
 - [~] Group Shooting
 - [~] Single-handed Shooting
 - [~] Confirmation Drill
@@ -1011,3 +1011,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-12-12: Phone app updated with the Sight Tracking page changes (user: "Publish"): main at 1412719, "Publish phone app" run 49023236484 passed.
 - 2026-12-12: Sight Tracking course card (user: "it's mostly the open space between step one and two that's bothering me", then "Do both"): step 1 now reads "1. Point the handgun at a backstop, with no target or aim point." (book p. 131/217: "Do not use a target... Do not even aim at a particular spot on the backdrop."); a compact loadout with one magazine and no note is 90 wide instead of 154, on every course card, so the steps get the room. Two-magazine and noted loadouts keep 154. On branch, not yet in the phone app.
 - 2026-12-12: Phone app updated with the Sight Tracking course card fix (user: "Publish"): main at 62e815b, "Publish phone app" run 49025462354 passed.
+- 2026-12-12: **Sight Tracking approved** (user: "Ok sight tracking approved"). 109 approved. Next: Group Shooting.
