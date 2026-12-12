@@ -164,8 +164,9 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   text as small as 7 to 9 px (loadout labels "Magazine 1", "2 rds", "LOADOUT", the drawing disclaimer), hard to read outdoors.
   Recommend about 6 text sizes (12 smallest), 3 roundings (8, 14, 999), theme colors only. Before / after mockup when shown.
   Done v473 (user, 2026-12-12: "Yes"): text sizes 12, 13, 15, 18, 22, 29 only; corner rounding 8 / 14 / 999 (dots and circles kept); two stray greens are theme `successSoft`, `#101714` is `colors.background`; loadout column 136 wide with 60 px items and two-line labels; list detail row tightened (icon 12, gap 8). The unused code-drawn setup diagram (empty list) and its 7-8 px styles removed.
-- [ ] **S13. Some buttons are smaller than a fingertip.** Close (X) and back 36 x 36, tab bar items 39 tall, boxes 42 tall.
+- [x] **S13. Some buttons are smaller than a fingertip.** Close (X) and back 36 x 36, tab bar items 39 tall, boxes 42 tall.
   Recommend 44 x 44 at least (gloves, sweat, sun).
+  Done v475 (user, 2026-12-12: "Yes"): close, back, sheet close and the range-plan move / remove / step buttons 44 x 44; the round button 44; tab bar items 48 tall; compact boxes and score boxes 44 tall.
 - [ ] **S14. Lists show different facts per row.** Assessment rows have no icon (every other list has one). Distance: "15 yd"
   (the longest, J3), "Variable distance" (Norstar, 3 to 25 m), "44 yd" (Xray Alpha, its 40 m turned into yards). Recommend an
   icon on every row and a range ("3–25 m") where distances vary, in the source's units.

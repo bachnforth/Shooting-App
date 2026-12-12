@@ -1,0 +1,1722 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Asset } from 'expo-asset';
+import * as Sharing from 'expo-sharing';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Dimensions,
+  Image,
+  KeyboardAvoidingView,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
+import { DocumentViewerHost, showDocument } from './src/components/DocumentViewer';
+import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest } from './src/analytics';
+import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
+import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
+import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
+import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
+import { skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { ProgressTrend } from './src/components/ProgressTrend';
+import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
+import { enteredStrings, FiftyRoundWorksheet, loadoutForLevel, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
+import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
+import { classifiers } from './src/data/classifiers';
+import { importedDrills } from './src/data/importedDrills';
+import { practicalShootingStandards } from './src/data/practicalShootingStandards';
+import { hitLabels } from './src/data/hitPatterns';
+import { RangePlans } from './src/components/RangePlans';
+import { miniStageDrills, skillBuilderDrills } from './src/data/skillBuilderDrills';
+import { classifierResources } from './src/data/classifierResources';
+import { trainingResources } from './src/data/resources';
+import { hideLoadingScreen } from './src/loadingScreen';
+import { loadCustomDrills, loadSessions, saveCustomDrills, saveSessions, loadPlanRuns, loadPlans, savePlanRuns, savePlans } from './src/storage';
+import { colors } from './src/theme';
+import { Drill, DrillCategory, NewSession, SkillArea, skillAreaOrder, TargetFormat, TrainingResource, TrainingSession, PlanRun, RangePlan } from './src/types';
+
+type Tab = 'Home' | 'Train' | 'Resources' | 'History';
+type TrainingSection = 'Drills' | 'Standards' | 'Assessments' | 'Skills' | 'Classifiers' | 'Range plans';
+const categories: Array<'All' | DrillCategory> = ['All', 'Accuracy', 'Speed', 'Draw', 'Reload', 'Movement', 'Dry Fire'];
+const skillAreas: Array<'All' | SkillArea> = ['All', ...skillAreaOrder];
+const targetFormats: Array<'All targets' | TargetFormat> = ['All targets', 'Printable 8.5×11', 'USPSA/IPSC', 'IDPA'];
+const classifierTargetTypes = ['All targets', 'Paper only', 'Includes steel'] as const;
+const classifierMovementTypes = ['All movement', 'Dynamic', 'Static'] as const;
+const classifierGroupings = ['Series', 'Movement', 'Target count'] as const;
+const interactiveTrexAssessments = [
+  // the book's ten standard drills (user, 2026-12-06: "let's use HF scoring")
+  ...practicalShootingStandards.map((drill) => drill.id),
+  // cold starts scored string by string against par times (user, 2026-12-08), on the standards' par-time scorecard
+  'imported-manzano-cold-standards',
+  'imported-aht-man-card',
+  // skill builders use the shared hit-factor scorecard (user, 2026-11-25)
+  'skill-accelerator',
+  'skill-mxad',
+  'skill-track-a-zone',
+  'imported-xa-cqb',
+  'uspsa-classifier-03-03',
+  'uspsa-classifier-03-05',
+  'uspsa-classifier-03-07',
+  'uspsa-classifier-03-08',
+  'uspsa-classifier-03-18',
+  'uspsa-classifier-06-03',
+  'uspsa-classifier-06-04',
+  'uspsa-classifier-06-05',
+  'uspsa-classifier-06-10',
+  'uspsa-classifier-08-02',
+  'uspsa-classifier-08-03',
+  'uspsa-classifier-09-10',
+  'uspsa-classifier-13-02',
+  'uspsa-classifier-13-05',
+  'uspsa-classifier-13-06',
+  'uspsa-classifier-18-03',
+  'uspsa-classifier-18-05',
+  'uspsa-classifier-18-07',
+  'uspsa-classifier-18-08',
+  'uspsa-classifier-18-09',
+  'uspsa-classifier-19-01',
+  'uspsa-classifier-19-02',
+  'uspsa-classifier-19-04',
+  'uspsa-classifier-20-01',
+  'uspsa-classifier-20-02',
+  'uspsa-classifier-20-03',
+  'uspsa-classifier-21-01',
+  'uspsa-classifier-22-01',
+  'uspsa-classifier-22-02',
+  'uspsa-classifier-22-04',
+  'uspsa-classifier-22-06',
+  'uspsa-classifier-22-07',
+  'uspsa-classifier-23-01',
+  'uspsa-classifier-23-02',
+  'uspsa-classifier-24-01',
+  'uspsa-classifier-24-02',
+  'uspsa-classifier-24-04',
+  'uspsa-classifier-24-06',
+  'uspsa-classifier-24-08',
+  'uspsa-classifier-24-09',
+  'uspsa-classifier-99-10',
+  'uspsa-classifier-99-08',
+  'uspsa-classifier-99-11',
+  'uspsa-classifier-99-12',
+  'uspsa-classifier-99-13',
+  'uspsa-classifier-99-19',
+  'uspsa-classifier-99-28',
+  'uspsa-classifier-99-42',
+  'uspsa-classifier-99-46',
+  'uspsa-classifier-99-53',
+  'uspsa-classifier-99-57',
+  'uspsa-classifier-99-62',
+  'uspsa-classifier-03-09',
+  'uspsa-classifier-13-04',
+  'uspsa-classifier-25-02',
+  'uspsa-classifier-25-03',
+  'uspsa-classifier-25-04',
+  'uspsa-classifier-25-08',
+  'uspsa-classifier-25-01',
+  'uspsa-classifier-25-05',
+  'uspsa-classifier-25-06',
+  'uspsa-classifier-25-07',
+  'uspsa-classifier-25-09',
+  'imported-ap-standards',
+  'imported-j3-standard',
+  'imported-p1t-elite',
+  'imported-raven-wing',
+  'imported-norstar-tier-one',
+  'imported-candle-challenge',
+  'imported-ibx-standard',
+  'imported-wilson-5x5',
+  'imported-trex-50-pistol',
+  'imported-trex-50-carbine',
+  'imported-trex-carry-pistol',
+  'imported-trex-close-quarters-rifle',
+  'imported-trex-scrambler',
+  'imported-trex-secondary-pistol',
+  'imported-trex-intermediate-carbine',
+];
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('Home');
+  // the bottom buttons go to a tab's top page (user, 2026-12-08: "if I'm in train -> drills -> cold starts and i select 'train' at the
+  // bottom, i want to be routed back to the top level train page"); every press gives the tab a new key, so it opens fresh
+  const [visit, setVisit] = useState(0);
+  const goTo = (next: Tab) => { setTab(next); setVisit((count) => count + 1); };
+  const [sessions, setSessions] = useState<TrainingSession[]>([]);
+  const [customDrills, setCustomDrills] = useState<Drill[]>([]);
+  const [selectedDrill, setSelectedDrill] = useState<Drill>();
+  const [loggingDrill, setLoggingDrill] = useState<Drill>();
+  const [creatingDrill, setCreatingDrill] = useState(false);
+  const [ready, setReady] = useState(false);
+  // range plans and range days (user, 2026-11-30); the range day without a finish time is the one in progress
+  const [plans, setPlans] = useState<RangePlan[]>([]);
+  const [planRuns, setPlanRuns] = useState<PlanRun[]>([]);
+  const activeRun = planRuns.find((run) => !run.finishedAt);
+
+  const drills = useMemo(() => [...importedDrills, ...practicalShootingStandards, ...miniStageDrills, ...skillBuilderDrills, ...classifiers, ...customDrills], [customDrills]);
+  const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
+
+  useEffect(() => {
+    Promise.all([loadSessions(), loadCustomDrills(), loadPlans(), loadPlanRuns()]).then(([savedSessions, savedDrills, savedPlans, savedRuns]) => {
+      setSessions(savedSessions);
+      setCustomDrills(savedDrills);
+      setPlans(savedPlans);
+      setPlanRuns(savedRuns);
+      setReady(true);
+    });
+  }, []);
+  // the web app's loading screen stays until the first page is drawn (user, 2026-12-12: the target loading screen)
+  useEffect(() => { if (ready) hideLoadingScreen(); }, [ready]);
+
+  const addSession = async (input: NewSession) => {
+    const next: TrainingSession[] = [
+      // a result saved during a range day, for an entry of its plan, counts toward that day
+      { ...input, ...(activeRun?.items.some((item) => item.drillId === input.drillId) ? { planRunId: activeRun.id } : {}), id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, completedAt: new Date().toISOString() },
+      ...sessions,
+    ];
+    setSessions(next);
+    await saveSessions(next);
+    setLoggingDrill(undefined);
+  };
+
+  const addDrill = async (drill: Drill) => {
+    const next = [...customDrills, drill];
+    setCustomDrills(next);
+    await saveCustomDrills(next);
+    setCreatingDrill(false);
+    setSelectedDrill(drill);
+  };
+
+  const updatePlans = (next: RangePlan[]) => { setPlans(next); savePlans(next); };
+  const updateRuns = (next: PlanRun[]) => { setPlanRuns(next); savePlanRuns(next); };
+  const startRun = (plan: RangePlan) => updateRuns([...planRuns, { id: `run-${Date.now()}`, planId: plan.id, planName: plan.name, items: plan.items, startedAt: new Date().toISOString() }]);
+  const finishRun = (run: PlanRun) => updateRuns(planRuns.map((item) => (item.id === run.id ? { ...item, finishedAt: new Date().toISOString() } : item)));
+
+  // a Delete button on every History result (user, 2026-12-07: remove a test result); the confirm works on the web too
+  const deleteSession = (session: TrainingSession) => {
+    confirmThen('Delete result?', 'This removes the result from your history and progress charts.', 'Delete', async () => {
+      const next = sessions.filter((item) => item.id !== session.id);
+      setSessions(next);
+      await saveSessions(next);
+    });
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="light" />
+      {Platform.OS === 'web' ? <DocumentViewerHost /> : null}
+      {!ready ? (
+        <View style={styles.loading}>
+          <Ionicons color={colors.accent} name="locate-outline" size={34} />
+          <Text style={styles.loadingText}>Preparing your training log…</Text>
+        </View>
+      ) : (
+        <>
+          <View style={styles.appShell}>
+            {tab === 'Home' ? (
+              <HomeHub onNavigate={goTo} />
+            ) : null}
+            {tab === 'Train' ? (
+              <TrainHub
+                key={visit}
+                drills={drills}
+                sessions={sessions}
+                plans={plans}
+                planRuns={planRuns}
+                activeRun={activeRun}
+                onSavePlans={updatePlans}
+                onStartRun={startRun}
+                onFinishRun={finishRun}
+                onOpen={setSelectedDrill}
+                onCreate={() => setCreatingDrill(true)}
+              />
+            ) : null}
+            {tab === 'History' ? (
+              <History key={visit} drills={drillMap} sessions={sessions} onDelete={deleteSession} onBrowse={() => goTo('Train')} />
+            ) : null}
+            {tab === 'Resources' ? <ResourceLibrary key={visit} resources={trainingResources} drills={drills} /> : null}
+          </View>
+          {tab !== 'Home' ? <TabBar active={tab} onChange={goTo} /> : null}
+        </>
+      )}
+
+      <DrillDetail
+        drill={selectedDrill}
+        sessions={sessions}
+        rangeNote={(() => {
+          if (!activeRun || !selectedDrill) return undefined;
+          const planned = activeRun.items.filter((item) => item.drillId === selectedDrill.id).reduce((sum, item) => sum + item.iterations, 0);
+          if (!planned) return undefined;
+          const logged = sessions.filter((session) => session.planRunId === activeRun.id && session.drillId === selectedDrill.id).length;
+          // a Skills entry is counted in sessions (user, 2026-12-05)
+          const [one, many] = selectedDrill.collection === 'Skill Builder' ? ['session', 'sessions'] : ['run', 'runs'];
+          return logged >= planned ? `Range day: all ${planned} ${planned === 1 ? one : many} logged. Extras count too.` : `Range day: ${one} ${logged + 1} of ${planned}.`;
+        })()}
+        onSave={addSession}
+        onClose={() => setSelectedDrill(undefined)}
+        onLog={(drill) => {
+          setSelectedDrill(undefined);
+          setLoggingDrill(drill);
+        }}
+      />
+      {loggingDrill && interactiveTrexAssessments.includes(loggingDrill.id) ? (
+        <FiftyRoundWorksheet drill={loggingDrill} onClose={() => setLoggingDrill(undefined)} onSave={addSession} />
+      ) : (
+        <LogResultModal drill={loggingDrill} onClose={() => setLoggingDrill(undefined)} onSave={addSession} />
+      )}
+      <CreateDrillModal visible={creatingDrill} onClose={() => setCreatingDrill(false)} onSave={addDrill} />
+    </SafeAreaView>
+  );
+}
+
+function HomeHub({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
+  const destinations: Array<{ tab: Exclude<Tab, 'Home'>; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
+    { tab: 'Train', icon: 'locate-outline', description: 'Range plans, skills, drills, assessments, standards, classifiers.' }, // user, 2026-12-05: the Train page's order
+    { tab: 'Resources', icon: 'folder-open-outline', description: 'Targets, scorecards and source files.' },
+    { tab: 'History', icon: 'stats-chart-outline', description: 'Saved results and progress.' },
+  ];
+
+  return (
+    <ScrollView contentContainerStyle={styles.homeHubContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.homeHubInner}>
+        <View style={styles.homeMark}>
+          <Ionicons color={colors.background} name="locate" size={31} />
+        </View>
+        <Eyebrow>Marksmanship training</Eyebrow>
+        <View style={styles.homeGrid}>
+          {destinations.map((destination) => (
+            <Pressable
+              key={destination.tab}
+              onPress={() => onNavigate(destination.tab)}
+              style={({ pressed }) => [styles.homeDestinationPressable, pressed && styles.homeDestinationPressed]}
+            >
+              <Card style={styles.homeDestinationCard}>
+                <View style={styles.homeDestinationIcon}>
+                  <Ionicons color={colors.accent} name={destination.icon} size={25} />
+                </View>
+                <Text style={styles.homeDestinationTitle}>{destination.tab}</Text>
+                <Text style={styles.homeDestinationText}>{destination.description}</Text>
+                <Ionicons color={colors.muted} name="arrow-forward" size={17} style={styles.homeDestinationArrow} />
+              </Card>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+function TrainHub({
+  drills,
+  sessions,
+  plans,
+  planRuns,
+  activeRun,
+  onSavePlans,
+  onStartRun,
+  onFinishRun,
+  onOpen,
+  onCreate,
+}: {
+  drills: Drill[];
+  sessions: TrainingSession[];
+  plans: RangePlan[];
+  planRuns: PlanRun[];
+  activeRun?: PlanRun;
+  onSavePlans: (plans: RangePlan[]) => void;
+  onStartRun: (plan: RangePlan) => void;
+  onFinishRun: (run: PlanRun) => void;
+  onOpen: (drill: Drill) => void;
+  onCreate: () => void;
+}) {
+  const [section, setSection] = useState<TrainingSection>();
+  // Train page order (user, 2026-12-05): Range plans (its own card above), Skills, Drills, Assessments, Standards, Classifiers
+  const sections: Array<{ name: TrainingSection; collection: Drill['collection']; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
+    { name: 'Skills', collection: 'Skill Builder', icon: 'school-outline', description: 'Vision, movement, recoil, transitions, stage skills.' },
+    { name: 'Drills', collection: 'Drill', icon: 'flash-outline', description: 'Printable targets, cold starts, hit-factor drills.' },
+    { name: 'Assessments', collection: 'Assessment', icon: 'clipboard-outline', description: 'Long courses that test overall skill.' },
+    { name: 'Standards', collection: 'Standard', icon: 'ribbon-outline', description: 'Repeatable tests with set standards.' },
+    { name: 'Classifiers', collection: 'Classifier', icon: 'list-outline', description: 'Official USPSA classifier stages.' },
+  ];
+
+  if (section === 'Range plans') {
+    return (
+      <RangePlans drills={drills} sessions={sessions} plans={plans} runs={planRuns} activeRun={activeRun} onSavePlans={onSavePlans}
+        onStart={onStartRun} onFinish={onFinishRun} onOpenDrill={onOpen} onBack={() => setSection(undefined)} />
+    );
+  }
+  if (section) {
+    const selected = sections.find((item) => item.name === section)!;
+    const isSkills = section === 'Skills';
+    if (section === 'Classifiers') {
+      return (
+        <ClassifierLibrary
+          drills={drills.filter((drill) => drill.collection === 'Classifier')}
+          sessions={sessions}
+          onOpen={onOpen}
+          onBack={() => setSection(undefined)}
+        />
+      );
+    }
+    return (
+      <DrillLibrary
+        drills={drills.filter((drill) => drill.collection === selected.collection)}
+        eyebrow="Train"
+        // every section page is titled as its Train tile (user, 2026-12-05: Skills, was "Skill Builders")
+        title={section}
+        sessions={sessions}
+        onOpen={onOpen}
+        onCreate={section === 'Drills' ? onCreate : undefined}
+        onBack={() => setSection(undefined)}
+        // Only Skills keep a focus filter (user, 2026-11-26: every drill trains speed and accuracy, so those are no search criteria)
+        filters={isSkills ? skillAreas : undefined}
+        filterValue={isSkills ? (drill) => drill.skillArea ?? drill.category : undefined}
+        typeFilter={!isSkills}
+        groupBy={section === 'Drills' ? drillGroup : undefined}
+      />
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <Eyebrow>Choose what to train</Eyebrow>
+      <Text style={styles.pageTitle}>Train</Text>
+      <View style={styles.trainingSectionGrid}>
+        {/* Range plans (user, 2026-11-30): plan the day at home, run it at the range, get coaching and dry-fire homework after */}
+        <Pressable onPress={() => setSection('Range plans')} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
+          <Card style={[styles.trainingSectionCard, activeRun && styles.activePlanCard]}>
+            <View style={styles.homeDestinationIcon}><Ionicons color={colors.accent} name="map-outline" size={25} /></View>
+            <View style={styles.flexOne}>
+              <Text style={styles.homeDestinationTitle}>{activeRun ? 'Range day in progress' : 'Range plans'}</Text>
+              <Text style={styles.homeDestinationText}>{activeRun ? `${activeRun.planName || 'Range plan'}: tap to continue.` : 'Plan at home, shoot in order, get coaching.'}</Text>
+              {activeRun ? null : <Text style={styles.trainingSectionCount}>{plans.length} {plans.length === 1 ? 'plan' : 'plans'}</Text>}
+            </View>
+            <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+          </Card>
+        </Pressable>
+        {sections.map((item) => {
+          const count = drills.filter((drill) => drill.collection === item.collection).length;
+          return <SectionTile key={item.name} icon={item.icon} title={item.name} description={item.description} count={`${count} ${count === 1 ? 'entry' : 'entries'}`} onPress={() => setSection(item.name)} />;
+        })}
+      </View>
+    </ScrollView>
+  );
+}
+
+function DrillLibrary({
+  drills,
+  eyebrow,
+  title,
+  sessions,
+  onOpen,
+  onCreate,
+  onBack,
+  filters,
+  filterValue = (drill) => drill.category,
+  typeFilter = true,
+  groupBy,
+}: {
+  drills: Drill[];
+  eyebrow: string;
+  title: string;
+  sessions: TrainingSession[];
+  onOpen: (drill: Drill) => void;
+  onCreate?: () => void;
+  onBack?: () => void;
+  filters?: readonly string[];
+  filterValue?: (drill: Drill) => string;
+  // the Type row (Cold starts, HF scoring); Skills has none (user, 2026-12-05: its HF scoring only found drills not built yet)
+  typeFilter?: boolean;
+  // categories in place of the Target format and Type rows (Drills: printable targets, cold starts, hit-factor drills): the page
+  // opens on one tile per category (user, 2026-12-08: "let's add tiles to select the desired category"); a search lists matches
+  groupBy?: (drill: Drill) => Category;
+}) {
+  const [category, setCategory] = useState('All');
+  const [search, setSearch] = useState('');
+  const query = squash(search);
+  const [openGroup, setOpenGroup] = useState<string>();
+  const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
+  // Sub-categories inside a section (Drills: cold starts), offered only when the section has them
+  const [drillType, setDrillType] = useState<'All' | 'Cold starts' | 'HF scoring'>('All');
+  // Type row (user, 2026-11-27): cold starts, and every drill scored by hit factor; offer only the types this section has
+  const isType = (drill: Drill, item: 'Cold starts' | 'HF scoring') => item === 'Cold starts' ? drill.drillType === 'Cold Start' : drill.scoring === 'Hit Factor';
+  const types = (['Cold starts', 'HF scoring'] as const).filter((item) => drills.some((drill) => isType(drill, item)));
+  const hasTypes = !groupBy && typeFilter && types.length > 0;
+  // Offer only the target formats this section has; with one format there is nothing to choose (user, 2026-11-26)
+  const sectionFormats = groupBy ? [] : targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
+  // with categories: tiles until one is opened or something is searched; an open category lists only its own entries
+  const showTiles = Boolean(groupBy) && !openGroup && !query;
+  const visible = drills.filter((drill) =>
+    (!openGroup || groupBy?.(drill).label === openGroup)
+    && (!query || squash(drill.name).includes(query) || squash(drill.source ?? '').includes(query))
+    && (!filters || category === 'All' || filterValue(drill) === category)
+    && (drillType === 'All' || isType(drill, drillType))
+    && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
+  );
+  // with groupBy, the list sits under headings in the order given; without it, one group with no heading
+  const groups = groupItems(visible, (drill) => (groupBy && !openGroup ? groupBy(drill) : { label: '', order: 0 }));
+  const tiles = groupItems(drills, (drill) => groupBy?.(drill) ?? { label: '', order: 0 });
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.headerRow}>
+        <View style={styles.headerTitleGroup}>
+          {onBack ? (
+            <Pressable onPress={openGroup ? () => setOpenGroup(undefined) : onBack} style={styles.backButton}>
+              <Ionicons color={colors.text} name="chevron-back" size={24} />
+            </Pressable>
+          ) : null}
+          <View>
+            <Eyebrow>{openGroup ? title : eyebrow}</Eyebrow>
+            <Text style={styles.pageTitle}>{openGroup ?? title}</Text>
+          </View>
+        </View>
+        {onCreate && !openGroup ? (
+          <Pressable onPress={onCreate} style={styles.roundButton}>
+            <Ionicons color={colors.background} name="add" size={25} />
+          </Pressable>
+        ) : null}
+      </View>
+      {openGroup ? null : (
+        <View style={styles.searchWrap}>
+          <Field label="Search" placeholder="Name or source" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+        </View>
+      )}
+      {/* filters are drop-downs, the app's one way to choose an option (user, 2026-12-08) */}
+      {sectionFormats.length > 1 ? (
+        <Dropdown label="Target format" value={targetFormat} options={['All targets', ...sectionFormats]} onChange={(item) => setTargetFormat(item as typeof targetFormat)} />
+      ) : null}
+      {hasTypes ? <Dropdown label="Type" value={drillType} options={['All', ...types]} onChange={(item) => setDrillType(item as typeof drillType)} /> : null}
+      {filters ? <Dropdown label="Training focus" value={category} options={filters} onChange={setCategory} /> : null}
+      {showTiles ? (
+        <View style={[styles.trainingSectionGrid, styles.categoryGrid]}>
+          {tiles.map((group) => (
+            <SectionTile key={group.label} icon={group.icon ?? 'folder-outline'} title={group.label} description={group.description ?? ''}
+              count={`${group.items.length} ${group.items.length === 1 ? 'entry' : 'entries'}`} onPress={() => setOpenGroup(group.label)} />
+          ))}
+        </View>
+      ) : null}
+      {showTiles ? null : <Text style={styles.resultCount}>{visible.length} {visible.length === 1 ? 'entry' : 'entries'}</Text>}
+      {showTiles ? null : groups.map((group) => (
+        <View key={group.label || 'all'}>
+          {group.label ? <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text> : null}
+          <View style={styles.cardList}>
+            {group.items.map((drill) => {
+            const best = personalBest(sessions, drill);
+            return (
+              <Pressable key={drill.id} onPress={() => onOpen(drill)}>
+                <Card style={styles.drillCard}>
+                  {drill.collection !== 'Assessment' ? (
+                    <View style={styles.drillIcon}>
+                      <Ionicons color={colors.accent} name={drillIcon(drill)} size={22} />
+                    </View>
+                  ) : null}
+                  <View style={styles.flexOne}>
+                    <View style={styles.inlineTitleRow}>
+                      <Text style={styles.cardTitle}>{drill.name}</Text>
+                      {!drill.builtIn ? <Pill>Custom</Pill> : null}
+                    </View>
+                    <Text numberOfLines={2} style={styles.bodyText}>{drill.description}</Text>
+                    <View style={styles.metadataRow}>
+                      {drill.drillType && !groupBy ? <Meta icon={drillIcon(drill)} text={drillTypeLabel(drill)!} /> : null}
+                      <Meta icon="document-outline" text={drill.targetFormat ?? 'Printable 8.5×11'} />
+                      <Meta icon="navigate-outline" text={distanceLabel(drill)} />
+                      <Meta icon="disc-outline" text={roundsLabel(drill)} />
+                      {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
+                    </View>
+                  </View>
+                  <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+                </Card>
+              </Pressable>
+            );
+            })}
+          </View>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+function ClassifierLibrary({
+  drills,
+  sessions,
+  onOpen,
+  onBack,
+}: {
+  drills: Drill[];
+  sessions: TrainingSession[];
+  onOpen: (drill: Drill) => void;
+  onBack: () => void;
+}) {
+  const [targetType, setTargetType] = useState<(typeof classifierTargetTypes)[number]>('All targets');
+  const [movement, setMovement] = useState<(typeof classifierMovementTypes)[number]>('All movement');
+  const [grouping, setGrouping] = useState<(typeof classifierGroupings)[number]>('Series');
+  const [search, setSearch] = useState('');
+  const query = squash(search);
+  const matches = (drill: Drill) => !query || squash(drill.name).includes(query) || squash(drill.stageNumber ?? '').includes(query);
+  const byStage = (a: Drill, b: Drill) => (a.stageNumber ?? '').localeCompare(b.stageNumber ?? '');
+  const visible = drills
+    .filter((drill) => targetType === 'All targets' || drill.classifierTargetType === targetType)
+    .filter((drill) => movement === 'All movement' || drill.classifierMovement === movement)
+    .filter(matches)
+    .slice()
+    .sort(byStage);
+  // Suggestions under the search box: stage numbers that start with what was typed first, then names that do, then any other match.
+  const rank = (drill: Drill) => squash(drill.stageNumber ?? '').startsWith(query) ? 0 : squash(drill.name).startsWith(query) ? 1 : 2;
+  const suggestions = query ? drills.filter(matches).sort((a, b) => rank(a) - rank(b) || byStage(a, b)).slice(0, 6) : [];
+  const groupOf = (drill: Drill): { key: string; label: string; order: number } => {
+    if (grouping === 'Movement') {
+      const movementName = drill.classifierMovement ?? 'Unclassified';
+      return { key: movementName, label: `${movementName} stages`, order: movementName === 'Dynamic' ? 0 : 1 };
+    }
+    if (grouping === 'Target count') {
+      const total = drill.totalTargets ?? 0;
+      return { key: String(total), label: `${total} targets`, order: total };
+    }
+    const prefix = (drill.stageNumber ?? '00').slice(0, 2);
+    const year = prefix === '99' ? 1999 : 2000 + Number(prefix);
+    return { key: prefix, label: `${year} stages (${prefix}-xx)`, order: -year };
+  };
+  const groups = visible.reduce<{ key: string; label: string; order: number; items: Drill[] }[]>((list, drill) => {
+    const group = groupOf(drill);
+    const existing = list.find((item) => item.key === group.key);
+    if (existing) existing.items.push(drill);
+    else list.push({ ...group, items: [drill] });
+    return list;
+  }, []).sort((x, y) => x.order - y.order);
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.headerRow}>
+        <View style={styles.headerTitleGroup}>
+          <Pressable onPress={onBack} style={styles.backButton}>
+            <Ionicons color={colors.text} name="chevron-back" size={24} />
+          </Pressable>
+          <View>
+            <Eyebrow>USPSA stages</Eyebrow>
+            <Text style={styles.pageTitle}>Classifiers</Text>
+          </View>
+        </View>
+      </View>
+      {/* no count line under the title, and the search sits as in the other lists; no "Full scorecard" tag (app review R7, user 2026-12-12: "Yes, fix it") */}
+      <View style={styles.searchWrap}>
+        <Field label="Search" placeholder="Name or stage number, e.g. 25-04" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+      </View>
+      {query ? (
+        <View style={styles.suggestionList}>
+          {suggestions.length ? suggestions.map((drill, index) => (
+            <Pressable
+              key={drill.id}
+              onPress={() => onOpen(drill)}
+              style={({ pressed }) => [styles.suggestionRow, index > 0 && styles.suggestionDivider, pressed && styles.suggestionPressed]}
+            >
+              <Text style={styles.suggestionStage}>{drill.stageNumber}</Text>
+              <Text numberOfLines={1} style={styles.suggestionName}>{drill.name}</Text>
+              <Ionicons color={colors.muted} name="chevron-forward" size={16} />
+            </Pressable>
+          )) : <Text style={styles.suggestionEmpty}>No classifier matches "{search.trim()}".</Text>}
+        </View>
+      ) : null}
+      <View style={styles.filterGap}>
+        <Dropdown label="Group by" value={grouping} options={classifierGroupings} onChange={(item) => setGrouping(item as typeof grouping)} />
+        <Dropdown label="Targets" value={targetType} options={classifierTargetTypes} onChange={(item) => setTargetType(item as typeof targetType)} />
+        <Dropdown label="Movement" value={movement} options={classifierMovementTypes} onChange={(item) => setMovement(item as typeof movement)} />
+      </View>
+      <Text style={styles.resultCount}>{visible.length} classifiers</Text>
+      {groups.map((group) => (
+        <View key={group.key}>
+          <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text>
+          <View style={styles.cardList}>
+            {group.items.map((drill) => {
+              const bests = bestsByDivision(sessions, drill);
+              return (
+                <Pressable key={drill.id} onPress={() => onOpen(drill)}>
+                  <Card style={styles.drillCard}>
+                    <View style={styles.classifierIcon}>
+                      <Text style={styles.classifierStage}>{drill.stageNumber}</Text>
+                    </View>
+                    <View style={styles.flexOne}>
+                      <Text style={styles.cardTitle}>{drill.name}</Text>
+                      <View style={styles.metadataRow}>
+                        <Meta icon="swap-horizontal-outline" text={drill.classifierMovement ?? 'Unclassified'} />
+                        <Meta icon="layers-outline" text={`${drill.paperTargets ?? 0} paper · ${drill.steelTargets ?? 0} steel · ${drill.totalTargets ?? 0} total`} />
+                        {bests.length ? <Meta icon="trophy-outline" text={`Best: ${bests.map(({ division, session }) => `${division} ${formatMetric(session, drill)}`).join(' · ')}`} accent /> : null}
+                      </View>
+                    </View>
+                    <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+                  </Card>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ))}
+      {visible.length === 0 ? <Text style={styles.libraryIntro}>No classifiers match.</Text> : null}
+    </ScrollView>
+  );
+}
+
+// a result's count line in History: clean reps of a Skills session, strings or stages passed of a par-time standard (its hits / shots
+// count those), or hits
+const countLine = (session: TrainingSession) => {
+  const unit = parTimeUnit(session.drillId);
+  return session.reps ? `${session.hits}/${session.shots} clean reps` : unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
+};
+
+function History({
+  drills,
+  sessions,
+  onDelete,
+  onBrowse,
+}: {
+  drills: Map<string, Drill>;
+  sessions: TrainingSession[];
+  onDelete: (session: TrainingSession) => void;
+  onBrowse: () => void;
+}) {
+  const uniqueDrills = new Set(sessions.map((session) => session.drillId)).size;
+  // rounds fired: a par-time standard's shots count its strings or stages, so the entry's round count is used (user, 2026-12-09: J3 was
+  // counted as 6 rounds, not 18); a Skills session's shots count its reps, so its rounds come from each rep's (user, 2026-12-09: "Yes",
+  // a six-rep Practical Accuracy session counted 6 rounds, not 36)
+  const roundsOf = (session: TrainingSession) => {
+    const drill = drills.get(session.drillId);
+    const config = skillSessionConfigs[session.drillId];
+    if (session.reps && config) return drill?.category === 'Dry Fire' ? 0 : skillSessionRounds(config, session.reps, drill?.rounds ?? 0);
+    return parTimeUnit(session.drillId) ? drill?.rounds ?? 0 : session.shots;
+  };
+  const liveRounds = sessions.reduce((sum, session) => sum + roundsOf(session), 0);
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <Eyebrow>Every rep counts</Eyebrow>
+      <Text style={styles.pageTitle}>Training history</Text>
+      <View style={styles.historySummary}>
+        <View><Text style={styles.summaryValue}>{sessions.length}</Text><Text style={styles.summaryLabel}>sessions</Text></View>
+        <View style={styles.summaryDivider} />
+        <View><Text style={styles.summaryValue}>{uniqueDrills}</Text><Text style={styles.summaryLabel}>drills trained</Text></View>
+        <View style={styles.summaryDivider} />
+        <View><Text style={styles.summaryValue}>{liveRounds}</Text><Text style={styles.summaryLabel}>rounds</Text></View>
+      </View>
+      <SectionTitle title="All results" />
+      {sessions.length ? (
+        <View style={styles.cardList}>
+          {sessions.map((session) => {
+            const drill = drills.get(session.drillId);
+            if (!drill) return null;
+            return (
+              <View key={session.id}>
+                <Card>
+                  <View style={styles.resultTopRow}>
+                    <View style={styles.flexOne}>
+                      <Text style={styles.cardTitle}>{drill.name}</Text>
+                      <Text style={styles.resultDate}>
+                        {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(session.completedAt))}
+                      </Text>
+                    </View>
+                    <Text style={styles.resultMetric}>{formatMetric(session, drill)}</Text>
+                  </View>
+                  <View style={styles.resultDetails}>
+                    <Meta icon="radio-button-on-outline" text={countLine(session)} />
+                    {session.zoneHits ? (
+                      <Text style={styles.zoneSummary}>
+                        A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}
+                      </Text>
+                    ) : null}
+                    {session.hitPattern?.length ? <Text style={styles.zoneSummary}>Pattern: {session.hitPattern.map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
+                    {session.firearm ? <Meta icon="construct-outline" text={session.firearm} /> : null}
+                    {session.penalties ? <Meta icon="warning-outline" text={penaltyText(session)} /> : null}
+                  </View>
+                  {session.notes ? <Text style={styles.historyNotes}>{session.notes}</Text> : null}
+                  {session.photoUri ? <Image source={{ uri: session.photoUri }} style={styles.targetThumb} /> : null}
+                  <View style={styles.resultActions}>
+                    <Pressable accessibilityLabel={`Delete ${drill.name} result`} accessibilityRole="button" onPress={() => onDelete(session)} style={styles.resultDelete}>
+                      <Ionicons color={colors.danger} name="trash-outline" size={15} />
+                      <Text style={styles.resultDeleteText}>Delete</Text>
+                    </Pressable>
+                  </View>
+                </Card>
+              </View>
+            );
+          })}
+        </View>
+      ) : (
+        <EmptyState
+          icon="time-outline"
+          title="No sessions yet"
+          text="Saved results appear here, even offline."
+          button="Log your first drill"
+          onPress={onBrowse}
+        />
+      )}
+    </ScrollView>
+  );
+}
+
+// "1 NS · 1 PEN (−20 pts)"; results saved before the counts were kept show only the points.
+function penaltyText(session: TrainingSession) {
+  const counts = session.penaltyCounts;
+  const parts = counts ? [counts.ns ? `${counts.ns} NS` : '', counts.pen ? `${counts.pen} PEN` : ''].filter(Boolean) : [];
+  return parts.length ? `${parts.join(' · ')} (−${session.penalties} pts)` : `−${session.penalties} pts in penalties`;
+}
+
+function DrillDetail({
+  drill,
+  sessions,
+  rangeNote,
+  onClose,
+  onLog,
+  onSave,
+}: {
+  drill?: Drill;
+  rangeNote?: string;
+  sessions: TrainingSession[];
+  onClose: () => void;
+  onLog: (drill: Drill) => void;
+  onSave: (session: NewSession) => void;
+}) {
+  // the part of a Skills drill being trained in the session log (its Train button), or '' for a drill without parts
+  const [training, setTraining] = useState<string>();
+  // the Score a run page ('all'), or on a standard one string's page (its index) or the results page (user, 2026-11-28)
+  const [scoreView, setScoreView] = useState<ScoreFocus | number[] | 'all'>();
+  // after Enter, the next string's (or stage's) course of fire is scrolled to the middle of the screen (user, 2026-11-28)
+  const scrollRef = useRef<ScrollView>(null);
+  const unitLayouts = useRef<Record<number, { y: number; height: number; inProcedure?: boolean }>>({});
+  // a classifier's procedure tile: where it starts, so a string inside it can be scrolled to
+  const procedureTop = useRef(0);
+  const [scrollToUnit, setScrollToUnit] = useState<number>();
+  // Save on a Skills session closes it and shows "Saved" under the button it was started from (user, 2026-12-05)
+  const [skillSaved, setSkillSaved] = useState<string>();
+  // Save on the Results page, or on a single-run Score a run page, returns to the drill page, which says "Saved to History." where
+  // Results and save or Score a run was (user, 2026-12-09: the page stayed open and reset to 0 / 6 and Pending, "Yes" to the same for
+  // Score a run; copied from the Skills session's Save, 2026-12-05)
+  const [runSaved, setRunSaved] = useState(false);
+  useEffect(() => { if (!runSaved) return undefined; const timer = setTimeout(() => setRunSaved(false), 6000); return () => clearTimeout(timer); }, [runSaved]);
+  useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
+  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); unitLayouts.current = {}; }, [drill?.id]);
+  useEffect(() => {
+    if (scrollToUnit === undefined) return;
+    const layout = unitLayouts.current[scrollToUnit];
+    // a classifier's strings sit inside the procedure tile: add where the tile starts (measured after its rows)
+    const top = layout ? layout.y + (layout.inProcedure ? procedureTop.current : 0) : 0;
+    if (layout) scrollRef.current?.scrollTo({ y: Math.max(0, top - (Dimensions.get('window').height - layout.height) / 2), animated: true });
+    setScrollToUnit(undefined);
+  }, [scrollToUnit]);
+  if (!drill) return null;
+  const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
+  const sessionConfig = skillSessionConfigs[drill.id];
+  const isClassifier = drill.collection === 'Classifier';
+  const resource = [...trainingResources, ...classifierResources].find((item) => item.id === drill.resourceId);
+  const extraResources = (drill.extraResourceIds ?? []).map((id) => trainingResources.find((item) => item.id === id)).filter((item): item is TrainingResource => Boolean(item));
+  const pairedCourse = pairCourseStringsWithLoadouts(drill);
+  const displayedLoadout: NonNullable<Drill['loadout']> = drill.loadout ?? [{
+    magazines: [{
+      label: drill.category === 'Dry Fire' ? 'Training mag' : 'Magazine',
+      rounds: drill.category === 'Dry Fire' ? 'Empty' : drill.rounds || 'Full',
+    }],
+    note: drill.rounds ? undefined : drill.category === 'Dry Fire'
+      ? 'Dry practice only. Verify the firearm and magazine are unloaded and remove live ammunition from the training area.'
+      : 'Round count varies with your course setup.',
+  }];
+
+  // Score a run (user, 2026-11-28: one button on every scored page): the entry's own scorecard on a full-screen page, or the Log a
+  // result form for entries without one. Standards and assessments keep each string's score boxes inside its card on that page.
+  const parTime = ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one', 'imported-candle-challenge', 'imported-manzano-cold-standards', 'imported-aht-man-card'].includes(drill.id);
+  const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id));
+  // standards and assessments: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
+  const stringCount = pairedCourse?.strings.length ?? 0;
+  // classifiers with more than one string score the same way (user, 2026-11-30), and so does every other scored entry with more than
+  // one string (user, 2026-12-08: "Reference the way that multiple strings are scored under standards"; the Cold starts' Manzano Cold
+  // Standards and Man Card); a single-string entry keeps Score a run
+  const perString = hasScorecard && (drill.collection === 'Standard' || drill.collection === 'Assessment' || stringCount > 1);
+  // the units scored one page at a time: a string each, or a stage of several runs (P1T)
+  const stageGroups = perString ? scoreGroupsFor(drill.id) : undefined;
+  const units = !perString || !pairedCourse ? [] : stageGroups ?? pairedCourse.strings.map((string, index) => ({ title: string.title, strings: [index] }));
+  const unitWord = stageGroups ? 'stage' : 'string';
+  const entered = perString ? enteredStrings(drill.id, stringCount) : [];
+  const unitDone = units.map((unit) => unit.strings.every((index) => entered[index]));
+  const nextUnit = unitDone.findIndex((done) => !done);
+  const allEntered = units.length > 0 && nextUnit === -1;
+  // Enter on a string page: the results once every string is entered, otherwise back here with the next unit in the middle of the screen
+  const afterEnter = (everyStringEntered: boolean) => {
+    if (everyStringEntered) { setScoreView('results'); return; }
+    setScoreView(undefined);
+    const nowEntered = enteredStrings(drill.id, stringCount);
+    const next = units.findIndex((unit) => !unit.strings.every((index) => nowEntered[index]));
+    if (next >= 0) setTimeout(() => setScrollToUnit(next), 350);
+  };
+  const saveRun = (session: NewSession) => { onSave(session); setRunSaved(true); setScoreView(undefined); };
+  const renderScorecard = (focus?: ScoreFocus | number[]) => !pairedCourse ? null
+    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} focus={focus} onDone={afterEnter} />
+    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />
+    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />;
+  const sheetTitle = scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results'
+    : Array.isArray(scoreView) ? `Score ${units.find((unit) => unit.strings[0] === scoreView[0])?.title.toLowerCase() ?? 'stage'}`
+    : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
+  const scoreButton = hasSkillSession(drill.id) || perString ? null : (
+    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} />{runSaved ? <SavedNote /> : null}</View>
+  );
+  // a picture of each file above its buttons, tapping one opens that file: Drills since 2026-11-26 ("provide a preview of the pdf above
+  // the button"), then every entry with a file (user, 2026-12-08: "search for other places to preview the png"; Candle Challenge, Norstar)
+  const previewFiles = isClassifier ? [] : [...(resource && resource.fileType !== 'XLSX' ? [resource] : []), ...extraResources].filter((item) => item.preview);
+  const previewRow = previewFiles.length ? (
+    <View style={styles.previewRow}>
+      {previewFiles.map((item, index, all) => {
+        // a fixed height and the page's own shape for the width, so the pictures sit side by side without stretching
+        const height = all.length > 1 ? 150 : 210;
+        return (
+          <Pressable key={item.id} onPress={() => openTrainingResource(item)}>
+            <Image resizeMode="contain" source={item.preview!} style={[styles.previewImage, { height, width: Math.round(height * (item.previewAspect ?? 1.29)) }]} />
+          </Pressable>
+        );
+      })}
+    </View>
+  ) : null;
+  const sourceBlock = (resource && resource.fileType !== 'XLSX' ? (
+            <View style={styles.resourceAction}>
+              {previewRow}
+              {/* every file's button names the file: Drills since 2026-11-26, Standards and Assessments since 2026-12-08 (user: "Yes", to
+                  naming their files like the Drills) */}
+              <SecondaryButton label={isClassifier ? 'Open the official stage brief (PDF)' : `Open ${resource.title} (${resource.fileType})`} onPress={() => openTrainingResource(resource)} />
+              {extraResources.map((extra) => (
+                <SecondaryButton key={extra.id} label={`Open ${extra.title} (${extra.fileType})`} onPress={() => openTrainingResource(extra)} />
+              ))}
+              <Text style={styles.sourceText}>Source: {resource.publisher}</Text>
+            </View>
+          ) : drill.sourceUrl ? (
+            <View style={styles.resourceAction}>
+              {previewRow}
+              <SecondaryButton label={isClassifier ? 'Open official USPSA diagram & briefing' : 'Open the source web page'} onPress={() => Linking.openURL(drill.sourceUrl!)} />
+              {/* printable scoring zones (user, 2026-11-30) sit with the source on standards that link a web page */}
+              {extraResources.map((extra) => (
+                <SecondaryButton key={extra.id} label={`Open ${extra.title} (${extra.fileType})`} onPress={() => openTrainingResource(extra)} />
+              ))}
+              {!isClassifier && drill.source ? <Text style={styles.sourceText}>Source: {drill.source}</Text> : null}
+            </View>
+          ) : drill.source ? <Text style={styles.detailSourceText}>Source: {drill.source}</Text> : null
+  );
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
+      <SafeAreaView style={styles.modalPage}>
+        <ScrollView contentContainerStyle={styles.modalContent} ref={scrollRef} showsVerticalScrollIndicator={false}>
+          <View style={styles.modalHeader}>
+            <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+            <View style={styles.detailPills}>
+              <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
+              {drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill)}</Pill> : null}
+            </View>
+          </View>
+          {/* the info tiles were removed (user, 2026-11-27: every fact is on the page already); a classifier keeps its stage number here */}
+          {/* during a range day: which run of the plan the next saved result counts as */}
+          {rangeNote ? <View style={styles.rangeNote}><Ionicons color={colors.accent} name="map-outline" size={16} /><Text style={styles.rangeNoteText}>{rangeNote}</Text></View> : null}
+          {isClassifier && drill.stageNumber ? <Eyebrow>Classifier {drill.stageNumber}</Eyebrow> : null}
+          <Text style={styles.detailTitle}>{drill.name}</Text>
+          {/* a classifier's stage number is in the line above the title, so the description does not repeat it */}
+          <Text style={styles.detailDescription}>{isClassifier && drill.stageNumber ? drill.description.replace(/^USPSA classifier \d\d-\d\d\.\s*/, '') : drill.description}</Text>
+          {/* where the source sits (user, 2026-11-27/28): classifiers, standards, assessments and Skills drills just above Your progress;
+              drills (their printable target) under the description */}
+          {hasSetupDiagram(drill.id) ? (
+            <>
+              <SectionTitle title={setupDiagramTitle(drill.id)} />
+              <SetupDiagram drillId={drill.id} />
+            </>
+          ) : null}
+          {isClassifier ? (
+            <>
+              {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
+              <SectionTitle title={pairedCourse ? 'Stage procedure & loadout' : 'Stage procedure'} />
+              {/* Start position and course of fire share one tile; the scorecard follows below the Scoring card. */}
+              <View onLayout={(event) => { procedureTop.current = event.nativeEvent.layout.y; }}>
+              <Card style={styles.procedureCard}>
+                {drill.startPosition ? (
+                  <View style={styles.stringCourseContent}>
+                    <Text style={styles.stringTitle}>Start position</Text>
+                    <Text style={styles.courseText}>{drill.startPosition}</Text>
+                  </View>
+                ) : null}
+                {pairedCourse ? pairedCourse.strings.map((string, index) => {
+                  // multi-string classifiers (user, 2026-11-30): each string has its own Score string N button, Entered / Next as on standards
+                  const done = perString && entered[index];
+                  const isNext = perString && index === nextUnit;
+                  return (
+                    <View key={`${string.title}-${index}`} onLayout={(event) => { unitLayouts.current[index] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height, inProcedure: true }; }} style={[styles.procedureStringBlock, (index > 0 || drill.startPosition) && styles.procedureDivider]}>
+                      <View style={styles.procedureString}>
+                        <View style={styles.stringCourseContent}>
+                          <View style={styles.unitTitleRow}>
+                            {string.title === 'Course of fire' ? null : <Text style={styles.stringTitle}>{string.title}</Text>}
+                            {done ? <Text style={styles.enteredTag}>✓ Entered</Text> : isNext ? <Text style={styles.nextTag}>Next</Text> : null}
+                          </View>
+                          <Text style={styles.courseText}>{string.instructions}</Text>
+                        </View>
+                        <CompactMagazineLoadout group={string.loadout} />
+                      </View>
+                      {perString ? (done ? <SecondaryButton label={`Edit string ${index + 1}`} onPress={() => setScoreView(index)} /> : <PrimaryButton label={`Score string ${index + 1}`} onPress={() => setScoreView(index)} />) : null}
+                    </View>
+                  );
+                }) : <Text style={styles.courseText}>{drill.courseOfFire}</Text>}
+              </Card>
+              </View>
+              {perString && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
+              {perString && runSaved ? <SavedNote /> : null}
+              <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
+              {/* the scorecard and classification open from a button (user, 2026-11-28) */}
+              {scoreButton}
+            </>
+          ) : pairedCourse ? (
+            <>
+              {pairedCourse.outro ? (
+                <>
+                  {/* Scoring folds open like the classifiers' (user, 2026-11-28). Skills drills have no How to log card since the guided
+                      session pages say what to do at each step (user, 2026-12-09) */}
+                  <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View>
+                </>
+              ) : null}
+              <SectionTitle title="Course of fire & loadout" />
+              {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
+              {perString ? units.map((unit, unitIndex) => {
+                  // Standards and assessments: one card per string (or per stage of several runs), each with its Score button; a scored one
+                  // says Entered and offers Edit, and the next one to shoot is marked Next (user, 2026-11-28)
+                  const first = pairedCourse.strings[unit.strings[0]!]!;
+                  const done = unitDone[unitIndex];
+                  const isNext = stringCount > 1 && unitIndex === nextUnit;
+                  const label = stringCount === 1 ? 'Score a run' : `${done ? 'Edit' : 'Score'} ${unitWord} ${unitIndex + 1}`;
+                  const open = () => setScoreView(stageGroups ? unit.strings : unit.strings[0]!);
+                  return (
+                    <View key={`${unit.title}-${unitIndex}`} onLayout={(event) => { unitLayouts.current[unitIndex] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height }; }}>
+                      <Card style={[styles.trainCard, isNext && styles.nextCard]}>
+                        <View style={styles.trainCardRow}>
+                          <View style={styles.stringCourseContent}>
+                            <View style={styles.unitTitleRow}>
+                              {!stageGroups && first.title === 'Course of fire' ? null : <Text style={styles.stringTitle}>{stageGroups ? unit.title : first.title}</Text>}
+                              {stringCount > 1 && done ? <Text style={styles.enteredTag}>✓ Entered</Text> : isNext ? <Text style={styles.nextTag}>Next</Text> : null}
+                            </View>
+                            <Text style={styles.courseText}>{first.instructions}</Text>
+                            {stageGroups && unit.strings.length > 1 ? <Text style={styles.runsNote}>Shoot this stage {unit.strings.length === 2 ? 'twice' : `${unit.strings.length} times`}: Run 2 right after Run 1.</Text> : null}
+                          </View>
+                          <CompactMagazineLoadout group={loadoutForLevel(drill.id, first.loadout)} />
+                        </View>
+                        {done ? <SecondaryButton label={label} onPress={open} /> : <PrimaryButton label={label} onPress={open} />}
+                        {stringCount === 1 && runSaved ? <SavedNote /> : null}
+                      </Card>
+                    </View>
+                  );
+                }) : pairedCourse.strings.map((string, index) => {
+                  // Skills drills: each part's card has its own session button, labelled "Start a session" like the one-part Skills (app review S8, user 2026-12-12: "Yes")
+                  // a drill without parts has one session button, inside its course card like the Train buttons (user, 2026-11-30)
+                  const single = Boolean(sessionConfig && !sessionConfig.variants && pairedCourse.strings.length === 1);
+                  const trainable = single || sessionConfig?.variants?.some((item) => item.name === string.title);
+                  const content = (
+                    <>
+                      <View style={styles.stringCourseContent}>
+                        {string.title === 'Course of fire' ? null : <Text style={styles.stringTitle}>{string.title}</Text>}
+                        <Text style={styles.courseText}>{string.instructions}</Text>
+                      </View>
+                      <CompactMagazineLoadout group={string.loadout} />
+                    </>
+                  );
+                  return trainable ? (
+                    <Card key={`${string.title}-${index}`} style={styles.trainCard}>
+                      <View style={styles.trainCardRow}>{content}</View>
+                      <PrimaryButton label="Start a session" onPress={() => setTraining(single ? '' : string.title)} />
+                      {skillSaved === (single ? '' : string.title) ? <SavedNote /> : null}
+                    </Card>
+                  ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;
+                })}
+              {/* only needed when the Results page was closed without saving a complete run */}
+              {perString && stringCount > 1 && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
+              {perString && stringCount > 1 && runSaved ? <SavedNote /> : null}
+              {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
+              {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 && skillSaved === '' ? <SavedNote /> : null}
+              {scoreButton}
+            </>
+          ) : (
+            <>
+              <SectionTitle title="Loadout" />
+              <MagazineLoadout loadout={displayedLoadout} />
+              <SectionTitle title="Course of fire" />
+              <Card><Text style={styles.courseText}>{drill.courseOfFire}</Text></Card>
+              {scoreButton}
+            </>
+          )}
+          {scoreView !== undefined && hasScorecard ? (
+            <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title={sheetTitle} onClose={() => setScoreView(undefined)}>
+              {/* key: a fresh page for each string, with the entries kept in the scorecard's drafts */}
+              <View key={String(scoreView)}>{renderScorecard(scoreView === 'all' ? undefined : scoreView)}</View>
+            </SheetPage>
+          ) : null}
+          {/* the source, just above Your progress on every page (user, 2026-11-27/28; Drills too since 2026-12-07: "I thought we were
+              putting that towards the bottom") */}
+          {sourceBlock}
+          {/* Skills sessions: "What to work on" over Hit patterns and Common mistakes (user, 2026-12-05; they have no progress chart) */}
+          <SectionTitle title={sessionConfig ? 'What to work on' : 'Your progress'} />
+          {history.length ? (
+            <>
+              {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their
+                  Hit patterns and Common mistakes stay */}
+              {sessionConfig ? null : <ProgressTrend drill={drill} sessions={history} />}
+              <HitPatternTrend drill={drill} sessions={history} />
+              <SkillFaultTrend drill={drill} sessions={history} />
+            </>
+          ) : (
+            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save 2 results to see a trend.' : sessionConfig ? 'Save a session to see common mistakes.' : 'Save 2 results to see a trend.'}</Text></Card>
+          )}
+          <SafetyNote compact />
+        </ScrollView>
+        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} onClose={() => setTraining(undefined)} onSave={(session) => { onSave(session); setSkillSaved(training); setTraining(undefined); }} /> : null}
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+// Standards and assessments show each string's score boxes inside that string's card (the J3 / P1T layout; user, 2026-11-26 for the
+// standards, 2026-11-27 for the assessments). Classifiers keep their stage-procedure tile with the scorecard below.
+function scoreInsideStrings(drill: Drill) {
+  return drill.collection === 'Standard' || drill.collection === 'Assessment';
+}
+
+function pairCourseStringsWithLoadouts(drill: Drill) {
+  if (!drill.loadout) return undefined;
+  const paragraphs = drill.courseOfFire.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+  const numberedStrings = paragraphs.filter((paragraph) => /^String \d+\b/i.test(paragraph));
+  if (!numberedStrings.length || numberedStrings.length !== drill.loadout.length) return undefined;
+
+  const firstStringIndex = paragraphs.findIndex((paragraph) => /^String \d+\b/i.test(paragraph));
+  const lastStringIndex = paragraphs.findLastIndex((paragraph) => /^String \d+\b/i.test(paragraph));
+  return {
+    intro: paragraphs.slice(0, firstStringIndex).join('\n\n'),
+    strings: numberedStrings.map((paragraph, index) => {
+      const separator = paragraph.indexOf(':');
+      return {
+        // A classifier, standard, drill or skill builder fired as one string is headed "Course of fire" rather than "String 1".
+        // The cards leave that title out, as the section heading already says "Course of fire & loadout" (app review S10, user 2026-12-12: "Yes").
+        // Skills drills name their parts without "String N" (user, 2026-11-27: "String 1 - Exit" shows as "Exit")
+        title: (drill.collection === 'Classifier' || drill.collection === 'Standard' || drill.collection === 'Drill' || drill.collection === 'Skill Builder') && numberedStrings.length === 1 ? 'Course of fire'
+          : separator >= 0 ? (drill.collection === 'Skill Builder' ? paragraph.slice(0, separator).replace(/^String \d+\s*-\s*/, '') : paragraph.slice(0, separator)) : `String ${index + 1}`,
+        instructions: separator >= 0 ? paragraph.slice(separator + 1).trim() : paragraph,
+        loadout: drill.loadout![index] as NonNullable<Drill['loadout']>[number],
+      };
+    }),
+    outro: paragraphs.slice(lastStringIndex + 1).join('\n\n').replace(/^Scoring:\s*/i, ''),
+  };
+}
+
+// a printed time standard as its drop-down shows it ("From concealment (6.00 s)")
+const standardLabel = (option: { label: string; seconds: number }) => `${option.label} (${option.seconds.toFixed(2)} s)`;
+
+function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: () => void; onSave: (session: NewSession) => void }) {
+  const [time, setTime] = useState('');
+  const [points, setPoints] = useState('');
+  const [aHits, setAHits] = useState('');
+  const [cHits, setCHits] = useState('');
+  const [dHits, setDHits] = useState('');
+  const [misses, setMisses] = useState('');
+  const [penalties, setPenalties] = useState('');
+  const [hits, setHits] = useState('');
+  const [shots, setShots] = useState('');
+  const [firearm, setFirearm] = useState('');
+  const [notes, setNotes] = useState('');
+  const [photoUri, setPhotoUri] = useState<string>();
+  const [drillMisses, setDrillMisses] = useState('');
+  const [standardIndex, setStandardIndex] = useState(0);
+  const [distanceIndex, setDistanceIndex] = useState(0);
+
+  useEffect(() => {
+    if (drill) {
+      setDrillMisses(''); setStandardIndex(0); setDistanceIndex(0);
+      setTime(''); setPoints(''); setAHits(drill.rounds ? String(drill.rounds) : ''); setCHits(''); setDHits(''); setMisses('');
+      setPenalties(''); setHits(drill.rounds ? String(drill.rounds) : ''); setShots(drill.rounds ? String(drill.rounds) : '');
+      setFirearm(''); setNotes(''); setPhotoUri(undefined);
+    }
+  }, [drill]);
+
+  if (!drill) return null;
+  // Drills (user, 2026-11-26): total time and misses only, judged against the drill's printed time standard when it has one.
+  const isDrill = drill.collection === 'Drill';
+  const missCount = Math.max(0, Math.floor(Number(drillMisses) || 0));
+  const standard = drill.timeStandards?.[standardIndex];
+  // a drill shot at a distance you choose (the book drills, 2026-12-06; BAER Standard, 2026-12-08): the run keeps the distance
+  const distance = drill.distanceChoices?.[distanceIndex];
+  const drillTime = Number(time) || 0;
+  const drillPassed = standard && drillTime > 0 ? (standard.under ? drillTime < standard.seconds : drillTime <= standard.seconds) && missCount === 0 : undefined;
+  const standardText = standard ? `${standard.under ? 'under' : 'within'} ${standard.seconds.toFixed(2)} s with no misses` : '';
+  // time-band drills (Triple Ten): misses add time, and the final time places the run in a level
+  const finalTime = drillTime > 0 ? Math.round((drillTime + missCount * (drill.missPenaltySeconds ?? 0)) * 100) / 100 : 0;
+  const level = drill.timeLevels && finalTime > 0 ? drill.timeLevels.find((band) => (band.under === undefined && band.atMost === undefined) || (band.under !== undefined && finalTime < band.under) || (band.atMost !== undefined && finalTime <= band.atMost)) : undefined;
+  const timeRequired = drill.scoring === 'Time' || drill.scoring === 'Hit Factor';
+  const pointsRequired = drill.scoring === 'Points';
+  const usesZones = drill.scoring === 'Hit Factor';
+  const zones = { a: Number(aHits) || 0, c: Number(cHits) || 0, d: Number(dHits) || 0, m: Number(misses) || 0 };
+  const zoneShots = zones.a + zones.c + zones.d + zones.m;
+  const zoneScoredHits = zones.a + zones.c + zones.d;
+  const previewSession: TrainingSession = {
+    id: 'preview', drillId: drill.id, completedAt: new Date().toISOString(), timeSeconds: Number(time) || undefined,
+    penalties: Number(penalties) || 0, hits: zoneScoredHits, shots: zoneShots, firearm: '', notes: '', zoneHits: zones,
+  };
+  const valid = (!timeRequired || Number(time) > 0)
+    && (!pointsRequired || points.trim() !== '')
+    && (!usesZones || zoneShots > 0)
+    && Number(hits) >= 0
+    && Number(shots) >= 0;
+
+
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
+      <SafeAreaView style={styles.modalPage}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
+          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
+            <View style={styles.modalHeader}>
+              <View style={styles.modalHeaderText}><Eyebrow>{drill.name}</Eyebrow><Text style={styles.modalTitle}>Score a run</Text></View>
+              <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+            </View>
+            {/* one Scorecard card, small capital labels and a Target photo card, as on the scorecards (app review S3, user 2026-12-12: "Yes, fix it") */}
+            <Card style={styles.formCard}>
+            <Text style={styles.formCardTitle}>Scorecard</Text>
+            {isDrill ? (
+              <>
+                {/* the same Distance drop-down as the scorecards, first, as the scorecards put their choices first (user, 2026-12-08) */}
+                {drill.distanceChoices && drill.distanceChoices.length > 1 && distance ? (
+                  <Dropdown compact label="Distance" value={distance} options={drill.distanceChoices} onChange={(option: string) => setDistanceIndex(Math.max(0, drill.distanceChoices!.indexOf(option)))} />
+                ) : null}
+                <Field small keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
+                <Field small keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
+                {drill.timeStandards && drill.timeStandards.length > 1 ? (
+                  <Dropdown compact label="Standard" value={standardLabel(drill.timeStandards[standardIndex]!)} options={drill.timeStandards.map(standardLabel)}
+                    onChange={(option) => setStandardIndex(Math.max(0, drill.timeStandards!.findIndex((item) => standardLabel(item) === option)))} />
+                ) : null}
+                {standard ? (
+                  <Card style={styles.scorePreview}>
+                    <View><Text style={styles.previewLabel}>Standard</Text><Text style={styles.drillStandardText}>{standardText}</Text></View>
+                    <View><Text style={styles.previewLabel}>Result</Text><Text style={[styles.previewValue, drillPassed === true && styles.drillPass, drillPassed === false && styles.drillFail]}>{drillPassed === undefined ? '—' : drillPassed ? 'PASS' : 'FAIL'}</Text></View>
+                  </Card>
+                ) : null}
+                {drill.timeLevels ? (
+                  <Card style={styles.scorePreview}>
+                    <View><Text style={styles.previewLabel}>{drill.missPenaltySeconds ? 'Final time' : 'Time'}</Text><Text style={styles.previewValue}>{finalTime ? `${finalTime.toFixed(2)} s` : '—'}</Text></View>
+                    <View><Text style={styles.previewLabel}>Level</Text><Text style={styles.previewValue}>{level?.label ?? '—'}</Text></View>
+                  </Card>
+                ) : null}
+                {drill.missPenaltySeconds ? <Text style={styles.drillFormHint}>Each miss adds {drill.missPenaltySeconds.toFixed(2)} seconds to the final time.</Text> : null}
+              </>
+            ) : null}
+            {!isDrill && timeRequired ? <Field small keyboardType="decimal-pad" label="Time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
+            {!isDrill && pointsRequired ? <Field small keyboardType="decimal-pad" label="Points" onChangeText={setPoints} placeholder="28" value={points} /> : null}
+            {isDrill ? null : usesZones ? (
+              <>
+                <Text style={styles.choiceLabel}>Scoring-zone hits</Text>
+                <View style={styles.zoneGrid}>
+                  <View style={styles.flexOne}><Field small keyboardType="number-pad" label="A" onChangeText={setAHits} value={aHits} /></View>
+                  <View style={styles.flexOne}><Field small keyboardType="number-pad" label="C" onChangeText={setCHits} placeholder="0" value={cHits} /></View>
+                  <View style={styles.flexOne}><Field small keyboardType="number-pad" label="D" onChangeText={setDHits} placeholder="0" value={dHits} /></View>
+                  <View style={styles.flexOne}><Field small keyboardType="number-pad" label="M" onChangeText={setMisses} placeholder="0" value={misses} /></View>
+                </View>
+                <Card style={styles.scorePreview}>
+                  <View><Text style={styles.previewLabel}>Points</Text><Text style={styles.previewValue}>{netPoints(previewSession)}</Text></View>
+                  <View><Text style={styles.previewLabel}>Recorded shots</Text><Text style={styles.previewValue}>{zoneShots}{drill.rounds ? ` / ${drill.rounds}` : ''}</Text></View>
+                  <View><Text style={styles.previewLabel}>Hit factor</Text><Text style={styles.previewValue}>{hitFactor(previewSession).toFixed(2)}</Text></View>
+                </Card>
+                {drill.rounds > 0 && zoneShots !== drill.rounds ? <Text style={styles.roundWarning}>Expected {drill.rounds} scored shots for this drill.</Text> : null}
+              </>
+            ) : (
+              <View style={styles.formRow}>
+                <View style={styles.flexOne}><Field small keyboardType="number-pad" label="Hits" onChangeText={setHits} value={hits} /></View>
+                <View style={styles.flexOne}><Field small keyboardType="number-pad" label="Shots fired" onChangeText={setShots} value={shots} /></View>
+              </View>
+            )}
+            {isDrill ? null : <Field small keyboardType="number-pad" label="Penalty points" onChangeText={setPenalties} placeholder="0" value={penalties} />}
+            </Card>
+            {/* the same photo buttons as the skill-builder scorecard: take one at the range or choose one; kept on the phone */}
+            <Card style={styles.formCard}>
+              <Text style={styles.formCardTitle}>Target photo</Text>
+              <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
+            </Card>
+            <View style={styles.formFields}>
+              <Field small autoCapitalize="words" label="Firearm (optional)" onChangeText={setFirearm} placeholder="e.g. Glock 19" value={firearm} />
+              <Field small label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What felt good? What should change next time?" value={notes} />
+            </View>
+            <View style={styles.formSubmit}>
+              <PrimaryButton
+                disabled={!valid}
+                label="Save result"
+                onPress={() => onSave(isDrill ? {
+                  drillId: drill.id,
+                  timeSeconds: (drill.missPenaltySeconds ? finalTime : drillTime) || undefined,
+                  penalties: 0,
+                  hits: Math.max(0, drill.rounds - missCount),
+                  shots: drill.rounds,
+                  firearm: firearm.trim(),
+                  distance,
+                  notes: [distance ?? '', standard ? `${drillPassed ? 'Pass' : 'Fail'} (${standard.label.toLowerCase()} ${standardText})` : '', level ? `${level.label} (raw ${drillTime.toFixed(2)} s)` : '', missCount ? `${missCount} miss${missCount === 1 ? '' : 'es'}` : '', notes.trim()].filter(Boolean).join(' · '),
+                  photoUri,
+                } : {
+                  drillId: drill.id,
+                  timeSeconds: time ? Number(time) : undefined,
+                  points: points ? Number(points) : undefined,
+                  zoneHits: usesZones ? zones : undefined,
+                  penalties: Number(penalties) || 0,
+                  hits: usesZones ? zoneScoredHits : Number(hits) || 0,
+                  shots: usesZones ? zoneShots : Number(shots) || 0,
+                  firearm: firearm.trim(),
+                  notes: notes.trim(),
+                  photoUri,
+                })}
+              />
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onClose: () => void; onSave: (drill: Drill) => void }) {
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [course, setCourse] = useState('');
+  const [distance, setDistance] = useState('7');
+  const [rounds, setRounds] = useState('6');
+  const [category, setCategory] = useState<DrillCategory>('Accuracy');
+  const [scoring, setScoring] = useState<Drill['scoring']>('Time');
+  const [targetFormat, setTargetFormat] = useState<TargetFormat>('Printable 8.5×11');
+
+  useEffect(() => {
+    if (visible) {
+      setName(''); setDescription(''); setCourse(''); setDistance('7'); setRounds('6'); setCategory('Accuracy'); setScoring('Time'); setTargetFormat('Printable 8.5×11');
+    }
+  }, [visible]);
+
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible={visible}>
+      <SafeAreaView style={styles.modalPage}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
+          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
+            <View style={styles.modalHeader}>
+              <View><Eyebrow>Make it yours</Eyebrow><Text style={styles.modalTitle}>Create a drill</Text></View>
+              <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
+            </View>
+            <Field autoFocus label="Drill name" onChangeText={setName} placeholder="My accuracy standard" value={name} />
+            <Field label="Short description" multiline onChangeText={setDescription} placeholder="What skill does this drill develop?" value={description} />
+            <Field label="Course of fire" multiline onChangeText={setCourse} placeholder="Starting position, target, sequence, and success criteria" value={course} />
+            <Dropdown label="Category" value={category} options={categories.slice(1)} onChange={(item) => setCategory(item as DrillCategory)} />
+            <Dropdown label="Scoring" value={scoring} options={['Time', 'Points', 'Hit Factor', 'Pass/Fail']} onChange={(item) => setScoring(item as Drill['scoring'])} />
+            <Dropdown label="Target format" value={targetFormat} options={['Printable 8.5×11', 'USPSA/IPSC']} onChange={(item) => setTargetFormat(item as TargetFormat)} />
+            <View style={styles.formRow}>
+              <View style={styles.flexOne}><Field keyboardType="number-pad" label="Distance (yards)" onChangeText={setDistance} value={distance} /></View>
+              <View style={styles.flexOne}><Field keyboardType="number-pad" label="Round count" onChangeText={setRounds} value={rounds} /></View>
+            </View>
+            <PrimaryButton
+              disabled={!name.trim() || !description.trim() || !course.trim()}
+              label="Create drill"
+              onPress={() => onSave({
+                id: `custom-${Date.now()}`,
+                name: name.trim(),
+                description: description.trim(),
+                courseOfFire: course.trim(),
+                category,
+                scoring,
+                distanceYards: Number(distance) || 0,
+                rounds: Number(rounds) || 0,
+                builtIn: false,
+                collection: 'Drill',
+                targetFormat,
+              })}
+            />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+function TabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab) => void }) {
+  const tabs: Array<{ label: Tab; icon: keyof typeof Ionicons.glyphMap }> = [
+    { label: 'Home', icon: 'grid-outline' },
+    { label: 'Train', icon: 'locate-outline' },
+    { label: 'Resources', icon: 'folder-open-outline' },
+    { label: 'History', icon: 'stats-chart-outline' },
+  ];
+  return (
+    <View style={styles.tabBar}>
+      {tabs.map((tab) => {
+        const selected = tab.label === active;
+        return (
+          <Pressable key={tab.label} onPress={() => onChange(tab.label)} style={styles.tabItem}>
+            <Ionicons color={selected ? colors.accent : colors.muted} name={tab.icon} size={22} />
+            <Text style={[styles.tabLabel, selected && styles.tabLabelActive]}>{tab.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+// Resources arranged like Train (user approved, 2026-12-08): the rulebook first, then each file under the section of the entry that
+// uses it, named "For <entry>"; zeroing targets and files with no entry in the app after them. Classifier briefs stay on their
+// classifier pages. The page opens on one tile per category (user, 2026-12-08: "let's add tiles to select the desired category").
+function ResourceLibrary({ resources, drills }: { resources: TrainingResource[]; drills: Drill[] }) {
+  const [search, setSearch] = useState('');
+  const [openGroup, setOpenGroup] = useState<string>();
+  const query = squash(search);
+  const sectionOf: Partial<Record<Drill['collection'], Category>> = {
+    Drill: { label: 'Drills', order: 0, icon: 'flash-outline', description: 'Targets for the drills in Train.' },
+    Standard: { label: 'Standards', order: 1, icon: 'ribbon-outline', description: 'Briefs, targets and scoring cards for the standards.' },
+    Assessment: { label: 'Assessments', order: 2, icon: 'clipboard-outline', description: 'Scorecards and briefs for the assessments.' },
+  };
+  const drillOrder = (drill: Drill) => drill.collection === 'Drill' ? drillGroup(drill).order * 1000 + drills.indexOf(drill) : drills.indexOf(drill);
+  const all = resources.map((resource) => {
+    const users = drills.filter((drill) => drill.resourceId === resource.id || drill.extraResourceIds?.includes(resource.id));
+    const first = users[0];
+    const group: Category = resource.kind === 'Rules' ? { label: 'Rules', order: -1, icon: 'book-outline', description: 'The USPSA rulebook.' }
+      : first && sectionOf[first.collection] ? sectionOf[first.collection]!
+        : resource.id.startsWith('zero-') ? { label: 'Zeroing targets', order: 3, icon: 'scan-outline', description: 'Targets for zeroing a red dot.' }
+          : { label: 'Other drills and targets', order: 4, icon: 'folder-outline', description: 'More drills and targets to print.' };
+    const subtitle = users.length ? `For ${users.map((drill) => drill.name).join(' and ')}` : resource.publisher;
+    return { resource, group, subtitle, order: first ? drillOrder(first) : 0 };
+  });
+  const sortGroups = (list: ReturnType<typeof groupItems<(typeof all)[number]>>) => {
+    list.forEach((group) => group.items.sort((x, y) => x.order - y.order));
+    return list;
+  };
+  const tiles = groupItems(all, (item) => item.group);
+  const items = all.filter((item) => (!openGroup || item.group.label === openGroup)
+    && (!query || squash(`${item.resource.title} ${item.resource.publisher} ${item.subtitle}`).includes(query)));
+  const groups = sortGroups(groupItems(items, (item) => (openGroup ? { label: '', order: 0 } : item.group)));
+  const showTiles = !openGroup && !query;
+
+  return (
+    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.headerRow}>
+        <View style={styles.headerTitleGroup}>
+          {openGroup ? (
+            <Pressable onPress={() => setOpenGroup(undefined)} style={styles.backButton}>
+              <Ionicons color={colors.text} name="chevron-back" size={24} />
+            </Pressable>
+          ) : null}
+          <View>
+            <Eyebrow>{openGroup ? 'Resource library' : 'Print and train'}</Eyebrow>
+            <Text style={styles.pageTitle}>{openGroup ?? 'Resource library'}</Text>
+          </View>
+        </View>
+      </View>
+      {openGroup ? null : (
+        <View style={styles.searchWrap}>
+          <Field label="Search" placeholder="File, drill or publisher" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+        </View>
+      )}
+      {showTiles ? (
+        <View style={[styles.trainingSectionGrid, styles.categoryGrid]}>
+          {tiles.map((group) => (
+            <SectionTile key={group.label} icon={group.icon ?? 'folder-outline'} title={group.label} description={group.description ?? ''}
+              count={`${group.items.length} ${group.items.length === 1 ? 'file' : 'files'}`} onPress={() => setOpenGroup(group.label)} />
+          ))}
+        </View>
+      ) : (
+        <>
+          <Text style={styles.resultCount}>{items.length} {items.length === 1 ? 'file' : 'files'}</Text>
+          {groups.map((group) => (
+            <View key={group.label || 'all'}>
+              {group.label ? <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text> : null}
+              <View style={styles.cardList}>
+                {group.items.map(({ resource, subtitle }) => (
+                  <Pressable key={resource.id} onPress={() => openTrainingResource(resource)}>
+                    <Card style={styles.resourceCard}>
+                      <View style={styles.fileIcon}><Text style={styles.fileType}>{resource.fileType}</Text></View>
+                      <View style={styles.flexOne}>
+                        <Text style={styles.cardTitle}>{resource.title}</Text>
+                        <Text style={styles.resourcePublisher}>{subtitle}</Text>
+                      </View>
+                      <Ionicons color={colors.accent} name="open-outline" size={20} />
+                    </Card>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ))}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+async function openTrainingResource(resource: TrainingResource) {
+  try {
+    const asset = Asset.fromModule(resource.asset);
+    await asset.downloadAsync();
+    const uri = asset.localUri ?? asset.uri;
+    // the phone's home-screen app has no back button, so files open in the app's own viewer (user, 2026-12-06)
+    if (Platform.OS === 'web') {
+      showDocument(resource, uri);
+      return;
+    }
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(uri, { dialogTitle: resource.title, mimeType: resourceMimeType(resource.fileType) });
+      return;
+    }
+    await Linking.openURL(uri);
+  } catch {
+    notice('Unable to open file', 'This file could not be opened. Try again.');
+  }
+}
+
+function resourceMimeType(type: TrainingResource['fileType']) {
+  if (type === 'PDF') return 'application/pdf';
+  if (type === 'DOCX') return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  if (type === 'XLSX') return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  return 'image/png';
+}
+
+function Meta({ icon, text, accent = false }: { icon: keyof typeof Ionicons.glyphMap; text: string; accent?: boolean }) {
+  return <View style={styles.meta}><Ionicons color={accent ? colors.accent : colors.muted} name={icon} size={12} /><Text style={[styles.metaText, accent && styles.metaAccent]}>{text}</Text></View>;
+}
+
+function ResultRow({ drill, session }: { drill: Drill; session: TrainingSession }) {
+  return (
+    <Card style={styles.resultRow}>
+      <View style={styles.resultIcon}><Ionicons color={colors.success} name="checkmark" size={18} /></View>
+      <View style={styles.flexOne}><Text style={styles.cardTitle}>{drill.name}</Text><Text style={styles.resultDate}>{formatShortDate(session.completedAt)} · {countLine(session)}</Text></View>
+      <Text style={styles.resultMetric}>{formatMetric(session, drill)}</Text>
+    </Card>
+  );
+}
+
+function EmptyState({ icon, title, text, button, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string; button: string; onPress: () => void }) {
+  return (
+    <Card style={styles.emptyCard}>
+      <View style={styles.emptyIcon}><Ionicons color={colors.accent} name={icon} size={27} /></View>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptyText}>{text}</Text>
+      <SecondaryButton label={button} onPress={onPress} />
+    </Card>
+  );
+}
+
+function SafetyNote({ compact = false }: { compact?: boolean }) {
+  return (
+    <View style={[styles.safetyNote, compact && styles.safetyCompact]}>
+      <Ionicons color={colors.muted} name="shield-checkmark-outline" size={20} />
+      <Text style={styles.safetyText}>Follow all range rules. Dry fire: unload, and keep live ammunition out of the room.</Text>
+    </View>
+  );
+}
+
+function categoryIcon(category: DrillCategory): keyof typeof Ionicons.glyphMap {
+  if (category === 'Accuracy') return 'locate-outline';
+  if (category === 'Speed') return 'flash-outline';
+  if (category === 'Draw') return 'arrow-up-circle-outline';
+  if (category === 'Reload') return 'reload-outline';
+  if (category === 'Movement') return 'footsteps-outline';
+  return 'home-outline';
+}
+
+// Search ignores case, spaces and punctuation, so "0308", "03 08" and "take em" all match.
+function squash(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// A category of a list: its tile (icon, name, a short description) and its place in the order.
+type Category = { label: string; order: number; icon?: keyof typeof Ionicons.glyphMap; description?: string };
+
+// Puts items into their categories, in the categories' order (items keep their own order inside each).
+function groupItems<T>(items: T[], categoryOf: (item: T) => Category) {
+  return items.reduce<Array<Category & { items: T[] }>>((list, item) => {
+    const category = categoryOf(item);
+    const existing = list.find((group) => group.label === category.label);
+    if (existing) existing.items.push(item);
+    else list.push({ ...category, items: [item] });
+    return list;
+  }, []).sort((x, y) => x.order - y.order);
+}
+
+// The Drills categories, as the Drills tile describes the section: printable targets, cold starts, hit-factor drills
+function drillGroup(drill: Drill): Category {
+  if (!drill.builtIn) return { label: 'Your drills', order: 3, icon: 'create-outline', description: 'Drills you made with the + button.' };
+  if (drill.drillType === 'Cold Start') return { label: 'Cold starts', order: 1, icon: 'snow-outline', description: 'Tests shot once, cold.' };
+  if (drill.scoring === 'Hit Factor') return { label: 'Hit-factor drills', order: 2, icon: 'flash-outline', description: 'Practical Shooting Training drills on USPSA targets.' };
+  return { label: 'Printable targets', order: 0, icon: 'print-outline', description: 'Print the target sheet; timed runs.' };
+}
+
+// One tile of a page of categories (Train, Drills, Resources): icon, name, description and how many entries it holds.
+function SectionTile({ icon, title, description, count, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; description: string; count: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
+      <Card style={styles.trainingSectionCard}>
+        <View style={styles.homeDestinationIcon}><Ionicons color={colors.accent} name={icon} size={25} /></View>
+        <View style={styles.flexOne}>
+          <Text style={styles.homeDestinationTitle}>{title}</Text>
+          <Text style={styles.homeDestinationText}>{description}</Text>
+          <Text style={styles.trainingSectionCount}>{count}</Text>
+        </View>
+        <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+      </Card>
+    </Pressable>
+  );
+}
+
+function drillTypeLabel(drill: Drill) {
+  return drill.drillType === 'Cold Start' ? 'Cold start' : undefined;
+}
+
+function drillIcon(drill: Drill): keyof typeof Ionicons.glyphMap {
+  if (drill.drillType === 'Cold Start') return 'snow-outline';
+  return categoryIcon(drill.category);
+}
+
+function distanceLabel(drill: Drill) {
+  if (drill.distanceYards) return `${drill.distanceYards} yd`;
+  // a dry Skills drill is done at the range during training (Spot to Spot Transitions), not at home
+  return drill.category === 'Dry Fire' && drill.collection !== 'Skill Builder' ? 'At home' : 'Variable distance';
+}
+
+function roundsLabel(drill: Drill) {
+  if (drill.rounds) return `${drill.rounds} ${drill.rounds === 1 ? 'round' : 'rounds'}`;
+  return drill.category === 'Dry Fire' ? 'Dry fire' : 'Variable rounds';
+}
+
+const styles = StyleSheet.create({
+  safeArea: { backgroundColor: colors.background, flex: 1 },
+  appShell: { flex: 1 },
+  flexOne: { flex: 1 },
+  loading: { alignItems: 'center', flex: 1, gap: 14, justifyContent: 'center' },
+  loadingText: { color: colors.muted, fontSize: 15 },
+  screenContent: { paddingBottom: 32, paddingHorizontal: 18, paddingTop: 24 },
+  activePlanCard: { borderColor: colors.accent, borderWidth: 1.5 },
+  procedureStringBlock: { gap: 10 },
+  rangeNote: { alignItems: 'center', backgroundColor: colors.accentSoft, borderColor: colors.accent, borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 8, marginBottom: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  rangeNoteText: { color: colors.accent, flex: 1, fontSize: 12, fontWeight: '800' },
+  headerRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  headerTitleGroup: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  backButton: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, height: 36, justifyContent: 'center', width: 36 },
+  pageTitle: { color: colors.text, fontSize: 29, fontWeight: '900', letterSpacing: -0.8, marginTop: 5 },
+  roundButton: { alignItems: 'center', backgroundColor: colors.accent, borderRadius: 20, height: 40, justifyContent: 'center', width: 40 },
+  homeHubContent: { flexGrow: 1, justifyContent: 'center', padding: 22 },
+  homeHubInner: { alignSelf: 'center', maxWidth: 540, width: '100%' },
+  homeMark: { alignItems: 'center', backgroundColor: colors.accent, borderRadius: 24, height: 48, justifyContent: 'center', marginBottom: 20, width: 48 },
+  homeSubtitle: { color: colors.muted, fontSize: 15, marginTop: 7 },
+  homeGrid: { gap: 10, marginTop: 28, width: '100%' },
+  homeDestinationPressable: { width: '100%' },
+  homeDestinationPressed: { opacity: 0.72 },
+  homeDestinationCard: { minHeight: 142, position: 'relative' },
+  homeDestinationIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 14, height: 44, justifyContent: 'center', marginBottom: 12, width: 44 },
+  homeDestinationTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  homeDestinationText: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 5, paddingRight: 18 },
+  homeDestinationArrow: { position: 'absolute', right: 14, top: 16 },
+  trainingSectionGrid: { gap: 10, marginTop: 8 },
+  categoryGrid: { marginTop: 18 },
+  trainingSectionPressable: { width: '100%' },
+  trainingSectionCard: { alignItems: 'center', flexDirection: 'row', gap: 13, minHeight: 116 },
+  trainingSectionCount: { color: colors.accent, fontSize: 12, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },
+  bodyText: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  formCard: { gap: 10, marginBottom: 12 },
+  formCardTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  formFields: { gap: 12 },
+  libraryIntro: { color: colors.muted, fontSize: 15, lineHeight: 22, marginBottom: 20, marginTop: 8 },
+  metadataRow: { alignItems: 'center', columnGap: 8, flexDirection: 'row', flexWrap: 'wrap', marginTop: 4, rowGap: 4 },
+  meta: { alignItems: 'center', flexDirection: 'row', gap: 4 },
+  metaText: { color: colors.muted, fontSize: 12, fontWeight: '600' },
+  metaAccent: { color: colors.accent },
+  cardList: { gap: 10 },
+  resultRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  resultIcon: { alignItems: 'center', backgroundColor: colors.successSoft, borderRadius: 15, height: 30, justifyContent: 'center', width: 30 },
+  cardTitle: { color: colors.text, fontSize: 15, fontWeight: '800' },
+  resultDate: { color: colors.muted, fontSize: 12, marginTop: 4 },
+  resultMetric: { color: colors.accent, fontSize: 18, fontWeight: '900' },
+  safetyNote: { alignItems: 'flex-start', flexDirection: 'row', gap: 10, marginHorizontal: 4, marginTop: 32 },
+  safetyCompact: { marginBottom: 14 },
+  safetyText: { color: colors.muted, flex: 1, fontSize: 12, lineHeight: 19 },
+  filterRow: { gap: 8, paddingRight: 20 },
+  filterGap: { marginTop: 18 },
+  filterLabel: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 1.1, marginBottom: 8, marginTop: 18, textTransform: 'uppercase' },
+  searchWrap: { marginTop: 14 },
+  groupHeader: { color: colors.text, fontSize: 13, fontWeight: '900', letterSpacing: 0.8, marginBottom: 10, marginTop: 22, textTransform: 'uppercase' },
+  resultCount: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 12, marginTop: 18, textTransform: 'uppercase' },
+  drillCard: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  drillIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 14, height: 46, justifyContent: 'center', width: 46 },
+  classifierIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 14, height: 46, justifyContent: 'center', width: 58 },
+  classifierStage: { color: colors.accent, fontSize: 12, fontWeight: '900' },
+  inlineTitleRow: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  historySummary: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 14, borderWidth: 1, flexDirection: 'row', justifyContent: 'space-around', marginTop: 24, paddingVertical: 18 },
+  summaryValue: { color: colors.text, fontSize: 22, fontWeight: '900', textAlign: 'center' },
+  summaryLabel: { color: colors.muted, fontSize: 12, marginTop: 2, textAlign: 'center' },
+  summaryDivider: { backgroundColor: colors.border, height: 32, width: 1 },
+  resultTopRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  resultDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 14 },
+  zoneSummary: { color: colors.accent, fontSize: 12, fontWeight: '800' },
+  historyNotes: { borderTopColor: colors.border, borderTopWidth: 1, color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 14, paddingTop: 12 },
+  targetThumb: { borderRadius: 8, height: 120, marginTop: 12, width: '100%' },
+  resultActions: { alignItems: 'flex-end', marginTop: 10 },
+  resultDelete: { alignItems: 'center', borderColor: colors.border, borderRadius: 999, borderWidth: 1, flexDirection: 'row', gap: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  resultDeleteText: { color: colors.danger, fontSize: 13, fontWeight: '700' },
+  emptyCard: { alignItems: 'center', padding: 24 },
+  emptyIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 24, height: 48, justifyContent: 'center', marginBottom: 14, width: 48 },
+  emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  emptyText: { color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 18, marginTop: 7, textAlign: 'center' },
+  tabBar: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', paddingBottom: Platform.OS === 'android' ? 8 : 4, paddingTop: 10 },
+  tabItem: { alignItems: 'center', flex: 1, gap: 3 },
+  tabLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  tabLabelActive: { color: colors.accent },
+  previewRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 10, justifyContent: 'center' },
+  previewImage: { backgroundColor: colors.white, borderColor: colors.border, borderRadius: 6, borderWidth: 1 },
+  resourceAction: { gap: 9, marginTop: 12 },
+  sourceText: { color: colors.muted, fontSize: 12, textAlign: 'center' },
+  // centred and small like the credit under file buttons (app review S9, user 2026-12-12: "Yes")
+  detailSourceText: { color: colors.muted, fontSize: 12, textAlign: 'center', marginTop: 12 },
+  resourceCard: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  fileIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 14, height: 42, justifyContent: 'center', width: 48 },
+  fileType: { color: colors.accent, fontSize: 12, fontWeight: '900' },
+  resourcePublisher: { color: colors.muted, fontSize: 12, marginTop: 5 },
+  modalPage: { backgroundColor: colors.background, flex: 1 },
+  modalContent: { paddingBottom: 36, paddingHorizontal: 20, paddingTop: 18 },
+  modalHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 22 },
+  detailPills: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' },
+  closeButton: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
+  modalTitle: { color: colors.text, fontSize: 22, fontWeight: '900', marginTop: 3 },
+  modalHeaderText: { flex: 1, paddingRight: 12 },
+  detailTitle: { color: colors.text, fontSize: 29, fontWeight: '900', letterSpacing: -1 },
+  detailDescription: { color: colors.muted, fontSize: 15, lineHeight: 22, marginTop: 9 },
+  courseText: { color: colors.text, fontSize: 15, lineHeight: 23 },
+  classifierInfo: { marginTop: 18 },
+  suggestionList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, marginTop: -4, overflow: 'hidden' },
+  suggestionRow: { alignItems: 'center', flexDirection: 'row', gap: 10, minHeight: 46, paddingHorizontal: 14, paddingVertical: 10 },
+  suggestionDivider: { borderTopColor: colors.border, borderTopWidth: 1 },
+  suggestionPressed: { backgroundColor: colors.surface },
+  suggestionStage: { color: colors.accent, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '900', width: 44 },
+  suggestionName: { color: colors.text, flex: 1, fontSize: 15, fontWeight: '700' },
+  suggestionEmpty: { color: colors.muted, fontSize: 15, padding: 14 },
+  classifierDetailRow: { borderBottomColor: colors.border, borderBottomWidth: 1, gap: 5, paddingVertical: 11 },
+  classifierDetailLabel: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
+  classifierDetailValue: { color: colors.text, fontSize: 15, fontWeight: '800' },
+  classifierSetupNote: { color: colors.muted, fontSize: 12, lineHeight: 18, paddingTop: 12 },
+  stringCombinedCard: { alignItems: 'stretch', flexDirection: 'row', gap: 10, marginBottom: 8 },
+  trainCard: { gap: 14, marginBottom: 8 },
+  nextCard: { borderColor: colors.accent, borderWidth: 2 },
+  unitTitleRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  enteredTag: { color: colors.success, fontSize: 12, fontWeight: '900' },
+  nextTag: { backgroundColor: colors.accent, borderRadius: 8, color: colors.background, fontSize: 12, fontWeight: '900', overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2, textTransform: 'uppercase' },
+  runsNote: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  trainCardRow: { alignItems: 'stretch', flexDirection: 'row', gap: 10 },
+  procedureCard: { gap: 14 },
+  procedureString: { alignItems: 'stretch', flexDirection: 'row', gap: 10 },
+  procedureDivider: { borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 14 },
+  scoringCardGap: { marginBottom: 10, marginTop: 10 },
+  scoringDropdown: { marginTop: 28 },
+  stringCourseContent: { flex: 1, gap: 7 },
+  stringTitle: { color: colors.accent, fontSize: 15, fontWeight: '900' },
+  emptyInline: { color: colors.muted, fontSize: 13, textAlign: 'center' },
+  stickyAction: { backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: 1, padding: 14 },
+  formRow: { flexDirection: 'row', gap: 12 },
+  zoneGrid: { flexDirection: 'row', gap: 8 },
+  scorePreview: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 13 },
+  previewLabel: { color: colors.muted, fontSize: 12, textAlign: 'center', textTransform: 'uppercase' },
+  previewValue: { color: colors.accent, fontSize: 18, fontWeight: '900', marginTop: 3, textAlign: 'center' },
+  drillStandardText: { color: colors.text, fontSize: 13, fontWeight: '700', marginTop: 5, maxWidth: 170, textAlign: 'center' },
+  drillPass: { color: colors.success },
+  drillFormHint: { color: colors.muted, fontSize: 12 },
+  drillFail: { color: colors.danger },
+  roundWarning: { color: colors.danger, fontSize: 12, marginBottom: 14, textAlign: 'center' },
+  formSubmit: { marginTop: 22 },
+  choiceLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 8 },
+  choiceWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
+});

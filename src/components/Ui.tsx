@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   sheetHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 18 },
   sheetEyebrow: { color: colors.accent, fontSize: 12, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
   sheetTitle: { color: colors.text, fontSize: 22, fontWeight: '900', marginTop: 3 },
-  sheetClose: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
+  sheetClose: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 22, height: 44, justifyContent: 'center', width: 44 },
   eyebrow: {
     color: colors.accent,
     fontSize: 12,
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   fieldMultiline: { minHeight: 92, textAlignVertical: 'top' },
   smallFieldWrap: { gap: 5 },
   smallFieldLabel: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
-  smallField: { borderRadius: 8, fontSize: 15, minHeight: 42, paddingHorizontal: 11, paddingVertical: 8 },
+  smallField: { borderRadius: 8, fontSize: 15, minHeight: 44, paddingHorizontal: 11, paddingVertical: 8 },
   dropdownBox: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
   dropdownValue: { color: colors.text, flexShrink: 1, fontSize: 15 },
   dropdownList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 8, borderWidth: 1, overflow: 'hidden' },
@@ -262,6 +262,6 @@ const styles = StyleSheet.create({
   // the scorecards' size (FiftyRoundWorksheet's WorksheetField)
   dropdownCompact: { gap: 5 },
   compactLabel: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
-  compactBox: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 8, borderWidth: 1, minHeight: 42, paddingHorizontal: 11, paddingVertical: 8 },
+  compactBox: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 8, borderWidth: 1, minHeight: 44, paddingHorizontal: 11, paddingVertical: 8 },
   compactValue: { fontSize: 15 },
 });
