@@ -21,11 +21,11 @@ Scoring: FORMAT
 • 24 rounds · 120 points
 • 2 USPSA targets, one per string (T1 for String 1, T2 for String 2); best 6 hits on each target's body and best 6 on its head box
 
-PERFORMANCE STANDARD
+STANDARD
 • Pass: 6.0 hit factor or higher
-• Any miss is an automatic failure
+• One miss fails the standard
 
-PROCEDURAL PENALTIES
+PENALTIES
 • Failure to perform a mandatory reload: penalty per shot
 • Incorrect engagement order: penalty per shot
 • Make-up shots: penalty per extra shot and extra hit
@@ -45,8 +45,8 @@ PROCEDURAL PENALTIES
 3. Perform a slide-lock (pistol) or bolt-lock (rifle) reload.
 4. Fire 3 rounds into the circle.
 
-Scoring: TIME
-• Timed run; record your time and any misses
+Scoring: FORMAT
+• Time: raw time; record any misses
 
 DISTANCE
 • Pistol: 3, 5 or 7 meters
@@ -147,7 +147,10 @@ PAR TIMES
 4. Fire 2 rounds into the other 2-inch square using the strong hand only.
 5. Reload and fire 5 rounds into the remaining large rectangle.
 
-Scoring: PERFORMANCE STANDARDS
+Scoring: FORMAT
+• Time: raw time
+
+STANDARD
 • Expert: under 11.5 seconds
 • Advanced: 11.5–14.5 seconds
 • Novice: 14.5–17.5 seconds
@@ -255,7 +258,10 @@ String 1:
 5. Fire 2 rounds into the right head-zone target.
 6. Fire 2 rounds into the left head-zone target.
 
-Scoring: STANDARD
+Scoring: FORMAT
+• Time: raw time
+
+STANDARD
 • Finish in less than 7 seconds`,
     distanceYards: 7, rounds: 14, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'manzano-seven', extraResourceIds: ['manzano-a-zone'], timeStandards: [{ label: 'Standard', seconds: 7, under: true }], source: 'Manzano Tactical',
     loadout: [{
@@ -295,7 +301,8 @@ String 6:
 2. On the signal, fire 1 round (Rifle Demi God: into the head box).
 
 Scoring: FORMAT
-• Pass/Fail: every string must be within its par time; 1 miss = fail
+• Pass/Fail: every string must be within its par time
+• One miss fails the string
 
 PAR TIMES, STRINGS 1 TO 6 (SECONDS)
 • Handgun: 1.5, 2.5, 5, 7, 7, 2.5
@@ -321,7 +328,10 @@ PAR TIMES, STRINGS 1 TO 6 (SECONDS)
 3. Perform a speed reload.
 4. Fire 10 more rounds into the circle.
 
-Scoring: STANDARDS
+Scoring: FORMAT
+• Time: raw time
+
+STANDARD
 • From concealment: 6.00 seconds
 • From an OWB holster: 5.50 seconds`,
     distanceYards: 10, rounds: 15, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'mongolian', timeStandards: [{ label: 'From concealment', seconds: 6 }, { label: 'From OWB', seconds: 5.5 }], source: 'Monsoon Tactical',
@@ -353,7 +363,8 @@ String 5:
 2. On the signal, draw and fire 1 round into the body (A4).
 
 Scoring: FORMAT
-• Pass/Fail: every string must be within its par time; 1 miss = fail
+• Pass/Fail: every string must be within its par time
+• One miss fails the string
 
 PAR TIMES (TIER 1)
 • String 1: 1.0 seconds
@@ -419,7 +430,8 @@ String 8:
 2. On the signal, draw and fire 5 rounds into the A4.
 
 Scoring: FORMAT
-• Pass/Fail: every string must be within its par time; 1 miss = fail
+• Pass/Fail: every string must be within its par time
+• One miss fails the string
 • Second chance: a failed string may be shot once more
 
 PAR TIMES
@@ -454,7 +466,10 @@ PAR TIMES
 5. Fire 1 round into each of the two remaining P1T logos.
 MOVEMENT LIMIT: Do not engage any shape closer than 3 yards. Once you reach 3 yards, stop moving and finish the course from a static position.
 
-    Scoring: PERFORMANCE STANDARDS
+Scoring: FORMAT
+• Time: raw time
+
+STANDARD
 • Expert: 8 seconds and under
 • Pass: 11.5 seconds and under`,
     distanceYards: 7, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 'p1t-cold-final', timeLevels: [{ label: 'Expert', atMost: 8 }, { label: 'Pass', atMost: 11.5 }, { label: 'Not passed' }], source: 'P1T',
@@ -469,7 +484,10 @@ MOVEMENT LIMIT: Do not engage any shape closer than 3 yards. Once you reach 3 ya
 3. Fire 2 rounds into the bottom-left Howitzer logo and 2 rounds into the bottom-right Howitzer logo.
 4. Move forward while firing 1 round into the top-left P1T logo and 1 round into the top-right P1T logo.
 
-Scoring: PERFORMANCE STANDARDS
+Scoring: FORMAT
+• Time: raw time
+
+STANDARD
 • Expert: 8 seconds and under
 • Pass: 11.5 seconds and under`,
     distanceYards: 3, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 'p1t-cold-v2', timeLevels: [{ label: 'Expert', atMost: 8 }, { label: 'Pass', atMost: 11.5 }, { label: 'Not passed' }], source: 'P1T',
@@ -580,7 +598,10 @@ COURSE RULES
 3. While moving toward the 3-yard line, perform a slide-lock reload and fire 6 rounds into the T1C logo area before reaching the line.
 4. At the 3-yard line, fire 1 round into the left-hand-only triangle using the left hand and 1 round into the right-hand-only triangle using the right hand.
 
-Scoring: PERFORMANCE STANDARD
+Scoring: FORMAT
+• Time: raw time
+
+STANDARD
 • Expert: 10 seconds or less`,
     distanceYards: 10, rounds: 10, scoring: 'Time', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 't1c-cold-start', timeLevels: [{ label: 'Expert', atMost: 10 }, { label: 'Below expert' }], source: 'Tier 1 Concealed',
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 8 }] }],
@@ -596,7 +617,10 @@ Scoring: PERFORMANCE STANDARD
 5. Fire 3 rounds into the lower-left 3-inch circle.
 6. Fire 1 round into the lower-right 1-inch circle.
 
-Scoring: STANDARD
+Scoring: FORMAT
+• Time: raw time
+
+STANDARD
 • 7 seconds, with every shot inside its circle
 • A shot breaking the line counts as in`,
     distanceYards: 7, rounds: 7, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 't1c-three-sevens', timeStandards: [{ label: 'Standard', seconds: 7 }], source: 'Tier 1 Concealed',
@@ -609,11 +633,13 @@ Scoring: STANDARD
 1. Start at 7 yards with the handgun holstered.
 2. On the signal, draw and fire 10 rounds into each circle, in any order, reloading as each magazine runs dry.
 
-Scoring: LEVELS (final time = raw time + 0.50 seconds for each miss)
+Scoring: FORMAT
+• Time: raw time plus 0.50 seconds for each miss
+
+STANDARD
 • Level 3: under 13.00 seconds
 • Level 2: 13.00 to 29.99 seconds
-• Level 1: 30 seconds or more
-• Lucas's time: 14.72 (13.72 + 1)`,
+• Level 1: 30 seconds or more`,
     distanceYards: 7, rounds: 30, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'trex-triple-ten', missPenaltySeconds: 0.5, timeLevels: [{ label: 'Level 3', under: 13 }, { label: 'Level 2', under: 30 }, { label: 'Level 1' }], source: 'T.REX ARMS',
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 10 }, { label: 'Magazine 3', rounds: 10 }] }],
   },
@@ -644,10 +670,10 @@ String 6 - 7 meters:
 1. Start standing with a magazine inserted, bolt locked, rifle on fire, and sights aimed at the target.
 2. On the signal, change magazines and fire 3 rifle rounds per target.
 
-Scoring: TARGET TOTALS
-• Each target receives 18 rifle and 6 pistol rounds.
+Scoring: FORMAT
+• Points: each target receives 18 rifle and 6 pistol rounds
 
-ASSESSMENT STANDARD
+STANDARD
 • Maximum score = 240 points
 • Passing score = 85% or 204 points
 • Any round fired after a string's par time counts as a miss.`,

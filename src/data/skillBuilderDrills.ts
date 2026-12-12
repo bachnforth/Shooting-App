@@ -345,7 +345,7 @@ const miniStageCatalog: Drill[] = [
 3. Reload.
 4. Fire 2 more rounds at each target.
 
-Scoring: HIT FACTOR
+Scoring: FORMAT
 • Hit factor: total points divided by raw time`,
     distanceYards: 25, rounds: 12, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', source,
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
@@ -358,7 +358,7 @@ Scoring: HIT FACTOR
 2. On the signal, draw and fire 6 rounds at the 5-yard target.
 3. Fire 2 rounds at the 12-yard target.
 
-Scoring: HIT FACTOR
+Scoring: FORMAT
 • Hit factor: total points divided by raw time`,
     distanceYards: 12, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', source,
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],
@@ -371,7 +371,7 @@ Scoring: HIT FACTOR
 2. On the signal, draw and fire 2 rounds at each target, in any order you choose.
 3. Shoot target 1 from position 1, targets 2 and 3 from position 2, and target 4 from position 3.
 
-Scoring: HIT FACTOR
+Scoring: FORMAT
 • Hit factor: total points divided by raw time`,
     distanceYards: 7, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Drill', source,
     loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: 8 }] }],

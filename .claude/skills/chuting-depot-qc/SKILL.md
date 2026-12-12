@@ -183,5 +183,9 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   plain drawing of its idea (Candle: a candle). Ask the user for a screenshot rather than guess a logo from search results
   (app review S14, user 2026-12-12).
 - A list row's distance is the nearest to the farthest the entry is shot from, in the source's own unit ("3–25 m"), never a
+- Every Scoring card reads FORMAT first (one bullet on how the run is scored, e.g. "Time: raw time"), then STANDARD (levels or the
+  pass mark), then PENALTIES where the source has them; source-specific blocks (PAR TIMES, DAY/NIGHT STANDARDS, TIERS) keep their
+  names. A miss rule reads "One miss fails the string" or "One miss fails the standard". No one person's runs on a card. Reword for
+  uniformity only: never the drill's intent or how it is scored (app review S15, user 2026-12-12).
   conversion and never "Variable distance" when the strings say the distances (app review S14).
 - Before publishing the live copy, read its current index.html (another session may have published): keep what it holds and change only the bundle name.
