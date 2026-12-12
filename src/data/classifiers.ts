@@ -123,8 +123,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: standing erect in Box A facing downrange, arms hanging naturally at sides; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'T1 and T4 are 4 feet high at the shoulders; T2 and T3 are 5 feet high at the shoulders. T1 and T4 are angled at 45 degrees from the centerline. The no-shoots on T1 and T4 overlay the targets\' C-zone scoring lines, with their bottoms level with the targets\' bottoms.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Magazine 2', rounds: 5 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Magazine 2', rounds: 5 }] },
     ],
   },
   '03-18': {
@@ -139,8 +139,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: standing naturally behind the fault line for the string, facing downrange, hands relaxed at sides; gun loaded and holstered.\n\nPCC: standing behind the fault line for the string, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'All targets are 5 feet high at the shoulders.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
     ],
   },
   '03-08': {
@@ -153,7 +153,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1 through T7 with only one round per target. Perform a mandatory reload, then engage T1 through T7 with only one round per target.',
     startPosition: 'Handgun: standing in Box A facing the targets, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'All targets are 5 feet high at the shoulders. The no-shoot between T2 and T3 has its perforations over the C-zone perforations of T2 and T3, and the one between T5 and T6 over those of T5 and T6. The no-shoots between T3 and T4 and between T4 and T5 have their perforations over the A-zone perforations of T4 and the C-zone perforations of T3 and T5.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 7 }, { label: 'Reload', rounds: 7 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 7 }, { label: 'Magazine 2', rounds: 7 }] }],
   },
   '03-07': {
     description: 'USPSA classifier 03-07. A 20-round, 100-point Virginia Count stage fired from a box at four USPSA targets, two of them with diagonal hard covers, in three strings that include mandatory reloads, strong hand only and weak hand only.',
@@ -166,8 +166,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: standing in Box A facing downrange, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'T1 and T2 are 4 1/2 feet high at the shoulders; T3 and T4 are 4 feet high at the shoulders.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload', rounds: 4 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload', rounds: 4 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Magazine 2', rounds: 4 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Magazine 2', rounds: 4 }] },
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
@@ -181,7 +181,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, turn, then draw and, from Box A only, engage T1 through T6 with only one round per target. Perform a mandatory reload, then engage T1 through T6 with only one round per target (PCC: no turn).',
     startPosition: 'Handgun: standing in Box A facing uprange, toes of both feet against the back edge of the box, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, heels of both feet against the back edge of the box, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'T1, T3, T4 and T6 are 5 feet high at the shoulders. T2 and T5 are set so the top of the head A zone is level with the shoulders of T1 and T6. The hard covers on T3 and T4 reach up to the bottom perforation of the lower A zone.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
   '99-11': {
     description: 'USPSA classifier 99-11. A 12-round, 60-point Virginia Count stage started facing uprange in a box: turn, draw and engage three USPSA targets, with a mandatory reload.',
@@ -193,7 +193,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, turn, then draw and, from Box A only, engage T1 through T3 with only two rounds per target. Perform a mandatory reload, then engage T1 through T3 with only two rounds per target (PCC: no turn).',
     startPosition: 'Handgun: standing in Box A facing uprange, toes of both feet against the back edge of the box, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'All targets are 5 feet high at the shoulders.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
   '99-12': {
     description: 'USPSA classifier 99-12. A 12-round, 60-point Comstock stage fired from a box behind a barricade at two groups of three USPSA targets, a no-shoot between each pair and one more in front of the barricade, with a mandatory reload.',
@@ -204,7 +204,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, from Box A only, engage the targets on one side of the barricade, perform a mandatory reload, then engage the targets on the other side. Engage T1 through T3 only from the left side of the barricade and T4 through T6 only from the right side.',
     startPosition: 'Handgun: standing in Box A, index finger and thumb of each hand touching, hands flat on the barricade at eye level; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle touching the mark, loaded carbine held in both hands with safety on.',
     setupNotes: 'All targets are 5 feet high at the shoulders.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
   '99-13': {
     description: 'USPSA classifier 99-13. A 24-round, 120-point Virginia Count stage fired from a box at three USPSA targets, two of them beside a no-shoot, in two strings that include mandatory reloads, strong hand only and weak hand only.',
@@ -218,8 +218,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: standing in Box A, reaching overhead as if for a box, arms fully extended overhead, elbows locked; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'All targets are 5 feet high at the shoulders.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
     ],
   },
   '99-19': {
@@ -233,7 +233,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1 through T4 with only one round per target around one side of the barricade. Perform a mandatory reload, then engage T1 through T4 with only one round per target through Port B. Perform a mandatory reload, then engage T1 through T4 with only one round per target around the other side of the barricade.',
     startPosition: 'Handgun: standing in Box A facing downrange, palms of both hands flat against the respective sides of the barricade; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'All targets are 5 feet high at the shoulders.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload 1', rounds: 4 }, { label: 'Reload 2', rounds: 4 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Magazine 2', rounds: 4 }, { label: 'Magazine 3', rounds: 4 }] }],
   },
   '99-28': {
     description: 'USPSA classifier 99-28. A 12-round, 60-point Comstock stage fired from a box at three USPSA targets turned toward the box and six pepper poppers set around three no-shoots, with a mandatory reload.',
@@ -257,7 +257,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, from Box A only, engage PP1, PP2, T1 and T2 only from the left side of the barricade, and PP3, PP4, T3 and T4 only from the right side, performing a mandatory reload when changing sides.',
     startPosition: 'Handgun: standing in Box A facing the barricade, arms hanging relaxed at sides; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle touching the mark, loaded carbine held in both hands with safety on. The mark for the PCC muzzle is 3 feet above the ground, centered on the barricade.',
     setupNotes: 'All paper targets are 5 feet high at the shoulders.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
   '99-46': {
     description: 'USPSA classifier 99-46. A 24-round, 120-point Virginia Count stage fired from three boxes at three USPSA targets, in three strings that include a mandatory reload, strong hand only and weak hand only.',
@@ -271,7 +271,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: standing in the string\'s box (A, B or C) facing the targets, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in the string\'s box facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'All targets are 5 feet high at the shoulders.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
       { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 6 }] },
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 6 }] },
     ],
@@ -286,7 +286,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, from Box A only, engage T1, PP1 and P1 only from the left side of the barricade. Perform a mandatory reload, then engage T2, PP2 and P2 only through Port B. Perform a mandatory reload, then engage T3, PP3 and P3 only from the right side of the barricade.',
     startPosition: 'Handgun: standing in Box A facing the barricade, arms hanging relaxed at sides; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle touching the mark, loaded carbine held in both hands with safety on. The mark for the PCC muzzle is 3 feet above the ground, centered on the barricade.',
     setupNotes: 'All paper targets are 5 feet high at the shoulders. The plates are 2 feet above the ground on a standard plate stand. All targets are set square to the shooter.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload 1', rounds: 4 }, { label: 'Reload 2', rounds: 4 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Magazine 2', rounds: 4 }, { label: 'Magazine 3', rounds: 4 }] }],
   },
   '99-57': {
     description: 'USPSA classifier 99-57. A 12-round, 60-point Comstock stage fired from two boxes at four USPSA targets with hard cover and four pepper poppers: the paper from one box and the steel from the other.',
@@ -367,8 +367,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     setupNotes: 'All targets are 5 feet high at the top of the head.',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 6 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Reload', rounds: 3 }] },
-      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Reload', rounds: 3 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 3 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 3 }] },
     ],
   },
   '24-02': {
@@ -393,8 +393,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: inside the shooting area, wrists below the belt; gun loaded and holstered.\n\nPCC: inside the shooting area, loaded carbine with safety on, stock on belt, held with both hands.',
     setupNotes: 'All targets are 5 feet high at the top of the head. On T2 and T3 the no-shoot\'s top edge is 8 inches below the target\'s shoulders. T1 and T4 are turned to face the shooting area.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Reload', rounds: 4 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Reload', rounds: 4 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Magazine 2', rounds: 4 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Magazine 2', rounds: 4 }] },
     ],
   },
   '23-02': {
@@ -453,7 +453,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, from within the shooting area, engage any two targets with only four rounds each, perform a mandatory reload, then engage the remaining two targets with only four rounds each.',
     startPosition: 'Handgun: seated in the chair, completely outside the shooting area, hands on knees, toes touching the rear fault line. Gun loaded and lying flat on the table, not propped, muzzle generally downrange; all loading devices to be used are staged on the table.\n\nPCC: the same, with the loaded carbine lying flat on the table.',
     setupNotes: 'All targets are 5 feet high at the shoulders. On the centre stand the no-shoot\'s top is 2 inches below the top of T2\'s lower A-zone perforation, and T3\'s top is 2 inches below the no-shoot\'s shoulders.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (on the table)', rounds: 8 }, { label: 'Reload (from the table)', rounds: 8 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (on the table)', rounds: 8 }, { label: 'Magazine 2 (from the table)', rounds: 8 }] }],
   },
   '22-02': {
     description: 'USPSA classifier 22-02. An 18-round, 90-point Comstock stage from a long shooting area between walls: nine USPSA targets, three beside each front corner and three downrange beyond a narrow opening, three of them partly covered by upside-down no-shoots, finishing weak hand only.',
@@ -568,8 +568,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: standing inside the shooting area, heels on the rear fault line for string 1 and toes on the front fault line for string 2, wrists below the belt; gun loaded and holstered.\n\nPCC: the same positions, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
     setupNotes: 'All targets are 5 feet high at the top of the head.\n\nT1 and T6 stand level with the front fault line, inside leg 2 ft outside the side wall, turned to face the rear center of the shooting area.\n\nT2 and T5 stand 3 ft downrange of the front fault line, outer leg in line with the outer end of the front wall, turned to face the front center of the shooting area.\n\nT3 and T4 are 4 inches apart, centered on the centerline.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Reload', rounds: 6 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
     ],
   },
   '18-08': {
@@ -583,8 +583,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: standing inside the string\'s starting box (A for string 1, B for string 2), facing uprange, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing inside the string\'s starting box, holding the loaded carbine, stock on belt, muzzle pointing downrange, safety on.',
     setupNotes: 'All targets are 5 feet high at the top of the head. The hard cover on T2, T3, T6 and T7 is set to the low corner and the low shoulder. On T4 and T8 the no-shoot\'s left edge lines up with the left edge of the target\'s A zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1 (Box A)', rounds: 4 }, { label: 'Reload (Box B)', rounds: 4 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1 (Box B)', rounds: 4 }, { label: 'Reload (Box A)', rounds: 4 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1 (Box A)', rounds: 4 }, { label: 'Magazine 2 (Box B)', rounds: 4 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1 (Box B)', rounds: 4 }, { label: 'Magazine 2 (Box A)', rounds: 4 }] },
     ],
   },
   '18-07': {
@@ -607,7 +607,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, from within the box, engage T1, T2 and P1 through P4, or T3 through T6; perform a mandatory reload between the arrays, then engage the remaining targets. The arrays may be engaged in either order.',
     startPosition: 'Handgun: standing inside the box, wrists below the belt; gun loaded and holstered.\n\nPCC: standing inside the box, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
     setupNotes: 'All paper targets are 5 feet high at the top of the head. T1\'s and T2\'s hard cover is set to both edges of the A zone. On T4 and T5 the no-shoot\'s left edge lines up with the left edge of the target\'s A zone, and the no-shoot\'s top (not its scoring line) lines up with the bottom of the target\'s lettering.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (first array)', rounds: 8 }, { label: 'Reload (second array)', rounds: 8 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (first array)', rounds: 8 }, { label: 'Magazine 2 (second array)', rounds: 8 }] }],
   },
   '18-03': {
     classic: true,
@@ -621,8 +621,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: standing inside the string\'s starting box (A for string 1, B for string 2), facing downrange, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing inside the string\'s starting box, facing downrange, holding the loaded carbine, stock on belt, muzzle pointing downrange.',
     setupNotes: 'All targets are 5 feet high at the top.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1 (Box A)', rounds: 6 }, { label: 'Reload (Box B)', rounds: 6 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1 (Box B)', rounds: 6 }, { label: 'Reload (Box C)', rounds: 6 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1 (Box A)', rounds: 6 }, { label: 'Magazine 2 (Box B)', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1 (Box B)', rounds: 6 }, { label: 'Magazine 2 (Box C)', rounds: 6 }] },
     ],
   },
   '13-06': {
@@ -635,7 +635,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, draw and engage T1 through T5 with only one round each from within the shooting box, perform a mandatory reload, then engage T1 through T5 with only one round each from within the shooting box.',
     startPosition: 'Handgun: standing in the shooting box facing downrange, hands relaxed at sides; gun loaded and holstered.\n\nPCC: standing in the shooting box facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'T3\'s hard cover covers its whole body up to the bottom of the head, so only the head can score.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Magazine 2', rounds: 5 }] }],
   },
   '13-05': {
     description: 'USPSA classifier 13-05. A 16-round, 80-point Virginia Count stage started with an unloaded gun on a table: four USPSA targets clustered around a no-shoot, with a mandatory reload from the table.',
@@ -647,7 +647,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, from within the fault lines, engage T1 through T4 with only two rounds each, perform a mandatory reload, then engage T1 through T4 with only two rounds each. Every reload must use a magazine from the table; magazines from magazine pouches are not allowed.',
     startPosition: 'Handgun: standing outside the fault lines with toes touching the marks, facing downrange, wrists above the respective shoulders. Gun unloaded, flat and unpropped on the table, muzzle downrange, trigger guard centered on the mark; all magazines to be used on the stage on the table.\n\nPCC: the same, with the carbine unloaded on the table.',
     setupNotes: 'The no-shoot\'s edges touch the C-zone scoring lines of T1 and T3. The top of the no-shoot is 18 inches above the bottom edge of T2, with the no-shoot\'s non-scoring border covering T2\'s A-zone perforations. The top of T4 is 18 inches above the bottom edge of the no-shoot; mark it from the scoring side of the no-shoot to line it up. The table is standard height and can be any size.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (on the table)', rounds: 8 }, { label: 'Reload (from the table)', rounds: 8 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1 (on the table)', rounds: 8 }, { label: 'Magazine 2 (from the table)', rounds: 8 }] }],
   },
   '13-02': {
     description: 'USPSA classifier 13-02. An 8-round, 40-point Virginia Count stage fired from a box at four USPSA targets set one behind another down the middle of the bay, each with hard cover on both sides of its A zone.',
@@ -691,8 +691,8 @@ const seriesDetails: Record<string, SeriesDetail> = {
     startPosition: 'Handgun: standing in Box A, wrists above the respective shoulders; gun loaded and holstered.\n\nPCC: standing in Box A facing downrange, stock on belt, muzzle downrange, loaded carbine held in both hands with safety on.',
     setupNotes: 'T1 and T2 are 4 1/2 feet high at the top; T3 and T4 are 4 feet high at the top.',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload', rounds: 4 }] },
-      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Reload', rounds: 4 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Magazine 2', rounds: 4 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 4 }, { label: 'Magazine 2', rounds: 4 }] },
       { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 4 }] },
     ],
   },
@@ -755,7 +755,7 @@ const seriesDetails: Record<string, SeriesDetail> = {
     courseOfFire: 'String 1: On the audible start signal, from within Box A, engage T1 through T4 with only two rounds each, freestyle. Perform a mandatory reload, then engage T1 through T4 with only one round each, weak hand only.',
     startPosition: 'Handgun: standing inside Box A, wrists below the belt; gun loaded and holstered.\n\nPCC: standing inside Box A; carbine loaded with stock on belt.\n\nThe make-ready position is inside Box A.',
     setupNotes: 'All targets are 5 feet high at the shoulders. The hard covers line up with the lower A-zone perforation: on T1 and T3 they cover the left side, on T2 and T4 the right side. Stage footprint: 7 ft wide by 39 ft deep; suggested minimum bay 15 ft by 45 ft.',
-    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Reload', rounds: 4 }] }],
+    loadout: [{ title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 8 }, { label: 'Magazine 2', rounds: 4 }] }],
   },
   '25-08': {
     description: 'USPSA classifier 25-08. A 10-round, 50-point Comstock stage fired from inside a shooting area at five USPSA targets behind a long wall, with a hard cover on T1 and T3 and an upside-down T5 carrying a no-shoot.',
@@ -834,7 +834,7 @@ export const classifiers: Drill[] = rows.map(([stage, name, paper, steel, moveme
           title: 'String 2',
           magazines: [
             { label: 'Magazine 1', rounds: 6 },
-            { label: 'Reload', rounds: 6 },
+            { label: 'Magazine 2', rounds: 6 },
           ],
         },
       ],

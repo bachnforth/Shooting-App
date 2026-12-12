@@ -112,13 +112,13 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
 
 ## 3. Differences
 
-- [~] **S1. The second magazine has five names.**
+- [x] **S1. The second magazine has five names.** Done (user 2026-12-12: "Yes, fix it"); one magazine "Magazine", more "Magazine 1/2/3" per string, place words in brackets; v462.
   - "Magazine 1 / Reload" (26 strings, classifiers); "Magazine 1 / Magazine 2" (19: Standards, book drills, Drills);
     "In gun / Reload" (Candle, Norstar); "Inserted / Reload" (P1T Cold, T1C); "In gun / On belt" (Triple Ten); plus "Rifle mag /
     Pistol mag" on carbine entries.
   - Recommend "Magazine 1 / Magazine 2" (and "Rifle mag 1 / 2", "Pistol mag") everywhere, keeping only the brief's place words in
     brackets ("(on the table)"). Most common outside classifiers, and it needs no rules knowledge.
-- [ ] **S2. The scoring pages name the same things differently.**
+- [~] **S2. The scoring pages name the same things differently.**
   - Card title: "Scorecard" / "String scoring" (J3, Man Card) / "Stage scoring" (P1T).
   - Totals: "Totals" (drills) / "Stage totals" (classifiers) / "Standard totals" (IBX Pistol).
   - Count line: "11/11 scored hits" (one-string classifiers) / "8/8 shots" (multi-string classifiers, everything else).

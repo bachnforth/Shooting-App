@@ -85,7 +85,7 @@ COURSE RULES
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 5 }] },
       { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 5 }] },
-      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Reload', rounds: 5 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 5 }, { label: 'Magazine 2', rounds: 5 }] },
       { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 5 }] },
     ],
   },
@@ -261,7 +261,7 @@ Scoring: STANDARD
     loadout: [{
       title: 'Course loadout',
       note: '9 in the magazine plus 1 in the chamber; the reload holds at least 4.',
-      magazines: [{ label: 'In gun', rounds: 10 }, { label: 'Reload', rounds: 4 }],
+      magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 4 }],
     }],
   },
   {
@@ -371,11 +371,11 @@ COURSE RULES
 • Start every string with your hands in front of your body, fingers touching`,
     distanceYards: 0, rounds: 15, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'norstar-tier-one', extraResourceIds: ['cd-a6-a4-cards'], source: 'Norstar Kinetics',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'In gun', rounds: 15 }, { label: 'Spare', rounds: 'Empty' }] },
-      { title: 'String 2', magazines: [{ label: 'In gun', rounds: 14 }, { label: 'Spare', rounds: 'Empty' }] },
-      { title: 'String 3', magazines: [{ label: 'In gun', rounds: 1 }, { label: 'Reload', rounds: 10 }] },
-      { title: 'String 4', magazines: [{ label: 'In gun', rounds: 7 }] },
-      { title: 'String 5', magazines: [{ label: 'In gun', rounds: 1 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 15 }, { label: 'Magazine 2', rounds: 'Empty' }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine 1', rounds: 14 }, { label: 'Magazine 2', rounds: 'Empty' }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine 1', rounds: 1 }, { label: 'Magazine 2', rounds: 10 }] },
+      { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 7 }] },
+      { title: 'String 5', magazines: [{ label: 'Magazine', rounds: 1 }] },
     ],
   },
   {
@@ -433,14 +433,14 @@ PAR TIMES
 • String 8: 4.0 seconds`,
     distanceYards: 0, rounds: 32, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', resourceId: 'candle-challenge', source: 'Candle Ghostshooter',
     loadout: [
-      { title: 'String 1', magazines: [{ label: 'In gun', rounds: 3 }, { label: 'Reload', rounds: 3 }] },
-      { title: 'String 2', magazines: [{ label: 'In gun', rounds: 3 }] },
-      { title: 'String 3', magazines: [{ label: 'In gun', rounds: 6 }] },
-      { title: 'String 4', magazines: [{ label: 'In gun', rounds: 1 }] },
-      { title: 'String 5', magazines: [{ label: 'In gun', rounds: 2 }, { label: 'Reload', rounds: 2 }] },
-      { title: 'String 6', magazines: [{ label: 'In gun', rounds: 3 }, { label: 'Reload', rounds: 1 }] },
-      { title: 'String 7', magazines: [{ label: 'In gun', rounds: 3 }] },
-      { title: 'String 8', magazines: [{ label: 'In gun', rounds: 5 }] },
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 3 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 3 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'String 5', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 2 }] },
+      { title: 'String 6', magazines: [{ label: 'Magazine 1', rounds: 3 }, { label: 'Magazine 2', rounds: 1 }] },
+      { title: 'String 7', magazines: [{ label: 'Magazine', rounds: 3 }] },
+      { title: 'String 8', magazines: [{ label: 'Magazine', rounds: 5 }] },
     ],
   },
   {
@@ -458,7 +458,7 @@ MOVEMENT LIMIT: Do not engage any shape closer than 3 yards. Once you reach 3 ya
 • Expert: 8 seconds and under
 • Pass: 11.5 seconds and under`,
     distanceYards: 7, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 'p1t-cold-final', timeLevels: [{ label: 'Expert', atMost: 8 }, { label: 'Pass', atMost: 11.5 }, { label: 'Not passed' }], source: 'P1T',
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Inserted', rounds: 6 }, { label: 'Reload', rounds: 6 }] }],
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] }],
   },
   {
     id: 'imported-p1t-cold-v2', name: 'P1T Pistol Cold Standard V2', category: 'Movement',
@@ -473,7 +473,7 @@ Scoring: PERFORMANCE STANDARDS
 • Expert: 8 seconds and under
 • Pass: 11.5 seconds and under`,
     distanceYards: 3, rounds: 12, scoring: 'Time', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 'p1t-cold-v2', timeLevels: [{ label: 'Expert', atMost: 8 }, { label: 'Pass', atMost: 11.5 }, { label: 'Not passed' }], source: 'P1T',
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Inserted', rounds: 6 }, { label: 'Reload', rounds: 'Full' }] }],
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 'Full' }] }],
   },
   {
     id: 'imported-p1t-elite', name: 'P1T Elite Performance Standards', category: 'Draw',
@@ -583,7 +583,7 @@ COURSE RULES
 Scoring: PERFORMANCE STANDARD
 • Expert: 10 seconds or less`,
     distanceYards: 10, rounds: 10, scoring: 'Time', builtIn: true, collection: 'Drill', drillType: 'Cold Start', resourceId: 't1c-cold-start', timeLevels: [{ label: 'Expert', atMost: 10 }, { label: 'Below expert' }], source: 'Tier 1 Concealed',
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Inserted', rounds: 2 }, { label: 'Reload', rounds: 8 }] }],
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 2 }, { label: 'Magazine 2', rounds: 8 }] }],
   },
   {
     id: 'imported-three-sevens', name: 'Three Sevens', category: 'Reload',
@@ -615,7 +615,7 @@ Scoring: LEVELS (final time = raw time + 0.50 seconds for each miss)
 • Level 1: 30 seconds or more
 • Lucas's time: 14.72 (13.72 + 1)`,
     distanceYards: 7, rounds: 30, scoring: 'Time', builtIn: true, collection: 'Drill', resourceId: 'trex-triple-ten', missPenaltySeconds: 0.5, timeLevels: [{ label: 'Level 3', under: 13 }, { label: 'Level 2', under: 30 }, { label: 'Level 1' }], source: 'T.REX ARMS',
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'In gun', rounds: 10 }, { label: 'On belt', rounds: 10 }, { label: 'On belt', rounds: 10 }] }],
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 10 }, { label: 'Magazine 3', rounds: 10 }] }],
   },
   {
     id: 'imported-xa-cqb', name: 'Xray Alpha CQB Assessment', category: 'Movement',
@@ -646,7 +646,7 @@ ASSESSMENT STANDARD
       { title: 'String 3', magazines: [{ label: 'Rifle mag', rounds: 8, firearm: 'Rifle' }] },
       { title: 'String 4', magazines: [{ label: 'Rifle mag', rounds: 6, firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
       { title: 'String 5', magazines: [{ label: 'Rifle mag', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Pistol mag', rounds: 6 }] },
-      { title: 'String 6', magazines: [{ label: 'Inserted', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Rifle reload', rounds: 6, firearm: 'Rifle' }] },
+      { title: 'String 6', magazines: [{ label: 'Magazine', rounds: 'Empty', firearm: 'Rifle' }, { label: 'Rifle reload', rounds: 6, firearm: 'Rifle' }] },
     ],
   },
   {
