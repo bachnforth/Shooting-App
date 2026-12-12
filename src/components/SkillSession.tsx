@@ -342,9 +342,10 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
             </View>
           </Card>
           <Card style={styles.card}>
+            <Text style={styles.photoTitle}>Target photo</Text>
             <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
-            <Field label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What did you notice?" value={notes} />
           </Card>
+          <Field small label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What did you notice?" value={notes} />
         </View>
       </SheetPage>
     );
@@ -478,6 +479,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
 }
 
 const styles = StyleSheet.create({
+  photoTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
   wrap: { gap: 12 },
   card: { gap: 12 },
   trendCard: { gap: 10, marginTop: 12 },

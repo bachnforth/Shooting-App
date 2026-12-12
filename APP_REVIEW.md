@@ -127,12 +127,12 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
   - Misses box: "(hits outside the required zone)" / "(hits outside the C-zone)".
   - Save button: "Save result" / "Save standard" / "Save stage result" / "Save session (3 reps)".
   - Recommend: "Scorecard", "Totals", "shots", "Raw time (seconds)", "Save result" ("Save session" on Skills).
-- [~] **S3. Two looks for the same form.**
+- [x] **S3. Two looks for the same form.** Done (user 2026-12-12: "Yes, fix it"); Scorecard card, small capital labels, Target photo card; v464.
   - The time-and-misses form (printable drills, cold starts, BAER) uses large sentence-case labels; every scorecard uses small
     capital labels. Notes: "Notes (optional)" on Skills, "NOTES (OPTIONAL)" elsewhere. Photo: a "Target photo" card (hit-factor
     drills), two loose buttons (time drills, Skills), none (Standards, classifiers).
   - Recommend the scorecard look for all, and one "Target photo" card wherever a photo can be added.
-- [ ] **S4. Pass and fail have three words.** Results say "PASS" / "FAIL"; History and Your progress say "Pass" / "Needs
+- [~] **S4. Pass and fail have three words.** Results say "PASS" / "FAIL"; History and Your progress say "Pass" / "Needs
   work"; string cards say "PENDING". Recommend "Pass" / "Fail" in all three (or "Needs work" in all three; your call).
 - [ ] **S5. Units are written seven ways.**
   - Lists "15 yd"; text "yards"; T.REX titles "5m" (no space) beside "meters" in their descriptions.

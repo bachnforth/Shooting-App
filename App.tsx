@@ -1168,16 +1168,19 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
               <View style={styles.modalHeaderText}><Eyebrow>{drill.name}</Eyebrow><Text style={styles.modalTitle}>Score a run</Text></View>
               <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             </View>
+            {/* one Scorecard card, small capital labels and a Target photo card, as on the scorecards (app review S3, user 2026-12-12: "Yes, fix it") */}
+            <Card style={styles.formCard}>
+            <Text style={styles.formCardTitle}>Scorecard</Text>
             {isDrill ? (
               <>
                 {/* the same Distance drop-down as the scorecards, first, as the scorecards put their choices first (user, 2026-12-08) */}
                 {drill.distanceChoices && drill.distanceChoices.length > 1 && distance ? (
-                  <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={(option: string) => setDistanceIndex(Math.max(0, drill.distanceChoices!.indexOf(option)))} />
+                  <Dropdown compact label="Distance" value={distance} options={drill.distanceChoices} onChange={(option: string) => setDistanceIndex(Math.max(0, drill.distanceChoices!.indexOf(option)))} />
                 ) : null}
-                <Field keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
-                <Field keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
+                <Field small keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
+                <Field small keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
                 {drill.timeStandards && drill.timeStandards.length > 1 ? (
-                  <Dropdown label="Standard" value={standardLabel(drill.timeStandards[standardIndex]!)} options={drill.timeStandards.map(standardLabel)}
+                  <Dropdown compact label="Standard" value={standardLabel(drill.timeStandards[standardIndex]!)} options={drill.timeStandards.map(standardLabel)}
                     onChange={(option) => setStandardIndex(Math.max(0, drill.timeStandards!.findIndex((item) => standardLabel(item) === option)))} />
                 ) : null}
                 {standard ? (
@@ -1195,16 +1198,16 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
                 {drill.missPenaltySeconds ? <Text style={styles.drillFormHint}>Each miss adds {drill.missPenaltySeconds.toFixed(2)} seconds to the final time.</Text> : null}
               </>
             ) : null}
-            {!isDrill && timeRequired ? <Field keyboardType="decimal-pad" label="Time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
-            {!isDrill && pointsRequired ? <Field keyboardType="decimal-pad" label="Points" onChangeText={setPoints} placeholder="28" value={points} /> : null}
+            {!isDrill && timeRequired ? <Field small keyboardType="decimal-pad" label="Time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
+            {!isDrill && pointsRequired ? <Field small keyboardType="decimal-pad" label="Points" onChangeText={setPoints} placeholder="28" value={points} /> : null}
             {isDrill ? null : usesZones ? (
               <>
                 <Text style={styles.choiceLabel}>Scoring-zone hits</Text>
                 <View style={styles.zoneGrid}>
-                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="A" onChangeText={setAHits} value={aHits} /></View>
-                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="C" onChangeText={setCHits} placeholder="0" value={cHits} /></View>
-                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="D" onChangeText={setDHits} placeholder="0" value={dHits} /></View>
-                  <View style={styles.flexOne}><Field keyboardType="number-pad" label="M" onChangeText={setMisses} placeholder="0" value={misses} /></View>
+                  <View style={styles.flexOne}><Field small keyboardType="number-pad" label="A" onChangeText={setAHits} value={aHits} /></View>
+                  <View style={styles.flexOne}><Field small keyboardType="number-pad" label="C" onChangeText={setCHits} placeholder="0" value={cHits} /></View>
+                  <View style={styles.flexOne}><Field small keyboardType="number-pad" label="D" onChangeText={setDHits} placeholder="0" value={dHits} /></View>
+                  <View style={styles.flexOne}><Field small keyboardType="number-pad" label="M" onChangeText={setMisses} placeholder="0" value={misses} /></View>
                 </View>
                 <Card style={styles.scorePreview}>
                   <View><Text style={styles.previewLabel}>Points</Text><Text style={styles.previewValue}>{netPoints(previewSession)}</Text></View>
@@ -1215,15 +1218,21 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
               </>
             ) : (
               <View style={styles.formRow}>
-                <View style={styles.flexOne}><Field keyboardType="number-pad" label="Hits" onChangeText={setHits} value={hits} /></View>
-                <View style={styles.flexOne}><Field keyboardType="number-pad" label="Shots fired" onChangeText={setShots} value={shots} /></View>
+                <View style={styles.flexOne}><Field small keyboardType="number-pad" label="Hits" onChangeText={setHits} value={hits} /></View>
+                <View style={styles.flexOne}><Field small keyboardType="number-pad" label="Shots fired" onChangeText={setShots} value={shots} /></View>
               </View>
             )}
-            {isDrill ? null : <Field keyboardType="number-pad" label="Penalty points" onChangeText={setPenalties} placeholder="0" value={penalties} />}
-            <Field autoCapitalize="words" label="Firearm (optional)" onChangeText={setFirearm} placeholder="e.g. Glock 19" value={firearm} />
-            <Field label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What felt good? What should change next time?" value={notes} />
+            {isDrill ? null : <Field small keyboardType="number-pad" label="Penalty points" onChangeText={setPenalties} placeholder="0" value={penalties} />}
+            </Card>
             {/* the same photo buttons as the skill-builder scorecard: take one at the range or choose one; kept on the phone */}
-            <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
+            <Card style={styles.formCard}>
+              <Text style={styles.formCardTitle}>Target photo</Text>
+              <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
+            </Card>
+            <View style={styles.formFields}>
+              <Field small autoCapitalize="words" label="Firearm (optional)" onChangeText={setFirearm} placeholder="e.g. Glock 19" value={firearm} />
+              <Field small label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What felt good? What should change next time?" value={notes} />
+            </View>
             <View style={styles.formSubmit}>
               <PrimaryButton
                 disabled={!valid}
@@ -1596,6 +1605,9 @@ const styles = StyleSheet.create({
   trainingSectionCard: { alignItems: 'center', flexDirection: 'row', gap: 13, minHeight: 116 },
   trainingSectionCount: { color: colors.accent, fontSize: 11, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },
   bodyText: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  formCard: { gap: 10, marginBottom: 12 },
+  formCardTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  formFields: { gap: 12 },
   libraryIntro: { color: colors.muted, fontSize: 14, lineHeight: 21, marginBottom: 20, marginTop: 8 },
   metadataRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 4 },
   meta: { alignItems: 'center', flexDirection: 'row', gap: 4 },
@@ -1691,12 +1703,12 @@ const styles = StyleSheet.create({
   stickyAction: { backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: 1, padding: 14 },
   formRow: { flexDirection: 'row', gap: 12 },
   zoneGrid: { flexDirection: 'row', gap: 8 },
-  scorePreview: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 8, paddingVertical: 13 },
+  scorePreview: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 13 },
   previewLabel: { color: colors.muted, fontSize: 9, textAlign: 'center', textTransform: 'uppercase' },
   previewValue: { color: colors.accent, fontSize: 18, fontWeight: '900', marginTop: 3, textAlign: 'center' },
   drillStandardText: { color: colors.text, fontSize: 13, fontWeight: '700', marginTop: 5, maxWidth: 170, textAlign: 'center' },
   drillPass: { color: colors.success },
-  drillFormHint: { color: colors.muted, fontSize: 12, marginBottom: 14, marginTop: -6 },
+  drillFormHint: { color: colors.muted, fontSize: 12 },
   drillFail: { color: colors.danger },
   roundWarning: { color: colors.danger, fontSize: 11, marginBottom: 14, textAlign: 'center' },
   formSubmit: { marginTop: 22 },

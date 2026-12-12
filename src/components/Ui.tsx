@@ -153,16 +153,17 @@ export function Dropdown({ label, value, options, onChange, compact = false, sty
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+// small: the scorecard look (small capital labels, as on every scorecard; app review S3, user 2026-12-12)
+export function Field({ label, small = false, ...props }: TextInputProps & { label: string; small?: boolean }) {
   return (
-    <View style={styles.fieldWrap}>
-      <Text style={styles.fieldLabel}>{label}</Text>
+    <View style={small ? styles.smallFieldWrap : styles.fieldWrap}>
+      <Text style={small ? styles.smallFieldLabel : styles.fieldLabel}>{label}</Text>
       <TextInput
         placeholderTextColor={colors.muted}
         selectionColor={colors.accent}
         selectTextOnFocus={!props.multiline}
         onFocus={props.multiline ? undefined : selectAllOnWeb}
-        style={[styles.field, props.multiline && styles.fieldMultiline]}
+        style={[styles.field, small && styles.smallField, props.multiline && styles.fieldMultiline]}
         {...props}
       />
     </View>
@@ -248,6 +249,9 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   fieldMultiline: { minHeight: 92, textAlignVertical: 'top' },
+  smallFieldWrap: { gap: 5 },
+  smallFieldLabel: { color: colors.muted, fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
+  smallField: { borderRadius: 10, fontSize: 15, minHeight: 42, paddingHorizontal: 11, paddingVertical: 8 },
   dropdownBox: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
   dropdownValue: { color: colors.text, flexShrink: 1, fontSize: 16 },
   dropdownList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
