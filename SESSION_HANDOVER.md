@@ -1,6 +1,7 @@
-# Current state (2026-12-09): read this first
-- **Start from `QC_HANDOVER.md`** ("Paste this into the new chat" and "Where we stopped"). Branch `claude/chuting-depot-qc-approval-vohqm4`;
-  `main` matches it. Live review copy v443. 105 approved. The notes below are older history.
+# Current state (2026-12-12): read this first
+- **Next: the app-wide review. Start from `REVIEW_HANDOVER.md`** (its "Paste this into the new chat"). Everything else still open
+  is in `QC_HANDOVER.md` ("Where we stopped"). Branch `claude/chuting-depot-qc-approval-vohqm4`; `main` matches it. Live review
+  copy v452. 108 approved. The notes below are older history.
 
 # Earlier state (2026-11-30)
 - **Branch for review: `claude/sharp-darwin-z1gr2n`** holds all the work (2026-12-01): it merged `claude/beautiful-dijkstra-72qbhk`
