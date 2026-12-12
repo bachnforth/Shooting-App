@@ -416,7 +416,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'imported-xa-cqb': {
     asset: require('../../assets/ui/xray-alpha-cqb-setup-v2.png'),
-    aspectRatio: 1.5,
+    aspectRatio: 1.423, // file is 1496 x 1051 (app review R5, user 2026-12-12: "Yes, fix it")
     note: 'Two scorable IPSC targets with centered firing markers at 7, 10, 20, and 40 meters.',
   },
 };

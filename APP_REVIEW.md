@@ -81,12 +81,12 @@ missed. Ideas have no mockups yet: each mockup is made when its idea is shown.
     factor first, Distance second. BAER's form and the Skills set-up page put Distance first.
   - Rule: "Picked with the shared Distance drop-down, first on the form".
   - Fix: swap the two drop-downs on the shared hit-factor scorecard when a drill has distance choices.
-- [~] **R5. Xray Alpha CQB's drawing is cut off at top and bottom.**
+- [x] **R5. Xray Alpha CQB's drawing is cut off at top and bottom.** Done (user 2026-12-12: "Yes, fix it"); aspectRatio 1.423; v457.
   - `SetupDiagram.tsx` gives `aspectRatio: 1.5`; the file is 1496 x 1051 (1.42). The picture is drawn "cover", so about 5% of its
     height is cropped.
   - Rule: "After regenerating an image, recompute its aspectRatio".
   - Fix: `aspectRatio: 1.423`.
-- [ ] **R6. "Unable to open resource" never shows on the web or the home-screen app.**
+- [~] **R6. "Unable to open resource" never shows on the web or the home-screen app.**
   - `App.tsx:1449` uses the phone-only dialog (`Alert`), which shows nothing on the web, so a file that fails to open gives no
     message. Its text also says "Try sharing it from the resource library again", which is wrong when opened from an entry page.
   - Rule: one way to do a thing; `confirmThen` (`src/components/Ui.tsx`) already shows dialogs on the web.
