@@ -213,13 +213,10 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // to score, only "Assess how the sights move" and "Notice how the sights track differently as you adjust your hand pressure".
   'skill-sight-tracking': {
     note: { label: 'Grip and sights', placeholder: 'More support hand: the dot came straight back down.' },
-    unexplained: ['Pay attention to your hands, and notice how the sights move differently as you change your hand pressure.'],
-    faults: [
-      {
-        id: 'unseen', label: 'Did not see the sights move',
-        tryThis: ['Keep your eyes open. If you are not sure what you just saw, you did not see enough.', 'The gun tells a story as it moves in recoil; keep your eyes open to follow it.'],
-      },
-    ],
+    // the cue, then the correction (p. 131), shown under What to work on; the "Did not see the sights move" button was removed (user,
+    // 2026-12-12: "Get rid of the did not see sights button"), so its correction now sits here
+    unexplained: ['Pay attention to your hands, and notice how the sights move differently as you change your hand pressure.', 'Keep your eyes open. If you are not sure what you just saw, you did not see enough.'],
+    faults: [],
   },
   // pp. 85-86 (cues and corrections). "Pushed the gun" as on Practical Accuracy and Doubles.
   'skill-trigger-control-speed': {
