@@ -105,6 +105,12 @@ const FIT_SCREEN = `(function () {
   addEventListener('resize', fit);
   addEventListener('pageshow', fit);
   addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+  // The iPhone can change the page's size with no resize event (2026-12-10), and a pop-up page opened after that ran past the bottom
+  // of the screen (user, 2026-12-12: Skills rep page, "obstructed buttons on the bottoms of the page"). So check again whenever a
+  // pop-up page opens or closes (it is added to or removed from the body), when the app comes back to the front, and once a second.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) fit(); });
+  addEventListener('DOMContentLoaded', function () { new MutationObserver(fit).observe(document.body, { childList: true }); });
+  setInterval(fit, 1000);
 })();`;
 
 let html = readFileSync(join(out, 'index.html'), 'utf8');

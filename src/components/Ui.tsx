@@ -227,7 +227,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     justifyContent: 'center',
-    minHeight: 48,
+    // Same height as the main (filled) button, so a pair side by side lines up (user, 2026-12-12: Skills rep page, "the buttons are different sizes"; was 48).
+    minHeight: 52,
     paddingHorizontal: 18,
   },
   secondaryButtonText: { color: colors.text, fontSize: 15, fontWeight: '700' },
