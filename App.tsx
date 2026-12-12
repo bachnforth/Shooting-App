@@ -511,11 +511,15 @@ function DrillLibrary({
             return (
               <Pressable key={drill.id} onPress={() => onOpen(drill)}>
                 <Card style={styles.drillCard}>
-                  {drill.collection !== 'Assessment' ? (
+                  {drill.source && sourceLogos[drill.source] ? (
+                    <View style={styles.drillIcon}>
+                      <Image accessibilityLabel={`${drill.source} logo`} resizeMode="contain" source={sourceLogos[drill.source]} style={styles.sourceLogo} />
+                    </View>
+                  ) : (
                     <View style={styles.drillIcon}>
                       <Ionicons color={colors.accent} name={drillIcon(drill)} size={22} />
                     </View>
-                  ) : null}
+                  )}
                   <View style={styles.flexOne}>
                     <View style={styles.inlineTitleRow}>
                       <Text style={styles.cardTitle}>{drill.name}</Text>
@@ -1564,7 +1568,47 @@ function drillIcon(drill: Drill): keyof typeof Ionicons.glyphMap {
   return categoryIcon(drill.category);
 }
 
+// The list row's distance: the nearest to the farthest the entry is shot from, in the source's own unit ("3–25 m", "5–25 yd"), read
+// from the strings' titles ("String 6 - 10 to 20 meters"), their start steps ("1. Start at 5 meters.") or the Distance drop-down;
+// one distance shows alone, and a yard entry's own yardage counts as its farthest (app review S14).
+// A source's own mark on its list rows, in place of the category icon (app review S14): cut from the logos the user sent (P1T from
+// its own site; the Candle Challenge's cartoon patch is too detailed, so a plain candle) and redrawn in the accent gold on the usual
+// icon tile; 90 px, which is 3 px per point of the 30-point mark. Originals are in tools/source-logos.
+const sourceLogos: Record<string, number> = {
+  'T.REX ARMS': require('./assets/ui/source-logos/trex-arms.png'),
+  'Xray Alpha': require('./assets/ui/source-logos/xray-alpha.png'),
+  'P1T': require('./assets/ui/source-logos/p1t.png'),
+  'J3 Tactical': require('./assets/ui/source-logos/j3-tactical.png'),
+  'Atrium Performance': require('./assets/ui/source-logos/atrium-performance.png'),
+  'Bill Wilson': require('./assets/ui/source-logos/wilson-combat.png'),
+  'IBX Tactical': require('./assets/ui/source-logos/ibx-tactical.png'),
+  'Norstar Kinetics': require('./assets/ui/source-logos/norstar-kinetics.png'),
+  'Candle Ghostshooter': require('./assets/ui/source-logos/candle-ghostshooter.png'),
+  'Raven Wing': require('./assets/ui/source-logos/raven-wing.png'),
+  'Achilles Heel Tactical': require('./assets/ui/source-logos/achilles-heel-tactical.png'),
+  'Manzano Tactical': require('./assets/ui/source-logos/manzano-tactical.png'),
+  'Tier 1 Concealed': require('./assets/ui/source-logos/tier-1-concealed.png'),
+  'Monsoon Tactical': require('./assets/ui/source-logos/monsoon-tactical.png'),
+  'BAER Solutions': require('./assets/ui/source-logos/baer-solutions.png'),
+};
+
+function distanceSpan(drill: Drill) {
+  const found: Array<{ value: number; unit: 'yd' | 'm' }> = [];
+  const add = (value: string | undefined, unit: string | undefined) => found.push({ value: Number(value), unit: /^m/.test(unit ?? '') ? 'm' : 'yd' });
+  for (const m of drill.courseOfFire.matchAll(/^String \d+\s*-\s*(\d+)(?: to (\d+))? (yards|meters)\b/gm)) { add(m[1], m[3]); if (m[2]) add(m[2], m[3]); }
+  for (const m of drill.courseOfFire.matchAll(/^\d+\. Start (?:standing )?at (\d+) (yards|meters)\b/gm)) add(m[1], m[2]);
+  for (const choice of drill.distanceChoices ?? []) { const m = choice.match(/(\d+) (yd|m)\b/); if (m) add(m[1], m[2]); }
+  if (!found.length) return undefined;
+  const unit = found[0]!.unit; const values = found.filter((item) => item.unit === unit).map((item) => item.value);
+  // The entry's own yardage is its farthest target (Raven Wing starts at 5 yd, shoots out to 25); a metric entry's is converted, so skipped.
+  if (unit === 'yd' && drill.distanceYards) values.push(drill.distanceYards);
+  const low = Math.min(...values), high = Math.max(...values);
+  return low === high ? `${low} ${unit}` : `${low}–${high} ${unit}`;
+}
+
 function distanceLabel(drill: Drill) {
+  const span = distanceSpan(drill);
+  if (span) return span;
   if (drill.distanceYards) return `${drill.distanceYards} yd`;
   // a dry Skills drill is done at the range during training (Spot to Spot Transitions), not at home
   return drill.category === 'Dry Fire' && drill.collection !== 'Skill Builder' ? 'At home' : 'Variable distance';
@@ -1634,6 +1678,7 @@ const styles = StyleSheet.create({
   resultCount: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 12, marginTop: 18, textTransform: 'uppercase' },
   drillCard: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   drillIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 14, height: 46, justifyContent: 'center', width: 46 },
+  sourceLogo: { height: 30, width: 30 },
   classifierIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 14, height: 46, justifyContent: 'center', width: 58 },
   classifierStage: { color: colors.accent, fontSize: 12, fontWeight: '900' },
   inlineTitleRow: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
