@@ -114,6 +114,9 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
 - One scorecard for USPSA-style (A/C/D/M hit-factor) scoring everywhere (user, 2026-11-26): the classifier "Scorecard" card in `InlineFiftyRoundWorksheet` (self-filling A box, points line, same totals); division, power factor and HHF only for classifiers. A new hit-factor entry goes in `interactiveTrexAssessments` with a config in `configFor`; never build a separate scorecard.
 - Pass/fail par-time standards (`parTimeStandards` in `FiftyRoundWorksheet.tsx`) get a Misses box under each stage time (`countMisses: true`): a stage with any miss fails. Apply it to every standard with this type of scoring as it is reviewed (user, 2026-11-26; on for Raven Wing, J3, P1T, Norstar).
 - Scoring zones on a standard (a 3x5 card, a 4x4 box, A6 / A4 cards, and similar) are drawn at true size on the shared USPSA target art, never as loose cards on their own stand (user, 2026-11-26; J3, P1T, Norstar).
+- Small head zones (J3's 3x5 card, P1T's 4x4 box) are centred on the head measured on the drawing (head_center); the A6 on Norstar
+  and Candle stays on the fixed head height (row 17), which centres a card nearly as tall as the head better. Judge by eye, not by
+  one rule (app review S16, user 2026-12-12: "Yes, close it with no change").
 
 ## Live review copy (Artifact)
 Every time the live copy (artifact) is published, also merge the working branch into `main` and push `main` (user, 2026-12-05). The iPhone home-screen app (https://bachnforth.github.io/Shooting-App/) rebuilds from `main` on every push (`.github/workflows/deploy-phone-app.yml`), so this keeps it identical to the artifact. Fetch `main` first and merge it into the branch if other sessions moved it; check the Actions run went green.
