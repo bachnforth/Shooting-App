@@ -36,7 +36,8 @@ String 2 - Entry:
   {
     // Rebuilt as a session from pp. 115-116 (2026-12-06); Level 3 goal from p. 183
     id: 'skill-moving-targets', name: 'Moving Targets', category: 'Accuracy', skillArea: 'Vision',
-    description: 'Learn to shoot moving targets. For Master and Grandmaster, also learn to sequence them so you spend as little time as possible waiting on them.',
+    // class labels left out, as on Practical Accuracy and Doubles (house rule: class goals stay out of Skills descriptions); the sequencing goal is p. 183's
+    description: 'Learn to shoot moving targets, and to sequence them so you spend as little time as possible waiting on them.',
     courseOfFire: `String 1:
 1. On the signal, engage each target in your scenario.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
@@ -59,7 +60,8 @@ String 2 - Entry:
   {
     // New from pp. 81-83 (2026-12-06); the move-back sentence as on the other distance-choice Skills (app review S2, user 2026-12-12)
     id: 'skill-group-shooting', name: 'Group Shooting', category: 'Accuracy', skillArea: 'Accuracy',
-    description: 'Shoot A-zone hits with no time pressure. Goal: all A\'s at 25 yards; for Master and Grandmaster, also every hit on a small area, such as a USPSA head box. Start at 7 yards, and move back as you become proficient at closer ranges, out to 25 yards.',
+    // the book's class goals (all A's at 25 yards; a head box for Master and Grandmaster, pp. 81, 143) left out, as on Practical Accuracy and Doubles: the set-up page shows each distance's goal
+    description: 'Shoot A-zone hits with no time pressure. Start at 7 yards, and move back as you become proficient at closer ranges, out to 25 yards.',
     courseOfFire: `String 1:
 1. With no time limit, fire a group of 5 rounds at the target.`,
     distanceYards: 25, rounds: 5, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
@@ -70,7 +72,8 @@ String 2 - Entry:
   {
     // New from pp. 95-96 (2026-12-06); Trigger Control is our reading (its main mistake is pushing down as the trigger is pressed)
     id: 'skill-single-handed', name: 'Single-handed Shooting', category: 'Accuracy', skillArea: 'Trigger Control',
-    description: 'Make your shots with only one hand on the gun. Train both your strong (dominant) hand and your weak (non-dominant) hand. For Master and Grandmaster, shoot exactly at the pace of your sights (reactive shooting).',
+    // class label left out (house rule: class goals stay out of Skills descriptions); the reactive-shooting goal is p. 157's
+    description: 'Make your shots with only one hand on the gun. Train both your strong (dominant) hand and your weak (non-dominant) hand, and shoot exactly at the pace of your sights (reactive shooting).',
     courseOfFire: `String 1 - Strong hand:
 1. Start with the handgun holstered.
 2. On the signal, draw and engage the targets with your strong hand only.
@@ -265,14 +268,15 @@ String 2 - Return:
     courseOfFire: `String 1:
 1. Build a stage with several shooting positions and targets, and decide which targets you shoot from each position and in what order.
 2. On the signal, shoot the stage to the best of your ability, accurate and disciplined, without needing to think about the next step.
-3. For Master and Grandmaster: after each run, change the position or target order for the next run.`,
+3. After each run, change the position or target order for the next run.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your stage.' }],
   },
   {
     // Built as a draft session from pp. 97-99 (Level 2) and 159-164 (Level 3) (user, 2026-12-06: build everything there is enough information for)
     id: 'skill-target-transitions', name: 'Target Transitions', category: 'Speed', skillArea: 'Transitions',
-    description: 'Move the gun smoothly and precisely from one target to the next, and learn to change between reactive and predictive shooting. For Master and Grandmaster, also learn the best aiming scheme for each type of target and use it.',
+    // class label left out (house rule: class goals stay out of Skills descriptions); the aiming-scheme goal is p. 159's
+    description: 'Move the gun smoothly and precisely from one target to the next, learn to change between reactive and predictive shooting, and use the best aiming scheme for each type of target.',
     courseOfFire: `String 1:
 1. Set up targets of mixed distance and shot difficulty (steel plates or poppers are optional), a plain cross-section of what you expect at matches, and choose an order.
 2. On the signal, engage each target in that order.
