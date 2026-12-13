@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView
 
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent, majorDivisions, PowerFactor, powerFactorPoints } from '../classification';
 import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
-import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, saveClassifierHhf } from '../storage';
+import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, loadScorecardDrafts, saveClassifierHhf, saveScorecardDrafts, today } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
@@ -285,7 +285,36 @@ export const hasSkillScorecard = (drill: Drill) => Boolean(configFor(drill).skil
 
 // Entries typed on a scorecard are kept while you move between its pages (user, 2026-11-28: a "Score string N" page per string on
 // standards), until the run is saved. Kept in memory for the app session, keyed by entry and field.
-const drafts = new Map<string, unknown>();
+// Every scorecard's boxes and choices, by `<entry id>|<name>`. Kept on the phone as they change (first-time user review item 2), so a
+// reload or a locked phone does not lose a half-scored run; read back when the app starts (hydrateScorecardDrafts), dropped the next
+// day. A result being edited from History is not kept (editingDrill): after a reload it would come back as a new run.
+let editingDrill: string | undefined;
+const touched: Record<string, string> = {};
+let persistTimer: ReturnType<typeof setTimeout> | undefined;
+const persistDrafts = () => {
+  if (persistTimer) clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    const values: Record<string, unknown> = {};
+    drafts.forEach((value, key) => { if (!editingDrill || !key.startsWith(`${editingDrill}|`)) values[key] = value; });
+    const ids = new Set(Object.keys(values).map((key) => key.split('|')[0]!));
+    saveScorecardDrafts({ values, touched: Object.fromEntries(Object.entries(touched).filter(([id]) => ids.has(id))) });
+  }, 300);
+};
+class KeptMap extends Map<string, unknown> {
+  set(key: string, value: unknown) { super.set(key, value); touched[key.split('|')[0]!] = today(); persistDrafts(); return this; }
+  delete(key: string) { const had = super.delete(key); if (had) persistDrafts(); return had; }
+}
+const drafts = new KeptMap();
+export async function hydrateScorecardDrafts() {
+  const stored = await loadScorecardDrafts();
+  const day = today();
+  Object.entries(stored.values ?? {}).forEach(([key, value]) => {
+    const id = key.split('|')[0]!;
+    if (stored.touched?.[id] !== day) return;
+    Map.prototype.set.call(drafts, key, value);
+    touched[id] = day;
+  });
+}
 function useDraft<T>(key: string, init: () => T) {
   const [value, setValue] = useState<T>(() => (drafts.has(key) ? (drafts.get(key) as T) : init()));
   useEffect(() => { drafts.set(key, value); }, [key, value]);
@@ -315,10 +344,12 @@ export function userNotes(notes: string, labels: string[] = []) {
   return notes.split(' · ').filter((part) => part && !generatedNote(part) && !labels.includes(part)).join(' · ');
 }
 export function clearScorecard(drillId: string) {
+  if (editingDrill === drillId) editingDrill = undefined;
   [...drafts.keys()].filter((key) => key.startsWith(`${drillId}|`)).forEach((key) => drafts.delete(key));
 }
 export function prefillScorecard(drill: Drill, session: TrainingSession) {
   clearScorecard(drill.id);
+  editingDrill = drill.id;
   const set = (name: string, value: unknown) => drafts.set(`${drill.id}|${name}`, value);
   const rows = session.stageResults ?? [];
   const text = (value?: number) => (value ? String(value) : '');

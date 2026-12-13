@@ -22,11 +22,11 @@ import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, p
 import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
-import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
+import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
 import { isNoteDrill, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
-import { clearScorecard, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
+import { clearScorecard, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -161,7 +161,8 @@ export default function App() {
   const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
 
   useEffect(() => {
-    Promise.all([loadSessions(), loadCustomDrills(), loadPlans(), loadPlanRuns()]).then(([savedSessions, savedDrills, savedPlans, savedRuns]) => {
+    // work not yet saved comes back first (first-time user review item 2): half-scored runs and Skills sessions in progress
+    Promise.all([loadSessions(), loadCustomDrills(), loadPlans(), loadPlanRuns(), hydrateScorecardDrafts(), hydrateSkillDrafts()]).then(([savedSessions, savedDrills, savedPlans, savedRuns]) => {
       setSessions(savedSessions);
       setCustomDrills(savedDrills);
       setPlans(savedPlans);
@@ -1172,7 +1173,7 @@ function DrillDetail({
                   return trainable ? (
                     <Card key={`${string.title}-${index}`} style={styles.trainCard}>
                       <View style={styles.trainCardRow}>{content}</View>
-                      <PrimaryButton label="Start a session" onPress={() => setTraining(single ? '' : string.title)} />
+                      <PrimaryButton label={sessionButtonLabel(drill.id, single ? undefined : string.title)} onPress={() => setTraining(single ? '' : string.title)} />
                       {skillSaved === (single ? '' : string.title) ? <SavedNote /> : null}
                     </Card>
                   ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;
@@ -1180,7 +1181,7 @@ function DrillDetail({
               {/* only needed when the Results page was closed without saving a complete run */}
               {perString && stringCount > 1 && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
               {perString && stringCount > 1 && runSaved ? <SavedNote /> : null}
-              {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
+              {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 ? <PrimaryButton label={sessionButtonLabel(drill.id)} onPress={() => setTraining('')} /> : null}
               {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 && skillSaved === '' ? <SavedNote /> : null}
               {scoreButton}
             </>

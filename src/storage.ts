@@ -7,6 +7,10 @@ const CUSTOM_DRILL_KEY = '@shooting-progress/custom-drills-v1';
 const CLASSIFIER_HHF_KEY = '@shooting-progress/classifier-hhf-v1';
 const PLAN_KEY = '@shooting-progress/range-plans-v1';
 const PLAN_RUN_KEY = '@shooting-progress/plan-runs-v1';
+// work not yet saved, kept on the phone so a reload or a locked phone does not lose it (first-time user review item 2, user 2026-12-13:
+// "Yes, go ahead and build item 2 as you planned it"): the scorecards' boxes, and the reps of a Skills session in progress
+const SCORECARD_DRAFT_KEY = '@shooting-progress/scorecard-drafts-v1';
+const SKILL_DRAFT_KEY = '@shooting-progress/skill-drafts-v1';
 
 // powerFactor is remembered per division (e.g. Limited major, Carry Optics minor).
 export type ClassifierHhfStore = { division?: string; hhf: Record<string, string>; powerFactor?: Record<string, 'Major' | 'Minor'>; skillPowerFactor?: 'Major' | 'Minor'; shootingHand?: 'Right' | 'Left';
@@ -41,3 +45,11 @@ export const loadPlans = () => readJson<RangePlan[]>(PLAN_KEY, []);
 export const savePlans = (plans: RangePlan[]) => AsyncStorage.setItem(PLAN_KEY, JSON.stringify(plans)).catch(() => undefined);
 export const loadPlanRuns = () => readJson<PlanRun[]>(PLAN_RUN_KEY, []);
 export const savePlanRuns = (runs: PlanRun[]) => AsyncStorage.setItem(PLAN_RUN_KEY, JSON.stringify(runs)).catch(() => undefined);
+
+// a draft is kept until it is saved, or until the next day (today = the phone's date)
+export const today = () => new Date().toDateString();
+export type ScorecardDrafts = { values: Record<string, unknown>; touched: Record<string, string> };
+export const loadScorecardDrafts = () => readJson<ScorecardDrafts>(SCORECARD_DRAFT_KEY, { values: {}, touched: {} });
+export const saveScorecardDrafts = (drafts: ScorecardDrafts) => AsyncStorage.setItem(SCORECARD_DRAFT_KEY, JSON.stringify(drafts)).catch(() => undefined);
+export const loadSkillDrafts = <T,>() => readJson<Record<string, T>>(SKILL_DRAFT_KEY, {});
+export const saveSkillDrafts = <T,>(drafts: Record<string, T>) => AsyncStorage.setItem(SKILL_DRAFT_KEY, JSON.stringify(drafts)).catch(() => undefined);
