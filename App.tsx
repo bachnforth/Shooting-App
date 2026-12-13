@@ -1099,10 +1099,6 @@ function DrillDetail({
         <ScrollView contentContainerStyle={styles.modalContent} ref={scrollRef} showsVerticalScrollIndicator={false}>
           <View style={styles.modalHeader}>
             <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
-            <View style={styles.detailPills}>
-              <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
-              {drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill)}</Pill> : null}
-            </View>
           </View>
           {/* the info tiles were removed (user, 2026-11-27: every fact is on the page already); a classifier keeps its stage number here */}
           {/* during a range day: which run of the plan the next saved result counts as */}
@@ -1120,17 +1116,8 @@ function DrillDetail({
               ))}
             </View>
           ) : null}
-          {/* where the source sits (user, 2026-11-27/28): classifiers, standards, assessments and Skills drills just above Your progress;
-              drills (their printable target) under the description */}
-          {hasSetupDiagram(drill.id) ? (
-            <>
-              <SectionTitle title={setupDiagramTitle(drill.id)} />
-              <SetupDiagram drillId={drill.id} />
-            </>
-          ) : null}
           {isClassifier ? (
             <>
-              {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
               <SectionTitle title={pairedCourse ? 'Stage procedure & loadout' : 'Stage procedure'} />
               {/* Start position and course of fire share one tile; the scorecard follows below the Scoring card. */}
               <View>
@@ -1165,19 +1152,11 @@ function DrillDetail({
               </View>
               {perString && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
               {perString && runSaved ? <SavedNote /> : null}
-              <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
               {/* the scorecard and classification open from a button (user, 2026-11-28) */}
               {scoreButton}
             </>
           ) : pairedCourse ? (
             <>
-              {pairedCourse.outro ? (
-                <>
-                  {/* Scoring folds open like the classifiers' (user, 2026-11-28). Skills drills have no How to log card since the guided
-                      session pages say what to do at each step (user, 2026-12-09) */}
-                  <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View>
-                </>
-              ) : null}
               <SectionTitle title="Course of fire & loadout" />
               {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
               {perString ? units.map((unit, unitIndex) => {
@@ -1245,6 +1224,17 @@ function DrillDetail({
               {scoreButton}
             </>
           )}
+          {/* shorter drill page (first-time user review item 7): the course of fire and its Score button come first, then the setup
+              drawing (or target picture), the setup notes and the Scoring card, then the files and source and Your progress */}
+          {hasSetupDiagram(drill.id) ? (
+            <>
+              <SectionTitle title={setupDiagramTitle(drill.id)} />
+              <SetupDiagram drillId={drill.id} />
+            </>
+          ) : null}
+          {isClassifier && drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
+          {isClassifier ? <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
+            : pairedCourse?.outro ? <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View> : null}
           {scoreView !== undefined && hasScorecard ? (
             <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title={sheetTitle} onClose={() => setScoreView(undefined)} scrollRef={sheetScrollRef}>
               {/* key: a fresh page for each string, with the entries kept in the scorecard's drafts */}
