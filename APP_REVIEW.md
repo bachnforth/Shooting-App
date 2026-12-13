@@ -267,5 +267,6 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   full under "Share or print" and "1 page. Pinch to zoom.").
 - [x] **P5.** In sunlight: the loadout labels ("Magazine 1", "2 rds") and the drawing disclaimer can be read (S12).
   Passed 2026-12-13 (user: "I can read them").
-- [ ] **P6.** The Close (X) button and the tab bar can be hit first time with gloves (S13).
+- [x] **P6.** The Close (X) button and the tab bar can be hit first time with gloves (S13).
+  Passed 2026-12-13 (user: "Yes mark it off"): the Close (X) button and the bottom bar work first tap with gloves.
 - [ ] **P7.** Take photo / Choose photo open the camera and the photo library.
