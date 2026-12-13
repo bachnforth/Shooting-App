@@ -265,6 +265,7 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   browser.
   Passed 2026-12-13 (user's screenshots, BAER Standard Target opened from Resources and from the entry page: the page draws in
   full under "Share or print" and "1 page. Pinch to zoom.").
-- [ ] **P5.** In sunlight: the loadout labels ("Magazine 1", "2 rds") and the drawing disclaimer can be read (S12).
+- [x] **P5.** In sunlight: the loadout labels ("Magazine 1", "2 rds") and the drawing disclaimer can be read (S12).
+  Passed 2026-12-13 (user: "I can read them").
 - [ ] **P6.** The Close (X) button and the tab bar can be hit first time with gloves (S13).
 - [ ] **P7.** Take photo / Choose photo open the camera and the photo library.
