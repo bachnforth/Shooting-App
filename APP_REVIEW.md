@@ -258,7 +258,9 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   padding when the bar shows and the bar takes it, web only). Live review copy v491; confirmed on the iPhone 2026-12-13 (user's Train screenshot).
 - [x] **P2.** The home-screen icon is the cardboard target (not a letter).
   Passed 2026-12-13 (user's home-screen screenshot: the tan cardboard target with hits, named "Chuting Depot").
-- [ ] **P3.** The status bar (time, battery) is readable over the dark top of each page.
+- [x] **P3.** The status bar (time, battery) is readable over the dark top of each page.
+  Passed 2026-12-13 (user: "Yes", from their screenshots of Home, Train, History, Resources, Score a run and a Skills rep page:
+  white time, signal and battery on the dark top, nothing of the app under them).
 - [ ] **P4.** A PDF opens and draws in the file viewer (from Resources and from an entry page); it draws blank in a desktop
   browser.
 - [ ] **P5.** In sunlight: the loadout labels ("Magazine 1", "2 rds") and the drawing disclaimer can be read (S12).
