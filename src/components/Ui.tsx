@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ReactNode, RefObject, useState } from 'react';
+import { createContext, ReactNode, RefObject, useContext, useEffect, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -37,7 +37,11 @@ export function notice(title: string, message: string) {
 // footer: buttons in a bar fixed at the bottom, outside the scrolling page (the Skills rep pages, user 2026-12-09: "guided and easy
 // with minimal searching/scrolling"); scrollRef: lets a page scroll a new part into view.
 export function SheetPage({ eyebrow, title, onClose, children, footer, scrollRef }: { eyebrow: string; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; scrollRef?: RefObject<ScrollView | null> }) {
+  // a page's content can put its own buttons in the fixed bar (SheetFooter): the scorecards' Next string / See results / Save result
+  const [slotFooter, setSlotFooter] = useState<ReactNode>(null);
+  const shown = footer ?? slotFooter;
   return (
+    <SheetFooterContext.Provider value={setSlotFooter}>
     <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
       <SafeAreaView style={styles.sheetPage}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetFlex}>
@@ -51,10 +55,32 @@ export function SheetPage({ eyebrow, title, onClose, children, footer, scrollRef
             </View>
             {children}
           </ScrollView>
-          {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
+          {shown ? <View style={styles.sheetFooter}>{shown}</View> : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
+    </SheetFooterContext.Provider>
+  );
+}
+
+const SheetFooterContext = createContext<((footer: ReactNode) => void) | null>(null);
+
+// Buttons for the fixed bar at the bottom of a SheetPage, set from inside the page (guided scorecards, copied from the Skills rep
+// page's Finish / Next rep bar). Outside a SheetPage they show where they stand.
+export function SheetFooter({ children }: { children: ReactNode }) {
+  const setFooter = useContext(SheetFooterContext);
+  useEffect(() => { setFooter?.(children); }, [setFooter, children]);
+  useEffect(() => () => setFooter?.(null), [setFooter]);
+  return setFooter ? null : <View style={styles.inlineFooter}>{children}</View>;
+}
+
+// The bar's two buttons, as on the Skills pages: a smaller one on the left (optional), the main one on the right
+export function FooterButtons({ left, right }: { left?: { label: string; onPress: () => void } | null; right: { label: string; onPress: () => void; disabled?: boolean } }) {
+  return (
+    <>
+      {left ? <View style={styles.footerLeft}><SecondaryButton label={left.label} onPress={left.onPress} /></View> : null}
+      <View style={styles.footerRight}><PrimaryButton disabled={right.disabled} label={right.label} onPress={right.onPress} /></View>
+    </>
   );
 }
 
@@ -174,6 +200,9 @@ const styles = StyleSheet.create({
   sheetPage: { backgroundColor: colors.background, flex: 1 },
   sheetFlex: { flex: 1 },
   sheetContent: { paddingBottom: 36, paddingHorizontal: 20, paddingTop: 20 },
+  footerLeft: { flex: 1 },
+  footerRight: { flex: 2 },
+  inlineFooter: { flexDirection: 'row', gap: 12 },
   sheetFooter: { backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 12, paddingBottom: 20, paddingHorizontal: 20, paddingTop: 12 },
   sheetHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
   sheetEyebrow: { color: colors.accent, fontSize: 12, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
