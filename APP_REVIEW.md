@@ -250,7 +250,11 @@ layouts); Home has no tab bar (its three tiles are the tabs).
 
 ## 5. For you to check on the iPhone
 
-- [ ] **P1.** The home-screen app's bottom bar sits fully on screen on Home, Train, Resources and History, and on a scoring page.
+- [x] **P1.** The home-screen app's bottom bar sits fully on screen on Home, Train, Resources and History, and on a scoring page.
+  Passed 2026-12-13 (user's iPhone screenshots: Train, History, Resources, Home, Bill Drill Score a run, Single-handed Shooting Rep 1).
+  The bar is fully on screen on Train, History and Resources; Home has no bar (since I2); Score a run fills the screen (its Save is at
+  the end of the page); the rep page's Finish / Next rep bar is fully on screen. Seen: a dark strip under the bottom bar (the iPhone's
+  swipe-up area), offered as a follow-up.
 - [ ] **P2.** The home-screen icon is the cardboard target (not a letter).
 - [ ] **P3.** The status bar (time, battery) is readable over the dark top of each page.
 - [ ] **P4.** A PDF opens and draws in the file viewer (from Resources and from an entry page); it draws blank in a desktop
