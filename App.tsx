@@ -919,6 +919,10 @@ function DrillDetail({
   // the Score a run page ('all'), or on a standard one string's page (its index) or the results page (user, 2026-11-28)
   const [scoreView, setScoreView] = useState<ScoreFocus | number[] | 'all'>();
   const scrollRef = useRef<ScrollView>(null);
+  // the score page scrolls back to the top when Next string, Back or See results opens another page in it (user, 2026-12-13: "When I
+  // select next string can you make it so that the next screen loads to the top of the page?")
+  const sheetScrollRef = useRef<ScrollView>(null);
+  useEffect(() => { sheetScrollRef.current?.scrollTo({ y: 0, animated: false }); }, [String(scoreView)]);
   // Save on a Skills session closes it and shows "Saved" under the button it was started from (user, 2026-12-05)
   const [skillSaved, setSkillSaved] = useState<string>();
   // Save on the Results page, or on a single-run Score a run page, returns to the drill page, which says "Saved to History." where
@@ -1190,7 +1194,7 @@ function DrillDetail({
             </>
           )}
           {scoreView !== undefined && hasScorecard ? (
-            <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title={sheetTitle} onClose={() => setScoreView(undefined)}>
+            <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title={sheetTitle} onClose={() => setScoreView(undefined)} scrollRef={sheetScrollRef}>
               {/* key: a fresh page for each string, with the entries kept in the scorecard's drafts */}
               {/* guided scorecards: the string's course and loadout on top of its page, so it is read before it is shot (the drill page's
                   string card, without the title the page already shows) */}
