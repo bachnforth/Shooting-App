@@ -590,6 +590,89 @@ COURSE RULES
     ],
   },
   {
+    // Gateway Defense's web page (read 2026-12-13; draft, user 2026-12-13: "build drafts for ... gateway defense"). Each string is scored
+    // on its own hit factor against its own class thresholds; the pass mark is the A class on every string.
+    id: 'imported-gateway-standards', name: 'Gateway Performance Standards', category: 'Movement',
+    description: 'Three 12-round hit-factor strings on two USPSA targets, each passed at its own A-class hit factor: a reload at 7 yards, head and body pairs in a set order at 10 yards, and a 25-to-10-yard string partly on the move.',
+    courseOfFire: `String 1 - 7 yards:
+1. Start standing behind the 7-yard line, both wrists below the belt, with the handgun loaded and holstered.
+2. On the signal, draw and fire exactly 6 rounds at T1.
+3. Perform a mandatory reload.
+4. Fire exactly 6 more rounds at T1.
+
+String 2 - 10 yards:
+1. Start standing behind the 10-yard line, both wrists below the belt, with the handgun loaded and holstered.
+2. On the signal, draw and fire 2 rounds each at T1's body, T2's head box, T2's body, T1's head box, T1's body and T2's body, in that order.
+
+String 3 - 25 to 10 yards:
+1. Start standing behind the 25-yard line, both wrists below the belt, with the handgun loaded and holstered.
+2. On the signal, draw and fire 2 rounds at T1's body and 2 at T2's body, standing still.
+3. Move to the 10-yard line and, from behind it, fire 2 rounds at T1's head box and 2 at T2's head box, standing still.
+4. Fire 2 rounds at T1's body and 2 at T2's body while moving forward of the 10-yard line.
+
+Scoring: FORMAT
+• Hit factor: each string's points divided by its time, scored on its own
+• A = 5, C = 3, D = 1, miss = -10
+• 12 rounds · 60 points per string
+• Strings 2 and 3: best 2 hits on each head box and best 4 on each body. Each head box is its own target: a shot at the head box that lands below it, or a shot at the body that lands in the head box, is a miss
+
+STANDARD
+• Pass: the A-class hit factor or higher on all three strings in a row
+
+CLASS THRESHOLDS
+• String 1: A 12.0 · M 13.6 · GM 15.2 · HHF 16.0
+• String 2: A 10.87 · M 12.32 · GM 13.77 · HHF 14.5
+• String 3: A 4.5 · M 5.1 · GM 5.7 · HHF 6.0
+
+COURSE RULES
+• Two attempts at each string, with one mulligan per attempt
+• Pass String 1 before shooting String 2, and String 2 before String 3
+• No make-up shots
+• Static shots are fired from within 1 yard behind the line
+• No allowances for holster, concealment or power factor`,
+    distanceYards: 25, rounds: 36, scoring: 'Hit Factor', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', sourceUrl: 'https://www.gateway-defense.com/performance-standards', source: 'Gateway Defense',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 12 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 12 }] },
+    ],
+  },
+  {
+    // SpecTrain's Standards page (read 2026-12-13; draft, user 2026-12-13: "build drafts for the Billy drill ..."): a Bill drill at 7,
+    // 15 and 25 yards on an open USPSA A zone, time-plus scoring. The page's "patch mark in class is 10" is read as the final score of
+    // all three strings (the leaderboard's best runs are about 7 seconds), an interpretation awaiting the user's check.
+    id: 'imported-spectrain-billy', name: 'Billy Drill Standards', category: 'Speed',
+    description: 'Six rounds from the holster into the A zone at 7, 15 and 25 yards, scored by total time plus a penalty for every hit outside the A zone.',
+    courseOfFire: `Target: one USPSA target.
+
+String 1 - 7 yards:
+1. Start at 7 yards with the handgun holstered.
+2. On the signal, draw and fire 6 rounds into the A zone.
+
+String 2 - 15 yards:
+1. Start at 15 yards with the handgun holstered.
+2. On the signal, draw and fire 6 rounds into the A zone.
+
+String 3 - 25 yards:
+1. Start at 25 yards with the handgun holstered.
+2. On the signal, draw and fire 6 rounds into the A zone.
+
+Scoring: FORMAT
+• Time plus: the raw time of all three strings, plus 0.50 seconds for each C, 1 second for each D and 5 seconds for each miss
+
+STANDARD
+• Patch: 10 seconds or less
+
+COURSE RULES
+• For the patch, one attempt a day`,
+    distanceYards: 25, rounds: 18, scoring: 'Time', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', sourceUrl: 'https://www.spectrain.us/standards', source: 'SpecTrain',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 6 }] },
+    ],
+  },
+  {
     id: 'imported-t1c-cold-start', name: 'T1C Cold Start', category: 'Movement',
     description: 'A ten-round concealment standard combining precision, a reload on the move, and one-handed shots.',
     courseOfFire: `String 1:

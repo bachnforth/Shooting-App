@@ -76,6 +76,8 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   // Drills, standards, assessments and the book drills: from each entry's source file
   'imported-ap-standards': { targets: 2, yards: 25, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // WSB: 2 USPSA targets, 10 and 25 yd lines, holstered, body shots while moving 25 to 10 yd
   'imported-baer-standard': { targets: 1, yards: 8, holster: true, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // target sheet: 3, 5 or 7 m (pistol), 5, 7 or 10 m (rifle); pistol in holster; yards = 7 m rounded up
+  'imported-gateway-standards': { targets: 2, yards: 25, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // web page: 2 USPSA targets, 7, 10 and 25 yd lines, holstered, String 3 moves 25 to 10 yd and shoots on the move
+  'imported-spectrain-billy': { targets: 1, yards: 25, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // web page: one USPSA target, 6 rounds from the draw at 7, 15 and 25 yd
   'imported-wilson-5x5': { targets: 1, yards: 10, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // sheet: one IDPA silhouette at 10 yd, hands at sides, draw
   'imported-aht-man-card': { targets: 1, yards: 25, holster: true, movement: false, barriers: false, firearm: 'Rifle and pistol' }, // card: one C-zone target at 25 yd (or the scaled 25 Yard C Zone target at 5 yd), string 2 from the holster, pistol and rifle
   'imported-manzano-cold-standards': { targets: 1, yards: 25, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // sheet: 5, 10 and 25 yd, handgun or rifle rows; no start position or target given (one target assumed)

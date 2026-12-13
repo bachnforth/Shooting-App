@@ -132,6 +132,8 @@ const interactiveTrexAssessments = [
   'imported-candle-challenge',
   'imported-ibx-standard',
   'imported-wilson-5x5',
+  'imported-gateway-standards',
+  'imported-spectrain-billy',
   'imported-trex-50-pistol',
   'imported-trex-50-carbine',
   'imported-trex-carry-pistol',
