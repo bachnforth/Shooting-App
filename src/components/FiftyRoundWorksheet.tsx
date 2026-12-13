@@ -93,7 +93,7 @@ type AssessmentConfig = {
   maxPoints: number;
   // Points-only courses (Xray Alpha CQB): no hit factor; each string has a par time (shots after it count as misses), the raw time is
   // optional, and the course passes on total points.
-  pointsOnly?: { passPoints: number };
+  pointsOnly?: { passPoints?: number };
   cLabel?: string;
   noShootPenalty?: number;
   pointValues?: { a: number; c: number; d: number; m: number };
@@ -200,8 +200,17 @@ const bookDrillConfigs: Record<string, AssessmentConfig> = Object.fromEntries(pr
   ...skillAcceleratorConfig, title: drill.name, stages: [{ stage: 1, rounds: drill.rounds, label: '' }], totalRounds: drill.rounds, maxPoints: drill.rounds * 5,
 }]));
 
+// Your own drills (first-time user review item 4, user 2026-12-13: "Yes, build it"): a hit-factor drill uses the book drills' scorecard,
+// one string of its rounds; a points drill the same with Xray Alpha CQB's points-only totals (time optional), with no pass mark.
+export const hasCustomScorecard = (drill: Drill) => !drill.builtIn && drill.rounds > 0 && (drill.scoring === 'Hit Factor' || drill.scoring === 'Points');
+const customDrillConfig = (drill: Drill): AssessmentConfig => ({
+  ...skillAcceleratorConfig, title: drill.name, stages: [{ stage: 1, rounds: drill.rounds, label: '' }], totalRounds: drill.rounds, maxPoints: drill.rounds * 5,
+  ...(drill.scoring === 'Points' ? { pointsOnly: {} } : {}),
+});
+
 function configFor(drill?: Drill) {
   if (drill && bookDrillConfigs[drill.id]) return bookDrillConfigs[drill.id]!;
+  if (drill && hasCustomScorecard(drill)) return customDrillConfig(drill);
   if (drill?.id === 'skill-accelerator') return skillAcceleratorConfig;
   if (drill?.id === 'skill-mxad') return skillMxadConfig;
   if (drill?.id === 'skill-track-a-zone') return skillTrackAZoneConfig;
@@ -742,7 +751,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const achievedClass = percent === undefined ? undefined : classFromPercent(percent);
   const timesComplete = config.pointsOnly ? true : calculated.every((row) => row.timeSeconds > 0);
   const cLabel = config.cLabel ?? 'C';
-  const passedPoints = config.pointsOnly ? totals.points >= config.pointsOnly.passPoints : false;
+  const passedPoints = config.pointsOnly?.passPoints !== undefined ? totals.points >= config.pointsOnly.passPoints : false;
   // what the page calls the course in its totals and save button: a standard or an assessment
   const kind = drill.collection === 'Standard' ? 'Standard' : 'Assessment';
   const scoresComplete = scoreMode === 'String by string'
@@ -775,7 +784,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         {config.pointsOnly ? (
           <>
             <View style={styles.totalLine}><Text style={styles.totalLabel}>Score</Text><Text style={styles.totalAccent}>{(totals.points / config.maxPoints * 100).toFixed(1)}%</Text></View>
-            <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints ? 'PASS' : 'FAIL'}</Text></View>
+            {config.pointsOnly.passPoints !== undefined ? <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints ? 'PASS' : 'FAIL'}</Text></View> : null}
           </>
         ) : <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>}
         {config.passHitFactor ? (

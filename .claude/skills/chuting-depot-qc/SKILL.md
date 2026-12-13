@@ -180,6 +180,14 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   (`hydrateScorecardDrafts`, `hydrateSkillDrafts`) and dropped once saved or the next day. A result being edited from History is not
   kept. A Skills drill with a kept session shows "Continue session (N reps)" (`sessionButtonLabel`), reopening on the next rep with a
   "Start over" link (asks first). A new scorecard field uses `useDraft` so it is kept too; the Log a result form is not kept.
+- Your own drills (first-time user review item 4, user 2026-12-13: "Yes, build it"): the Scoring chosen in Create a drill decides the
+  scorecard, each copied from a build the app has. Time: Log a result's time and misses. Hit Factor: the book drills' one-string
+  scorecard (`hasCustomScorecard` / `customDrillConfig` in FiftyRoundWorksheet.tsx; App.tsx `scoredCustomDrill` lays the page out as
+  theirs). Points: the same with Xray Alpha CQB's points-only totals (time optional, no pass mark). Pass/Fail: the form asks "Par time
+  (seconds)", kept as the drill's time standard ("Standard"), so Log a result shows Three Sevens' Standard card (pass within it with no
+  misses) and History judges it the same way (`sessionMetric`). Your own drill pages have Edit, Duplicate and Delete under the
+  description, the range plans' links (Edit opens the form as "Edit drill" / "Save changes"; Duplicate adds "(copy)"; Delete asks first,
+  removes the drill's saved results too and says how many).
 - Messages and confirmations: never call `Alert` directly (it shows nothing on the web or the home-screen app). Use `confirmThen` to ask and `notice` to tell, both in `src/components/Ui.tsx` (app review R6, user 2026-12-12: "Yes, make the fix").
 - Magazine labels in loadouts: one magazine in a string is "Magazine"; two or more are "Magazine 1", "Magazine 2", "Magazine 3"; place words from the brief go in brackets ("Magazine 2 (Box B)"); carbine entries use "Rifle mag 1 / 2" and "Pistol mag". Never "Reload", "In gun", "Inserted", "On belt" or "Spare" (app review S1, user 2026-12-12: "Yes, fix it").
 - Scoring-page words: card title "Scorecard"; "Totals"; "Time (seconds)" and "Total time", or "Raw time (seconds)" only where seconds are added to it (miss penalty, handicaps, points down); "scored hits" on classifiers, "shots" elsewhere; "Save result" ("Save session" on Skills) (app review S2, user 2026-12-12: "Yes").
