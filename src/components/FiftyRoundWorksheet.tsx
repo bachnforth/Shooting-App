@@ -956,7 +956,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
             <Text style={styles.scoreModeTitle}>Scorecard</Text>
             {options}
           </Card>
-        ) : <OptionsNote text={`${pointsLine.replace(' A fills itself in.', '')} ${scoreMode} scoring`} />}
+        ) : null /* no scoring line on later strings (user, 2026-12-13: "remove the blurb about scoring from between the two tiles") */}
         <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{stringScore(focus)}</View></Card>
         {strings.length === 1 ? (
           <>
@@ -1531,7 +1531,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
             <Text style={styles.scoreModeTitle}>Scorecard</Text>
             {pdOptions}
           </Card>
-        ) : <OptionsNote text={`${scoreMode} scoring`} />}
+        ) : null}
         <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{pdStringScore(focus)}</View></Card>
         {strings.length === 1 ? pdResults : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={rows.every((row) => row.time > 0) && (endOfCourse || rows.every((row) => row.shots === row.rounds))} onDone={onDone} onBack={onBack} />}
       </View>
