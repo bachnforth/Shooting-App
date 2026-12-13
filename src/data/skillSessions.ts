@@ -54,6 +54,9 @@ export const isNoteDrill = (drillId: string) => Boolean(skillSessionConfigs[dril
 // results that are being saved. It can be a recommendation as part of the coaching feature"). Its purpose is to "test the cause and
 // effect relationships related to your grip" (p. 131), so it is offered when saved results point to the grip (our reading): one of these
 // mistakes marked on a Skills rep, or a hit trend the app reads as grip (gripTrend in src/data/hitPatterns.ts). Never on Sight Tracking.
+// a drill whose reps are data with no mistakes to log (Confirmation Drill) or notes: its Clean / Not clean is no grade
+export const logsNoMistakes = (drillId: string) => { const config = skillSessionConfigs[drillId]; return Boolean(config && !config.faults.length); };
+
 export const SIGHT_TRACKING_ID = 'skill-sight-tracking';
 const gripFaults = new Set(['support', 'grip-finger', 'grip-changed', 'overcorrected', 'pushed-down']);
 export const hasGripFault = (faults: string[]) => faults.some((id) => gripFaults.has(id));
@@ -416,17 +419,15 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // pp. 125-127 (cue, correction and tips). The drill builds no technique; its only mistake is not using the chosen confirmation.
+  // pp. 125-127 (cue, correction and tips). The drill builds no technique, so it has no mistakes to log (user, 2026-12-13: "Make the
+  // changes", replacing the one mistake "Did not use the intended confirmation"); the cue comes before the first rep instead, and
+  // the results compare the levels (SkillFaultTrend)
   'skill-confirmation': {
     repsNote: 'For example, 10 reps of each confirmation level.',
     variants: [1, 2, 3].map((n) => ({ name: `Confirmation ${n}`, timed: 'Time (seconds, optional)', targets: [{ rounds: 1 }] })),
-    unexplained: ['This drill builds no technique: compare the times and the hits of each level. Higher levels take longer, but the hits are much cleaner.'],
-    faults: [
-      {
-        id: 'wrong-level', label: 'Did not use the intended confirmation',
-        tryThis: ['Your only job is to fire every shot with the confirmation you chose. Enforce it strictly: you are collecting honest data, not chasing a good hit.'],
-      },
-    ],
+    before: ['Make sure you use the confirmation you intend to. You are collecting good data, not chasing a good hit.', 'If a shot did not use it, undo that rep and fire it again.'],
+    unexplained: ['Higher levels take longer, but the hits are much cleaner.'],
+    faults: [],
   },
   // pp. 101-102 and 167-168 (cue and corrections); eyes only, so no time and no targets to tap (user, 2026-12-06)
   'skill-spot-to-spot': {

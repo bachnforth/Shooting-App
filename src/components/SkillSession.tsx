@@ -27,7 +27,8 @@ function countFaults(config: SkillSessionConfig, reps: SkillRep[]) {
 }
 
 // reps marked Not clean with no mistake picked (a retired mistake, such as Distance Changeup's old "Hits off", counts as none)
-const unexplainedCount = (config: SkillSessionConfig, reps: SkillRep[]) =>
+// (none on a drill with no mistakes to log, such as Confirmation Drill: a Not clean rep there is data, not a mistake)
+const unexplainedCount = (config: SkillSessionConfig, reps: SkillRep[]) => !config.faults.length ? 0 :
   reps.filter((rep) => !repIsClean(rep) && !rep.faults.some((id) => config.faults.some((fault) => fault.id === id))).length;
 
 // what to try for not-clean reps with no mistake picked: the drill's general correction, or a nudge to spot the mistake next time
@@ -320,7 +321,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
           <SessionResultCard goal={goal} hits={hits} stats={stats} />
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
               (Sight Tracking, user, 2026-12-12) */}
-          {noteMode && !mistakes.length && !hits ? null : (
+          {(noteMode || !config.faults.length) && !mistakes.length && !hits ? null : (
             <WorkOnCard empty="Every rep was clean. Push the pace until mistakes show." hits={hits} mistakes={mistakes}
               sightTracking={drill.id !== SIGHT_TRACKING_ID && hasGripFault(reps.flatMap((rep) => rep.faults))} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} />
           )}
@@ -447,7 +448,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
               );
             })}
           </View>}
-          {draft.result === 'not' ? <Text style={styles.muted}>What went wrong? (optional, pick any)</Text> : null}
+          {draft.result === 'not' && options.length ? <Text style={styles.muted}>What went wrong? (optional, pick any)</Text> : null}
           {draft.result === 'not' ? groupsOf(options).map(({ group, faults }) => (
             <View key={group ?? 'all'} style={styles.group}>
               {group ? <Text style={styles.heading}>{group}</Text> : null}
@@ -495,7 +496,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
   const times = recent.map((session) => average(session.reps!.filter((rep) => rep.seconds).map((rep) => rep.seconds!))).filter((value): value is number => value !== undefined);
   return (
     <Card style={styles.trendCard}>
-      <Text style={styles.title}>{config.faults.length ? 'Common mistakes' : 'Your notes'}</Text>
+      <Text style={styles.title}>{config.faults.length ? 'Common mistakes' : config.note ? 'Your notes' : 'Your results'}</Text>
       <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}: {plural(reps.length)}{config.note ? '' : `, ${reps.filter(repIsClean).length} clean`}.</Text>
       {counts.map(({ fault, count }) => (
         <View key={fault.id} style={styles.barRow}>
@@ -513,6 +514,19 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
       ) : null}
       {!counts.length && !unexplained && config.faults.length ? <Text style={styles.line}>{config.note ? 'No mistakes logged.' : 'No mistakes logged. Push the pace.'}</Text> : null}
       {top ? <Coaching label={top.label} lines={top.lines} count={top.count} of={reps.length} /> : null}
+      {/* a drill with no mistakes to log compares its parts instead: clean reps and average time for each (Confirmation Drill,
+          user, 2026-12-13); its general lines say what to look for */}
+      {!config.faults.length && !config.note && config.variants ? (
+        <View style={styles.coaching}>
+          {config.variants.map(({ name }) => {
+            const own = reps.filter((rep) => rep.variant === name);
+            if (!own.length) return null;
+            const time = average(own.filter((rep) => rep.seconds).map((rep) => rep.seconds!));
+            return <Text key={name} style={styles.line}>• {name}: {own.filter(repIsClean).length} of {plural(own.length)} clean{time !== undefined ? `, ${time.toFixed(2)} s average` : ''}</Text>;
+          })}
+          {(config.unexplained ?? []).map((line) => <Text key={line} style={styles.muted}>{line}</Text>)}
+        </View>
+      ) : null}
       {/* a drill logged as notes: the latest session's notes, to compare what each grip did (Sight Tracking, 2026-12-12) */}
       {config.note && latestNotes.length ? (
         <View style={styles.coaching}>
