@@ -243,7 +243,10 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   Done 2026-12-13 (user: "Yes"). Train has a Search box under its title; typing replaces the tiles with "N entries" and the matches
   grouped by section ("Drills · 1"), each drawn with the section lists' own row (shared `DrillRow`/`ClassifierRow`); "No entries
   match." when none; clearing it brings the tiles back. Picture: design/review/I6.png. Live review copy v489.
-- [ ] **I7. File pictures in the Resource library's lists** (the entry pages already show them). Effort small.
+- [x] **I7. File pictures in the Resource library's lists** (the entry pages already show them). Effort small.
+  Done 2026-12-13 (user: "Yes"). Each list row with a file picture shows it (56 tall, drawn like the entry pages' file pictures,
+  in a 72-wide column so titles line up) with the file type on its own line under the subtitle; the 20 files without a picture keep
+  the file-type box. Picture: design/review/I7.png. Live review copy v490.
 
 ## 5. For you to check on the iPhone
 

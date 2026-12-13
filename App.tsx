@@ -1591,10 +1591,16 @@ function ResourceLibrary({ resources, drills }: { resources: TrainingResource[];
                 {group.items.map(({ resource, subtitle }) => (
                   <Pressable key={resource.id} onPress={() => openTrainingResource(resource)}>
                     <Card style={styles.resourceCard}>
-                      <View style={styles.fileIcon}><Text style={styles.fileType}>{resource.fileType}</Text></View>
+                      {/* a small picture of the file, drawn like the entry pages' file pictures (app review I7) */}
+                      {resource.preview ? (
+                        <View style={styles.fileThumbSlot}>
+                          <Image resizeMode="contain" source={resource.preview} style={[styles.previewImage, { height: 56, width: Math.min(72, Math.round(56 * (resource.previewAspect ?? 1.29))) }]} />
+                        </View>
+                      ) : <View style={styles.fileThumbSlot}><View style={styles.fileIcon}><Text style={styles.fileType}>{resource.fileType}</Text></View></View>}
                       <View style={styles.flexOne}>
                         <Text style={styles.cardTitle}>{resource.title}</Text>
                         <Text style={styles.resourcePublisher}>{subtitle}</Text>
+                        {resource.preview ? <Text style={styles.fileTypeLine}>{resource.fileType}</Text> : null}
                       </View>
                       <Ionicons color={colors.accent} name="open-outline" size={20} />
                     </Card>
@@ -1895,6 +1901,8 @@ const styles = StyleSheet.create({
   resourceCard: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   fileIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 14, height: 42, justifyContent: 'center', width: 48 },
   fileType: { color: colors.accent, fontSize: 12, fontWeight: '900' },
+  fileThumbSlot: { alignItems: 'center', width: 72 },
+  fileTypeLine: { color: colors.accent, fontSize: 12, fontWeight: '900', marginTop: 4 },
   resourcePublisher: { color: colors.muted, fontSize: 12, marginTop: 4 },
   modalPage: { backgroundColor: colors.background, flex: 1 },
   modalContent: { paddingBottom: 36, paddingHorizontal: 20, paddingTop: 20 },
