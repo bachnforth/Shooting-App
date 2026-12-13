@@ -222,7 +222,9 @@ export default function App() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    // the bottom bar's colour runs down to the screen's bottom edge, under the iPhone's swipe-up line, like Apple's own apps: the
+    // page drops its bottom padding and the bar takes it as its own (iPhone check P1, user 2026-12-13: "Yes")
+    <SafeAreaView style={[styles.safeArea, Platform.OS === 'web' && ready && tab !== 'Home' && styles.safeAreaWebTabs]}>
       <StatusBar style="light" />
       {Platform.OS === 'web' ? <DocumentViewerHost /> : null}
       {!ready ? (
@@ -1804,6 +1806,7 @@ function roundsLabel(drill: Drill) {
 
 const styles = StyleSheet.create({
   safeArea: { backgroundColor: colors.background, flex: 1 },
+  safeAreaWebTabs: { paddingBottom: 0 },
   appShell: { flex: 1 },
   flexOne: { flex: 1 },
   loading: { alignItems: 'center', flex: 1, gap: 16, justifyContent: 'center' },
@@ -1887,7 +1890,7 @@ const styles = StyleSheet.create({
   emptyIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 24, height: 48, justifyContent: 'center', marginBottom: 16, width: 48 },
   emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   emptyText: { color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 20, marginTop: 8, textAlign: 'center' },
-  tabBar: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', paddingBottom: Platform.OS === 'android' ? 8 : 4, paddingTop: 12 },
+  tabBar: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', paddingBottom: Platform.OS === 'android' ? 8 : Platform.OS === 'web' ? 'calc(4px + env(safe-area-inset-bottom))' as unknown as number : 4, paddingTop: 12 },
   // at least 44 x 44 for every tap target (app review S13, user 2026-12-12: "Yes")
   tabItem: { alignItems: 'center', flex: 1, gap: 3, justifyContent: 'center', minHeight: 48 },
   tabLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
