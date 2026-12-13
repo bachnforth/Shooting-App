@@ -261,8 +261,10 @@ layouts); Home has no tab bar (its three tiles are the tabs).
 - [x] **P3.** The status bar (time, battery) is readable over the dark top of each page.
   Passed 2026-12-13 (user: "Yes", from their screenshots of Home, Train, History, Resources, Score a run and a Skills rep page:
   white time, signal and battery on the dark top, nothing of the app under them).
-- [ ] **P4.** A PDF opens and draws in the file viewer (from Resources and from an entry page); it draws blank in a desktop
+- [x] **P4.** A PDF opens and draws in the file viewer (from Resources and from an entry page); it draws blank in a desktop
   browser.
+  Passed 2026-12-13 (user's screenshots, BAER Standard Target opened from Resources and from the entry page: the page draws in
+  full under "Share or print" and "1 page. Pinch to zoom.").
 - [ ] **P5.** In sunlight: the loadout labels ("Magazine 1", "2 rds") and the drawing disclaimer can be read (S12).
 - [ ] **P6.** The Close (X) button and the tab bar can be hit first time with gloves (S13).
 - [ ] **P7.** Take photo / Choose photo open the camera and the photo library.

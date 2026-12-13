@@ -1029,3 +1029,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-12-13: Bottom bar colour confirmed on the iPhone (user's Train screenshot): the bar runs to the bottom edge, icons and labels above the swipe-up line.
 - 2026-12-13: iPhone check P2 passed (user's home-screen screenshot): the icon is the cardboard target, named "Chuting Depot".
 - 2026-12-13: iPhone check P3 passed (user: "Yes", from their screenshots): status bar white and readable over the dark top on Home, Train, History, Resources, Score a run and the Skills rep page.
+- 2026-12-13: iPhone check P4 passed (user's screenshots): BAER Standard Target PDF draws in the file viewer from Resources and from the entry page.
