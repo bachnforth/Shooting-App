@@ -381,6 +381,9 @@ function TrainHub({
   onCreate: () => void;
 }) {
   const [section, setSection] = useState<TrainingSection>();
+  // app review I6: one search above the tiles for every Train entry, by name, stage number or source (as the Resource library's search)
+  const [search, setSearch] = useState('');
+  const query = squash(search);
   // Train page order (user, 2026-12-05): Range plans (its own card above), Skills, Drills, Assessments, Standards, Classifiers
   const sections: Array<{ name: TrainingSection; collection: Drill['collection']; icon: keyof typeof Ionicons.glyphMap; description: string }> = [
     { name: 'Skills', collection: 'Skill Builder', icon: 'school-outline', description: 'Vision, movement, recoil, transitions, stage skills.' },
@@ -432,6 +435,29 @@ function TrainHub({
     <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
       <Eyebrow>Choose what to train</Eyebrow>
       <Text style={styles.pageTitle}>Train</Text>
+      <View style={styles.searchWrap}>
+        <Field label="Search" placeholder="Name, stage number or source" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
+      </View>
+      {query ? (() => {
+        const found = sections.map((item) => ({ name: item.name, items: drills.filter((drill) => drill.collection === item.collection
+          && (squash(drill.name).includes(query) || squash(drill.stageNumber ?? '').includes(query) || squash(drill.source ?? '').includes(query))) }))
+          .filter((group) => group.items.length);
+        const total = found.reduce((sum, group) => sum + group.items.length, 0);
+        return (
+          <>
+            <Text style={styles.resultCount}>{total} {total === 1 ? 'entry' : 'entries'}</Text>
+            {total === 0 ? <Text style={styles.libraryIntro}>No entries match.</Text> : null}
+            {found.map((group) => (
+              <View key={group.name}>
+                <Text style={styles.groupHeader}>{group.name} · {group.items.length}</Text>
+                <View style={styles.cardList}>
+                  {group.items.map((drill) => <DrillRow key={drill.id} drill={drill} sessions={sessions} onOpen={onOpen} />)}
+                </View>
+              </View>
+            ))}
+          </>
+        );
+      })() : (
       <View style={styles.trainingSectionGrid}>
         {/* Range plans (user, 2026-11-30): plan the day at home, run it at the range, get coaching and dry-fire homework after */}
         <Pressable onPress={() => setSection('Range plans')} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
@@ -450,6 +476,7 @@ function TrainHub({
           return <SectionTile key={item.name} icon={item.icon} title={item.name} description={item.description} count={`${count} ${count === 1 ? 'entry' : 'entries'}`} onPress={() => setSection(item.name)} />;
         })}
       </View>
+      )}
     </ScrollView>
   );
 }
@@ -552,35 +579,61 @@ function DrillLibrary({
         <View key={group.label || 'all'}>
           {group.label ? <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text> : null}
           <View style={styles.cardList}>
-            {group.items.map((drill) => {
-            const best = personalBest(sessions, drill);
-            return (
-              <Pressable key={drill.id} onPress={() => onOpen(drill)}>
-                <Card style={styles.drillCard}>
-                  <EntryTile drill={drill} />
-                  <View style={styles.flexOne}>
-                    <View style={styles.inlineTitleRow}>
-                      <Text style={styles.cardTitle}>{drill.name}</Text>
-                      {!drill.builtIn ? <Pill>Custom</Pill> : null}
-                    </View>
-                    <Text numberOfLines={2} style={styles.bodyText}>{drill.description}</Text>
-                    <View style={styles.metadataRow}>
-                      {drill.drillType && !groupBy ? <Meta icon={drillIcon(drill)} text={drillTypeLabel(drill)!} /> : null}
-                      <Meta icon="document-outline" text={drill.targetFormat ?? 'Printable 8.5×11'} />
-                      <Meta icon="navigate-outline" text={distanceLabel(drill)} />
-                      <Meta icon="disc-outline" text={roundsLabel(drill)} />
-                      {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
-                    </View>
-                  </View>
-                  <Ionicons color={colors.muted} name="chevron-forward" size={20} />
-                </Card>
-              </Pressable>
-            );
-            })}
+            {group.items.map((drill) => <DrillRow key={drill.id} drill={drill} sessions={sessions} onOpen={onOpen} showType={!groupBy} />)}
           </View>
         </View>
       ))}
     </ScrollView>
+  );
+}
+
+// one entry's row in a Train list (the section lists and Train's search, app review I6)
+function DrillRow({ drill, sessions, onOpen, showType = true }: { drill: Drill; sessions: TrainingSession[]; onOpen: (drill: Drill) => void; showType?: boolean }) {
+  if (drill.collection === 'Classifier') return <ClassifierRow drill={drill} sessions={sessions} onOpen={onOpen} />;
+  const best = personalBest(sessions, drill);
+  return (
+    <Pressable onPress={() => onOpen(drill)}>
+      <Card style={styles.drillCard}>
+        <EntryTile drill={drill} />
+        <View style={styles.flexOne}>
+          <View style={styles.inlineTitleRow}>
+            <Text style={styles.cardTitle}>{drill.name}</Text>
+            {!drill.builtIn ? <Pill>Custom</Pill> : null}
+          </View>
+          <Text numberOfLines={2} style={styles.bodyText}>{drill.description}</Text>
+          <View style={styles.metadataRow}>
+            {drill.drillType && showType ? <Meta icon={drillIcon(drill)} text={drillTypeLabel(drill)!} /> : null}
+            <Meta icon="document-outline" text={drill.targetFormat ?? 'Printable 8.5×11'} />
+            <Meta icon="navigate-outline" text={distanceLabel(drill)} />
+            <Meta icon="disc-outline" text={roundsLabel(drill)} />
+            {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
+          </View>
+        </View>
+        <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+      </Card>
+    </Pressable>
+  );
+}
+
+function ClassifierRow({ drill, sessions, onOpen }: { drill: Drill; sessions: TrainingSession[]; onOpen: (drill: Drill) => void }) {
+  const bests = bestsByDivision(sessions, drill);
+  return (
+    <Pressable onPress={() => onOpen(drill)}>
+      <Card style={styles.drillCard}>
+        <View style={styles.classifierIcon}>
+          <Text style={styles.classifierStage}>{drill.stageNumber}</Text>
+        </View>
+        <View style={styles.flexOne}>
+          <Text style={styles.cardTitle}>{drill.name}</Text>
+          <View style={styles.metadataRow}>
+            <Meta icon="swap-horizontal-outline" text={drill.classifierMovement ?? 'Unclassified'} />
+            <Meta icon="layers-outline" text={`${drill.paperTargets ?? 0} paper · ${drill.steelTargets ?? 0} steel · ${drill.totalTargets ?? 0} total`} />
+            {bests.length ? <Meta icon="trophy-outline" text={`Best: ${bests.map(({ division, session }) => `${division} ${formatMetric(session, drill)}`).join(' · ')}`} accent /> : null}
+          </View>
+        </View>
+        <Ionicons color={colors.muted} name="chevron-forward" size={20} />
+      </Card>
+    </Pressable>
   );
 }
 
@@ -674,27 +727,7 @@ function ClassifierLibrary({
         <View key={group.key}>
           <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text>
           <View style={styles.cardList}>
-            {group.items.map((drill) => {
-              const bests = bestsByDivision(sessions, drill);
-              return (
-                <Pressable key={drill.id} onPress={() => onOpen(drill)}>
-                  <Card style={styles.drillCard}>
-                    <View style={styles.classifierIcon}>
-                      <Text style={styles.classifierStage}>{drill.stageNumber}</Text>
-                    </View>
-                    <View style={styles.flexOne}>
-                      <Text style={styles.cardTitle}>{drill.name}</Text>
-                      <View style={styles.metadataRow}>
-                        <Meta icon="swap-horizontal-outline" text={drill.classifierMovement ?? 'Unclassified'} />
-                        <Meta icon="layers-outline" text={`${drill.paperTargets ?? 0} paper · ${drill.steelTargets ?? 0} steel · ${drill.totalTargets ?? 0} total`} />
-                        {bests.length ? <Meta icon="trophy-outline" text={`Best: ${bests.map(({ division, session }) => `${division} ${formatMetric(session, drill)}`).join(' · ')}`} accent /> : null}
-                      </View>
-                    </View>
-                    <Ionicons color={colors.muted} name="chevron-forward" size={20} />
-                  </Card>
-                </Pressable>
-              );
-            })}
+            {group.items.map((drill) => <ClassifierRow key={drill.id} drill={drill} sessions={sessions} onOpen={onOpen} />)}
           </View>
         </View>
       ))}

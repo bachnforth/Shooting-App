@@ -238,8 +238,11 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   replaces the result (same id, date, range day; earlier taps kept unless new ones are tapped). The app's own words in the notes are
   taken out and written again on save. Limit: points-down End of course hit boxes come back empty (only totals were saved). Picture:
   design/review/I5.png. Live review copy v488.
-- [ ] **I6. One search for all of Train** above the section tiles, finding any entry by name, stage number or source. Borrowed
+- [x] **I6. One search for all of Train** above the section tiles, finding any entry by name, stage number or source. Borrowed
   from the Resource library's own search above its tiles. Effort small.
+  Done 2026-12-13 (user: "Yes"). Train has a Search box under its title; typing replaces the tiles with "N entries" and the matches
+  grouped by section ("Drills · 1"), each drawn with the section lists' own row (shared `DrillRow`/`ClassifierRow`); "No entries
+  match." when none; clearing it brings the tiles back. Picture: design/review/I6.png. Live review copy v489.
 - [ ] **I7. File pictures in the Resource library's lists** (the entry pages already show them). Effort small.
 
 ## 5. For you to check on the iPhone
