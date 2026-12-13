@@ -269,4 +269,5 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   Passed 2026-12-13 (user: "I can read them").
 - [x] **P6.** The Close (X) button and the tab bar can be hit first time with gloves (S13).
   Passed 2026-12-13 (user: "Yes mark it off"): the Close (X) button and the bottom bar work first tap with gloves.
-- [ ] **P7.** Take photo / Choose photo open the camera and the photo library.
+- [x] **P7.** Take photo / Choose photo open the camera and the photo library.
+  Passed 2026-12-13 (user: "They both work"): Take photo opens the camera, Choose photo the photo library, and the picture shows.
