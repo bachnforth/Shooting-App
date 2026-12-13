@@ -987,20 +987,31 @@ function DrillDetail({
   const unitDone = units.map((unit) => unit.strings.every((index) => entered[index]));
   const nextUnit = unitDone.findIndex((done) => !done);
   const allEntered = units.length > 0 && nextUnit === -1;
-  // Enter on a string page: the results once every string is entered, otherwise back here with the next unit in the middle of the screen
+  // Next on a string page (guided scorecards, copied from the Skills rep page): the next string still to enter opens straight away, the
+  // results once every string is entered; Back opens the one before (from the results, the last)
+  const unitFocus = (unit: { strings: number[] }) => (stageGroups ? unit.strings : unit.strings[0]!);
   const afterEnter = (everyStringEntered: boolean) => {
     if (everyStringEntered) { setScoreView('results'); return; }
-    setScoreView(undefined);
     const nowEntered = enteredStrings(drill.id, stringCount);
-    const next = units.findIndex((unit) => !unit.strings.every((index) => nowEntered[index]));
-    if (next >= 0) setTimeout(() => setScrollToUnit(next), 350);
+    const current = units.findIndex((unit) => unit.strings.includes(Array.isArray(scoreView) ? scoreView[0]! : (scoreView as number)));
+    const order = [...units.keys()].slice(current + 1).concat([...units.keys()].slice(0, current + 1));
+    const next = order.find((index) => !units[index]!.strings.every((string) => nowEntered[string]));
+    if (next !== undefined) { setScoreView(unitFocus(units[next]!)); return; }
+    setScoreView(undefined);
+  };
+  const goBack = () => {
+    if (scoreView === 'results') { if (units.length) setScoreView(unitFocus(units[units.length - 1]!)); return; }
+    const current = units.findIndex((unit) => unit.strings.includes(Array.isArray(scoreView) ? scoreView[0]! : (scoreView as number)));
+    if (current > 0) setScoreView(unitFocus(units[current - 1]!));
   };
   const saveRun = (session: NewSession) => { onSave(session); setRunSaved(true); setScoreView(undefined); };
   const renderScorecard = (focus?: ScoreFocus | number[]) => !pairedCourse ? null
-    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} focus={focus} onDone={afterEnter} />
-    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />
-    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />;
+    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} focus={focus} onDone={afterEnter} onBack={perString ? goBack : undefined} />
+    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} onBack={perString ? goBack : undefined} />
+    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} onBack={perString ? goBack : undefined} />;
   const editingHere = editSession?.drillId === drill.id;
+  const pageUnit = perString && stringCount > 1 && pairedCourse && scoreView !== undefined && scoreView !== 'all' && scoreView !== 'results'
+    ? pairedCourse.strings[Array.isArray(scoreView) ? scoreView[0]! : scoreView] : undefined;
   const sheetTitle = editingHere && (scoreView === 'all' || scoreView === 'results') ? 'Edit result'
     : scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results'
     : Array.isArray(scoreView) ? `Score ${units.find((unit) => unit.strings[0] === scoreView[0])?.title.toLowerCase() ?? 'stage'}`
@@ -1194,6 +1205,16 @@ function DrillDetail({
           {scoreView !== undefined && hasScorecard ? (
             <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title={sheetTitle} onClose={() => setScoreView(undefined)}>
               {/* key: a fresh page for each string, with the entries kept in the scorecard's drafts */}
+              {/* guided scorecards: the string's course and loadout on top of its page, so it is read before it is shot (the drill page's
+                  string card, without the title the page already shows) */}
+              {pageUnit ? (
+                <Card style={styles.trainCard}>
+                  <View style={styles.trainCardRow}>
+                    <View style={styles.stringCourseContent}><Text style={styles.courseText}>{pageUnit.instructions}</Text></View>
+                    <CompactMagazineLoadout group={isClassifier ? pageUnit.loadout : loadoutForLevel(drill.id, pageUnit.loadout)} />
+                  </View>
+                </Card>
+              ) : null}
               <View key={String(scoreView)}>{renderScorecard(scoreView === 'all' ? undefined : scoreView)}</View>
             </SheetPage>
           ) : null}
