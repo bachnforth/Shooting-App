@@ -70,7 +70,9 @@ def leader(e, z, edge_x, name, end=LEADER_END):
     x0, y0 = e.U(edge_x, 0, z); x1, _ = e.U(end, 0, z)
     e.d.line((x0, y0, x1, y0), fill=LEAD, width=3 * Z)
     e.d.ellipse((x0 - 4 * Z, y0 - 4 * Z, x0 + 4 * Z, y0 + 4 * Z), fill=LEAD)
-    e.d.text((x1 + 8 * Z, y0), name, font=F(26 * Z), fill=light, anchor='lm')
+    rows = name.split('\n')                # a long name goes on two lines, stacked on the leader's height
+    for i, row in enumerate(rows):
+        e.d.text((x1 + 8 * Z, y0 + (i - (len(rows) - 1) / 2) * 29 * Z), row, font=F(26 * Z), fill=light, anchor='lm')
 
 
 def save(e, out):
@@ -98,10 +100,12 @@ card(e, 5 / 12, 3 / 12, hz, hx)
 leader(e, hz, hx + 5 / 24, '3×5 card', end=0.9)
 save(e, 'assets/ui/j3-pistol-standards-target.png')
 
-# P1T Elite Performance Standards: the 4x4 head zone centered on the head
-e = usp_scene(); hx, hz = head_center(e)
+# P1T Elite Performance Standards: the 4x4 head zone centered on the head. The target is centered in the picture like J3 (user,
+# 2026-12-13: "Can you fix the centering of this image"); "4×4 head zone" is too long for one line there, so it goes on two lines
+# ("4×4" over "head zone") at the end of a leader that stops at 0.82 ft, just past the right post, so the text keeps clear of the post and the picture's edge.
+e = usp_scene(scene.W // 2); hx, hz = head_center(e)
 card(e, 4 / 12, 4 / 12, hz, hx)
-leader(e, hz, hx + 4 / 24, '4×4 head zone')
+leader(e, hz, hx + 4 / 24, '4×4\nhead zone', end=0.82)
 save(e, 'assets/ui/p1t-elite-standards-target.png')
 
 # Wilson 5x5 Skill Test: the IDPA target with its zones named (s_wilson_5x5.py's enlarged view)
