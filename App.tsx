@@ -4,7 +4,6 @@ import * as Sharing from 'expo-sharing';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Dimensions,
   Image,
   KeyboardAvoidingView,
   Linking,
@@ -919,12 +918,7 @@ function DrillDetail({
   const [training, setTraining] = useState<string>();
   // the Score a run page ('all'), or on a standard one string's page (its index) or the results page (user, 2026-11-28)
   const [scoreView, setScoreView] = useState<ScoreFocus | number[] | 'all'>();
-  // after Enter, the next string's (or stage's) course of fire is scrolled to the middle of the screen (user, 2026-11-28)
   const scrollRef = useRef<ScrollView>(null);
-  const unitLayouts = useRef<Record<number, { y: number; height: number; inProcedure?: boolean }>>({});
-  // a classifier's procedure tile: where it starts, so a string inside it can be scrolled to
-  const procedureTop = useRef(0);
-  const [scrollToUnit, setScrollToUnit] = useState<number>();
   // Save on a Skills session closes it and shows "Saved" under the button it was started from (user, 2026-12-05)
   const [skillSaved, setSkillSaved] = useState<string>();
   // Save on the Results page, or on a single-run Score a run page, returns to the drill page, which says "Saved to History." where
@@ -933,7 +927,7 @@ function DrillDetail({
   const [runSaved, setRunSaved] = useState(false);
   useEffect(() => { if (!runSaved) return undefined; const timer = setTimeout(() => setRunSaved(false), 6000); return () => clearTimeout(timer); }, [runSaved]);
   useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
-  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); unitLayouts.current = {}; }, [drill?.id]);
+  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); }, [drill?.id]);
   // app review I5: an edited result opens on its own score screen, filled in: a Skills session on its Results page, a scorecard on its
   // Results and save page (or Score a run for one string), any other entry on the Score a run form
   useEffect(() => {
@@ -944,14 +938,6 @@ function DrillDetail({
     prefillScorecard(drill, editSession);
     setScoreView(drill.collection === 'Standard' || drill.collection === 'Assessment' || paired.strings.length > 1 ? 'results' : 'all');
   }, [drill?.id, editSession?.id]);
-  useEffect(() => {
-    if (scrollToUnit === undefined) return;
-    const layout = unitLayouts.current[scrollToUnit];
-    // a classifier's strings sit inside the procedure tile: add where the tile starts (measured after its rows)
-    const top = layout ? layout.y + (layout.inProcedure ? procedureTop.current : 0) : 0;
-    if (layout) scrollRef.current?.scrollTo({ y: Math.max(0, top - (Dimensions.get('window').height - layout.height) / 2), animated: true });
-    setScrollToUnit(undefined);
-  }, [scrollToUnit]);
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
   const sessionConfig = skillSessionConfigs[drill.id];
@@ -991,8 +977,9 @@ function DrillDetail({
   // results once every string is entered; Back opens the one before (from the results, the last)
   const unitFocus = (unit: { strings: number[] }) => (stageGroups ? unit.strings : unit.strings[0]!);
   const afterEnter = (everyStringEntered: boolean) => {
-    if (everyStringEntered) { setScoreView('results'); return; }
     const nowEntered = enteredStrings(drill.id, stringCount);
+    // every string entered: the results, which say what is still missing if a string is incomplete
+    if (everyStringEntered || nowEntered.every(Boolean)) { setScoreView('results'); return; }
     const current = units.findIndex((unit) => unit.strings.includes(Array.isArray(scoreView) ? scoreView[0]! : (scoreView as number)));
     const order = [...units.keys()].slice(current + 1).concat([...units.keys()].slice(0, current + 1));
     const next = order.find((index) => !units[index]!.strings.every((string) => nowEntered[string]));
@@ -1090,7 +1077,7 @@ function DrillDetail({
               {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
               <SectionTitle title={pairedCourse ? 'Stage procedure & loadout' : 'Stage procedure'} />
               {/* Start position and course of fire share one tile; the scorecard follows below the Scoring card. */}
-              <View onLayout={(event) => { procedureTop.current = event.nativeEvent.layout.y; }}>
+              <View>
               <Card style={styles.procedureCard}>
                 {drill.startPosition ? (
                   <View style={styles.stringCourseContent}>
@@ -1103,7 +1090,7 @@ function DrillDetail({
                   const done = perString && entered[index];
                   const isNext = perString && index === nextUnit;
                   return (
-                    <View key={`${string.title}-${index}`} onLayout={(event) => { unitLayouts.current[index] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height, inProcedure: true }; }} style={[styles.procedureStringBlock, (index > 0 || drill.startPosition) && styles.procedureDivider]}>
+                    <View key={`${string.title}-${index}`} style={[styles.procedureStringBlock, (index > 0 || drill.startPosition) && styles.procedureDivider]}>
                       <View style={styles.procedureString}>
                         <View style={styles.stringCourseContent}>
                           <View style={styles.unitTitleRow}>
@@ -1146,7 +1133,7 @@ function DrillDetail({
                   const label = stringCount === 1 ? 'Score a run' : `${done ? 'Edit' : 'Score'} ${unitWord} ${unitIndex + 1}`;
                   const open = () => setScoreView(stageGroups ? unit.strings : unit.strings[0]!);
                   return (
-                    <View key={`${unit.title}-${unitIndex}`} onLayout={(event) => { unitLayouts.current[unitIndex] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height }; }}>
+                    <View key={`${unit.title}-${unitIndex}`}>
                       <Card style={[styles.trainCard, isNext && styles.nextCard]}>
                         <View style={styles.trainCardRow}>
                           <View style={styles.stringCourseContent}>
