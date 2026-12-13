@@ -255,11 +255,16 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   The bar is fully on screen on Train, History and Resources; Home has no bar (since I2); Score a run fills the screen (its Save is at
   the end of the page); the rep page's Finish / Next rep bar is fully on screen. Seen: a dark strip under the bottom bar (the iPhone's
   swipe-up area), offered as a follow-up; user: "Yes": the bar's colour now runs to the bottom edge (the page drops its bottom
-  padding when the bar shows and the bar takes it, web only). Live review copy v491; to be confirmed on the iPhone.
-- [ ] **P2.** The home-screen icon is the cardboard target (not a letter).
-- [ ] **P3.** The status bar (time, battery) is readable over the dark top of each page.
-- [ ] **P4.** A PDF opens and draws in the file viewer (from Resources and from an entry page); it draws blank in a desktop
+  padding when the bar shows and the bar takes it, web only). Live review copy v491; confirmed on the iPhone 2026-12-13 (user's Train screenshot).
+- [x] **P2.** The home-screen icon is the cardboard target (not a letter).
+  Passed 2026-12-13 (user's home-screen screenshot: the tan cardboard target with hits, named "Chuting Depot").
+- [x] **P3.** The status bar (time, battery) is readable over the dark top of each page.
+  Passed 2026-12-13 (user: "Yes", from their screenshots of Home, Train, History, Resources, Score a run and a Skills rep page:
+  white time, signal and battery on the dark top, nothing of the app under them).
+- [x] **P4.** A PDF opens and draws in the file viewer (from Resources and from an entry page); it draws blank in a desktop
   browser.
+  Passed 2026-12-13 (user's screenshots, BAER Standard Target opened from Resources and from the entry page: the page draws in
+  full under "Share or print" and "1 page. Pinch to zoom.").
 - [ ] **P5.** In sunlight: the loadout labels ("Magazine 1", "2 rds") and the drawing disclaimer can be read (S12).
 - [ ] **P6.** The Close (X) button and the tab bar can be hit first time with gloves (S13).
 - [ ] **P7.** Take photo / Choose photo open the camera and the photo library.
