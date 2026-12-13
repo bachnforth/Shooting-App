@@ -27,7 +27,7 @@ import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/compo
 import { isNoteDrill, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
-import { enteredStrings, FiftyRoundWorksheet, loadoutForLevel, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
+import { clearScorecard, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -173,7 +173,22 @@ export default function App() {
   // the web app's loading screen stays until the first page is drawn (user, 2026-12-12: the target loading screen)
   useEffect(() => { if (ready) hideLoadingScreen(); }, [ready]);
 
+  // app review I5: the result being edited (from History's Edit), its entry open on its own score screen
+  const [editing, setEditing] = useState<TrainingSession>();
+  const editSessionOf = (session: TrainingSession) => { const drill = drillMap.get(session.drillId); if (!drill) return; setEditing(session); setSelectedDrill(drill); };
+  const stopEditing = () => { if (editing) clearScorecard(editing.drillId); setEditing(undefined); };
   const addSession = async (input: NewSession) => {
+    if (editing && editing.drillId === input.drillId) {
+      // Save replaces the edited result: same id, date and range day; hits tapped before stay unless new ones were tapped
+      const replaced: TrainingSession = { ...input, id: editing.id, completedAt: editing.completedAt, ...(editing.planRunId ? { planRunId: editing.planRunId } : {}),
+        ...(input.tapHits ? {} : editing.tapHits ? { tapHits: editing.tapHits, ...(editing.hitPattern ? { hitPattern: editing.hitPattern } : {}) } : {}) };
+      const next = sessions.map((item) => (item.id === editing.id ? replaced : item));
+      setSessions(next);
+      await saveSessions(next);
+      stopEditing();
+      setLoggingDrill(undefined);
+      return;
+    }
     const next: TrainingSession[] = [
       // a result saved during a range day, for an entry of its plan, counts toward that day
       { ...input, ...(activeRun?.items.some((item) => item.drillId === input.drillId) ? { planRunId: activeRun.id } : {}), id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, completedAt: new Date().toISOString() },
@@ -237,7 +252,7 @@ export default function App() {
               />
             ) : null}
             {tab === 'History' ? (
-              <History key={visit} drills={drillMap} sessions={sessions} onDelete={deleteSession} onBrowse={() => goTo('Train')} onOpen={setSelectedDrill} />
+              <History key={visit} drills={drillMap} sessions={sessions} onDelete={deleteSession} onEdit={editSessionOf} onBrowse={() => goTo('Train')} onOpen={setSelectedDrill} />
             ) : null}
             {tab === 'Resources' ? <ResourceLibrary key={visit} resources={trainingResources} drills={drills} /> : null}
           </View>
@@ -258,7 +273,8 @@ export default function App() {
           return logged >= planned ? `Range day: all ${planned} ${planned === 1 ? one : many} logged. Extras count too.` : `Range day: ${one} ${logged + 1} of ${planned}.`;
         })()}
         onSave={addSession}
-        onClose={() => setSelectedDrill(undefined)}
+        editSession={editing}
+        onClose={() => { setSelectedDrill(undefined); stopEditing(); }}
         onLog={(drill) => {
           setSelectedDrill(undefined);
           setLoggingDrill(drill);
@@ -267,7 +283,7 @@ export default function App() {
       {loggingDrill && interactiveTrexAssessments.includes(loggingDrill.id) ? (
         <FiftyRoundWorksheet drill={loggingDrill} onClose={() => setLoggingDrill(undefined)} onSave={addSession} />
       ) : (
-        <LogResultModal drill={loggingDrill} onClose={() => setLoggingDrill(undefined)} onSave={addSession} />
+        <LogResultModal drill={loggingDrill} editSession={editing} onClose={() => { setLoggingDrill(undefined); stopEditing(); }} onSave={addSession} />
       )}
       <CreateDrillModal visible={creatingDrill} onClose={() => setCreatingDrill(false)} onSave={addDrill} />
     </SafeAreaView>
@@ -700,12 +716,14 @@ function History({
   drills,
   sessions,
   onDelete,
+  onEdit,
   onBrowse,
   onOpen,
 }: {
   drills: Map<string, Drill>;
   sessions: TrainingSession[];
   onDelete: (session: TrainingSession) => void;
+  onEdit: (session: TrainingSession) => void;
   onBrowse: () => void;
   onOpen: (drill: Drill) => void;
 }) {
@@ -808,6 +826,11 @@ function History({
                       {session.notes ? <Text style={styles.historyNotes}>{session.notes}</Text> : null}
                       {session.photoUri ? <Image source={{ uri: session.photoUri }} style={styles.targetThumb} /> : null}
                       <View style={styles.resultActions}>
+                        {/* app review I5: Edit opens the entry's own score screen filled in with this result; Save replaces it */}
+                        <Pressable accessibilityLabel={`Edit ${drill.name} result`} accessibilityRole="button" onPress={() => onEdit(session)} style={styles.resultDelete}>
+                          <Ionicons color={colors.accent} name="create-outline" size={15} />
+                          <Text style={styles.resultEditText}>Edit</Text>
+                        </Pressable>
                         <Pressable accessibilityLabel={`Delete ${drill.name} result`} accessibilityRole="button" onPress={() => onDelete(session)} style={styles.resultDelete}>
                           <Ionicons color={colors.danger} name="trash-outline" size={15} />
                           <Text style={styles.resultDeleteText}>Delete</Text>
@@ -844,11 +867,13 @@ function DrillDetail({
   drill,
   sessions,
   rangeNote,
+  editSession,
   onClose,
   onLog,
   onSave,
 }: {
   drill?: Drill;
+  editSession?: TrainingSession;
   rangeNote?: string;
   sessions: TrainingSession[];
   onClose: () => void;
@@ -874,6 +899,16 @@ function DrillDetail({
   useEffect(() => { if (!runSaved) return undefined; const timer = setTimeout(() => setRunSaved(false), 6000); return () => clearTimeout(timer); }, [runSaved]);
   useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
   useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); unitLayouts.current = {}; }, [drill?.id]);
+  // app review I5: an edited result opens on its own score screen, filled in: a Skills session on its Results page, a scorecard on its
+  // Results and save page (or Score a run for one string), any other entry on the Score a run form
+  useEffect(() => {
+    if (!drill || !editSession || editSession.drillId !== drill.id) return;
+    if (hasSkillSession(drill.id)) { setTraining(''); return; }
+    const paired = pairCourseStringsWithLoadouts(drill);
+    if (!paired || !(hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id))) { onLog(drill); return; }
+    prefillScorecard(drill, editSession);
+    setScoreView(drill.collection === 'Standard' || drill.collection === 'Assessment' || paired.strings.length > 1 ? 'results' : 'all');
+  }, [drill?.id, editSession?.id]);
   useEffect(() => {
     if (scrollToUnit === undefined) return;
     const layout = unitLayouts.current[scrollToUnit];
@@ -930,7 +965,9 @@ function DrillDetail({
     : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} focus={focus} onDone={afterEnter} />
     : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />
     : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />;
-  const sheetTitle = scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results'
+  const editingHere = editSession?.drillId === drill.id;
+  const sheetTitle = editingHere && (scoreView === 'all' || scoreView === 'results') ? 'Edit result'
+    : scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results'
     : Array.isArray(scoreView) ? `Score ${units.find((unit) => unit.strings[0] === scoreView[0])?.title.toLowerCase() ?? 'stage'}`
     : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
   const scoreButton = hasSkillSession(drill.id) || perString ? null : (
@@ -988,6 +1025,7 @@ function DrillDetail({
           </View>
           {/* the info tiles were removed (user, 2026-11-27: every fact is on the page already); a classifier keeps its stage number here */}
           {/* during a range day: which run of the plan the next saved result counts as */}
+          {editSession?.drillId === drill.id ? <View style={styles.rangeNote}><Ionicons color={colors.accent} name="create-outline" size={16} /><Text style={styles.rangeNoteText}>Editing your {formatShortDate(editSession.completedAt)} result. Save replaces it.</Text></View> : null}
           {rangeNote ? <View style={styles.rangeNote}><Ionicons color={colors.accent} name="map-outline" size={16} /><Text style={styles.rangeNoteText}>{rangeNote}</Text></View> : null}
           {isClassifier && drill.stageNumber ? <Eyebrow>Classifier {drill.stageNumber}</Eyebrow> : null}
           <Text style={styles.detailTitle}>{drill.name}</Text>
@@ -1143,7 +1181,7 @@ function DrillDetail({
           )}
           <SafetyNote compact />
         </ScrollView>
-        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} onClose={() => setTraining(undefined)} onSave={(session) => { onSave(session); setSkillSaved(training); setTraining(undefined); }} /> : null}
+        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} editSession={editSession?.drillId === drill.id ? editSession : undefined} onClose={() => setTraining(undefined)} onSave={(session) => { onSave(session); setSkillSaved(training); setTraining(undefined); }} /> : null}
       </SafeAreaView>
     </Modal>
   );
@@ -1184,7 +1222,8 @@ function pairCourseStringsWithLoadouts(drill: Drill) {
 // a printed time standard as its drop-down shows it ("From concealment (6.00 s)")
 const standardLabel = (option: { label: string; seconds: number }) => `${option.label} (${option.seconds.toFixed(2)} s)`;
 
-function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: () => void; onSave: (session: NewSession) => void }) {
+// editSession (app review I5): the saved result's boxes filled in, and Save replaces it
+function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
   const [time, setTime] = useState('');
   const [points, setPoints] = useState('');
   const [aHits, setAHits] = useState('');
@@ -1207,13 +1246,27 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
       setTime(''); setPoints(''); setAHits(drill.rounds ? String(drill.rounds) : ''); setCHits(''); setDHits(''); setMisses('');
       setPenalties(''); setHits(drill.rounds ? String(drill.rounds) : ''); setShots(drill.rounds ? String(drill.rounds) : '');
       setFirearm(''); setNotes(''); setPhotoUri(undefined);
+      if (editSession) {
+        const missCount = Math.max(0, editSession.shots - editSession.hits);
+        const raw = editSession.notes.match(/\(raw ([\d.]+) s\)/)?.[1];
+        const parts = editSession.notes.split(' · ');
+        setDistanceIndex(Math.max(0, drill.distanceChoices?.indexOf(editSession.distance ?? '') ?? 0));
+        setStandardIndex(Math.max(0, drill.timeStandards?.findIndex((item) => parts.some((part) => part.includes(`(${item.label.toLowerCase()} `))) ?? 0));
+        setTime(raw ?? (editSession.timeSeconds !== undefined ? String(editSession.timeSeconds) : ''));
+        setDrillMisses(drill.collection === 'Drill' && missCount ? String(missCount) : '');
+        setPoints(editSession.points !== undefined ? String(editSession.points) : '');
+        if (editSession.zoneHits) { setAHits(String(editSession.zoneHits.a)); setCHits(String(editSession.zoneHits.c || '')); setDHits(String(editSession.zoneHits.d || '')); setMisses(String(editSession.zoneHits.m || '')); }
+        setPenalties(editSession.penalties ? String(editSession.penalties) : ''); setHits(String(editSession.hits)); setShots(String(editSession.shots));
+        setFirearm(editSession.firearm ?? ''); setNotes(drill.collection === 'Drill' ? userNotes(editSession.notes) : editSession.notes); setPhotoUri(editSession.photoUri);
+        return;
+      }
       // the last saved run's Distance and Standard (app review I3, as the Skills keep theirs)
       loadEntrySetup(drill.id).then((kept) => {
         if (typeof kept?.distance === 'number' && kept.distance < (drill.distanceChoices?.length ?? 0)) setDistanceIndex(kept.distance);
         if (typeof kept?.standard === 'number' && kept.standard < (drill.timeStandards?.length ?? 0)) setStandardIndex(kept.standard);
       });
     }
-  }, [drill]);
+  }, [drill, editSession]);
 
   if (!drill) return null;
   // Drills (user, 2026-11-26): total time and misses only, judged against the drill's printed time standard when it has one.
@@ -1251,7 +1304,7 @@ function LogResultModal({ drill, onClose, onSave }: { drill?: Drill; onClose: ()
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalHeader}>
-              <View style={styles.modalHeaderText}><Eyebrow>{drill.name}</Eyebrow><Text style={styles.modalTitle}>Score a run</Text></View>
+              <View style={styles.modalHeaderText}><Eyebrow>{drill.name}</Eyebrow><Text style={styles.modalTitle}>{editSession ? 'Edit result' : 'Score a run'}</Text></View>
               <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             </View>
             {/* one Scorecard card, small capital labels and a Target photo card, as on the scorecards (app review S3, user 2026-12-12: "Yes, fix it") */}
@@ -1787,7 +1840,8 @@ const styles = StyleSheet.create({
   zoneSummary: { color: colors.accent, fontSize: 12, fontWeight: '800' },
   historyNotes: { borderTopColor: colors.border, borderTopWidth: 1, color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 16, paddingTop: 12 },
   targetThumb: { borderRadius: 8, height: 120, marginTop: 12, width: '100%' },
-  resultActions: { alignItems: 'flex-end', marginTop: 12 },
+  resultActions: { flexDirection: 'row', gap: 8, justifyContent: 'flex-end', marginTop: 12 },
+  resultEditText: { color: colors.accent, fontSize: 13, fontWeight: '700' },
   resultDelete: { alignItems: 'center', borderColor: colors.border, borderRadius: 999, borderWidth: 1, flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
   resultDeleteText: { color: colors.danger, fontSize: 13, fontWeight: '700' },
   emptyCard: { alignItems: 'center', padding: 24 },

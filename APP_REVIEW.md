@@ -231,7 +231,13 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   Resources and a file): no text past the screen edge, no new cut-off text, no page errors. Two found and fixed: a long page
   title ("Other drills and targets") now wraps instead of running off the page (it already did at 375 wide), and History rows
   keep gap 8 so "P1T Pistol Cold Standard" is not cut. Pictures: design/review/I4*.png. Live review copy v487.
-- [ ] **I5. Edit a saved result** (known open point; History has only Delete). Effort medium.
+- [x] **I5. Edit a saved result** (known open point; History has only Delete). Effort medium.
+  Done 2026-12-13 (user: "Yes" to Edit reopening the entry's own score screen, then "Yes"). History's opened result has Edit beside
+  Delete; Edit opens the entry's own score screen filled in ("Edit result"): Score a run, the Score a run form, a standard's Results and
+  save (with "Editing your <date> result. Save replaces it." on the entry page and Edit string N), a Skills session's Results. Save
+  replaces the result (same id, date, range day; earlier taps kept unless new ones are tapped). The app's own words in the notes are
+  taken out and written again on save. Limit: points-down End of course hit boxes come back empty (only totals were saved). Picture:
+  design/review/I5.png. Live review copy v488.
 - [ ] **I6. One search for all of Train** above the section tiles, finding any entry by name, stage number or source. Borrowed
   from the Resource library's own search above its tiles. Effort small.
 - [ ] **I7. File pictures in the Resource library's lists** (the entry pages already show them). Effort small.

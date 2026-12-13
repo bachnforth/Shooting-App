@@ -103,38 +103,40 @@ type Draft = { result?: 'clean' | 'not'; picked: string[]; time: string; taps: T
 const emptyDraft: Draft = { picked: [], time: '', taps: [], note: '' };
 
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
-export function SkillSessionModal({ drill, variant, onClose, onSave }: { drill: Drill; variant?: string; onClose: () => void; onSave: (session: NewSession) => void }) {
-  return <SkillSessionLog drill={drill} lockedVariant={variant} onClose={onClose} onSave={onSave} />;
+export function SkillSessionModal({ drill, variant, editSession, onClose, onSave }: { drill: Drill; variant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
+  return <SkillSessionLog drill={drill} lockedVariant={variant} editSession={editSession} onClose={onClose} onSave={onSave} />;
 }
 
 // Log a session of reps on a fundamentals drill: each rep's hits (optional), the shooter's call, Clean or Not clean, and for a rep that
 // was not clean the mistake(s) seen, if known (user, 2026-12-03: the result first, the mistakes as its optional why). lockedVariant:
 // the part of the drill this session trains (from its Train button).
-export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { drill: Drill; lockedVariant?: string; onClose: () => void; onSave: (session: NewSession) => void }) {
+// editSession (app review I5): a saved session opened again on its Results page, its reps, notes, photo and distance filled in
+export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, onSave }: { drill: Drill; lockedVariant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
   const config = skillSessionConfigs[drill.id]!;
   // one scroll handle for every page of the session: the page is created once, and on the web its scroll area takes the handle only then
   const scrollRef = useRef<ScrollView>(null);
-  const [distance, setDistance] = useState(drill.distanceChoices?.[0]);
-  const [variant, setVariant] = useState(lockedVariant ?? config.variants?.[0]?.name);
+  const [distance, setDistance] = useState(editSession?.distance ?? drill.distanceChoices?.[0]);
+  const [variant, setVariant] = useState(lockedVariant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name);
   const [tapMode, setTapMode] = useState(EACH_REP);
   const [times, setTimes] = useState('Off');
   const tapTargets = tapTargetsFor(config, variant);
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const choosePart = Boolean(config.variants && !lockedVariant);
   const hasSetup = Boolean(drill.distanceChoices || tapTargets.length || timedLabel || choosePart);
-  const [stage, setStage] = useState<Stage>(hasSetup ? 'setup' : 'rep');
-  const [reps, setReps] = useState<SkillRep[]>([]);
+  const [stage, setStage] = useState<Stage>(editSession ? 'results' : hasSetup ? 'setup' : 'rep');
+  const [reps, setReps] = useState<SkillRep[]>(editSession?.reps ?? []);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [targetIndex, setTargetIndex] = useState(0);
   // the rep being edited from the Results page, and the rep just saved (its "Rep N saved" line with Undo)
   const [editing, setEditing] = useState<number | null>(null);
   const [justSaved, setJustSaved] = useState<number | null>(null);
   const [endTaps, setEndTaps] = useState<Tap[][]>([]);
-  const [photoUri, setPhotoUri] = useState<string>();
-  const [notes, setNotes] = useState('');
+  const [photoUri, setPhotoUri] = useState<string | undefined>(editSession?.photoUri);
+  const [notes, setNotes] = useState(editSession?.notes ?? '');
 
   // last session's choices for this drill
   useEffect(() => {
+    if (editSession) return;
     loadClassifierHhf().then((store) => {
       const kept = store.skillSetup?.[drill.id];
       if (!kept) return;
@@ -316,7 +318,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
     const showGroup = reps.some((rep) => groupOf(rep) !== undefined);
     const timeHead = /split/i.test(timeName) ? 'Split' : /rhythm/i.test(timeName) ? 'Rhythm' : 'Time';
     return (
-      <SheetPage eyebrow={eyebrow} title="Results" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
+      <SheetPage eyebrow={eyebrow} title={editSession ? 'Edit result' : 'Results'} onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
         <View style={styles.wrap}>
           <SessionResultCard goal={goal} hits={hits} stats={stats} />
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep

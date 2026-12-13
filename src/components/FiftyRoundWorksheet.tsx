@@ -6,7 +6,7 @@ import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent,
 import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
 import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
-import { Drill, NewSession } from '../types';
+import { Drill, NewSession, TrainingSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { CompactMagazineLoadout } from './MagazineLoadout';
@@ -307,6 +307,68 @@ function useKeptSetup(drillId: string, fields: Record<string, KeptField>) {
   return () => { keepEntrySetup(drillId, Object.fromEntries(Object.entries(fields).map(([name, [value]]) => [name, value]))); };
 }
 
+// Edit a saved result (app review I5, user 2026-12-12: "Yes"): the scorecard's boxes are filled in from the result, every string counts as entered, and the
+// page opens on Results and save. The words the app wrote into the notes (distance, class, level, misses, holster ...) are taken back
+// out so only your own notes show. clearScorecard empties the boxes again when the edit is closed without saving.
+const generatedNote = (part: string) => /^(Pass|Fail) \(|\(raw [\d.]+ s|^\d+ miss(es)?$|^Class .+ HHF|^reloads |^Second chance: |^(Pistol|Rifle) \d+ m$|^\d+ yd$/.test(part);
+export function userNotes(notes: string, labels: string[] = []) {
+  return notes.split(' · ').filter((part) => part && !generatedNote(part) && !labels.includes(part)).join(' · ');
+}
+export function clearScorecard(drillId: string) {
+  [...drafts.keys()].filter((key) => key.startsWith(`${drillId}|`)).forEach((key) => drafts.delete(key));
+}
+export function prefillScorecard(drill: Drill, session: TrainingSession) {
+  clearScorecard(drill.id);
+  const set = (name: string, value: unknown) => drafts.set(`${drill.id}|${name}`, value);
+  const rows = session.stageResults ?? [];
+  const text = (value?: number) => (value ? String(value) : '');
+  set('firearm', session.firearm ?? '');
+  if (session.photoUri) set('photo', session.photoUri);
+  const par = parTimeStandards[drill.id];
+  if (par) {
+    const labels = [...(par.tiers ?? []).map((item) => item.label), ...(par.handicaps?.holsters ?? []).map((item) => item.label)];
+    const parts = session.notes.split(' · ');
+    const tierIndex = (par.tiers ?? []).findIndex((item) => parts.includes(item.label));
+    const holsterIndex = (par.handicaps?.holsters ?? []).findIndex((item) => parts.includes(item.label));
+    const reloadIndex = (par.handicaps?.reloads ?? []).findIndex((item) => parts.includes(`reloads ${item.label.toLowerCase()}`));
+    set('tier', Math.max(0, tierIndex)); set('holster', Math.max(0, holsterIndex)); set('reload', Math.max(0, reloadIndex));
+    const second = parts.find((part) => part.startsWith('Second chance: '));
+    const retried = second ? (second.match(/\d+/g) ?? []).map((value) => Number(value) - 1) : [];
+    set('times', par.stages.map((_, index) => text(rows[index]?.timeSeconds)));
+    set('misses', par.stages.map((_, index) => text(rows[index]?.m)));
+    set('retries', par.stages.map((_, index) => retried.includes(index)));
+    set('notes', userNotes(session.notes, labels));
+    set('entered', par.stages.map(() => true));
+    return;
+  }
+  const pd = pointsDownStandards[drill.id];
+  if (pd) {
+    const endOfCourse = rows.length > 0 && rows.every((row) => !row.a && !row.c && !row.d && !row.m) && session.hits > 0;
+    set('mode', endOfCourse ? 'End of course' : 'String by string');
+    set('entries', pd.strings.map((_, index) => ({ time: text(rows[index]?.timeSeconds), zero: endOfCourse ? '' : String(rows[index]?.a ?? ''), one: endOfCourse ? '' : text(rows[index]?.c), three: endOfCourse ? '' : text(rows[index]?.d), miss: endOfCourse ? '' : text(rows[index]?.m) })));
+    set('notes', userNotes(session.notes));
+    set('entered', pd.strings.map(() => true));
+    return;
+  }
+  const config = configFor(drill);
+  const endOfCourse = session.scoringMode === 'End of course';
+  set('mode', session.scoringMode ?? 'String by string');
+  set('entries', config.stages.map((_, index) => {
+    const row = rows[index];
+    return endOfCourse || !row ? { time: text(row?.timeSeconds), a: '', c: '', d: '', m: '', ns: '', pen: '' }
+      : { time: text(row.timeSeconds), a: String(row.a), c: text(row.c), d: text(row.d), m: text(row.m), ns: text(row.ns), pen: text(row.pen) };
+  }));
+  if (endOfCourse) {
+    const zones = session.zoneHits ?? { a: 0, c: 0, d: 0, m: 0 };
+    set('end', { time: '', a: String(zones.a), c: text(zones.c), d: text(zones.d), m: text(zones.m), ns: text(session.penaltyCounts?.ns), pen: text(session.penaltyCounts?.pen) });
+  }
+  if (session.distance) set('distance', session.distance);
+  if (session.division) set('division', session.division);
+  if (session.powerFactor) set('powerFactor', session.powerFactor);
+  set('notes', userNotes(session.notes));
+  set('entered', config.stages.map(() => true));
+}
+
 // How a multi-string scorecard is filled in, chosen from a drop-down
 type ScoreMode = 'String by string' | 'End of course';
 const scoreModes: ScoreMode[] = ['String by string', 'End of course'];
@@ -535,7 +597,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const [endScore, setEndScore] = useDraft<Entry>(`${drill.id}|end`, startEnd);
   const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
   const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
-  const [division, setDivision] = useState<string>('Limited');
+  // an edited result keeps its own division and power factor (app review I5)
+  const [division, setDivision] = useState<string>(() => (drafts.get(`${drill.id}|division`) as string | undefined) ?? 'Limited');
+  const editedPowerFactor = drafts.get(`${drill.id}|powerFactor`) as PowerFactor | undefined;
   const [saved, setSaved] = useSavedNote();
   const [hhfs, setHhfs] = useState<Record<string, string>>({});
   const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
@@ -554,6 +618,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
 
   useEffect(() => {
     if (!config.skill) return;
+    if (editedPowerFactor) { setSkillPowerFactor(editedPowerFactor); return; }
     loadClassifierHhf().then((store) => { if (store.skillPowerFactor) setSkillPowerFactor(store.skillPowerFactor); });
   }, [config.skill]);
   const chooseSkillPowerFactor = (option: PowerFactor) => {
@@ -564,9 +629,10 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   useEffect(() => {
     if (!config.classifier) return;
     loadClassifierHhf().then((store) => {
-      if (store.division) setDivision(store.division);
+      const edited = drafts.get(`${drill.id}|division`) as string | undefined;
+      if (store.division && !edited) setDivision(store.division);
       setHhfs(store.hhf ?? {});
-      setPowerFactors(store.powerFactor ?? {});
+      setPowerFactors(edited && editedPowerFactor ? { ...store.powerFactor, [edited]: editedPowerFactor } : store.powerFactor ?? {});
     });
   }, [config.classifier]);
 
