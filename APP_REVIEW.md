@@ -255,7 +255,7 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   The bar is fully on screen on Train, History and Resources; Home has no bar (since I2); Score a run fills the screen (its Save is at
   the end of the page); the rep page's Finish / Next rep bar is fully on screen. Seen: a dark strip under the bottom bar (the iPhone's
   swipe-up area), offered as a follow-up; user: "Yes": the bar's colour now runs to the bottom edge (the page drops its bottom
-  padding when the bar shows and the bar takes it, web only). Live review copy v491; to be confirmed on the iPhone.
+  padding when the bar shows and the bar takes it, web only). Live review copy v491; confirmed on the iPhone 2026-12-13 (user's Train screenshot).
 - [ ] **P2.** The home-screen icon is the cardboard target (not a letter).
 - [ ] **P3.** The status bar (time, battery) is readable over the dark top of each page.
 - [ ] **P4.** A PDF opens and draws in the file viewer (from Resources and from an entry page); it draws blank in a desktop
