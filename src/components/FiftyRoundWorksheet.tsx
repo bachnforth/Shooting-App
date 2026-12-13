@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent, majorDivisions, PowerFactor, powerFactorPoints } from '../classification';
 import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
-import { loadClassifierHhf, saveClassifierHhf } from '../storage';
+import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, saveClassifierHhf } from '../storage';
 import { colors } from '../theme';
-import { Drill, NewSession } from '../types';
+import { Drill, NewSession, TrainingSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { CompactMagazineLoadout } from './MagazineLoadout';
@@ -292,6 +292,83 @@ function useDraft<T>(key: string, init: () => T) {
   return [value, setValue] as const;
 }
 
+// A scorecard's choices start on the last saved run's (app review I3, user 2026-12-12: "Yes"; as the Skills keep theirs): read once when the entry is first
+// opened in this visit (a choice already made in this visit wins), and kept again when a run is saved. fields: name -> [value, set, ok?]
+type KeptField = readonly [string | number, (value: any) => void, ((value: string | number) => boolean)?];
+function useKeptSetup(drillId: string, fields: Record<string, KeptField>) {
+  const fresh = useRef(Object.keys(fields).every((name) => !drafts.has(`${drillId}|${name}`)));
+  useEffect(() => {
+    if (!fresh.current) return;
+    loadEntrySetup(drillId).then((kept) => {
+      if (!kept) return;
+      Object.entries(fields).forEach(([name, [, set, ok]]) => { const value = kept[name]; if (value !== undefined && (!ok || ok(value))) set(value); });
+    });
+  }, [drillId]);
+  return () => { keepEntrySetup(drillId, Object.fromEntries(Object.entries(fields).map(([name, [value]]) => [name, value]))); };
+}
+
+// Edit a saved result (app review I5, user 2026-12-12: "Yes"): the scorecard's boxes are filled in from the result, every string counts as entered, and the
+// page opens on Results and save. The words the app wrote into the notes (distance, class, level, misses, holster ...) are taken back
+// out so only your own notes show. clearScorecard empties the boxes again when the edit is closed without saving.
+const generatedNote = (part: string) => /^(Pass|Fail) \(|\(raw [\d.]+ s|^\d+ miss(es)?$|^Class .+ HHF|^reloads |^Second chance: |^(Pistol|Rifle) \d+ m$|^\d+ yd$/.test(part);
+export function userNotes(notes: string, labels: string[] = []) {
+  return notes.split(' · ').filter((part) => part && !generatedNote(part) && !labels.includes(part)).join(' · ');
+}
+export function clearScorecard(drillId: string) {
+  [...drafts.keys()].filter((key) => key.startsWith(`${drillId}|`)).forEach((key) => drafts.delete(key));
+}
+export function prefillScorecard(drill: Drill, session: TrainingSession) {
+  clearScorecard(drill.id);
+  const set = (name: string, value: unknown) => drafts.set(`${drill.id}|${name}`, value);
+  const rows = session.stageResults ?? [];
+  const text = (value?: number) => (value ? String(value) : '');
+  set('firearm', session.firearm ?? '');
+  if (session.photoUri) set('photo', session.photoUri);
+  const par = parTimeStandards[drill.id];
+  if (par) {
+    const labels = [...(par.tiers ?? []).map((item) => item.label), ...(par.handicaps?.holsters ?? []).map((item) => item.label)];
+    const parts = session.notes.split(' · ');
+    const tierIndex = (par.tiers ?? []).findIndex((item) => parts.includes(item.label));
+    const holsterIndex = (par.handicaps?.holsters ?? []).findIndex((item) => parts.includes(item.label));
+    const reloadIndex = (par.handicaps?.reloads ?? []).findIndex((item) => parts.includes(`reloads ${item.label.toLowerCase()}`));
+    set('tier', Math.max(0, tierIndex)); set('holster', Math.max(0, holsterIndex)); set('reload', Math.max(0, reloadIndex));
+    const second = parts.find((part) => part.startsWith('Second chance: '));
+    const retried = second ? (second.match(/\d+/g) ?? []).map((value) => Number(value) - 1) : [];
+    set('times', par.stages.map((_, index) => text(rows[index]?.timeSeconds)));
+    set('misses', par.stages.map((_, index) => text(rows[index]?.m)));
+    set('retries', par.stages.map((_, index) => retried.includes(index)));
+    set('notes', userNotes(session.notes, labels));
+    set('entered', par.stages.map(() => true));
+    return;
+  }
+  const pd = pointsDownStandards[drill.id];
+  if (pd) {
+    const endOfCourse = rows.length > 0 && rows.every((row) => !row.a && !row.c && !row.d && !row.m) && session.hits > 0;
+    set('mode', endOfCourse ? 'End of course' : 'String by string');
+    set('entries', pd.strings.map((_, index) => ({ time: text(rows[index]?.timeSeconds), zero: endOfCourse ? '' : String(rows[index]?.a ?? ''), one: endOfCourse ? '' : text(rows[index]?.c), three: endOfCourse ? '' : text(rows[index]?.d), miss: endOfCourse ? '' : text(rows[index]?.m) })));
+    set('notes', userNotes(session.notes));
+    set('entered', pd.strings.map(() => true));
+    return;
+  }
+  const config = configFor(drill);
+  const endOfCourse = session.scoringMode === 'End of course';
+  set('mode', session.scoringMode ?? 'String by string');
+  set('entries', config.stages.map((_, index) => {
+    const row = rows[index];
+    return endOfCourse || !row ? { time: text(row?.timeSeconds), a: '', c: '', d: '', m: '', ns: '', pen: '' }
+      : { time: text(row.timeSeconds), a: String(row.a), c: text(row.c), d: text(row.d), m: text(row.m), ns: text(row.ns), pen: text(row.pen) };
+  }));
+  if (endOfCourse) {
+    const zones = session.zoneHits ?? { a: 0, c: 0, d: 0, m: 0 };
+    set('end', { time: '', a: String(zones.a), c: text(zones.c), d: text(zones.d), m: text(zones.m), ns: text(session.penaltyCounts?.ns), pen: text(session.penaltyCounts?.pen) });
+  }
+  if (session.distance) set('distance', session.distance);
+  if (session.division) set('division', session.division);
+  if (session.powerFactor) set('powerFactor', session.powerFactor);
+  set('notes', userNotes(session.notes));
+  set('entered', config.stages.map(() => true));
+}
+
 // How a multi-string scorecard is filled in, chosen from a drop-down
 type ScoreMode = 'String by string' | 'End of course';
 const scoreModes: ScoreMode[] = ['String by string', 'End of course'];
@@ -520,13 +597,16 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const [endScore, setEndScore] = useDraft<Entry>(`${drill.id}|end`, startEnd);
   const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
   const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
-  const [division, setDivision] = useState<string>('Limited');
+  // an edited result keeps its own division and power factor (app review I5)
+  const [division, setDivision] = useState<string>(() => (drafts.get(`${drill.id}|division`) as string | undefined) ?? 'Limited');
+  const editedPowerFactor = drafts.get(`${drill.id}|powerFactor`) as PowerFactor | undefined;
   const [saved, setSaved] = useSavedNote();
   const [hhfs, setHhfs] = useState<Record<string, string>>({});
   const [powerFactors, setPowerFactors] = useState<Record<string, PowerFactor>>({});
   const [skillPowerFactor, setSkillPowerFactor] = useState<PowerFactor>('Minor');
   // a drill shot at a distance you choose (the book drills): kept for the next run, saved with the result
   const [distanceText, setDistanceText] = useDraft<string>(`${drill.id}|distance`, () => drill.distanceChoices?.[0] ?? '');
+  const keepSetup = useKeptSetup(drill.id, { mode: [scoreMode, setScoreMode, (value) => scoreModes.includes(value as ScoreMode)], distance: [distanceText, setDistanceText, (value) => Boolean(drill.distanceChoices?.includes(String(value)))] });
   const distance = drill.distanceChoices?.includes(distanceText) ? distanceText : undefined;
   const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
   // tapped hits per string ('0', '1', ...) or for the whole course ('end'), in cm on the USPSA target (user, 2026-11-30)
@@ -538,6 +618,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
 
   useEffect(() => {
     if (!config.skill) return;
+    if (editedPowerFactor) { setSkillPowerFactor(editedPowerFactor); return; }
     loadClassifierHhf().then((store) => { if (store.skillPowerFactor) setSkillPowerFactor(store.skillPowerFactor); });
   }, [config.skill]);
   const chooseSkillPowerFactor = (option: PowerFactor) => {
@@ -548,9 +629,10 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   useEffect(() => {
     if (!config.classifier) return;
     loadClassifierHhf().then((store) => {
-      if (store.division) setDivision(store.division);
+      const edited = drafts.get(`${drill.id}|division`) as string | undefined;
+      if (store.division && !edited) setDivision(store.division);
       setHhfs(store.hhf ?? {});
-      setPowerFactors(store.powerFactor ?? {});
+      setPowerFactors(edited && editedPowerFactor ? { ...store.powerFactor, [edited]: editedPowerFactor } : store.powerFactor ?? {});
     });
   }, [config.classifier]);
 
@@ -723,7 +805,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { onSave({
+      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: totals.time,
         points: totals.points,
@@ -1112,6 +1194,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
   const addTier = tier && !tier.pars ? tier : undefined;
   const [holsterIndex, setHolsterIndex] = useDraft(`${drill.id}|holster`, () => 0);
   const [reloadIndex, setReloadIndex] = useDraft(`${drill.id}|reload`, () => 0);
+  const keepSetup = useKeptSetup(drill.id, { tier: [tierIndex, setTierIndex, (value) => typeof value === 'number' && value >= 0], holster: [holsterIndex, setHolsterIndex, (value) => typeof value === 'number' && value >= 0], reload: [reloadIndex, setReloadIndex, (value) => typeof value === 'number' && value >= 0] });
   const handicaps = standard.handicaps;
   const holster = handicaps?.holsters[holsterIndex];
   const reload = handicaps?.reloads[reloadIndex];
@@ -1218,7 +1301,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{addTier ? 'Enter a raw time for every string.' : handicaps ? `Enter a raw time for every ${unit}.` : `Enter a time for every ${unit}.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { onSave({
+      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: totalTime,
         points: passedStages,
@@ -1311,6 +1394,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
   const [entries, setEntries] = useDraft<PdEntry[]>(`${drill.id}|entries`, blank);
   // String by string, or one set of zone boxes for the whole course (times are still entered per string), as on the USPSA scorecard
   const [scoreMode, setScoreMode] = useDraft<ScoreMode>(`${drill.id}|mode`, () => 'String by string');
+  const keepSetup = useKeptSetup(drill.id, { mode: [scoreMode, setScoreMode, (value) => scoreModes.includes(value as ScoreMode)] });
   const [endEntry, setEndEntry] = useDraft<PdEntry>(`${drill.id}|end`, () => ({ time: '', zero: '', one: '', three: '', miss: '' }));
   const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
   const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
@@ -1402,7 +1486,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>Enter a raw time for every string; each string's hits and misses must total its rounds.</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { onSave({
+      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: finalScore,
         points: pointsDown,
@@ -1506,11 +1590,11 @@ function ZoneTotal({ label, value }: { label: string; value: number }) {
 
 const styles = StyleSheet.create({
   page: { backgroundColor: colors.background, flex: 1 }, flex: { flex: 1 },
-  header: { alignItems: 'center', borderBottomColor: colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 18 },
+  header: { alignItems: 'center', borderBottomColor: colors.border, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 20 },
   eyebrow: { color: colors.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.4, textTransform: 'uppercase' },
   title: { color: colors.text, fontSize: 22, fontWeight: '900', marginTop: 3 },
   close: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 22, height: 44, justifyContent: 'center', width: 44 },
-  content: { gap: 11, padding: 16, paddingBottom: 28 },
+  content: { gap: 12, padding: 16, paddingBottom: 28 },
   guidanceCard: { gap: 4 },
   photoCard: { gap: 12 },
   guidanceHeading: { color: colors.accent, fontSize: 12, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },
@@ -1522,41 +1606,41 @@ const styles = StyleSheet.create({
   summaryLabel: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
   summaryValue: { color: colors.text, fontSize: 18, fontWeight: '900', marginTop: 3 }, accent: { color: colors.accent }, warning: { color: colors.danger },
   scoring: { color: colors.muted, fontSize: 12, fontWeight: '800', textAlign: 'center' },
-  stageCard: { gap: 12 }, stageHeader: { alignItems: 'center', flexDirection: 'row', gap: 10 },
-  inlineWorksheet: { gap: 10 },
-  scorecardCard: { gap: 10 },
-  savedNote: { alignItems: 'center', flexDirection: 'row', gap: 6, justifyContent: 'center', paddingVertical: 4 },
+  stageCard: { gap: 12 }, stageHeader: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  inlineWorksheet: { gap: 12 },
+  scorecardCard: { gap: 12 },
+  savedNote: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'center', paddingVertical: 4 },
   savedText: { color: colors.accent, fontSize: 13, fontWeight: '800' },
-  scorecardString: { borderTopColor: colors.border, borderTopWidth: 1, gap: 10, marginTop: 4, paddingTop: 12 },
-  dropdownRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 10 },
+  scorecardString: { borderTopColor: colors.border, borderTopWidth: 1, gap: 12, marginTop: 4, paddingTop: 12 },
+  dropdownRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 12 },
   dropdownStack: { gap: 12 },
   flexOne: { flex: 1 },
   inlineStageCard: { gap: 0, padding: 0, overflow: 'hidden' },
-  inlineCourseRow: { alignItems: 'stretch', flexDirection: 'row', gap: 10, padding: 14 },
-  inlineCourseContent: { flex: 1, gap: 7 },
+  inlineCourseRow: { alignItems: 'stretch', flexDirection: 'row', gap: 12, padding: 16 },
+  inlineCourseContent: { flex: 1, gap: 8 },
   inlineStringTitle: { color: colors.accent, fontSize: 15, fontWeight: '900' },
   inlineInstructions: { color: colors.text, fontSize: 15, lineHeight: 22 },
-  inlineScoreArea: { borderTopColor: colors.border, borderTopWidth: 1, gap: 10, padding: 14 },
-  scoreModeCard: { gap: 10 },
+  inlineScoreArea: { borderTopColor: colors.border, borderTopWidth: 1, gap: 12, padding: 16 },
+  scoreModeCard: { gap: 12 },
   optionsNote: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   scoreModeTitle: { color: colors.text, fontSize: 15, fontWeight: '900' },
-  scoreModeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  scoreModeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   scoreModeHint: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   timeOnlyHint: { color: colors.muted, fontSize: 12, fontStyle: 'italic' },
-  endScoreCard: { backgroundColor: colors.surfaceRaised, gap: 11 },
+  endScoreCard: { backgroundColor: colors.surfaceRaised, gap: 12 },
   stageNumber: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 15, height: 30, justifyContent: 'center', width: 30 },
   stageNumberText: { color: colors.accent, fontSize: 15, fontWeight: '900' }, stageTitle: { color: colors.text, fontSize: 15, fontWeight: '900' },
   stageDescription: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 2 },
-  field: { gap: 5 }, compactField: { flex: 1, gap: 5 }, fieldLabel: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
-  input: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 8, borderWidth: 1, color: colors.text, fontSize: 15, minHeight: 44, paddingHorizontal: 11, paddingVertical: 8 },
-  zoneRow: { flexDirection: 'row', gap: 7 }, stageMetrics: { flexDirection: 'row', justifyContent: 'space-between' }, stageMetric: { color: colors.accent, fontSize: 12, fontWeight: '900' },
+  field: { gap: 4 }, compactField: { flex: 1, gap: 4 }, fieldLabel: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
+  input: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 8, borderWidth: 1, color: colors.text, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 8 },
+  zoneRow: { flexDirection: 'row', gap: 8 }, stageMetrics: { flexDirection: 'row', justifyContent: 'space-between' }, stageMetric: { color: colors.accent, fontSize: 12, fontWeight: '900' },
   warningText: { color: colors.danger, fontSize: 12, textAlign: 'center' },
-  totalsCard: { backgroundColor: colors.surfaceRaised, gap: 10 }, totalsTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  totalsCard: { backgroundColor: colors.surfaceRaised, gap: 12 }, totalsTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
   totalZones: { flexDirection: 'row', gap: 8 }, zoneTotal: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 8, flex: 1, paddingVertical: 8 },
   zoneTotalLabel: { color: colors.muted, fontSize: 12, fontWeight: '900' }, zoneTotalValue: { color: colors.text, fontSize: 18, fontWeight: '900', marginTop: 2 },
-  totalLine: { alignItems: 'center', borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', justifyContent: 'space-between', paddingTop: 9 },
+  totalLine: { alignItems: 'center', borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', justifyContent: 'space-between', paddingTop: 8 },
   totalLabel: { color: colors.muted, fontSize: 12 }, totalValue: { color: colors.text, fontSize: 15, fontWeight: '900' }, totalAccent: { color: colors.accent, fontSize: 18, fontWeight: '900' },
   passResult: { color: colors.success, fontSize: 15, fontWeight: '900' }, failResult: { color: colors.danger, fontSize: 15, fontWeight: '900' },
-  safety: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 5 },
-  footer: { backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: 1, padding: 12 }, footerHint: { color: colors.muted, fontSize: 12, marginBottom: 7, textAlign: 'center' },
+  safety: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 4 },
+  footer: { backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: 1, padding: 12 }, footerHint: { color: colors.muted, fontSize: 12, marginBottom: 8, textAlign: 'center' },
 });

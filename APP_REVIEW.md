@@ -216,22 +216,58 @@ layouts); Home has no tab bar (its three tiles are the tabs).
   resources", then "Yes". Home: the title and the three big tiles, Train, History, Resources (the tab bar in the same order).
   History: Continue and Personal bests under the week's totals, above the days; "Recent results" left out (the days repeat it).
   Pictures: design/review/I2*.png. Live review copy v484.
-- [ ] **I3. Remember the last choices.** Blake opens on 3 yd every time; Division / Power factor and Holster / Reloads should
+- [x] **I3. Remember the last choices.** Blake opens on 3 yd every time; Division / Power factor and Holster / Reloads should
   start on your last pick for that entry (Skills already keep theirs, `skillSetup`). Effort small. To test first: which ones
   already remember.
-- [ ] **I4. A type and spacing scale** shared by every page (goes with S12). Effort large; touches every style sheet.
-- [ ] **I5. Edit a saved result** (known open point; History has only Delete). Effort medium.
-- [ ] **I6. One search for all of Train** above the section tiles, finding any entry by name, stage number or source. Borrowed
+  Done 2026-12-12 (user: "Yes"). Found: remembered already were Division, Power factor, Shooting hand and the Skills' Distance, Tap
+  hits and Times; the book drills' Distance, Holster, Reloads, Tier and "How do you want to score?" lasted only while the app was
+  open; Distance and Standard on drills like BAER and the Skills' Part never. Now every one starts on the last saved run's choice
+  for that entry. Picture: design/review/I3.png. Live review copy v485.
+- [x] **I4. A type and spacing scale** shared by every page (goes with S12). Effort large; touches every style sheet.
+  Done 2026-12-12 (user: "Yes proceed, but check your work to make sure nothing weird happens to the layout anywhere on the
+  app"). Type was already six sizes (S12). Spacing: 166 values in 11 files rounded to steps of 4 (most common: gap 10 -> 12, page
+  edge 22 -> 24); 1-3 px nudges kept. Checked 65 screens before and after at 390 and 375 wide (every Train section and list,
+  entries and score screens of each kind, Skills sessions and reps, tap target, range plan builder, create drill, History,
+  Resources and a file): no text past the screen edge, no new cut-off text, no page errors. Two found and fixed: a long page
+  title ("Other drills and targets") now wraps instead of running off the page (it already did at 375 wide), and History rows
+  keep gap 8 so "P1T Pistol Cold Standard" is not cut. Pictures: design/review/I4*.png. Live review copy v487.
+- [x] **I5. Edit a saved result** (known open point; History has only Delete). Effort medium.
+  Done 2026-12-13 (user: "Yes" to Edit reopening the entry's own score screen, then "Yes"). History's opened result has Edit beside
+  Delete; Edit opens the entry's own score screen filled in ("Edit result"): Score a run, the Score a run form, a standard's Results and
+  save (with "Editing your <date> result. Save replaces it." on the entry page and Edit string N), a Skills session's Results. Save
+  replaces the result (same id, date, range day; earlier taps kept unless new ones are tapped). The app's own words in the notes are
+  taken out and written again on save. Limit: points-down End of course hit boxes come back empty (only totals were saved). Picture:
+  design/review/I5.png. Live review copy v488.
+- [x] **I6. One search for all of Train** above the section tiles, finding any entry by name, stage number or source. Borrowed
   from the Resource library's own search above its tiles. Effort small.
-- [ ] **I7. File pictures in the Resource library's lists** (the entry pages already show them). Effort small.
+  Done 2026-12-13 (user: "Yes"). Train has a Search box under its title; typing replaces the tiles with "N entries" and the matches
+  grouped by section ("Drills · 1"), each drawn with the section lists' own row (shared `DrillRow`/`ClassifierRow`); "No entries
+  match." when none; clearing it brings the tiles back. Picture: design/review/I6.png. Live review copy v489.
+- [x] **I7. File pictures in the Resource library's lists** (the entry pages already show them). Effort small.
+  Done 2026-12-13 (user: "Yes"). Each list row with a file picture shows it (56 tall, drawn like the entry pages' file pictures,
+  in a 72-wide column so titles line up) with the file type on its own line under the subtitle; the 20 files without a picture keep
+  the file-type box. Picture: design/review/I7.png. Live review copy v490.
 
 ## 5. For you to check on the iPhone
 
-- [ ] **P1.** The home-screen app's bottom bar sits fully on screen on Home, Train, Resources and History, and on a scoring page.
-- [ ] **P2.** The home-screen icon is the cardboard target (not a letter).
-- [ ] **P3.** The status bar (time, battery) is readable over the dark top of each page.
-- [ ] **P4.** A PDF opens and draws in the file viewer (from Resources and from an entry page); it draws blank in a desktop
+- [x] **P1.** The home-screen app's bottom bar sits fully on screen on Home, Train, Resources and History, and on a scoring page.
+  Passed 2026-12-13 (user's iPhone screenshots: Train, History, Resources, Home, Bill Drill Score a run, Single-handed Shooting Rep 1).
+  The bar is fully on screen on Train, History and Resources; Home has no bar (since I2); Score a run fills the screen (its Save is at
+  the end of the page); the rep page's Finish / Next rep bar is fully on screen. Seen: a dark strip under the bottom bar (the iPhone's
+  swipe-up area), offered as a follow-up; user: "Yes": the bar's colour now runs to the bottom edge (the page drops its bottom
+  padding when the bar shows and the bar takes it, web only). Live review copy v491; confirmed on the iPhone 2026-12-13 (user's Train screenshot).
+- [x] **P2.** The home-screen icon is the cardboard target (not a letter).
+  Passed 2026-12-13 (user's home-screen screenshot: the tan cardboard target with hits, named "Chuting Depot").
+- [x] **P3.** The status bar (time, battery) is readable over the dark top of each page.
+  Passed 2026-12-13 (user: "Yes", from their screenshots of Home, Train, History, Resources, Score a run and a Skills rep page:
+  white time, signal and battery on the dark top, nothing of the app under them).
+- [x] **P4.** A PDF opens and draws in the file viewer (from Resources and from an entry page); it draws blank in a desktop
   browser.
-- [ ] **P5.** In sunlight: the loadout labels ("Magazine 1", "2 rds") and the drawing disclaimer can be read (S12).
-- [ ] **P6.** The Close (X) button and the tab bar can be hit first time with gloves (S13).
-- [ ] **P7.** Take photo / Choose photo open the camera and the photo library.
+  Passed 2026-12-13 (user's screenshots, BAER Standard Target opened from Resources and from the entry page: the page draws in
+  full under "Share or print" and "1 page. Pinch to zoom.").
+- [x] **P5.** In sunlight: the loadout labels ("Magazine 1", "2 rds") and the drawing disclaimer can be read (S12).
+  Passed 2026-12-13 (user: "I can read them").
+- [x] **P6.** The Close (X) button and the tab bar can be hit first time with gloves (S13).
+  Passed 2026-12-13 (user: "Yes mark it off"): the Close (X) button and the bottom bar work first tap with gloves.
+- [x] **P7.** Take photo / Choose photo open the camera and the photo library.
+  Passed 2026-12-13 (user: "They both work"): Take photo opens the camera, Choose photo the photo library, and the picture shows.

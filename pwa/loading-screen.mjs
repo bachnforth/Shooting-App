@@ -22,7 +22,7 @@ const ACCENT = '#E5A94E'; // colors.accent in src/theme.ts
 const pts = (poly) => poly.map(([x, y]) => `${x},${y}`).join(' ');
 
 // Timing in seconds: the frame, the body panel rising, the head dropping, the zone lines drawing, then six hits a fast string apart.
-const HIT_START = 0.75;
+const HIT_START = 1.0; // was 0.75; the pieces now ease in more slowly (user, 2026-12-12: "very abrupt", "a smoother transition")
 const HIT_SPLIT = 0.09;
 // Hole size in cm on the 45 x 75 cm target. The icon draws its holes about three times true size so they show at 180 px;
 // here they are true 9 mm holes with a thin dark rim (user, 2026-12-12: "more proportional to pistol caliber"; was 1.35 + 0.45).
@@ -35,7 +35,7 @@ const hits = C.hits
   })
   .join('');
 // When the last hit has landed, and how long the finished target stays before the app may take the screen away.
-const ANIMATION_END = HIT_START + HIT_SPLIT * (C.hits.length - 1) + 0.14;
+const ANIMATION_END = HIT_START + HIT_SPLIT * (C.hits.length - 1) + 0.18;
 const HOLD = 1.0; // user, 2026-12-12: "Make it a full second" (was 0.8, before that 0.3)
 const lines = ['bodyC', 'bodyA', 'headA']
   .map((name) => `<polygon class="cdl-line" points="${pts(Z[name])}" fill="none" stroke="${C.line}" stroke-width="0.35" stroke-linejoin="round"/>`)
@@ -49,11 +49,14 @@ ${svg}
 <p>Chuting Depot</p>
 </div>
 <style>
-#cd-loading{position:fixed;inset:0;z-index:2147483647;background:${C.background};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .2s ease}
+#cd-loading{position:fixed;inset:0;z-index:2147483647;background:${C.background};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
 #cd-loading.cd-done{opacity:0;pointer-events:none}
+#cd-loading svg,#cd-loading p{transition:transform .5s cubic-bezier(.4,0,.2,1)}
+#cd-loading.cd-done svg,#cd-loading.cd-done p{transform:scale(1.06)}
 #cd-loading svg{height:min(36vh,300px);width:auto;overflow:visible}
-#cd-loading p{margin:0;color:${ACCENT};font:900 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:1.7px;text-transform:uppercase}
-${css}@media (prefers-reduced-motion:reduce){#cd-loading *{animation:none!important}}
+#cd-loading p{margin:0;color:${ACCENT};font:900 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:1.7px;text-transform:uppercase;animation:cd-name .5s .2s ease-out both}
+@keyframes cd-name{from{opacity:0}to{opacity:1}}
+${css}@media (prefers-reduced-motion:reduce){#cd-loading *{animation:none!important;transition:none!important}#cd-loading{transition-duration:.2s}}
 </style>
 <script>window.cdLoadingEnds=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:performance.now()+${Math.round((end + hold) * 1000)};
 setTimeout(function(){var e=document.getElementById('cd-loading');if(e)e.remove();},20000);</script>`;
@@ -70,16 +73,16 @@ export const LOADING_SCREEN = loadingScreen({
 <polygon class="cdl-frame" points="${pts(Z.outline)}" fill="none" stroke="${C.border}" stroke-width="${Z.border * 3.2}" clip-path="url(#cdl-clip)"/>
 ${lines}${hits}
 </svg>`,
-  css: `#cd-loading .cdl-frame{transform-box:fill-box;transform-origin:center;animation:cdl-frame .2s cubic-bezier(.3,.7,.4,1) both}
-#cd-loading .cdl-body{animation:cdl-body .25s .1s cubic-bezier(.3,.7,.4,1) both}
-#cd-loading .cdl-head{animation:cdl-head .25s .2s cubic-bezier(.3,.7,.4,1) both}
-#cd-loading .cdl-line{stroke-dasharray:200;animation:cdl-line .3s .4s ease-out both}
-#cd-loading .cdl-hit{transform-box:fill-box;transform-origin:center;animation:cdl-hit .14s cubic-bezier(.3,.7,.4,1) both}
-@keyframes cdl-frame{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
-@keyframes cdl-body{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes cdl-head{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  css: `#cd-loading .cdl-frame{transform-box:fill-box;transform-origin:center;animation:cdl-frame .45s cubic-bezier(.2,.7,.3,1) both}
+#cd-loading .cdl-body{animation:cdl-body .45s .15s cubic-bezier(.2,.7,.3,1) both}
+#cd-loading .cdl-head{animation:cdl-head .45s .25s cubic-bezier(.2,.7,.3,1) both}
+#cd-loading .cdl-line{stroke-dasharray:200;animation:cdl-line .5s .5s ease-in-out both}
+#cd-loading .cdl-hit{transform-box:fill-box;transform-origin:center;animation:cdl-hit .18s ease-out both}
+@keyframes cdl-frame{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes cdl-body{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes cdl-head{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @keyframes cdl-line{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
-@keyframes cdl-hit{0%{opacity:0;transform:scale(0)}45%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:none}}
+@keyframes cdl-hit{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:none}}
 `,
 });
 // The 20-second fallback above only matters if the app's code never starts: the page underneath is then shown, not a frozen target.

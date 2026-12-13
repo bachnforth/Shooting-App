@@ -216,6 +216,6 @@ const styles = StyleSheet.create({
   frame: { backgroundColor: '#ffffff', borderRadius: 14, overflow: 'hidden' },
   hint: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' },
   page: { backgroundColor: '#ffffff', borderRadius: 8, overflow: 'hidden' },
-  pages: { gap: 10 },
+  pages: { gap: 12 },
   status: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' },
 });

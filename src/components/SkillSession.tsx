@@ -104,44 +104,47 @@ type Draft = { result?: 'clean' | 'not'; picked: string[]; time: string; taps: T
 const emptyDraft: Draft = { picked: [], time: '', taps: [], note: '' };
 
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
-export function SkillSessionModal({ drill, variant, onClose, onSave }: { drill: Drill; variant?: string; onClose: () => void; onSave: (session: NewSession) => void }) {
-  return <SkillSessionLog drill={drill} lockedVariant={variant} onClose={onClose} onSave={onSave} />;
+export function SkillSessionModal({ drill, variant, editSession, onClose, onSave }: { drill: Drill; variant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
+  return <SkillSessionLog drill={drill} lockedVariant={variant} editSession={editSession} onClose={onClose} onSave={onSave} />;
 }
 
 // Log a session of reps on a fundamentals drill: each rep's hits (optional), the shooter's call, Clean or Not clean, and for a rep that
 // was not clean the mistake(s) seen, if known (user, 2026-12-03: the result first, the mistakes as its optional why). lockedVariant:
 // the part of the drill this session trains (from its Train button).
-export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { drill: Drill; lockedVariant?: string; onClose: () => void; onSave: (session: NewSession) => void }) {
+// editSession (app review I5): a saved session opened again on its Results page, its reps, notes, photo and distance filled in
+export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, onSave }: { drill: Drill; lockedVariant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
   const config = skillSessionConfigs[drill.id]!;
   // one scroll handle for every page of the session: the page is created once, and on the web its scroll area takes the handle only then
   const scrollRef = useRef<ScrollView>(null);
-  const [distance, setDistance] = useState(drill.distanceChoices?.[0]);
-  const [variant, setVariant] = useState(lockedVariant ?? config.variants?.[0]?.name);
+  const [distance, setDistance] = useState(editSession?.distance ?? drill.distanceChoices?.[0]);
+  const [variant, setVariant] = useState(lockedVariant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name);
   const [tapMode, setTapMode] = useState(EACH_REP);
   const [times, setTimes] = useState('Off');
   const tapTargets = tapTargetsFor(config, variant);
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const choosePart = Boolean(config.variants && !lockedVariant);
   const hasSetup = Boolean(drill.distanceChoices || tapTargets.length || timedLabel || choosePart);
-  const [stage, setStage] = useState<Stage>(hasSetup ? 'setup' : 'rep');
-  const [reps, setReps] = useState<SkillRep[]>([]);
+  const [stage, setStage] = useState<Stage>(editSession ? 'results' : hasSetup ? 'setup' : 'rep');
+  const [reps, setReps] = useState<SkillRep[]>(editSession?.reps ?? []);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [targetIndex, setTargetIndex] = useState(0);
   // the rep being edited from the Results page, and the rep just saved (its "Rep N saved" line with Undo)
   const [editing, setEditing] = useState<number | null>(null);
   const [justSaved, setJustSaved] = useState<number | null>(null);
   const [endTaps, setEndTaps] = useState<Tap[][]>([]);
-  const [photoUri, setPhotoUri] = useState<string>();
-  const [notes, setNotes] = useState('');
+  const [photoUri, setPhotoUri] = useState<string | undefined>(editSession?.photoUri);
+  const [notes, setNotes] = useState(editSession?.notes ?? '');
 
   // last session's choices for this drill
   useEffect(() => {
+    if (editSession) return;
     loadClassifierHhf().then((store) => {
       const kept = store.skillSetup?.[drill.id];
       if (!kept) return;
       if (kept.distance && drill.distanceChoices?.includes(kept.distance)) setDistance(kept.distance);
       if (kept.tapHits && TAP_MODES.includes(kept.tapHits)) setTapMode(kept.tapHits);
       if (kept.times && TIMES.includes(kept.times)) setTimes(kept.times);
+      if (kept.part && !lockedVariant && config.variants?.some((item) => item.name === kept.part)) setVariant(kept.part);
     });
   }, [drill.id]);
 
@@ -163,7 +166,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
   const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
 
   const start = () => {
-    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times } } }));
+    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times, part: choosePart ? variant : undefined } } }));
     setStage('rep');
   };
   const repOf = (from: Draft): SkillRep => {
@@ -316,7 +319,7 @@ export function SkillSessionLog({ drill, lockedVariant, onClose, onSave }: { dri
     const showGroup = reps.some((rep) => groupOf(rep) !== undefined);
     const timeHead = /split/i.test(timeName) ? 'Split' : /rhythm/i.test(timeName) ? 'Rhythm' : 'Time';
     return (
-      <SheetPage eyebrow={eyebrow} title="Results" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
+      <SheetPage eyebrow={eyebrow} title={editSession ? 'Edit result' : 'Results'} onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
         <View style={styles.wrap}>
           <SessionResultCard goal={goal} hits={hits} stats={stats} />
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
@@ -551,11 +554,11 @@ const styles = StyleSheet.create({
   photoTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
   wrap: { gap: 12 },
   card: { gap: 12 },
-  trendCard: { gap: 10, marginTop: 12 },
+  trendCard: { gap: 12, marginTop: 12 },
   title: { color: colors.text, fontSize: 18, fontWeight: '900' },
   muted: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   row: { flexDirection: 'row', gap: 8 },
-  group: { gap: 6 },
+  group: { gap: 8 },
   tapGroup: { gap: 12 },
   flexOne: { flex: 1 },
   flexTwo: { flex: 2 },
@@ -564,14 +567,14 @@ const styles = StyleSheet.create({
   stepDone: { backgroundColor: colors.success },
   stepNumberText: { color: colors.background, fontSize: 12, fontWeight: '900' },
   stepLabel: { color: colors.text, fontSize: 15, fontWeight: '900' },
-  statusRow: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 10, paddingHorizontal: 12, paddingVertical: 9 },
+  statusRow: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 12, paddingHorizontal: 12, paddingVertical: 8 },
   savedRow: { backgroundColor: colors.successSoft, borderColor: colors.success },
   statusText: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   statusStrong: { color: colors.text, fontWeight: '800' },
   savedKey: { color: colors.success, fontWeight: '800' },
   editLink: { color: colors.accent, fontSize: 13, fontWeight: '800' },
   // the Results page's reps table, its styles copied from Hit patterns' table
-  tableRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 6, paddingVertical: 7 },
+  tableRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 8, paddingVertical: 8 },
   tableLine: { borderTopColor: colors.border, borderTopWidth: 1 },
   tableHead: { color: colors.muted, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
   tableCell: { color: colors.text, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '800' },
@@ -590,7 +593,7 @@ const styles = StyleSheet.create({
   resultChip: { alignItems: 'center', flex: 1, minHeight: 52 },
   resultText: { fontSize: 15 },
   summaryLine: { color: colors.text, fontSize: 13, fontWeight: '800', lineHeight: 19 },
-  coaching: { borderTopColor: colors.border, borderTopWidth: 1, gap: 3, paddingTop: 10 },
+  coaching: { borderTopColor: colors.border, borderTopWidth: 1, gap: 3, paddingTop: 12 },
   heading: { color: colors.accent, fontSize: 12, fontWeight: '900', marginTop: 4, textTransform: 'uppercase' },
   line: { color: colors.text, fontSize: 12, lineHeight: 18 },
   barRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
