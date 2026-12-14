@@ -1,4 +1,4 @@
-# QC handover: everything still open (2026-12-14, live copy v512, 112 approved; 16 Skills and 6 new standards in review)
+# QC handover: everything still open (2026-12-14, live copy v512, 114 approved; 14 Skills and 6 new standards in review)
 
 ## Paste this into the new chat (updated 2026-12-14)
 

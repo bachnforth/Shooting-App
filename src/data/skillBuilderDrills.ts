@@ -234,11 +234,14 @@ String 3 - Confirmation 3:
     // Brought back as a session from pp. 101-102 (Level 2) and 167-168 (Level 3, the same text) (user, 2026-12-06)
     id: 'skill-spot-to-spot', name: 'Spot to Spot Transitions', category: 'Dry Fire', skillArea: 'Vision',
     description: 'Accurate and precise transitions: move your eyes to the exact spot you want to hit on each target.',
+    // The book's eyes-only drill (p. 101) done with the gun, as its Evolution says: "After you master the sequence, work in dry gun
+    // movement from spot to spot" (user, 2026-12-14: "Doing this without a gun is not something a user would do at the range. Remove
+    // the eyes on tile"); the Evolution's "apply the correct aiming scheme" left out (no hits to judge it)
     courseOfFire: `String 1:
-1. Use whatever targets you are training on. Do not fire; this is done with your eyes only.
-2. Move your vision to exactly where you want the rounds to go on each target, in sequence.`,
+1. Use whatever targets you are training on, with the gun unloaded.
+2. Move the gun from spot to spot, leading with your eyes to exactly where you want the rounds to go on each target, in sequence. Do not fire.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [], note: 'No rounds: a dry drill done with your eyes during training.' }],
+    loadout: [{ magazines: [], note: 'No rounds: the gun is unloaded.' }],
   },
   {
     // Brought back as a session from pp. 215-216 (Special Drills; the undated pages hold the same text) (user, 2026-12-06)
@@ -263,12 +266,14 @@ String 2 - Return:
   },
   {
     // Brought back as a session from pp. 185-186 (Level 3) (user, 2026-12-06)
+    // Step 3's last sentence (user, 2026-12-14: "articulate that the bar hop should be one fluid movement"): from p. 185 ("blend" the
+    // two shooting positions; shoot continuously, not shoot-move-shoot) and p. 186 (gun up and ready; feet on the correct side of the stick)
     id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
     description: 'Disconnect the shooting from your lower body and movement.',
     courseOfFire: `String 1:
 1. Start in a proper shooting stance on one side of the stick.
 2. On the signal, fire 2 rounds at each target.
-3. Move to the other side of the stick and fire 2 more rounds at each target.
+3. Move to the other side of the stick and fire 2 more rounds at each target. Blend the two positions into one fluid run: keep the gun up and start shooting as soon as your feet are across, rather than shoot, move, then shoot.
 4. Finish in a proper shooting stance, balanced and ready to move.`,
     distanceYards: 0, rounds: 8, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],

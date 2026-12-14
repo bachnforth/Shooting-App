@@ -472,6 +472,23 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         id: 'sweep', label: 'Swept the gaze through the target',
         tryThis: ['Do not "sweep" or "drag" your eyes through the target. Find a spot and aim.'],
       },
+      // Gun movement (user, 2026-12-14): copied from Transition Exit / Entry (names, ids, coaching; none of it needs hits)
+      {
+        id: 'overswing', label: 'Overswing',
+        tryThis: ['Look exactly where you want the gun to stop, and let it go there smoothly.', 'Be extremely critical of any extra movement you see.', 'Relax your back and shoulders: tension pushes the gun past the spot.'],
+      },
+      {
+        id: 'underswing', label: 'Underswing',
+        tryThis: ['Look exactly where you want the gun to go before it moves; your vision drives everything.', 'Let the gun travel all the way to that spot instead of stopping short and correcting.'],
+      },
+      {
+        id: 'sight', label: 'Not target focused',
+        tryThis: ['Focus on the target while you transition, never the sight: get your vision out to the target.', 'A very bright fiber or dot makes this hard; turn it down.'],
+      },
+      {
+        id: 'tense', label: 'Tense shoulders',
+        tryThis: ['Relax your back and shoulders as much as you can; it makes the transitions more exact.'],
+      },
     ],
   },
   // pp. 215-216: the book says the drill builds or corrects no technique; the mistakes are its instructions (do not push the gun back
