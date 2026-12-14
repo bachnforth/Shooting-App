@@ -26,7 +26,7 @@ import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTren
 import { isNoteDrill, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
-import { clearScorecard, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasCustomScorecard, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
+import { clearScorecard, discardRun, hasUnsavedRun, UnsavedRunNote, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasCustomScorecard, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -973,6 +973,11 @@ function DrillDetail({
   // Results and save or Score a run was (user, 2026-12-09: the page stayed open and reset to 0 / 6 and Pending, "Yes" to the same for
   // Score a run; copied from the Skills session's Save, 2026-12-05)
   const [runSaved, setRunSaved] = useState(false);
+  // a score page opened on a run that is not saved yet says so, with Discard (user, 2026-12-14); discards remounts the scorecard blank
+  const [openedUnsaved, setOpenedUnsaved] = useState(false);
+  const [discards, setDiscards] = useState(0);
+  const sheetOpen = scoreView !== undefined;
+  useEffect(() => { setOpenedUnsaved(Boolean(sheetOpen && drill && !(editSession?.drillId === drill.id) && hasUnsavedRun(drill.id))); }, [sheetOpen, drill?.id]);
   useEffect(() => { if (!runSaved) return undefined; const timer = setTimeout(() => setRunSaved(false), 6000); return () => clearTimeout(timer); }, [runSaved]);
   useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
   useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); }, [drill?.id]);
@@ -1051,8 +1056,14 @@ function DrillDetail({
     : scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results'
     : Array.isArray(scoreView) ? `Score ${units.find((unit) => unit.strings[0] === scoreView[0])?.title.toLowerCase() ?? 'stage'}`
     : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
+  // Discard an unsaved run (user, 2026-12-14), asking first; an open score page starts again on its first page, blank
+  const discard = () => confirmThen('Discard this run?', 'What you entered for this run will be cleared. Your saved results stay.', 'Discard', () => {
+    discardRun(drill.id); setOpenedUnsaved(false); setDiscards((count) => count + 1);
+    if (scoreView !== undefined) setScoreView(perString && units.length && stringCount > 1 ? unitFocus(units[0]!) : 'all');
+  });
+  const unsavedNote = hasScorecard && !editingHere && scoreView === undefined && hasUnsavedRun(drill.id) ? <UnsavedRunNote onDiscard={discard} /> : null;
   const scoreButton = hasSkillSession(drill.id) || perString ? null : (
-    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} />{runSaved ? <SavedNote /> : null}</View>
+    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} />{runSaved ? <SavedNote /> : null}{unsavedNote}</View>
   );
   // a picture of each file above its buttons, tapping one opens that file: Drills since 2026-11-26 ("provide a preview of the pdf above
   // the button"), then every entry with a file (user, 2026-12-08: "search for other places to preview the png"; Candle Challenge, Norstar)
@@ -1165,6 +1176,7 @@ function DrillDetail({
               </View>
               {perString && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
               {perString && runSaved ? <SavedNote /> : null}
+              {perString ? unsavedNote : null}
               {/* the scorecard and classification open from a button (user, 2026-11-28) */}
               {scoreButton}
             </>
@@ -1227,6 +1239,7 @@ function DrillDetail({
               {/* only needed when the Results page was closed without saving a complete run */}
               {perString && stringCount > 1 && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
               {perString && stringCount > 1 && runSaved ? <SavedNote /> : null}
+              {perString ? unsavedNote : null}
               {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 ? <PrimaryButton label={sessionButtonLabel(drill.id)} onPress={() => setTraining('')} /> : null}
               {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 && skillSaved === '' ? <SavedNote /> : null}
               {scoreButton}
@@ -1253,7 +1266,8 @@ function DrillDetail({
                   </View>
                 </Card>
               ) : null}
-              <View key={String(scoreView)}>{renderScorecard(scoreView === 'all' ? undefined : scoreView)}</View>
+              {openedUnsaved ? <UnsavedRunNote onDiscard={discard} /> : null}
+              <View key={`${String(scoreView)}-${discards}`}>{renderScorecard(scoreView === 'all' ? undefined : scoreView)}</View>
             </SheetPage>
           ) : null}
           {/* the source, just above Your progress on every page (user, 2026-11-27/28; Drills too since 2026-12-07: "I thought we were

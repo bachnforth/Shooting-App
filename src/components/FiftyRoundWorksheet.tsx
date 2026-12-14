@@ -449,6 +449,15 @@ const clearEntered = (drillId: string) => drafts.delete(`${drillId}|entered`);
 // run still filled in (user, 2026-12-14, on Bill Drill). Choices that carry over (distance, division, power factor, level) stay.
 const clearRun = (drillId: string, names: string[]) => { names.forEach((name) => drafts.delete(`${drillId}|${name}`)); clearEntered(drillId); };
 
+// Discard an unsaved run (user, 2026-12-14: "Add a “discard” option for an unsaved run"): a run's boxes, tapped hits, photo,
+// firearm and notes count as entered once anything is typed, tapped or marked entered. The edit of a saved result is not an unsaved run.
+// Choices that carry over (distance, division, power factor, level, holster, reloads) stay, as after Save result.
+const RUN_KEYS = ['entries', 'end', 'firearm', 'notes', 'photo', 'taps', 'times', 'misses', 'retries', 'entered'];
+const filledIn = (value: unknown): boolean => typeof value === 'string' ? value.trim() !== '' : typeof value === 'boolean' ? value
+  : Array.isArray(value) ? value.some(filledIn) : value !== null && typeof value === 'object' ? Object.values(value).some(filledIn) : false;
+export const hasUnsavedRun = (drillId: string) => editingDrill !== drillId && RUN_KEYS.some((name) => filledIn(drafts.get(`${drillId}|${name}`)));
+export const discardRun = (drillId: string) => clearRun(drillId, [...RUN_KEYS, 'tapOpen']);
+
 // For the drill page: which strings have been entered in the current run (cleared when the run is saved)
 export const enteredStrings = (drillId: string, count: number): boolean[] =>
   ((drafts.get(`${drillId}|entered`) as boolean[] | undefined) ?? []).concat(Array.from({ length: count }, () => false)).slice(0, count);
@@ -1633,6 +1642,20 @@ export function SavedNote() {
   );
 }
 
+// "This run isn't saved yet." with Discard, on the drill page and at the top of a score page opened on an unsaved run. The row is
+// copied from Saved to History.; the link from the Skills session's Start over.
+export function UnsavedRunNote({ onDiscard }: { onDiscard: () => void }) {
+  return (
+    <View style={styles.unsavedNote}>
+      <Ionicons color={colors.muted} name="time-outline" size={18} />
+      <Text style={styles.unsavedText}>This run isn't saved yet.</Text>
+      <Pressable accessibilityRole="button" hitSlop={8} onPress={onDiscard} style={({ pressed }) => [styles.discardLink, pressed && styles.discardPressed]}>
+        <Text style={styles.discardText}>Discard</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 function WorksheetField({ label, compact = false, textKeyboard = false, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
   return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={textKeyboard ? 'default' : 'decimal-pad'} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
 }
@@ -1668,6 +1691,11 @@ const styles = StyleSheet.create({
   scorecardCard: { gap: 12 },
   savedNote: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'center', paddingVertical: 4 },
   savedText: { color: colors.accent, fontSize: 13, fontWeight: '800' },
+  unsavedNote: { alignItems: 'center', flexDirection: 'row', gap: 8, paddingLeft: 4 },
+  unsavedText: { color: colors.muted, flex: 1, fontSize: 13 },
+  discardLink: { alignItems: 'center', justifyContent: 'center', minHeight: 44, minWidth: 64, paddingHorizontal: 8 },
+  discardPressed: { opacity: 0.6 },
+  discardText: { color: colors.accent, fontSize: 13, fontWeight: '800' },
   scorecardString: { borderTopColor: colors.border, borderTopWidth: 1, gap: 12, marginTop: 4, paddingTop: 12 },
   dropdownRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 12 },
   dropdownStack: { gap: 12 },
