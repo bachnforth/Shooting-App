@@ -364,6 +364,26 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
+  // pp. 303-305 (Level 4: cues, corrections and tips). "Not target focused" and "Rushed the shots" copied from Shooting on the Move
+  // (p. 304's corrections are the same as p. 198's); "Stopped fully at position 2" is our reading of p. 303's instructions and cue.
+  'skill-soft-stops': {
+    timed: 'Time (seconds, optional)',
+    unexplained: ['At position 2, let your feet stop for a moment while your body keeps moving (your shoulders show it on video). It feels like falling through the position, but you can still shoot very accurately and you save time.', 'Have a training partner watch your runs to spot problems; without one, video your runs on your phone.'],
+    faults: [
+      {
+        id: 'sight', label: 'Not target focused',
+        tryThis: ['Hits trending in the direction you are moving mean you were focused on your sights.', 'Keep your vision on the target. You can then "track" it, and the gun adjusts its aim almost automatically.'],
+      },
+      {
+        id: 'rushed', label: 'Rushed the shots',
+        tryThis: ['Shooting as you move already saves time, so there is no need to shoot at your fastest pace.', 'Stay away from predictive shooting (firing at a set pace): react to your sights for each shot.'],
+      },
+      {
+        id: 'full-stop', label: 'Stopped fully at position 2',
+        tryThis: ['Slow down only enough to get good hits on position 2\'s targets: your center of gravity should never quite stop.', 'Let your feet stop for a moment while your shoulders keep moving through the position.'],
+      },
+    ],
+  },
   // p. 115 (cue and correction), and the Level 3 pages 183-184 (sequencing cue, distraction correction). Rounds vary with the scenario, so no tap target.
   'skill-moving-targets': {
     timed: 'Time (seconds, optional)',

@@ -106,7 +106,7 @@ drills appear in both levels with the same instructions and a harder goal.
 | Hitting the Spot | Level 3: `hitting-the-spot-p195`, `-p196`; Level 4: `-p291`, `-p292` | Yes (in review) |
 | Shooting on the Move | Level 3: `shooting-on-the-move-p197`, `-p198`; Level 4: `-p295`, `-p296` | Yes (in review) |
 | Go / Stop | Level 3: `go-stop-p205`, `-p206`, `-p207`; Level 4: `-p307`, `-p308`, `-p309` | Yes (in review) |
-| Soft Stops | Level 4: `soft-stops-p303`, `-p304`, `-p305` | No (a new drill; first seen at Level 4) |
+| Soft Stops | Level 4: `soft-stops-p303`, `-p304`, `-p305` | Yes (Skills session, draft 2026-12-14, in review) |
 | Track the A Zone | `track-the-a-zone-p201`, `-p202`, `-p203` (Level 3; pp. 201-202 sent again on 2026-12-06, the earlier photos are kept); Level 4: `-p299`, `-p300`, `-p301` | Yes (approved) |
 
 Every drill in the app now has its book pages on file.
