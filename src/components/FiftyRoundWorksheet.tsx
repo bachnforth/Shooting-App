@@ -444,6 +444,10 @@ function SaveButton({ focus, onBack, disabled, onPress }: { focus?: ScoreFocus |
   return <SheetFooter><FooterButtons left={onBack ? { label: 'Back', onPress: onBack } : null} right={{ label: 'Save result', onPress, disabled }} /></SheetFooter>;
 }
 const clearEntered = (drillId: string) => drafts.delete(`${drillId}|entered`);
+// After Save result, the run's boxes are dropped from the kept copy straight away. Resetting the boxes' state alone is not enough:
+// saving closes the score page in the same moment, so the reset never reached the kept copy, and Score a run reopened with the saved
+// run still filled in (user, 2026-12-14, on Bill Drill). Choices that carry over (distance, division, power factor, level) stay.
+const clearRun = (drillId: string, names: string[]) => { names.forEach((name) => drafts.delete(`${drillId}|${name}`)); clearEntered(drillId); };
 
 // For the drill page: which strings have been entered in the current run (cleared when the run is saved)
 export const enteredStrings = (drillId: string, count: number): boolean[] =>
@@ -880,7 +884,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
       });
       // Clear the boxes for the next run (division, power factor and HHF stay) and confirm the save.
-      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setTaps({}); setTapOpen({}); clearEntered(drill.id); setSaved(true);
+      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setTaps({}); setTapOpen({}); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes', 'photo', 'taps', 'tapOpen']); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -1366,7 +1370,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
           : retryStrings.length ? [`Second chance: ${unit}${retryStrings.length > 1 ? 's' : ''} ${retryStrings.map((index) => index + 1).join(', ')}`, notes].filter(Boolean).join(' · ') : notes,
         stageResults: stages.map((_, index) => ({ stage: index + 1, timeSeconds: numericTimes[index] ?? 0, a: 0, c: 0, d: 0, m: missCounts[index] ?? 0, points: stagePassed(index) ? 1 : 0, hitFactor: 0 })),
       });
-      setTimes(stages.map(() => '')); setMisses(stages.map(() => '')); setRetries(stages.map(() => false)); setFirearm(''); setNotes(''); clearEntered(drill.id); setSaved(true);
+      setTimes(stages.map(() => '')); setMisses(stages.map(() => '')); setRetries(stages.map(() => false)); setFirearm(''); setNotes(''); clearRun(drill.id, ['times', 'misses', 'retries', 'firearm', 'notes']); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -1550,7 +1554,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
         notes: [level ? `${level.label} (raw ${totalTime.toFixed(2)} s, ${pointsDown} down)` : '', notes].filter(Boolean).join(' · '),
         stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: endOfCourse ? 0 : row.zero, c: endOfCourse ? 0 : row.one, d: endOfCourse ? 0 : row.three, m: endOfCourse ? 0 : row.miss, points: endOfCourse ? 0 : row.down, hitFactor: 0 })),
       });
-      setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); clearEntered(drill.id); setSaved(true);
+      setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes']); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
