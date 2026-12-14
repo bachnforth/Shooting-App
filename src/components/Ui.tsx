@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ReactNode, RefObject, useState } from 'react';
+import { createContext, ReactNode, RefObject, useContext, useEffect, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -37,7 +37,11 @@ export function notice(title: string, message: string) {
 // footer: buttons in a bar fixed at the bottom, outside the scrolling page (the Skills rep pages, user 2026-12-09: "guided and easy
 // with minimal searching/scrolling"); scrollRef: lets a page scroll a new part into view.
 export function SheetPage({ eyebrow, title, onClose, children, footer, scrollRef }: { eyebrow: string; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; scrollRef?: RefObject<ScrollView | null> }) {
+  // a page's content can put its own buttons in the fixed bar (SheetFooter): the scorecards' Next string / See results / Save result
+  const [slotFooter, setSlotFooter] = useState<ReactNode>(null);
+  const shown = footer ?? slotFooter;
   return (
+    <SheetFooterContext.Provider value={setSlotFooter}>
     <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
       <SafeAreaView style={styles.sheetPage}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetFlex}>
@@ -51,10 +55,32 @@ export function SheetPage({ eyebrow, title, onClose, children, footer, scrollRef
             </View>
             {children}
           </ScrollView>
-          {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
+          {shown ? <View style={styles.sheetFooter}>{shown}</View> : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
+    </SheetFooterContext.Provider>
+  );
+}
+
+const SheetFooterContext = createContext<((footer: ReactNode) => void) | null>(null);
+
+// Buttons for the fixed bar at the bottom of a SheetPage, set from inside the page (guided scorecards, copied from the Skills rep
+// page's Finish / Next rep bar). Outside a SheetPage they show where they stand.
+export function SheetFooter({ children }: { children: ReactNode }) {
+  const setFooter = useContext(SheetFooterContext);
+  useEffect(() => { setFooter?.(children); }, [setFooter, children]);
+  useEffect(() => () => setFooter?.(null), [setFooter]);
+  return setFooter ? null : <View style={styles.inlineFooter}>{children}</View>;
+}
+
+// The bar's two buttons, as on the Skills pages: a smaller one on the left (optional), the main one on the right
+export function FooterButtons({ left, right }: { left?: { label: string; onPress: () => void } | null; right: { label: string; onPress: () => void; disabled?: boolean } }) {
+  return (
+    <>
+      {left ? <View style={styles.footerLeft}><SecondaryButton label={left.label} onPress={left.onPress} /></View> : null}
+      <View style={styles.footerRight}><PrimaryButton disabled={right.disabled} label={right.label} onPress={right.onPress} /></View>
+    </>
   );
 }
 
@@ -130,7 +156,9 @@ export function selectAllOnWeb(event: { target: unknown }) {
 // The app's one control for choosing one option from a list (user, 2026-12-08: "let's have a standard for selecting options ... the
 // drop downs maintain a cleaner look"): the chosen option in a box with a chevron; tapping it lists the options under it. Sized like
 // Field; `compact` is the scorecards' smaller size (their WorksheetField boxes). Pills are only tags (labels on a page), never choices.
-export function Dropdown({ label, value, options, onChange, compact = false, style }: { label: string; value: string; options: readonly string[]; onChange: (option: string) => void; compact?: boolean; style?: StyleProp<ViewStyle> }) {
+// notes: a few words shown under an option in the open list, where the choice has a cost to weigh (first-time user review item 10:
+// the Skills' Tap hits). The page shows the chosen option's note under the closed box, so the words are written once.
+export function Dropdown({ label, value, options, onChange, compact = false, style, notes }: { label: string; value: string; options: readonly string[]; onChange: (option: string) => void; compact?: boolean; style?: StyleProp<ViewStyle>; notes?: Partial<Record<string, string>> }) {
   const [open, setOpen] = useState(false);
   const fixed = options.length < 2;
   return (
@@ -145,6 +173,7 @@ export function Dropdown({ label, value, options, onChange, compact = false, sty
           {options.map((option) => (
             <Pressable accessibilityRole="button" key={option} onPress={() => { onChange(option); setOpen(false); }} style={({ pressed }) => [styles.dropdownOption, pressed && styles.dropdownPressed]}>
               <Text style={[styles.dropdownOptionText, option === value && styles.dropdownChosen]}>{option}</Text>
+              {notes?.[option] ? <Text style={styles.dropdownOptionNote}>{notes[option]}</Text> : null}
             </Pressable>
           ))}
         </View>
@@ -174,6 +203,9 @@ const styles = StyleSheet.create({
   sheetPage: { backgroundColor: colors.background, flex: 1 },
   sheetFlex: { flex: 1 },
   sheetContent: { paddingBottom: 36, paddingHorizontal: 20, paddingTop: 20 },
+  footerLeft: { flex: 1 },
+  footerRight: { flex: 2 },
+  inlineFooter: { flexDirection: 'row', gap: 12 },
   sheetFooter: { backgroundColor: colors.background, borderTopColor: colors.border, borderTopWidth: 1, flexDirection: 'row', gap: 12, paddingBottom: 20, paddingHorizontal: 20, paddingTop: 12 },
   sheetHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
   sheetEyebrow: { color: colors.accent, fontSize: 12, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
@@ -260,6 +292,7 @@ const styles = StyleSheet.create({
   dropdownPressed: { backgroundColor: colors.accentSoft },
   dropdownOptionText: { color: colors.text, fontSize: 15 },
   dropdownChosen: { color: colors.accent },
+  dropdownOptionNote: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 4 },
   // the scorecards' size (FiftyRoundWorksheet's WorksheetField)
   dropdownCompact: { gap: 4 },
   compactLabel: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },

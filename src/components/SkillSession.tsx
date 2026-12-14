@@ -6,11 +6,11 @@ import { hasGripFault, repIsClean, repTapsOf, SIGHT_TRACKING_ID, SkillFault, Ski
 import { inches } from '../data/hitGroups';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
-import { loadClassifierHhf, saveClassifierHhf } from '../storage';
+import { loadClassifierHhf, loadSkillDrafts, saveClassifierHhf, saveSkillDrafts, today } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
-import { readHits, ResultStat, SessionResultCard, TAP_HOLD_HINT, TAP_W_REP, TargetPhotoField, TargetTapPad, WorkOnCard, WorkOnItem } from './HitPatterns';
-import { Card, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
+import { readHits, ResultStat, SessionResultCard, TAP_W_REP, TargetPhotoField, TargetTapPad, WorkOnCard, WorkOnItem } from './HitPatterns';
+import { Card, confirmThen, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
 
@@ -36,6 +36,30 @@ const unexplainedAdvice = (config: SkillSessionConfig) => config.unexplained ?? 
 const NO_MISTAKE = 'No mistake selected';
 
 const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
+
+// A session in progress is kept on the phone rep by rep (first-time user review item 2, user 2026-12-13: "Yes, go ahead and build item
+// 2 as you planned it"), by drill and part, so a reload, a locked phone or the X does not lose its reps; it opens again on the next rep,
+// and is dropped once saved, on Start over, or the next day. Read back when the app starts (hydrateSkillDrafts).
+type KeptSession = { day: string; reps: SkillRep[]; variant?: string; distance?: string; tapMode: string; times: string };
+let keptSessions: Record<string, KeptSession> = {};
+const keptKey = (drillId: string, part?: string) => `${drillId}|${part ?? ''}`;
+export async function hydrateSkillDrafts() {
+  const stored = await loadSkillDrafts<KeptSession>();
+  keptSessions = Object.fromEntries(Object.entries(stored).filter(([, kept]) => kept.day === today() && kept.reps?.length));
+}
+const keepSession = (key: string, kept?: KeptSession) => {
+  if (kept) keptSessions[key] = kept; else if (keptSessions[key]) delete keptSessions[key]; else return;
+  saveSkillDrafts(keptSessions);
+};
+const keptSession = (drillId: string, part?: string) => {
+  const kept = keptSessions[keptKey(drillId, part)];
+  return kept && kept.day === today() && kept.reps.length ? kept : undefined;
+};
+// the drill page's button: "Continue session (4 reps)" while a session is kept, copied from Train's "Range day in progress: tap to continue"
+export const sessionButtonLabel = (drillId: string, part?: string) => {
+  const kept = keptSession(drillId, part);
+  return kept ? `Continue session (${plural(kept.reps.length)})` : 'Start a session';
+};
 
 // a rep's tapped hits by zone ("A 4", "C 1", "NS 1"), zeros left out
 function hitParts(config: SkillSessionConfig, rep: SkillRep) {
@@ -99,6 +123,13 @@ const EACH_REP = 'After each rep';
 const AT_END = 'Once, at the end';
 const NO_TAPS = "Don't tap";
 const TAP_MODES = [EACH_REP, AT_END, NO_TAPS];
+// a few words under each Tap hits choice, saying what it gives and what it costs (first-time user review item 10: "Three options with
+// no hint of cost ... A few words under each"); the chosen one's words also show under the closed box
+const TAP_NOTES: Record<string, string> = {
+  [EACH_REP]: "Tap the hits after every rep, so each rep shows its own hits. Adds a step to every rep.",
+  [AT_END]: 'Shoot every rep on one target, then tap all the hits after the last rep. Quicker between reps, but hits are not matched to reps.',
+  [NO_TAPS]: 'Log only your call on each rep. Quickest, but no hit patterns from this session.',
+};
 const TIMES = ['Off', 'On'];
 type Draft = { result?: 'clean' | 'not'; picked: string[]; time: string; taps: Tap[][]; note: string };
 const emptyDraft: Draft = { picked: [], time: '', taps: [], note: '' };
@@ -114,18 +145,26 @@ export function SkillSessionModal({ drill, variant, editSession, onClose, onSave
 // editSession (app review I5): a saved session opened again on its Results page, its reps, notes, photo and distance filled in
 export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, onSave }: { drill: Drill; lockedVariant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
   const config = skillSessionConfigs[drill.id]!;
+  const sessionKey = keptKey(drill.id, lockedVariant);
+  const [kept] = useState(() => (editSession ? undefined : keptSession(drill.id, lockedVariant)));
+  const [resumed, setResumed] = useState(Boolean(kept));
   // one scroll handle for every page of the session: the page is created once, and on the web its scroll area takes the handle only then
   const scrollRef = useRef<ScrollView>(null);
-  const [distance, setDistance] = useState(editSession?.distance ?? drill.distanceChoices?.[0]);
-  const [variant, setVariant] = useState(lockedVariant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name);
-  const [tapMode, setTapMode] = useState(EACH_REP);
-  const [times, setTimes] = useState('Off');
+  const [distance, setDistance] = useState(kept?.distance ?? editSession?.distance ?? drill.distanceChoices?.[0]);
+  const [variant, setVariant] = useState(lockedVariant ?? kept?.variant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name);
+  const [tapMode, setTapMode] = useState(kept?.tapMode ?? EACH_REP);
+  const [times, setTimes] = useState(kept?.times ?? 'Off');
   const tapTargets = tapTargetsFor(config, variant);
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const choosePart = Boolean(config.variants && !lockedVariant);
   const hasSetup = Boolean(drill.distanceChoices || tapTargets.length || timedLabel || choosePart);
-  const [stage, setStage] = useState<Stage>(editSession ? 'results' : hasSetup ? 'setup' : 'rep');
-  const [reps, setReps] = useState<SkillRep[]>(editSession?.reps ?? []);
+  const [stage, setStage] = useState<Stage>(editSession ? 'results' : kept || !hasSetup ? 'rep' : 'setup');
+  const [reps, setReps] = useState<SkillRep[]>(editSession?.reps ?? kept?.reps ?? []);
+  // every rep is kept on the phone as it is logged (not while a saved session is edited)
+  useEffect(() => {
+    if (editSession) return;
+    keepSession(sessionKey, reps.length ? { day: today(), reps, variant, distance, tapMode, times } : undefined);
+  }, [reps]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [targetIndex, setTargetIndex] = useState(0);
   // the rep being edited from the Results page, and the rep just saved (its "Rep N saved" line with Undo)
@@ -137,7 +176,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
 
   // last session's choices for this drill
   useEffect(() => {
-    if (editSession) return;
+    if (editSession || kept) return;
     loadClassifierHhf().then((store) => {
       const kept = store.skillSetup?.[drill.id];
       if (!kept) return;
@@ -245,7 +284,11 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     };
   };
   // the page then closes and the drill page shows "Saved to History." (user, 2026-12-05)
-  const save = () => onSave(sessionOf());
+  const save = () => { const session = sessionOf(); keepSession(sessionKey, undefined); onSave(session); };
+  // a session continued from earlier can be started again from rep 1
+  const startOver = () => confirmThen('Start over?', `The ${plural(reps.length)} logged earlier will be cleared.`, 'Start over', () => {
+    setReps([]); setResumed(false); setJustSaved(null); fresh(); setStage(hasSetup ? 'setup' : 'rep');
+  });
   const faultNames = (rep: SkillRep) => rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ');
   const repSummary = (rep: SkillRep) => noteMode ? [rep.note ?? 'No note', faultNames(rep)].filter(Boolean).join(' · ') : `${rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}${repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}${hitsLine(config, rep)}${groupLine(config, rep, goal)}`;
   const footer = (left: { label: string; onPress: () => void } | null, right: { label: string; onPress: () => void; disabled?: boolean }) => (
@@ -264,8 +307,8 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           {goal || timeGoal ? <Text style={styles.muted}>Goal at {distance}: {[goal?.words, timeGoal].filter(Boolean).join(', with ')}.</Text> : null}
           {tapTargets.length ? (
             <>
-              <Dropdown label="Tap hits" value={tapMode} options={TAP_MODES} onChange={setTapMode} />
-              <Text style={styles.muted}>{tapMode === EACH_REP ? 'Tap where each rep hit, then make your call.' : tapMode === AT_END ? 'Shoot every rep on one target, then tap all the hits at the end.' : 'Log only your call on each rep.'}{goal && tapMode === NO_TAPS ? ' The goal needs your hits tapped.' : ''}</Text>
+              <Dropdown label="Tap hits" value={tapMode} options={TAP_MODES} notes={TAP_NOTES} onChange={setTapMode} />
+              <Text style={styles.muted}>{TAP_NOTES[tapMode]}{goal && tapMode === NO_TAPS ? ' The goal needs your hits tapped.' : ''}</Text>
             </>
           ) : null}
           {timedLabel ? <Dropdown label="Times" value={times} options={TIMES} onChange={setTimes} /> : null}
@@ -280,11 +323,11 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     return (
       <SheetPage eyebrow={eyebrow} title="Tap your hits" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage('rep') }, { label: 'See results', onPress: () => setStage('results') })}>
         <Card style={styles.card}>
-          <Text style={styles.muted}>Tap every hit of the session ({plural(reps.length)}). Outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''} {TAP_HOLD_HINT}</Text>
+          <Text style={styles.muted}>Tap every hit of the session ({plural(reps.length)}). Outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''}</Text>
           {tapTargets.map((target, index) => (
             <View key={target.name ?? index} style={styles.group}>
               {tapTargets.length > 1 ? <Text style={styles.heading}>{targetName(index)}</Text> : null}
-              <TargetTapPad noShoot={target.noShoot} prompt={null} rounds={target.rounds * reps.length} taps={endTaps[index] ?? []} onChange={(next) => setEndTaps((current) => {
+              <TargetTapPad noShoot={target.noShoot} prompt={null} tip={index === 0} rounds={target.rounds * reps.length} taps={endTaps[index] ?? []} onChange={(next) => setEndTaps((current) => {
                 const copy = tapTargets.map((_, i) => current[i] ?? []); copy[index] = next; return copy;
               })} />
             </View>
@@ -405,6 +448,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
         ) : reps.length && editing === null ? (
           <View style={styles.statusRow}>
             <Text style={[styles.statusText, styles.flexOne]}><Text style={styles.statusStrong}>{plural(reps.length)}</Text>{noteMode ? '' : ` · ${clean} clean`}</Text>
+            {resumed ? <Pressable accessibilityRole="button" hitSlop={8} onPress={startOver}><Text style={styles.editLink}>Start over</Text></Pressable> : null}
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setStage('results')}><Text style={styles.editLink}>See reps</Text></Pressable>
           </View>
         ) : null}
@@ -419,7 +463,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           {tapEach && target ? (
             <>
               {stepTitle(rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, hitsDone)}
-              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ' A tap on the white no-shoot is an NS.' : ''} {TAP_HOLD_HINT}</Text> : null}
+              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ' A tap on the white no-shoot is an NS.' : ''}</Text> : null}
               {tapTargets.length > 1 ? <Dropdown compact label="Target" value={targetName(targetIndex)} options={tapTargets.map((_, index) => targetName(index))} onChange={(name) => setTargetIndex(Math.max(0, tapTargets.findIndex((_, index) => targetName(index) === name)))} /> : null}
               <TargetTapPad key={targetIndex} noShoot={target.noShoot} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
             </>

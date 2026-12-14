@@ -4,14 +4,14 @@ import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView
 
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent, majorDivisions, PowerFactor, powerFactorPoints } from '../classification';
 import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
-import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, saveClassifierHhf } from '../storage';
+import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, loadScorecardDrafts, saveClassifierHhf, saveScorecardDrafts, today } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { CompactMagazineLoadout } from './MagazineLoadout';
 import { practicalShootingStandards } from '../data/practicalShootingStandards';
-import { Card, Dropdown, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb } from './Ui';
+import { Card, Dropdown, FooterButtons, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb, SheetFooter } from './Ui';
 
 const pistolStages = [
   { stage: 1, rounds: 2, label: '5 m · Compressed ready · Left head box' },
@@ -93,7 +93,7 @@ type AssessmentConfig = {
   maxPoints: number;
   // Points-only courses (Xray Alpha CQB): no hit factor; each string has a par time (shots after it count as misses), the raw time is
   // optional, and the course passes on total points.
-  pointsOnly?: { passPoints: number; goodPoints?: number };
+  pointsOnly?: { passPoints?: number; goodPoints?: number };
   cLabel?: string;
   noShootPenalty?: number;
   pointValues?: { a: number; c: number; d: number; m: number };
@@ -258,8 +258,17 @@ const bookDrillConfigs: Record<string, AssessmentConfig> = Object.fromEntries(pr
   ...skillAcceleratorConfig, title: drill.name, stages: [{ stage: 1, rounds: drill.rounds, label: '' }], totalRounds: drill.rounds, maxPoints: drill.rounds * 5,
 }]));
 
+// Your own drills (first-time user review item 4, user 2026-12-13: "Yes, build it"): a hit-factor drill uses the book drills' scorecard,
+// one string of its rounds; a points drill the same with Xray Alpha CQB's points-only totals (time optional), with no pass mark.
+export const hasCustomScorecard = (drill: Drill) => !drill.builtIn && drill.rounds > 0 && (drill.scoring === 'Hit Factor' || drill.scoring === 'Points');
+const customDrillConfig = (drill: Drill): AssessmentConfig => ({
+  ...skillAcceleratorConfig, title: drill.name, stages: [{ stage: 1, rounds: drill.rounds, label: '' }], totalRounds: drill.rounds, maxPoints: drill.rounds * 5,
+  ...(drill.scoring === 'Points' ? { pointsOnly: {} } : {}),
+});
+
 function configFor(drill?: Drill) {
   if (drill && bookDrillConfigs[drill.id]) return bookDrillConfigs[drill.id]!;
+  if (drill && hasCustomScorecard(drill)) return customDrillConfig(drill);
   if (drill?.id === 'skill-accelerator') return skillAcceleratorConfig;
   if (drill?.id === 'skill-mxad') return skillMxadConfig;
   if (drill?.id === 'skill-track-a-zone') return skillTrackAZoneConfig;
@@ -347,7 +356,36 @@ export const hasSkillScorecard = (drill: Drill) => Boolean(configFor(drill).skil
 
 // Entries typed on a scorecard are kept while you move between its pages (user, 2026-11-28: a "Score string N" page per string on
 // standards), until the run is saved. Kept in memory for the app session, keyed by entry and field.
-const drafts = new Map<string, unknown>();
+// Every scorecard's boxes and choices, by `<entry id>|<name>`. Kept on the phone as they change (first-time user review item 2), so a
+// reload or a locked phone does not lose a half-scored run; read back when the app starts (hydrateScorecardDrafts), dropped the next
+// day. A result being edited from History is not kept (editingDrill): after a reload it would come back as a new run.
+let editingDrill: string | undefined;
+const touched: Record<string, string> = {};
+let persistTimer: ReturnType<typeof setTimeout> | undefined;
+const persistDrafts = () => {
+  if (persistTimer) clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    const values: Record<string, unknown> = {};
+    drafts.forEach((value, key) => { if (!editingDrill || !key.startsWith(`${editingDrill}|`)) values[key] = value; });
+    const ids = new Set(Object.keys(values).map((key) => key.split('|')[0]!));
+    saveScorecardDrafts({ values, touched: Object.fromEntries(Object.entries(touched).filter(([id]) => ids.has(id))) });
+  }, 300);
+};
+class KeptMap extends Map<string, unknown> {
+  set(key: string, value: unknown) { super.set(key, value); touched[key.split('|')[0]!] = today(); persistDrafts(); return this; }
+  delete(key: string) { const had = super.delete(key); if (had) persistDrafts(); return had; }
+}
+const drafts = new KeptMap();
+export async function hydrateScorecardDrafts() {
+  const stored = await loadScorecardDrafts();
+  const day = today();
+  Object.entries(stored.values ?? {}).forEach(([key, value]) => {
+    const id = key.split('|')[0]!;
+    if (stored.touched?.[id] !== day) return;
+    Map.prototype.set.call(drafts, key, value);
+    touched[id] = day;
+  });
+}
 function useDraft<T>(key: string, init: () => T) {
   const [value, setValue] = useState<T>(() => (drafts.has(key) ? (drafts.get(key) as T) : init()));
   useEffect(() => { drafts.set(key, value); }, [key, value]);
@@ -377,10 +415,12 @@ export function userNotes(notes: string, labels: string[] = []) {
   return notes.split(' · ').filter((part) => part && !generatedNote(part) && !labels.includes(part)).join(' · ');
 }
 export function clearScorecard(drillId: string) {
+  if (editingDrill === drillId) editingDrill = undefined;
   [...drafts.keys()].filter((key) => key.startsWith(`${drillId}|`)).forEach((key) => drafts.delete(key));
 }
 export function prefillScorecard(drill: Drill, session: TrainingSession) {
   clearScorecard(drill.id);
+  editingDrill = drill.id;
   const set = (name: string, value: unknown) => drafts.set(`${drill.id}|${name}`, value);
   const rows = session.stageResults ?? [];
   const text = (value?: number) => (value ? String(value) : '');
@@ -438,21 +478,47 @@ const scoreModes: ScoreMode[] = ['String by string', 'End of course'];
 // Which part of a scorecard a page shows: one string (its index) or the results and Save; undefined shows the whole scorecard.
 export type ScoreFocus = number | 'results';
 
-// Under a string's score boxes (user, 2026-11-28): Enter keeps the entries and returns to the drill page, where the next string's course
-// of fire is read before its scorecard is opened. Once every string is entered, Enter opens the overall results instead.
-function EnterButton({ drillId, count, focus, complete, onDone }: { drillId: string; count: number; focus: number | number[]; complete: boolean; onDone?: (allEntered: boolean) => void }) {
+// In the page's fixed bar (guided scorecards, copied from the Skills rep page's Next rep bar; app review follow-up, 2026-12-13):
+// "Next string →" keeps the entries and opens the next string's page; on the last string still to enter it reads "See results" and
+// opens the overall results. Back opens the string before (none on the first).
+function EnterButton({ drillId, count, focus, complete, onDone, onBack }: { drillId: string; count: number; focus: number | number[]; complete: boolean; onDone?: (allEntered: boolean) => void; onBack?: () => void }) {
+  const key = `${drillId}|entered`;
+  const marked = Array.isArray(focus) ? focus : [focus];
+  const after = ((drafts.get(key) as boolean[] | undefined) ?? Array.from({ length: count }, () => false)).map((value, index) => value || marked.includes(index));
+  const last = after.every(Boolean);
+  const first = marked.includes(0);
   return (
-    <PrimaryButton label="Enter" onPress={() => {
-      // every string must have been entered (Enter tapped on its page), not only filled in: an A box or optional time can look complete
-      const key = `${drillId}|entered`;
-      const marked = Array.isArray(focus) ? focus : [focus];
-      const entered = ((drafts.get(key) as boolean[] | undefined) ?? Array.from({ length: count }, () => false)).map((value, index) => value || marked.includes(index));
-      drafts.set(key, entered);
-      onDone?.(complete && entered.every(Boolean));
-    }} />
+    <SheetFooter>
+      <FooterButtons
+        left={!first && onBack ? { label: 'Back', onPress: onBack } : null}
+        right={{ label: last ? 'See results' : `Next ${Array.isArray(focus) ? 'stage' : 'string'} →`, onPress: () => {
+          // every string must have been entered (Next tapped on its page), not only filled in: an A box or optional time can look complete
+          drafts.set(key, after);
+          onDone?.(complete && after.every(Boolean));
+        } }}
+      />
+    </SheetFooter>
   );
 }
+// The Results page's Save result sits in the same bar, with Back to the last string; elsewhere (Score a run) it stays on the page
+function SaveButton({ focus, onBack, disabled, onPress }: { focus?: ScoreFocus | number[]; onBack?: () => void; disabled: boolean; onPress: () => void }) {
+  if (focus !== 'results') return <PrimaryButton disabled={disabled} label="Save result" onPress={onPress} />;
+  return <SheetFooter><FooterButtons left={onBack ? { label: 'Back', onPress: onBack } : null} right={{ label: 'Save result', onPress, disabled }} /></SheetFooter>;
+}
 const clearEntered = (drillId: string) => drafts.delete(`${drillId}|entered`);
+// After Save result, the run's boxes are dropped from the kept copy straight away. Resetting the boxes' state alone is not enough:
+// saving closes the score page in the same moment, so the reset never reached the kept copy, and Score a run reopened with the saved
+// run still filled in (user, 2026-12-14, on Bill Drill). Choices that carry over (distance, division, power factor, level) stay.
+const clearRun = (drillId: string, names: string[]) => { names.forEach((name) => drafts.delete(`${drillId}|${name}`)); clearEntered(drillId); };
+
+// Discard an unsaved run (user, 2026-12-14: "Add a “discard” option for an unsaved run"): a run's boxes, tapped hits, photo,
+// firearm and notes count as entered once anything is typed, tapped or marked entered. The edit of a saved result is not an unsaved run.
+// Choices that carry over (distance, division, power factor, level, holster, reloads) stay, as after Save result.
+const RUN_KEYS = ['entries', 'end', 'firearm', 'notes', 'photo', 'taps', 'times', 'misses', 'retries', 'entered'];
+const filledIn = (value: unknown): boolean => typeof value === 'string' ? value.trim() !== '' : typeof value === 'boolean' ? value
+  : Array.isArray(value) ? value.some(filledIn) : value !== null && typeof value === 'object' ? Object.values(value).some(filledIn) : false;
+export const hasUnsavedRun = (drillId: string) => editingDrill !== drillId && RUN_KEYS.some((name) => filledIn(drafts.get(`${drillId}|${name}`)));
+export const discardRun = (drillId: string) => clearRun(drillId, [...RUN_KEYS, 'tapOpen']);
 
 // For the drill page: which strings have been entered in the current run (cleared when the run is saved)
 export const enteredStrings = (drillId: string, count: number): boolean[] =>
@@ -463,11 +529,6 @@ export const scoreGroupsFor = (drillId: string) => parTimeStandards[drillId]?.sc
 // what a saved par-time run's hits / shots count: its strings or stages passed, of all of them (undefined for other entries). History
 // says "4/6 strings passed", like the Results page's "Strings passed 4 / 6" (user, 2026-12-09: it said "4/6 hits" on J3).
 export const parTimeUnit = (drillId: string) => (parTimeStandards[drillId] ? parTimeStandards[drillId]!.unit ?? 'stage' : undefined);
-
-// On strings after the first, the options chosen on string 1 apply; one line says what they are.
-function OptionsNote({ text }: { text: string }) {
-  return <Text style={styles.optionsNote}>{text} · set on string 1</Text>;
-}
 
 const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c: 3, d: 1, m: -10 };
 
@@ -643,7 +704,7 @@ const assessmentGuidance: Record<string, {
 
 // withCourse (user, 2026-11-26: "I prefer the structure of P1T and J3"): each string's score boxes sit inside that string's card, under its
 // steps and loadout, as on the par-time standards; the options (points, scoring mode) go in one card above the strings.
-export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void }) {
+export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone, onBack }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void; onBack?: () => void }) {
   const config = configFor(drill);
   const guidance = assessmentGuidance[drill.id];
   // One scorecard for every hit-factor entry (user, 2026-11-26): an empty A box fills itself in as the rounds minus C, D and M. NS and
@@ -766,7 +827,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const achievedClass = percent === undefined ? undefined : classFromPercent(percent);
   const timesComplete = config.pointsOnly ? true : calculated.every((row) => row.timeSeconds > 0);
   const cLabel = config.cLabel ?? 'C';
-  const passedPoints = config.pointsOnly ? totals.points >= config.pointsOnly.passPoints : false;
+  const passedPoints = config.pointsOnly?.passPoints !== undefined ? totals.points >= config.pointsOnly.passPoints : false;
   // what the page calls the course in its totals and save button: a standard or an assessment
   const kind = drill.collection === 'Standard' ? 'Standard' : 'Assessment';
   const stringClasses = config.stringClasses ? calculated.map((row, index) => row.timeSeconds ? stringClassOf(config, index, row.hitFactor) : undefined) : [];
@@ -801,7 +862,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         {config.pointsOnly ? (
           <>
             <View style={styles.totalLine}><Text style={styles.totalLabel}>Score</Text><Text style={styles.totalAccent}>{(totals.points / config.maxPoints * 100).toFixed(1)}%</Text></View>
-            <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints && config.pointsOnly.goodPoints && totals.points >= config.pointsOnly.goodPoints ? 'GOOD' : passedPoints ? 'PASS' : 'FAIL'}</Text></View>
+            {config.pointsOnly.passPoints !== undefined ? <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints && config.pointsOnly.goodPoints && totals.points >= config.pointsOnly.goodPoints ? 'GOOD' : passedPoints ? 'PASS' : 'FAIL'}</Text></View> : null}
           </>
         ) : config.stringClasses ? (
           <>
@@ -894,7 +955,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { keepSetup(); onSave({
+      <SaveButton focus={focus} onBack={onBack} disabled={!complete} onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: totals.time,
         points: totals.points,
@@ -916,7 +977,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
       });
       // Clear the boxes for the next run (division, power factor and HHF stay) and confirm the save.
-      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setTaps({}); setTapOpen({}); clearEntered(drill.id); setSaved(true);
+      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setTaps({}); setTapOpen({}); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes', 'photo', 'taps', 'tapOpen']); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -1035,15 +1096,14 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
             <Text style={styles.scoreModeTitle}>Scorecard</Text>
             {options}
           </Card>
-        ) : config.stringClasses ? <Text style={styles.optionsNote}>{pointsLine.replace(' A fills itself in.', '')}</Text>
-          : <OptionsNote text={`${pointsLine.replace(' A fills itself in.', '')} ${scoreMode} scoring`} />}
+        ) : null /* no scoring line on later strings (user, 2026-12-13: "remove the blurb about scoring from between the two tiles") */}
         <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{stringScore(focus)}</View></Card>
         {strings.length === 1 ? (
           <>
             {endOfCourseScore ? <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{endOfCourseScore}</View></Card> : null}
             {resultCards}
           </>
-        ) : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={timesComplete && (scoreMode === 'End of course' || calculated.every((row, index) => row.shots === config.stages[index]!.rounds))} onDone={onDone} />}
+        ) : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={timesComplete && (scoreMode === 'End of course' || calculated.every((row, index) => row.shots === config.stages[index]!.rounds))} onDone={onDone} onBack={onBack} />}
       </View>
     );
   }
@@ -1311,7 +1371,7 @@ export function loadoutForLevel(drillId: string, group: InlineString['loadout'])
 // (a space before "s", app review S5; a minus sign for time taken off)
 const handicapLabel = (option: { label: string; add: number }, digits: number) => option.add ? `${option.label} (${option.add > 0 ? '+' : '−'}${Math.abs(option.add).toFixed(digits)} s)` : option.label;
 
-export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus | number[]; onDone?: (allEntered: boolean) => void }) {
+export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, onBack }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus | number[]; onDone?: (allEntered: boolean) => void; onBack?: () => void }) {
   const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
   const [tierIndex, setTierIndex] = useDraft(`${drill.id}|tier`, () => 0);
   const tier = standard.tiers?.[tierIndex];
@@ -1369,8 +1429,6 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
     setTimes((current) => current.map((time, timeIndex) => timeIndex === index ? value : time));
   };
 
-  // the choices made on the first page, named on the later ones
-  const optionsNote = tier || handicaps ? <OptionsNote text={[tier?.label, holster?.label, reload ? `reloads ${reload.label.toLowerCase()}` : ''].filter(Boolean).join(' · ')} /> : null;
   const ptOptions = (
       <Card style={styles.scoreModeCard}>
         <Text style={styles.scoreModeTitle}>Scorecard</Text>
@@ -1430,7 +1488,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{addTier ? 'Enter a raw time for every string.' : handicaps ? `Enter a raw time for every ${unit}.` : `Enter a time for every ${unit}.`}</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { keepSetup(); onSave({
+      <SaveButton focus={focus} onBack={onBack} disabled={!complete} onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: totalTime,
         points: passedStages,
@@ -1442,7 +1500,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
           : retryStrings.length ? [`Second chance: ${unit}${retryStrings.length > 1 ? 's' : ''} ${retryStrings.map((index) => index + 1).join(', ')}`, notes].filter(Boolean).join(' · ') : notes,
         stageResults: stages.map((_, index) => ({ stage: index + 1, timeSeconds: numericTimes[index] ?? 0, a: 0, c: 0, d: 0, m: missCounts[index] ?? 0, points: stagePassed(index) ? 1 : 0, hitFactor: 0 })),
       });
-      setTimes(stages.map(() => '')); setMisses(stages.map(() => '')); setRetries(stages.map(() => false)); setFirearm(''); setNotes(''); clearEntered(drill.id); setSaved(true);
+      setTimes(stages.map(() => '')); setMisses(stages.map(() => '')); setRetries(stages.map(() => false)); setFirearm(''); setNotes(''); clearRun(drill.id, ['times', 'misses', 'retries', 'firearm', 'notes']); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -1453,20 +1511,20 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
     // a stage run several times: every run's boxes on one page, one Enter; the options belong to the first stage
     return (
       <View style={styles.inlineWorksheet}>
-        {focus.includes(0) ? ptOptions
-          : optionsNote}
+        {focus.includes(0) ? ptOptions : null}
         {focus.map((index) => <Card key={index} style={styles.inlineStageCard}>{ptScore(index, true)}</Card>)}
-        <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} />
+        <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} onBack={onBack} />
       </View>
     );
   }
   if (focus !== undefined) {
     return (
       <View style={styles.inlineWorksheet}>
-        {focus === 0 ? ptOptions
-          : optionsNote}
+        {/* the options belong to string 1; later strings show no line about them (user, 2026-12-14, first-time user review: the
+            holster and reload line comes off the later strings, as the scoring line did on 2026-12-13) */}
+        {focus === 0 ? ptOptions : null}
         <Card style={styles.inlineStageCard}>{ptScore(focus, true)}</Card>
-        {strings.length === 1 ? ptResults : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} />}
+        {strings.length === 1 ? ptResults : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} onBack={onBack} />}
       </View>
     );
   }
@@ -1529,7 +1587,7 @@ export const hasPointsDownScorecard = (drillId: string) => drillId in pointsDown
 
 type PdEntry = { time: string; zero: string; one: string; three: string; miss: string };
 
-export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void }) {
+export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone, onBack }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void; onBack?: () => void }) {
   const standard = pointsDownStandards[drill.id]!;
   const blank = () => standard.strings.map((): PdEntry => ({ time: '', zero: '', one: '', three: '', miss: '' }));
   const [entries, setEntries] = useDraft<PdEntry[]>(`${drill.id}|entries`, blank);
@@ -1645,7 +1703,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>Enter a raw time for every string; each string's {standard.zones ? zonesTotal : 'hits and misses'} must total its rounds.</Text> : null}
-      <PrimaryButton disabled={!complete} label="Save result" onPress={() => { keepSetup(); onSave({
+      <SaveButton focus={focus} onBack={onBack} disabled={!complete} onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: finalScore,
         points: pointsDown,
@@ -1656,7 +1714,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
         notes: [level ? `${level.label} (raw ${totalTime.toFixed(2)} s, ${standard.zones ? `+${penalty.toFixed(2)} s` : `${pointsDown} down`})` : '', notes].filter(Boolean).join(' · '),
         stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: endOfCourse ? 0 : row.zero, c: endOfCourse ? 0 : row.one, d: endOfCourse ? 0 : row.three, m: endOfCourse ? 0 : row.miss, points: endOfCourse ? 0 : row.down, hitFactor: 0 })),
       });
-      setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); clearEntered(drill.id); setSaved(true);
+      setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes']); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -1677,9 +1735,9 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
             <Text style={styles.scoreModeTitle}>Scorecard</Text>
             {pdOptions}
           </Card>
-        ) : <OptionsNote text={`${scoreMode} scoring`} />}
+        ) : null}
         <Card style={styles.inlineStageCard}><View style={styles.inlineScoreArea}>{pdStringScore(focus)}</View></Card>
-        {strings.length === 1 ? pdResults : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={rows.every((row) => row.time > 0) && (endOfCourse || rows.every((row) => row.shots === row.rounds))} onDone={onDone} />}
+        {strings.length === 1 ? pdResults : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={rows.every((row) => row.time > 0) && (endOfCourse || rows.every((row) => row.shots === row.rounds))} onDone={onDone} onBack={onBack} />}
       </View>
     );
   }
@@ -1735,6 +1793,20 @@ export function SavedNote() {
   );
 }
 
+// "This run isn't saved yet." with Discard, on the drill page and at the top of a score page opened on an unsaved run. The row is
+// copied from Saved to History.; the link from the Skills session's Start over.
+export function UnsavedRunNote({ onDiscard }: { onDiscard: () => void }) {
+  return (
+    <View style={styles.unsavedNote}>
+      <Ionicons color={colors.muted} name="time-outline" size={18} />
+      <Text style={styles.unsavedText}>This run isn't saved yet.</Text>
+      <Pressable accessibilityRole="button" hitSlop={8} onPress={onDiscard} style={({ pressed }) => [styles.discardLink, pressed && styles.discardPressed]}>
+        <Text style={styles.discardText}>Discard</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 function WorksheetField({ label, compact = false, textKeyboard = false, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
   return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={textKeyboard ? 'default' : 'decimal-pad'} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
 }
@@ -1770,6 +1842,11 @@ const styles = StyleSheet.create({
   scorecardCard: { gap: 12 },
   savedNote: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'center', paddingVertical: 4 },
   savedText: { color: colors.accent, fontSize: 13, fontWeight: '800' },
+  unsavedNote: { alignItems: 'center', flexDirection: 'row', gap: 8, paddingLeft: 4 },
+  unsavedText: { color: colors.muted, flex: 1, fontSize: 13 },
+  discardLink: { alignItems: 'center', justifyContent: 'center', minHeight: 44, minWidth: 64, paddingHorizontal: 8 },
+  discardPressed: { opacity: 0.6 },
+  discardText: { color: colors.accent, fontSize: 13, fontWeight: '800' },
   scorecardString: { borderTopColor: colors.border, borderTopWidth: 1, gap: 12, marginTop: 4, paddingTop: 12 },
   dropdownRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 12 },
   dropdownStack: { gap: 12 },
@@ -1781,7 +1858,6 @@ const styles = StyleSheet.create({
   inlineInstructions: { color: colors.text, fontSize: 15, lineHeight: 22 },
   inlineScoreArea: { borderTopColor: colors.border, borderTopWidth: 1, gap: 12, padding: 16 },
   scoreModeCard: { gap: 12 },
-  optionsNote: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   scoreModeTitle: { color: colors.text, fontSize: 15, fontWeight: '900' },
   scoreModeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   scoreModeHint: { color: colors.muted, fontSize: 12, lineHeight: 18 },

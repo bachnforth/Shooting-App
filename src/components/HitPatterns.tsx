@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -28,7 +29,6 @@ const tapTargetNoShoot = require('../../assets/ui/uspsa-tap-target-ns.png');
 // Press and hold (user, 2026-12-05: "add a hold/drag feature for precise placement"): a quick tap places a shot where it lands, as before;
 // holding still for HOLD_MS brings up the shot under the finger with a magnifier showing its exact spot and zone, a drag moves it and
 // letting go places it. Holding on a shot already marked picks it up to move it. A swipe that starts on the target still scrolls the page.
-export const TAP_HOLD_HINT = 'Press, hold and drag to place or move a shot.';
 const HOLD_MS = 300;
 const SLOP = 10; // px a finger may drift during the hold before the press counts as a scroll
 const PICK = 14; // px: a hold this close to a marked shot picks that shot up
@@ -38,10 +38,49 @@ const LOUPE_GAP = 40; // px between the finger and the magnifier
 const zoneNames = { a: 'A', c: 'C', d: 'D', m: 'Miss', ns: 'No-shoot' } as const;
 type Drag = { index: number | null; x: number; y: number }; // index: the shot being moved, null for a new one; x, y: px in the frame
 
+// First-use tip (first-time user review item 10: "Quick tap vs press and hold ... One first-use tip"): the press and hold is explained
+// once, in a box above the first tap target met, until "Got it"; kept in the settings store (tipsSeen), so it never shows again. Every
+// target on screen shares one answer, and nothing shows while it is read from the phone.
+const TAP_TIP = 'tap-hold';
+let tapTipSeen: boolean | undefined;
+const tapTipListeners = new Set<() => void>();
+const tellTapTip = () => tapTipListeners.forEach((listener) => listener());
+function useTapTip() {
+  const [seen, setSeen] = useState(tapTipSeen);
+  useEffect(() => {
+    const update = () => setSeen(tapTipSeen);
+    tapTipListeners.add(update);
+    if (tapTipSeen === undefined) loadClassifierHhf().then((store) => { tapTipSeen ??= Boolean(store.tipsSeen?.includes(TAP_TIP)); tellTapTip(); });
+    return () => { tapTipListeners.delete(update); };
+  }, []);
+  const dismiss = () => {
+    tapTipSeen = true; tellTapTip();
+    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, tipsSeen: [...new Set([...(store.tipsSeen ?? []), TAP_TIP])] }));
+  };
+  return { show: seen === false, dismiss };
+}
+export function TapHoldTip() {
+  const { show, dismiss } = useTapTip();
+  if (!show) return null;
+  return (
+    <View style={styles.tipBox}>
+      <View style={styles.tipHead}>
+        <Ionicons color={colors.accent} name="hand-left-outline" size={16} />
+        <Text style={styles.tipHeadText}>Tip: placing a hit exactly</Text>
+        <Pressable accessibilityRole="button" onPress={dismiss} style={({ pressed }) => [styles.tipButton, pressed && styles.tipPressed]}>
+          <Text style={styles.tipButtonText}>Got it</Text>
+        </Pressable>
+      </View>
+      <Text style={styles.tipBody}>A quick tap places a hit. For a hit on a line, press and hold: a magnifier shows the exact spot and its zone. Drag, then let go to place it. Hold a marked hit to move it.</Text>
+    </View>
+  );
+}
+
 // prompt: the line above the target (null leaves it out, e.g. when several targets share one prompt above them); noShoot: the target has
 // a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS).
-export function TargetTapPad({ taps, rounds, onChange, prompt = `Tap each hit; outside the target is a miss. ${TAP_HOLD_HINT} The boxes fill in from your taps.`, noShoot, width = TARGET_W }: {
-  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; width?: number;
+// tip: the one-time press-and-hold tip above this target (off on the second and later targets of a page)
+export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, width = TARGET_W, tip = true }: {
+  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; width?: number; tip?: boolean;
 }) {
   const PX = width / targetZones.width; // px per cm
   const HOLE = 0.9 * PX * ZOOM; // a 9 mm hole, magnified: the ring in the middle of the magnifier
@@ -128,6 +167,7 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = `Tap each hit; o
   const picture = noShoot ? tapTargetNoShoot : tapTarget;
   return (
     <View style={styles.tapBlock}>
+      {tip ? <TapHoldTip /> : null}
       {prompt ? <Text style={styles.prompt}>{prompt}</Text> : null}
       <View
         accessibilityLabel="Target: tap where a shot hit"
@@ -598,6 +638,14 @@ const styles = StyleSheet.create({
   heading: { color: colors.accent, fontSize: 12, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },
   line: { color: colors.text, fontSize: 12, lineHeight: 18 },
   tapBlock: { gap: 8 },
+  // the one-time tip: the entry page's note look (accent edge on accentSoft), with its own Got it button
+  tipBox: { backgroundColor: colors.accentSoft, borderColor: colors.accent, borderRadius: 8, borderWidth: 1, paddingBottom: 12, paddingLeft: 12, paddingRight: 4 },
+  tipHead: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  tipHeadText: { color: colors.accent, flex: 1, fontSize: 13, fontWeight: '800' },
+  tipBody: { color: colors.text, fontSize: 12, lineHeight: 18, paddingRight: 8 },
+  tipButton: { alignItems: 'center', justifyContent: 'center', minHeight: 44, minWidth: 64, paddingHorizontal: 8 },
+  tipPressed: { opacity: 0.6 },
+  tipButtonText: { color: colors.accent, fontSize: 15, fontWeight: '800' },
   tapFrame: { alignSelf: 'center', backgroundColor: '#1F3A2C', borderColor: colors.border, borderRadius: 14, borderWidth: 1 },
   tapInner: { height: '100%', width: '100%' },
   dot: { alignItems: 'center', backgroundColor: colors.accent, borderColor: colors.background, borderRadius: 8, borderWidth: 1.5, height: 16, justifyContent: 'center', position: 'absolute', width: 16 },

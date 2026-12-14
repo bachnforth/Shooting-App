@@ -4,7 +4,6 @@ import * as Sharing from 'expo-sharing';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Dimensions,
   Image,
   KeyboardAvoidingView,
   Linking,
@@ -23,11 +22,11 @@ import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, p
 import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
-import { hasSkillSession, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
+import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
 import { isNoteDrill, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
-import { clearScorecard, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
+import { clearScorecard, discardRun, hasUnsavedRun, UnsavedRunNote, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasCustomScorecard, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -146,6 +145,20 @@ const interactiveTrexAssessments = [
   'imported-trex-secondary-pistol',
   'imported-trex-intermediate-carbine',
 ];
+// the entries scored on the shared hit-factor scorecard: the list above, and your own hit-factor and points drills (review item 4)
+const usesSharedScorecard = (drill: Drill) => interactiveTrexAssessments.includes(drill.id) || hasCustomScorecard(drill);
+
+// Your own hit-factor and points drills are laid out as the book's drills are (review item 4, user 2026-12-13): the course of fire as
+// one string, a magazine of the drill's rounds and the folded Scoring card, so the drill page and Score a run match theirs.
+function scoredCustomDrill(drill: Drill): Drill {
+  if (!hasCustomScorecard(drill)) return drill;
+  const scoring = drill.scoring === 'Points' ? '• Points: total points from the scored hits; time is optional' : '• Hit factor: total points divided by raw time';
+  return {
+    ...drill,
+    courseOfFire: `String 1:\n${drill.courseOfFire.replace(/\n\s*\n/g, '\n')}\n\nScoring: FORMAT\n${scoring}`,
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine', rounds: drill.rounds }] }],
+  };
+}
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('Home');
@@ -158,17 +171,20 @@ export default function App() {
   const [selectedDrill, setSelectedDrill] = useState<Drill>();
   const [loggingDrill, setLoggingDrill] = useState<Drill>();
   const [creatingDrill, setCreatingDrill] = useState(false);
+  // your own drill open in the Create a drill form to change it (review item 4)
+  const [changingDrill, setChangingDrill] = useState<Drill>();
   const [ready, setReady] = useState(false);
   // range plans and range days (user, 2026-11-30); the range day without a finish time is the one in progress
   const [plans, setPlans] = useState<RangePlan[]>([]);
   const [planRuns, setPlanRuns] = useState<PlanRun[]>([]);
   const activeRun = planRuns.find((run) => !run.finishedAt);
 
-  const drills = useMemo(() => [...importedDrills, ...practicalShootingStandards, ...miniStageDrills, ...skillBuilderDrills, ...classifiers, ...customDrills], [customDrills]);
+  const drills = useMemo(() => [...importedDrills, ...practicalShootingStandards, ...miniStageDrills, ...skillBuilderDrills, ...classifiers, ...customDrills.map(scoredCustomDrill)], [customDrills]);
   const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
 
   useEffect(() => {
-    Promise.all([loadSessions(), loadCustomDrills(), loadPlans(), loadPlanRuns()]).then(([savedSessions, savedDrills, savedPlans, savedRuns]) => {
+    // work not yet saved comes back first (first-time user review item 2): half-scored runs and Skills sessions in progress
+    Promise.all([loadSessions(), loadCustomDrills(), loadPlans(), loadPlanRuns(), hydrateScorecardDrafts(), hydrateSkillDrafts()]).then(([savedSessions, savedDrills, savedPlans, savedRuns]) => {
       setSessions(savedSessions);
       setCustomDrills(savedDrills);
       setPlans(savedPlans);
@@ -205,12 +221,29 @@ export default function App() {
     setLoggingDrill(undefined);
   };
 
+  // a new drill, or your changes to one (Edit); either way its page opens
   const addDrill = async (drill: Drill) => {
-    const next = [...customDrills, drill];
+    const next = customDrills.some((item) => item.id === drill.id) ? customDrills.map((item) => (item.id === drill.id ? drill : item)) : [...customDrills, drill];
     setCustomDrills(next);
     await saveCustomDrills(next);
+    if (changingDrill) clearScorecard(drill.id);
     setCreatingDrill(false);
-    setSelectedDrill(drill);
+    setChangingDrill(undefined);
+    setSelectedDrill(scoredCustomDrill(drill));
+  };
+  // Edit, Duplicate and Delete on your own drills, copied from your range plans' links (review item 4, user 2026-12-13)
+  const storedDrill = (drill: Drill) => customDrills.find((item) => item.id === drill.id) ?? drill;
+  const changeDrill = (drill: Drill) => { setSelectedDrill(undefined); setChangingDrill(storedDrill(drill)); };
+  const duplicateDrill = (drill: Drill) => addDrill({ ...storedDrill(drill), id: `custom-${Date.now()}`, name: `${drill.name} (copy)` });
+  // History lists only results of drills that exist, so a deleted drill's results go with it; the warning says how many
+  const deleteDrill = (drill: Drill) => {
+    const results = sessions.filter((session) => session.drillId === drill.id).length;
+    confirmThen('Delete drill?', results ? `This removes the drill and its ${results} saved ${results === 1 ? 'result' : 'results'} from your history and progress charts.` : 'This removes the drill.', 'Delete', async () => {
+      const nextDrills = customDrills.filter((item) => item.id !== drill.id);
+      const nextSessions = sessions.filter((session) => session.drillId !== drill.id);
+      setCustomDrills(nextDrills); setSessions(nextSessions); setSelectedDrill(undefined); clearScorecard(drill.id);
+      await saveCustomDrills(nextDrills); await saveSessions(nextSessions);
+    });
   };
 
   const updatePlans = (next: RangePlan[]) => { setPlans(next); savePlans(next); };
@@ -281,6 +314,9 @@ export default function App() {
           return logged >= planned ? `Range day: all ${planned} ${planned === 1 ? one : many} logged. Extras count too.` : `Range day: ${one} ${logged + 1} of ${planned}.`;
         })()}
         onSave={addSession}
+        onEditDrill={changeDrill}
+        onDuplicateDrill={duplicateDrill}
+        onDeleteDrill={deleteDrill}
         editSession={editing}
         onClose={() => { setSelectedDrill(undefined); stopEditing(); }}
         onLog={(drill) => {
@@ -288,12 +324,13 @@ export default function App() {
           setLoggingDrill(drill);
         }}
       />
-      {loggingDrill && interactiveTrexAssessments.includes(loggingDrill.id) ? (
+      {loggingDrill && usesSharedScorecard(loggingDrill) ? (
         <FiftyRoundWorksheet drill={loggingDrill} onClose={() => setLoggingDrill(undefined)} onSave={addSession} />
       ) : (
         <LogResultModal drill={loggingDrill} editSession={editing} onClose={() => { setLoggingDrill(undefined); stopEditing(); }} onSave={addSession} />
       )}
-      <CreateDrillModal visible={creatingDrill} onClose={() => setCreatingDrill(false)} onSave={addDrill} />
+      <CreateDrillModal visible={creatingDrill || Boolean(changingDrill)} editDrill={changingDrill} onSave={addDrill}
+        onClose={() => { if (changingDrill) setSelectedDrill(scoredCustomDrill(changingDrill)); setCreatingDrill(false); setChangingDrill(undefined); }} />
     </SafeAreaView>
   );
 }
@@ -912,6 +949,9 @@ function DrillDetail({
   onClose,
   onLog,
   onSave,
+  onEditDrill,
+  onDuplicateDrill,
+  onDeleteDrill,
 }: {
   drill?: Drill;
   editSession?: TrainingSession;
@@ -920,44 +960,43 @@ function DrillDetail({
   onClose: () => void;
   onLog: (drill: Drill) => void;
   onSave: (session: NewSession) => void;
+  onEditDrill: (drill: Drill) => void;
+  onDuplicateDrill: (drill: Drill) => void;
+  onDeleteDrill: (drill: Drill) => void;
 }) {
   // the part of a Skills drill being trained in the session log (its Train button), or '' for a drill without parts
   const [training, setTraining] = useState<string>();
   // the Score a run page ('all'), or on a standard one string's page (its index) or the results page (user, 2026-11-28)
   const [scoreView, setScoreView] = useState<ScoreFocus | number[] | 'all'>();
-  // after Enter, the next string's (or stage's) course of fire is scrolled to the middle of the screen (user, 2026-11-28)
   const scrollRef = useRef<ScrollView>(null);
-  const unitLayouts = useRef<Record<number, { y: number; height: number; inProcedure?: boolean }>>({});
-  // a classifier's procedure tile: where it starts, so a string inside it can be scrolled to
-  const procedureTop = useRef(0);
-  const [scrollToUnit, setScrollToUnit] = useState<number>();
+  // the score page scrolls back to the top when Next string, Back or See results opens another page in it (user, 2026-12-13: "When I
+  // select next string can you make it so that the next screen loads to the top of the page?")
+  const sheetScrollRef = useRef<ScrollView>(null);
+  useEffect(() => { sheetScrollRef.current?.scrollTo({ y: 0, animated: false }); }, [String(scoreView)]);
   // Save on a Skills session closes it and shows "Saved" under the button it was started from (user, 2026-12-05)
   const [skillSaved, setSkillSaved] = useState<string>();
   // Save on the Results page, or on a single-run Score a run page, returns to the drill page, which says "Saved to History." where
   // Results and save or Score a run was (user, 2026-12-09: the page stayed open and reset to 0 / 6 and Pending, "Yes" to the same for
   // Score a run; copied from the Skills session's Save, 2026-12-05)
   const [runSaved, setRunSaved] = useState(false);
+  // a score page opened on a run that is not saved yet says so, with Discard (user, 2026-12-14); discards remounts the scorecard blank
+  const [openedUnsaved, setOpenedUnsaved] = useState(false);
+  const [discards, setDiscards] = useState(0);
+  const sheetOpen = scoreView !== undefined;
+  useEffect(() => { setOpenedUnsaved(Boolean(sheetOpen && drill && !(editSession?.drillId === drill.id) && hasUnsavedRun(drill.id))); }, [sheetOpen, drill?.id]);
   useEffect(() => { if (!runSaved) return undefined; const timer = setTimeout(() => setRunSaved(false), 6000); return () => clearTimeout(timer); }, [runSaved]);
   useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
-  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); unitLayouts.current = {}; }, [drill?.id]);
+  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); }, [drill?.id]);
   // app review I5: an edited result opens on its own score screen, filled in: a Skills session on its Results page, a scorecard on its
   // Results and save page (or Score a run for one string), any other entry on the Score a run form
   useEffect(() => {
     if (!drill || !editSession || editSession.drillId !== drill.id) return;
     if (hasSkillSession(drill.id)) { setTraining(''); return; }
     const paired = pairCourseStringsWithLoadouts(drill);
-    if (!paired || !(hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id))) { onLog(drill); return; }
+    if (!paired || !(hasPointsDownScorecard(drill.id) || usesSharedScorecard(drill))) { onLog(drill); return; }
     prefillScorecard(drill, editSession);
     setScoreView(drill.collection === 'Standard' || drill.collection === 'Assessment' || paired.strings.length > 1 ? 'results' : 'all');
   }, [drill?.id, editSession?.id]);
-  useEffect(() => {
-    if (scrollToUnit === undefined) return;
-    const layout = unitLayouts.current[scrollToUnit];
-    // a classifier's strings sit inside the procedure tile: add where the tile starts (measured after its rows)
-    const top = layout ? layout.y + (layout.inProcedure ? procedureTop.current : 0) : 0;
-    if (layout) scrollRef.current?.scrollTo({ y: Math.max(0, top - (Dimensions.get('window').height - layout.height) / 2), animated: true });
-    setScrollToUnit(undefined);
-  }, [scrollToUnit]);
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
   const sessionConfig = skillSessionConfigs[drill.id];
@@ -978,7 +1017,7 @@ function DrillDetail({
   // Score a run (user, 2026-11-28: one button on every scored page): the entry's own scorecard on a full-screen page, or the Log a
   // result form for entries without one. Standards and assessments keep each string's score boxes inside its card on that page.
   const parTime = ['imported-j3-standard', 'imported-p1t-elite', 'imported-raven-wing', 'imported-norstar-tier-one', 'imported-candle-challenge', 'imported-manzano-cold-standards', 'imported-aht-man-card', 'imported-msp-black-belt'].includes(drill.id);
-  const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || interactiveTrexAssessments.includes(drill.id));
+  const hasScorecard = Boolean(pairedCourse) && (hasPointsDownScorecard(drill.id) || usesSharedScorecard(drill));
   // standards and assessments: each string is a mini stage scored on its own page (user, 2026-11-28: "Score string N" under each string)
   const stringCount = pairedCourse?.strings.length ?? 0;
   // classifiers with more than one string score the same way (user, 2026-11-30), and so does every other scored entry with more than
@@ -993,26 +1032,44 @@ function DrillDetail({
   const unitDone = units.map((unit) => unit.strings.every((index) => entered[index]));
   const nextUnit = unitDone.findIndex((done) => !done);
   const allEntered = units.length > 0 && nextUnit === -1;
-  // Enter on a string page: the results once every string is entered, otherwise back here with the next unit in the middle of the screen
+  // Next on a string page (guided scorecards, copied from the Skills rep page): the next string still to enter opens straight away, the
+  // results once every string is entered; Back opens the one before (from the results, the last)
+  const unitFocus = (unit: { strings: number[] }) => (stageGroups ? unit.strings : unit.strings[0]!);
   const afterEnter = (everyStringEntered: boolean) => {
-    if (everyStringEntered) { setScoreView('results'); return; }
-    setScoreView(undefined);
     const nowEntered = enteredStrings(drill.id, stringCount);
-    const next = units.findIndex((unit) => !unit.strings.every((index) => nowEntered[index]));
-    if (next >= 0) setTimeout(() => setScrollToUnit(next), 350);
+    // every string entered: the results, which say what is still missing if a string is incomplete
+    if (everyStringEntered || nowEntered.every(Boolean)) { setScoreView('results'); return; }
+    const current = units.findIndex((unit) => unit.strings.includes(Array.isArray(scoreView) ? scoreView[0]! : (scoreView as number)));
+    const order = [...units.keys()].slice(current + 1).concat([...units.keys()].slice(0, current + 1));
+    const next = order.find((index) => !units[index]!.strings.every((string) => nowEntered[string]));
+    if (next !== undefined) { setScoreView(unitFocus(units[next]!)); return; }
+    setScoreView(undefined);
+  };
+  const goBack = () => {
+    if (scoreView === 'results') { if (units.length) setScoreView(unitFocus(units[units.length - 1]!)); return; }
+    const current = units.findIndex((unit) => unit.strings.includes(Array.isArray(scoreView) ? scoreView[0]! : (scoreView as number)));
+    if (current > 0) setScoreView(unitFocus(units[current - 1]!));
   };
   const saveRun = (session: NewSession) => { onSave(session); setRunSaved(true); setScoreView(undefined); };
   const renderScorecard = (focus?: ScoreFocus | number[]) => !pairedCourse ? null
-    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} focus={focus} onDone={afterEnter} />
-    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />
-    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} />;
+    : interactiveTrexAssessments.includes(drill.id) && parTime ? <InlineParTimeWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} focus={focus} onDone={afterEnter} onBack={perString ? goBack : undefined} />
+    : hasPointsDownScorecard(drill.id) ? <InlinePointsDownWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} onBack={perString ? goBack : undefined} />
+    : <InlineFiftyRoundWorksheet drill={drill} strings={pairedCourse.strings} onSave={saveRun} withCourse={scoreInsideStrings(drill)} focus={Array.isArray(focus) ? focus[0] : focus} onDone={afterEnter} onBack={perString ? goBack : undefined} />;
   const editingHere = editSession?.drillId === drill.id;
+  const pageUnit = perString && stringCount > 1 && pairedCourse && scoreView !== undefined && scoreView !== 'all' && scoreView !== 'results'
+    ? pairedCourse.strings[Array.isArray(scoreView) ? scoreView[0]! : scoreView] : undefined;
   const sheetTitle = editingHere && (scoreView === 'all' || scoreView === 'results') ? 'Edit result'
     : scoreView === undefined || scoreView === 'all' ? 'Score a run' : scoreView === 'results' ? 'Results'
     : Array.isArray(scoreView) ? `Score ${units.find((unit) => unit.strings[0] === scoreView[0])?.title.toLowerCase() ?? 'stage'}`
     : stringCount === 1 ? 'Score a run' : `Score string ${scoreView + 1}`;
+  // Discard an unsaved run (user, 2026-12-14), asking first; an open score page starts again on its first page, blank
+  const discard = () => confirmThen('Discard this run?', 'What you entered for this run will be cleared. Your saved results stay.', 'Discard', () => {
+    discardRun(drill.id); setOpenedUnsaved(false); setDiscards((count) => count + 1);
+    if (scoreView !== undefined) setScoreView(perString && units.length && stringCount > 1 ? unitFocus(units[0]!) : 'all');
+  });
+  const unsavedNote = hasScorecard && !editingHere && scoreView === undefined && hasUnsavedRun(drill.id) ? <UnsavedRunNote onDiscard={discard} /> : null;
   const scoreButton = hasSkillSession(drill.id) || perString ? null : (
-    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} />{runSaved ? <SavedNote /> : null}</View>
+    <View style={styles.scoringCardGap}><PrimaryButton label="Score a run" onPress={() => hasScorecard ? setScoreView('all') : onLog(drill)} />{runSaved ? <SavedNote /> : null}{unsavedNote}</View>
   );
   // a picture of each file above its buttons, tapping one opens that file: Drills since 2026-11-26 ("provide a preview of the pdf above
   // the button"), then every entry with a file (user, 2026-12-08: "search for other places to preview the png"; Candle Challenge, Norstar)
@@ -1059,10 +1116,6 @@ function DrillDetail({
         <ScrollView contentContainerStyle={styles.modalContent} ref={scrollRef} showsVerticalScrollIndicator={false}>
           <View style={styles.modalHeader}>
             <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
-            <View style={styles.detailPills}>
-              <Pill>{drill.targetFormat ?? 'Printable 8.5×11'}</Pill>
-              {drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill) ? <Pill active>{drill.classifierMovement ?? drill.skillArea ?? drillTypeLabel(drill)}</Pill> : null}
-            </View>
           </View>
           {/* the info tiles were removed (user, 2026-11-27: every fact is on the page already); a classifier keeps its stage number here */}
           {/* during a range day: which run of the plan the next saved result counts as */}
@@ -1072,8 +1125,16 @@ function DrillDetail({
           <Text style={styles.detailTitle}>{drill.name}</Text>
           {/* a classifier's stage number is in the line above the title, so the description does not repeat it */}
           <Text style={styles.detailDescription}>{isClassifier && drill.stageNumber ? drill.description.replace(/^USPSA classifier \d\d-\d\d\.\s*/, '') : drill.description}</Text>
-          {/* where the source sits (user, 2026-11-27/28): classifiers, standards, assessments and Skills drills just above Your progress;
-              drills (their printable target) under the description */}
+          {/* your own drills: Edit, Duplicate and Delete, the links under your range plans (review item 4, user 2026-12-13) */}
+          {!drill.builtIn ? (
+            <View style={styles.drillLinkRow}>
+              {[{ label: 'Edit', onPress: () => onEditDrill(drill) }, { label: 'Duplicate', onPress: () => onDuplicateDrill(drill) }, { label: 'Delete', onPress: () => onDeleteDrill(drill) }].map((link) => (
+                <Pressable accessibilityRole="button" key={link.label} onPress={link.onPress}><Text style={styles.drillLink}>{link.label}</Text></Pressable>
+              ))}
+            </View>
+          ) : null}
+          {/* the setup drawing (or target picture) stays above the course (user, 2026-12-14: "I want to keep the setup drawing where
+              it's at. A user will need to setup the stage before he can score it") */}
           {hasSetupDiagram(drill.id) ? (
             <>
               <SectionTitle title={setupDiagramTitle(drill.id)} />
@@ -1083,9 +1144,13 @@ function DrillDetail({
           {isClassifier ? (
             <>
               {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
+              {/* Scoring sits above the course of fire on every entry page, so it is read before the first string (user, 2026-12-14:
+                  "I want the scoring dropdown above the course of fire. Otherwise once a user starts a course of fire they may never
+                  notice the scoring rules") */}
+              <View style={styles.scoringDropdown}><ScoringCard drill={drill} /></View>
               <SectionTitle title={pairedCourse ? 'Stage procedure & loadout' : 'Stage procedure'} />
               {/* Start position and course of fire share one tile; the scorecard follows below the Scoring card. */}
-              <View onLayout={(event) => { procedureTop.current = event.nativeEvent.layout.y; }}>
+              <View>
               <Card style={styles.procedureCard}>
                 {drill.startPosition ? (
                   <View style={styles.stringCourseContent}>
@@ -1098,7 +1163,7 @@ function DrillDetail({
                   const done = perString && entered[index];
                   const isNext = perString && index === nextUnit;
                   return (
-                    <View key={`${string.title}-${index}`} onLayout={(event) => { unitLayouts.current[index] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height, inProcedure: true }; }} style={[styles.procedureStringBlock, (index > 0 || drill.startPosition) && styles.procedureDivider]}>
+                    <View key={`${string.title}-${index}`} style={[styles.procedureStringBlock, (index > 0 || drill.startPosition) && styles.procedureDivider]}>
                       <View style={styles.procedureString}>
                         <View style={styles.stringCourseContent}>
                           <View style={styles.unitTitleRow}>
@@ -1117,19 +1182,15 @@ function DrillDetail({
               </View>
               {perString && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
               {perString && runSaved ? <SavedNote /> : null}
-              <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
+              {perString ? unsavedNote : null}
               {/* the scorecard and classification open from a button (user, 2026-11-28) */}
               {scoreButton}
             </>
           ) : pairedCourse ? (
             <>
-              {pairedCourse.outro ? (
-                <>
-                  {/* Scoring folds open like the classifiers' (user, 2026-11-28). Skills drills have no How to log card since the guided
-                      session pages say what to do at each step (user, 2026-12-09) */}
-                  <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View>
-                </>
-              ) : null}
+              {/* Scoring folds open like the classifiers' (user, 2026-11-28) and sits above the course of fire (user, 2026-12-14). Skills
+                  drills have no How to log card since the guided session pages say what to do at each step (user, 2026-12-09) */}
+              {pairedCourse.outro && !plainHitFactor(pairedCourse.outro) ? <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View> : null}
               <SectionTitle title="Course of fire & loadout" />
               {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
               {perString ? units.map((unit, unitIndex) => {
@@ -1141,7 +1202,7 @@ function DrillDetail({
                   const label = stringCount === 1 ? 'Score a run' : `${done ? 'Edit' : 'Score'} ${unitWord} ${unitIndex + 1}`;
                   const open = () => setScoreView(stageGroups ? unit.strings : unit.strings[0]!);
                   return (
-                    <View key={`${unit.title}-${unitIndex}`} onLayout={(event) => { unitLayouts.current[unitIndex] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height }; }}>
+                    <View key={`${unit.title}-${unitIndex}`}>
                       <Card style={[styles.trainCard, isNext && styles.nextCard]}>
                         <View style={styles.trainCardRow}>
                           <View style={styles.stringCourseContent}>
@@ -1176,7 +1237,7 @@ function DrillDetail({
                   return trainable ? (
                     <Card key={`${string.title}-${index}`} style={styles.trainCard}>
                       <View style={styles.trainCardRow}>{content}</View>
-                      <PrimaryButton label="Start a session" onPress={() => setTraining(single ? '' : string.title)} />
+                      <PrimaryButton label={sessionButtonLabel(drill.id, single ? undefined : string.title)} onPress={() => setTraining(single ? '' : string.title)} />
                       {skillSaved === (single ? '' : string.title) ? <SavedNote /> : null}
                     </Card>
                   ) : <Card key={`${string.title}-${index}`} style={styles.stringCombinedCard}>{content}</Card>;
@@ -1184,7 +1245,8 @@ function DrillDetail({
               {/* only needed when the Results page was closed without saving a complete run */}
               {perString && stringCount > 1 && allEntered ? <View style={styles.scoringCardGap}><PrimaryButton label="Results and save" onPress={() => setScoreView('results')} /></View> : null}
               {perString && stringCount > 1 && runSaved ? <SavedNote /> : null}
-              {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 ? <PrimaryButton label="Start a session" onPress={() => setTraining('')} /> : null}
+              {perString ? unsavedNote : null}
+              {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 ? <PrimaryButton label={sessionButtonLabel(drill.id)} onPress={() => setTraining('')} /> : null}
               {sessionConfig && !sessionConfig.variants && pairedCourse.strings.length > 1 && skillSaved === '' ? <SavedNote /> : null}
               {scoreButton}
             </>
@@ -1198,9 +1260,20 @@ function DrillDetail({
             </>
           )}
           {scoreView !== undefined && hasScorecard ? (
-            <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title={sheetTitle} onClose={() => setScoreView(undefined)}>
+            <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title={sheetTitle} onClose={() => setScoreView(undefined)} scrollRef={sheetScrollRef}>
               {/* key: a fresh page for each string, with the entries kept in the scorecard's drafts */}
-              <View key={String(scoreView)}>{renderScorecard(scoreView === 'all' ? undefined : scoreView)}</View>
+              {/* guided scorecards: the string's course and loadout on top of its page, so it is read before it is shot (the drill page's
+                  string card, without the title the page already shows) */}
+              {pageUnit ? (
+                <Card style={styles.trainCard}>
+                  <View style={styles.trainCardRow}>
+                    <View style={styles.stringCourseContent}><Text style={styles.courseText}>{pageUnit.instructions}</Text></View>
+                    <CompactMagazineLoadout group={isClassifier ? pageUnit.loadout : loadoutForLevel(drill.id, pageUnit.loadout)} />
+                  </View>
+                </Card>
+              ) : null}
+              {openedUnsaved ? <UnsavedRunNote onDiscard={discard} /> : null}
+              <View key={`${String(scoreView)}-${discards}`}>{renderScorecard(scoreView === 'all' ? undefined : scoreView)}</View>
             </SheetPage>
           ) : null}
           {/* the source, just above Your progress on every page (user, 2026-11-27/28; Drills too since 2026-12-07: "I thought we were
@@ -1230,6 +1303,11 @@ function DrillDetail({
 
 // Standards and assessments show each string's score boxes inside that string's card (the J3 / P1T layout; user, 2026-11-26 for the
 // standards, 2026-11-27 for the assessments). Classifiers keep their stage-procedure tile with the scorecard below.
+// No Scoring card where it would only say "Hit factor: total points divided by raw time" (user, 2026-12-14: "Please remove the scoring
+// tile for anything that is simply hit factor"): the book's hit-factor drills and your own hit-factor drills. The scorecard's own
+// "Points: A 5 · C 3 · D 1 · M −10" line still gives the points. Cards that say more (penalties, par times, standards, rules) stay.
+const plainHitFactor = (outro: string) => outro.replace(/^FORMAT\s*/, '').trim() === '• Hit factor: total points divided by raw time';
+
 function scoreInsideStrings(drill: Drill) {
   return drill.collection === 'Standard' || drill.collection === 'Assessment';
 }
@@ -1448,7 +1526,10 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
   );
 }
 
-function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onClose: () => void; onSave: (drill: Drill) => void }) {
+// editDrill (first-time user review item 4, user 2026-12-13): one of your own drills, its answers filled in; Save changes keeps its id,
+// so its saved results stay with it. Pass/Fail asks for a par time, kept as the drill's time standard: Log a result then shows the
+// Standard card (PASS within the par time with no misses), as on Three Sevens.
+function CreateDrillModal({ visible, editDrill, onClose, onSave }: { visible: boolean; editDrill?: Drill; onClose: () => void; onSave: (drill: Drill) => void }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [course, setCourse] = useState('');
@@ -1457,12 +1538,18 @@ function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onCl
   const [category, setCategory] = useState<DrillCategory>('Accuracy');
   const [scoring, setScoring] = useState<Drill['scoring']>('Time');
   const [targetFormat, setTargetFormat] = useState<TargetFormat>('Printable 8.5×11');
+  const [par, setPar] = useState('');
 
   useEffect(() => {
-    if (visible) {
-      setName(''); setDescription(''); setCourse(''); setDistance('7'); setRounds('6'); setCategory('Accuracy'); setScoring('Time'); setTargetFormat('Printable 8.5×11');
+    if (visible && editDrill) {
+      setName(editDrill.name); setDescription(editDrill.description); setCourse(editDrill.courseOfFire); setDistance(String(editDrill.distanceYards));
+      setRounds(String(editDrill.rounds)); setCategory(editDrill.category); setScoring(editDrill.scoring); setTargetFormat(editDrill.targetFormat ?? 'Printable 8.5×11');
+      setPar(editDrill.timeStandards?.[0] ? String(editDrill.timeStandards[0].seconds) : '');
+    } else if (visible) {
+      setName(''); setDescription(''); setCourse(''); setDistance('7'); setRounds('6'); setCategory('Accuracy'); setScoring('Time'); setTargetFormat('Printable 8.5×11'); setPar('');
     }
-  }, [visible]);
+  }, [visible, editDrill]);
+  const parSeconds = Number(par) || 0;
 
   return (
     <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible={visible}>
@@ -1470,7 +1557,7 @@ function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onCl
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne}>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalHeader}>
-              <View><Eyebrow>Make it yours</Eyebrow><Text style={styles.modalTitle}>Create a drill</Text></View>
+              <View><Eyebrow>Make it yours</Eyebrow><Text style={styles.modalTitle}>{editDrill ? 'Edit drill' : 'Create a drill'}</Text></View>
               <Pressable accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}><Ionicons color={colors.text} name="close" size={24} /></Pressable>
             </View>
             <Field autoFocus label="Drill name" onChangeText={setName} placeholder="My accuracy standard" value={name} />
@@ -1478,16 +1565,17 @@ function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onCl
             <Field label="Course of fire" multiline onChangeText={setCourse} placeholder="Starting position, target, sequence, and success criteria" value={course} />
             <Dropdown label="Category" value={category} options={categories.slice(1)} onChange={(item) => setCategory(item as DrillCategory)} />
             <Dropdown label="Scoring" value={scoring} options={['Time', 'Points', 'Hit Factor', 'Pass/Fail']} onChange={(item) => setScoring(item as Drill['scoring'])} />
+            {scoring === 'Pass/Fail' ? <Field keyboardType="decimal-pad" label="Par time (seconds)" onChangeText={setPar} placeholder="0.00" value={par} /> : null}
             <Dropdown label="Target format" value={targetFormat} options={['Printable 8.5×11', 'USPSA/IPSC']} onChange={(item) => setTargetFormat(item as TargetFormat)} />
             <View style={styles.formRow}>
               <View style={styles.flexOne}><Field keyboardType="number-pad" label="Distance (yards)" onChangeText={setDistance} value={distance} /></View>
               <View style={styles.flexOne}><Field keyboardType="number-pad" label="Round count" onChangeText={setRounds} value={rounds} /></View>
             </View>
             <PrimaryButton
-              disabled={!name.trim() || !description.trim() || !course.trim()}
-              label="Create drill"
+              disabled={!name.trim() || !description.trim() || !course.trim() || (scoring === 'Pass/Fail' && parSeconds <= 0)}
+              label={editDrill ? 'Save changes' : 'Create drill'}
               onPress={() => onSave({
-                id: `custom-${Date.now()}`,
+                id: editDrill?.id ?? `custom-${Date.now()}`,
                 name: name.trim(),
                 description: description.trim(),
                 courseOfFire: course.trim(),
@@ -1498,6 +1586,7 @@ function CreateDrillModal({ visible, onClose, onSave }: { visible: boolean; onCl
                 builtIn: false,
                 collection: 'Drill',
                 targetFormat,
+                ...(scoring === 'Pass/Fail' ? { timeStandards: [{ label: 'Standard', seconds: parSeconds }] } : {}),
               })}
             />
           </ScrollView>
@@ -1922,6 +2011,9 @@ const styles = StyleSheet.create({
   modalHeaderText: { flex: 1, paddingRight: 12 },
   detailTitle: { color: colors.text, fontSize: 29, fontWeight: '900', letterSpacing: -1 },
   detailDescription: { color: colors.muted, fontSize: 15, lineHeight: 22, marginTop: 8 },
+  // the links under your range plans (RangePlans.tsx linkRow / link), on your own drills' pages
+  drillLinkRow: { flexDirection: 'row', gap: 20, justifyContent: 'center', marginTop: 12 },
+  drillLink: { color: colors.accent, fontSize: 13, fontWeight: '800' },
   courseText: { color: colors.text, fontSize: 15, lineHeight: 23 },
   classifierInfo: { marginTop: 20 },
   suggestionList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, marginTop: -4, overflow: 'hidden' },

@@ -32,8 +32,13 @@ export function sessionMetric(session: TrainingSession, drill: Drill) {
       return session.timeSeconds ?? 0;
     case 'Hit Factor':
       return hitFactor(session);
-    case 'Pass/Fail':
-      return session.hits >= session.shots ? 1 : 0;
+    case 'Pass/Fail': {
+      // your own Pass/Fail drills (first-time user review item 4) keep their par time as a time standard: a pass is within it with no
+      // misses, as Log a result shows it; the built-in pass/fail entries have no time standard and count over-par shots as misses
+      const par = drill.timeStandards?.[0];
+      const inTime = !par || (session.timeSeconds !== undefined && (par.under ? session.timeSeconds < par.seconds : session.timeSeconds <= par.seconds));
+      return session.hits >= session.shots && inTime ? 1 : 0;
+    }
     case 'Reps':
       return session.shots ? (session.hits / session.shots) * 100 : 0;
     default:
