@@ -897,10 +897,10 @@ function History({
   );
 }
 
-// "1 NS · 1 PEN (−20 pts)"; results saved before the counts were kept show only the points.
+// "1 NS · 1 PEN (−20 pts)" (overtime shots read OT on the Ben Stoeger standards); results saved before the counts were kept show only the points.
 function penaltyText(session: TrainingSession) {
   const counts = session.penaltyCounts;
-  const parts = counts ? [counts.ns ? `${counts.ns} NS` : '', counts.pen ? `${counts.pen} PEN` : ''].filter(Boolean) : [];
+  const parts = counts ? [counts.ns ? `${counts.ns} NS` : '', counts.pen ? `${counts.pen} ${session.drillId === 'imported-stoeger-training-group' ? 'OT' : 'PEN'}` : ''].filter(Boolean) : [];
   return parts.length ? `${parts.join(' · ')} (−${session.penalties} pts)` : `−${session.penalties} pts in penalties`;
 }
 

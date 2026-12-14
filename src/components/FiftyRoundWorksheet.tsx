@@ -101,6 +101,10 @@ type AssessmentConfig = {
   missIsAutomaticFailure?: boolean;
   classifier?: boolean;
   proceduralPenalty?: number;
+  // Overtime shots scored the USPSA way (Ben Stoeger standards, 2026-12-14; USPSA Competition Rules 9.4.6.2): each shot fired more than
+  // 0.30 s after the par is entered in its own OT box, its hit still scores, and each takes the stated penalty. Uses the PEN box's slot
+  // (proceduralPenalty is the penalty per shot), relabeled OT.
+  overtimeBox?: boolean;
   countLabel?: string;
   // Skill builders (user, 2026-11-25): the classifier scorecard without division, HHF or par time (the point is tracking progress),
   // with a Minor / Major switch remembered between skill builders and points never below zero.
@@ -133,10 +137,11 @@ const billDrillRunDownConfig: AssessmentConfig = {
   stages: [{ stage: 1, rounds: 18, label: '25, 10 and 5 yd · 6 rounds each', par: 15 }],
 };
 // Ben Stoeger Training Group Standards (2026-12-14): copied from the Bill Drill Run Down and the CQB (points only, a par time per string;
-// an overtime shot is entered as a miss), with a miss at -10 and a pass at 306 of 340 points
+// the user asked to follow the USPSA rulebook for overtime shots: an OT box, -10 each as the card says), a miss at -10 and a pass at
+// 306 of 340 points
 const stoegerTrainingGroupConfig: AssessmentConfig = {
   title: 'Ben Stoeger Training Group Standards', firearmPlaceholder: 'e.g. Glock 34', totalRounds: 68, maxPoints: 340,
-  pointValues: { a: 5, c: 3, d: 1, m: -10 }, pointsOnly: { passPoints: 306 },
+  pointValues: { a: 5, c: 3, d: 1, m: -10 }, pointsOnly: { passPoints: 306 }, proceduralPenalty: 10, overtimeBox: true,
   stages: [
     { stage: 1, rounds: 10, label: '25 yd · M L M R M', par: 7.5 },
     { stage: 2, rounds: 6, label: '25 yd · L · Kneel M · Stand R', par: 7.5 },
@@ -652,6 +657,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const aOf = (entry: Entry, rounds: number) => isAuto(entry) ? autoA(entry, rounds) : numberOf(entry.a);
   const shownZone = (entry: Entry, zone: 'a' | 'c' | 'd' | 'm', rounds: number) => zone === 'a' && isAuto(entry) ? String(autoA(entry, rounds)) : entry[zone];
   const [entries, setEntries] = useDraft<Entry[]>(`${drill.id}|entries`, startEntries);
+  const penLabel = config.overtimeBox ? 'OT' : 'PEN';
+  const overtimeGrace = config.overtimeBox ? 0.3 : 0;
   const [chosenMode, setScoreMode] = useDraft<ScoreMode>(`${drill.id}|mode`, () => 'String by string');
   const scoreMode: ScoreMode = config.stringClasses ? 'String by string' : chosenMode;
   const [endScore, setEndScore] = useDraft<Entry>(`${drill.id}|end`, startEnd);
@@ -789,7 +796,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       <Card style={styles.totalsCard}>
         <Text style={styles.totalsTitle}>Totals</Text>
         <View style={styles.totalZones}>
-          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label={cLabel} value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label="PEN" value={totals.pen} /> : null}
+          <ZoneTotal label="A" value={totals.a} /><ZoneTotal label={cLabel} value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label={penLabel} value={totals.pen} /> : null}
         </View>
         {config.pointsOnly ? null : <View style={styles.totalLine}><Text style={styles.totalLabel}>Total time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} s</Text></View>}
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
@@ -935,13 +942,13 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         <WorksheetField compact key={zone} label={zone === 'c' ? cLabel : zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, rounds)} onChangeText={(value) => change(zone, value)} />
       ))}
       {config.noShootPenalty ? <WorksheetField compact label="NS" placeholder="0" value={entry.ns} onChangeText={(value) => change('ns', value)} /> : null}
-      {config.proceduralPenalty ? <WorksheetField compact label="PEN" placeholder="0" value={entry.pen} onChangeText={(value) => change('pen', value)} /> : null}
+      {config.proceduralPenalty ? <WorksheetField compact label={penLabel} placeholder="0" value={entry.pen} onChangeText={(value) => change('pen', value)} /> : null}
     </View>
     </>
   );
   const multiString = config.stages.length > 1;
 
-  const pointsLine = `${config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A ${values.a} · ${config.cLabel ?? 'C'} ${values.c} · D ${values.d} · M ${values.m < 0 ? `−${-values.m}` : values.m}${config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}${config.proceduralPenalty ? ` · PEN −${config.proceduralPenalty}` : ''}. A fills itself in.`;
+  const pointsLine = `${config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A ${values.a} · ${config.cLabel ?? 'C'} ${values.c} · D ${values.d} · M ${values.m < 0 ? `−${-values.m}` : values.m}${config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}${config.proceduralPenalty ? ` · ${penLabel} −${config.proceduralPenalty}` : ''}. A fills itself in.`;
   const options = (
     <>
       {config.classifier ? (
@@ -979,10 +986,10 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         {stage.par ? (
           <View style={styles.stageMetrics}>
             <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>
-            {row.timeSeconds > stage.par ? <Text style={styles.failResult}>OVER PAR</Text> : null}
+            {row.timeSeconds > stage.par + overtimeGrace ? <Text style={styles.failResult}>OVER PAR</Text> : null}
           </View>
         ) : null}
-        {stage.par && row.timeSeconds > stage.par ? <Text style={styles.warningText}>Count every shot fired after {stage.par} seconds as a miss (M).</Text> : null}
+        {stage.par && row.timeSeconds > stage.par + overtimeGrace ? <Text style={styles.warningText}>{config.overtimeBox ? `Enter each shot fired after ${(stage.par + overtimeGrace).toFixed(2)} seconds in OT. Its hit still scores.` : `Count every shot fired after ${stage.par} seconds as a miss (M).`}</Text> : null}
         {scoreMode === 'String by string' ? (
           <>
             {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value), String(index))}

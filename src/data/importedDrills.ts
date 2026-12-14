@@ -798,7 +798,8 @@ COURSE RULES
     // permits copying), checked against the Safariland article the user linked (research/sources/pstg-standards-safariland.md: PSTG is
     // Practical Shooting Training Group; kneel for M and stand for R; String 6 transfers the pistol to the support hand; String 7 loads
     // exactly 10 and 10 and reloads from slide lock). Scored like the Bill Drill Run Down and the Xray Alpha CQB Assessment: points only,
-    // a par time per string. Still to check: how an overtime shot scores, and the target spacing (card 1 yd, article 3 yd edge to edge).
+    // a par time per string. Overtime shots follow the USPSA rulebook (user, 2026-12-14): rule 9.4.6.2's 0.30-second allowance, the hit
+    // still scores, with the card's 10-point penalty per shot. Still to check: the target spacing (card 1 yd, article 3 yd edge to edge).
     id: 'imported-stoeger-training-group', name: 'Ben Stoeger Training Group Standards', category: 'Movement',
     description: 'Sixty-eight rounds on three USPSA targets in seven strings from 25 to 7 yards, with kneeling, moving, one-handed and reload strings, each on a par time, passed at 90% of the points.',
     courseOfFire: `Targets: three USPSA targets, 1 yard apart: L (left), M (middle) and R (right).
@@ -840,7 +841,7 @@ String 7 - 7 yards:
 Scoring: FORMAT
 • Points: A\u00A0= 5, C = 3, D = 1, miss = -10
 • 68 rounds · 340 points
-• Each string has a par time; every shot fired after it scores -10 (a miss)
+• Overtime shots: each shot fired more than 0.30 seconds after a string's par time takes a 10-point penalty, and its hit still scores (USPSA Competition Rules 9.4.6.2)
 
 PAR TIMES
 • String 1: 7.5 seconds
