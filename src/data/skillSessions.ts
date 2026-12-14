@@ -260,6 +260,17 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         id: 'sight', label: 'Not target focused',
         tryThis: ['You may be watching the sight the whole way through the transition.', 'Actively move your attention off the sight and into the center of the next target you intend to shoot.'],
       },
+      // Dragging on / off (user, 2026-12-14: "Would drag on/off make sense as mistakes here?", then "Yes"): copied from Distance
+      // Changeup (names, ids, coaching; its "The close targets tempt this most." left out, no close targets here). Not on pp. 165-166:
+      // Shot dragged from p. 109, Broke shot early from p. 161.
+      {
+        id: 'dragged', label: 'Shot dragged',
+        tryThis: ['You hit where you look: keep your attention in the center of each target until you are done shooting it.', 'Leave the target only after the last shot on it has broken.'],
+      },
+      {
+        id: 'early', label: 'Broke shot early',
+        tryThis: ['Let the gun arrive where you are looking and get an appropriate sight picture before you press.', 'Pressing early drags the hit onto the target, anywhere from between the targets to just outside the A zone.'],
+      },
     ],
   },
   // pp. 189-191 (cues, corrections and tips). "Rough stop" and "Not ready to move" are shared with Go / Stop (and Not ready to move with Mounted Movement).
