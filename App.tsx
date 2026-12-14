@@ -505,17 +505,9 @@ function TrainHub({
       })() : (
       <View style={styles.trainingSectionGrid}>
         {/* Range plans (user, 2026-11-30): plan the day at home, run it at the range, get coaching and dry-fire homework after */}
-        <Pressable onPress={() => setSection('Range plans')} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
-          <Card style={[styles.trainingSectionCard, activeRun && styles.activePlanCard]}>
-            <View style={styles.homeDestinationIcon}><Ionicons color={colors.accent} name="map-outline" size={25} /></View>
-            <View style={styles.flexOne}>
-              <Text style={styles.homeDestinationTitle}>{activeRun ? 'Range day in progress' : 'Range plans'}</Text>
-              <Text style={styles.homeDestinationText}>{activeRun ? `${activeRun.planName || 'Range plan'}: tap to continue.` : 'Plan at home, shoot in order, get coaching.'}</Text>
-              {activeRun ? null : <Text style={styles.trainingSectionCount}>{plans.length} {plans.length === 1 ? 'plan' : 'plans'}</Text>}
-            </View>
-            <Ionicons color={colors.muted} name="chevron-forward" size={20} />
-          </Card>
-        </Pressable>
+        <SectionTile icon="map-outline" title={activeRun ? 'Range day in progress' : 'Range plans'}
+          description={activeRun ? `${activeRun.planName || 'Range plan'}: tap to continue.` : 'Plan at home, shoot in order, get coaching.'}
+          count={activeRun ? undefined : `${plans.length} ${plans.length === 1 ? 'plan' : 'plans'}`} highlight={Boolean(activeRun)} onPress={() => setSection('Range plans')} />
         {sections.map((item) => {
           const count = drills.filter((drill) => drill.collection === item.collection).length;
           return <SectionTile key={item.name} icon={item.icon} title={item.name} description={item.description} count={`${count} ${count === 1 ? 'entry' : 'entries'}`} onPress={() => setSection(item.name)} />;
@@ -1810,15 +1802,19 @@ function drillGroup(drill: Drill): Category {
 }
 
 // One tile of a page of categories (Train, Drills, Resources): icon, name, description and how many entries it holds.
-function SectionTile({ icon, title, description, count, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; description: string; count: string; onPress: () => void }) {
+// Train's tiles fit on one iPhone screen without scrolling (user, 2026-12-14: "make the tiles under the Train tile fit on one screen"):
+// a smaller icon beside the text, the count on the title's line, no fixed tall height. Shared by Train, the Drills categories and Resources.
+function SectionTile({ icon, title, description, count, highlight = false, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; description: string; count?: string; highlight?: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.trainingSectionPressable, pressed && styles.homeDestinationPressed]}>
-      <Card style={styles.trainingSectionCard}>
-        <View style={styles.homeDestinationIcon}><Ionicons color={colors.accent} name={icon} size={25} /></View>
+      <Card style={[styles.trainingSectionCard, highlight && styles.activePlanCard]}>
+        <View style={styles.trainingSectionIcon}><Ionicons color={colors.accent} name={icon} size={22} /></View>
         <View style={styles.flexOne}>
-          <Text style={styles.homeDestinationTitle}>{title}</Text>
-          <Text style={styles.homeDestinationText}>{description}</Text>
-          <Text style={styles.trainingSectionCount}>{count}</Text>
+          <View style={styles.trainingSectionTitleRow}>
+            <Text style={styles.trainingSectionTitle}>{title}</Text>
+            {count ? <Text style={styles.trainingSectionCount}>{count}</Text> : null}
+          </View>
+          <Text style={styles.trainingSectionText}>{description}</Text>
         </View>
         <Ionicons color={colors.muted} name="chevron-forward" size={20} />
       </Card>
@@ -1935,11 +1931,15 @@ const styles = StyleSheet.create({
   homeDestinationTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
   homeDestinationText: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 4, paddingRight: 20 },
   homeDestinationArrow: { position: 'absolute', right: 14, top: 16 },
-  trainingSectionGrid: { gap: 12, marginTop: 8 },
+  trainingSectionGrid: { gap: 10, marginTop: 4 },
   categoryGrid: { marginTop: 20 },
   trainingSectionPressable: { width: '100%' },
-  trainingSectionCard: { alignItems: 'center', flexDirection: 'row', gap: 12, minHeight: 116 },
-  trainingSectionCount: { color: colors.accent, fontSize: 12, fontWeight: '900', marginTop: 8, textTransform: 'uppercase' },
+  trainingSectionCard: { alignItems: 'center', flexDirection: 'row', gap: 12, minHeight: 76, paddingVertical: 12 },
+  trainingSectionIcon: { alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: 12, height: 40, justifyContent: 'center', width: 40 },
+  trainingSectionTitleRow: { alignItems: 'baseline', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  trainingSectionTitle: { color: colors.text, flexShrink: 1, fontSize: 17, fontWeight: '900' },
+  trainingSectionText: { color: colors.muted, fontSize: 12, lineHeight: 16, marginTop: 2 },
+  trainingSectionCount: { color: colors.accent, fontSize: 11, fontWeight: '900', textTransform: 'uppercase' },
   bodyText: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   formCard: { gap: 12, marginBottom: 12 },
   formCardTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
