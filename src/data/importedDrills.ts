@@ -795,7 +795,7 @@ COURSE RULES
   },
   {
     // PSTG K Standards (user, 2026-12-14): the shortened version of the Ben Stoeger Training Group Standards (PSTG is Practical Shooting
-    // Training Group; the full card and the Safariland article are kept as the reference). The user gave the five strings, no kneeling,
+    // Training Group; the full card is kept in research/sources/stoeger-training-group-standards-card.png, the Safariland article is the source web page). The user gave the five strings, no kneeling,
     // a 6-second par time on every string, and the book's three-target setup (Practical Shooting Training pp. 79 and 141: three targets
     // 1 yard apart, edge to edge). Kept from the full version: 2 rounds per target letter, the draw from standing with hands at sides,
     // the transfer to the weak hand, points with a miss at -10, and overtime shots per USPSA rule 9.4.6.2 with the card's 10-point
@@ -837,7 +837,7 @@ PAR TIMES
 
 STANDARD
 • Pass: 180 points (90%)`,
-    distanceYards: 15, rounds: 40, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'stoeger-training-group', sourceUrl: 'https://inside.safariland.com/blog/the-pstg-standards-the-humbler/', source: 'Ben Stoeger',
+    distanceYards: 15, rounds: 40, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', sourceUrl: 'https://inside.safariland.com/blog/the-pstg-standards-the-humbler/', source: 'Ben Stoeger',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
       { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 6 }] },
