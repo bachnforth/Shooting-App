@@ -169,7 +169,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Wide Transitions (Skills session, approved 2026-12-14)
 - [x] Spot to Spot Transitions (Skills session, approved 2026-12-14)
 - [x] Bar Hop (Skills session, approved 2026-12-14)
-- [~] Target Transitions (Skills session, draft 2026-12-06)
+- [x] Target Transitions (Skills session, approved 2026-12-14)
 - [~] Designated Target (Skills session, draft 2026-12-06)
 - [~] Rhythm Drill (Skills session, draft 2026-12-06)
 - [~] Special Challenges (Skills session, draft 2026-12-06)
@@ -1103,3 +1103,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-12-14: Soft Stops draft put on the review copy (user: "Put it on"; version 1797281696-5bcb, v519, bundle index-4141d15e303e0fb968beead122eaa9e6.js, built from branch soft-stops-draft with main merged in). Typecheck and web export pass. Not checked in a phone-sized browser (no test browser can be downloaded in this workspace). Not seen on a phone. Not merged into main: the phone app waits for the user's separate yes.
 - 2026-12-14: Soft Stops put in the phone app (user: "Yes, put it in", to whether it should go into the phone app after looking at it on the review copy). Branch soft-stops-draft, with main's Bar Hop depth line merged in, published to the review copy (v521, version 1797285291-f9b0, bundle index-19f624ffd10a0583e2cd3842d21e4558.js) and merged into main (9030db0); the phone app rebuild went green. This also brings the Level 4 page photos into main. Still in review ([~]) until the user approves it.
 - 2026-12-14: Target Transitions not approved (user: "No, it breaks the redundancy rule"). Repeated lines removed (SKILL.md: never repeat a fact in two places on a page): the drawing caption is now only "An example." (the targets are described in course step 1); the general coaching drops "Lead with your eyes" (Not target focused says it); Missed the vertical change keeps only its p. 162 line (its exact-spot line repeated Not target focused); Shot dragged's two lines merged into one (p. 160): "Keep your eyes on the target until you are done shooting it, however easy it looks: your gun follows your eyes, and leaving early drags the hits off it." Verified: typecheck, web export, phone-app build, phone-sized browser (page top, Results with the three mistakes open), no page errors. Live copy v522 (1797285472-ab70), built on `main` with Soft Stops.
+- 2026-12-14: **Target Transitions approved** (user: "Yes", to "Is Target Transitions approved as it is now?", v522). 116 approved. Next: Designated Target.
