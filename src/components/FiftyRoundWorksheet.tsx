@@ -1074,9 +1074,11 @@ type ParTimeStandard = {
   // what the course calls its parts on the scorecard ("string" or the default "stage")
   unit?: 'string';
   handicaps?: {
+    // `add` may be negative: time taken off (Modern Samurai: ALS and SLS, -0.20 s)
     holsters: Array<{ label: string; add: number }>;
-    reloads: Array<{ label: string; add: number }>;
-    reloadStages: number[];
+    // no reload choice where the standard has none (Modern Samurai)
+    reloads?: Array<{ label: string; add: number }>;
+    reloadStages?: number[];
     // how the hint names the reload stages (default: "stages N and M")
     reloadWhere?: string;
   };
@@ -1199,8 +1201,16 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     minimumPasses: 4,
     countMisses: true,
     unit: 'string',
-    requirement: 'Pass all four strings within the par times for your belt with no misses.',
+    requirement: 'Pass all four strings within the par times for your belt with no misses. One failed string fails the standard.',
     tierLabel: 'Belt',
+    // shot from concealment; the holster adjustments from the user's screenshot of the Modern Samurai video (2026-12-14)
+    handicaps: {
+      holsters: [
+        { label: 'Concealed', add: 0 },
+        { label: 'Open or competition, passive or no retention', add: 0.2 },
+        { label: 'ALS and SLS', add: -0.2 },
+      ],
+    },
     tiers: [
       { label: 'Blue belt', add: 0, pars: [3.0, 1.5, 3.0, 2.25] },
       { label: 'Purple belt', add: 0, pars: [2.5, 1.3, 2.5, 2.0] },
@@ -1247,7 +1257,8 @@ export function loadoutForLevel(drillId: string, group: InlineString['loadout'])
 }
 
 // an option with the time it adds, as its drop-down shows it ("OWB, no retention (+0.20s)")
-const handicapLabel = (option: { label: string; add: number }, digits: number) => option.add ? `${option.label} (+${option.add.toFixed(digits)}s)` : option.label;
+// (a space before "s", app review S5; a minus sign for time taken off)
+const handicapLabel = (option: { label: string; add: number }, digits: number) => option.add ? `${option.label} (${option.add > 0 ? '+' : '−'}${Math.abs(option.add).toFixed(digits)} s)` : option.label;
 
 export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus | number[]; onDone?: (allEntered: boolean) => void }) {
   const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
@@ -1260,9 +1271,9 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
   const keepSetup = useKeptSetup(drill.id, { tier: [tierIndex, setTierIndex, (value) => typeof value === 'number' && value >= 0], holster: [holsterIndex, setHolsterIndex, (value) => typeof value === 'number' && value >= 0], reload: [reloadIndex, setReloadIndex, (value) => typeof value === 'number' && value >= 0] });
   const handicaps = standard.handicaps;
   const holster = handicaps?.holsters[holsterIndex];
-  const reload = handicaps?.reloads[reloadIndex];
+  const reload = handicaps?.reloads?.[reloadIndex];
   // the handicap added to one stage's raw time
-  const handicapFor = (index: number) => handicaps ? (holster?.add ?? 0) + (handicaps.reloadStages.includes(index) ? reload?.add ?? 0 : 0) : 0;
+  const handicapFor = (index: number) => handicaps ? (holster?.add ?? 0) + ((handicaps.reloadStages ?? []).includes(index) ? reload?.add ?? 0 : 0) : 0;
   const stages = standard.stages.map((stage, index) => ({
     label: tier?.labels?.[index] ?? stage.label,
     par: tier?.pars?.[index] ?? Math.round((stage.par + (tier?.add ?? 0)) * 100) / 100,
@@ -1307,6 +1318,8 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
     setTimes((current) => current.map((time, timeIndex) => timeIndex === index ? value : time));
   };
 
+  // the choices made on the first page, named on the later ones
+  const optionsNote = tier || handicaps ? <OptionsNote text={[tier?.label, holster?.label, reload ? `reloads ${reload.label.toLowerCase()}` : ''].filter(Boolean).join(' · ')} /> : null;
   const ptOptions = (
       <Card style={styles.scoreModeCard}>
         <Text style={styles.scoreModeTitle}>Scorecard</Text>
@@ -1315,15 +1328,17 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
           <View style={styles.dropdownStack}>
             <Dropdown compact label="Holster" value={handicapLabel(holster!, 2)} options={handicaps.holsters.map((option) => handicapLabel(option, 2))}
               onChange={(option) => { setHolsterIndex(handicaps.holsters.findIndex((item) => handicapLabel(item, 2) === option)); setSaved(false); }} />
-            <Dropdown compact label="Reloads" value={handicapLabel(reload!, 2)} options={handicaps.reloads.map((option) => handicapLabel(option, 2))}
-              onChange={(option) => { setReloadIndex(handicaps.reloads.findIndex((item) => handicapLabel(item, 2) === option)); setSaved(false); }} />
+            {handicaps.reloads && reload ? (
+              <Dropdown compact label="Reloads" value={handicapLabel(reload, 2)} options={handicaps.reloads.map((option) => handicapLabel(option, 2))}
+                onChange={(option) => { setReloadIndex(handicaps.reloads!.findIndex((item) => handicapLabel(item, 2) === option)); setSaved(false); }} />
+            ) : null}
           </View>
         ) : null}
         {standard.tiers && tier ? (
           <Dropdown compact label={standard.tierLabel ?? 'Tier'} value={handicapLabel(tier, 1)} options={standard.tiers.map((option) => handicapLabel(option, 1))}
             onChange={(option) => { setTierIndex(standard.tiers!.findIndex((item) => handicapLabel(item, 1) === option)); setSaved(false); }} />
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier && !addTier ? `Par times below are the selected level's. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${handicaps.reloadStages.map((i) => i + 1).join(' and ')}`}. ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier && !addTier && handicaps ? `Par times below are the selected level's. The app adjusts every ${unit}'s time for your holster. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier && !addTier ? `Par times below are the selected level's. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${(handicaps.reloadStages ?? []).map((i) => i + 1).join(' and ')}`}. ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
   );
@@ -1345,7 +1360,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
               ) : null}
               <View style={styles.stageMetrics}>
                 <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>
-                {handicaps && time > 0 && handicapFor(index) > 0 ? <Text style={styles.stageMetric}>ADJUSTED {time.toFixed(2)} s</Text> : null}
+                {handicaps && time > 0 && handicapFor(index) !== 0 ? <Text style={styles.stageMetric}>ADJUSTED {time.toFixed(2)} s</Text> : null}
                 <Text style={!time ? styles.stageMetric : passed ? styles.passResult : styles.failResult}>{!time ? 'PENDING' : passed ? 'PASS' : missed && time <= stage.par ? 'MISS' : missed ? 'OVER PAR · MISS' : 'OVER PAR'}</Text>
               </View>
             </View>
@@ -1359,7 +1374,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
         {standard.secondChance ? <View style={styles.totalLine}><Text style={styles.totalLabel}>Second chances used</Text><Text style={styles.totalValue}>{retryStrings.length ? `${retryStrings.length} (${unit}${retryStrings.length > 1 ? 's' : ''} ${retryStrings.map((index) => index + 1).join(', ')})` : 'None'}</Text></View> : null}
         {countMisses ? <View style={styles.totalLine}><Text style={styles.totalLabel}>Misses</Text><Text style={styles.totalValue}>{totalMisses}</Text></View> : null}
         <View style={styles.totalLine}><Text style={styles.totalLabel}>{addTier ? 'Combined raw time' : handicaps ? 'Combined adjusted time' : 'Combined time'}</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} s</Text></View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall result</Text><Text style={!complete ? styles.totalValue : overallPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : overallPassed ? 'PASS' : 'NEEDS WORK'}</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall result</Text><Text style={!complete ? styles.totalValue : overallPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : overallPassed ? 'PASS' : 'FAIL'}</Text></View>
       </Card>
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
@@ -1372,7 +1387,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
         hits: passedStages,
         shots: stages.length,
         firearm,
-        notes: tier ? [tier.label, notes].filter(Boolean).join(' · ') : handicaps ? [holster?.label, `reloads ${reload?.label.toLowerCase()}`, notes].filter(Boolean).join(' · ')
+        notes: tier ? [tier.label, handicaps ? holster?.label : '', notes].filter(Boolean).join(' · ') : handicaps ? [holster?.label, reload ? `reloads ${reload.label.toLowerCase()}` : '', notes].filter(Boolean).join(' · ')
           : retryStrings.length ? [`Second chance: ${unit}${retryStrings.length > 1 ? 's' : ''} ${retryStrings.map((index) => index + 1).join(', ')}`, notes].filter(Boolean).join(' · ') : notes,
         stageResults: stages.map((_, index) => ({ stage: index + 1, timeSeconds: numericTimes[index] ?? 0, a: 0, c: 0, d: 0, m: missCounts[index] ?? 0, points: stagePassed(index) ? 1 : 0, hitFactor: 0 })),
       });
@@ -1388,8 +1403,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
     return (
       <View style={styles.inlineWorksheet}>
         {focus.includes(0) ? ptOptions
-          : handicaps ? <OptionsNote text={`${holster?.label} · reloads ${reload?.label.toLowerCase()}`} />
-          : tier ? <OptionsNote text={tier.label} /> : null}
+          : optionsNote}
         {focus.map((index) => <Card key={index} style={styles.inlineStageCard}>{ptScore(index, true)}</Card>)}
         <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} />
       </View>
@@ -1399,8 +1413,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone }
     return (
       <View style={styles.inlineWorksheet}>
         {focus === 0 ? ptOptions
-          : handicaps ? <OptionsNote text={`${holster?.label} · reloads ${reload?.label.toLowerCase()}`} />
-          : tier ? <OptionsNote text={tier.label} /> : null}
+          : optionsNote}
         <Card style={styles.inlineStageCard}>{ptScore(focus, true)}</Card>
         {strings.length === 1 ? ptResults : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} />}
       </View>

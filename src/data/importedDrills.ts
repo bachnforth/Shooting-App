@@ -251,8 +251,8 @@ EQUIPMENT ADJUSTMENTS
     courseOfFire: `Targets: two A-zone targets (left and right) and the head-zone sheet with its two head boxes (left and right).
 
 String 1:
-1. Start at 7 yards with the handgun holstered.
-2. On the signal, draw and fire 5 rounds into the left A-zone target.
+1. Start at 7 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 5 rounds into the left A-zone target.
 3. Fire 5 rounds into the right A-zone target.
 4. Reload.
 5. Fire 2 rounds into the right head-zone target.
@@ -646,16 +646,16 @@ COURSE RULES
     courseOfFire: `Target: one USPSA target.
 
 String 1 - 7 yards:
-1. Start at 7 yards with the handgun holstered.
-2. On the signal, draw and fire 6 rounds into the A zone.
+1. Start at 7 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 6 rounds into the A zone.
 
 String 2 - 15 yards:
 1. Start at 15 yards with the handgun holstered.
 2. On the signal, draw and fire 6 rounds into the A zone.
 
 String 3 - 25 yards:
-1. Start at 25 yards with the handgun holstered.
-2. On the signal, draw and fire 6 rounds into the A zone.
+1. Start at 25 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 6 rounds into the A zone.
 
 Scoring: FORMAT
 • Time plus: the raw time of all three strings, plus 0.50 seconds for each C, 1 second for each D and 5 seconds for each miss
@@ -676,33 +676,41 @@ COURSE RULES
     // Modern Samurai Project's web page (read 2026-12-14; draft, user 2026-12-13/14): four drills, each with blue, purple and black belt
     // times in a belt picture beside it (blue 3.0 / 1.5 / 3.0 / 2.25, purple 2.5 / 1.3 / 2.5 / 2.0, black 2.0 / 1.0 / 2.0 / 1.5). Scored like
     // Manzano Cold Standards (a level drop-down with each level's own par times); the 3x5 card in the head box as on J3. Interpretations:
-    // shot from the holster (the page lists each recipient's holster); every hit in the body A zone (String 1's last 2 in the card).
+    // every hit in the body A zone (String 1's last 2 in the card), confirmed by the user 2026-12-14 ("Your guesses are correct"), with
+    // "a failure of any string results in a failure of the standards". Concealment and the holster adjustments: the user's screenshot of
+    // the Modern Samurai video (2026-12-14).
     id: 'imported-msp-black-belt', name: 'Modern Samurai Black Belt Standards', category: 'Speed',
     description: 'Four drills from 3 to 25 yards on one USPSA target, each within its par time, at three belt levels: blue, purple and black.',
     courseOfFire: `String 1 · 3&2 Drill:
-1. Start at 3 yards with the handgun holstered.
-2. On the signal, draw and fire 3 rounds into the body A zone, then 2 rounds into the 3×5-inch card.
+1. Start at 3 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 3 rounds into the body A zone, then 2 rounds into the 3×5-inch card.
 
 String 2 · 1 Shot Drill:
-1. Start at 7 yards with the handgun holstered.
-2. On the signal, draw and fire 1 round into the body A zone.
+1. Start at 7 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 1 round into the body A zone.
 
 String 3 · Bill Drill:
-1. Start at 7 yards with the handgun holstered.
-2. On the signal, draw and fire 6 rounds into the body A zone.
+1. Start at 7 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 6 rounds into the body A zone.
 
 String 4 · 1 Shot Drill:
-1. Start at 25 yards with the handgun holstered.
-2. On the signal, draw and fire 1 round into the body A zone.
+1. Start at 25 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 1 round into the body A zone.
 
 Scoring: FORMAT
 • Pass/Fail: every string must be within its par time
 • One miss fails the string
+• One failed string fails the standard
 
 PAR TIMES, STRINGS 1 TO 4 (SECONDS)
 • Blue belt: 3.0, 1.5, 3.0, 2.25
 • Purple belt: 2.5, 1.3, 2.5, 2.0
-• Black belt: 2.0, 1.0, 2.0, 1.5`,
+• Black belt: 2.0, 1.0, 2.0, 1.5
+
+EQUIPMENT ADJUSTMENTS
+• The standards are shot from concealment; if you shoot from an open holster, adjust your time:
+• Open or competition holster with passive or no retention: add 0.20 seconds
+• ALS and SLS holster: subtract 0.20 seconds`,
     distanceYards: 25, rounds: 13, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', sourceUrl: 'https://www.modernsamuraiproject.com/black-belt-standards/', extraResourceIds: ['cd-3x5-card'], source: 'Modern Samurai Project',
     loadout: [
       { title: '3&2 Drill', magazines: [{ label: 'Magazine', rounds: 5 }] },
@@ -752,8 +760,8 @@ STANDARD
     id: 'imported-triple-ten', name: 'Triple Ten Drill', category: 'Accuracy',
     description: 'Thirty rounds at 7 yards, 10 into each of three circles with two reloads; each miss adds half a second.',
     courseOfFire: `String 1:
-1. Start at 7 yards with the handgun holstered.
-2. On the signal, draw and fire 10 rounds into each circle, in any order, reloading as each magazine runs dry.
+1. Start at 7 yards with the handgun concealed.
+2. On the signal, draw from concealment and fire 10 rounds into each circle, in any order, reloading as each magazine runs dry.
 
 Scoring: FORMAT
 • Time: raw time plus 0.50 seconds for each miss
