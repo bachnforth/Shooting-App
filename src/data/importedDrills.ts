@@ -640,7 +640,7 @@ COURSE RULES
   {
     // SpecTrain's Standards page (read 2026-12-13; draft, user 2026-12-13: "build drafts for the Billy drill ..."): a Bill drill at 7,
     // 15 and 25 yards on an open USPSA A zone, time-plus scoring. The page's "patch mark in class is 10" is read as the final score of
-    // all three strings (the leaderboard's best runs are about 7 seconds), an interpretation awaiting the user's check.
+    // all three strings (the leaderboard's best runs are about 7 seconds); confirmed by the user, 2026-12-14: "you are correct".
     id: 'imported-spectrain-billy', name: 'Billy Drill Standards', category: 'Speed',
     description: 'Six rounds from the holster into the A zone at 7, 15 and 25 yards, scored by total time plus a penalty for every hit outside the A zone.',
     courseOfFire: `Target: one USPSA target.
