@@ -799,7 +799,7 @@ COURSE RULES
     // a 6-second par time on every string, and the book's three-target setup (Practical Shooting Training pp. 79 and 141: three targets
     // 1 yard apart, edge to edge). Kept from the full version: 2 rounds per target letter, the draw from standing with hands at sides,
     // the transfer to the weak hand, points with a miss at -10, and overtime shots per USPSA rule 9.4.6.2 with the card's 10-point
-    // penalty. Still to confirm: the passing score (90% of the points, as the full version, until the user says otherwise).
+    // penalty. Pass 180 points (90%, as the full version; user confirmed 2026-12-14).
     id: 'imported-pstg-k-standards', name: 'PSTG K Standards', category: 'Movement',
     description: 'The shortened Ben Stoeger Training Group Standards: forty rounds on three USPSA targets in five strings at 15 and 7 yards, with one-handed, moving and reload strings, each on a 6-second par time.',
     courseOfFire: `Targets: three USPSA targets, 1 yard apart: L (left), M (middle) and R (right).

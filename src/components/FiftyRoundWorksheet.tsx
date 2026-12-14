@@ -138,7 +138,7 @@ const billDrillRunDownConfig: AssessmentConfig = {
 };
 // PSTG K Standards (2026-12-14): the shortened Ben Stoeger Training Group Standards, copied from the Bill Drill Run Down and the CQB
 // (points only, a par time per string; overtime shots per the USPSA rulebook: an OT box, -10 each as the full card says), a miss at -10
-// and a pass at 180 of 200 points (90%, as the full version, to confirm)
+// and a pass at 180 of 200 points (90%, as the full version; confirmed by the user)
 const pstgKStandardsConfig: AssessmentConfig = {
   title: 'PSTG K Standards', firearmPlaceholder: 'e.g. Glock 34', totalRounds: 40, maxPoints: 200,
   pointValues: { a: 5, c: 3, d: 1, m: -10 }, pointsOnly: { passPoints: 180 }, proceduralPenalty: 10, overtimeBox: true,
