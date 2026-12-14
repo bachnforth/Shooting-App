@@ -11,7 +11,7 @@
 
 ## Six standards drafts waiting for approval (added 2026-12-14)
 
-Built and published in the session on branch `claude/clever-dijkstra-49n9x2` (live copy v510 and the phone app; `main` at f6b4807).
+Built and published in the session on branch `claude/clever-dijkstra-49n9x2` (live copy v510 and the phone app; the source logos followed in v511).
 The user will work their approvals here. Each is `[~]` under "Other standards" in `QC_TRACKER.md`; the build notes and every
 confirmed interpretation are in the tracker's 2026-12-13 and 2026-12-14 log lines. Mark `[x]` only on "<name> approved".
 

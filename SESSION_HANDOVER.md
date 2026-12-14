@@ -11,7 +11,7 @@
 - Latest work (2026-11-27 to 11-30, details at the end of this file and in `QC_TRACKER.md`): hit-factor drills moved to Drills ("HF scoring"
   filter); Skills sessions with Train buttons and Get coaching (Transition Exit / Entry, in review); info tiles removed; Score a run buttons
   everywhere; standards and assessments scored per string (Score string / stage N, Enter, Entered / Next, results open after the last one).
-- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 510). **Everything still open for QC: `QC_HANDOVER.md` (2026-12-06).**
+- Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 511). **Everything still open for QC: `QC_HANDOVER.md` (2026-12-06).**
 - 2026-12-06 (later): work continues on branch `claude/bold-franklin-taclfu`, which holds everything from `claude/sharp-darwin-z1gr2n`;
   `main` matches it (v419). 2026-12-07: the book's standard drills One Per Target, Pairs on One Target, 4 Aces and Bill Drill approved;
   History results have a Delete button. **Start from `QC_HANDOVER.md`.**
