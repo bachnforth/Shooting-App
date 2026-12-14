@@ -680,7 +680,7 @@ COURSE RULES
     // "a failure of any string results in a failure of the standards". Concealment and the holster adjustments: the user's screenshot of
     // the Modern Samurai video (2026-12-14).
     id: 'imported-msp-black-belt', name: 'Modern Samurai Black Belt Standards', category: 'Speed',
-    description: 'Four drills from 3 to 25 yards on one USPSA target, each within its par time, at three belt levels: blue, purple and black.',
+    description: 'Four drills from 3 to 25 yards on one USPSA target, each within its par time, at four belt levels: blue, purple, brown and black.',
     courseOfFire: `String 1 · 3&2 Drill:
 1. Start at 3 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 3 rounds into the body A zone, then 2 rounds into the 3×5-inch card.
@@ -705,6 +705,7 @@ Scoring: FORMAT
 PAR TIMES, STRINGS 1 TO 4 (SECONDS)
 • Blue belt: 3.0, 1.5, 3.0, 2.25
 • Purple belt: 2.5, 1.3, 2.5, 2.0
+• Brown belt: 2.15, 1.1, 2.15, 1.65
 • Black belt: 2.0, 1.0, 2.0, 1.5
 
 EQUIPMENT ADJUSTMENTS
@@ -718,6 +719,30 @@ EQUIPMENT ADJUSTMENTS
       { title: 'Bill Drill', magazines: [{ label: 'Magazine', rounds: 6 }] },
       { title: '1 Shot Drill', magazines: [{ label: 'Magazine', rounds: 1 }] },
     ],
+  },
+  {
+    // The user's sheet "Bill Drill Run Down" (2026-12-14; the standards directory's "XRay Alpha Bill Drill Rundown"; the sheet does not
+    // name its publisher). Scored like the Xray Alpha CQB Assessment: points only, a time standard after which every shot counts as a miss.
+    id: 'imported-xa-bill-drill-run-down', name: 'Bill Drill Run Down', category: 'Movement',
+    description: 'Eighteen rounds on one USPSA target in one continuous string, 6 each at 25, 10 and 5 yards, scored on points within a 15-second time standard.',
+    courseOfFire: `Target: one USPSA target.
+
+String 1:
+1. Start at 25 yards with the handgun holstered.
+2. On the signal, draw and fire 6 rounds.
+3. Move to 10 yards and fire 6 rounds.
+4. Move to 5 yards and fire 6 rounds.
+
+Scoring: FORMAT
+• Points: A = 5, C = 3, D = 1, miss = 0
+• 18 rounds · 90 points
+• Time standard: 15 seconds; every shot fired after it counts as a miss
+
+STANDARD
+• Pass: 72 points (80%)
+• Good: 81 points (90%)`,
+    distanceYards: 25, rounds: 18, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'xa-bill-drill-run-down', source: 'Xray Alpha',
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 'Full' }, { label: 'Magazine 2', rounds: 'Full' }], note: 'Max-capacity pistol.' }],
   },
   {
     id: 'imported-t1c-cold-start', name: 'T1C Cold Start', category: 'Movement',

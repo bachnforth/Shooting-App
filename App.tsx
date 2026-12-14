@@ -135,6 +135,7 @@ const interactiveTrexAssessments = [
   'imported-gateway-standards',
   'imported-spectrain-billy',
   'imported-msp-black-belt',
+  'imported-xa-bill-drill-run-down',
   'imported-trex-50-pistol',
   'imported-trex-50-carbine',
   'imported-trex-carry-pistol',

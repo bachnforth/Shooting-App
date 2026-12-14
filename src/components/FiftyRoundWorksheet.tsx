@@ -93,7 +93,7 @@ type AssessmentConfig = {
   maxPoints: number;
   // Points-only courses (Xray Alpha CQB): no hit factor; each string has a par time (shots after it count as misses), the raw time is
   // optional, and the course passes on total points.
-  pointsOnly?: { passPoints: number };
+  pointsOnly?: { passPoints: number; goodPoints?: number };
   cLabel?: string;
   noShootPenalty?: number;
   pointValues?: { a: number; c: number; d: number; m: number };
@@ -121,6 +121,13 @@ const xrayCqbConfig: AssessmentConfig = {
     { stage: 5, rounds: 6, label: '7 m · Empty rifle, transition, pistol', par: 3 },
     { stage: 6, rounds: 6, label: '7 m · Magazine change, rifle', par: 5 },
   ],
+};
+// Bill Drill Run Down (2026-12-14): copied from the CQB's points-only scoring, one 18-round string with a 15-second time standard,
+// passed at 72 points and "Good" at 81
+const billDrillRunDownConfig: AssessmentConfig = {
+  title: 'Bill Drill Run Down', firearmPlaceholder: 'e.g. Glock 17', totalRounds: 18, maxPoints: 90,
+  pointValues: { a: 5, c: 3, d: 1, m: 0 }, pointsOnly: { passPoints: 72, goodPoints: 81 },
+  stages: [{ stage: 1, rounds: 18, label: '25, 10 and 5 yd · 6 rounds each', par: 15 }],
 };
 const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
 const carbineConfig: AssessmentConfig = { title: '50-Round Carbine COF', firearmPlaceholder: 'e.g. AR-15', stages: carbineStages, totalRounds: 50, maxPoints: 250 };
@@ -225,6 +232,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'skill-mxad') return skillMxadConfig;
   if (drill?.id === 'skill-track-a-zone') return skillTrackAZoneConfig;
   if (drill?.id === 'imported-xa-cqb') return xrayCqbConfig;
+  if (drill?.id === 'imported-xa-bill-drill-run-down') return billDrillRunDownConfig;
   if (drill?.id === 'uspsa-classifier-03-09') return classifier0309Config;
   if (drill?.id === 'uspsa-classifier-13-04') return classifier1304Config;
   if (drill?.id === 'uspsa-classifier-03-03') return classifier0303Config;
@@ -754,7 +762,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         {config.pointsOnly ? (
           <>
             <View style={styles.totalLine}><Text style={styles.totalLabel}>Score</Text><Text style={styles.totalAccent}>{(totals.points / config.maxPoints * 100).toFixed(1)}%</Text></View>
-            <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints ? 'PASS' : 'FAIL'}</Text></View>
+            <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints && config.pointsOnly.goodPoints && totals.points >= config.pointsOnly.goodPoints ? 'GOOD' : passedPoints ? 'PASS' : 'FAIL'}</Text></View>
           </>
         ) : config.stringClasses ? (
           <>
@@ -1214,6 +1222,8 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     tiers: [
       { label: 'Blue belt', add: 0, pars: [3.0, 1.5, 3.0, 2.25] },
       { label: 'Purple belt', add: 0, pars: [2.5, 1.3, 2.5, 2.0] },
+      // the user's screenshots, 2026-12-14 (the video's table and a search summary); not on today's web page
+      { label: 'Brown belt', add: 0, pars: [2.15, 1.1, 2.15, 1.65] },
       { label: 'Black belt', add: 0, pars: [2.0, 1.0, 2.0, 1.5] },
     ],
     stages: [
