@@ -80,9 +80,10 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
 - Multiple strings (user, 2026-12-08: "Reference the way that multiple strings are scored under 'standards'"): every scored entry
   with more than one string, in any section, is scored string by string like the Standards: "Score string N" with the string's
   course and loadout, then the guided pages below ("✓ Entered / Edit", Next, Results and save on the drill page). Options that apply to
-  the whole run (level, holster, reloads) are chosen on string 1; later strings show "<choice> · set on string 1" on
-  par-time standards only. Hit-factor and points-down scorecards show no line between the course card and the boxes on later strings
-  (user, 2026-12-13: "Can you remove the blurb about scoring from between the two tiles?"); the points stay on string 1's Scorecard card.
+  the whole run (level, holster, reloads) are chosen on string 1, and later strings show no line about them. No scorecard shows a line between the course card and the boxes on
+  later strings: not the scoring (user, 2026-12-13: "Can you remove the blurb about scoring from between the two tiles?"; the points stay
+  on string 1's Scorecard card), and not the par-time standards' "<choice> · set on string 1" (first-time user review, user 2026-12-14:
+  "J3 draft approved"; J3, P1T Elite, Norstar Tier 1, Manzano Cold Standards).
 - Guided scorecards (first-time user review item 1, user 2026-12-13: "Yes", to `design/review/G1-guided-scorecards.png`; copied from the
   Skills rep page): each string's page starts with that string's course and loadout (the drill page's string card without its title),
   then its boxes, and a bar fixed at the bottom (`SheetFooter` + `FooterButtons` in Ui.tsx): "Next string →" ("Next stage →" on P1T)
