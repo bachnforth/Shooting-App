@@ -1,13 +1,15 @@
 # Source marks for the list tiles (app review S14 look): the logo's symbol only, filled in the accent gold (229, 169, 78) on a clear
 # 90 x 90 tile, the symbol fitted to the tile. Originals are the user's pictures in this folder (2026-12-14).
 #   python3 tools/source-logos/make_marks.py
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 GOLD = (229, 169, 78)
 
-def mark(src, out, box, pick, close=0):
+def mark(src, out, box, pick, close=0, keep=None):
     im = Image.open(src).convert('RGB').crop(box)
     m = Image.new('L', im.size)
     m.putdata([pick(*p) for p in im.get_flattened_data()])
+    if keep:  # only inside this outline (crop coordinates): leaves out lettering set close around the symbol
+        k = Image.new('L', m.size); ImageDraw.Draw(k).polygon(keep, fill=255); m = Image.composite(m, Image.new('L', m.size), k)
     if close: m = m.filter(ImageFilter.MaxFilter(close)).filter(ImageFilter.MinFilter(close))  # fill the print texture's specks
     m = m.crop(m.getbbox())
     w, h = m.size; s = 90 / max(w, h)
@@ -26,3 +28,7 @@ mark('tools/source-logos/pstg-original.jpg', 'assets/ui/source-logos/pstg.png', 
 # Velox Training Group: the white anvil on black, its rough print texture filled in
 mark('tools/source-logos/velox-training-group-original.jpg', 'assets/ui/source-logos/velox-training-group.png', (400, 405, 820, 584),
      lambda r, g, b: clamp((min(r, g, b) - 60) * 1.6), close=7)
+# SpecTrain: the white triangle with its three round badges (rifle, pistol, precision rifle), without the FORTUNA / FORTES / JUVAT
+# lettering around it (user's screenshot of the white-on-dark logo, 2026-12-14)
+mark('tools/source-logos/spectrain-original.jpg', 'assets/ui/source-logos/spectrain.png', (425, 50, 750, 415),
+     lambda r, g, b: clamp((min(r, g, b) - 150) * 3), keep=[(6, 12), (6, 354), (318, 182)])

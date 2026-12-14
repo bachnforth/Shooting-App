@@ -1873,6 +1873,7 @@ const sourceLogos: Record<string, number> = {
   // user's logos, 2026-12-14 (tools/source-logos/make_marks.py); the PSTG K Standards credit Ben Stoeger, whose group PSTG is
   'Gateway Defense': require('./assets/ui/source-logos/gateway-defense.png'),
   'Velox Training Group': require('./assets/ui/source-logos/velox-training-group.png'),
+  'SpecTrain': require('./assets/ui/source-logos/spectrain.png'),
   'Ben Stoeger': require('./assets/ui/source-logos/pstg.png'),
 };
 
