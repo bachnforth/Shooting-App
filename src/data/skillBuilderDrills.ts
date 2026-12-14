@@ -309,11 +309,11 @@ String 2 - Return:
     id: 'skill-designated-target', name: 'Designated Target', category: 'Speed', skillArea: 'Transitions',
     description: 'Develop target transitions in a complex scenario. Developed by Hwansik Kim.',
     courseOfFire: `String 1:
-1. Set up at least three targets (five recommended) of different distance and difficulty, and designate one of them for the set of runs.
+1. Set up at least three targets (five recommended; more uses a lot of ammunition) of different distance and difficulty, and designate one of them for the set of runs.
 2. On the signal, shoot the designated target, then another target.
 3. Return to the designated target and shoot it again, then a target you have not shot yet. Continue until every target is shot.
 4. Finish by shooting the designated target again. Reload as needed.
-Example with five targets, T3 designated and 10-round magazines: 3 1 3 2 3, reload, 4 3 5 3.`,
+Example with five targets, T3 designated: 3 1 3 2 3, reload, 4 3 5 3.`, // magazine size shown in the loadout (redundancy rule)
     distanceYards: 0, rounds: 18, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ title: 'Five-target example', note: 'Two rounds per engagement; more targets use more rounds.', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 8 }] }],
   },

@@ -591,7 +591,8 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 181-182 (cues and corrections): "This drill will bring out the worst in your transitions" (user, 2026-12-06)
   'skill-designated-target': {
     timed: 'Time (seconds, optional)',
-    unexplained: ['This drill brings out the worst in your transitions, and anything can happen: look at your hits to see which mistake it was.', 'Relax your shoulders, and let your head come off the gun to find the next target.'],
+    // shoulders and head lines left to Overswing and Tunnel vision (redundancy rule, 2026-12-14)
+    unexplained: ['This drill brings out the worst in your transitions, and anything can happen: look at your hits to see which mistake it was.'],
     faults: [
       {
         id: 'overswing', label: 'Overswing',

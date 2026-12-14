@@ -52,7 +52,8 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   // Target Transitions' sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 97)
   // caption cut to "An example.": the targets are described in course step 1 (user, 2026-12-14: redundancy rule)
   'skill-target-transitions': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example.' },
-  'skill-designated-target': { asset: require('../../assets/ui/skill-designated-target-setup.png'), aspectRatio: 1.737, note: 'An example with five targets. Use at least three (five recommended; more uses a lot of ammunition), of different distance and difficulty.' },
+  // caption cut to "An example." like Target Transitions: target count and mix are in course step 1 (redundancy rule, 2026-12-14)
+  'skill-designated-target': { asset: require('../../assets/ui/skill-designated-target-setup.png'), aspectRatio: 1.737, note: 'An example.' },
   'skill-rhythm-drill': { asset: require('../../assets/ui/skill-rhythm-drill-setup.png'), aspectRatio: 1.65 },
   // the book's standard drills with three targets (user, 2026-12-07: sketches only for the drills that use multiple targets)
   'pst-one-per-target': { asset: require('../../assets/ui/book-standard-25-setup.png'), aspectRatio: 1.65 },
