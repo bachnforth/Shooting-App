@@ -1184,7 +1184,7 @@ function DrillDetail({
             <>
               {/* Scoring folds open like the classifiers' (user, 2026-11-28) and sits above the course of fire (user, 2026-12-14). Skills
                   drills have no How to log card since the guided session pages say what to do at each step (user, 2026-12-09) */}
-              {pairedCourse.outro ? <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View> : null}
+              {pairedCourse.outro && !plainHitFactor(pairedCourse.outro) ? <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View> : null}
               <SectionTitle title="Course of fire & loadout" />
               {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
               {perString ? units.map((unit, unitIndex) => {
@@ -1297,6 +1297,11 @@ function DrillDetail({
 
 // Standards and assessments show each string's score boxes inside that string's card (the J3 / P1T layout; user, 2026-11-26 for the
 // standards, 2026-11-27 for the assessments). Classifiers keep their stage-procedure tile with the scorecard below.
+// No Scoring card where it would only say "Hit factor: total points divided by raw time" (user, 2026-12-14: "Please remove the scoring
+// tile for anything that is simply hit factor"): the book's hit-factor drills and your own hit-factor drills. The scorecard's own
+// "Points: A 5 · C 3 · D 1 · M −10" line still gives the points. Cards that say more (penalties, par times, standards, rules) stay.
+const plainHitFactor = (outro: string) => outro.replace(/^FORMAT\s*/, '').trim() === '• Hit factor: total points divided by raw time';
+
 function scoreInsideStrings(drill: Drill) {
   return drill.collection === 'Standard' || drill.collection === 'Assessment';
 }
