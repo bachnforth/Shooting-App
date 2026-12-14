@@ -722,16 +722,17 @@ EQUIPMENT ADJUSTMENTS
   },
   {
     // The user's sheet "Bill Drill Run Down" (2026-12-14; the standards directory's "XRay Alpha Bill Drill Rundown"; the sheet does not
-    // name its publisher). Scored like the Xray Alpha CQB Assessment: points only, a time standard after which every shot counts as a miss.
+    // name its publisher; the user confirmed 2026-12-14 that it is Xray Alpha's and that a mandatory reload follows the 10-yard rounds). Scored like the Xray Alpha CQB Assessment: points only, a time standard after which every shot counts as a miss.
     id: 'imported-xa-bill-drill-run-down', name: 'Bill Drill Run Down', category: 'Movement',
-    description: 'Eighteen rounds on one USPSA target in one continuous string, 6 each at 25, 10 and 5 yards, scored on points within a 15-second time standard.',
+    description: 'Eighteen rounds on one USPSA target in one continuous string, 6 each at 25, 10 and 5 yards with a mandatory reload after the 10-yard rounds, scored on points within a 15-second time standard.',
     courseOfFire: `Target: one USPSA target.
 
 String 1:
 1. Start at 25 yards with the handgun holstered.
 2. On the signal, draw and fire 6 rounds.
 3. Move to 10 yards and fire 6 rounds.
-4. Move to 5 yards and fire 6 rounds.
+4. Perform a mandatory reload.
+5. Move to 5 yards and fire 6 rounds.
 
 Scoring: FORMAT
 • Points: A = 5, C = 3, D = 1, miss = 0
@@ -742,7 +743,7 @@ STANDARD
 • Pass: 72 points (80%)
 • Good: 81 points (90%)`,
     distanceYards: 25, rounds: 18, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'xa-bill-drill-run-down', source: 'Xray Alpha',
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 'Full' }, { label: 'Magazine 2', rounds: 'Full' }], note: 'Max-capacity pistol.' }],
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 'Full' }, { label: 'Magazine 2', rounds: 'Full' }], note: 'Max-capacity pistol. Magazine 2 is for the mandatory reload after the 10-yard rounds.' }],
   },
   {
     id: 'imported-t1c-cold-start', name: 'T1C Cold Start', category: 'Movement',
