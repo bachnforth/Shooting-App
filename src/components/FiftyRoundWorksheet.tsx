@@ -468,11 +468,6 @@ export const scoreGroupsFor = (drillId: string) => parTimeStandards[drillId]?.sc
 // says "4/6 strings passed", like the Results page's "Strings passed 4 / 6" (user, 2026-12-09: it said "4/6 hits" on J3).
 export const parTimeUnit = (drillId: string) => (parTimeStandards[drillId] ? parTimeStandards[drillId]!.unit ?? 'stage' : undefined);
 
-// On strings after the first, the options chosen on string 1 apply; one line says what they are.
-function OptionsNote({ text }: { text: string }) {
-  return <Text style={styles.optionsNote}>{text} · set on string 1</Text>;
-}
-
 const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c: 3, d: 1, m: -10 };
 
 type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string; pen: string };
@@ -1390,9 +1385,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
     // a stage run several times: every run's boxes on one page, one Enter; the options belong to the first stage
     return (
       <View style={styles.inlineWorksheet}>
-        {focus.includes(0) ? ptOptions
-          : handicaps ? <OptionsNote text={`${holster?.label} · reloads ${reload?.label.toLowerCase()}`} />
-          : tier ? <OptionsNote text={tier.label} /> : null}
+        {focus.includes(0) ? ptOptions : null}
         {focus.map((index) => <Card key={index} style={styles.inlineStageCard}>{ptScore(index, true)}</Card>)}
         <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} onBack={onBack} />
       </View>
@@ -1401,9 +1394,9 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
   if (focus !== undefined) {
     return (
       <View style={styles.inlineWorksheet}>
-        {focus === 0 ? ptOptions
-          : handicaps ? <OptionsNote text={`${holster?.label} · reloads ${reload?.label.toLowerCase()}`} />
-          : tier ? <OptionsNote text={tier.label} /> : null}
+        {/* the options belong to string 1; later strings show no line about them (user, 2026-12-14, first-time user review: the
+            holster and reload line comes off the later strings, as the scoring line did on 2026-12-13) */}
+        {focus === 0 ? ptOptions : null}
         <Card style={styles.inlineStageCard}>{ptScore(focus, true)}</Card>
         {strings.length === 1 ? ptResults : <EnterButton drillId={drill.id} count={strings.length} focus={focus} complete={complete} onDone={onDone} onBack={onBack} />}
       </View>
@@ -1707,7 +1700,6 @@ const styles = StyleSheet.create({
   inlineInstructions: { color: colors.text, fontSize: 15, lineHeight: 22 },
   inlineScoreArea: { borderTopColor: colors.border, borderTopWidth: 1, gap: 12, padding: 16 },
   scoreModeCard: { gap: 12 },
-  optionsNote: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   scoreModeTitle: { color: colors.text, fontSize: 15, fontWeight: '900' },
   scoreModeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   scoreModeHint: { color: colors.muted, fontSize: 12, lineHeight: 18 },
