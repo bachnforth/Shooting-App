@@ -151,13 +151,14 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   // one scroll handle for every page of the session: the page is created once, and on the web its scroll area takes the handle only then
   const scrollRef = useRef<ScrollView>(null);
   const [distance, setDistance] = useState(kept?.distance ?? editSession?.distance ?? drill.distanceChoices?.[0]);
-  const [variant, setVariant] = useState(lockedVariant ?? kept?.variant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name);
+  const [variant, setVariant] = useState(lockedVariant ?? kept?.variant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name ?? config.targetChoices?.[0]?.name);
   const [tapMode, setTapMode] = useState(kept?.tapMode ?? EACH_REP);
   const [times, setTimes] = useState(kept?.times ?? 'Off');
   const tapTargets = tapTargetsFor(config, variant);
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const choosePart = Boolean(config.variants && !lockedVariant);
-  const hasSetup = Boolean(drill.distanceChoices || tapTargets.length || timedLabel || choosePart);
+  const chooseTargets = Boolean(config.targetChoices && !config.variants);
+  const hasSetup = Boolean(drill.distanceChoices || tapTargets.length || timedLabel || choosePart || chooseTargets);
   const [stage, setStage] = useState<Stage>(editSession ? 'results' : kept || !hasSetup ? 'rep' : 'setup');
   const [reps, setReps] = useState<SkillRep[]>(editSession?.reps ?? kept?.reps ?? []);
   // every rep is kept on the phone as it is logged (not while a saved session is edited)
@@ -184,6 +185,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       if (kept.tapHits && TAP_MODES.includes(kept.tapHits)) setTapMode(kept.tapHits);
       if (kept.times && TIMES.includes(kept.times)) setTimes(kept.times);
       if (kept.part && !lockedVariant && config.variants?.some((item) => item.name === kept.part)) setVariant(kept.part);
+      if (kept.part && config.targetChoices?.some((item) => item.name === kept.part)) setVariant(kept.part);
     });
   }, [drill.id]);
 
@@ -205,7 +207,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
 
   const start = () => {
-    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times, part: choosePart ? variant : undefined } } }));
+    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times, part: choosePart || chooseTargets ? variant : undefined } } }));
     setStage('rep');
   };
   const repOf = (from: Draft): SkillRep => {
@@ -303,6 +305,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       <SheetPage eyebrow={drill.name} title="New session" onClose={onClose} scrollRef={scrollRef} footer={footer(null, { label: 'Start rep 1', onPress: start })}>
         <Card style={styles.card}>
           {choosePart ? <Dropdown label="Part" value={variant ?? config.variants![0]!.name} options={config.variants!.map((item) => item.name)} onChange={setVariant} /> : null}
+          {chooseTargets ? <Dropdown label="Targets" value={variant ?? config.targetChoices![0]!.name} options={config.targetChoices!.map((item) => item.name)} onChange={setVariant} /> : null}
           {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
           {goal || timeGoal ? <Text style={styles.muted}>Goal at {distance}: {[goal?.words, timeGoal].filter(Boolean).join(', with ')}.</Text> : null}
           {tapTargets.length ? (

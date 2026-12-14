@@ -27,6 +27,9 @@ export type SkillSessionConfig = {
   variants?: Array<{ name: string; timed?: string; targets?: SkillTapTarget[] }>;
   // the targets whose hits can be tapped on each rep, in the order they stand (left to right)
   targets?: SkillTapTarget[];
+  // drills set up on whatever targets you have (user, 2026-12-14: tap hits on Target Transitions and Wide Transitions): a "Targets"
+  // drop-down on the New session page, each choice with its own tap targets; the choice is kept on each rep as its variant
+  targetChoices?: Array<{ name: string; targets: SkillTapTarget[] }>;
   // a drill without parts can ask for an optional time on every rep, with this label
   timed?: string;
   faults: SkillFault[];
@@ -70,7 +73,7 @@ export const repIsClean = (rep: { clean?: boolean; faults: string[] }) => rep.cl
 
 // the targets whose hits can be tapped for a rep of this type
 export const tapTargetsFor = (config: SkillSessionConfig, variant?: string): SkillTapTarget[] =>
-  config.variants?.find((item) => item.name === variant)?.targets ?? config.targets ?? [];
+  config.variants?.find((item) => item.name === variant)?.targets ?? config.targetChoices?.find((item) => item.name === variant)?.targets ?? config.targets ?? [];
 
 // rounds fired in a session, for History's count: each rep's rounds from its tap targets (by rep type), or the entry's round count per
 // rep where it has none; a drill whose round count varies (0) or a dry-fire drill adds none
@@ -89,6 +92,9 @@ export function repTapsOf(config: SkillSessionConfig, rep: SkillRep) {
   });
   return { taps, rounds: targets.reduce((sum, target) => sum + target.rounds, 0) };
 }
+
+// 2 to 6 targets, 2 rounds on each (our count: the book's drills print none; a pair is its usual engagement)
+const targetCountChoices = [2, 3, 4, 5, 6].map((n) => ({ name: `${n} targets`, targets: Array.from({ length: n }, () => ({ rounds: 2 })) }));
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
@@ -249,6 +255,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // p. 165-166 (cues and corrections). "Overswing" as on Transition Exit / Entry, "Not target focused" as on every Skill.
   'skill-wide-transitions': {
+    targetChoices: targetCountChoices,
     timed: 'Transition time (seconds, optional)',
     unexplained: ['Fast then slow: drive the gun hard from one array to the other and slow it down at the end of the transition, so it stops perfectly still and correctly aimed.'],
     faults: [
@@ -554,6 +561,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 97-99 and 159-164 (cues, corrections and tips). Shared names: Not target focused, Shot dragged, Broke shot early, Overswing,
   // Over-confirmed, Under-confirmed (user, 2026-12-06)
   'skill-target-transitions': {
+    targetChoices: targetCountChoices,
     timed: 'Time (seconds, optional)',
     // "Lead with your eyes" left to Not target focused (user, 2026-12-14: redundancy rule)
     unexplained: ['Do not muscle the gun around: muscling it makes the sights stop imprecisely.', 'Get in the habit of recalling what you saw as you shot: once you can recall flashes of your sight pictures, the hits are no longer a mystery.'],
@@ -590,6 +598,8 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // pp. 181-182 (cues and corrections): "This drill will bring out the worst in your transitions" (user, 2026-12-06)
   'skill-designated-target': {
+    // the book's five-target example (p. 181: T3 designated, 3 1 3 2 3 RELOAD 4 3 5 3), two rounds per engagement (our reading): T3 five times, 18 rounds
+    targets: [{ name: 'T1', rounds: 2 }, { name: 'T2', rounds: 2 }, { name: 'T3', rounds: 10 }, { name: 'T4', rounds: 2 }, { name: 'T5', rounds: 2 }],
     timed: 'Time (seconds, optional)',
     // shoulders and head lines left to Overswing and Tunnel vision (redundancy rule, 2026-12-14)
     unexplained: ['This drill brings out the worst in your transitions, and anything can happen: look at your hits to see which mistake it was.'],
