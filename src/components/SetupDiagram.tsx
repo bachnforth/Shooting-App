@@ -49,7 +49,8 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'skill-bar-hop': { asset: require('../../assets/ui/skill-bar-hop-setup.png'), aspectRatio: 1.222, note: 'The stick only makes you move; it is not a fault line.' },
   'skill-mock-stage': { asset: require('../../assets/ui/skill-mock-stage-setup.png'), aspectRatio: 1.833, note: "An example, in this order: T1 to T4 from position 1, T3 to T6 from position 2, T2 and T3 from position 3. A target can be shot from more than one position." },
   // Target Transitions' sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 97)
-  'skill-target-transitions': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example. Use targets of mixed distance and difficulty, a plain cross-section of what you expect at matches.' },
+  // caption cut to "An example.": the targets are described in course step 1 (user, 2026-12-14: redundancy rule)
+  'skill-target-transitions': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example.' },
   'skill-designated-target': { asset: require('../../assets/ui/skill-designated-target-setup.png'), aspectRatio: 1.737, note: 'An example with five targets. Use at least three (five recommended; more uses a lot of ammunition), of different distance and difficulty.' },
   'skill-rhythm-drill': { asset: require('../../assets/ui/skill-rhythm-drill-setup.png'), aspectRatio: 1.65 },
   // the book's standard drills with three targets (user, 2026-12-07: sketches only for the drills that use multiple targets)

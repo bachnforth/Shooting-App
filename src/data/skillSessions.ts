@@ -535,7 +535,8 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // Over-confirmed, Under-confirmed (user, 2026-12-06)
   'skill-target-transitions': {
     timed: 'Time (seconds, optional)',
-    unexplained: ['Lead with your eyes and do not muscle the gun around: muscling it makes the sights stop imprecisely.', 'Get in the habit of recalling what you saw as you shot: once you can recall flashes of your sight pictures, the hits are no longer a mystery.'],
+    // "Lead with your eyes" left to Not target focused (user, 2026-12-14: redundancy rule)
+    unexplained: ['Do not muscle the gun around: muscling it makes the sights stop imprecisely.', 'Get in the habit of recalling what you saw as you shot: once you can recall flashes of your sight pictures, the hits are no longer a mystery.'],
     faults: [
       {
         id: 'sight', label: 'Not target focused',
@@ -543,7 +544,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'dragged', label: 'Shot dragged',
-        tryThis: ['Moving your eyes off a target before you are done shooting it drags the hits off it. It happens most on targets you see as easy.', 'Keep your eyes on the target as long as you are shooting it, however easy the shot.'],
+        tryThis: ['Keep your eyes on the target until you are done shooting it, however easy it looks: your gun follows your eyes, and leaving early drags the hits off it.'], // p. 160, one line (redundancy rule)
       },
       {
         id: 'early', label: 'Broke shot early',
@@ -551,7 +552,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'vertical', label: 'Missed the vertical change',
-        tryThis: ['Watch the vertical changes in an array: moving the gun straight left or right after a target can give high or low hits.', 'The sights go where you look, good or bad: train your eyes to the exact spot you want to hit.'],
+        tryThis: ['Watch the vertical changes in an array: moving the gun straight left or right after a target can give high or low hits.'], // p. 162; the exact-spot line is Not target focused's (redundancy rule)
       },
       {
         id: 'overswing', label: 'Overswing',
