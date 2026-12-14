@@ -1116,8 +1116,17 @@ function DrillDetail({
               ))}
             </View>
           ) : null}
+          {/* the setup drawing (or target picture) stays above the course (user, 2026-12-14: "I want to keep the setup drawing where
+              it's at. A user will need to setup the stage before he can score it") */}
+          {hasSetupDiagram(drill.id) ? (
+            <>
+              <SectionTitle title={setupDiagramTitle(drill.id)} />
+              <SetupDiagram drillId={drill.id} />
+            </>
+          ) : null}
           {isClassifier ? (
             <>
+              {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
               <SectionTitle title={pairedCourse ? 'Stage procedure & loadout' : 'Stage procedure'} />
               {/* Start position and course of fire share one tile; the scorecard follows below the Scoring card. */}
               <View>
@@ -1224,15 +1233,8 @@ function DrillDetail({
               {scoreButton}
             </>
           )}
-          {/* shorter drill page (first-time user review item 7): the course of fire and its Score button come first, then the setup
-              drawing (or target picture), the setup notes and the Scoring card, then the files and source and Your progress */}
-          {hasSetupDiagram(drill.id) ? (
-            <>
-              <SectionTitle title={setupDiagramTitle(drill.id)} />
-              <SetupDiagram drillId={drill.id} />
-            </>
-          ) : null}
-          {isClassifier && drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
+          {/* shorter drill page (first-time user review item 7): the Scoring card follows the course of fire and its Score button on
+              every page, as on the classifiers */}
           {isClassifier ? <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
             : pairedCourse?.outro ? <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View> : null}
           {scoreView !== undefined && hasScorecard ? (
