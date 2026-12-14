@@ -168,7 +168,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Confirmation Drill (Skills session, approved 2026-12-14)
 - [x] Wide Transitions (Skills session, approved 2026-12-14)
 - [x] Spot to Spot Transitions (Skills session, approved 2026-12-14)
-- [~] Bar Hop (Skills session, 2026-12-06)
+- [x] Bar Hop (Skills session, approved 2026-12-14)
 - [~] Target Transitions (Skills session, draft 2026-12-06)
 - [~] Designated Target (Skills session, draft 2026-12-06)
 - [~] Rhythm Drill (Skills session, draft 2026-12-06)
@@ -1096,3 +1096,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-12-14: **Spot to Spot Transitions approved** (user: "Yes", to "Is Spot to Spot Transitions approved as it is now?", v517: one part with the unloaded gun). 114 approved. Next: Bar Hop.
 - 2026-12-14: Bar Hop course step 3 now says the run is one fluid movement (user: "Can you communicate something in the COF that articulates that the bar hop should be one fluid movement in order to avoid the shoot/move/shoot mistake?"): "3. Move to the other side of the stick and fire 2 more rounds at each target. Blend the two positions into one fluid run: keep the gun up and start shooting as soon as your feet are across, rather than shoot, move, then shoot." Our wording, from p. 185 ("blend" the two shooting positions; "shooting the targets continuously instead of a shoot-move-shoot mindset") and p. 186 (gun "should stay up and ready to go"; "feet on the correct side of the stick"). The Shoot-move-shoot mistake and its coaching unchanged. Verified: typecheck, web export, phone-app build, phone-sized browser (course card), no page errors. Live copy v518 (1797281617-244d).
 - 2026-12-14: Bar Hop description adds a line on moving in depth (user: "Please add a blurb that encourages practicing bar hop in depth in addition to lateral movement"): "Disconnect the shooting from your lower body and movement. Practice moving in depth as well as laterally: lay the stick pointing downrange to step side to side, and across the range to step toward or away from the targets." Our wording, in line with the Evolution, p. 186 ("varying target difficulty and direction of movement"). Verified: typecheck, web export, phone-app build, phone-sized browser, no page errors. Live copy v520 (1797282447-36d6), built with the soft-stops-draft branch merged in so the other chat's Soft Stops draft (v519) stays on the review copy; only the Bar Hop change goes to `main`.
+- 2026-12-14: **Bar Hop approved** (user: "Yes", to "Is Bar Hop approved as it is now?", v520). 115 approved. Next: Target Transitions.
