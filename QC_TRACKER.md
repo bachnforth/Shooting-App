@@ -57,6 +57,7 @@ Last updated: 2026-10-05
 - [x] Wilson 5x5 Skill Test
 - [~] Gateway Performance Standards (draft, 2026-12-13)
 - [~] Billy Drill Standards (SpecTrain; draft, 2026-12-13)
+- [~] Modern Samurai Black Belt Standards (draft, 2026-12-14)
 
 ### Drills
 
@@ -1046,3 +1047,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
   - **Modern Samurai Black Belt**: not built yet. The page lists the four drills (3&2 at 3 yd: 3 to the body A zone, 2 on a 3x5 card in the head box; 1 shot at 7 yd; Bill Drill at 7 yd; 1 shot at 25 yd) but no par times or start position; asked the user.
   - **Velox Pistol Standards** and **XRay Alpha Bill Drill Rundown**: not built. Velox's own site has no written standard (its Downloads page holds only a grip chart); the AIM Surplus review answered 522 (site error), Joel Park Training 403, xrayalphatraining.com does not resolve and YouTube is blocked. Asked the user for the written standards.
 - 2026-12-14: Billy Drill Standards: the patch mark is 10 seconds for the final score of all three strings (user: "Yes, you are correct about the Billy drill"). Publishing waits until Modern Samurai, Velox and the Rundown are built (user: "Build the other three first please").
+- 2026-12-14: **Modern Samurai Black Belt Standards** built (in review), after the user pointed back to the page: its par times are in a belt picture beside each drill (blue / purple / black: 3&2 at 3 yd 3.0 / 2.5 / 2.0; 1 shot at 7 yd 1.5 / 1.3 / 1.0; Bill Drill at 7 yd 3.0 / 2.5 / 2.0; 1 shot at 25 yd 2.25 / 2.0 / 1.5), which the first text-only read missed. Copied from Manzano Cold Standards (pass/fail par-time scorecard, a "Belt" drop-down with each level's own par times, Misses box) and J3 (the 3x5 card in the head box: J3's target picture and printable card reused). Interpretations: shot from the holster (the page names each recipient's holster but no start position); every hit must be in the body A zone, String 1's last 2 in the card; no attempt or mulligan rules (none given).

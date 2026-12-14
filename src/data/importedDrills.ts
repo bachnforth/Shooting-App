@@ -673,6 +673,45 @@ COURSE RULES
     ],
   },
   {
+    // Modern Samurai Project's web page (read 2026-12-14; draft, user 2026-12-13/14): four drills, each with blue, purple and black belt
+    // times in a belt picture beside it (blue 3.0 / 1.5 / 3.0 / 2.25, purple 2.5 / 1.3 / 2.5 / 2.0, black 2.0 / 1.0 / 2.0 / 1.5). Scored like
+    // Manzano Cold Standards (a level drop-down with each level's own par times); the 3x5 card in the head box as on J3. Interpretations:
+    // shot from the holster (the page lists each recipient's holster); every hit in the body A zone (String 1's last 2 in the card).
+    id: 'imported-msp-black-belt', name: 'Modern Samurai Black Belt Standards', category: 'Speed',
+    description: 'Four drills from 3 to 25 yards on one USPSA target, each within its par time, at three belt levels: blue, purple and black.',
+    courseOfFire: `String 1 · 3&2 Drill:
+1. Start at 3 yards with the handgun holstered.
+2. On the signal, draw and fire 3 rounds into the body A zone, then 2 rounds into the 3×5-inch card.
+
+String 2 · 1 Shot Drill:
+1. Start at 7 yards with the handgun holstered.
+2. On the signal, draw and fire 1 round into the body A zone.
+
+String 3 · Bill Drill:
+1. Start at 7 yards with the handgun holstered.
+2. On the signal, draw and fire 6 rounds into the body A zone.
+
+String 4 · 1 Shot Drill:
+1. Start at 25 yards with the handgun holstered.
+2. On the signal, draw and fire 1 round into the body A zone.
+
+Scoring: FORMAT
+• Pass/Fail: every string must be within its par time
+• One miss fails the string
+
+PAR TIMES, STRINGS 1 TO 4 (SECONDS)
+• Blue belt: 3.0, 1.5, 3.0, 2.25
+• Purple belt: 2.5, 1.3, 2.5, 2.0
+• Black belt: 2.0, 1.0, 2.0, 1.5`,
+    distanceYards: 25, rounds: 13, scoring: 'Pass/Fail', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', sourceUrl: 'https://www.modernsamuraiproject.com/black-belt-standards/', extraResourceIds: ['cd-3x5-card'], source: 'Modern Samurai Project',
+    loadout: [
+      { title: '3&2 Drill', magazines: [{ label: 'Magazine', rounds: 5 }] },
+      { title: '1 Shot Drill', magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { title: 'Bill Drill', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: '1 Shot Drill', magazines: [{ label: 'Magazine', rounds: 1 }] },
+    ],
+  },
+  {
     id: 'imported-t1c-cold-start', name: 'T1C Cold Start', category: 'Movement',
     description: 'A ten-round concealment standard combining precision, a reload on the move, and one-handed shots.',
     courseOfFire: `String 1:

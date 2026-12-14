@@ -1194,6 +1194,25 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
       { par: 2.5, label: '25 yd · 1 round' },
     ],
   },
+  // Modern Samurai Black Belt (2026-12-14): copied from Manzano Cold Standards' levels, one par time per string for each belt
+  'imported-msp-black-belt': {
+    minimumPasses: 4,
+    countMisses: true,
+    unit: 'string',
+    requirement: 'Pass all four strings within the par times for your belt with no misses.',
+    tierLabel: 'Belt',
+    tiers: [
+      { label: 'Blue belt', add: 0, pars: [3.0, 1.5, 3.0, 2.25] },
+      { label: 'Purple belt', add: 0, pars: [2.5, 1.3, 2.5, 2.0] },
+      { label: 'Black belt', add: 0, pars: [2.0, 1.0, 2.0, 1.5] },
+    ],
+    stages: [
+      { par: 3.0, label: '3 yd · 3 A\u00A0zone + 2 card' },
+      { par: 1.5, label: '7 yd · 1 A\u00A0zone' },
+      { par: 3.0, label: '7 yd · 6 A\u00A0zone' },
+      { par: 2.25, label: '25 yd · 1 A\u00A0zone' },
+    ],
+  },
   'imported-aht-man-card': {
     minimumPasses: 5,
     countMisses: true,

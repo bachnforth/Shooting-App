@@ -333,6 +333,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'imported-wilson-5x5': { title: 'Target', asset: require('../../assets/ui/wilson-5x5-target.png'), aspectRatio: 1.186 },
   'imported-j3-standard': { title: 'Target', asset: require('../../assets/ui/j3-pistol-standards-target.png'), aspectRatio: 1.186 },
+  'imported-msp-black-belt': { title: 'Target', asset: require('../../assets/ui/j3-pistol-standards-target.png'), aspectRatio: 1.186 },
   'imported-p1t-elite': { title: 'Target', asset: require('../../assets/ui/p1t-elite-standards-target.png'), aspectRatio: 1.186 },
   'imported-norstar-tier-one': {
     title: 'Target',
