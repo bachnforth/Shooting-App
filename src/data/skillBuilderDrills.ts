@@ -212,9 +212,21 @@ String 3 - Confirmation 3:
     id: 'skill-go-stop', name: 'Go / Stop', category: 'Movement', skillArea: 'Movement',
     description: 'Ingrain the ability to stay low and ready to move. Developed by Hwansik Kim.',
     courseOfFire: `String 1:
-1. Start at position 1. On the signal, engage its target.
+1. Start at position 1. On the signal, engage its targets.
 2. Move to position 2 and engage its target, then move back to position 1 and engage its target again.
 3. Continue in the order 1-2-1-3-1-4-1, finishing back at position 1.`,
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+  },
+  {
+    // New from pp. 303-305 (Level 4, 2026-12-14; first seen at Level 4, user picked it to draft: "Soft Stops"). Draft, in review.
+    // Course of fire from p. 303's instructions; the steps' split is ours, as on Shooting on the Move
+    id: 'skill-soft-stops', name: 'Soft Stops', category: 'Movement', skillArea: 'Movement',
+    description: 'Learn to come into a shooting position, engage targets, and then leave without fully stopping.',
+    courseOfFire: `String 1:
+1. Start at position 1. On the signal, engage its targets.
+2. Move to position 2 and engage its targets. Slow down enough to get good hits, but keep your center of gravity moving: do not fully stop.
+3. Move to position 3 and engage its targets.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },

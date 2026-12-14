@@ -2,7 +2,9 @@
 # Movement (p. 193), Shooting on the Move (p. 197) and Go / Stop (p. 205). One generator for all four, so the drawings stay the same.
 # Built on scene.py in the Accelerator look.
 # Also Movement (Level 2, p. 117): two positions with the book's sample targets, no spacing printed.
-# Usage: python3 tools/setup-graphics/k_movement.py unmounted|mounted|on-move|go-stop|movement [out.png]
+# Also Soft Stops (Level 4, p. 303): three positions, no spacing printed; positions 1 and 3 get farther targets (the book: hard enough
+# that you must stop to shoot them), position 2 two close ones (shot without fully stopping).
+# Usage: python3 tools/setup-graphics/k_movement.py unmounted|mounted|on-move|go-stop|movement|soft-stops [out.png]
 # Feet: x across the range with the centerline at 0, y downrange from the shooting positions.
 # Printed numbers kept as printed and labelled as the book gives them: positions at least five steps apart (unmounted), 1 to 4 steps
 # apart (mounted), about 10 yards apart (shooting on the move).
@@ -13,7 +15,7 @@
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 mode = sys.argv[1]
-name = {'unmounted': 'unmounted-movement', 'mounted': 'mounted-movement', 'on-move': 'shooting-on-move', 'go-stop': 'go-stop', 'movement': 'movement'}[mode]
+name = {'unmounted': 'unmounted-movement', 'mounted': 'mounted-movement', 'on-move': 'shooting-on-move', 'go-stop': 'go-stop', 'movement': 'movement', 'soft-stops': 'soft-stops'}[mode]
 out = sys.argv[2] if len(sys.argv) > 2 else f'assets/ui/skill-{name}-setup.png'
 HW = 1.6                                       # half width of each position mark
 S = 21
@@ -26,6 +28,9 @@ elif mode == 'on-move':
     S = 18
     POS, ARROW, FREE = (-15.0, 15.0), 'About 10 yd', 'Free-fire zone'
     TGT = ((0.5, 18, '', 't'), (-6.0, 15, '', 't'), (15.5, 14, '2', 't'), (6.5, 14, '', 't'), (-15.5, 12, '1', 't'))
+elif mode == 'soft-stops':
+    POS, ARROW = (-12.0, 0.0, 12.0), None
+    TGT = ((11.0, 18, '3', 't'), (-12.5, 17, '1', 't'), (15.0, 15, '3', 't'), (-3.2, 11, '2', 't'), (3.2, 11, '2', 't'))
 elif mode == 'movement':
     POS, ARROW = (-8.0, 4.0), None
     TGT = ((9.0, 18, '2', 't'), (-2.0, 17, '1', 't'), (-10.5, 14, '1', 't'), (2.5, 13, '2', 't'), (12.0, 12, '2', 't'))

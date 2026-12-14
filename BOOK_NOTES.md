@@ -1,6 +1,6 @@
 # Practical Shooting Training: what the book says (working notes)
 
-Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page photos (115 of them, pp. 77-226) are in
+Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page photos (190 of them, pp. 77-226, and Level 4 pp. 229-328 added 2026-12-14) are in
 `assets/resources/Practical Shooting Training/`. Written 2026-12-08, after reading every page on file, at the user's request: "become an
 expert in everything the book says. Use this information as much as possible, when considering design ideas and practical application
 for the utility of this app." Everything here is in our own words, with page numbers. Short phrases in quotation marks are the book's.
@@ -12,7 +12,7 @@ Other files that already hold parts of the book:
 - `src/data/practicalShootingStandards.ts`: the Level 2 and 3 standard drills and par times (pp. 79-80, 141-142).
 
 Not on file: Level 1, the general information section (including how to scale drills for dry fire), the "Training Philosophy" section
-the drills refer back to, and any Level 4 pages. Ask the user for photos before relying on those.
+the drills refer back to, and some Level 4 pages (see section 6). Ask the user for photos before relying on those.
 
 ## 1. How the book is built
 
@@ -139,3 +139,38 @@ Pages are Level 2 / Level 3. Times and setups the app uses are in `src/data/skil
   (195-196), Shooting on the Move (197-198), Track the A Zone (201-203), Go / Stop (205-207), Measurement Drill (215-216), Rhythm Drill
   (221-223: El Prez array 1 yard apart, 7 yards at most, even rhythm, training only), Special Challenges (225-226: don't shoot
   predictive in awkward positions; don't over-return the gun).
+
+## 6. Level 4 (pp. 229-328, photos saved 2026-12-14)
+
+Level 4's goal is "Achieve Competitive Excellence" (p. 229): someone already near the top who trains every day and wants to be
+consistent. Each drill repeats with a harder goal, as at Level 3. Notes below are only what is new or different from Levels 2 and 3.
+
+- **Workload** (pp. 230, 232): daily or near-daily dry fire, frequent live fire, about 50,000 rounds a year, five days a week for years.
+  Dry-fire draw about 0.7-0.8 s, reload under 1 s. Live: about 0.2 s splits with control, hold the A zone at 10 yards, confident
+  predictive pairs at 15 yards and beyond, El Prez in about 5 s.
+- **Standards tables** (pp. 231-232): the same ten drills, three targets 1 yard apart, 9 clean runs out of 10. The same red dot, major
+  and Open adjustments as Level 3. Not used in the app (no par times, user 2026-12-06). The dry-fire table's rows are printed out of line
+  in places (Strong Hand Only is slower dry than live at 7 and 10 yards), so read it with care.
+- **Marksmanship** (pp. 233-248): Group Shooting adds a head box and occasional groups out to 50 yards; Trigger Control at Speed stays
+  under 0.25 s; Practical Accuracy wants all A's at 25 yards under 3 s and adds partial targets (hard cover each side of the A zone) and
+  one-handed strings; Doubles wants A's at 7 yards at full speed and A's or close C's at 20 yards shot predictively, and adds doubles
+  while leaning, kneeling or crouching; Single-handed Shooting adds predictive shooting at 7 yards and in, and "gun on a table" starts.
+- **Transitions** (pp. 251-276): Target Transitions adds vertical changes inside arrays and the most aggressive scheme that still works
+  ("paint the A zone", then "react to colour"), with dry aiming before and between live sets; Wide Transitions (90 degrees or more:
+  "fast then slow"); Accelerator par 5 s, hit factor 10 or more, targets at 7, 15 and 25 yards; Distance Changeup par 3 s (2.75 s with a
+  dot); MXAD all A's under 2.3 s; Designated Target suggests 3 to 5 targets (developed by Hwansik Kim).
+- **Movement** (pp. 277-309): Moving Targets adds sequencing complex movers (swingers hit low); Bar Hop should "sound like" four targets
+  at 10 yards or less; Unmounted Movement positions at least 5 steps apart, out of breath after 4-5 reps; Mounted Movement 1-4 steps
+  apart, blend positions, switch to reactive shooting while off balance. **Soft Stops** (pp. 303-305) is new at Level 4: three
+  positions, the middle one shot without fully stopping; the feet stop for a moment while the body (the shoulders, on video) keeps
+  moving; shoot target-focused and reactive there. Track the A Zone (pp. 299-301) and Go / Stop (pp. 307-309) read much as at Level 3.
+- **Full Stage Training** (p. 312; Level 4's name for Mock Stage Training; pp. 310-311, its start, not on file): change the order every
+  run until you can pick an order, see it and shoot it without hesitating; alternate start positions and styles (one-handed, kneeling,
+  prone); alternate an aggressive run, your match pace and a safe run. The point is to spot the big-picture patterns.
+- **Special Drills** (pp. 313-328): Confirmation Drill (313-315), Sight Tracking (319), Measurement Drill (317-318) and Rhythm Drill
+  (323-325) are the same text as pp. 211-223. Classifier Training (p. 321): over 95% of the national high hit factor with no penalties,
+  and 100% on a cold run as a stretch goal. Special Challenges (pp. 327-328) changes one thing from p. 225: Level 4 says to optimise
+  predictive shooting for each scenario and not to be afraid to try it, where Level 3 warned against it in awkward positions.
+- **Not on file for Level 4:** pp. 236, 246, 249-250, 257-258, 264, 268, 272, 282, 286, 289-290, 293-294, 297-298, 302, 306,
+  310-311, 316, 320, 322, 326. From the pages around them, most look like progress trackers or blank pages; those whose text matters are 264 (the end of Transition Exit /
+  Entry, also missing at Level 3 as p. 170) and 310-311 (the start of Full Stage Training).
