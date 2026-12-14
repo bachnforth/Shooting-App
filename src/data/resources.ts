@@ -50,4 +50,5 @@ export const trainingResources: TrainingResource[] = [
   { id: 'zero-pistol', title: 'Red-Dot Zero Target - Pistol', publisher: 'T.REX ARMS', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Zeroing/Red Dot Zero Target PISTOL.pdf') },
   { id: 'zero-rifle', title: 'Red-Dot Zero Target - Rifle', publisher: 'T.REX ARMS', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Zeroing/Red Dot Zero Target RIFLE.pdf') },
   { id: 'zero-baer', title: 'Zero Target 2.0', publisher: 'BAER Solutions', kind: 'Target', fileType: 'PDF', asset: require('../../assets/resources/Zeroing/Zero+TGT+2.0.pdf') },
+  { id: 'stoeger-training-group', title: 'Training Group Standards', publisher: 'Ben Stoeger', kind: 'Standard', fileType: 'PNG', asset: require('../../assets/resources/Ben Stoeger/Training-Group-Standards.png'), preview: require('../../assets/ui/drill-previews/stoeger-training-group.jpg'), previewAspect: 1.654 },
 ];

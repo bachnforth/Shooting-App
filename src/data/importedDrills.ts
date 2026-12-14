@@ -794,6 +794,76 @@ COURSE RULES
     ],
   },
   {
+    // The user's card "Ben Stoeger: Training Group Standards" (2026-12-14; layout from pistoldrillqrc.wordpress.com, REV 18.3, which
+    // permits copying). Scored like the Bill Drill Run Down and the Xray Alpha CQB Assessment: points only, a par time per string.
+    // Interpretations, to check: an overtime shot is scored as a miss (-10, the card's "Overtime shots -10 pts"); "1 Yd apart" is edge
+    // to edge; on String 2 the shooter kneels for M and stands for R; String 7 loads 10 and 10.
+    id: 'imported-stoeger-training-group', name: 'Ben Stoeger Training Group Standards', category: 'Movement',
+    description: 'Sixty-eight rounds on three USPSA targets in seven strings from 25 to 7 yards, with kneeling, moving, one-handed and reload strings, each on a par time, passed at 90% of the points.',
+    courseOfFire: `Targets: three USPSA targets, 1 yard apart: L (left), M (middle) and R (right).
+
+String 1 - 25 yards:
+1. Start standing with the handgun loaded and holstered and hands at your sides.
+2. On the signal, draw and fire 2 rounds each at M, L, M, R and M, in that order.
+
+String 2 - 25 yards:
+1. Start standing with the handgun loaded and holstered and hands at your sides.
+2. On the signal, draw and fire 2 rounds at L.
+3. Kneel and fire 2 rounds at M.
+4. Stand and fire 2 rounds at R.
+
+String 3 - 25 to 15 yards:
+1. Start standing with the handgun loaded and holstered and hands at your sides.
+2. On the signal, draw and fire 2 rounds each at L and R.
+3. Move to the 15-yard line and fire 2 rounds each at M, R and L.
+
+String 4 - 15 yards:
+1. Start standing with the handgun loaded and holstered and hands at your sides.
+2. On the signal, draw and fire 2 rounds each at R, M and L, strong hand only.
+
+String 5 - 15 to 7 yards:
+1. Start standing with the handgun loaded and holstered and hands at your sides.
+2. On the signal, draw and fire 2 rounds each at R and L.
+3. Move to the 7-yard line and fire 2 rounds each at M, L and R.
+
+String 6 - 7 yards:
+1. Start standing with the handgun loaded and holstered and hands at your sides.
+2. On the signal, draw and fire 2 rounds each at L, M and R, weak hand only.
+
+String 7 - 7 yards:
+1. Start standing with the handgun loaded and holstered and hands at your sides.
+2. On the signal, draw and fire 2 rounds each at M, L, M, R and M.
+3. Perform a reload.
+4. Fire 2 rounds each at M, L, M, R and M.
+
+Scoring: FORMAT
+• Points: A\u00A0= 5, C = 3, D = 1, miss = -10
+• 68 rounds · 340 points
+• Each string has a par time; every shot fired after it scores -10 (a miss)
+
+PAR TIMES
+• String 1: 7.5 seconds
+• String 2: 7.5 seconds
+• String 3: 10 seconds
+• String 4: 6 seconds
+• String 5: 8 seconds
+• String 6: 6 seconds
+• String 7: 7.5 seconds
+
+STANDARD
+• Pass: 306 points (90%)`,
+    distanceYards: 25, rounds: 68, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'stoeger-training-group', source: 'Ben Stoeger',
+    loadout: [
+      { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
+      { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 10 }] },
+      { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 5', magazines: [{ label: 'Magazine', rounds: 10 }] },
+      { title: 'String 6', magazines: [{ label: 'Magazine', rounds: 6 }] },
+      { title: 'String 7', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 10 }] },
+    ],
+  },
+  {
     id: 'imported-t1c-cold-start', name: 'T1C Cold Start', category: 'Movement',
     description: 'A ten-round concealment standard combining precision, a reload on the move, and one-handed shots.',
     courseOfFire: `String 1:

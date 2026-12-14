@@ -347,6 +347,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
     aspectRatio: 1.186,
     note: 'A4, A5 and A6 are standard international paper sizes, all used upright (portrait). A4 is 8.3 × 11.7 inches (210 × 297 mm), close to US letter paper. A5 is 5.8 × 8.3 inches (148 × 210 mm), half an A4 sheet. A6 is 4.1 × 5.8 inches (105 × 148 mm), a quarter of an A4 sheet, about postcard size.',
   },
+  'imported-stoeger-training-group': {
+    asset: require('../../assets/ui/stoeger-training-group-setup.png'),
+    aspectRatio: 1.031,
+    note: 'L, M and R stand side by side, 1 yard apart.',
+  },
   'imported-gateway-standards': {
     asset: require('../../assets/ui/gateway-standards-setup.png'),
     aspectRatio: 1.031,

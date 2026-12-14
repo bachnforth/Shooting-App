@@ -137,6 +137,7 @@ const interactiveTrexAssessments = [
   'imported-msp-black-belt',
   'imported-xa-bill-drill-run-down',
   'imported-velox-pistol-standards',
+  'imported-stoeger-training-group',
   'imported-trex-50-pistol',
   'imported-trex-50-carbine',
   'imported-trex-carry-pistol',
