@@ -1,17 +1,31 @@
-# QC handover: everything still open (2026-12-12, live copy v452, 111 approved; Sight Tracking, Group Shooting and Single-handed Shooting approved 2026-12-12)
+# QC handover: everything still open (2026-12-14, live copy v512, 111 approved; 17 Skills and 6 new standards in review)
 
-## Paste this into the new chat
+## Paste this into the new chat (updated 2026-12-14)
 
-> Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App, branch
-> `claude/chuting-depot-qc-approval-vohqm4` (fetch it; `main` matches it at v452). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at
-> "Where we stopped"), then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 452). **Next is the app-wide review: follow
-> `REVIEW_HANDOVER.md` (it has its own paste-in text).** After it, the next Skills entry is Sight Tracking: quote the book's wording
-> beside every line of it and ask whether it is approved.
+> Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything,
+> live copy v512). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Order for this chat"), then load the chuting-depot-qc skill.
+> Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals. Live review copy:
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 512). Work the open Skills first, one at a time, starting with the
+> Confirmation Drill; then the six new standards drafts.
+
+## Order for this chat (user, 2026-12-14: "I want to start with the open skills, and then proceed with the new standards")
+
+1. **Open Skills**, in the order of the Skill builders list in `QC_TRACKER.md` (every `[~]` there). Start with the **Confirmation
+   Drill**: its 2026-12-13 changes (no mistakes to log, the "What to watch for" card, "Your results" comparing the confirmation
+   levels; tracker log 2026-12-13) are in `main` and the phone app, but its approval was never asked. Then Wide Transitions, Spot to
+   Spot Transitions, Bar Hop, Target Transitions, Designated Target, Rhythm Drill, Special Challenges, Unmounted Movement, Mounted
+   Movement, Hitting the Spot, Shooting on the Move, Go / Stop, and the earlier drafts Moving Targets, Movement, Mock Stage Training
+   and Measurement Drill. For each: quote the book's wording (pages in `BOOK_NOTES.md` / `SKILL_BUILDER_COACHING.md`) beside every
+   line of the page, then ask the one question "Is <name> approved as it is now?".
+2. **The six standards drafts** (next section), one at a time, the same way: show the page and the source sheet side by side, list the
+   interpretations the user confirmed (tracker log 2026-12-13 and 2026-12-14), and ask "Is <name> approved as it is now?".
+
+Mark `[x]` only on the user's "<name> approved", log it with the running count, and keep `HANDOVER.md`'s approved count and list in sync.
+Publishing (live copy plus `main`, which updates the phone app) follows the house rules: fetch `main` first, other sessions push to it.
 
 ## Six standards drafts waiting for approval (added 2026-12-14)
 
-Built and published in the session on branch `claude/clever-dijkstra-49n9x2` (live copy v510 and the phone app; the source logos followed in v511).
+Built and published in the session on branch `claude/clever-dijkstra-49n9x2` (live copy v510 and the phone app; the source logos followed in v511 and v512).
 The user will work their approvals here. Each is `[~]` under "Other standards" in `QC_TRACKER.md`; the build notes and every
 confirmed interpretation are in the tracker's 2026-12-13 and 2026-12-14 log lines. Mark `[x]` only on "<name> approved".
 
