@@ -9,6 +9,19 @@
 > `REVIEW_HANDOVER.md` (it has its own paste-in text).** After it, the next Skills entry is Sight Tracking: quote the book's wording
 > beside every line of it and ask whether it is approved.
 
+## Six standards drafts waiting for approval (added 2026-12-14)
+
+Built and published in the session on branch `claude/clever-dijkstra-49n9x2` (live copy v510 and the phone app; `main` at f6b4807).
+The user will work their approvals here. Each is `[~]` under "Other standards" in `QC_TRACKER.md`; the build notes and every
+confirmed interpretation are in the tracker's 2026-12-13 and 2026-12-14 log lines. Mark `[x]` only on "<name> approved".
+
+- Gateway Performance Standards (Gateway Defense)
+- Billy Drill Standards (SpecTrain)
+- Modern Samurai Black Belt Standards (Modern Samurai Project)
+- Bill Drill Run Down (Xray Alpha)
+- Velox Pistol Standards (Velox Training Group)
+- PSTG K Standards (Practical Shooting Training Group, Ben Stoeger)
+
 ## Where we stopped (2026-12-12, live copy v452)
 
 - **Last item: Trigger Control at Speed (Skills), approved 2026-12-10.** Since 2026-12-08: its drawing removed (one target); the Distance drop-down and hit
