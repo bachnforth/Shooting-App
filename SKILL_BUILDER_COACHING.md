@@ -70,41 +70,43 @@ Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page 
 Each drill's pages hold Purpose/Goal, setup, Instructions, Cues, Corrections, Evolution and Tips; coaching summaries are added here
 as each skill builder is built.
 
-The book is in levels. Pages 77-133 are Level 2 ("make B class"); pages 139-210 are Level 3 ("Get to Master/Grand Master"); pages 211 on are "Special Drills". Some
+The book is in levels. Pages 77-133 are Level 2 ("make B class"); pages 139-210 are Level 3 ("Get to Master/Grand Master"); pages 211-226 are its "Special Drills"; pages 229-312 are Level 4 ("Achieve Competitive Excellence") and pages 313-328 its Special Drills. Some
 drills appear in both levels with the same instructions and a harder goal.
 
 | Drill | Photos | In the app? |
 |---|---|---|
-| Group Shooting | Level 2: `group-shooting-p081`, `-p082`, `-p083`; Level 3: `-p143`, `-p144` | Yes (in review) |
-| Trigger Control at Speed | Level 2: `trigger-control-at-speed-p085`, `-p086`; Level 3: `-p147`, `-p148` | Yes (in review) |
-| Practical Accuracy | Level 2: `practical-accuracy-p087`, `-p088`, `-p089`; Level 3: `-p149`, `-p150`, `-p151`, `-p152` (p149 and p150: page numbers covered, read from their place between p148 and p151) | Yes (in review) |
-| Doubles | Level 2: `doubles-p091`, `-p092`, `-p093`; Level 3: `-p153`, `-p154`, `-p155` | Yes (in review) |
-| Single-handed Shooting | Level 2: `single-handed-shooting-p095`, `-p096`; Level 3: `-p157`, `-p158` (p158: page number not visible) | Yes (in review) |
-| Target Transitions | Level 2: `target-transitions-p097`, `-p098`, `-p099`; Level 3: `-p159` to `-p164` (p161, p162, p164: page numbers covered, read from their order) | Yes (draft, in review) |
-| Spot to Spot Transitions | Level 2: `spot-to-spot-transitions-p101`, `-p102`; Level 3: `-p167`, `-p168` | Yes (in review) |
-| Transition Exit / Entry | Level 2: `transition-exit-entry-p103`, `-p104`; Level 3: `-p169` (p170 not on file) | Yes (approved) |
-| Accelerator | Level 2: `accelerator-p105`, `-p106`; Level 3: `-p171`, `-p172`, `-p173` | Yes (approved) |
-| Distance Changeup | Level 2: `distance-changeup-p109`, `-p110`; Level 3: `-p175`, `-p176`, `-p177` | Yes (approved) |
-| MXAD (Matt Xray Alpha Drill) | Level 2: `mxad-p113`, `-p114`; Level 3: `-p179`, `-p180` | Yes (approved) |
-| Wide Transitions | Level 3: `wide-transitions-p165`, `-p166` (p166: page number not printed) | Yes (in review) |
-| Moving Targets | Level 2: `moving-targets-p115`, `-p116`; Level 3: `-p183`, `-p184` | Yes (in review) |
+| Group Shooting | Level 2: `group-shooting-p081`, `-p082`, `-p083`; Level 3: `-p143`, `-p144`; Level 4: `-p233`, `-p234`, `-p235` | Yes (in review) |
+| Trigger Control at Speed | Level 2: `trigger-control-at-speed-p085`, `-p086`; Level 3: `-p147`, `-p148`; Level 4: `-p237`, `-p238` | Yes (in review) |
+| Practical Accuracy | Level 2: `practical-accuracy-p087`, `-p088`, `-p089`; Level 3: `-p149`, `-p150`, `-p151`, `-p152` (p149 and p150: page numbers covered, read from their place between p148 and p151); Level 4: `-p239` to `-p242` | Yes (in review) |
+| Doubles | Level 2: `doubles-p091`, `-p092`, `-p093`; Level 3: `-p153`, `-p154`, `-p155`; Level 4: `-p243`, `-p244`, `-p245` | Yes (in review) |
+| Single-handed Shooting | Level 2: `single-handed-shooting-p095`, `-p096`; Level 3: `-p157`, `-p158` (p158: page number not visible); Level 4: `-p247`, `-p248` | Yes (in review) |
+| Target Transitions | Level 2: `target-transitions-p097`, `-p098`, `-p099`; Level 3: `-p159` to `-p164` (p161, p162, p164: page numbers covered, read from their order); Level 4: `-p251` to `-p256` | Yes (draft, in review) |
+| Spot to Spot Transitions | Level 2: `spot-to-spot-transitions-p101`, `-p102`; Level 3: `-p167`, `-p168`; Level 4: `-p261`, `-p262` | Yes (in review) |
+| Transition Exit / Entry | Level 2: `transition-exit-entry-p103`, `-p104`; Level 3: `-p169` (p170 not on file); Level 4: `-p263` (p264 not on file) | Yes (approved) |
+| Accelerator | Level 2: `accelerator-p105`, `-p106`; Level 3: `-p171`, `-p172`, `-p173`; Level 4: `-p265`, `-p266`, `-p267` | Yes (approved) |
+| Distance Changeup | Level 2: `distance-changeup-p109`, `-p110`; Level 3: `-p175`, `-p176`, `-p177`; Level 4: `-p269`, `-p270`, `-p271` | Yes (approved) |
+| MXAD (Matt Xray Alpha Drill) | Level 2: `mxad-p113`, `-p114`; Level 3: `-p179`, `-p180`; Level 4: `-p273`, `-p274` | Yes (approved) |
+| Wide Transitions | Level 3: `wide-transitions-p165`, `-p166` (p166: page number not printed); Level 4: `-p259`, `-p260` | Yes (in review) |
+| Moving Targets | Level 2: `moving-targets-p115`, `-p116`; Level 3: `-p183`, `-p184`; Level 4: `-p277`, `-p278` | Yes (in review) |
 | Movement | `movement-p117`, `-p118`, `-p119` | Yes (draft, in review) |
-| Mock Stage Training | Level 2: `mock-stage-training-p121`, `-p122`; Level 3: `-p209`, `-p210` (p210: page number covered, read from its order) | Yes (in review) |
-| Confirmation Drill | Level 2: `confirmation-drill-p125`, `-p126`, `-p127`; Special Drills: `-p211`, `-p212`, `-p213` (same text) | Yes (in review) |
-| Sight Tracking | Level 2: `sight-tracking-p131`; Special Drills: `-p217` (same text) | Yes (in review) |
-| Classifier Training | Level 2: `classifier-training-p133`; Level 3: `classifier-training-level-3` (page number covered) | Goal line on the classifier Classification card |
+| Mock Stage Training | Level 2: `mock-stage-training-p121`, `-p122`; Level 3: `-p209`, `-p210` (p210: page number covered, read from its order); Level 4 (called Full Stage Training there): `full-stage-training-p312` (pp. 310-311, its start, not on file) | Yes (in review) |
+| Confirmation Drill | Level 2: `confirmation-drill-p125`, `-p126`, `-p127`; Special Drills: `-p211`, `-p212`, `-p213` (same text); Level 4 Special Drills: `-p313`, `-p314`, `-p315` (the same text again) | Yes (in review) |
+| Sight Tracking | Level 2: `sight-tracking-p131`; Special Drills: `-p217` (same text); Level 4 Special Drills: `-p319` (same text) | Yes (in review) |
+| Classifier Training | Level 2: `classifier-training-p133`; Level 3: `classifier-training-level-3` (page number covered); Level 4: `classifier-training-p321` | Goal line on the classifier Classification card |
 | Level 2 introduction and standards | `level-2-goal-p077`, `level-2-training-standards-p078`, `level-2-livefire-standards-p079` (live-fire par-time table), `level-2-dryfire-standards-p080` (dry-fire par-time table) | Yes: the ten standard drills in Drills (in review) |
 | Level 3 introduction and standards | `level-3-goal-p139`, `level-3-training-standards-p140`, `level-3-livefire-standards-p141` (live-fire par-time table), `level-3-dryfire-standards-p142` (dry-fire par-time table) | Yes: the ten standard drills in Drills (in review) |
-| Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible); Special Drills: `-p215`, `-p216` | Yes (in review) |
-| Rhythm Drill | Special Drills: `rhythm-drill-p221`, `-p222`, `-p223` | Yes (draft, in review) |
-| Special Challenges | Special Drills: `special-challenges-p225`, `-p226` | Yes (draft, in review) |
-| Bar Hop | `bar-hop-p185`, `-p186` (Level 3; the user sent them again on 2026-12-06, the earlier photos are kept) | Yes (in review) |
-| Designated Target | Level 3: `designated-target-p181`, `-p182` | Yes (draft, in review) |
-| Unmounted Movement | Level 3: `unmounted-movement-p189`, `-p190`, `-p191` (p190: page number covered, read from its order) | Yes (in review) |
-| Mounted Movement | Level 3: `mounted-movement-p193`, `-p194` | Yes (in review) |
-| Hitting the Spot | Level 3: `hitting-the-spot-p195`, `-p196` | Yes (in review) |
-| Shooting on the Move | Level 3: `shooting-on-the-move-p197`, `-p198` | Yes (in review) |
-| Go / Stop | Level 3: `go-stop-p205`, `-p206`, `-p207` | Yes (in review) |
-| Track the A Zone | `track-the-a-zone-p201`, `-p202`, `-p203` (Level 3; pp. 201-202 sent again on 2026-12-06, the earlier photos are kept) | Yes (approved) |
+| Level 4 introduction and standards | `level-4-goal-p229`, `level-4-training-standards-p230`, `level-4-livefire-standards-p231` (live-fire par-time table), `level-4-dryfire-standards-p232` (dry-fire par-time table) | The ten standard drills are in Drills (no par times, user 2026-12-06) |
+| Measurement Drill | `measurement-drill-page1`, `-page2` (page numbers not visible); Special Drills: `-p215`, `-p216`; Level 4 Special Drills: `-p317`, `-p318` | Yes (in review) |
+| Rhythm Drill | Special Drills: `rhythm-drill-p221`, `-p222`, `-p223`; Level 4 Special Drills: `-p323`, `-p324`, `-p325` | Yes (draft, in review) |
+| Special Challenges | Special Drills: `special-challenges-p225`, `-p226`; Level 4 Special Drills: `-p327`, `-p328` | Yes (draft, in review) |
+| Bar Hop | `bar-hop-p185`, `-p186` (Level 3; the user sent them again on 2026-12-06, the earlier photos are kept); Level 4: `-p279`, `-p280`, `-p281` | Yes (in review) |
+| Designated Target | Level 3: `designated-target-p181`, `-p182`; Level 4: `-p275`, `-p276` | Yes (draft, in review) |
+| Unmounted Movement | Level 3: `unmounted-movement-p189`, `-p190`, `-p191` (p190: page number covered, read from its order); Level 4: `-p283`, `-p284`, `-p285` | Yes (in review) |
+| Mounted Movement | Level 3: `mounted-movement-p193`, `-p194`; Level 4: `-p287`, `-p288` | Yes (in review) |
+| Hitting the Spot | Level 3: `hitting-the-spot-p195`, `-p196`; Level 4: `-p291`, `-p292` | Yes (in review) |
+| Shooting on the Move | Level 3: `shooting-on-the-move-p197`, `-p198`; Level 4: `-p295`, `-p296` | Yes (in review) |
+| Go / Stop | Level 3: `go-stop-p205`, `-p206`, `-p207`; Level 4: `-p307`, `-p308`, `-p309` | Yes (in review) |
+| Soft Stops | Level 4: `soft-stops-p303`, `-p304`, `-p305` | No (a new drill; first seen at Level 4) |
+| Track the A Zone | `track-the-a-zone-p201`, `-p202`, `-p203` (Level 3; pp. 201-202 sent again on 2026-12-06, the earlier photos are kept); Level 4: `-p299`, `-p300`, `-p301` | Yes (approved) |
 
 Every drill in the app now has its book pages on file.
