@@ -9,7 +9,7 @@ import { countTapZones, Tap, zoneWithNoShoot } from '../data/uspsaTarget';
 import { loadClassifierHhf, loadSkillDrafts, saveClassifierHhf, saveSkillDrafts, today } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
-import { readHits, ResultStat, SessionResultCard, TAP_HOLD_HINT, TAP_W_REP, TargetPhotoField, TargetTapPad, WorkOnCard, WorkOnItem } from './HitPatterns';
+import { readHits, ResultStat, SessionResultCard, TAP_W_REP, TargetPhotoField, TargetTapPad, WorkOnCard, WorkOnItem } from './HitPatterns';
 import { Card, confirmThen, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
@@ -123,6 +123,13 @@ const EACH_REP = 'After each rep';
 const AT_END = 'Once, at the end';
 const NO_TAPS = "Don't tap";
 const TAP_MODES = [EACH_REP, AT_END, NO_TAPS];
+// a few words under each Tap hits choice, saying what it gives and what it costs (first-time user review item 10: "Three options with
+// no hint of cost ... A few words under each"); the chosen one's words also show under the closed box
+const TAP_NOTES: Record<string, string> = {
+  [EACH_REP]: "Tap the hits after every rep, so each rep shows its own hits. Adds a step to every rep.",
+  [AT_END]: 'Shoot every rep on one target, then tap all the hits after the last rep. Quicker between reps, but hits are not matched to reps.',
+  [NO_TAPS]: 'Log only your call on each rep. Quickest, but no hit patterns from this session.',
+};
 const TIMES = ['Off', 'On'];
 type Draft = { result?: 'clean' | 'not'; picked: string[]; time: string; taps: Tap[][]; note: string };
 const emptyDraft: Draft = { picked: [], time: '', taps: [], note: '' };
@@ -300,8 +307,8 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           {goal || timeGoal ? <Text style={styles.muted}>Goal at {distance}: {[goal?.words, timeGoal].filter(Boolean).join(', with ')}.</Text> : null}
           {tapTargets.length ? (
             <>
-              <Dropdown label="Tap hits" value={tapMode} options={TAP_MODES} onChange={setTapMode} />
-              <Text style={styles.muted}>{tapMode === EACH_REP ? 'Tap where each rep hit, then make your call.' : tapMode === AT_END ? 'Shoot every rep on one target, then tap all the hits at the end.' : 'Log only your call on each rep.'}{goal && tapMode === NO_TAPS ? ' The goal needs your hits tapped.' : ''}</Text>
+              <Dropdown label="Tap hits" value={tapMode} options={TAP_MODES} notes={TAP_NOTES} onChange={setTapMode} />
+              <Text style={styles.muted}>{TAP_NOTES[tapMode]}{goal && tapMode === NO_TAPS ? ' The goal needs your hits tapped.' : ''}</Text>
             </>
           ) : null}
           {timedLabel ? <Dropdown label="Times" value={times} options={TIMES} onChange={setTimes} /> : null}
@@ -316,11 +323,11 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     return (
       <SheetPage eyebrow={eyebrow} title="Tap your hits" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage('rep') }, { label: 'See results', onPress: () => setStage('results') })}>
         <Card style={styles.card}>
-          <Text style={styles.muted}>Tap every hit of the session ({plural(reps.length)}). Outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''} {TAP_HOLD_HINT}</Text>
+          <Text style={styles.muted}>Tap every hit of the session ({plural(reps.length)}). Outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''}</Text>
           {tapTargets.map((target, index) => (
             <View key={target.name ?? index} style={styles.group}>
               {tapTargets.length > 1 ? <Text style={styles.heading}>{targetName(index)}</Text> : null}
-              <TargetTapPad noShoot={target.noShoot} prompt={null} rounds={target.rounds * reps.length} taps={endTaps[index] ?? []} onChange={(next) => setEndTaps((current) => {
+              <TargetTapPad noShoot={target.noShoot} prompt={null} tip={index === 0} rounds={target.rounds * reps.length} taps={endTaps[index] ?? []} onChange={(next) => setEndTaps((current) => {
                 const copy = tapTargets.map((_, i) => current[i] ?? []); copy[index] = next; return copy;
               })} />
             </View>
@@ -456,7 +463,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           {tapEach && target ? (
             <>
               {stepTitle(rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, hitsDone)}
-              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ' A tap on the white no-shoot is an NS.' : ''} {TAP_HOLD_HINT}</Text> : null}
+              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ' A tap on the white no-shoot is an NS.' : ''}</Text> : null}
               {tapTargets.length > 1 ? <Dropdown compact label="Target" value={targetName(targetIndex)} options={tapTargets.map((_, index) => targetName(index))} onChange={(name) => setTargetIndex(Math.max(0, tapTargets.findIndex((_, index) => targetName(index) === name)))} /> : null}
               <TargetTapPad key={targetIndex} noShoot={target.noShoot} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
             </>

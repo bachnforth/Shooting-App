@@ -18,7 +18,9 @@ export type ClassifierHhfStore = { division?: string; hhf: Record<string, string
   skillSetup?: Record<string, { distance?: string; tapHits?: string; times?: string; part?: string }>;
   // each entry's last saved run set-up (Distance, Standard, Holster, Reloads, Tier, How do you want to score?), offered again on the next
   // run, as the Skills keep theirs (app review I3)
-  entrySetup?: Record<string, Record<string, string | number>> };
+  entrySetup?: Record<string, Record<string, string | number>>;
+  // one-time tips already closed with "Got it" (first-time user review item 10), so each shows once
+  tipsSeen?: string[] };
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
   try {

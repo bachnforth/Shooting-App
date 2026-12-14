@@ -156,7 +156,9 @@ export function selectAllOnWeb(event: { target: unknown }) {
 // The app's one control for choosing one option from a list (user, 2026-12-08: "let's have a standard for selecting options ... the
 // drop downs maintain a cleaner look"): the chosen option in a box with a chevron; tapping it lists the options under it. Sized like
 // Field; `compact` is the scorecards' smaller size (their WorksheetField boxes). Pills are only tags (labels on a page), never choices.
-export function Dropdown({ label, value, options, onChange, compact = false, style }: { label: string; value: string; options: readonly string[]; onChange: (option: string) => void; compact?: boolean; style?: StyleProp<ViewStyle> }) {
+// notes: a few words shown under an option in the open list, where the choice has a cost to weigh (first-time user review item 10:
+// the Skills' Tap hits). The page shows the chosen option's note under the closed box, so the words are written once.
+export function Dropdown({ label, value, options, onChange, compact = false, style, notes }: { label: string; value: string; options: readonly string[]; onChange: (option: string) => void; compact?: boolean; style?: StyleProp<ViewStyle>; notes?: Partial<Record<string, string>> }) {
   const [open, setOpen] = useState(false);
   const fixed = options.length < 2;
   return (
@@ -171,6 +173,7 @@ export function Dropdown({ label, value, options, onChange, compact = false, sty
           {options.map((option) => (
             <Pressable accessibilityRole="button" key={option} onPress={() => { onChange(option); setOpen(false); }} style={({ pressed }) => [styles.dropdownOption, pressed && styles.dropdownPressed]}>
               <Text style={[styles.dropdownOptionText, option === value && styles.dropdownChosen]}>{option}</Text>
+              {notes?.[option] ? <Text style={styles.dropdownOptionNote}>{notes[option]}</Text> : null}
             </Pressable>
           ))}
         </View>
@@ -289,6 +292,7 @@ const styles = StyleSheet.create({
   dropdownPressed: { backgroundColor: colors.accentSoft },
   dropdownOptionText: { color: colors.text, fontSize: 15 },
   dropdownChosen: { color: colors.accent },
+  dropdownOptionNote: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 4 },
   // the scorecards' size (FiftyRoundWorksheet's WorksheetField)
   dropdownCompact: { gap: 4 },
   compactLabel: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
