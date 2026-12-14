@@ -148,7 +148,7 @@ const veloxPistolConfig: AssessmentConfig = {
     { stage: 2, rounds: 6, label: '20 to 10 yd · 4 body · Reload · 2 head' },
     { stage: 3, rounds: 6, label: '10 yd · Head · Reload · Strong-hand head · Weak-hand body' },
   ],
-  holsterPassHitFactors: [{ label: 'OWB (outside the waistband)', hitFactor: 5.0 }, { label: 'IWB (inside the waistband)', hitFactor: 4.5 }],
+  holsterPassHitFactors: [{ label: 'OWB (outside the waistband)', hitFactor: 5.0 }, { label: 'IWB (inside the waistband, concealed)', hitFactor: 4.5 }],
 };
 const apStandardsConfig: AssessmentConfig = { title: 'AP Standards', firearmPlaceholder: 'e.g. Glock 17', stages: apStandardsStages, totalRounds: 24, maxPoints: 120, passHitFactor: 6, missIsAutomaticFailure: true };
 const classifier0309Config: AssessmentConfig = { title: 'On the Move', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }], totalRounds: 16, maxPoints: 80, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
