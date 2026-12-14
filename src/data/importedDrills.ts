@@ -750,8 +750,8 @@ STANDARD
     // (research/sources/velox-pistol-standards-summary-screenshot.jpg) and the user's notes: passing hit factor OWB 5.0, IWB 4.5;
     // Virginia count; moving from the 20-yard line is not required; a head shot below the shoulder line counts as a miss. Built like
     // AP Standards. The user confirmed 2026-12-14: every string starts from the holster, and IWB means concealed (why its standard is lower).
-    // Not from the source, to check: one USPSA target, String 2's first 4 rounds to the body, one hit
-    // factor over all three strings, a miss at -10, and the magazine loads.
+    // The user also confirmed one USPSA target, String 2's first 4 rounds to the body, one hit factor over all three strings, a miss at
+    // -10 and the magazine loads, and added that reloads need not be from slide lock.
     id: 'imported-velox-pistol-standards', name: 'Velox Pistol Standards', category: 'Reload',
     description: 'Three 6-round hit-factor strings on one USPSA target: a 25-yard Bill drill, body and head shots between 20 and 10 yards around a reload, and head and one-handed shots at 10 yards with a reload. Passing hit factor depends on the holster.',
     courseOfFire: `Target: one USPSA target.
@@ -782,7 +782,10 @@ Scoring: FORMAT
 
 STANDARD
 • Pass with an OWB (outside-the-waistband) holster: 5.0 hit factor or higher
-• Pass with a concealed IWB (inside-the-waistband) holster: 4.5 hit factor or higher`,
+• Pass with a concealed IWB (inside-the-waistband) holster: 4.5 hit factor or higher
+
+COURSE RULES
+• Reloads do not need to be from slide lock`,
     distanceYards: 25, rounds: 18, scoring: 'Hit Factor', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', source: 'Velox Training Group',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 6 }] },
