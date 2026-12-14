@@ -9,7 +9,9 @@
 //  2. Adds the iPhone home-screen tags, the app icon and a web app manifest.
 //  3. Adds a service worker: a small script the phone keeps that stores the app's
 //     files, so it opens with no signal (at the range, for example).
-//  4. Adds plain dark launch pictures for iPhones, then the loading screen (pwa/loading-screen.mjs, the target; LOADING_DESIGN=magazine picks pwa/loading-magazine.mjs), shown
+//  4. Makes the app open on its newest version: a small file, version.json, names the build, and the page checks it when the app
+//     opens and whenever it comes back to the front; if a newer build is out, it says "Updating" and reloads.
+//  5. Adds plain dark launch pictures for iPhones, then the loading screen (pwa/loading-screen.mjs, the target; LOADING_DESIGN=magazine picks pwa/loading-magazine.mjs), shown
 //     while the app's code loads.
 import { readFileSync, writeFileSync, readdirSync, statSync, copyFileSync, cpSync, mkdirSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
@@ -164,6 +166,43 @@ const FIT_SCREEN = `(function () {
   setInterval(fit, 1000);
 })();`;
 
+// Newest version on open (first-time user review; user, 2026-12-14: "Newest version"). An iPhone home-screen app is rarely started
+// fresh: it comes back to the front as it was left, so a published update used to show only after closing the app and opening it
+// again, and even then the phone could reuse its stored copy of the page for up to 10 minutes (the site lets it keep one that long).
+// Now the page knows its own build (the same fingerprint as the service worker's) and asks the site for version.json, past every
+// stored copy, when it opens and each time the app comes back to the front. When the site has a newer build, a dark screen in the
+// loading screen's look says "Updating" and the page reloads; the loading screen then plays as on any open. Unsaved scorecards and
+// Skills reps are kept on the phone, so they come back after the reload. With no signal it does nothing. It tries once for each
+// new build, so a site still handing out the old page can never make it reload over and over.
+const UPDATE_CHECK = (build) => `(function () {
+  var BUILD = '${build}', TRIED = 'cd-update-tried', busy = false;
+  function updating() {
+    var s = document.createElement('div');
+    s.id = 'cd-updating';
+    s.setAttribute('role', 'status');
+    s.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:${BG};display:flex;align-items:center;justify-content:center';
+    s.innerHTML = '<p style="margin:0;color:#E5A94E;font:900 12px/1 -apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,sans-serif;letter-spacing:1.7px;text-transform:uppercase">Updating Chuting Depot</p>';
+    (document.body || document.documentElement).appendChild(s);
+  }
+  function check() {
+    if (busy || navigator.onLine === false) return;
+    busy = true;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) {
+        busy = false;
+        if (!v || typeof v.version !== 'string' || v.version === BUILD) return;
+        try { if (sessionStorage.getItem(TRIED) === v.version) return; sessionStorage.setItem(TRIED, v.version); } catch (e) { return; }
+        updating();
+        setTimeout(function () { location.reload(); }, 600);
+      })
+      .catch(function () { busy = false; });
+  }
+  check();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+})();`;
+
 let html = readFileSync(join(out, 'index.html'), 'utf8');
 html = html
   .replaceAll('src="/_expo/', 'src="_expo/')
@@ -180,24 +219,27 @@ html = html
 ${launchLinks}
     <style>html,body{background:${BG}}html.fit-screen{height:var(--screen-h)!important}html.fit-screen [aria-modal="true"]{bottom:auto!important;height:var(--screen-h)!important}</style>
     <script>${FIT_SCREEN}</script>
+    <script>__CD_UPDATE_CHECK__</script>
   </head>`,
   )
   .replace('<body>', `<body>\n${process.env.LOADING_DESIGN === 'magazine' ? LOADING_SCREEN_MAGAZINE : LOADING_SCREEN}`)
   .replace(
     '</body>',
-    `<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js'); }); }</script>
+    `<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').then(function (reg) { document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); }); }); }); }</script>
 </body>`,
   );
-writeFileSync(join(out, 'index.html'), html);
 
 // 3. Service worker. Everything except the big PDF/document library is stored on install
 // (about 20 MB); library files are stored the first time each one is opened.
 const toUrl = (f) => encodeURI(relative(out, f).split(sep).join('/'));
 const files = walk(out)
   .map(toUrl)
-  .filter((u) => !u.startsWith('assets/assets/resources/') && u !== 'metadata.json');
+  .filter((u) => !u.startsWith('assets/assets/resources/') && u !== 'metadata.json' && u !== 'version.json');
 const core = ['./', ...files.filter((u) => u !== 'index.html')];
-const version = createHash('sha256').update(core.join('\n')).update(bundles.map((b) => readFileSync(b)).join('')).digest('hex').slice(0, 12);
+// The build's fingerprint covers the page too, so a change made only here (the loading screen, for example) also counts as a new version.
+const version = createHash('sha256').update(core.join('\n')).update(html).update(bundles.map((b) => readFileSync(b)).join('')).digest('hex').slice(0, 12);
+writeFileSync(join(out, 'index.html'), html.replace('__CD_UPDATE_CHECK__', UPDATE_CHECK(version)));
+writeFileSync(join(out, 'version.json'), JSON.stringify({ version }) + '\n');
 
 writeFileSync(
   join(out, 'sw.js'),
@@ -214,6 +256,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CORE && k !== LIBRARY).map((k) => caches.delete(k))))
+      // The service worker before this one stored version.json like any other file; drop those copies.
+      .then(() => caches.open(LIBRARY))
+      .then((c) => c.keys().then((reqs) => Promise.all(reqs.filter((r) => new URL(r.url).pathname.endsWith('/version.json')).map((r) => c.delete(r)))))
       .then(() => self.clients.claim()),
   );
 });
@@ -222,9 +267,13 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  // The page itself: try the network first so updates arrive, fall back to the stored copy offline.
+  // The newest build's name (version.json): always from the site, never stored, so the page can tell when an update is out.
+  if (new URL(req.url).pathname.endsWith('/version.json')) return;
+
+  // The page itself: from the site first, past the phone's own stored copy (it may keep one for up to 10 minutes), so updates
+  // arrive at once; the stored copy offline.
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(() => caches.match('./', { cacheName: CORE })));
+    event.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => caches.match('./', { cacheName: CORE })));
     return;
   }
 
