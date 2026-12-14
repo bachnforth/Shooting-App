@@ -269,7 +269,9 @@ String 2 - Return:
     // Step 3's last sentence (user, 2026-12-14: "articulate that the bar hop should be one fluid movement"): from p. 185 ("blend" the
     // two shooting positions; shoot continuously, not shoot-move-shoot) and p. 186 (gun up and ready; feet on the correct side of the stick)
     id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
-    description: 'Disconnect the shooting from your lower body and movement.',
+    // second sentence (user, 2026-12-14: "add a blurb that encourages practicing bar hop in depth in addition to lateral movement"), in
+    // line with the Evolution, p. 186 ("varying ... direction of movement"); placed in the description like the distance blurbs
+    description: 'Disconnect the shooting from your lower body and movement. Practice moving in depth as well as laterally: lay the stick pointing downrange to step side to side, and across the range to step toward or away from the targets.',
     courseOfFire: `String 1:
 1. Start in a proper shooting stance on one side of the stick.
 2. On the signal, fire 2 rounds at each target.
