@@ -136,20 +136,18 @@ const billDrillRunDownConfig: AssessmentConfig = {
   pointValues: { a: 5, c: 3, d: 1, m: 0 }, pointsOnly: { passPoints: 72, goodPoints: 81 },
   stages: [{ stage: 1, rounds: 18, label: '25, 10 and 5 yd · 6 rounds each', par: 15 }],
 };
-// Ben Stoeger Training Group Standards (2026-12-14): copied from the Bill Drill Run Down and the CQB (points only, a par time per string;
-// the user asked to follow the USPSA rulebook for overtime shots: an OT box, -10 each as the card says), a miss at -10 and a pass at
-// 306 of 340 points
-const stoegerTrainingGroupConfig: AssessmentConfig = {
-  title: 'Ben Stoeger Training Group Standards', firearmPlaceholder: 'e.g. Glock 34', totalRounds: 68, maxPoints: 340,
-  pointValues: { a: 5, c: 3, d: 1, m: -10 }, pointsOnly: { passPoints: 306 }, proceduralPenalty: 10, overtimeBox: true,
+// PSTG K Standards (2026-12-14): the shortened Ben Stoeger Training Group Standards, copied from the Bill Drill Run Down and the CQB
+// (points only, a par time per string; overtime shots per the USPSA rulebook: an OT box, -10 each as the full card says), a miss at -10
+// and a pass at 180 of 200 points (90%, as the full version, to confirm)
+const pstgKStandardsConfig: AssessmentConfig = {
+  title: 'PSTG K Standards', firearmPlaceholder: 'e.g. Glock 34', totalRounds: 40, maxPoints: 200,
+  pointValues: { a: 5, c: 3, d: 1, m: -10 }, pointsOnly: { passPoints: 180 }, proceduralPenalty: 10, overtimeBox: true,
   stages: [
-    { stage: 1, rounds: 10, label: '25 yd · M L M R M', par: 7.5 },
-    { stage: 2, rounds: 6, label: '25 yd · L · Kneel M · Stand R', par: 7.5 },
-    { stage: 3, rounds: 10, label: '25 to 15 yd · L R · Move · M R L', par: 10 },
-    { stage: 4, rounds: 6, label: '15 yd · Strong hand only · R M L', par: 6 },
-    { stage: 5, rounds: 10, label: '15 to 7 yd · R L · Move · M L R', par: 8 },
-    { stage: 6, rounds: 6, label: '7 yd · Support hand only · L M R', par: 6 },
-    { stage: 7, rounds: 20, label: '7 yd · M L M R M · Slide-lock reload · M L M R M', par: 7.5 },
+    { stage: 1, rounds: 10, label: '15 yd · M L M R M', par: 6 },
+    { stage: 2, rounds: 6, label: '15 yd · Strong hand only · 2 each', par: 6 },
+    { stage: 3, rounds: 6, label: '15 to 7 yd · M · Run · L R', par: 6 },
+    { stage: 4, rounds: 6, label: '7 yd · Weak hand only · 2 each', par: 6 },
+    { stage: 5, rounds: 12, label: '7 yd · 2 each · Reload · 2 each', par: 6 },
   ],
 };
 const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
@@ -267,7 +265,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'skill-track-a-zone') return skillTrackAZoneConfig;
   if (drill?.id === 'imported-xa-cqb') return xrayCqbConfig;
   if (drill?.id === 'imported-xa-bill-drill-run-down') return billDrillRunDownConfig;
-  if (drill?.id === 'imported-stoeger-training-group') return stoegerTrainingGroupConfig;
+  if (drill?.id === 'imported-pstg-k-standards') return pstgKStandardsConfig;
   if (drill?.id === 'uspsa-classifier-03-09') return classifier0309Config;
   if (drill?.id === 'uspsa-classifier-13-04') return classifier1304Config;
   if (drill?.id === 'uspsa-classifier-03-03') return classifier0303Config;

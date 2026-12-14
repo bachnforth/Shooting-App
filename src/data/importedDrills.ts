@@ -794,75 +794,56 @@ COURSE RULES
     ],
   },
   {
-    // The user's card "Ben Stoeger: Training Group Standards" (2026-12-14; layout from pistoldrillqrc.wordpress.com, REV 18.3, which
-    // permits copying), checked against the Safariland article the user linked (research/sources/pstg-standards-safariland.md: PSTG is
-    // Practical Shooting Training Group; kneel for M and stand for R; String 6 transfers the pistol to the support hand; String 7 loads
-    // exactly 10 and 10 and reloads from slide lock). Scored like the Bill Drill Run Down and the Xray Alpha CQB Assessment: points only,
-    // a par time per string. Overtime shots follow the USPSA rulebook (user, 2026-12-14): rule 9.4.6.2's 0.30-second allowance, the hit
-    // still scores, with the card's 10-point penalty per shot. Still to check: the target spacing (card 1 yd, article 3 yd edge to edge).
-    id: 'imported-stoeger-training-group', name: 'Ben Stoeger Training Group Standards', category: 'Movement',
-    description: 'Sixty-eight rounds on three USPSA targets in seven strings from 25 to 7 yards, with kneeling, moving, one-handed and reload strings, each on a par time, passed at 90% of the points.',
+    // PSTG K Standards (user, 2026-12-14): the shortened version of the Ben Stoeger Training Group Standards (PSTG is Practical Shooting
+    // Training Group; the full card and the Safariland article are kept as the reference). The user gave the five strings, no kneeling,
+    // a 6-second par time on every string, and the book's three-target setup (Practical Shooting Training pp. 79 and 141: three targets
+    // 1 yard apart, edge to edge). Kept from the full version: 2 rounds per target letter, the draw from standing with hands at sides,
+    // the transfer to the weak hand, points with a miss at -10, and overtime shots per USPSA rule 9.4.6.2 with the card's 10-point
+    // penalty. Still to confirm: the passing score (90% of the points, as the full version, until the user says otherwise).
+    id: 'imported-pstg-k-standards', name: 'PSTG K Standards', category: 'Movement',
+    description: 'The shortened Ben Stoeger Training Group Standards: forty rounds on three USPSA targets in five strings at 15 and 7 yards, with one-handed, moving and reload strings, each on a 6-second par time.',
     courseOfFire: `Targets: three USPSA targets, 1 yard apart: L (left), M (middle) and R (right).
 
-String 1 - 25 yards:
+String 1 - 15 yards:
 1. Start standing with the handgun loaded and holstered and hands at your sides.
 2. On the signal, draw and fire 2 rounds each at M, L, M, R and M, in that order.
 
-String 2 - 25 yards:
+String 2 - 15 yards:
 1. Start standing with the handgun loaded and holstered and hands at your sides.
-2. On the signal, draw and fire 2 rounds at L.
-3. Kneel and fire 2 rounds at M.
-4. Stand and fire 2 rounds at R.
+2. On the signal, draw and fire 2 rounds at each target, strong hand only.
 
-String 3 - 25 to 15 yards:
+String 3 - 15 to 7 yards:
 1. Start standing with the handgun loaded and holstered and hands at your sides.
-2. On the signal, draw and fire 2 rounds each at L and R.
-3. Move to the 15-yard line and fire 2 rounds each at M, R and L.
+2. On the signal, draw and fire 2 rounds at M.
+3. Run up to the 7-yard line and fire 2 rounds each at L and R.
 
-String 4 - 15 yards:
+String 4 - 7 yards:
 1. Start standing with the handgun loaded and holstered and hands at your sides.
-2. On the signal, draw and fire 2 rounds each at R, M and L, strong hand only.
+2. On the signal, draw, transfer the pistol to your weak hand and fire 2 rounds at each target, weak hand only.
 
-String 5 - 15 to 7 yards:
+String 5 - 7 yards:
 1. Start standing with the handgun loaded and holstered and hands at your sides.
-2. On the signal, draw and fire 2 rounds each at R and L.
-3. Move to the 7-yard line and fire 2 rounds each at M, L and R.
-
-String 6 - 7 yards:
-1. Start standing with the handgun loaded and holstered and hands at your sides.
-2. On the signal, draw, transfer the pistol to your support hand and fire 2 rounds each at L, M and R, support hand only.
-
-String 7 - 7 yards:
-1. Start standing with the handgun loaded and holstered and hands at your sides.
-2. On the signal, draw and fire 2 rounds each at M, L, M, R and M, running the gun to slide lock.
-3. Perform a slide-lock reload.
-4. Fire 2 rounds each at M, L, M, R and M.
+2. On the signal, draw and fire 2 rounds at each target.
+3. Perform a mandatory reload.
+4. Fire 2 rounds at each target.
 
 Scoring: FORMAT
 • Points: A\u00A0= 5, C = 3, D = 1, miss = -10
-• 68 rounds · 340 points
+• 40 rounds · 200 points
 • Overtime shots: each shot fired more than 0.30 seconds after a string's par time takes a 10-point penalty, and its hit still scores (USPSA Competition Rules 9.4.6.2)
 
 PAR TIMES
-• String 1: 7.5 seconds
-• String 2: 7.5 seconds
-• String 3: 10 seconds
-• String 4: 6 seconds
-• String 5: 8 seconds
-• String 6: 6 seconds
-• String 7: 7.5 seconds
+• Every string: 6 seconds
 
 STANDARD
-• Pass: 306 points (90%)`,
-    distanceYards: 25, rounds: 68, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'stoeger-training-group', sourceUrl: 'https://inside.safariland.com/blog/the-pstg-standards-the-humbler/', source: 'Ben Stoeger',
+• Pass: 180 points (90%)`,
+    distanceYards: 15, rounds: 40, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'stoeger-training-group', sourceUrl: 'https://inside.safariland.com/blog/the-pstg-standards-the-humbler/', source: 'Ben Stoeger',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
       { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 6 }] },
-      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 10 }] },
+      { title: 'String 3', magazines: [{ label: 'Magazine', rounds: 6 }] },
       { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 6 }] },
-      { title: 'String 5', magazines: [{ label: 'Magazine', rounds: 10 }] },
-      { title: 'String 6', magazines: [{ label: 'Magazine', rounds: 6 }] },
-      { title: 'String 7', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 10 }], note: 'Exactly 10 rounds in each.' },
+      { title: 'String 5', magazines: [{ label: 'Magazine 1', rounds: 6 }, { label: 'Magazine 2', rounds: 6 }] },
     ],
   },
   {

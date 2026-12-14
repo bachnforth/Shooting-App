@@ -7,11 +7,12 @@
 # drawn at 7 yd with the distance choices on the arrow.
 #   python3 tools/setup-graphics/k_book_standards.py assets/ui/book-standard-25-setup.png 25
 #   python3 tools/setup-graphics/k_book_standards.py assets/ui/book-standard-15-setup.png 15
+#   python3 tools/setup-graphics/k_book_standards.py assets/ui/pstg-k-standards-setup.png k   (PSTG K Standards: 7 and 15 yd, user 2026-12-14)
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 out = sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/book-standard-25-setup.png'
 farthest = sys.argv[2] if len(sys.argv) > 2 else '25'
-lines = ['3, 7, 10, 15', 'or 25 yd'] if farthest == '25' else ['3, 7, 10', 'or 15 yd']
+lines = ['3, 7, 10, 15', 'or 25 yd'] if farthest == '25' else ['7 and', '15 yd'] if farthest == 'k' else ['3, 7, 10', 'or 15 yd']
 GUIDE = (150, 160, 154, 200)
 YD = 3
 HALF = 0.75                                    # half the 18-inch target face
