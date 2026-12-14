@@ -222,11 +222,20 @@ String 3 - Confirmation 3:
     // Brought back as a session from pp. 101-102 (Level 2) and 167-168 (Level 3, the same text) (user, 2026-12-06)
     id: 'skill-spot-to-spot', name: 'Spot to Spot Transitions', category: 'Dry Fire', skillArea: 'Vision',
     description: 'Accurate and precise transitions: move your eyes to the exact spot you want to hit on each target.',
-    courseOfFire: `String 1:
+    // Two parts, built like Single-handed Shooting's (user, 2026-12-14: "Yes", to adding the book's Evolution, p. 101: "After you master
+    // the sequence, work in dry gun movement from spot to spot"); its "apply the correct aiming scheme" left out (no hits to judge it)
+    courseOfFire: `String 1 - Eyes only:
 1. Use whatever targets you are training on. Do not fire; this is done with your eyes only.
-2. Move your vision to exactly where you want the rounds to go on each target, in sequence.`,
+2. Move your vision to exactly where you want the rounds to go on each target, in sequence.
+
+String 2 - Dry gun movement:
+1. Use the same targets, with the gun unloaded.
+2. Move the gun from spot to spot, leading with your eyes. Do not fire.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [], note: 'No rounds: a dry drill done with your eyes during training.' }],
+    loadout: [
+      { magazines: [], note: 'No rounds: a dry drill done with your eyes during training.' },
+      { magazines: [], note: 'No rounds: the gun is unloaded.' },
+    ],
   },
   {
     // Brought back as a session from pp. 215-216 (Special Drills; the undated pages hold the same text) (user, 2026-12-06)
