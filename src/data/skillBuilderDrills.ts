@@ -254,12 +254,14 @@ String 2 - Return:
   },
   {
     // Brought back as a session from pp. 185-186 (Level 3) (user, 2026-12-06)
+    // Step 3's last sentence (user, 2026-12-14: "articulate that the bar hop should be one fluid movement"): from p. 185 ("blend" the
+    // two shooting positions; shoot continuously, not shoot-move-shoot) and p. 186 (gun up and ready; feet on the correct side of the stick)
     id: 'skill-bar-hop', name: 'Bar Hop', category: 'Movement', skillArea: 'Movement',
     description: 'Disconnect the shooting from your lower body and movement.',
     courseOfFire: `String 1:
 1. Start in a proper shooting stance on one side of the stick.
 2. On the signal, fire 2 rounds at each target.
-3. Move to the other side of the stick and fire 2 more rounds at each target.
+3. Move to the other side of the stick and fire 2 more rounds at each target. Blend the two positions into one fluid run: keep the gun up and start shooting as soon as your feet are across, rather than shoot, move, then shoot.
 4. Finish in a proper shooting stance, balanced and ready to move.`,
     distanceYards: 0, rounds: 8, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 8 }] }],
