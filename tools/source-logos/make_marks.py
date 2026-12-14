@@ -32,3 +32,8 @@ mark('tools/source-logos/velox-training-group-original.jpg', 'assets/ui/source-l
 # lettering around it (user's screenshot of the white-on-dark logo, 2026-12-14)
 mark('tools/source-logos/spectrain-original.jpg', 'assets/ui/source-logos/spectrain.png', (425, 50, 750, 415),
      lambda r, g, b: clamp((min(r, g, b) - 150) * 3), keep=[(6, 12), (6, 354), (318, 182)])
+# Modern Samurai Project: the samurai helmet and mask, without the lettered ring around them (user's logo, 2026-12-14); its light
+# shading becomes gold, its dark lines stay clear
+mark('tools/source-logos/modern-samurai-project-original.jpg', 'assets/ui/source-logos/modern-samurai-project.png', (132, 36, 284, 240),
+     lambda r, g, b: clamp((r - 95) * 2.5),
+     keep=[(62, 0), (90, 0), (104, 30), (140, 52), (152, 110), (136, 150), (118, 204), (34, 204), (16, 150), (0, 110), (12, 52), (48, 30)])

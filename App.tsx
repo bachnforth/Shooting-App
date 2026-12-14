@@ -1874,6 +1874,7 @@ const sourceLogos: Record<string, number> = {
   'Gateway Defense': require('./assets/ui/source-logos/gateway-defense.png'),
   'Velox Training Group': require('./assets/ui/source-logos/velox-training-group.png'),
   'SpecTrain': require('./assets/ui/source-logos/spectrain.png'),
+  'Modern Samurai Project': require('./assets/ui/source-logos/modern-samurai-project.png'),
   'Ben Stoeger': require('./assets/ui/source-logos/pstg.png'),
 };
 
