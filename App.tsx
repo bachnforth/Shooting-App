@@ -1127,6 +1127,10 @@ function DrillDetail({
           {isClassifier ? (
             <>
               {drill.setupNotes ? <View style={styles.classifierInfo}><SetupNotesCard drill={drill} /></View> : null}
+              {/* Scoring sits above the course of fire on every entry page, so it is read before the first string (user, 2026-12-14:
+                  "I want the scoring dropdown above the course of fire. Otherwise once a user starts a course of fire they may never
+                  notice the scoring rules") */}
+              <View style={styles.scoringDropdown}><ScoringCard drill={drill} /></View>
               <SectionTitle title={pairedCourse ? 'Stage procedure & loadout' : 'Stage procedure'} />
               {/* Start position and course of fire share one tile; the scorecard follows below the Scoring card. */}
               <View>
@@ -1166,6 +1170,9 @@ function DrillDetail({
             </>
           ) : pairedCourse ? (
             <>
+              {/* Scoring folds open like the classifiers' (user, 2026-11-28) and sits above the course of fire (user, 2026-12-14). Skills
+                  drills have no How to log card since the guided session pages say what to do at each step (user, 2026-12-09) */}
+              {pairedCourse.outro ? <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View> : null}
               <SectionTitle title="Course of fire & loadout" />
               {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
               {perString ? units.map((unit, unitIndex) => {
@@ -1233,10 +1240,6 @@ function DrillDetail({
               {scoreButton}
             </>
           )}
-          {/* shorter drill page (first-time user review item 7): the Scoring card follows the course of fire and its Score button on
-              every page, as on the classifiers */}
-          {isClassifier ? <View style={styles.scoringCardGap}><ScoringCard drill={drill} /></View>
-            : pairedCourse?.outro ? <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View> : null}
           {scoreView !== undefined && hasScorecard ? (
             <SheetPage eyebrow={isClassifier && drill.stageNumber ? `Classifier ${drill.stageNumber}` : drill.name} title={sheetTitle} onClose={() => setScoreView(undefined)} scrollRef={sheetScrollRef}>
               {/* key: a fresh page for each string, with the entries kept in the scorecard's drafts */}
