@@ -43,20 +43,28 @@ const rounds = lands
   })
   .join('');
 
-export const LOADING_SCREEN_MAGAZINE = loadingScreen({
-  end: END,
-  svg: `<svg viewBox="0 0 ${W} ${H}">
-<defs><clipPath id="cdm-card"><rect width="${W}" height="${H}" rx="12"/></clipPath></defs>
-<g class="cdm-card" clip-path="url(#cdm-card)">
+// The drawing and its motion, for any screen that shows the magazine: the loading screen here, and the "Updating Chuting Depot"
+// screen in pwa/finish-build.mjs (user, 2026-12-14: "For the 'updating Chuting depot' screen can you add the magazine loading
+// clip you made?"). scope is the screen's own id (its CSS reaches only inside it) and clip names the picture's rounded-corner
+// shape, which must be unique on the page because both screens can be on it at once.
+export const MAGAZINE_END = END;
+export const magazineSvg = (clip) => `<svg viewBox="0 0 ${W} ${H}">
+<defs><clipPath id="${clip}"><rect width="${W}" height="${H}" rx="12"/></clipPath></defs>
+<g class="cdm-card" clip-path="url(#${clip})">
 <rect width="${W}" height="${H}" fill="${CARD}"/>
 <g class="cdm-mag"><image href="${EMPTY}" x="${EMPTY_AT[0]}" y="${EMPTY_AT[1]}" width="131" height="222"/>${rounds}</g>
 </g>
-</svg>`,
-  css: `#cd-loading .cdm-card{transform-box:fill-box;transform-origin:center;animation:cdm-card .2s cubic-bezier(.3,.7,.4,1) both}
-#cd-loading .cdm-mag{animation:cdm-dip ${END.toFixed(2)}s linear both}
+</svg>`;
+export const magazineCss = (scope) => `${scope} .cdm-card{transform-box:fill-box;transform-origin:center;animation:cdm-card .2s cubic-bezier(.3,.7,.4,1) both}
+${scope} .cdm-mag{animation:cdm-dip ${END.toFixed(2)}s linear both}
 @keyframes cdm-card{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 @keyframes cdm-dip{${dipFrames}}
 @keyframes cdm-drop{from{opacity:0;transform:translate(6px,-22px)}30%{opacity:1}to{opacity:1;transform:none}}
 @keyframes cdm-hide{to{opacity:0}}
-`,
+`;
+
+export const LOADING_SCREEN_MAGAZINE = loadingScreen({
+  end: END,
+  svg: magazineSvg('cdm-card'),
+  css: magazineCss('#cd-loading'),
 });

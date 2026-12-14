@@ -19,7 +19,7 @@ import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { LOADING_SCREEN } from './loading-screen.mjs';
-import { LOADING_SCREEN_MAGAZINE } from './loading-magazine.mjs';
+import { LOADING_SCREEN_MAGAZINE, MAGAZINE_END, magazineSvg, magazineCss } from './loading-magazine.mjs';
 
 const out = process.argv[2];
 if (!out) throw new Error('Give the build folder: node pwa/finish-build.mjs dist');
@@ -174,14 +174,29 @@ const FIT_SCREEN = `(function () {
 // loading screen's look says "Updating" and the page reloads; the loading screen then plays as on any open. Unsaved scorecards and
 // Skills reps are kept on the phone, so they come back after the reload. With no signal it does nothing. It tries once for each
 // new build, so a site still handing out the old page can never make it reload over and over.
+// The updating screen plays the magazine being loaded (user, 2026-12-14: "For the 'updating Chuting depot' screen can you add the
+// magazine loading clip you made?"), the same drawing and motion as pwa/loading-magazine.mjs, laid out like the loading screen with
+// "Updating Chuting Depot" under it. The page reloads once the last round is seated and has been seen for a moment (1.25 s + 0.25 s),
+// so the clip is never cut off part way; it was 0.6 s with the plain label. With reduced motion turned on in the phone's settings
+// the magazine shows already loaded and the reload stays at 0.6 s.
+const UPDATING_HOLD = 0.25;
+const UPDATING_RELOAD_MS = Math.round((MAGAZINE_END + UPDATING_HOLD) * 1000);
+const UPDATING_SCREEN = `${magazineSvg('cdu-card')}
+<p>Updating Chuting Depot</p>
+<style>
+#cd-updating{position:fixed;inset:0;z-index:2147483647;background:${BG};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+#cd-updating svg{height:min(36vh,300px);width:auto;overflow:visible}
+#cd-updating p{margin:0;color:#E5A94E;font:900 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:1.7px;text-transform:uppercase}
+${magazineCss('#cd-updating')}@media (prefers-reduced-motion:reduce){#cd-updating *{animation:none!important}}
+</style>`;
+
 const UPDATE_CHECK = (build) => `(function () {
   var BUILD = '${build}', TRIED = 'cd-update-tried', busy = false;
   function updating() {
     var s = document.createElement('div');
     s.id = 'cd-updating';
     s.setAttribute('role', 'status');
-    s.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:${BG};display:flex;align-items:center;justify-content:center';
-    s.innerHTML = '<p style="margin:0;color:#E5A94E;font:900 12px/1 -apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,sans-serif;letter-spacing:1.7px;text-transform:uppercase">Updating Chuting Depot</p>';
+    s.innerHTML = ${JSON.stringify(UPDATING_SCREEN).replaceAll('</', '<\\/')};
     (document.body || document.documentElement).appendChild(s);
   }
   function check() {
@@ -194,7 +209,8 @@ const UPDATE_CHECK = (build) => `(function () {
         if (!v || typeof v.version !== 'string' || v.version === BUILD) return;
         try { if (sessionStorage.getItem(TRIED) === v.version) return; sessionStorage.setItem(TRIED, v.version); } catch (e) { return; }
         updating();
-        setTimeout(function () { location.reload(); }, 600);
+        var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(function () { location.reload(); }, still ? 600 : ${UPDATING_RELOAD_MS});
       })
       .catch(function () { busy = false; });
   }
@@ -237,8 +253,10 @@ const files = walk(out)
   .filter((u) => !u.startsWith('assets/assets/resources/') && u !== 'metadata.json' && u !== 'version.json');
 const core = ['./', ...files.filter((u) => u !== 'index.html')];
 // The build's fingerprint covers the page too, so a change made only here (the loading screen, for example) also counts as a new version.
-const version = createHash('sha256').update(core.join('\n')).update(html).update(bundles.map((b) => readFileSync(b)).join('')).digest('hex').slice(0, 12);
-writeFileSync(join(out, 'index.html'), html.replace('__CD_UPDATE_CHECK__', UPDATE_CHECK(version)));
+// The update check itself is put into the page after this, so it is counted on its own (a change to the updating screen alone
+// would otherwise not reach phones).
+const version = createHash('sha256').update(core.join('\n')).update(html).update(UPDATE_CHECK('')).update(bundles.map((b) => readFileSync(b)).join('')).digest('hex').slice(0, 12);
+writeFileSync(join(out, 'index.html'), html.replace('__CD_UPDATE_CHECK__', () => UPDATE_CHECK(version)));
 writeFileSync(join(out, 'version.json'), JSON.stringify({ version }) + '\n');
 
 writeFileSync(
