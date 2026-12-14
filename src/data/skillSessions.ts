@@ -442,7 +442,6 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // pp. 101-102 and 167-168 (cue and corrections); eyes only, so no time and no targets to tap (user, 2026-12-06)
   'skill-spot-to-spot': {
-    variants: [{ name: 'Eyes only' }, { name: 'Dry gun movement' }],
     unexplained: ['Look at the exact spot where you want to hit.', 'Do this regularly, on the training range and in matches: it helps you memorize the exact spots you need to pay attention to.'],
     faults: [
       {
@@ -453,21 +452,21 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         id: 'sweep', label: 'Swept the gaze through the target',
         tryThis: ['Do not "sweep" or "drag" your eyes through the target. Find a spot and aim.'],
       },
-      // Dry gun movement part (user, 2026-12-14): copied from Transition Exit / Entry (names, ids, coaching; none of it needs hits)
+      // Gun movement (user, 2026-12-14): copied from Transition Exit / Entry (names, ids, coaching; none of it needs hits)
       {
-        id: 'overswing', label: 'Overswing', variants: ['Dry gun movement'],
+        id: 'overswing', label: 'Overswing',
         tryThis: ['Look exactly where you want the gun to stop, and let it go there smoothly.', 'Be extremely critical of any extra movement you see.', 'Relax your back and shoulders: tension pushes the gun past the spot.'],
       },
       {
-        id: 'underswing', label: 'Underswing', variants: ['Dry gun movement'],
+        id: 'underswing', label: 'Underswing',
         tryThis: ['Look exactly where you want the gun to go before it moves; your vision drives everything.', 'Let the gun travel all the way to that spot instead of stopping short and correcting.'],
       },
       {
-        id: 'sight', label: 'Not target focused', variants: ['Dry gun movement'],
+        id: 'sight', label: 'Not target focused',
         tryThis: ['Focus on the target while you transition, never the sight: get your vision out to the target.', 'A very bright fiber or dot makes this hard; turn it down.'],
       },
       {
-        id: 'tense', label: 'Tense shoulders', variants: ['Dry gun movement'],
+        id: 'tense', label: 'Tense shoulders',
         tryThis: ['Relax your back and shoulders as much as you can; it makes the transitions more exact.'],
       },
     ],
