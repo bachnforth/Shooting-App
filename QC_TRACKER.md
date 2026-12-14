@@ -166,7 +166,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Group Shooting
 - [x] Single-handed Shooting
 - [x] Confirmation Drill (Skills session, approved 2026-12-14)
-- [~] Wide Transitions
+- [x] Wide Transitions (Skills session, approved 2026-12-14)
 - [~] Spot to Spot Transitions (Skills session, 2026-12-06)
 - [~] Bar Hop (Skills session, 2026-12-06)
 - [~] Target Transitions (Skills session, draft 2026-12-06)
@@ -1088,3 +1088,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-12-14: Modern Samurai Project mark published (user: "Yes"): main's two newer commits (phone app opens on its newest version) merged in first, live copy v512, main updated. `QC_HANDOVER.md` rewritten for the next approvals chat (user: "I want to start with the open skills, and then proceed with the new standards"): new paste-in text, the 17 open Skills in order starting with the Confirmation Drill, then the six standards drafts.
 - 2026-12-14: **Confirmation Drill approved** (user: "Yes", to "Is the Confirmation Drill approved as it is now?", after the book's wording from pp. 125-127 was shown beside every line of the page; readings kept as ours: Vision focus, about 1 ft between T1-T3, the second What to watch for line, the 2.5 tip and Evolution left out, rep hit and optional time instead of the book's drill time and hit factor). 112 approved. Next: Wide Transitions.
 - 2026-12-14: Wide Transitions gets the two dragging mistakes (user: "Would drag on/off make sense as mistakes here?", then "Yes" to adding them): "Shot dragged" (drag off) and "Broke shot early" (drag on), copied from Distance Changeup (approved; same names, ids and coaching), its "The close targets tempt this most." left out (no close targets here). Not on the Wide Transitions pages (165-166): Shot dragged from p. 109, Broke shot early from p. 161 (interpretation, noted in the code). Four mistakes now: Overswing, Not target focused, Shot dragged, Broke shot early. Verified: typecheck, web export, phone-app build, phone-sized browser (rep page with both chips picked, Results' What to work on shows both with their coaching), no page errors. Live copy v513 (1797270140-15fd); main updated.
+- 2026-12-14: **Wide Transitions approved** (user: "Yes", to "Is Wide Transitions approved as it is now?", after the drag on/off mistakes went in, v513). 113 approved. Next: Spot to Spot Transitions.
