@@ -795,9 +795,10 @@ COURSE RULES
   },
   {
     // The user's card "Ben Stoeger: Training Group Standards" (2026-12-14; layout from pistoldrillqrc.wordpress.com, REV 18.3, which
-    // permits copying). Scored like the Bill Drill Run Down and the Xray Alpha CQB Assessment: points only, a par time per string.
-    // Interpretations, to check: an overtime shot is scored as a miss (-10, the card's "Overtime shots -10 pts"); "1 Yd apart" is edge
-    // to edge; on String 2 the shooter kneels for M and stands for R; String 7 loads 10 and 10.
+    // permits copying), checked against the Safariland article the user linked (research/sources/pstg-standards-safariland.md: PSTG is
+    // Practical Shooting Training Group; kneel for M and stand for R; String 6 transfers the pistol to the support hand; String 7 loads
+    // exactly 10 and 10 and reloads from slide lock). Scored like the Bill Drill Run Down and the Xray Alpha CQB Assessment: points only,
+    // a par time per string. Still to check: how an overtime shot scores, and the target spacing (card 1 yd, article 3 yd edge to edge).
     id: 'imported-stoeger-training-group', name: 'Ben Stoeger Training Group Standards', category: 'Movement',
     description: 'Sixty-eight rounds on three USPSA targets in seven strings from 25 to 7 yards, with kneeling, moving, one-handed and reload strings, each on a par time, passed at 90% of the points.',
     courseOfFire: `Targets: three USPSA targets, 1 yard apart: L (left), M (middle) and R (right).
@@ -828,12 +829,12 @@ String 5 - 15 to 7 yards:
 
 String 6 - 7 yards:
 1. Start standing with the handgun loaded and holstered and hands at your sides.
-2. On the signal, draw and fire 2 rounds each at L, M and R, weak hand only.
+2. On the signal, draw, transfer the pistol to your support hand and fire 2 rounds each at L, M and R, support hand only.
 
 String 7 - 7 yards:
 1. Start standing with the handgun loaded and holstered and hands at your sides.
-2. On the signal, draw and fire 2 rounds each at M, L, M, R and M.
-3. Perform a reload.
+2. On the signal, draw and fire 2 rounds each at M, L, M, R and M, running the gun to slide lock.
+3. Perform a slide-lock reload.
 4. Fire 2 rounds each at M, L, M, R and M.
 
 Scoring: FORMAT
@@ -852,7 +853,7 @@ PAR TIMES
 
 STANDARD
 • Pass: 306 points (90%)`,
-    distanceYards: 25, rounds: 68, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'stoeger-training-group', source: 'Ben Stoeger',
+    distanceYards: 25, rounds: 68, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'stoeger-training-group', sourceUrl: 'https://inside.safariland.com/blog/the-pstg-standards-the-humbler/', source: 'Ben Stoeger',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 10 }] },
       { title: 'String 2', magazines: [{ label: 'Magazine', rounds: 6 }] },
@@ -860,7 +861,7 @@ STANDARD
       { title: 'String 4', magazines: [{ label: 'Magazine', rounds: 6 }] },
       { title: 'String 5', magazines: [{ label: 'Magazine', rounds: 10 }] },
       { title: 'String 6', magazines: [{ label: 'Magazine', rounds: 6 }] },
-      { title: 'String 7', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 10 }] },
+      { title: 'String 7', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 10 }], note: 'Exactly 10 rounds in each.' },
     ],
   },
   {

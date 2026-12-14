@@ -143,8 +143,8 @@ const stoegerTrainingGroupConfig: AssessmentConfig = {
     { stage: 3, rounds: 10, label: '25 to 15 yd · L R · Move · M R L', par: 10 },
     { stage: 4, rounds: 6, label: '15 yd · Strong hand only · R M L', par: 6 },
     { stage: 5, rounds: 10, label: '15 to 7 yd · R L · Move · M L R', par: 8 },
-    { stage: 6, rounds: 6, label: '7 yd · Weak hand only · L M R', par: 6 },
-    { stage: 7, rounds: 20, label: '7 yd · M L M R M · Reload · M L M R M', par: 7.5 },
+    { stage: 6, rounds: 6, label: '7 yd · Support hand only · L M R', par: 6 },
+    { stage: 7, rounds: 20, label: '7 yd · M L M R M · Slide-lock reload · M L M R M', par: 7.5 },
   ],
 };
 const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
