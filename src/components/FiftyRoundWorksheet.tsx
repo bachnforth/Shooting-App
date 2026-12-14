@@ -108,6 +108,9 @@ type AssessmentConfig = {
   // Standards scored string by string, each string's hit factor against its own class thresholds (Gateway, 2026-12-13): the standard
   // passes when every string reaches its first (passing) class. Scored string by string only, with no overall hit factor.
   stringClasses?: Array<Array<{ label: string; hitFactor: number }>>;
+  // One overall passing hit factor that depends on the holster (Velox, 2026-12-14: OWB 5.0, IWB 4.5): a Holster dropdown, worded like the
+  // par-time standards' Holster dropdown, picks it; the first option is the default.
+  holsterPassHitFactors?: Array<{ label: string; hitFactor: number }>;
 };
 
 const xrayCqbConfig: AssessmentConfig = {
@@ -136,6 +139,17 @@ const closeQuartersRifleConfig: AssessmentConfig = { title: 'Close Quarters Rifl
 const scramblerConfig: AssessmentConfig = { title: 'Scrambler Assessment', firearmPlaceholder: 'e.g. Glock 17 or AR-15', stages: scramblerStages, totalRounds: 28, maxPoints: 140 };
 const secondaryPistolConfig: AssessmentConfig = { title: 'Secondary Pistol Assessment', firearmPlaceholder: 'e.g. AR-15 / Glock 19', stages: secondaryPistolStages, totalRounds: 58, maxPoints: 290, noShootPenalty: 20 };
 const intermediateCarbineConfig: AssessmentConfig = { title: 'Intermediate Carbine Assessment', firearmPlaceholder: 'e.g. AR-15', stages: intermediateCarbineStages, totalRounds: 40, maxPoints: 400, pointValues: { a: 10, c: 6, d: 2, m: -10 } };
+// Velox Pistol Standards (2026-12-14): copied from AP Standards (one overall passing hit factor, Virginia count, mandatory reloads), with
+// the passing hit factor chosen by holster
+const veloxPistolConfig: AssessmentConfig = {
+  title: 'Velox Pistol Standards', firearmPlaceholder: 'e.g. Glock 19', totalRounds: 18, maxPoints: 90,
+  stages: [
+    { stage: 1, rounds: 6, label: '25 yd · Bill drill' },
+    { stage: 2, rounds: 6, label: '20 to 10 yd · 4 body · Reload · 2 head' },
+    { stage: 3, rounds: 6, label: '10 yd · Head · Reload · Strong-hand head · Weak-hand body' },
+  ],
+  holsterPassHitFactors: [{ label: 'OWB (outside the waistband)', hitFactor: 5.0 }, { label: 'IWB (inside the waistband)', hitFactor: 4.5 }],
+};
 const apStandardsConfig: AssessmentConfig = { title: 'AP Standards', firearmPlaceholder: 'e.g. Glock 17', stages: apStandardsStages, totalRounds: 24, maxPoints: 120, passHitFactor: 6, missIsAutomaticFailure: true };
 const classifier0309Config: AssessmentConfig = { title: 'On the Move', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 8, label: '' }, { stage: 2, rounds: 8, label: '' }], totalRounds: 16, maxPoints: 80, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
 const classifier1304Config: AssessmentConfig = { title: 'The Roscoe Rattle', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 6, label: '' }, { stage: 2, rounds: 12, label: '' }], totalRounds: 18, maxPoints: 90, noShootPenalty: 10, classifier: true, proceduralPenalty: 10 };
@@ -297,6 +311,7 @@ function configFor(drill?: Drill) {
   if (drill?.id === 'uspsa-classifier-25-08') return classifier2508Config;
   if (drill?.id === 'uspsa-classifier-25-09') return classifier2509Config;
   if (drill?.id === 'imported-ap-standards') return apStandardsConfig;
+  if (drill?.id === 'imported-velox-pistol-standards') return veloxPistolConfig;
   if (drill?.id === 'imported-ibx-standard') return ibxPistolStandardConfig;
   if (drill?.id === 'imported-gateway-standards') return gatewayStandardsConfig;
   if (drill?.id === 'imported-trex-50-carbine') return carbineConfig;
@@ -635,7 +650,10 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const [skillPowerFactor, setSkillPowerFactor] = useState<PowerFactor>('Minor');
   // a drill shot at a distance you choose (the book drills): kept for the next run, saved with the result
   const [distanceText, setDistanceText] = useDraft<string>(`${drill.id}|distance`, () => drill.distanceChoices?.[0] ?? '');
-  const keepSetup = useKeptSetup(drill.id, { mode: [scoreMode, setScoreMode, (value) => scoreModes.includes(value as ScoreMode)], distance: [distanceText, setDistanceText, (value) => Boolean(drill.distanceChoices?.includes(String(value)))] });
+  const [holsterText, setHolsterText] = useDraft<string>(`${drill.id}|holster`, () => config.holsterPassHitFactors?.[0]?.label ?? '');
+  const keepSetup = useKeptSetup(drill.id, { mode: [scoreMode, setScoreMode, (value) => scoreModes.includes(value as ScoreMode)], distance: [distanceText, setDistanceText, (value) => Boolean(drill.distanceChoices?.includes(String(value)))], holster: [holsterText, setHolsterText, (value) => Boolean(config.holsterPassHitFactors?.some((option) => option.label === value))] });
+  const holsterChoice = config.holsterPassHitFactors?.find((option) => option.label === holsterText) ?? config.holsterPassHitFactors?.[0];
+  const passHitFactor = holsterChoice?.hitFactor ?? config.passHitFactor;
   const distance = drill.distanceChoices?.includes(distanceText) ? distanceText : undefined;
   const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
   // tapped hits per string ('0', '1', ...) or for the whole course ('end'), in cm on the USPSA target (user, 2026-11-30)
@@ -778,11 +796,11 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
             </View>
           </>
         ) : <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>}
-        {config.passHitFactor ? (
+        {passHitFactor ? (
           <View style={styles.totalLine}>
             <Text style={styles.totalLabel}>{kind} result</Text>
-            <Text style={!complete ? styles.totalValue : overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? styles.passResult : styles.failResult}>
-              {!complete ? 'Pending' : overallHitFactor >= config.passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? 'PASS' : 'FAIL'}
+            <Text style={!complete ? styles.totalValue : overallHitFactor >= passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? styles.passResult : styles.failResult}>
+              {!complete ? 'Pending' : overallHitFactor >= passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? 'PASS' : 'FAIL'}
             </Text>
           </View>
         ) : null}
@@ -820,10 +838,10 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
           {config.stringClasses.map((classes, index) => <Text key={index} style={styles.guidanceText}>String {index + 1}: {classes[0]!.hitFactor % 1 ? classes[0]!.hitFactor : classes[0]!.hitFactor.toFixed(1)} hit factor or higher</Text>)}
         </Card>
       ) : null}
-      {config.passHitFactor ? (
+      {passHitFactor ? (
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>{kind === 'Standard' ? 'Passing standard' : 'Assessment standard'}</Text>
-          <Text style={styles.guidanceText}>Pass: {config.passHitFactor.toFixed(1)} hit factor or higher</Text>
+          <Text style={styles.guidanceText}>Pass: {passHitFactor.toFixed(1)} hit factor or higher{holsterChoice ? ` (${holsterChoice.label.split(' ')[0]})` : ''}</Text>
           {config.missIsAutomaticFailure ? <Text style={styles.guidanceText}>Any miss fails.</Text> : null}
         </Card>
       ) : null}
@@ -864,7 +882,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         hits: totals.a + totals.c + totals.d,
         shots: totals.shots,
         firearm,
-        notes: [distance ?? '', config.stringClasses ? `${everyStringPassed ? 'Pass' : 'Fail'} (classes ${stringClasses.map((item) => item ?? 'below A').join(', ')})` : '', achievedClass && percent !== undefined ? `Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})` : '', notes].filter(Boolean).join(' · '),
+        notes: [distance ?? '', holsterChoice ? `${holsterChoice.label.split(' ')[0]} holster · ${complete && overallHitFactor >= holsterChoice.hitFactor ? 'Pass' : 'Fail'} (${holsterChoice.hitFactor.toFixed(1)} HF needed)` : '', config.stringClasses ? `${everyStringPassed ? 'Pass' : 'Fail'} (classes ${stringClasses.map((item) => item ?? 'below A').join(', ')})` : '', achievedClass && percent !== undefined ? `Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})` : '', notes].filter(Boolean).join(' · '),
         ...(distance ? { distance } : {}),
         scoringMode: scoreMode,
         ...(config.classifier ? { division, powerFactor } : config.skill ? {
@@ -921,6 +939,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
           {drill.distanceChoices ? <Dropdown compact style={styles.flexOne} label="Distance" value={distanceText} options={drill.distanceChoices} onChange={setDistanceText} /> : null}
           <Dropdown compact style={styles.flexOne} label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => chooseSkillPowerFactor(option as PowerFactor)} />
         </View>
+      ) : config.holsterPassHitFactors ? (
+        <Dropdown compact label="Holster" value={holsterChoice!.label} options={config.holsterPassHitFactors.map((option) => `${option.label}`)} onChange={(option) => { setHolsterText(option); setSaved(false); }} />
       ) : null}
       <Text style={styles.scoreModeHint}>{pointsLine}</Text>
       {multiString && !config.stringClasses ? (

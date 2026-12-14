@@ -59,6 +59,7 @@ Last updated: 2026-10-05
 - [~] Billy Drill Standards (SpecTrain; draft, 2026-12-13)
 - [~] Modern Samurai Black Belt Standards (draft, 2026-12-14)
 - [~] Bill Drill Run Down (Xray Alpha; draft, 2026-12-14)
+- [~] Velox Pistol Standards (Velox Training Group; draft, 2026-12-14)
 
 ### Drills
 
@@ -1054,3 +1055,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-12-14: Modern Samurai: **Brown belt** level added (2.15, 1.1, 2.15, 1.65) from the user's screenshots (the video's table and a search summary giving the Bill Drill's 2.15; saved as `research/sources/msp-brown-belt-screenshot.png`). Today's web page shows only blue, purple and black.
 - 2026-12-14: The user asked for a YouTube video's transcript (youtu.be/9JNvIX65m5s): youtube.com was allowed (user approved), but YouTube answered "Sign in to confirm you're not a bot" to this cloud machine; not read.
 - 2026-12-14: **Bill Drill Run Down**: the user confirmed the sheet is Xray Alpha's (credit unchanged) and that a mandatory reload follows the 6 rounds at 10 yards. Added step 4 "Perform a mandatory reload." (worded like AP Standards and Gateway), the reload in the description, and a loadout note that Magazine 2 is for that reload. Magazines stay "Full" as the sheet gives them. Still in review.
+- 2026-12-14: **Velox Pistol Standards** built (in review) from the user's screenshot of a search summary (saved as `research/sources/velox-pistol-standards-summary-screenshot.jpg`) and the user's notes: passing hit factor OWB 5.0, IWB 4.5; Virginia count; moving forward from the 20-yard line is not required; a head shot below the shoulder line counts as a miss. Three 6-round strings: 25 yd Bill drill; 20 to 10 yd, 4 rounds, mandatory reload, 2 to the head; 10 yd, 2 head freestyle, mandatory reload, 2 head strong hand only, 2 body weak hand only. Copied from AP Standards (one overall passing hit factor, Virginia count, mandatory reloads); new shared option `holsterPassHitFactors` adds a Holster dropdown (worded like the par-time standards' Holster dropdown) that picks the passing hit factor and is kept between runs; saved notes give the holster and pass/fail. Tested: 86 points in 17.00 s = 5.059 HF, PASS with OWB; 86 points in 18.30 s = 4.699, PASS with IWB. Interpretations, not from the source: one USPSA target; holstered start; String 2's 4 rounds to the body; one hit factor over all three strings; A 5, C 3, D 1, miss −10; magazines loaded 6 / 4+2 / 2+4; no source web page (none found); no drawing (one target).
