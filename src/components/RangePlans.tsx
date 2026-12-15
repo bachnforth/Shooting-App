@@ -9,7 +9,7 @@ import { formatMetric } from '../analytics';
 import { coachRangeDay, resultsByItem } from '../coaching';
 import { dryFireSafety } from '../data/dryFire';
 import { Misfit, rangeMisfits, rangeNeeds } from '../data/rangeNeeds';
-import { readyPlans } from '../data/readyPlans';
+import { ReadyPlan, readyPlans } from '../data/readyPlans';
 import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
 import { colors } from '../theme';
@@ -138,12 +138,14 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
   // the range you described last, and its training focus (the first focus when none)
   const lastSetup = [...plans].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).find((plan) => plan.setup)?.setup;
   const [focus, setFocus] = useState<SkillArea>(lastSetup?.focus ?? readyFocuses[0]!);
+  // three practice and three test plans for each focus (user, 2026-12-15): one kind shown at a time
+  const [kind, setKind] = useState<ReadyPlan['kind']>('Practice');
   // rounds of ammo and paper targets you have (user, 2026-12-15), starting from the range you described last; empty is no limit
   const [rounds, setRounds] = useState<number | undefined>(lastSetup?.rounds);
   const [targets, setTargets] = useState<number | undefined>(lastSetup?.targets);
   const readySetup: RangeSetup = { ...(lastSetup ?? openRange), rounds, targets };
   // the focus's ready-made plans fitted to your rounds, the ones your range can shoot first
-  const suggestions = readyPlans.filter((ready) => ready.focus === focus).map((ready) => {
+  const suggestions = readyPlans.filter((ready) => ready.focus === focus && ready.kind === kind).map((ready) => {
     const stage = ready.focus === 'Stage Skills' ? fitClassifiers(ready.items, drills, drillMap, readySetup) : { items: ready.items, swapped: false };
     const fitted = fitToRounds(stage.items, drillMap, rounds);
     const plan: RangePlan = { id: ready.id, name: ready.name, items: fitted.items, updatedAt: '' };
@@ -177,9 +179,10 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
       </View>
       <Text style={styles.intro}>Plan at home, shoot in order, get coaching.</Text>
 
-      {/* ready-made plans, two for each training focus (user, 2026-12-06) */}
+      {/* ready-made plans for each training focus (user, 2026-12-06), several practice and test plans each (user, 2026-12-15) */}
       <SectionTitle title="Ready-made plans" />
       <Dropdown label="Training focus" value={focus} options={readyFocuses} onChange={(area) => setFocus(area as SkillArea)} />
+      <Dropdown label="Plan type" value={kind} options={readyKinds} onChange={(option) => setKind(option as ReadyPlan['kind'])} />
       {/* rounds and targets for the day (user, 2026-12-15): the number boxes of the Your range page */}
       <View style={styles.boxRow}>
         <NumberBox label="Rounds of ammo" value={rounds} onChange={setRounds} />
@@ -228,6 +231,7 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
 }
 
 const readyFocuses = skillAreaOrder.filter((area) => readyPlans.some((ready) => ready.focus === area));
+const readyKinds: ReadyPlan['kind'][] = ['Practice', 'Test'];
 
 // A number box that is empty for no limit (the Your range page's boxes)
 function NumberBox({ label, value, onChange }: { label: string; value?: number; onChange: (value: number | undefined) => void }) {
