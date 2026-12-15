@@ -253,12 +253,21 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const cancelEdit = () => { setEditing(null); fresh(); setStage('results'); };
   const setTaps = (index: number, next: Tap[]) => {
     setDraft((current) => { const taps = tapTargets.map((_, i) => current.taps[i] ?? []); taps[index] = next; return { ...current, taps }; });
-    // guided: once a target's hits are all marked, the next target comes up
+    // guided: once a target's hits are all marked and the rep's call is made, the next target comes up (user, 2026-12-15: "Make it
+    // wait for the clean/not clean call first")
     const target = tapTargets[index];
-    if (target && next.length >= target.rounds && index < tapTargets.length - 1) setTargetIndex(index + 1);
+    if (draft.result && target && next.length >= target.rounds && index < tapTargets.length - 1) setTargetIndex(index + 1);
   };
+  // the next target that still needs hits, after the one shown
+  const nextOpenTarget = (taps: Tap[][]) => tapTargets.findIndex((target, i) => i > targetIndex && (taps[i]?.length ?? 0) < target.rounds);
   const chooseResult = (value: 'clean' | 'not') => {
     setDraft((current) => ({ ...current, result: value, picked: value === 'clean' ? [] : current.picked }));
+    // the call made on a finished target brings up the next one
+    const shown = tapTargets[targetIndex];
+    if (!draft.result && shown && (draft.taps[targetIndex]?.length ?? 0) >= shown.rounds) {
+      const open = nextOpenTarget(draft.taps);
+      if (open >= 0) setTargetIndex(open);
+    }
   };
   // guided: once every hit of the rep is marked, the page scrolls on to the call (user, 2026-12-09, on a phone: "after I tap, I then need
   // to scroll down after the "undo last/clear all" options appear")
