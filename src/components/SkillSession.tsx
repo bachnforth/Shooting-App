@@ -148,7 +148,6 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const config = skillSessionConfigs[drill.id]!;
   const sessionKey = keptKey(drill.id, lockedVariant);
   const [kept] = useState(() => (editSession ? undefined : keptSession(drill.id, lockedVariant)));
-  const [resumed, setResumed] = useState(Boolean(kept));
   // one scroll handle for every page of the session: the page is created once, and on the web its scroll area takes the handle only then
   const scrollRef = useRef<ScrollView>(null);
   const [distance, setDistance] = useState(kept?.distance ?? editSession?.distance ?? drill.distanceChoices?.[0]);
@@ -303,9 +302,10 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   };
   // the page then closes and the drill page shows "Saved to History." (user, 2026-12-05)
   const save = () => { const session = sessionOf(); keepSession(sessionKey, undefined); onSave(session); };
-  // a session continued from earlier can be started again from rep 1
-  const startOver = () => confirmThen('Start over?', `The ${plural(reps.length)} logged earlier will be cleared.`, 'Start over', () => {
-    setReps([]); setResumed(false); setJustSaved(null); fresh(); setStage(hasSetup ? 'setup' : 'rep');
+  // any session with a rep logged can be started again from rep 1 (user, 2026-12-15: "Yes, add Start over to every Skill"; it was
+  // only on a session continued from earlier)
+  const startOver = () => confirmThen('Start over?', `The ${plural(reps.length)} logged so far will be cleared.`, 'Start over', () => {
+    setReps([]); setJustSaved(null); fresh(); setStage(hasSetup ? 'setup' : 'rep');
   });
   const faultNames = (rep: SkillRep) => rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ');
   const repSummary = (rep: SkillRep) => hitsOnly ? `${rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}${hitParts(config, rep).join(' · ') || 'No hits'}` : noteMode ? [rep.note ?? 'No note', faultNames(rep)].filter(Boolean).join(' · ') : `${rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}${repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}${hitsLine(config, rep)}${groupLine(config, rep, goal)}`;
@@ -478,11 +478,12 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           <View style={[styles.statusRow, styles.savedRow]}>
             <Text style={[styles.statusText, styles.flexOne]}><Text style={styles.savedKey}>Rep {justSaved! + 1} saved:</Text> {repSummary(saved)}</Text>
             <Pressable accessibilityRole="button" hitSlop={8} onPress={undo}><Text style={styles.editLink}>Undo</Text></Pressable>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={startOver}><Text style={styles.editLink}>Start over</Text></Pressable>
           </View>
         ) : reps.length && editing === null ? (
           <View style={styles.statusRow}>
             <Text style={[styles.statusText, styles.flexOne]}><Text style={styles.statusStrong}>{plural(reps.length)}</Text>{noteMode || hitsOnly ? '' : ` · ${clean} clean`}</Text>
-            {resumed ? <Pressable accessibilityRole="button" hitSlop={8} onPress={startOver}><Text style={styles.editLink}>Start over</Text></Pressable> : null}
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={startOver}><Text style={styles.editLink}>Start over</Text></Pressable>
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setStage('results')}><Text style={styles.editLink}>See reps</Text></Pressable>
           </View>
         ) : null}

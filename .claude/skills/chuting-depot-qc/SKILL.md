@@ -181,8 +181,8 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   planned it"): every scorecard box (the `drafts` map in FiftyRoundWorksheet.tsx, stored as it changes) and every rep of a Skills session
   (stored on Next rep, by drill and part) survive a reload, a locked phone and the X; both are read back before the first page draws
   (`hydrateScorecardDrafts`, `hydrateSkillDrafts`) and dropped once saved or the next day. A result being edited from History is not
-  kept. A Skills drill with a kept session shows "Continue session (N reps)" (`sessionButtonLabel`), reopening on the next rep with a
-  "Start over" link (asks first). A new scorecard field uses `useDraft` so it is kept too; the Log a result form is not kept.
+  kept. A Skills drill with a kept session shows "Continue session (N reps)" (`sessionButtonLabel`), reopening on the next rep. Every Skills session
+  with a rep logged has a "Start over" link (asks first) beside See reps, and beside Undo after Next rep (user, 2026-12-15: "Yes, add Start over to every Skill"). A new scorecard field uses `useDraft` so it is kept too; the Log a result form is not kept.
 - Your own drills (first-time user review item 4, user 2026-12-13: "Yes, build it"): the Scoring chosen in Create a drill decides the
   scorecard, each copied from a build the app has. Time: Log a result's time and misses. Hit Factor: the book drills' one-string
   scorecard (`hasCustomScorecard` / `customDrillConfig` in FiftyRoundWorksheet.tsx; App.tsx `scoredCustomDrill` lays the page out as
