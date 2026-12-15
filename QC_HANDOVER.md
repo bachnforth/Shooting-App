@@ -1,27 +1,47 @@
-# QC handover: everything still open (2026-12-14, live copy v512, 116 approved; 12 Skills and 6 new standards in review)
+# QC handover: everything still open (2026-12-15, live copy v530, 117 approved; 12 Skills and 6 new standards in review)
 
-## Paste this into the new chat (updated 2026-12-14)
+## Paste this into the new chat (updated 2026-12-15)
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything,
-> live copy v512). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Order for this chat"), then load the chuting-depot-qc skill.
+> live copy v530). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Order for this chat"), then load the chuting-depot-qc skill.
 > Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 512). Work the open Skills first, one at a time, starting with the
-> Confirmation Drill; then the six new standards drafts.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 530). Work the open Skills first, one at a time, starting with the
+> Rhythm Drill; then the six new standards drafts.
 
 ## Order for this chat (user, 2026-12-14: "I want to start with the open skills, and then proceed with the new standards")
 
-1. **Open Skills**, in the order of the Skill builders list in `QC_TRACKER.md` (every `[~]` there). Start with the **Confirmation
-   Drill**: its 2026-12-13 changes (no mistakes to log, the "What to watch for" card, "Your results" comparing the confirmation
-   levels; tracker log 2026-12-13) are in `main` and the phone app, but its approval was never asked. Then Wide Transitions, Spot to
-   Spot Transitions, Bar Hop, Target Transitions, Designated Target, Rhythm Drill, Special Challenges, Unmounted Movement, Mounted
-   Movement, Hitting the Spot, Shooting on the Move, Go / Stop, and the earlier drafts Moving Targets, Movement, Mock Stage Training
-   and Measurement Drill. For each: quote the book's wording (pages in `BOOK_NOTES.md` / `SKILL_BUILDER_COACHING.md`) beside every
-   line of the page, then ask the one question "Is <name> approved as it is now?".
+1. **Open Skills**, in the order of the Skill builders list in `QC_TRACKER.md` (every `[~]` there). Approved so far in this run:
+   Confirmation Drill, Wide Transitions, Spot to Spot Transitions, Bar Hop, Target Transitions (2026-12-14) and Designated Target
+   (2026-12-15). **Next: Rhythm Drill**, then Special Challenges, Unmounted Movement, Mounted Movement, Hitting the Spot, Shooting on
+   the Move, Go / Stop, the earlier drafts Moving Targets, Movement, Mock Stage Training and Measurement Drill, and Soft Stops (added
+   by another chat, 2026-12-14). For each: phone screenshots (SendUserFile), the book's wording (pages in `BOOK_NOTES.md` /
+   `SKILL_BUILDER_COACHING.md`) beside every line of the page with our own content marked, then the one question
+   "Is <name> approved as it is now?".
 2. **The six standards drafts** (next section), one at a time, the same way: show the page and the source sheet side by side, list the
    interpretations the user confirmed (tracker log 2026-12-13 and 2026-12-14), and ask "Is <name> approved as it is now?".
 
-Mark `[x]` only on the user's "<name> approved", log it with the running count, and keep `HANDOVER.md`'s approved count and list in sync.
-Publishing (live copy plus `main`, which updates the phone app) follows the house rules: fetch `main` first, other sessions push to it.
+Mark `[x]` only on the user's explicit approval, log it with the running count, and keep `HANDOVER.md`'s approved count and list in sync.
+Publishing (live copy plus `main`, which updates the phone app) follows the house rules: fetch `main` first, other sessions push to it;
+then confirm the "Publish phone app" Actions run for the pushed commit is green and add a dated line to `QC_TRACKER.md`.
+
+## What changed in the 2026-12-14 / 12-15 chat (read before reviewing the next Skills)
+
+- **Set-up goes in the Setup caption, never in the course of fire** (user: "Under CoF is really setup. Not a part of the COF"). Rule
+  added to `SKILL.md`; five Skills fixed (Designated Target, Target Transitions, Mock Stage Training, Special Challenges, Spot to
+  Spot). Check every remaining Skill for it.
+- **Redundancy rule enforced on Skills coaching**: a fix said once, in one place (Target Transitions was sent back for it). Check each
+  remaining Skill's mistakes and "What to watch for" lines for repeats before showing it.
+- **Targets asked, never assumed** (user: "We need to ask the user how many targets..."): drills with a variable target count use
+  `targetChoices` in `src/data/skillSessions.ts`; the Targets drop-down reads "Choose" and Start rep 1 stays off until a pick.
+- **Hits-only logging** (user: "calling clean/not clean doesn't really make sense for a complex drill like this... log the hits, and
+  then for the app to suggest coaching based on the hit pattern"): `hitsOnly: true` in a drill's session config (now Designated
+  Target, Target Transitions, Wide Transitions). Reps are tapped target by target with no Clean / Not clean; Results shows A hits and
+  "What to work on" read by `src/data/transitionHits.ts` (pulled to the side, trending to one side, high or low, scattered, all A),
+  plus "Also watch for" with mistakes hits can't show. History reads "x/y A hits". If a remaining Skill is a complex multi-target
+  drill (Rhythm Drill, Moving Targets, Mock Stage Training may be), ask the user whether it should log hits only too.
+- **No author credits in descriptions**: every "Developed by Hwansik Kim." removed (user, 2026-12-15).
+- **Loadouts**: Designated Target is two full magazines with no note (user). Prefer plain "Full" magazines where the round count
+  depends on choices.
 
 ## Six standards drafts waiting for approval (added 2026-12-14)
 
