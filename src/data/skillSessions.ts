@@ -648,7 +648,9 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 221-223 (cues, corrections and tips) (user, 2026-12-06)
   'skill-rhythm-drill': {
     timed: 'Rhythm (seconds between shots, optional)',
-    unexplained: ['Look exactly where you want to hit: the gun goes where you look, as if on autopilot, as long as you stay loose and relaxed.', 'Do not speed up your draw with the rhythm: the draw is not part of this drill, so let it be what it naturally is and start with a good grip.'],
+    // p. 222's cue "Look exactly where you want to hit ... loose and relaxed" left to Looked at the wrong spot and Tense shoulders
+    // (redundancy rule, 2026-12-15)
+    unexplained: ['Do not speed up your draw with the rhythm: the draw is not part of this drill, so let it be what it naturally is and start with a good grip.'],
     faults: [
       {
         id: 'dragged', label: 'Shot dragged',
@@ -656,7 +658,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'late', label: 'Gun late to the next target',
-        tryThis: ['You are forced to shoot your set rhythm, so get the gun to the next target in time. Your job is to get your eyes exactly where they need to be and bring the gun there precisely.'],
+        tryThis: ['Your job is to get your eyes exactly where they need to be and bring the gun to the next target precisely, in time for the next shot.'],
       },
       {
         id: 'broke-rhythm', label: 'Broke the rhythm',
@@ -664,7 +666,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
       {
         id: 'wrong-spot', label: 'Looked at the wrong spot',
-        tryThis: ['Hits clustered outside the A\u00A0zone mean you looked at the wrong spot on the target.', 'Get your vision to the center of the target to drive the gun there.'],
+        tryThis: ['Hits clustered outside the A\u00A0zone mean you looked at the wrong spot on the target.', 'Get your vision to the exact center of the target: the gun goes where you look, as if on autopilot.'],
       },
       {
         id: 'tense', label: 'Tense shoulders',
