@@ -61,26 +61,3 @@ export function readTransitionHits(targets: Tap[][]): { readings: TransitionRead
 
 // every hit an A: p. 99 and p. 163, "Do not over aim or over confirm on close-ranged, open targets ... 'Could I have been shooting sooner?'"
 export const allAReading = ['Every hit was an A. Do not over-aim or over-confirm on close, open targets: shoot as soon as you see the gun is on target, and ask yourself, "Could I have been shooting sooner?"'];
-
-// Rhythm Drill (pp. 221-222): its own corrections only, since the shooter is forced to fire on the rhythm and may not wait for the
-// sights (so the other drills' aiming-scheme readings do not apply). `lines` gives the drill's coaching for a mistake id.
-const CLUSTER_OUT = 2 / 3; // share of a target's hits outside the A zone, in a group no wider than SCATTER_CM, that reads as clustered there
-export function readRhythmHits(targets: Tap[][], lines: (id: string) => string[]): { readings: TransitionReading[]; total: number; aHits: number } {
-  const all = targets.flat();
-  const total = all.length;
-  const aHits = all.filter((tap) => zoneOf(tap) === 'a').length;
-  if (!total) return { readings: [], total, aHits };
-  // p. 222: "Hits clustered outside of the A-zone is indicative of looking at the wrong spot on the target"
-  const clustered = targets.filter((taps) => taps.length >= 3 && taps.filter((tap) => zoneOf(tap) !== 'a').length / taps.length >= CLUSTER_OUT
-    && (groupWidth(taps) ?? 0) <= SCATTER_CM).length;
-  const pulled = all.filter(offSide).length;
-  const readings: TransitionReading[] = [
-    // p. 222: "Drag on/drag off transitions are the most common issue on this drill"
-    ...(pulled ? [{ id: 'dragged', title: 'Hits pulled to the side', count: pulled, unit: 'hits' as const, lines: [...lines('dragged'), ...lines('late')] }] : []),
-    ...(clustered ? [{ id: 'wrong-spot', title: 'Hits clustered outside the A\u00A0zone', count: clustered, unit: 'targets' as const, lines: lines('wrong-spot') }] : []),
-  ];
-  return { readings: readings.sort((a, b) => b.count - a.count), total, aHits };
-}
-
-// every hit an A on the Rhythm Drill: p. 221 ("Keep speeding up the rhythm until you find your breaking point") and p. 222's Evolution
-export const rhythmAllAReading = ['Every hit was an A: speed up the rhythm. If you are already at your fastest pace, set the targets wider apart.'];

@@ -54,8 +54,8 @@ export type SkillSessionConfig = {
   // are listed as things to watch for.
   hitsOnly?: boolean;
   // shot to a set rhythm (Rhythm Drill, pp. 221-223; user, 2026-12-15: "Build the tap hits feature in and provide a place to enter the
-  // target split time"): the rhythm is asked on every rep with no Times choice, each rep starting from the last rep's value; the hits are
-  // read against the drill's own corrections (readRhythmHits) and the Results page shows the fastest rhythm
+  // target split time"): the rhythm is asked on every rep with no Times choice, each rep starting from the last rep's value, and the
+  // Results page and Your progress show the fastest rhythm
   rhythm?: boolean;
 };
 
@@ -651,9 +651,10 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // pp. 221-223 (cues, corrections and tips) (user, 2026-12-06)
   'skill-rhythm-drill': {
-    hitsOnly: true,
     rhythm: true,
-    // an El Prez array (p. 221): three targets; 2 rounds on each is ours (the book prints no round count), as on Target Transitions
+    // an El Prez array (p. 221): three targets; 2 rounds on each is ours (the book prints no round count). Hits tapped with the
+    // Clean / Not clean call, as on the other fixed-target drills (user, 2026-12-15: "Please include the clean/not clean options with
+    // the tap hits feature")
     targets: [1, 2, 3].map((n) => ({ name: `Target ${n}`, rounds: 2 })),
     timed: 'Target split (seconds)',
     // p. 222's cue "Look exactly where you want to hit ... loose and relaxed" left to Looked at the wrong spot and Tense shoulders

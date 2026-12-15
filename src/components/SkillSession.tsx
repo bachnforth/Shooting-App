@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { allAReading, readRhythmHits, readTransitionHits, rhythmAllAReading } from '../data/transitionHits';
+import { allAReading, readTransitionHits } from '../data/transitionHits';
 import { hasGripFault, repIsClean, repTapsOf, SIGHT_TRACKING_ID, SkillFault, SkillSessionConfig, skillSessionConfigs, sightTrackingTip, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
@@ -135,12 +135,6 @@ const TIMES = ['Off', 'On'];
 type Draft = { result?: 'clean' | 'not'; picked: string[]; time: string; taps: Tap[][]; note: string };
 const emptyDraft: Draft = { picked: [], time: '', taps: [], note: '' };
 
-// a hits-only drill's hits read for coaching: the Rhythm Drill against its own corrections, the others against the transition drills'
-const readHitsOf = (config: SkillSessionConfig, targets: Tap[][]) => (config.rhythm
-  ? readRhythmHits(targets, (id) => config.faults.find((fault) => fault.id === id)?.tryThis ?? [])
-  : readTransitionHits(targets));
-const allAOf = (config: SkillSessionConfig) => (config.rhythm ? rhythmAllAReading : allAReading);
-
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
 export function SkillSessionModal({ drill, variant, editSession, onClose, onSave }: { drill: Drill; variant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
   return <SkillSessionLog drill={drill} lockedVariant={variant} editSession={editSession} onClose={onClose} onSave={onSave} />;
@@ -170,8 +164,8 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   // asked, never assumed (user, 2026-12-15: "ask the user how many targets he is going to use ... instead of just assuming the number"):
   // no choice until one is picked (or kept from the last session), and Start rep 1 waits for it
   const chooseTargets = Boolean(config.targetChoices && !config.variants);
-  // the Rhythm Drill asks its rhythm on every rep and taps every rep, so it has nothing to choose before rep 1
-  const hasSetup = Boolean(drill.distanceChoices || (tapTargets.length && !hitsOnly) || (timedLabel && !config.rhythm) || choosePart || chooseTargets);
+  // the Rhythm Drill asks its rhythm on every rep, so it needs no Times choice
+  const hasSetup = Boolean(drill.distanceChoices || tapTargets.length || (timedLabel && !config.rhythm) || choosePart || chooseTargets);
   const [stage, setStage] = useState<Stage>(editSession ? 'results' : kept || !hasSetup ? 'rep' : 'setup');
   const [reps, setReps] = useState<SkillRep[]>(editSession?.reps ?? kept?.reps ?? []);
   // every rep is kept on the phone as it is logged (not while a saved session is edited)
@@ -343,7 +337,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
               <Text style={styles.muted}>{TAP_NOTES[tapMode]}{goal && tapMode === NO_TAPS ? ' The goal needs your hits tapped.' : ''}</Text>
             </>
           ) : null}
-          {timedLabel ? <Dropdown label="Times" value={times} options={TIMES} onChange={setTimes} /> : null}
+          {timedLabel && !config.rhythm ? <Dropdown label="Times" value={times} options={TIMES} onChange={setTimes} /> : null}
           {config.repsNote ? <Text style={styles.muted}>{config.repsNote}</Text> : null}
           <Text style={styles.muted}>These choices are kept for your next session.</Text>
         </Card>
@@ -378,7 +372,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     const seconds = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
     const timeName = (timedLabel ?? '').replace(/\s*\(.*\)$/, '').toLowerCase();
     // a drill logged as hits only: its hits poured together target by target, read for the transition mistakes they show
-    const transition = hitsOnly ? readHitsOf(config, (() => {
+    const transition = hitsOnly ? readTransitionHits((() => {
       const byTarget = new Map<string, Tap[]>();
       reps.forEach((rep) => (rep.hits ?? []).forEach((hit) => byTarget.set(hit.target ?? '', [...(byTarget.get(hit.target ?? '') ?? []), ...hit.taps])));
       return [...byTarget.values()];
@@ -392,11 +386,11 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       ...(seconds.length && !config.rhythm ? [{ value: `${average(seconds)!.toFixed(2)} s`, label: `avg ${timeName}`, goal: config.timeGoal && config.timeGoal.distance === distance ? config.timeGoal.short : undefined }] : []),
     ];
     // mistakes the hits cannot show (tunnel vision, finding center): one general item, the drill's own lines
-    const shown = config.rhythm ? ['dragged', 'late', 'wrong-spot'] : ['dragged', 'early', 'overswing', 'vertical', 'under-confirmed', 'over-confirmed'];
+    const shown = ['dragged', 'early', 'overswing', 'vertical', 'under-confirmed', 'over-confirmed'];
     const unseen = config.faults.filter((fault) => !shown.includes(fault.id));
     const mistakes: WorkOnItem[] = transition ? [
       ...transition.readings.map((reading) => ({ title: reading.title, note: reading.unit === 'targets' ? `${reading.count} ${reading.count === 1 ? 'target' : 'targets'}` : `${reading.count} of ${transition.total} hits`, lines: reading.lines })),
-      ...(transition.total && transition.aHits === transition.total ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: allAOf(config) }] : []),
+      ...(transition.total && transition.aHits === transition.total ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: allAReading }] : []),
       ...(unseen.length ? [{ title: 'Also watch for', note: 'hits do not show these', lines: unseen.flatMap((fault) => [`${fault.label}: ${fault.tryThis[0] ?? ''}`]) }] : []),
     ] : [
       ...counts.map(({ fault, count }) => ({ title: fault.label, note: `${count} of ${plural(reps.length)}`, lines: fault.tryThis })),
@@ -587,6 +581,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
   const latestNotes = recent[recent.length - 1]!.reps!.flatMap((rep) => (rep.note ? [rep.note] : []));
   // a grip mistake in these sessions suggests Sight Tracking (user, 2026-12-12)
   const gripFault = drill.id !== SIGHT_TRACKING_ID && hasGripFault(counts.map(({ fault }) => fault.id));
+  const fastest = recent.map((session) => session.reps!.map((rep) => rep.seconds).filter((value): value is number => Boolean(value))).filter((list) => list.length).map((list) => Math.min(...list));
   const times = recent.map((session) => average(session.reps!.filter((rep) => rep.seconds).map((rep) => rep.seconds!))).filter((value): value is number => value !== undefined);
   // a drill logged as hits only: its A hits and what its hits read most often, in place of the mistakes logged (2026-12-15)
   if (config.hitsOnly) {
@@ -595,8 +590,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
       const key = `${index}:${hit.target ?? ''}`;
       byTarget.set(key, [...(byTarget.get(key) ?? []), ...hit.taps]);
     })));
-    const read = readHitsOf(config, [...byTarget.values()]);
-    const fastest = recent.map((session) => session.reps!.map((rep) => rep.seconds).filter((value): value is number => Boolean(value))).filter((list) => list.length).map((list) => Math.min(...list));
+    const read = readTransitionHits([...byTarget.values()]);
     const first = read.readings[0];
     return (
       <Card style={styles.trendCard}>
@@ -606,11 +600,10 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
         {first || (read.total && read.aHits === read.total) ? (
           <View style={styles.coaching}>
             <Text style={styles.heading}>What to try</Text>
-            {(first ? first.lines : allAOf(config)).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+            {(first ? first.lines : allAReading).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
           </View>
         ) : null}
-        {config.rhythm && fastest.length ? <Text style={styles.muted}>Fastest target split, by session: {fastest.map((value) => value.toFixed(2)).join(' → ')} s</Text> : null}
-        {!config.rhythm && timedName && times.length ? <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text> : null}
+        {timedName && times.length ? <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text> : null}
       </Card>
     );
   }
@@ -660,9 +653,11 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
           <Text style={styles.line}>{sightTrackingTip.line}</Text>
         </View>
       ) : null}
-      {timedName && times.length ? (
+      {timedName && times.length && !config.rhythm ? (
         <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text>
       ) : null}
+      {/* the Rhythm Drill speeds up rep by rep: its fastest target split per session */}
+      {config.rhythm && fastest.length ? <Text style={styles.muted}>Fastest target split, by session: {fastest.map((value) => value.toFixed(2)).join(' → ')} s</Text> : null}
     </Card>
   );
 }
