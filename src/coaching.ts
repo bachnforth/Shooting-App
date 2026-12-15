@@ -181,8 +181,8 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
 }
 
 // Live-fire training for next time (user, 2026-12-15): the app's drills that isolate what the day showed, three at most, scored the
-// way the dry-fire homework is (each finding's weight, its first drill counting most), never a drill for a weak area that showed up in
-// that same drill. Good days, days below your usual and fades name no drill (nothing in the results says which skill to isolate).
+// way the dry-fire homework is (each finding's weight, its first drill counting most) and spread so each weak area gets one before any
+// gets two, never a drill for a weak area that showed up in that same drill. Good days, days below your usual and fades name no drill (nothing in the results says which skill to isolate).
 export function recommendTraining(findings: Finding[], drills: Map<string, Drill>): Array<{ drill: Drill; because: string[] }> {
   const score = new Map<string, { weight: number; titles: string[] }>();
   findings.filter((finding) => finding.tone === 'work').forEach((finding) => (finding.train ?? [])
@@ -193,8 +193,13 @@ export function recommendTraining(findings: Finding[], drills: Map<string, Drill
       if (!entry.titles.includes(finding.title)) entry.titles.push(finding.title);
       score.set(drillId, entry);
     }));
-  return [...score.entries()].sort((a, b) => b[1].weight - a[1].weight).slice(0, 3)
-    .map(([drillId, entry]) => ({ drill: drills.get(drillId)!, because: entry.titles }));
+  // spread over the weak areas: a drill that covers one not yet covered comes first, then the rest by weight
+  const ranked = [...score.entries()].sort((a, b) => b[1].weight - a[1].weight);
+  const picked: typeof ranked = [];
+  const covered = new Set<string>();
+  ranked.forEach((item) => { if (picked.length < 3 && item[1].titles.some((title) => !covered.has(title))) { picked.push(item); item[1].titles.forEach((title) => covered.add(title)); } });
+  ranked.forEach((item) => { if (picked.length < 3 && !picked.includes(item)) picked.push(item); });
+  return picked.map(([drillId, entry]) => ({ drill: drills.get(drillId)!, because: entry.titles }));
 }
 
 // Dry-fire homework: the drills that cover the most-weighted things to work on; three at most. A clean day still gets a draw drill.
