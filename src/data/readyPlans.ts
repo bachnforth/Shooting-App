@@ -3,6 +3,9 @@
 // Built only from entries already in the app, in the suggested order of the day. Runs: a cold start once (it is the day's first
 // shots), drills 3 runs and Skills, standards and classifiers once (the app's usual amounts when you add an entry).
 // Which drill trains which focus is an interpretation from each entry's own description (noted on each line); for the user to check.
+// Refreshed 2026-12-15 (user approved the review's items 1 to 5 and 7): the book's standard drills (Bill Drill, Blake Drill, Strong and
+// Weak Hand Only) and Skills added since 2026-12-06 (Measurement Drill, Target Transitions, Soft Stops, Spot to Spot Transitions).
+// The Stage Skills plans' classifiers are swapped for ones that fit your targets when they need more (RangePlans.tsx fitClassifiers).
 import { RangePlanItem, SkillArea } from '../types';
 
 export type ReadyPlan = { id: string; name: string; focus: SkillArea; items: RangePlanItem[] };
@@ -12,6 +15,7 @@ const three = (drillId: string): RangePlanItem => ({ drillId, iterations: 3 });
 
 export const readyPlans: ReadyPlan[] = [
   { id: 'ready-vision-practice', name: 'Vision practice', focus: 'Vision', items: [
+    once('skill-spot-to-spot'), // dry, gun unloaded: a warm-up that uses no rounds (pp. 101-102, 167-168)
     once('skill-confirmation'),
     once('skill-moving-targets'),
     three('skill-track-a-zone'), // "track the A zone around and through vision barriers"
@@ -23,8 +27,9 @@ export const readyPlans: ReadyPlan[] = [
   ] },
   { id: 'ready-transitions-practice', name: 'Transitions practice', focus: 'Transitions', items: [
     once('skill-transition-entry-exit'),
+    once('skill-target-transitions'), // the book's main transitions drill (pp. 97-99, 159-164)
     once('skill-wide-transitions'),
-    three('imported-baer-standard'), // "draw, transition and slide-lock reload"
+    three('pst-blake-drill'), // a pair into each of three targets 1 yard apart (pp. 79, 141); was BAER Standard, mostly a reload drill
   ] },
   { id: 'ready-transitions-test', name: 'Transitions test', focus: 'Transitions', items: [
     once('imported-ibx-cold-start'),
@@ -36,6 +41,7 @@ export const readyPlans: ReadyPlan[] = [
     once('skill-unmounted-movement'),
     once('skill-mounted-movement'),
     once('skill-shooting-on-move'),
+    once('skill-soft-stops'), // new at Level 4 (pp. 303-305): the middle position shot without fully stopping
     once('skill-go-stop'),
   ] },
   { id: 'ready-movement-test', name: 'Movement test', focus: 'Movement', items: [
@@ -46,13 +52,13 @@ export const readyPlans: ReadyPlan[] = [
   ] },
   { id: 'ready-recoil-practice', name: 'Recoil Control practice', focus: 'Recoil Control', items: [
     once('skill-sight-tracking'), // first: learn to watch the sights, then use it in Doubles
+    once('skill-measurement-drill'), // how much force returns the gun to the aim point (pp. 215-216)
     once('skill-doubles'),
-    three('imported-triple-ten'), // "10 into each of three circles" at 7 yd
-    three('imported-mongolian'), // "15-round draw-and-reload drill on the target circle"
+    three('pst-bill-drill'), // six rounds into one target (pp. 79, 141); replaces Triple Ten and Mongolian, mostly reload and accuracy work
   ] },
   { id: 'ready-recoil-test', name: 'Recoil Control test', focus: 'Recoil Control', items: [
     once('imported-t1c-cold-start'),
-    once('imported-wilson-5x5'), // four timed strings at 10 yd, time plus a half second per point down
+    once('imported-spectrain-billy'), // six rounds into the A zone at 7, 15 and 25 yd; was Wilson 5x5 (draws, reloads, one hand)
     once('uspsa-classifier-24-04'), // The Thrill of the Bill Drill: "engage T1 with only six rounds"
   ] },
   { id: 'ready-accuracy-practice', name: 'Accuracy practice', focus: 'Accuracy', items: [
@@ -72,6 +78,8 @@ export const readyPlans: ReadyPlan[] = [
   ] },
   { id: 'ready-trigger-test', name: 'Trigger Control test', focus: 'Trigger Control', items: [
     once('imported-ibx-cold-start'),
+    three('pst-strong-hand-only'), // the Trigger Control focus holds Single-handed Shooting; the book's one-handed standards (pp. 79, 141)
+    three('pst-weak-hand-only'),
     once('imported-candle-challenge'), // A6, A5 and A4 sheets; "one miss fails a string"
   ] },
   { id: 'ready-stage-practice', name: 'Stage Skills practice', focus: 'Stage Skills', items: [
