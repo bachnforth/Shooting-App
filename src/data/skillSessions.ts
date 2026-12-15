@@ -598,8 +598,10 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // pp. 181-182 (cues and corrections): "This drill will bring out the worst in your transitions" (user, 2026-12-06)
   'skill-designated-target': {
-    // the book's five-target example (p. 181: T3 designated, 3 1 3 2 3 RELOAD 4 3 5 3), two rounds per engagement (our reading): T3 five times, 18 rounds
-    targets: [{ name: 'T1', rounds: 2 }, { name: 'T2', rounds: 2 }, { name: 'T3', rounds: 10 }, { name: 'T4', rounds: 2 }, { name: 'T5', rounds: 2 }],
+    // as many targets as the shooter says (user, 2026-12-15), 3 to 6 (p. 181: minimum three, five recommended, more is excessive):
+    // the designated target is shot first, between every other target and last, so n times; two rounds per engagement (our reading
+    // of the example 3 1 3 2 3 RELOAD 4 3 5 3 with 10-round magazines: 18 rounds for five targets)
+    targetChoices: [3, 4, 5, 6].map((n) => ({ name: `${n} targets`, targets: [{ name: 'Designated target', rounds: 2 * n }, ...Array.from({ length: n - 1 }, (_, i) => ({ name: `Other target ${i + 1}`, rounds: 2 }))] })),
     timed: 'Time (seconds, optional)',
     // shoulders and head lines left to Overswing and Tunnel vision (redundancy rule, 2026-12-14)
     unexplained: ['This drill brings out the worst in your transitions, and anything can happen: look at your hits to see which mistake it was.'],

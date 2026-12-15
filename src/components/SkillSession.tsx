@@ -151,12 +151,14 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   // one scroll handle for every page of the session: the page is created once, and on the web its scroll area takes the handle only then
   const scrollRef = useRef<ScrollView>(null);
   const [distance, setDistance] = useState(kept?.distance ?? editSession?.distance ?? drill.distanceChoices?.[0]);
-  const [variant, setVariant] = useState(lockedVariant ?? kept?.variant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name ?? config.targetChoices?.[0]?.name);
+  const [variant, setVariant] = useState(lockedVariant ?? kept?.variant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name);
   const [tapMode, setTapMode] = useState(kept?.tapMode ?? EACH_REP);
   const [times, setTimes] = useState(kept?.times ?? 'Off');
   const tapTargets = tapTargetsFor(config, variant);
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const choosePart = Boolean(config.variants && !lockedVariant);
+  // asked, never assumed (user, 2026-12-15: "ask the user how many targets he is going to use ... instead of just assuming the number"):
+  // no choice until one is picked (or kept from the last session), and Start rep 1 waits for it
   const chooseTargets = Boolean(config.targetChoices && !config.variants);
   const hasSetup = Boolean(drill.distanceChoices || tapTargets.length || timedLabel || choosePart || chooseTargets);
   const [stage, setStage] = useState<Stage>(editSession ? 'results' : kept || !hasSetup ? 'rep' : 'setup');
@@ -302,13 +304,13 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
 
   if (stage === 'setup') {
     return (
-      <SheetPage eyebrow={drill.name} title="New session" onClose={onClose} scrollRef={scrollRef} footer={footer(null, { label: 'Start rep 1', onPress: start })}>
+      <SheetPage eyebrow={drill.name} title="New session" onClose={onClose} scrollRef={scrollRef} footer={footer(null, { label: 'Start rep 1', onPress: start, disabled: chooseTargets && !variant })}>
         <Card style={styles.card}>
           {choosePart ? <Dropdown label="Part" value={variant ?? config.variants![0]!.name} options={config.variants!.map((item) => item.name)} onChange={setVariant} /> : null}
-          {chooseTargets ? <Dropdown label="Targets" value={variant ?? config.targetChoices![0]!.name} options={config.targetChoices!.map((item) => item.name)} onChange={setVariant} /> : null}
+          {chooseTargets ? <Dropdown label="Targets" value={variant ?? 'Choose'} options={config.targetChoices!.map((item) => item.name)} onChange={setVariant} /> : null}
           {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
           {goal || timeGoal ? <Text style={styles.muted}>Goal at {distance}: {[goal?.words, timeGoal].filter(Boolean).join(', with ')}.</Text> : null}
-          {tapTargets.length ? (
+          {tapTargets.length || chooseTargets ? (
             <>
               <Dropdown label="Tap hits" value={tapMode} options={TAP_MODES} notes={TAP_NOTES} onChange={setTapMode} />
               <Text style={styles.muted}>{TAP_NOTES[tapMode]}{goal && tapMode === NO_TAPS ? ' The goal needs your hits tapped.' : ''}</Text>
