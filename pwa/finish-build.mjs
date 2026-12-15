@@ -19,7 +19,7 @@ import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { LOADING_SCREEN } from './loading-screen.mjs';
-import { LOADING_SCREEN_MAGAZINE, MAGAZINE_END, magazineSvg, magazineCss } from './loading-magazine.mjs';
+import { LOADING_SCREEN_MAGAZINE, MAGAZINE_END, magazineArt, magazineCss } from './loading-magazine.mjs';
 
 const out = process.argv[2];
 if (!out) throw new Error('Give the build folder: node pwa/finish-build.mjs dist');
@@ -181,11 +181,10 @@ const FIT_SCREEN = `(function () {
 // the magazine shows already loaded and the reload stays at 0.6 s.
 const UPDATING_HOLD = 0.25;
 const UPDATING_RELOAD_MS = Math.round((MAGAZINE_END + UPDATING_HOLD) * 1000);
-const UPDATING_SCREEN = `${magazineSvg('cdu-card')}
+const UPDATING_SCREEN = `${magazineArt()}
 <p>Updating Chuting Depot</p>
 <style>
 #cd-updating{position:fixed;inset:0;z-index:2147483647;background:${BG};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
-#cd-updating svg{height:min(36vh,300px);width:auto;overflow:visible}
 #cd-updating p{margin:0;color:#E5A94E;font:900 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:1.7px;text-transform:uppercase}
 ${magazineCss('#cd-updating')}@media (prefers-reduced-motion:reduce){#cd-updating *{animation:none!important}}
 </style>`;
