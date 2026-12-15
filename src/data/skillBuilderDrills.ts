@@ -238,8 +238,7 @@ String 3 - Confirmation 3:
     // movement from spot to spot" (user, 2026-12-14: "Doing this without a gun is not something a user would do at the range. Remove
     // the eyes on tile"); the Evolution's "apply the correct aiming scheme" left out (no hits to judge it)
     courseOfFire: `String 1:
-1. Use whatever targets you are training on, with the gun unloaded.
-2. Move the gun from spot to spot, leading with your eyes to exactly where you want the rounds to go on each target, in sequence. Do not fire.`,
+1. Move the gun from spot to spot, leading with your eyes to exactly where you want the rounds to go on each target, in sequence. Do not fire.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [], note: 'No rounds: the gun is unloaded.' }],
   },
@@ -285,7 +284,7 @@ String 2 - Return:
     id: 'skill-mock-stage', name: 'Mock Stage Training', category: 'Movement', skillArea: 'Stage Skills',
     description: 'Learn to smoothly navigate a stage.',
     courseOfFire: `String 1:
-1. Build a stage with several shooting positions and targets, and decide which targets you shoot from each position and in what order.
+1. Decide which targets you shoot from each position, and in what order.
 2. On the signal, shoot the stage to the best of your ability, accurate and disciplined, without needing to think about the next step.
 3. After each run, change the position or target order for the next run.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
@@ -297,7 +296,7 @@ String 2 - Return:
     // class label left out (house rule: class goals stay out of Skills descriptions); the aiming-scheme goal is p. 159's
     description: 'Move the gun smoothly and precisely from one target to the next, learn to change between reactive and predictive shooting, and use the best aiming scheme for each type of target.',
     courseOfFire: `String 1:
-1. Set up targets of mixed distance and shot difficulty (steel plates or poppers are optional), a plain cross-section of what you expect at matches, and choose an order.
+1. Choose an order for the targets.
 2. On the signal, engage each target in that order.
 3. Keep the same order for a few reps. Start at your practical match pace and go faster as you feel comfortable.
 4. Restore the targets after you assess them; change the order for the next set if you wish.`,
@@ -309,7 +308,7 @@ String 2 - Return:
     id: 'skill-designated-target', name: 'Designated Target', category: 'Speed', skillArea: 'Transitions',
     description: 'Develop target transitions in a complex scenario. Developed by Hwansik Kim.',
     courseOfFire: `String 1:
-1. Set up at least three targets (five recommended; more uses a lot of ammunition) of different distance and difficulty, and designate one of them for the set of runs.
+1. Designate one target for the set of runs.
 2. On the signal, shoot the designated target, then another target.
 3. Return to the designated target and shoot it again, then a target you have not shot yet. Continue until every target is shot.
 4. Finish by shooting the designated target again. Reload as needed.
@@ -343,8 +342,7 @@ Example with five targets, T3 designated: 3 1 3 2 3, reload, 4 3 5 3.`, // magaz
     id: 'skill-special-challenges', name: 'Special Challenges', category: 'Accuracy', skillArea: 'Stage Skills',
     description: 'Become comfortable with non-standard scenarios you may see in matches, such as off-body starts, awkward positions or shooting one-handed.',
     courseOfFire: `String 1:
-1. Build a small, simple, focused challenge you expect to see in matches: a lean, a crouch, kneeling, prone, one-handed or an off-body start.
-2. On the signal, engage the targets while keeping to the special condition you set (for example, kneeling if you are working on kneeling).`,
+1. On the signal, engage the targets while keeping to the special condition you set (for example, kneeling if you are working on kneeling).`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },

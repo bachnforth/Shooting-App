@@ -48,12 +48,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   // Spot to Spot's sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 101), so it shows the same drawing
   'skill-spot-to-spot': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example. Use whatever targets you are training on.' },
   'skill-bar-hop': { asset: require('../../assets/ui/skill-bar-hop-setup.png'), aspectRatio: 1.222, note: 'The stick only makes you move; it is not a fault line.' },
-  'skill-mock-stage': { asset: require('../../assets/ui/skill-mock-stage-setup.png'), aspectRatio: 1.833, note: "An example, in this order: T1 to T4 from position 1, T3 to T6 from position 2, T2 and T3 from position 3. A target can be shot from more than one position." },
+  'skill-mock-stage': { asset: require('../../assets/ui/skill-mock-stage-setup.png'), aspectRatio: 1.833, note: "An example, in this order: T1 to T4 from position 1, T3 to T6 from position 2, T2 and T3 from position 3. Build a stage with several shooting positions and targets; a target can be shot from more than one position." },
   // Target Transitions' sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 97)
-  // caption cut to "An example.": the targets are described in course step 1 (user, 2026-12-14: redundancy rule)
-  'skill-target-transitions': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example.' },
-  // caption cut to "An example." like Target Transitions: target count and mix are in course step 1 (redundancy rule, 2026-12-14)
-  'skill-designated-target': { asset: require('../../assets/ui/skill-designated-target-setup.png'), aspectRatio: 1.737, note: 'An example.' },
+  // set-up lives in the caption, not the course of fire (user, 2026-12-15: "Under CoF is really setup. Not a part of the COF")
+  'skill-target-transitions': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example. Set up targets of mixed distance and shot difficulty (steel plates or poppers are optional), a plain cross-section of what you expect at matches.' },
+  'skill-designated-target': { asset: require('../../assets/ui/skill-designated-target-setup.png'), aspectRatio: 1.737, note: 'An example. Set up at least three targets (five recommended; more uses a lot of ammunition) of different distance and difficulty.' },
   'skill-rhythm-drill': { asset: require('../../assets/ui/skill-rhythm-drill-setup.png'), aspectRatio: 1.65 },
   // the book's standard drills with three targets (user, 2026-12-07: sketches only for the drills that use multiple targets)
   'pst-one-per-target': { asset: require('../../assets/ui/book-standard-25-setup.png'), aspectRatio: 1.65 },
@@ -63,7 +62,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'pst-strong-hand-only': { asset: require('../../assets/ui/book-standard-15-setup.png'), aspectRatio: 1.65 },
   'pst-weak-hand-only': { asset: require('../../assets/ui/book-standard-15-setup.png'), aspectRatio: 1.65 },
   'skill-movement': { asset: require('../../assets/ui/skill-movement-setup.png'), aspectRatio: 1.913, note: 'An example. Set the targets as a fair picture of what you expect to see in matches; the number over a target is the position it is shot from.' },
-  'skill-special-challenges': { asset: require('../../assets/ui/skill-special-challenges-setup.png'), aspectRatio: 1.535, note: 'An example: lean out from behind the barrels at position 1. Build small, simple challenges you expect in matches; the number over a target is the position it is shot from.' },
+  'skill-special-challenges': { asset: require('../../assets/ui/skill-special-challenges-setup.png'), aspectRatio: 1.535, note: 'An example: lean out from behind the barrels at position 1. Build a small, simple, focused challenge you expect in matches; the number over a target is the position it is shot from.' },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,
