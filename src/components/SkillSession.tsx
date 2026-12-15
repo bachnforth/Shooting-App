@@ -263,21 +263,14 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const cancelEdit = () => { setEditing(null); fresh(); setStage('results'); };
   const setTaps = (index: number, next: Tap[]) => {
     setDraft((current) => { const taps = tapTargets.map((_, i) => current.taps[i] ?? []); taps[index] = next; return { ...current, taps }; });
-    // guided: once a target's hits are all marked and the rep's call is made, the next target comes up (user, 2026-12-15: "Make it
-    // wait for the clean/not clean call first")
+    // guided: once a target's hits are all marked, the next target comes up; the call is made once, for the whole rep, after the hits
+    // (user, 2026-12-15, Rhythm Drill: "Make the clean/not clean an entry for the rep as a whole, not just the individual targets";
+    // replaces the same day's "Make it wait for the clean/not clean call first")
     const target = tapTargets[index];
-    if ((draft.result || hitsOnly) && target && next.length >= target.rounds && index < tapTargets.length - 1) setTargetIndex(index + 1);
+    if (target && next.length >= target.rounds && index < tapTargets.length - 1) setTargetIndex(index + 1);
   };
-  // the next target that still needs hits, after the one shown
-  const nextOpenTarget = (taps: Tap[][]) => tapTargets.findIndex((target, i) => i > targetIndex && (taps[i]?.length ?? 0) < target.rounds);
   const chooseResult = (value: 'clean' | 'not') => {
     setDraft((current) => ({ ...current, result: value, picked: value === 'clean' ? [] : current.picked }));
-    // the call made on a finished target brings up the next one
-    const shown = tapTargets[targetIndex];
-    if (!draft.result && shown && (draft.taps[targetIndex]?.length ?? 0) >= shown.rounds) {
-      const open = nextOpenTarget(draft.taps);
-      if (open >= 0) setTargetIndex(open);
-    }
   };
   // guided: once every hit of the rep is marked, the page scrolls on to the call (user, 2026-12-09, on a phone: "after I tap, I then need
   // to scroll down after the "undo last/clear all" options appear")
@@ -500,7 +493,11 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
             {config.before.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
           </Card>
         ) : null}
-        <Card style={styles.card}>
+        {/* with several targets, the call has its own card after the hits, so it reads as the rep's call, not one target's (user,
+            2026-12-15, Rhythm Drill: "Make the clean/not clean an entry for the rep as a whole, not just the individual targets") */}
+        {(() => {
+          const tapPart = (
+            <>
           {tapEach && target ? (
             <>
               {stepTitle(rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, hitsDone)}
@@ -509,6 +506,10 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
               <TargetTapPad key={targetIndex} noShoot={target.noShoot} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
             </>
           ) : null}
+            </>
+          );
+          const callPart = (
+            <>
           {noteMode ? (
             <>
               {stepTitle(noteMode.label, Boolean(draft.note.trim()))}
@@ -525,7 +526,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
                 })}
               </View>
             </>
-          ) : hitsOnly ? null : stepTitle('Your call', Boolean(draft.result))}
+          ) : hitsOnly ? null : stepTitle(tapEach && tapTargets.length > 1 ? 'Your call for the whole rep' : 'Your call', Boolean(draft.result))}
           {noteMode || hitsOnly ? null : <View style={styles.resultRow}>
             {(['clean', 'not'] as const).map((value) => {
               const active = draft.result === value;
@@ -558,7 +559,12 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
               <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={(time) => setDraft((current) => ({ ...current, time }))} placeholder="0.00" value={draft.time} />
             </>
           ) : null}
-        </Card>
+            </>
+          );
+          return tapEach && tapTargets.length > 1
+            ? <><Card style={styles.card}>{tapPart}</Card><Card style={styles.card}>{callPart}</Card></>
+            : <Card style={styles.card}>{tapPart}{callPart}</Card>;
+        })()}
       </View>
     </SheetPage>
   );
