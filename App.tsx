@@ -23,7 +23,7 @@ import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButto
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
-import { isNoteDrill, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { isHitsOnlyDrill, isNoteDrill, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
 import { clearScorecard, discardRun, hasUnsavedRun, UnsavedRunNote, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasCustomScorecard, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
@@ -779,6 +779,7 @@ const countLine = (session: TrainingSession) => {
   const unit = parTimeUnit(session.drillId);
   // a Skills drill logged as notes (Sight Tracking, 2026-12-12): how many reps carry one
   if (session.reps && isNoteDrill(session.drillId)) return `notes on ${session.reps.filter((rep) => rep.note).length} of ${session.shots} reps`;
+  if (session.reps && isHitsOnlyDrill(session.drillId)) return `${session.hits}/${session.shots} A hits`;
   return session.reps ? `${session.hits}/${session.shots} clean reps` : unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
 };
 
@@ -1279,7 +1280,7 @@ function DrillDetail({
               {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their
                   Hit patterns and Common mistakes stay */}
               {sessionConfig ? null : <ProgressTrend drill={drill} sessions={history} />}
-              <HitPatternTrend drill={drill} sessions={history} />
+              {isHitsOnlyDrill(drill.id) ? null : <HitPatternTrend drill={drill} sessions={history} />}
               <SkillFaultTrend drill={drill} sessions={history} />
             </>
           ) : (

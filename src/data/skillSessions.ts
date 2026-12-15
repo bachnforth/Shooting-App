@@ -48,10 +48,16 @@ export type SkillSessionConfig = {
   before?: string[];
   // fired at no target (Sight Tracking: into a backstop), so the Results page has no target photo (user, 2026-12-12)
   noTarget?: boolean;
+  // reps logged as hits only, no Clean / Not clean and no mistake buttons; the Results page reads the hits for coaching
+  // (src/data/transitionHits.ts; user, 2026-12-15, on Designated Target: "it makes more sense to log the hits, and then for the app to
+  // suggest coaching based on the hit pattern"). The faults stay as the coaching text the readings use, and the ones hits cannot show
+  // are listed as things to watch for.
+  hitsOnly?: boolean;
 };
 
 // a drill whose reps are logged as notes (no Clean / Not clean, so no share of clean reps)
 export const isNoteDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.note);
+export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly);
 
 // Sight Tracking as a suggestion (user, 2026-12-12: "let's have the app recognize when this exercise could be useful to a user based on the
 // results that are being saved. It can be a recommendation as part of the coaching feature"). Its purpose is to "test the cause and
@@ -94,7 +100,7 @@ export function repTapsOf(config: SkillSessionConfig, rep: SkillRep) {
 }
 
 // 2 to 6 targets, 2 rounds on each (our count: the book's drills print none; a pair is its usual engagement)
-const targetCountChoices = [2, 3, 4, 5, 6].map((n) => ({ name: `${n} targets`, targets: Array.from({ length: n }, () => ({ rounds: 2 })) }));
+const targetCountChoices = [2, 3, 4, 5, 6].map((n) => ({ name: `${n} targets`, targets: Array.from({ length: n }, (_, i) => ({ name: `Target ${i + 1}`, rounds: 2 })) }));
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
@@ -255,6 +261,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // p. 165-166 (cues and corrections). "Overswing" as on Transition Exit / Entry, "Not target focused" as on every Skill.
   'skill-wide-transitions': {
+    hitsOnly: true,
     targetChoices: targetCountChoices,
     timed: 'Transition time (seconds, optional)',
     unexplained: ['Fast then slow: drive the gun hard from one array to the other and slow it down at the end of the transition, so it stops perfectly still and correctly aimed.'],
@@ -561,6 +568,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 97-99 and 159-164 (cues, corrections and tips). Shared names: Not target focused, Shot dragged, Broke shot early, Overswing,
   // Over-confirmed, Under-confirmed (user, 2026-12-06)
   'skill-target-transitions': {
+    hitsOnly: true,
     targetChoices: targetCountChoices,
     timed: 'Time (seconds, optional)',
     // "Lead with your eyes" left to Not target focused (user, 2026-12-14: redundancy rule)
@@ -598,6 +606,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // pp. 181-182 (cues and corrections): "This drill will bring out the worst in your transitions" (user, 2026-12-06)
   'skill-designated-target': {
+    hitsOnly: true,
     // as many targets as the shooter says (user, 2026-12-15), 3 to 6 (p. 181: minimum three, five recommended, more is excessive):
     // the designated target is shot first, between every other target and last, so n times; two rounds per engagement (our reading
     // of the example 3 1 3 2 3 RELOAD 4 3 5 3 with 10-round magazines: 18 rounds for five targets)

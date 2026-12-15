@@ -3,7 +3,7 @@
 import { sessionDistance, sessionMetric } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { gripTrend, hitAdvice, HitDirection, hitLabels, ShootingHand } from './data/hitPatterns';
-import { hasGripFault, isNoteDrill, logsNoMistakes, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
+import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
 import { countZones, patternOf } from './data/uspsaTarget';
 import { Drill, PlanRun, RangePlanItem, TrainingSession } from './types';
 
@@ -136,7 +136,8 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     }));
     // reps logged as notes have no Clean / Not clean, so they are left out of the share of clean reps
     // and so are reps of a drill with no mistakes to log (Confirmation Drill: a Not clean rep there is data, user, 2026-12-13)
-    const called = reps.filter(({ drillId }) => !isNoteDrill(drillId) && !logsNoMistakes(drillId));
+    // and so are reps of a drill logged as hits only (no call: user, 2026-12-15)
+    const called = reps.filter(({ drillId }) => !isNoteDrill(drillId) && !logsNoMistakes(drillId) && !isHitsOnlyDrill(drillId));
     const clean = called.filter(({ rep }) => repIsClean(rep)).length;
     const top = [...counts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
     if (top && top[1].count >= 2) findings.push({ tone: 'work', weight: 3, title: `Most common mistake: ${top[1].label}`, detail: `In ${top[1].count} of ${reps.length} reps${called.length ? ` (${clean} clean)` : ''}.`, focus: faultFocus[top[0]] ?? ['consistency'] });

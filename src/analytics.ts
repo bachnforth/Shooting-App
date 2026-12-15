@@ -1,6 +1,6 @@
 import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
-import { isNoteDrill } from './data/skillSessions';
+import { isHitsOnlyDrill, isNoteDrill } from './data/skillSessions';
 
 export function netPoints(session: TrainingSession) {
   // Classifier results (they carry a division) keep the scorecard's own total, which already applies the zero floor per string.
@@ -58,7 +58,8 @@ export function formatMetric(session: TrainingSession, drill: Drill) {
     case 'Pass/Fail':
       return metric === 1 ? 'Pass' : 'Fail';
     case 'Reps':
-      return `${Math.round(metric)}% clean`;
+      // a Skills drill logged as hits only: its share of A hits (2026-12-15)
+      return isHitsOnlyDrill(drill.id) ? `${Math.round(metric)}% A hits` : `${Math.round(metric)}% clean`;
     default:
       return `${Math.round(metric)} pts`;
   }
