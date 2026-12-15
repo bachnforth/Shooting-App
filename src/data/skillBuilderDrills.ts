@@ -210,7 +210,7 @@ String 3 - Confirmation 3:
   {
     // Rebuilt as a session from pp. 205-207 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-go-stop', name: 'Go / Stop', category: 'Movement', skillArea: 'Movement',
-    description: 'Ingrain the ability to stay low and ready to move. Developed by Hwansik Kim.',
+    description: 'Ingrain the ability to stay low and ready to move.', // "Developed by Hwansik Kim" removed (user, 2026-12-15)
     courseOfFire: `String 1:
 1. Start at position 1. On the signal, engage its targets.
 2. Move to position 2 and engage its target, then move back to position 1 and engage its target again.
@@ -245,7 +245,7 @@ String 3 - Confirmation 3:
   {
     // Brought back as a session from pp. 215-216 (Special Drills; the undated pages hold the same text) (user, 2026-12-06)
     id: 'skill-measurement-drill', name: 'Measurement Drill', category: 'Accuracy', skillArea: 'Recoil Control',
-    description: 'Learn how much energy it takes to return your pistol to the point of aim after a shot. Five yards is a good distance. Developed by Hwansik Kim.',
+    description: 'Learn how much energy it takes to return your pistol to the point of aim after a shot. Five yards is a good distance.', // "Developed by Hwansik Kim" removed (user, 2026-12-15)
     courseOfFire: `String 1 - Measure:
 1. Grip the pistol properly.
 2. Fire 1 carefully aimed shot at the very center of the A\u00A0zone.
@@ -315,7 +315,7 @@ String 2 - Return:
 Example with five targets, T3 designated: 3 1 3 2 3, reload, 4 3 5 3.`,
     // two full magazines (user, 2026-12-15); the round count depends on the targets chosen, so none is printed (as on Rhythm Drill)
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ note: 'Two rounds per engagement.', magazines: [{ label: 'Magazine 1', rounds: 'Full' }, { label: 'Magazine 2', rounds: 'Full' }] }],
+    loadout: [{ magazines: [{ label: 'Magazine 1', rounds: 'Full' }, { label: 'Magazine 2', rounds: 'Full' }] }],
   },
   {
     // Built as a draft session from pp. 221-223 (Special Drills) (user, 2026-12-06)
