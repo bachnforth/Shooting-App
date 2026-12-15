@@ -306,15 +306,16 @@ String 2 - Return:
   {
     // Built as a draft session from pp. 181-182 (Level 3) (user, 2026-12-06)
     id: 'skill-designated-target', name: 'Designated Target', category: 'Speed', skillArea: 'Transitions',
-    description: 'Develop target transitions in a complex scenario. Developed by Hwansik Kim.',
+    description: 'Develop target transitions in a complex scenario.', // "Developed by Hwansik Kim" removed (user, 2026-12-15)
     courseOfFire: `String 1:
 1. Designate one target for the set of runs.
 2. On the signal, shoot the designated target, then another target.
 3. Return to the designated target and shoot it again, then a target you have not shot yet. Continue until every target is shot.
 4. Finish by shooting the designated target again. Reload as needed.
-Example with five targets, T3 designated: 3 1 3 2 3, reload, 4 3 5 3.`, // magazine size shown in the loadout (redundancy rule)
-    distanceYards: 0, rounds: 18, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ title: 'Five-target example', note: 'Two rounds per engagement; more targets use more rounds.', magazines: [{ label: 'Magazine 1', rounds: 10 }, { label: 'Magazine 2', rounds: 8 }] }],
+Example with five targets, T3 designated: 3 1 3 2 3, reload, 4 3 5 3.`,
+    // two full magazines (user, 2026-12-15); the round count depends on the targets chosen, so none is printed (as on Rhythm Drill)
+    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ note: 'Two rounds per engagement.', magazines: [{ label: 'Magazine 1', rounds: 'Full' }, { label: 'Magazine 2', rounds: 'Full' }] }],
   },
   {
     // Built as a draft session from pp. 221-223 (Special Drills) (user, 2026-12-06)
