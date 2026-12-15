@@ -2,12 +2,15 @@
 // into feedback and dry-fire homework. Rule-based and offline, like the Skills coaching; findings are clues, not proof.
 import { sessionDistance, sessionMetric } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
-import { gripTrend, hitAdvice, HitDirection, hitLabels, ShootingHand } from './data/hitPatterns';
+import { gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
 import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
+import { directionTraining, faultTraining, gripChangeTraining, zoneTraining } from './data/trainingRecs';
 import { countZones, patternOf } from './data/uspsaTarget';
 import { Drill, PlanRun, RangePlanItem, TrainingSession } from './types';
 
-export type Finding = { tone: 'good' | 'work'; title: string; detail: string; focus?: CoachFocus[]; weight: number };
+// train: the app's drills that work on this alone, best first (src/data/trainingRecs.ts); seenIn: the drills it showed up in, which are
+// not recommended for it (the point is to isolate it)
+export type Finding = { tone: 'good' | 'work'; title: string; detail: string; focus?: CoachFocus[]; weight: number; train?: string[]; seenIn?: string[] };
 
 const higherIsBetter = (drill: Drill) => drill.scoring !== 'Time';
 const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -89,7 +92,8 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
         const failed = today.filter((session) => session.hits < session.shots).length;
         if (failed) {
           const focus: CoachFocus[] = drill.category === 'Reload' ? ['reload'] : drill.category === 'Draw' ? ['draw'] : ['precision'];
-          findings.push({ tone: 'work', weight: 2, title: `${name}: ${failed} of ${today.length} ${today.length === 1 ? 'run' : 'runs'} did not pass`, detail: `${drill.category === 'Draw' ? 'The draw and first shot decide these.' : 'Check which strings failed: time or misses.'}`, focus });
+          const train = drill.category === 'Reload' ? zoneTraining.reload : drill.category === 'Draw' ? zoneTraining.draw : [];
+          findings.push({ tone: 'work', weight: 2, title: `${name}: ${failed} of ${today.length} ${today.length === 1 ? 'run' : 'runs'} did not pass`, detail: `${drill.category === 'Draw' ? 'The draw and first shot decide these.' : 'Check which strings failed: time or misses.'}`, focus, train, seenIn: [id] });
         }
       }
     });
@@ -105,35 +109,43 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   if (scored >= 6) {
     const aShare = zones.a / scored;
     if (aShare >= 0.85) findings.push({ tone: 'good', weight: 1, title: 'Accurate day', detail: `${Math.round(aShare * 100)}% A's on ${scored} scored hits. Push the pace.`, focus: ['draw'] });
-    else if (aShare < 0.7) findings.push({ tone: 'work', weight: 3, title: 'Points dropped on the target', detail: `${Math.round(aShare * 100)}% A's (${zones.a} A, ${zones.c} C, ${zones.d} D, ${zones.m} M). Slow down just enough to see an acceptable sight picture.`, focus: ['sights', 'calling'] });
-    if (zones.m) findings.push({ tone: 'work', weight: 3, title: `${zones.m} ${zones.m === 1 ? 'miss' : 'misses'}`, detail: 'Each miss costs 15 points against an A. Call every shot; make up any you did not see hit.', focus: ['calling'] });
+    else if (aShare < 0.7) findings.push({ tone: 'work', weight: 3, title: 'Points dropped on the target', detail: `${Math.round(aShare * 100)}% A's (${zones.a} A, ${zones.c} C, ${zones.d} D, ${zones.m} M). Slow down just enough to see an acceptable sight picture.`, focus: ['sights', 'calling'], train: zoneTraining.pointsDropped });
+    if (zones.m) findings.push({ tone: 'work', weight: 3, title: `${zones.m} ${zones.m === 1 ? 'miss' : 'misses'}`, detail: 'Each miss costs 15 points against an A. Call every shot; make up any you did not see hit.', focus: ['calling'], train: zoneTraining.misses });
   }
   const parMisses = own.reduce((sum, session) => sum + (drills.get(session.drillId)?.scoring === 'Pass/Fail' ? (session.stageResults ?? []).reduce((total, row) => total + row.m, 0) : 0), 0);
-  if (parMisses) findings.push({ tone: 'work', weight: 3, title: `${parMisses} ${parMisses === 1 ? 'miss' : 'misses'} on the standards`, detail: 'A miss fails a string on most standards. Accuracy first, then speed.', focus: ['precision', 'calling'] });
+  if (parMisses) findings.push({ tone: 'work', weight: 3, title: `${parMisses} ${parMisses === 1 ? 'miss' : 'misses'} on the standards`, detail: 'A miss fails a string on most standards. Accuracy first, then speed.', focus: ['precision', 'calling'], train: zoneTraining.misses });
   const ns = own.reduce((sum, session) => sum + (session.penaltyCounts?.ns ?? 0), 0);
   const pen = own.reduce((sum, session) => sum + (session.penaltyCounts?.pen ?? 0), 0);
-  if (ns) findings.push({ tone: 'work', weight: 2, title: `${ns} no-shoot ${ns === 1 ? 'hit' : 'hits'}`, detail: 'On partial targets, confirm the sights on open scoring area before pressing.', focus: ['precision'] });
-  if (pen) findings.push({ tone: 'work', weight: 2, title: `${pen} procedural ${pen === 1 ? 'penalty' : 'penalties'}`, detail: 'Walk the course first and say the plan out loud.', focus: ['movement'] });
+  if (ns) findings.push({ tone: 'work', weight: 2, title: `${ns} no-shoot ${ns === 1 ? 'hit' : 'hits'}`, detail: 'On partial targets, confirm the sights on open scoring area before pressing.', focus: ['precision'], train: zoneTraining.noShoots });
+  if (pen) findings.push({ tone: 'work', weight: 2, title: `${pen} procedural ${pen === 1 ? 'penalty' : 'penalties'}`, detail: 'Walk the course first and say the plan out loud.', focus: ['movement'], train: zoneTraining.procedurals });
 
   // 3. Where the hits went: every tapped hit of the day together, or the patterns tagged on runs without taps.
   const taps = own.flatMap((session) => session.tapHits ?? []);
   const directions: HitDirection[] = taps.length >= 6 ? patternOf(taps)
     : [...new Set(own.flatMap((session) => session.tapHits?.length ? [] : session.hitPattern ?? []))];
+  // the drills read the direction as a right-handed shooter's (mirrored for the left hand); low left with high right is the grip changing
+  const asRightHand = (direction: HitDirection) => (hand === 'Left' ? mirrored[direction] : direction);
+  const gripChange = gripChanged(directions.slice(0, 2), hand);
   directions.slice(0, 2).forEach((direction) => {
     const advice = hitAdvice(direction, hand);
-    findings.push({ tone: 'work', weight: 3, title: `Hit pattern: ${hitLabels[direction].toLowerCase()}`, detail: `Dropped hits leaned ${hitLabels[direction].toLowerCase()}${taps.length ? ` (${taps.length} tapped)` : ''}. Common causes: ${advice.causes.join(' ').replace(/\.$/, '')}.`, focus: directionFocus[direction] });
+    findings.push({ tone: 'work', weight: 3, title: `Hit pattern: ${hitLabels[direction].toLowerCase()}`, detail: `Dropped hits leaned ${hitLabels[direction].toLowerCase()}${taps.length ? ` (${taps.length} tapped)` : ''}. Common causes: ${advice.causes.join(' ').replace(/\.$/, '')}.`, focus: directionFocus[direction],
+      train: gripChange ? gripChangeTraining : directionTraining[asRightHand(direction)] });
   });
 
   // 4. Skills sessions: the mistakes logged on their reps.
   const reps = own.flatMap((session) => (session.reps ?? []).map((rep) => ({ rep, drillId: session.drillId })));
   if (reps.length) {
-    const counts = new Map<string, { label: string; count: number }>();
+    const counts = new Map<string, { label: string; count: number; drills: Set<string> }>();
     reps.forEach(({ rep, drillId }) => rep.faults.forEach((id) => {
       // a mistake no longer offered (Distance Changeup's "Hits off", retired 2026-12-03) is left out
       const label = skillSessionConfigs[drillId]?.faults.find((fault) => fault.id === id)?.label;
       if (!label) return;
-      counts.set(id, { label, count: (counts.get(id)?.count ?? 0) + 1 });
+      const entry = counts.get(id) ?? { label, count: 0, drills: new Set<string>() };
+      entry.count += 1; entry.drills.add(drillId);
+      counts.set(id, entry);
     }));
+    // the drills for a mistake, from every drill it was marked on (one id can mean different things on different drills)
+    const trainFor = (id: string) => [...new Set([...(counts.get(id)?.drills ?? [])].flatMap((drillId) => faultTraining(drillId, id)))];
     // reps logged as notes have no Clean / Not clean, so they are left out of the share of clean reps
     // and so are reps of a drill with no mistakes to log (Confirmation Drill: a Not clean rep there is data, user, 2026-12-13)
     // and so are reps of a drill logged as hits only (no call: user, 2026-12-15)
@@ -141,7 +153,7 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     const called = reps.filter(({ drillId, rep }) => rep.clean !== undefined && !isNoteDrill(drillId) && !logsNoMistakes(drillId) && !isHitsOnlyDrill(drillId));
     const clean = called.filter(({ rep }) => repIsClean(rep)).length;
     const top = [...counts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
-    if (top && top[1].count >= 2) findings.push({ tone: 'work', weight: 3, title: `Most common mistake: ${top[1].label}`, detail: `In ${top[1].count} of ${reps.length} reps${called.length ? ` (${clean} clean)` : ''}.`, focus: faultFocus[top[0]] ?? ['consistency'] });
+    if (top && top[1].count >= 2) findings.push({ tone: 'work', weight: 3, title: `Most common mistake: ${top[1].label}`, detail: `In ${top[1].count} of ${reps.length} reps${called.length ? ` (${clean} clean)` : ''}.`, focus: faultFocus[top[0]] ?? ['consistency'], train: trainFor(top[0]), seenIn: [...top[1].drills] });
     else if (!called.length) { /* no reps with a call (notes, hits only, or logged since 2026-12-15): nothing to count */ }
     else if (clean / called.length >= 0.8) findings.push({ tone: 'good', weight: 1, title: 'Clean skill reps', detail: `${clean} of ${called.length} reps were clean. Push the pace until mistakes show up.` });
     // no mistake came up twice and under 80% were clean: still say what was logged (user, 2026-12-05: a bad session must not go silent)
@@ -150,6 +162,9 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
       detail: counts.size ? `Mistakes marked once each: ${[...counts.values()].map((item) => item.label).join(', ')}. The one that repeats shows what to work on.`
         : 'No mistakes marked. Marking them picks better homework.',
       focus: counts.size ? [...new Set([...counts.keys()].flatMap((id): CoachFocus[] => faultFocus[id] ?? ['consistency']))] : ['consistency'],
+      // marked once each, none stands out: the first drill for each, in the order they were counted
+      train: [...new Set([...counts.keys()].map((id) => trainFor(id)[0]).filter((drillId): drillId is string => !!drillId))],
+      seenIn: [...new Set([...counts.values()].flatMap((item) => [...item.drills]))],
     });
   }
 
@@ -159,7 +174,27 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   if (gripDay && !drillIds.includes(SIGHT_TRACKING_ID)) findings.push({ tone: 'work', weight: 2, title: sightTrackingTip.title, detail: sightTrackingTip.line, focus: ['grip'] });
 
   findings.sort((a, b) => (a.tone === b.tone ? b.weight - a.weight : a.tone === 'work' ? -1 : 1));
-  return { findings, homework: prescribe(findings), resultCount: own.length };
+  const training = recommendTraining(findings, drills);
+  // Sight Tracking recommended as training: its own tip would say the same thing twice
+  const shown = training.some((item) => item.drill.id === SIGHT_TRACKING_ID) ? findings.filter((finding) => finding.title !== sightTrackingTip.title) : findings;
+  return { findings: shown, training, homework: prescribe(findings), resultCount: own.length };
+}
+
+// Live-fire training for next time (user, 2026-12-15): the app's drills that isolate what the day showed, three at most, scored the
+// way the dry-fire homework is (each finding's weight, its first drill counting most), never a drill for a weak area that showed up in
+// that same drill. Good days, days below your usual and fades name no drill (nothing in the results says which skill to isolate).
+export function recommendTraining(findings: Finding[], drills: Map<string, Drill>): Array<{ drill: Drill; because: string[] }> {
+  const score = new Map<string, { weight: number; titles: string[] }>();
+  findings.filter((finding) => finding.tone === 'work').forEach((finding) => (finding.train ?? [])
+    .filter((drillId) => drills.has(drillId) && !(finding.seenIn ?? []).includes(drillId))
+    .forEach((drillId, index) => {
+      const entry = score.get(drillId) ?? { weight: 0, titles: [] };
+      entry.weight += finding.weight / (index + 1);
+      if (!entry.titles.includes(finding.title)) entry.titles.push(finding.title);
+      score.set(drillId, entry);
+    }));
+  return [...score.entries()].sort((a, b) => b[1].weight - a[1].weight).slice(0, 3)
+    .map(([drillId, entry]) => ({ drill: drills.get(drillId)!, because: entry.titles }));
 }
 
 // Dry-fire homework: the drills that cover the most-weighted things to work on; three at most. A clean day still gets a draw drill.

@@ -160,7 +160,7 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
     return <RangeDay run={activeRun} drills={drillMap} sessions={sessions} onOpenDrill={onOpenDrill} onFinish={() => { onFinish(activeRun); setReviewing(activeRun.id); }} onBack={onBack} />;
   }
   const review = finished.find((run) => run.id === reviewing);
-  if (review) return <RangeDayCoaching run={review} drills={drillMap} sessions={sessions} onBack={() => setReviewing(undefined)} />;
+  if (review) return <RangeDayCoaching run={review} drills={drillMap} sessions={sessions} onOpenDrill={onOpenDrill} onBack={() => setReviewing(undefined)} />;
 
   const savePlan = (plan: RangePlan) => {
     const next = plans.some((item) => item.id === plan.id) ? plans.map((item) => (item.id === plan.id ? plan : item)) : [...plans, plan];
@@ -460,11 +460,15 @@ function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { ru
   );
 }
 
-// After the range day: the results, what they show, and the dry-fire homework for before the next one.
-export function RangeDayCoaching({ run, drills, sessions, onBack }: { run: PlanRun; drills: Map<string, Drill>; sessions: TrainingSession[]; onBack: () => void }) {
+// the first sentence of an entry's description, as the line under its name in Recommended training
+const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+
+// After the range day: the results, what they show, the drills that isolate the weak areas, and the dry-fire homework for before the
+// next one.
+export function RangeDayCoaching({ run, drills, sessions, onOpenDrill, onBack }: { run: PlanRun; drills: Map<string, Drill>; sessions: TrainingSession[]; onOpenDrill: (drill: Drill) => void; onBack: () => void }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
-  const { findings, homework, resultCount } = coachRangeDay(run, sessions, drills, hand);
+  const { findings, training, homework, resultCount } = coachRangeDay(run, sessions, drills, hand);
   const rows = resultsByItem(run, sessions);
   const good = findings.filter((finding) => finding.tone === 'good');
   const work = findings.filter((finding) => finding.tone === 'work');
@@ -507,6 +511,24 @@ export function RangeDayCoaching({ run, drills, sessions, onBack }: { run: PlanR
         </Card>
       ))}
       {resultCount && !findings.length ? <Card><Text style={styles.body}>No clear trend yet. Log 3 or more runs of an entry.</Text></Card> : null}
+
+      {/* Recommended training (user, 2026-12-15): live-fire drills from the app, each on one weak area the day showed; the card copies
+          the dry-fire homework's, with the range day's Open button */}
+      {resultCount ? (
+        <>
+          <SectionTitle title="Recommended training" />
+          {training.length ? <Text style={styles.muted}>Live-fire drills that each work on one thing today showed.</Text>
+            : <Card><Text style={styles.emptyText}>Nothing today pointed to one weak area to train on its own.</Text></Card>}
+          {training.map(({ drill, because }) => (
+            <Card key={drill.id} style={styles.block}>
+              <Text style={styles.homeworkTitle}>{drill.name}</Text>
+              <Text style={styles.body}>{firstSentence(drill.description)}</Text>
+              <Text style={styles.because}>For: {because.join('; ')}</Text>
+              <SecondaryButton label="Open" onPress={() => onOpenDrill(drill)} />
+            </Card>
+          ))}
+        </>
+      ) : null}
 
       {resultCount ? (
         <>
