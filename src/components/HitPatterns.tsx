@@ -555,7 +555,7 @@ export function SessionResultCard({ hits, goal, stats }: { hits?: HitRead; goal?
 // from the hits come first (most hits first; low left with high right as one, the grip changing, p. 92), then "Away from your aim
 // point" when most hits are (the fundamentals, pp. 82, 150), then the mistakes picked on the reps, most often first, each the app's
 // fold-out tile with the first one open; the Shooting hand drop-down last, as in the trends tile.
-export type WorkOnItem = { title: string; note: string; lines: string[] };
+export type WorkOnItem = { title: string; note?: string; lines: string[] };
 // sightTracking: a grip mistake was marked, so Sight Tracking is suggested; offerSightTracking: it may also be suggested from a grip trend in
 // the hits (not on Sight Tracking itself) (user, 2026-12-12)
 export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean }) {

@@ -1,14 +1,16 @@
-// Skills (user, 2026-11-27): fundamentals drills are logged as a session of several reps. Each rep is either clean or marked with the
-// mistakes the shooter saw; the app counts them and shows the book's correction for the most common one. The mistakes and coaching are
+// Skills (user, 2026-11-27): fundamentals drills are logged as a session of several reps. Since 2026-12-15 (user: "remove the clean/not
+// clean and mistake selection features from the skills section ... keep the tap hits feature to help monitor trends and then list
+// potential mistakes or things to pay attention to as described directly from the book") each rep logs its hits and time only; the
+// mistakes below are the book's list of what to watch for, with its fix for each, shown on the Results page. The mistakes and coaching are
 // written in our own words from Practical Shooting Training (Stoeger & Park); page photos in assets/resources/Practical Shooting Training/.
 import type { SkillRep } from '../types';
 import { zoneWithNoShoot } from './uspsaTarget';
 
 export type SkillFault = {
   id: string;
-  // full name, used in the rep list and Common mistakes
+  // full name, shown in What to watch for
   label: string;
-  // shorter name on its button when it sits under a group heading
+  // shorter name (from when mistakes had buttons; kept for older saved reps)
   chip?: string;
   // the target (or part of the drill) it applies to; buttons are grouped under it (user, 2026-11-30: offer mistakes only where they apply)
   group?: string;
@@ -33,7 +35,7 @@ export type SkillSessionConfig = {
   // a drill without parts can ask for an optional time on every rep, with this label
   timed?: string;
   faults: SkillFault[];
-  // what to try when reps were not clean and no mistake was picked (the drill's general correction, when the book gives one)
+  // the drill's general lines from the book, listed after its mistakes in What to watch for
   unexplained?: string[];
   // how many reps to run, shown when a session starts (moved from the drill page's old How to log card, 2026-12-09)
   repsNote?: string;
@@ -48,8 +50,7 @@ export type SkillSessionConfig = {
   before?: string[];
   // fired at no target (Sight Tracking: into a backstop), so the Results page has no target photo (user, 2026-12-12)
   noTarget?: boolean;
-  // reps logged as hits only, no Clean / Not clean and no mistake buttons; the Results page reads the hits for coaching
-  // (src/data/transitionHits.ts; user, 2026-12-15, on Designated Target: "it makes more sense to log the hits, and then for the app to
+  // hits tapped on every rep and read for transition mistakes on the Results page (src/data/transitionHits.ts; user, 2026-12-15, on Designated Target: "it makes more sense to log the hits, and then for the app to
   // suggest coaching based on the hit pattern"). The faults stay as the coaching text the readings use, and the ones hits cannot show
   // are listed as things to watch for.
   hitsOnly?: boolean;
@@ -652,9 +653,9 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 221-223 (cues, corrections and tips) (user, 2026-12-06)
   'skill-rhythm-drill': {
     rhythm: true,
-    // an El Prez array (p. 221): three targets; 2 rounds on each is ours (the book prints no round count). Hits tapped with the
-    // Clean / Not clean call, as on the other fixed-target drills (user, 2026-12-15: "Please include the clean/not clean options with
-    // the tap hits feature")
+    // an El Prez array (p. 221): three targets; 2 rounds on each is ours (the book prints no round count). Hits read for transitions,
+    // like Target Transitions, once the call was removed from every Skill (user, 2026-12-15): a dragged shot shows in the hits (p. 222)
+    hitsOnly: true,
     targets: [1, 2, 3].map((n) => ({ name: `Target ${n}`, rounds: 2 })),
     timed: 'Target split (seconds)',
     // p. 222's cue "Look exactly where you want to hit ... loose and relaxed" left to Looked at the wrong spot and Tense shoulders

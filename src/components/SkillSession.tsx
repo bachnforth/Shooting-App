@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { allAReading, readTransitionHits } from '../data/transitionHits';
-import { hasGripFault, repIsClean, repTapsOf, SIGHT_TRACKING_ID, SkillFault, SkillSessionConfig, skillSessionConfigs, sightTrackingTip, tapTargetsFor } from '../data/skillSessions';
+import { repTapsOf, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
@@ -19,22 +19,15 @@ export const hasSkillSession = (drillId: string) => Boolean(skillSessionConfigs[
 
 const faultsFor = (config: SkillSessionConfig, variant?: string) => config.faults.filter((fault) => !fault.variants || !variant || fault.variants.includes(variant));
 
-// counts each mistake over a list of reps, most frequent first
-function countFaults(config: SkillSessionConfig, reps: SkillRep[]) {
-  return config.faults
-    .map((fault) => ({ fault, count: reps.filter((rep) => rep.faults.includes(fault.id)).length }))
-    .filter((item) => item.count > 0)
-    .sort((a, b) => b.count - a.count);
+// What to watch for (user, 2026-12-15: "remove the clean/not clean and mistake selection features from the skills section ... keep the
+// tap hits feature to help monitor trends and then list potential mistakes or things to pay attention to as described directly from the
+// book"): the drill's mistakes with the book's fix for each, and its general lines; on a drill whose hits are read for transitions, only
+// the mistakes hits cannot show
+const READ_FROM_HITS = ['dragged', 'early', 'overswing', 'vertical', 'under-confirmed', 'over-confirmed'];
+function watchFor(config: SkillSessionConfig, variant?: string) {
+  const faults = faultsFor(config, variant).filter((fault) => !config.hitsOnly || !READ_FROM_HITS.includes(fault.id));
+  return [...faults.map((fault) => `${fault.label}: ${fault.tryThis.join(' ')}`), ...(config.unexplained ?? [])];
 }
-
-// reps marked Not clean with no mistake picked (a retired mistake, such as Distance Changeup's old "Hits off", counts as none)
-// (none on a drill with no mistakes to log, such as Confirmation Drill: a Not clean rep there is data, not a mistake)
-const unexplainedCount = (config: SkillSessionConfig, reps: SkillRep[]) => !config.faults.length ? 0 :
-  reps.filter((rep) => !repIsClean(rep) && !rep.faults.some((id) => config.faults.some((fault) => fault.id === id))).length;
-
-// what to try for not-clean reps with no mistake picked: the drill's general correction, or a nudge to spot the mistake next time
-const unexplainedAdvice = (config: SkillSessionConfig) => config.unexplained ?? ['On the next reps, watch closely for what goes wrong, then select it.'];
-const NO_MISTAKE = 'No mistake selected';
 
 const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
 
@@ -74,12 +67,6 @@ function hitParts(config: SkillSessionConfig, rep: SkillRep) {
   return (['a', 'c', 'd', 'm', 'ns'] as const).filter((key) => total[key]).map((key) => `${key.toUpperCase()} ${total[key]}`);
 }
 
-// a rep's tapped hits in one line ("Hits A 4 · C 1 · NS 1"), for the "Rep N saved" line
-function hitsLine(config: SkillSessionConfig, rep: SkillRep) {
-  const parts = hitParts(config, rep);
-  return parts.length ? ` · Hits ${parts.join(' · ')}` : '';
-}
-
 // " · Group 2.5 in" in a rep's line, at a distance whose goal is a group size and once two hits or more are tapped: a measure to
 // compare with the goal, not a verdict (user, 2026-12-08: "Don't think of these "standards" for the skills as pass or fail")
 function groupLine(config: SkillSessionConfig, rep: SkillRep, goal?: HitGoal) {
@@ -88,34 +75,14 @@ function groupLine(config: SkillSessionConfig, rep: SkillRep, goal?: HitGoal) {
   return width === undefined ? '' : ` · Group ${inches(width)} in`;
 }
 
-function Coaching({ label, lines, count, of }: { label: string; lines: string[]; count: number; of: number }) {
-  return (
-    <View style={styles.coaching}>
-      <Text style={styles.summaryLine}>Most common: {label}, in {count} of {plural(of)}.</Text>
-      <Text style={styles.heading}>What to try</Text>
-      {lines.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
-    </View>
-  );
-}
-
-// mistake buttons grouped by the target they apply to, in the order the groups first appear
-function groupsOf(faults: SkillFault[]) {
-  const groups: Array<{ group?: string; faults: SkillFault[] }> = [];
-  faults.forEach((fault) => {
-    const existing = groups.find((item) => item.group === fault.group);
-    if (existing) existing.faults.push(fault); else groups.push({ group: fault.group, faults: [fault] });
-  });
-  return groups;
-}
-
 const average = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : undefined;
 
 // Guided rep logging (user, 2026-12-09: "the process of logging each rep is kind of clunky and burdensome. I want it to be guided and
 // easy with minimal searching/scrolling"; "Yes" to the mockup, design/rep-logging-proposal.png). A session runs as pages:
 //   setup   the choices for the whole session (Distance, Tap hits, Times), shared drop-downs, remembered per drill; skipped when the
 //           drill has nothing to choose
-//   rep     one page per rep that fits a phone screen: tap the hit(s), then the call (Clean / Not clean, the mistakes opening in
-//           place), then the time if Times is on; Finish and Next rep in a bar fixed at the bottom; after Next a "Rep N saved" line
+//   rep     one page per rep that fits a phone screen: tap the hit(s), then the time if Times is on (no call and no mistake buttons
+//           since 2026-12-15); Finish and Next rep in a bar fixed at the bottom; after Next a "Rep N saved" line
 //           with Undo
 //   taps    with "Once, at the end": every hit of the session tapped on one target per target, after the last rep
 //   results copied from the Standards' Results and save page: the reps (Edit opens one again), the coaching, photo, notes, Save
@@ -129,19 +96,19 @@ const TAP_MODES = [EACH_REP, AT_END, NO_TAPS];
 const TAP_NOTES: Record<string, string> = {
   [EACH_REP]: "Tap the hits after every rep, so each rep shows its own hits. Adds a step to every rep.",
   [AT_END]: 'Shoot every rep on one target, then tap all the hits after the last rep. Quicker between reps, but hits are not matched to reps.',
-  [NO_TAPS]: 'Log only your call on each rep. Quickest, but no hit patterns from this session.',
+  [NO_TAPS]: 'Count your reps (and times, if on) without hits. Quickest, but no hit trends from this session.',
 };
 const TIMES = ['Off', 'On'];
-type Draft = { result?: 'clean' | 'not'; picked: string[]; time: string; taps: Tap[][]; note: string };
-const emptyDraft: Draft = { picked: [], time: '', taps: [], note: '' };
+type Draft = { time: string; taps: Tap[][]; note: string };
+const emptyDraft: Draft = { time: '', taps: [], note: '' };
 
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
 export function SkillSessionModal({ drill, variant, editSession, onClose, onSave }: { drill: Drill; variant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
   return <SkillSessionLog drill={drill} lockedVariant={variant} editSession={editSession} onClose={onClose} onSave={onSave} />;
 }
 
-// Log a session of reps on a fundamentals drill: each rep's hits (optional), the shooter's call, Clean or Not clean, and for a rep that
-// was not clean the mistake(s) seen, if known (user, 2026-12-03: the result first, the mistakes as its optional why). lockedVariant:
+// Log a session of reps on a fundamentals drill: each rep's hits and time (optional); the Results page reads the hits and lists what to
+// watch for from the book (no Clean / Not clean and no mistake buttons since 2026-12-15). lockedVariant:
 // the part of the drill this session trains (from its Train button).
 // editSession (app review I5): a saved session opened again on its Results page, its reps, notes, photo and distance filled in
 export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, onSave }: { drill: Drill; lockedVariant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
@@ -153,7 +120,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const [distance, setDistance] = useState(kept?.distance ?? editSession?.distance ?? drill.distanceChoices?.[0]);
   const [variant, setVariant] = useState(lockedVariant ?? kept?.variant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name);
   const [tapChoice, setTapMode] = useState(kept?.tapMode ?? EACH_REP);
-  // a drill logged as hits only taps every rep's hits: tapping is the log (user, 2026-12-15)
+  // a drill whose hits are read for transitions taps every rep's hits: tapping is the log (user, 2026-12-15)
   const hitsOnly = Boolean(config.hitsOnly);
   const tapMode = hitsOnly ? EACH_REP : tapChoice;
   const [times, setTimes] = useState(kept?.times ?? 'Off');
@@ -164,7 +131,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   // no choice until one is picked (or kept from the last session), and Start rep 1 waits for it
   const chooseTargets = Boolean(config.targetChoices && !config.variants);
   // the Rhythm Drill asks its rhythm on every rep, so it needs no Times choice
-  const hasSetup = Boolean(drill.distanceChoices || tapTargets.length || (timedLabel && !config.rhythm) || choosePart || chooseTargets);
+  const hasSetup = Boolean(drill.distanceChoices || (tapTargets.length && !hitsOnly) || (timedLabel && !config.rhythm) || choosePart || chooseTargets);
   const [stage, setStage] = useState<Stage>(editSession ? 'results' : kept || !hasSetup ? 'rep' : 'setup');
   const [reps, setReps] = useState<SkillRep[]>(editSession?.reps ?? kept?.reps ?? []);
   // every rep is kept on the phone as it is logged (not while a saved session is edited)
@@ -197,18 +164,16 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
 
   const goal = hitGoalFor(drill.id, distance);
   const timeGoal = config.timeGoal && config.timeGoal.distance === distance ? config.timeGoal.words : undefined;
-  const options = faultsFor(config, variant);
   const tapEach = tapMode === EACH_REP && tapTargets.length > 0;
-  // a drill logged as notes (Sight Tracking): no call to make, so Next rep is always open, and Finish keeps the rep only once something
-  // is written or picked on it
+  // a drill logged as notes (Sight Tracking)
   const noteMode = config.note;
   const allTapped = (from: Draft) => tapTargets.length > 0 && tapTargets.every((item, index) => (from.taps[index]?.length ?? 0) >= item.rounds);
-  const ready = noteMode ? true : hitsOnly ? allTapped(draft) : Boolean(draft.result);
-  const written = (from: Draft) => (noteMode ? Boolean(from.note.trim() || from.picked.length) : hitsOnly ? from.taps.some((taps) => taps?.length) : Boolean(from.result));
   const timed = Boolean(timedLabel) && (config.rhythm || times === 'On');
-  const clean = reps.filter(repIsClean).length;
-  const counts = useMemo(() => countFaults(config, reps), [config, reps]);
-  const unexplained = unexplainedCount(config, reps);
+  // Next rep opens once every hit of the rep is tapped (when hits are tapped rep by rep); Finish keeps the rep on the page once anything
+  // is entered on it, or always when a rep has nothing to enter (a drill with no hits to tap and no time: the rep is just counted)
+  const ready = tapEach ? allTapped(draft) : true;
+  const hasInput = tapEach || timed || Boolean(noteMode);
+  const written = (from: Draft) => !hasInput || from.taps.some((taps) => taps?.length) || Boolean(from.time.trim()) || Boolean(from.note.trim());
   const repNumber = (editing ?? reps.length) + 1;
   const targetName = (index: number) => tapTargets[index]?.name ?? `Target ${index + 1}`;
   const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
@@ -218,16 +183,13 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     setStage('rep');
   };
   const repOf = (from: Draft): SkillRep => {
-    const isClean = from.result === 'clean';
     const seconds = Number(from.time);
     const hits = tapTargets.map((target, index) => ({ ...(target.name ? { target: target.name } : {}), taps: from.taps[index] ?? [] })).filter((hit) => hit.taps.length);
     const extras = { ...(timed && seconds > 0 ? { seconds } : {}), ...(hits.length ? { hits } : {}) };
-    if (noteMode) return { variant, faults: from.picked, ...(from.note.trim() ? { note: from.note.trim() } : {}), ...extras };
-    if (hitsOnly) return { variant, faults: [], ...extras };
-    return { variant, clean: isClean, faults: isClean ? [] : from.picked, ...extras };
+    return { variant, faults: [], ...(noteMode && from.note.trim() ? { note: from.note.trim() } : {}), ...extras };
   };
   const draftOf = (rep: SkillRep): Draft => ({
-    result: noteMode ? undefined : repIsClean(rep) ? 'clean' : 'not', picked: rep.faults, time: rep.seconds ? String(rep.seconds) : '',
+    time: rep.seconds ? String(rep.seconds) : '',
     taps: tapTargets.map((target) => rep.hits?.find((hit) => hit.target === target.name)?.taps ?? []), note: rep.note ?? '',
   });
   const fresh = () => { setDraft(emptyDraft); setTargetIndex(0); scrollRef.current?.scrollTo({ y: 0, animated: false }); };
@@ -262,14 +224,9 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const cancelEdit = () => { setEditing(null); fresh(); setStage('results'); };
   const setTaps = (index: number, next: Tap[]) => {
     setDraft((current) => { const taps = tapTargets.map((_, i) => current.taps[i] ?? []); taps[index] = next; return { ...current, taps }; });
-    // guided: once a target's hits are all marked, the next target comes up; the call is made once, for the whole rep, after the hits
-    // (user, 2026-12-15, Rhythm Drill: "Make the clean/not clean an entry for the rep as a whole, not just the individual targets";
-    // replaces the same day's "Make it wait for the clean/not clean call first")
+    // guided: once a target's hits are all marked, the next target comes up
     const target = tapTargets[index];
     if (target && next.length >= target.rounds && index < tapTargets.length - 1) setTargetIndex(index + 1);
-  };
-  const chooseResult = (value: 'clean' | 'not') => {
-    setDraft((current) => ({ ...current, result: value, picked: value === 'clean' ? [] : current.picked }));
   };
   // guided: once every hit of the rep is marked, the page scrolls on to the call (user, 2026-12-09, on a phone: "after I tap, I then need
   // to scroll down after the "undo last/clear all" options appear")
@@ -279,13 +236,6 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
     return () => clearTimeout(timer);
   }, [hitsDone, stage]);
-  // guided: when the mistakes open under Not clean, the page scrolls them into view above the bottom bar (after they have been laid out)
-  useEffect(() => {
-    if (draft.result !== 'not' || stage !== 'rep') return undefined;
-    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
-    return () => clearTimeout(timer);
-  }, [draft.result, stage]);
-  const toggle = (id: string) => setDraft((current) => ({ ...current, picked: current.picked.includes(id) ? current.picked.filter((item) => item !== id) : [...current.picked, id] }));
   const sessionOf = (): NewSession => {
     const secondsList = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
     // every tapped hit of the session on one target, for Hit patterns on the drill page (no-shoot hits left out: they are not hits
@@ -293,10 +243,9 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     const tapHits = tapMode === AT_END
       ? tapTargets.flatMap((target, index) => (endTaps[index] ?? []).filter((tap) => zoneWithNoShoot(tap, target.noShoot) !== 'ns'))
       : reps.flatMap((rep) => repTapsOf(config, rep).taps);
-    // a drill logged as hits only counts A hits of all hits (History shows "A hits")
-    const zones = hitsOnly ? reps.flatMap((rep) => repTapsOf(config, rep).taps) : [];
+    // A hits of all hits when hits were tapped (History shows "A hits"); otherwise the reps
     return {
-      drillId: drill.id, hits: hitsOnly ? zones.filter((tap) => zoneOf(tap) === 'a').length : noteMode ? reps.length : clean, shots: hitsOnly ? zones.length : reps.length, penalties: 0, firearm: '', notes, ...(drill.distanceChoices && distance ? { distance } : {}),
+      drillId: drill.id, hits: tapHits.length ? tapHits.filter((tap) => zoneOf(tap) === 'a').length : reps.length, shots: tapHits.length || reps.length, penalties: 0, firearm: '', notes, ...(drill.distanceChoices && distance ? { distance } : {}),
       timeSeconds: average(secondsList), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
     };
   };
@@ -307,8 +256,8 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const startOver = () => confirmThen('Start over?', `The ${plural(reps.length)} logged so far will be cleared.`, 'Start over', () => {
     setReps([]); setJustSaved(null); fresh(); setStage(hasSetup ? 'setup' : 'rep');
   });
-  const faultNames = (rep: SkillRep) => rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ');
-  const repSummary = (rep: SkillRep) => hitsOnly ? `${rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}${hitParts(config, rep).join(' · ') || 'No hits'}` : noteMode ? [rep.note ?? 'No note', faultNames(rep)].filter(Boolean).join(' · ') : `${rep.seconds ? `${rep.seconds.toFixed(2)} s · ` : ''}${repIsClean(rep) ? 'Clean' : `Not clean${rep.faults.length ? `: ${rep.faults.map((id) => config.faults.find((fault) => fault.id === id)?.label).filter(Boolean).join(', ')}` : ''}`}${hitsLine(config, rep)}${groupLine(config, rep, goal)}`;
+  const repSummary = (rep: SkillRep) => noteMode ? rep.note ?? 'No note'
+    : [rep.seconds ? `${rep.seconds.toFixed(2)} s` : '', hitParts(config, rep).join(' · ') || (tapEach ? 'No hits' : '')].filter(Boolean).join(' · ') + groupLine(config, rep, goal) || 'Logged';
   const footer = (left: { label: string; onPress: () => void } | null, right: { label: string; onPress: () => void; disabled?: boolean }) => (
     <>
       {left ? <View style={styles.flexOne}><SecondaryButton label={left.label} onPress={left.onPress} /></View> : null}
@@ -371,23 +320,21 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       return [...byTarget.values()];
     })()) : undefined;
     const stats: ResultStat[] = [
-      transition ? { value: `${transition.aHits} of ${transition.total}`, label: 'A hits' } : noteMode ? { value: String(reps.length), label: reps.length === 1 ? 'rep' : 'reps' } : { value: `${clean} of ${reps.length}`, label: 'clean reps' },
+      sessionHits.length ? { value: `${sessionHits.filter((tap) => zoneOf(tap) === 'a').length} of ${sessionHits.length}`, label: 'A hits' } : { value: String(reps.length), label: reps.length === 1 ? 'rep' : 'reps' },
       ...(goal?.kind === 'group' && hits?.span ? [{ value: `${inches(hits.span)} in`, label: 'group', goal: goal.short }] : []),
       ...(goal && hits?.check ? [{ value: `${hits.check.outside.length} of ${hits.taps.length}`, label: 'hits outside the goal', goal: goal.kind === 'all-a' ? goal.short : undefined }] : []),
       // the Rhythm Drill speeds up rep by rep, so its fastest rhythm says more than an average
       ...(seconds.length && config.rhythm ? [{ value: `${Math.min(...seconds).toFixed(2)} s`, label: `fastest ${timeName}` }] : []),
       ...(seconds.length && !config.rhythm ? [{ value: `${average(seconds)!.toFixed(2)} s`, label: `avg ${timeName}`, goal: config.timeGoal && config.timeGoal.distance === distance ? config.timeGoal.short : undefined }] : []),
     ];
-    // mistakes the hits cannot show (tunnel vision, finding center): one general item, the drill's own lines
-    const shown = ['dragged', 'early', 'overswing', 'vertical', 'under-confirmed', 'over-confirmed'];
-    const unseen = config.faults.filter((fault) => !shown.includes(fault.id));
-    const mistakes: WorkOnItem[] = transition ? [
-      ...transition.readings.map((reading) => ({ title: reading.title, note: reading.unit === 'targets' ? `${reading.count} ${reading.count === 1 ? 'target' : 'targets'}` : `${reading.count} of ${transition.total} hits`, lines: reading.lines })),
-      ...(transition.total && transition.aHits === transition.total ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: allAReading }] : []),
-      ...(unseen.length ? [{ title: 'Also watch for', note: 'hits do not show these', lines: unseen.flatMap((fault) => [`${fault.label}: ${fault.tryThis[0] ?? ''}`]) }] : []),
-    ] : [
-      ...counts.map(({ fault, count }) => ({ title: fault.label, note: `${count} of ${plural(reps.length)}`, lines: fault.tryThis })),
-      ...(unexplained ? [{ title: 'No mistake picked', note: `${unexplained} of ${plural(reps.length)}`, lines: unexplainedAdvice(config) }] : []),
+    // what the hits show, then what to watch for from the book (the mistakes hits cannot show, on a drill read for transitions)
+    const watch = watchFor(config, variant);
+    const mistakes: WorkOnItem[] = [
+      ...(transition ? [
+        ...transition.readings.map((reading) => ({ title: reading.title, note: reading.unit === 'targets' ? `${reading.count} ${reading.count === 1 ? 'target' : 'targets'}` : `${reading.count} of ${transition.total} hits`, lines: reading.lines })),
+        ...(transition.total && transition.aHits === transition.total ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: allAReading }] : []),
+      ] : []),
+      ...(watch.length ? [{ title: transition || hits ? 'Also watch for' : 'Watch for', note: transition ? 'hits do not show these' : undefined, lines: watch }] : []),
     ];
     // the reps table's columns: hits and group only when reps were tapped one by one, the time when any rep has one
     const zonesOf = (rep: SkillRep) => hitParts(config, rep).join('\n');
@@ -401,32 +348,29 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           <SessionResultCard goal={goal} hits={hits} stats={stats} />
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
               (Sight Tracking, user, 2026-12-12) */}
-          {(noteMode || !config.faults.length) && !mistakes.length && !hits ? null : (
-            <WorkOnCard empty="Every rep was clean. Push the pace until mistakes show." hits={transition ? undefined : hits} mistakes={mistakes}
-              sightTracking={drill.id !== SIGHT_TRACKING_ID && hasGripFault(reps.flatMap((rep) => rep.faults))} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} />
+          {!mistakes.length && !hits ? null : (
+            <WorkOnCard empty="Nothing to work on from these hits." hits={transition ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} />
           )}
           <Card style={styles.card}>
             <Text style={styles.title}>Reps</Text>
             <View>
               <View style={styles.tableRow}>
                 <Text style={[styles.tableHead, styles.repNumber]}>#</Text>
-                {hitsOnly ? null : <Text style={[styles.tableHead, styles.callCell]}>{noteMode ? 'Note' : 'Call'}</Text>}
-                {showHits ? <Text style={[styles.tableHead, styles.numberCell, hitsOnly && styles.flexOne]}>Hits</Text> : null}
+                {noteMode ? <Text style={[styles.tableHead, styles.callCell]}>Note</Text> : null}
+                {showHits ? <Text style={[styles.tableHead, styles.numberCell, !noteMode && styles.flexOne]}>Hits</Text> : null}
+                {!noteMode && !showHits ? <View style={styles.flexOne} /> : null}
                 {showGroup ? <Text style={[styles.tableHead, styles.numberCell]}>Group</Text> : null}
                 {seconds.length ? <Text style={[styles.tableHead, styles.numberCell]}>{timeHead}</Text> : null}
                 <View style={styles.rowChevron} />
               </View>
               {reps.map((rep, index) => {
                 const width = groupOf(rep);
-                const mistakeNames = faultNames(rep);
                 return (
                   <Pressable accessibilityLabel={`Change rep ${index + 1}`} accessibilityRole="button" key={index} onPress={() => edit(index)} style={({ pressed }) => [styles.tableRow, styles.tableLine, pressed && styles.pressed]}>
                     <Text style={[styles.tableCell, styles.repNumber]}>{index + 1}</Text>
-                    {hitsOnly ? null : <View style={styles.callCell}>
-                      <Text style={styles.tableCell}>{noteMode ? rep.note ?? '–' : repIsClean(rep) ? 'Clean' : 'Not clean'}</Text>
-                      {mistakeNames ? <Text style={styles.callNote}>{mistakeNames}</Text> : null}
-                    </View>}
-                    {showHits ? <Text style={[styles.tableCell, styles.numberCell, hitsOnly && styles.flexOne]}>{zonesOf(rep) || '–'}</Text> : null}
+                    {noteMode ? <View style={styles.callCell}><Text style={styles.tableCell}>{rep.note ?? '–'}</Text></View> : null}
+                    {showHits ? <Text style={[styles.tableCell, styles.numberCell, !noteMode && styles.flexOne]}>{zonesOf(rep) || '–'}</Text> : null}
+                    {!noteMode && !showHits ? <View style={styles.flexOne} /> : null}
                     {showGroup ? <Text style={[styles.tableCell, styles.numberCell]}>{width === undefined ? '–' : `${inches(width)} in`}</Text> : null}
                     {seconds.length ? <Text style={[styles.tableCell, styles.numberCell]}>{rep.seconds ? `${rep.seconds.toFixed(2)} s` : '–'}</Text> : null}
                     <Ionicons color={colors.accent} name="chevron-forward" size={16} style={styles.rowChevron} />
@@ -482,7 +426,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           </View>
         ) : reps.length && editing === null ? (
           <View style={styles.statusRow}>
-            <Text style={[styles.statusText, styles.flexOne]}><Text style={styles.statusStrong}>{plural(reps.length)}</Text>{noteMode || hitsOnly ? '' : ` · ${clean} clean`}</Text>
+            <Text style={[styles.statusText, styles.flexOne]}><Text style={styles.statusStrong}>{plural(reps.length)}</Text></Text>
             <Pressable accessibilityRole="button" hitSlop={8} onPress={startOver}><Text style={styles.editLink}>Start over</Text></Pressable>
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setStage('results')}><Text style={styles.editLink}>See reps</Text></Pressable>
           </View>
@@ -494,8 +438,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
             {config.before.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
           </Card>
         ) : null}
-        {/* with several targets, the call has its own card after the hits, so it reads as the rep's call, not one target's (user,
-            2026-12-15, Rhythm Drill: "Make the clean/not clean an entry for the rep as a whole, not just the individual targets") */}
+        {/* with several targets, the time has its own card after the hits, so it reads as the rep's, not one target's */}
         {(() => {
           const tapPart = (
             <>
@@ -515,45 +458,8 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
             <>
               {stepTitle(noteMode.label, Boolean(draft.note.trim()))}
               <Field label="What you saw (optional)" multiline onChangeText={(note) => setDraft((current) => ({ ...current, note }))} placeholder={noteMode.placeholder} value={draft.note} />
-              {options.length ? <Text style={styles.muted}>What went wrong? (optional, pick any)</Text> : null}
-              <View style={styles.chips}>
-                {options.map((fault) => {
-                  const active = draft.picked.includes(fault.id);
-                  return (
-                    <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={fault.id} onPress={() => toggle(fault.id)} style={[styles.chip, active && styles.chipActive]}>
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>{fault.chip ?? fault.label}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
             </>
-          ) : hitsOnly ? null : stepTitle(tapEach && tapTargets.length > 1 ? 'Your call for the whole rep' : 'Your call', Boolean(draft.result))}
-          {noteMode || hitsOnly ? null : <View style={styles.resultRow}>
-            {(['clean', 'not'] as const).map((value) => {
-              const active = draft.result === value;
-              return (
-                <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={value} onPress={() => chooseResult(value)} style={[styles.chip, styles.resultChip, active && styles.chipActive]}>
-                  <Text style={[styles.chipText, styles.resultText, active && styles.chipTextActive]}>{value === 'clean' ? 'Clean' : 'Not clean'}</Text>
-                </Pressable>
-              );
-            })}
-          </View>}
-          {draft.result === 'not' && options.length ? <Text style={styles.muted}>What went wrong? (optional, pick any)</Text> : null}
-          {draft.result === 'not' ? groupsOf(options).map(({ group, faults }) => (
-            <View key={group ?? 'all'} style={styles.group}>
-              {group ? <Text style={styles.heading}>{group}</Text> : null}
-              <View style={styles.chips}>
-                {faults.map((fault) => {
-                  const active = draft.picked.includes(fault.id);
-                  return (
-                    <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} key={fault.id} onPress={() => toggle(fault.id)} style={[styles.chip, active && styles.chipActive]}>
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>{fault.chip ?? fault.label}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-          )) : null}
+          ) : null}
           {timed && timedLabel ? (
             <>
               {stepTitle(config.rhythm ? 'Your target split' : 'Your time', Boolean(draft.time))}
@@ -562,89 +468,61 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           ) : null}
             </>
           );
-          return tapEach && tapTargets.length > 1
+          const hasCall = Boolean(noteMode) || timed;
+          if (!tapEach && !hasCall) return <Card style={styles.card}><Text style={styles.muted}>Shoot the rep, then tap Next rep (or Finish after the last one).</Text></Card>;
+          return tapEach && tapTargets.length > 1 && hasCall
             ? <><Card style={styles.card}>{tapPart}</Card><Card style={styles.card}>{callPart}</Card></>
-            : <Card style={styles.card}>{tapPart}{callPart}</Card>;
+            : <Card style={styles.card}>{tapPart}{hasCall ? callPart : null}</Card>;
         })()}
       </View>
     </SheetPage>
   );
 }
 
-// Across sessions: how often each mistake came up in the last few sessions, the book's fix for the most common one, and the
-// average timed rep (e.g. Entry) per session.
+// Across sessions (last few): the share of A hits session by session and, on a drill read for transitions, what its hits read most
+// often; the times; the latest notes on a drill logged as notes. Mistakes are no longer logged (2026-12-15), so none are counted.
 export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
   const config = skillSessionConfigs[drill.id];
   if (!config) return null;
   const recent = sessions.filter((session) => session.reps?.length).sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-RECENT_SESSIONS);
   if (!recent.length) return null;
   const reps = recent.flatMap((session) => session.reps!);
-  const counts = countFaults(config, reps);
-  const unexplained = unexplainedCount(config, reps);
-  // the most common item: a mistake, or not-clean reps with no mistake selected when those are more frequent
-  const top = counts[0] && counts[0].count >= unexplained ? { label: counts[0].fault.label, lines: counts[0].fault.tryThis, count: counts[0].count }
-    : unexplained ? { label: 'not clean with no mistake selected', lines: unexplainedAdvice(config), count: unexplained } : undefined;
   const timedName = config.variants?.find((item) => item.timed)?.name ?? (config.timed ? 'Run' : undefined);
   const latestNotes = recent[recent.length - 1]!.reps!.flatMap((rep) => (rep.note ? [rep.note] : []));
-  // a grip mistake in these sessions suggests Sight Tracking (user, 2026-12-12)
-  const gripFault = drill.id !== SIGHT_TRACKING_ID && hasGripFault(counts.map(({ fault }) => fault.id));
   const fastest = recent.map((session) => session.reps!.map((rep) => rep.seconds).filter((value): value is number => Boolean(value))).filter((list) => list.length).map((list) => Math.min(...list));
   const times = recent.map((session) => average(session.reps!.filter((rep) => rep.seconds).map((rep) => rep.seconds!))).filter((value): value is number => value !== undefined);
-  // a drill logged as hits only: its A hits and what its hits read most often, in place of the mistakes logged (2026-12-15)
-  if (config.hitsOnly) {
-    const byTarget = new Map<string, Tap[]>();
-    recent.forEach((session, index) => session.reps!.forEach((rep) => (rep.hits ?? []).forEach((hit) => {
-      const key = `${index}:${hit.target ?? ''}`;
-      byTarget.set(key, [...(byTarget.get(key) ?? []), ...hit.taps]);
-    })));
-    const read = readTransitionHits([...byTarget.values()]);
-    const first = read.readings[0];
-    return (
-      <Card style={styles.trendCard}>
-        <Text style={styles.title}>Your hits</Text>
-        <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}: {plural(reps.length)}, {read.aHits} of {read.total} hits A.</Text>
-        {read.readings.map((reading) => <Text key={reading.id} style={styles.line}>• {reading.title}: {reading.count} {reading.unit === 'targets' ? (reading.count === 1 ? 'target' : 'targets') : 'hits'}</Text>)}
-        {first || (read.total && read.aHits === read.total) ? (
-          <View style={styles.coaching}>
-            <Text style={styles.heading}>What to try</Text>
-            {(first ? first.lines : allAReading).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
-          </View>
-        ) : null}
-        {timedName && times.length ? <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text> : null}
-      </Card>
-    );
-  }
+  // each session's tapped hits (no-shoot hits left out), and its share of A hits
+  const sessionTaps = recent.map((session) => session.tapHits ?? session.reps!.flatMap((rep) => repTapsOf(config, rep).taps)).filter((taps) => taps.length);
+  const aShares = sessionTaps.map((taps) => Math.round((100 * taps.filter((tap) => zoneOf(tap) === 'a').length) / taps.length));
+  const allTaps = sessionTaps.flat();
+  const byTarget = new Map<string, Tap[]>();
+  if (config.hitsOnly) recent.forEach((session, index) => session.reps!.forEach((rep) => (rep.hits ?? []).forEach((hit) => {
+    const key = `${index}:${hit.target ?? ''}`;
+    byTarget.set(key, [...(byTarget.get(key) ?? []), ...hit.taps]);
+  })));
+  const read = config.hitsOnly && byTarget.size ? readTransitionHits([...byTarget.values()]) : undefined;
+  const first = read?.readings[0];
   return (
     <Card style={styles.trendCard}>
-      <Text style={styles.title}>{config.faults.length ? 'Common mistakes' : config.note ? 'Your notes' : 'Your results'}</Text>
-      <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}: {plural(reps.length)}{config.note ? '' : `, ${reps.filter(repIsClean).length} clean`}.</Text>
-      {counts.map(({ fault, count }) => (
-        <View key={fault.id} style={styles.barRow}>
-          <Text style={styles.barLabel}>{fault.label}</Text>
-          <View style={styles.barTrack}><View style={[styles.bar, { width: `${Math.round((count / reps.length) * 100)}%` }]} /></View>
-          <Text style={styles.barCount}>{count}</Text>
-        </View>
-      ))}
-      {unexplained ? (
-        <View style={styles.barRow}>
-          <Text style={styles.barLabel}>{NO_MISTAKE}</Text>
-          <View style={styles.barTrack}><View style={[styles.bar, { width: `${Math.round((unexplained / reps.length) * 100)}%` }]} /></View>
-          <Text style={styles.barCount}>{unexplained}</Text>
+      <Text style={styles.title}>{allTaps.length ? 'Your hits' : config.note ? 'Your notes' : 'Your results'}</Text>
+      <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}: {plural(reps.length)}{allTaps.length ? `, ${allTaps.filter((tap) => zoneOf(tap) === 'a').length} of ${allTaps.length} hits A` : ''}.</Text>
+      {aShares.length > 1 ? <Text style={styles.line}>A hits, by session: {aShares.map((share) => `${share}%`).join(' → ')}</Text> : null}
+      {read?.readings.map((reading) => <Text key={reading.id} style={styles.line}>• {reading.title}: {reading.count} {reading.unit === 'targets' ? (reading.count === 1 ? 'target' : 'targets') : 'hits'}</Text>)}
+      {read && (first || (read.total && read.aHits === read.total)) ? (
+        <View style={styles.coaching}>
+          <Text style={styles.heading}>What to try</Text>
+          {(first ? first.lines : allAReading).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
         </View>
       ) : null}
-      {!counts.length && !unexplained && config.faults.length ? <Text style={styles.line}>{config.note ? 'No mistakes logged.' : 'No mistakes logged. Push the pace.'}</Text> : null}
-      {top ? <Coaching label={top.label} lines={top.lines} count={top.count} of={reps.length} /> : null}
-      {/* a drill with no mistakes to log compares its parts instead: clean reps and average time for each (Confirmation Drill,
-          user, 2026-12-13); its general lines say what to look for */}
-      {!config.faults.length && !config.note && config.variants ? (
+      {/* a drill with parts compares them: reps and average time for each (Confirmation Drill, user, 2026-12-13) */}
+      {config.variants && !config.faults.length ? (
         <View style={styles.coaching}>
           {config.variants.map(({ name }) => {
             const own = reps.filter((rep) => rep.variant === name);
             if (!own.length) return null;
             const time = average(own.filter((rep) => rep.seconds).map((rep) => rep.seconds!));
-            return <Text key={name} style={styles.line}>• {name}: {own.filter(repIsClean).length} of {plural(own.length)} clean{time !== undefined ? `, ${time.toFixed(2)} s average` : ''}</Text>;
+            return <Text key={name} style={styles.line}>• {name}: {plural(own.length)}{time !== undefined ? `, ${time.toFixed(2)} s average` : ''}</Text>;
           })}
-          {(config.unexplained ?? []).map((line) => <Text key={line} style={styles.muted}>{line}</Text>)}
         </View>
       ) : null}
       {/* a drill logged as notes: the latest session's notes, to compare what each grip did (Sight Tracking, 2026-12-12) */}
@@ -652,12 +530,6 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
         <View style={styles.coaching}>
           <Text style={styles.heading}>Latest notes</Text>
           {latestNotes.map((note, index) => <Text key={index} style={styles.line}>• {note}</Text>)}
-        </View>
-      ) : null}
-      {gripFault ? (
-        <View style={styles.coaching}>
-          <Text style={styles.heading}>{sightTrackingTip.title}</Text>
-          <Text style={styles.line}>{sightTrackingTip.line}</Text>
         </View>
       ) : null}
       {timedName && times.length && !config.rhythm ? (
