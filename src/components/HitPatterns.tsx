@@ -562,7 +562,7 @@ export type WorkOnItem = { title: string; note?: string; lines: string[]; headin
 // sightTracking: a grip mistake was marked, so Sight Tracking is suggested; offerSightTracking: it may also be suggested from a grip trend in
 // the hits (not on Sight Tracking itself) (user, 2026-12-12)
 // watchFirst: the drill's own Watch for rows come before the hit rows (user, 2026-12-16, on Unmounted Movement's Results: a movement
-// drill opened on a grip reading, where the drill is about moving; "fix 1, 3 and 4" of the new-user review): the hit-factor Skills
+// drill opened on a grip reading, where the drill is about moving; "fix 1, 3 and 4" of the new-user review): the Movement and Stage Skills Skills (SkillSession's WATCH_FIRST_AREAS)
 export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false, watchFirst = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean; watchFirst?: boolean }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);

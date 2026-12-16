@@ -35,6 +35,11 @@ function watchFor(config: SkillSessionConfig, variant?: string): WorkOnItem[] {
   ];
 }
 
+// Skills whose What to work on opens on the drill's own Watch for rows, the hit rows after them (user, 2026-12-16: "Yes, apply that
+// rule", to Watch for first on every Movement and Stage Skills Skill and hits first on the rest): footwork, stops, positions and stage
+// flow, where the hits are not what the drill trains
+const WATCH_FIRST_AREAS = ['Movement', 'Stage Skills'];
+
 const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
 
 // A session in progress is kept on the phone rep by rep (first-time user review item 2, user 2026-12-13: "Yes, go ahead and build item
@@ -395,7 +400,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
               (Sight Tracking, user, 2026-12-12) */}
           {!mistakes.length && !hits ? null : (
-            <WorkOnCard empty="Nothing to work on from these hits." hits={transition ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} watchFirst={hitFactor} />
+            <WorkOnCard empty="Nothing to work on from these hits." hits={transition ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} watchFirst={WATCH_FIRST_AREAS.includes(drill.skillArea ?? '')} />
           )}
           <Card style={styles.card}>
             <Text style={styles.title}>Reps</Text>
