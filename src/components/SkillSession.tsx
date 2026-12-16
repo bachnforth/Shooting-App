@@ -395,7 +395,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
               (Sight Tracking, user, 2026-12-12) */}
           {!mistakes.length && !hits ? null : (
-            <WorkOnCard empty="Nothing to work on from these hits." hits={transition ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} />
+            <WorkOnCard empty="Nothing to work on from these hits." hits={transition ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} watchFirst={hitFactor} />
           )}
           <Card style={styles.card}>
             <Text style={styles.title}>Reps</Text>

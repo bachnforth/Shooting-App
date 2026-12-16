@@ -87,16 +87,38 @@ export type AimGroup = {
   // the drawing: on aim a circle (along = across = its radius), away from it an oval from the aim point
   center: Tap; along: number; across: number; degrees: number;
 };
+type Part = { hits: Tap[]; aim: Tap; offset: number; direction: HitHeading; onAim: boolean };
+const partOf = (hits: Tap[]): Part => {
+  const middle = { x: mean(hits.map((tap) => tap.x)), y: mean(hits.map((tap) => tap.y)) };
+  const { from, direction } = directionOf(middle);
+  const offset = Math.hypot(middle.x - from.x, middle.y - from.y);
+  return { hits, aim: from, offset, direction, onAim: offset <= ON_AIM };
+};
+const circleOf = (part: Part): AimGroup => {
+  const middle = { x: mean(part.hits.map((tap) => tap.x)), y: mean(part.hits.map((tap) => tap.y)) };
+  const radius = Math.max(...part.hits.map((tap) => Math.hypot(tap.x - middle.x, tap.y - middle.y))) + HOLE;
+  return { ...part, center: middle, along: radius, across: radius, degrees: 0 };
+};
+
+// Hits aimed at the head and hits aimed at the body are read apart, each from its own aim point (user's Unmounted Movement session,
+// 2026-12-16: two hits in the head's A zone were joined with body hits right of center into one "high right" trend, its oval looping up
+// into the head round nothing). Fewer than 3 hits at one aim point are no group: on that aim point they are a small circle, else strays.
 export function readFromAim(taps: Tap[]): { groups: AimGroup[]; flyers: Tap[]; aims: Tap[] } {
+  if (taps.length < 3) return { groups: [], flyers: [], aims: [] };
+  const byAim = new Map<Tap, Tap[]>();
+  taps.forEach((tap) => { const { from } = directionOf(tap); byAim.set(from, [...(byAim.get(from) ?? []), tap]); });
+  const reads = [...byAim.values()].map((set) => {
+    if (set.length >= 3) return readOneAim(set);
+    const part = partOf(set);
+    return part.onAim ? { groups: [circleOf(part)], flyers: [], aims: [part.aim] } : { groups: [], flyers: set, aims: [] };
+  });
+  const groups = reads.flatMap((read) => read.groups).sort((a, b) => Number(b.onAim) - Number(a.onAim) || b.hits.length - a.hits.length);
+  return { groups, flyers: reads.flatMap((read) => read.flyers), aims: [...new Set(groups.map((group) => group.aim))] };
+}
+
+function readOneAim(taps: Tap[]): { groups: AimGroup[]; flyers: Tap[]; aims: Tap[] } {
   const { main, trends, flyers } = groupsOf(taps);
   if (!main) return { groups: [], flyers, aims: [] };
-  type Part = { hits: Tap[]; aim: Tap; offset: number; direction: HitHeading; onAim: boolean };
-  const partOf = (hits: Tap[]): Part => {
-    const middle = { x: mean(hits.map((tap) => tap.x)), y: mean(hits.map((tap) => tap.y)) };
-    const { from, direction } = directionOf(middle);
-    const offset = Math.hypot(middle.x - from.x, middle.y - from.y);
-    return { hits, aim: from, offset, direction, onAim: offset <= ON_AIM };
-  };
   // groups that read the same (both on one aim point, or leaving it the same way) are one group
   const parts: Part[] = [];
   [main.hits, ...trends.map((trend) => trend.hits)].map(partOf).forEach((part) => {
@@ -120,9 +142,7 @@ export function readFromAim(taps: Tap[]): { groups: AimGroup[]; flyers: Tap[]; a
       const { direction: _ignored, ...oval } = ovalFrom(part.aim, part.hits);
       return { ...part, ...oval };
     }
-    const middle = { x: mean(part.hits.map((tap) => tap.x)), y: mean(part.hits.map((tap) => tap.y)) };
-    const radius = Math.max(...part.hits.map((tap) => Math.hypot(tap.x - middle.x, tap.y - middle.y))) + HOLE;
-    return { ...part, center: middle, along: radius, across: radius, degrees: 0 };
+    return circleOf(part);
   }).sort((a, b) => Number(b.onAim) - Number(a.onAim) || b.hits.length - a.hits.length);
   const aims = [...new Set(groups.map((group) => group.aim))];
   return { groups, flyers, aims };

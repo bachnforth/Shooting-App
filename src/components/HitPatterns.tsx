@@ -530,6 +530,7 @@ function TrendAdvice({ reading, title }: { reading: BookReading; title?: string 
 // drill page's two-set picture, beside the numbers, each goal under its number (the numbers styled like History's summary strip).
 export type ResultStat = { value: string; label: string; goal?: string };
 const RESULT_PIC_W = 140;
+const TREND_PIC_W = 110; // the picture in a trend row, beside its line
 export function SessionResultCard({ hits, goal, stats }: { hits?: HitRead; goal?: HitGoal; stats: ResultStat[] }) {
   const picture = hits?.taps.length ? hits : undefined;
   const statViews = stats.map((stat, index) => (
@@ -560,7 +561,9 @@ export function SessionResultCard({ hits, goal, stats }: { hits?: HitRead; goal?
 export type WorkOnItem = { title: string; note?: string; lines: string[]; heading?: string };
 // sightTracking: a grip mistake was marked, so Sight Tracking is suggested; offerSightTracking: it may also be suggested from a grip trend in
 // the hits (not on Sight Tracking itself) (user, 2026-12-12)
-export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean }) {
+// watchFirst: the drill's own Watch for rows come before the hit rows (user, 2026-12-16, on Unmounted Movement's Results: a movement
+// drill opened on a grip reading, where the drill is about moving; "fix 1, 3 and 4" of the new-user review): the hit-factor Skills
+export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false, watchFirst = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean; watchFirst?: boolean }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
   const chooseHand = (next: ShootingHand) => {
@@ -573,27 +576,53 @@ export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offer
   const pair = directions.filter(inPair);
   const hitsIn = (list: HitDirection[]) => (hits?.away ?? []).filter((group) => list.includes(group.direction)).reduce((sum, group) => sum + group.hits.length, 0);
   type Entry = { key: string; title: string; note?: string; body: ReactNode; count: number; heading?: string };
+  // Each trend row opens on the hits it means (user, 2026-12-16: "I can't tell which hits it means"): the session's picture again,
+  // copied from the Results card's, with this trend's hits and ovals in the first chart color and the other hits faded gray, as Hit
+  // patterns fades the runs before; beside it how many hits were on the aim point, and, when the trend holds fewer than half the hits,
+  // that it is a clue, not proof (user: "It sounds too sure of itself")
+  const onAim = (hits?.read.groups ?? []).filter((group) => group.onAim).reduce((sum, group) => sum + group.hits.length, 0);
+  const shown = (list: HitDirection[], advice: ReactNode) => {
+    const groups = (hits?.away ?? []).filter((group) => list.includes(group.direction));
+    const mine = groups.flatMap((group) => group.hits);
+    const others = (hits?.taps ?? []).filter((tap) => !mine.includes(tap));
+    return (
+      <>
+        <View style={styles.resultRow}>
+          <RecentHits layers={[{ taps: others, groups: [], aims: [], color: colors.muted, faded: true }, { taps: mine, groups, aims: hits?.read.aims ?? [], color: seriesColors[0]! }]}
+            view={viewOf([...(hits?.taps ?? []), ...(hits?.read.aims ?? [])])} width={TREND_PIC_W} />
+          <View style={styles.flexOne}>
+            <Text style={styles.line}>{onAim} of your {total} hits were on your aim point.</Text>
+            {2 * mine.length < total ? <Text style={styles.muted}>A pattern in fewer than half your hits is a clue, not proof: see if it shows again next session.</Text> : null}
+          </View>
+        </View>
+        {advice}
+      </>
+    );
+  };
   const trends: Entry[] = [
-    ...(pair.length ? [{ key: 'pair', title: pair.map((direction) => hitLabels[direction]).join(' and '), count: hitsIn(pair), body: <TrendAdvice reading={gripChangedReading} /> }] : []),
+    ...(pair.length ? [{ key: 'pair', title: pair.map((direction) => hitLabels[direction]).join(' and '), count: hitsIn(pair), body: shown(pair, <TrendAdvice reading={gripChangedReading} />) }] : []),
     ...directions.filter((direction) => !inPair(direction)).map((direction) => {
       const reading = bookReading(direction, hand);
-      return { key: direction, title: hitLabels[direction], count: hitsIn([direction]), body: reading ? <TrendAdvice reading={reading} /> : <DirectionAdvice direction={direction} hand={hand} /> };
+      return { key: direction, title: hitLabels[direction], count: hitsIn([direction]), body: shown([direction], reading ? <TrendAdvice reading={reading} /> : <DirectionAdvice direction={direction} hand={hand} />) };
     }),
   ].sort((a, b) => b.count - a.count).map((entry) => ({ ...entry, note: `${entry.count} of ${total} hits` }));
   const fromHits: Entry[] = [
     ...trends,
     ...(hits && 2 * hits.awayCount > total ? [{ key: 'away', title: 'Away from your aim point', note: `${hits.awayCount} of ${total} hits`, count: hits.awayCount,
-      body: <Text style={styles.line}>Most of your hits landed away from where you aimed. Work on grip pressure and the trigger finger first; if a tight group keeps landing in the same wrong place, have a friend shoot the gun to check the sights.</Text> }] : []),
+      body: shown(directions, <Text style={styles.line}>Most of your hits landed away from where you aimed. Work on grip pressure and the trigger finger first; if a tight group keeps landing in the same wrong place, have a friend shoot the gun to check the sights.</Text>) }] : []),
     ...(hits?.read.groups.length && !directions.length ? [{ key: 'none', title: 'No trend in your hits', count: 0,
       body: <Text style={styles.line}>Your hits are on your aim point. With hits this good, ask whether you could have fired sooner: push the pace until a trend shows.</Text> }] : []),
   ];
   const suggest = sightTracking || (offerSightTracking && gripTrend(directions, hand));
-  const entries: Entry[] = [
+  // the rows read from the hits (Sight Tracking with them, as it reads from the hits too), under "Your hits" when the drill's Watch for
+  // rows are there as well
+  const hitRows: Entry[] = [
     ...fromHits,
-    // Sight Tracking reads from the hits, so it stays above a heading over the book's rows
     ...(suggest ? [{ key: 'sight-tracking', title: sightTrackingTip.title, count: 0, body: <Text style={styles.line}>{sightTrackingTip.line}</Text> }] : []),
-    ...mistakes.map((item) => ({ key: `mistake-${item.title}`, title: item.title, note: item.note, heading: item.heading, count: 0, body: item.lines.map((line) => <Text key={line} style={styles.line}>{item.lines.length > 1 ? '• ' : ''}{line}</Text>) })),
   ];
+  const mistakeRows: Entry[] = mistakes.map((item) => ({ key: `mistake-${item.title}`, title: item.title, note: item.note, heading: item.heading, count: 0, body: item.lines.map((line) => <Text key={line} style={styles.line}>{item.lines.length > 1 ? '• ' : ''}{line}</Text>) }));
+  const headed = hitRows.length && mistakeRows.some((entry) => entry.heading) ? hitRows.map((entry, index) => (index ? entry : { ...entry, heading: 'Your hits' })) : hitRows;
+  const entries: Entry[] = watchFirst ? [...mistakeRows, ...headed] : [...headed, ...mistakeRows];
   return (
     <Card style={styles.resultCard}>
       <Text style={styles.title}>What to work on</Text>
