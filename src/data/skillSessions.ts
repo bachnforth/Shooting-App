@@ -709,36 +709,6 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // pp. 225-226 (cues, corrections and tips). "Overcorrected the recoil" as on Measurement Drill; Over- and Under-confirmed shared
   // (user, 2026-12-06)
-  'skill-special-challenges': {
-    timed: 'Time (seconds, optional)',
-    // the book's own words, pp. 225-226 (user, 2026-12-15: "list potential mistakes or things to pay attention to as described directly
-    // from the book"): the cue on fundamentals and the tip
-    unexplained: [
-      'When the shooting is awkward or difficult, remember shooting fundamentals. Confirm sight alignment and carefully stack pressure onto the trigger for each demanding shot and you will get the best chance at a good score you could possibly have that day.',
-      'The best piece of advice to remember for special challenges is that you do not need to be the best at everything. You need to be able to hit the targets under pressure. Shooting from an awkward position is a challenge for everyone and no one is going to be comfortable doing it. Suppress the feelings you have about being too slow and simply execute the shots.',
-    ],
-    faults: [
-      {
-        // p. 225
-        id: 'predictive', label: 'Shot predictively',
-        tryThis: ['If you are getting erratic results, make sure you are not doing predictive shooting. It is not productive to get a marginal time advantage, but have spotty results. Predictive shooting is best done when the circumstances are more normal.'],
-      },
-      {
-        // p. 226, the first correction, and the third's "Some aggressive shooters barely look at their sights"
-        id: 'under-confirmed', label: 'Under-confirmed',
-        tryThis: ['Pay close attention to the sight pictures you are seeing. As the shooting gets more awkward or difficult, your gun will not behave the same as when you are standing comfortably in your preferred stance. If you sense the gun is not properly aimed where it needs to be, have the discipline to hold off on shooting until it is.', 'It is common for people to use wildly incorrect aiming schemes when negotiating special challenges. Some aggressive shooters barely look at their sights.'],
-      },
-      {
-        // p. 226, the third correction's other half and the second cue
-        id: 'over-confirmed', label: 'Over-confirmed',
-        tryThis: ['Some people go entirely the other direction and over confirm. Be sure you are carefully assessing yourself as you go.', 'Constantly evaluate the aiming scheme you are using for each target. Are you over/under confirming for the given target? Look for opportunities to increase your speed or optimize your points scored.'],
-      },
-      {
-        // p. 226, the second correction
-        id: 'overcorrected', label: 'Overcorrected the recoil',
-        tryThis: ['If the gun is not returning to your point of aim as quickly as it normally does, you will need to resist the temptation to force that to happen. It is quite common for shooters to aggressively over return the gun back to the target and induce even more errors.'],
-      },
-    ],
-  },
+
 
 };

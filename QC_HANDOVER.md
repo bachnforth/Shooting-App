@@ -13,7 +13,7 @@
 1. **Open Skills**, in the order of the Skill builders list in `QC_TRACKER.md` (every `[~]` there). Approved so far in this run:
    Confirmation Drill, Wide Transitions, Spot to Spot Transitions, Bar Hop, Target Transitions (2026-12-14), Designated Target
    and Rhythm Drill (2026-12-15). Since 2026-12-15 no Skill has Clean / Not clean or mistake buttons (hits, times and the book's
-   Watch for list; see SKILL.md). **Next: Special Challenges**, then Unmounted Movement, Mounted Movement, Hitting the Spot, Shooting on
+   Watch for list; see SKILL.md). Special Challenges was removed (user, 2026-12-16). **Next: Unmounted Movement**, Mounted Movement, Hitting the Spot, Shooting on
    the Move, Go / Stop, the earlier drafts Moving Targets, Movement, Mock Stage Training and Measurement Drill, and Soft Stops (added
    by another chat, 2026-12-14). For each: phone screenshots (SendUserFile), the book's wording (pages in `BOOK_NOTES.md` /
    `SKILL_BUILDER_COACHING.md`) beside every line of the page with our own content marked, then the one question

@@ -148,7 +148,6 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-designated-target': { targets: 3, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 181: at least 3 targets, 5 recommended, of different distance and difficulty; no distance or start position given
   'skill-rhythm-drill': { targets: 3, yards: 7, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // p. 221: an El Prez array, 1 yd apart, 7 yd at most; the tips speak of the draw
   'skill-movement': { targets: 2, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 117: two positions (the sample has 5 targets); at least one target per position; no distance or start position given
-  'skill-special-challenges': { targets: 1, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 225: a small challenge you build (the sample has 3 targets, a barrel stack and 2 positions); no count, distance or start position given
 };
 
 export type Misfit = { kind: 'firearm' | 'targets' | 'noShoots' | 'steel' | 'yards' | 'rounds' | 'draws' | 'movement' | 'barriers'; text: string };

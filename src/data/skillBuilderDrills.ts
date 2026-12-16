@@ -338,15 +338,6 @@ Example with five targets, T3 designated: 3 1 3 2 3, reload, 4 3 5 3.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
-  {
-    // Built as a draft session from pp. 225-226 (Special Drills) (user, 2026-12-06)
-    id: 'skill-special-challenges', name: 'Special Challenges', category: 'Accuracy', skillArea: 'Stage Skills',
-    description: 'Become comfortable with non-standard scenarios you may see in matches, such as off-body starts, awkward positions or shooting one-handed.',
-    courseOfFire: `String 1:
-1. On the signal, engage the targets while keeping to the special condition you set (for example, kneeling if you are working on kneeling).`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
-  },
 ];
 
 export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));
