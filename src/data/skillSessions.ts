@@ -4,7 +4,7 @@
 // mistakes below are the book's list of what to watch for, with its fix for each, shown on the Results page. The mistakes and coaching are
 // written in our own words from Practical Shooting Training (Stoeger & Park); page photos in assets/resources/Practical Shooting Training/.
 import type { SkillRep } from '../types';
-import { zoneWithNoShoot } from './uspsaTarget';
+import { countTapZones, zoneWithNoShoot } from './uspsaTarget';
 
 export type SkillFault = {
   id: string;
@@ -58,11 +58,40 @@ export type SkillSessionConfig = {
   // target split time"): the rhythm is asked on every rep with no Times choice, each rep starting from the last rep's value, and the
   // Results page and Your progress show the fastest rhythm
   rhythm?: boolean;
+  // scored by hit factor on a fixed setup (user, 2026-12-16: "we need to provide a specific setup for the user"; Unmounted Movement's
+  // Drill Progress Tracker, p. 191, records Drill Time and Hit Factor): every rep's hits are tapped target by target, each steel target
+  // in `steel` is marked Down or Missed, and the time is asked every rep with no Times choice; the New session page asks the power
+  // factor (Minor / Major, remembered with the hit-factor drills'), and the Results page, History and Your progress show the hit factor
+  hitFactor?: boolean;
+  // the steel targets of a hit-factor entry, by name, in the order they are shot
+  steel?: string[];
 };
 
 // a drill whose reps are logged as notes (no Clean / Not clean, so no share of clean reps)
 export const isNoteDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.note);
 export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly);
+export const isHitFactorSkill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitFactor);
+
+// a hit-factor rep's points (USPSA scoring, the hit-factor drills' values): paper A 5, C 3 (4 major), D 1 (2 major), each miss and
+// no-shoot hit -10, each steel target 5 down or -10 missed; never below zero, as on the hit-factor drills' scorecard
+export function hitFactorPoints(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'steel' | 'variant'>, powerFactor: 'Major' | 'Minor') {
+  const values = powerFactor === 'Major' ? { a: 5, c: 4, d: 2 } : { a: 5, c: 3, d: 1 };
+  const targets = tapTargetsFor(config, rep.variant);
+  const paper = (rep.hits ?? []).reduce((sum, hit) => {
+    const zones = countTapZones(hit.taps, targets.find((target) => target.name === hit.target)?.noShoot);
+    return sum + zones.a * values.a + zones.c * values.c + zones.d * values.d - 10 * (zones.m + zones.ns);
+  }, 0);
+  const steel = (rep.steel ?? []).reduce((sum, result) => sum + (result === 'Down' ? 5 : -10), 0);
+  return Math.max(0, paper + steel);
+}
+// a rep's hit factor (points per second; the book's tracker gives one per run), and a session's: all its points over all its time, as
+// the hit-factor drills' scorecard adds up its strings
+export const repHitFactor = (rep: SkillRep) => (rep.points !== undefined && rep.seconds ? rep.points / rep.seconds : undefined);
+export function sessionHitFactor(reps: SkillRep[]) {
+  const scored = reps.filter((rep) => repHitFactor(rep) !== undefined);
+  const time = scored.reduce((sum, rep) => sum + rep.seconds!, 0);
+  return time ? scored.reduce((sum, rep) => sum + rep.points!, 0) / time : undefined;
+}
 
 // Sight Tracking as a suggestion (user, 2026-12-12: "let's have the app recognize when this exercise could be useful to a user based on the
 // results that are being saved. It can be a recommendation as part of the coaching feature"). Its purpose is to "test the cause and
@@ -91,7 +120,7 @@ export const tapTargetsFor = (config: SkillSessionConfig, variant?: string): Ski
 export const skillSessionRounds = (config: SkillSessionConfig, reps: SkillRep[], roundsPerRep: number) =>
   reps.reduce((sum, rep) => {
     const targets = tapTargetsFor(config, rep.variant);
-    return sum + (targets.length ? targets.reduce((total, target) => total + target.rounds, 0) : roundsPerRep);
+    return sum + (targets.length ? targets.reduce((total, target) => total + target.rounds, 0) + (config.steel?.length ?? 0) : roundsPerRep);
   }, 0);
 
 // a rep's hits on the target, no-shoot hits left out (they are not hits on the target), and the rounds the rep should have
@@ -106,6 +135,40 @@ export function repTapsOf(config: SkillSessionConfig, rep: SkillRep) {
 
 // 2 to 6 targets, 2 rounds on each (our count: the book's drills print none; a pair is its usual engagement)
 const targetCountChoices = [2, 3, 4, 5, 6].map((n) => ({ name: `${n} targets`, targets: Array.from({ length: n }, (_, i) => ({ name: `Target ${i + 1}`, rounds: 2 })) }));
+
+// Special Challenges' book words (pp. 225-226: the cues, corrections and tip; user, 2026-12-15: "list potential mistakes or things to
+// pay attention to as described directly from the book"), shared by its tiles
+const specialChallenge: SkillSessionConfig = {
+  hitFactor: true,
+  timed: 'Time (seconds)',
+  unexplained: [
+    'When the shooting is awkward or difficult, remember shooting fundamentals. Confirm sight alignment and carefully stack pressure onto the trigger for each demanding shot and you will get the best chance at a good score you could possibly have that day.',
+    'The best piece of advice to remember for special challenges is that you do not need to be the best at everything. You need to be able to hit the targets under pressure. Shooting from an awkward position is a challenge for everyone and no one is going to be comfortable doing it. Suppress the feelings you have about being too slow and simply execute the shots.',
+  ],
+  faults: [
+    {
+      // p. 225
+      id: 'predictive', label: 'Shot predictively',
+      tryThis: ['If you are getting erratic results, make sure you are not doing predictive shooting. It is not productive to get a marginal time advantage, but have spotty results. Predictive shooting is best done when the circumstances are more normal.'],
+    },
+    {
+      // p. 226, the first correction, and the third's "Some aggressive shooters barely look at their sights"
+      id: 'under-confirmed', label: 'Under-confirmed',
+      tryThis: ['Pay close attention to the sight pictures you are seeing. As the shooting gets more awkward or difficult, your gun will not behave the same as when you are standing comfortably in your preferred stance. If you sense the gun is not properly aimed where it needs to be, have the discipline to hold off on shooting until it is.', 'It is common for people to use wildly incorrect aiming schemes when negotiating special challenges. Some aggressive shooters barely look at their sights.'],
+    },
+    {
+      // p. 226, the third correction's other half and the second cue
+      id: 'over-confirmed', label: 'Over-confirmed',
+      tryThis: ['Some people go entirely the other direction and over confirm. Be sure you are carefully assessing yourself as you go.', 'Constantly evaluate the aiming scheme you are using for each target. Are you over/under confirming for the given target? Look for opportunities to increase your speed or optimize your points scored.'],
+    },
+    {
+      // p. 226, the second correction
+      id: 'overcorrected', label: 'Overcorrected the recoil',
+      tryThis: ['If the gun is not returning to your point of aim as quickly as it normally does, you will need to resist the temptation to force that to happen. It is quite common for shooters to aggressively over return the gun back to the target and induce even more errors.'],
+    },
+  ],
+};
+const threeTargets: SkillTapTarget[] = ['Left', 'Middle', 'Right'].map((side) => ({ name: `${side} target`, rounds: 2 }));
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
@@ -293,8 +356,24 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     ],
   },
   // pp. 189-191 (cues, corrections and tips). "Rough stop" and "Not ready to move" are shared with Go / Stop (and Not ready to move with Mounted Movement).
+  // Special Challenges (pp. 225-226): every tile a fixed setup scored by hit factor (user, 2026-12-16), with the book's own words on
+  // what to watch for (they were Special Challenges' list before it was removed and brought back as tiles)
+  ...Object.fromEntries(([
+    ['skill-special-table-loaded', threeTargets],
+    ['skill-special-table-empty', threeTargets],
+    ['skill-special-seated', threeTargets],
+    ['skill-special-box', threeTargets],
+    ['skill-special-barrel-lean', [{ name: 'Position 1 target', rounds: 2 }, { name: 'Position 2, left target', rounds: 2 }, { name: 'Position 2, right target', rounds: 2 }]],
+    ['skill-special-low-port', [{ name: 'Left target', rounds: 2 }, { name: 'Right target', rounds: 2 }]],
+    ['skill-special-in-out', [{ name: 'Position 1 target', rounds: 4 }, { name: 'Position 2, left target', rounds: 2 }, { name: 'Position 2, right target', rounds: 2 }]],
+  ] as Array<[string, SkillTapTarget[]]>).map(([id, targets]) => [id, { ...specialChallenge, targets }])),
+
   'skill-unmounted-movement': {
-    timed: 'Time (seconds, optional)',
+    // a fixed setup scored by hit factor (user, 2026-12-16); the targets as drawn (k_movement.py unmounted)
+    hitFactor: true,
+    timed: 'Time (seconds)',
+    targets: [1, 2].flatMap((position) => ['left', 'right'].map((side) => ({ name: `Position ${position}, ${side} target`, rounds: 2 }))),
+    steel: ['Popper'],
     // the book's own words, pp. 189-191 (user, 2026-12-15: "list potential mistakes or things to pay attention to as described directly
     // from the book"): the first correction and the tips
     unexplained: [

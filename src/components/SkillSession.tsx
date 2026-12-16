@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { allAReading, readTransitionHits } from '../data/transitionHits';
-import { repTapsOf, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
+import { hitFactorPoints, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
@@ -34,7 +34,8 @@ const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
 // A session in progress is kept on the phone rep by rep (first-time user review item 2, user 2026-12-13: "Yes, go ahead and build item
 // 2 as you planned it"), by drill and part, so a reload, a locked phone or the X does not lose its reps; it opens again on the next rep,
 // and is dropped once saved, on Start over, or the next day. Read back when the app starts (hydrateSkillDrafts).
-type KeptSession = { day: string; reps: SkillRep[]; variant?: string; distance?: string; tapMode: string; times: string };
+type KeptSession = { day: string; reps: SkillRep[]; variant?: string; distance?: string; tapMode: string; times: string; powerFactor?: PowerFactor };
+type PowerFactor = 'Major' | 'Minor';
 let keptSessions: Record<string, KeptSession> = {};
 const keptKey = (drillId: string, part?: string) => `${drillId}|${part ?? ''}`;
 export async function hydrateSkillDrafts() {
@@ -57,15 +58,21 @@ export const sessionButtonLabel = (drillId: string, part?: string) => {
 
 // a rep's tapped hits by zone ("A 4", "C 1", "NS 1"), zeros left out
 function hitParts(config: SkillSessionConfig, rep: SkillRep) {
-  if (!rep.hits?.length) return [];
+  if (!rep.hits?.length && !rep.steel?.length) return [];
   const targets = tapTargetsFor(config, rep.variant);
   const total = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
-  rep.hits.forEach((hit) => {
+  (rep.hits ?? []).forEach((hit) => {
     const counts = countTapZones(hit.taps, targets.find((target) => target.name === hit.target)?.noShoot);
     (Object.keys(total) as Array<keyof typeof total>).forEach((key) => { total[key] += counts[key]; });
   });
-  return (['a', 'c', 'd', 'm', 'ns'] as const).filter((key) => total[key]).map((key) => `${key.toUpperCase()} ${total[key]}`);
+  return [
+    ...(['a', 'c', 'd', 'm', 'ns'] as const).filter((key) => total[key]).map((key) => `${key.toUpperCase()} ${total[key]}`),
+    ...(rep.steel?.length ? [`Steel ${rep.steel.filter((result) => result === 'Down').length}/${rep.steel.length}`] : []),
+  ];
 }
+// a hit factor as the hit-factor scorecards show it (FiftyRoundWorksheet: "HF 1.234")
+const hfText = (value?: number) => (value === undefined ? '–' : value.toFixed(3));
+const STEEL_RESULTS = ['Down', 'Missed'];
 
 // " · Group 2.5 in" in a rep's line, at a distance whose goal is a group size and once two hits or more are tapped: a measure to
 // compare with the goal, not a verdict (user, 2026-12-08: "Don't think of these "standards" for the skills as pass or fail")
@@ -99,8 +106,9 @@ const TAP_NOTES: Record<string, string> = {
   [NO_TAPS]: 'Count your reps (and times, if on) without hits. Quickest, but no hit trends from this session.',
 };
 const TIMES = ['Off', 'On'];
-type Draft = { time: string; taps: Tap[][]; note: string };
-const emptyDraft: Draft = { time: '', taps: [], note: '' };
+// steel: each steel target's Down or Missed, in the config's order, on an entry scored by hit factor
+type Draft = { time: string; taps: Tap[][]; note: string; steel: Array<'Down' | 'Missed' | undefined> };
+const emptyDraft: Draft = { time: '', taps: [], note: '', steel: [] };
 
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
 export function SkillSessionModal({ drill, variant, editSession, onClose, onSave }: { drill: Drill; variant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
@@ -122,7 +130,11 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const [tapChoice, setTapMode] = useState(kept?.tapMode ?? EACH_REP);
   // a drill whose hits are read for transitions taps every rep's hits: tapping is the log (user, 2026-12-15)
   const hitsOnly = Boolean(config.hitsOnly);
-  const tapMode = hitsOnly ? EACH_REP : tapChoice;
+  // an entry scored by hit factor taps every rep's hits, marks its steel and asks its time (user, 2026-12-16: a specific setup, scored)
+  const hitFactor = Boolean(config.hitFactor);
+  const tapMode = hitsOnly || hitFactor ? EACH_REP : tapChoice;
+  // its power factor, remembered with the hit-factor drills' (FiftyRoundWorksheet's skillPowerFactor)
+  const [powerFactor, setPowerFactor] = useState<PowerFactor>(kept?.powerFactor ?? editSession?.powerFactor ?? 'Minor');
   const [times, setTimes] = useState(kept?.times ?? 'Off');
   const tapTargets = tapTargetsFor(config, variant);
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
@@ -131,13 +143,13 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   // no choice until one is picked (or kept from the last session), and Start rep 1 waits for it
   const chooseTargets = Boolean(config.targetChoices && !config.variants);
   // the Rhythm Drill asks its rhythm on every rep, so it needs no Times choice
-  const hasSetup = Boolean(drill.distanceChoices || (tapTargets.length && !hitsOnly) || (timedLabel && !config.rhythm) || choosePart || chooseTargets);
+  const hasSetup = Boolean(drill.distanceChoices || (tapTargets.length && !hitsOnly) || (timedLabel && !config.rhythm) || choosePart || chooseTargets || hitFactor);
   const [stage, setStage] = useState<Stage>(editSession ? 'results' : kept || !hasSetup ? 'rep' : 'setup');
   const [reps, setReps] = useState<SkillRep[]>(editSession?.reps ?? kept?.reps ?? []);
   // every rep is kept on the phone as it is logged (not while a saved session is edited)
   useEffect(() => {
     if (editSession) return;
-    keepSession(sessionKey, reps.length ? { day: today(), reps, variant, distance, tapMode, times } : undefined);
+    keepSession(sessionKey, reps.length ? { day: today(), reps, variant, distance, tapMode, times, ...(hitFactor ? { powerFactor } : {}) } : undefined);
   }, [reps]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [targetIndex, setTargetIndex] = useState(0);
@@ -152,6 +164,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   useEffect(() => {
     if (editSession || kept) return;
     loadClassifierHhf().then((store) => {
+      if (hitFactor && store.skillPowerFactor) setPowerFactor(store.skillPowerFactor);
       const kept = store.skillSetup?.[drill.id];
       if (!kept) return;
       if (kept.distance && drill.distanceChoices?.includes(kept.distance)) setDistance(kept.distance);
@@ -168,29 +181,36 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   // a drill logged as notes (Sight Tracking)
   const noteMode = config.note;
   const allTapped = (from: Draft) => tapTargets.length > 0 && tapTargets.every((item, index) => (from.taps[index]?.length ?? 0) >= item.rounds);
-  const timed = Boolean(timedLabel) && (config.rhythm || times === 'On');
+  const timed = Boolean(timedLabel) && (config.rhythm || hitFactor || times === 'On');
+  const steelNames = hitFactor ? config.steel ?? [] : [];
+  // a hit-factor rep is scored only once every hit is tapped, every steel target marked and the time entered
+  const scorable = (from: Draft) => allTapped(from) && steelNames.every((_, index) => from.steel[index]) && Number(from.time) > 0;
   // Next rep opens once every hit of the rep is tapped (when hits are tapped rep by rep); Finish keeps the rep on the page once anything
   // is entered on it, or always when a rep has nothing to enter (a drill with no hits to tap and no time: the rep is just counted)
-  const ready = tapEach ? allTapped(draft) : true;
+  const ready = hitFactor ? scorable(draft) : tapEach ? allTapped(draft) : true;
   const hasInput = tapEach || timed || Boolean(noteMode);
-  const written = (from: Draft) => !hasInput || from.taps.some((taps) => taps?.length) || Boolean(from.time.trim()) || Boolean(from.note.trim());
+  const written = (from: Draft) => !hasInput || from.taps.some((taps) => taps?.length) || Boolean(from.time.trim()) || Boolean(from.note.trim()) || from.steel.some(Boolean);
   const repNumber = (editing ?? reps.length) + 1;
   const targetName = (index: number) => tapTargets[index]?.name ?? `Target ${index + 1}`;
   const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
 
   const start = () => {
-    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times, part: choosePart || chooseTargets ? variant : undefined } } }));
+    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, ...(hitFactor ? { skillPowerFactor: powerFactor } : {}), skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times, part: choosePart || chooseTargets ? variant : undefined } } }));
     setStage('rep');
   };
   const repOf = (from: Draft): SkillRep => {
     const seconds = Number(from.time);
     const hits = tapTargets.map((target, index) => ({ ...(target.name ? { target: target.name } : {}), taps: from.taps[index] ?? [] })).filter((hit) => hit.taps.length);
     const extras = { ...(timed && seconds > 0 ? { seconds } : {}), ...(hits.length ? { hits } : {}) };
-    return { variant, faults: [], ...(noteMode && from.note.trim() ? { note: from.note.trim() } : {}), ...extras };
+    const rep: SkillRep = { variant, faults: [], ...(noteMode && from.note.trim() ? { note: from.note.trim() } : {}), ...extras };
+    if (!hitFactor) return rep;
+    const steel = steelNames.map((_, index) => from.steel[index]).filter((result): result is 'Down' | 'Missed' => Boolean(result));
+    const scored = { ...rep, ...(steel.length ? { steel } : {}) };
+    return { ...scored, points: hitFactorPoints(config, scored, powerFactor) };
   };
   const draftOf = (rep: SkillRep): Draft => ({
     time: rep.seconds ? String(rep.seconds) : '',
-    taps: tapTargets.map((target) => rep.hits?.find((hit) => hit.target === target.name)?.taps ?? []), note: rep.note ?? '',
+    taps: tapTargets.map((target) => rep.hits?.find((hit) => hit.target === target.name)?.taps ?? []), note: rep.note ?? '', steel: rep.steel ?? [],
   });
   const fresh = () => { setDraft(emptyDraft); setTargetIndex(0); scrollRef.current?.scrollTo({ y: 0, animated: false }); };
   const nextRep = () => {
@@ -209,11 +229,19 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     setDraft(draftOf(last)); setTargetIndex(0); setJustSaved(null);
   };
   const finish = () => {
-    const all = written(draft) ? [...reps, repOf(draft)] : reps;
-    if (written(draft)) setReps(all);
-    setJustSaved(null); fresh();
-    if (!all.length) return;
-    setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'results');
+    const done = (keep: boolean) => {
+      const all = keep ? [...reps, repOf(draft)] : reps;
+      if (keep) setReps(all);
+      setJustSaved(null); fresh();
+      if (!all.length) return;
+      setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'results');
+    };
+    // a hit-factor rep half entered cannot be scored: it is left out, once you say so
+    if (hitFactor && written(draft) && !ready) {
+      confirmThen(`Leave rep ${repNumber} out?`, `Its ${steelNames.length ? 'hits, steel and time are' : 'hits and time are'} not all entered, so it cannot be scored.`, 'Leave it out', () => done(false));
+      return;
+    }
+    done(written(draft));
   };
   const edit = (index: number) => { setEditing(index); setDraft(draftOf(reps[index]!)); setTargetIndex(0); setJustSaved(null); setStage('rep'); };
   const saveEdit = () => {
@@ -247,6 +275,9 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     return {
       drillId: drill.id, hits: tapHits.length ? tapHits.filter((tap) => zoneOf(tap) === 'a').length : reps.length, shots: tapHits.length || reps.length, penalties: 0, firearm: '', notes, ...(drill.distanceChoices && distance ? { distance } : {}),
       timeSeconds: average(secondsList), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
+      // scored by hit factor: the reps' points and times added up, so History and Your progress show points over time, as the
+      // hit-factor drills' scorecard does for its strings
+      ...(hitFactor ? { powerFactor, points: reps.reduce((sum, rep) => sum + (rep.points ?? 0), 0), timeSeconds: secondsList.reduce((sum, value) => sum + value, 0) } : {}),
     };
   };
   // the page then closes and the drill page shows "Saved to History." (user, 2026-12-05)
@@ -257,7 +288,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     setReps([]); setJustSaved(null); fresh(); setStage(hasSetup ? 'setup' : 'rep');
   });
   const repSummary = (rep: SkillRep) => noteMode ? rep.note ?? 'No note'
-    : [rep.seconds ? `${rep.seconds.toFixed(2)} s` : '', hitParts(config, rep).join(' · ') || (tapEach ? 'No hits' : '')].filter(Boolean).join(' · ') + groupLine(config, rep, goal) || 'Logged';
+    : [rep.seconds ? `${rep.seconds.toFixed(2)} s` : '', hitParts(config, rep).join(' · ') || (tapEach ? 'No hits' : ''), hitFactor ? `HF ${hfText(repHitFactor(rep))}` : ''].filter(Boolean).join(' · ') + groupLine(config, rep, goal) || 'Logged';
   const footer = (left: { label: string; onPress: () => void } | null, right: { label: string; onPress: () => void; disabled?: boolean }) => (
     <>
       {left ? <View style={styles.flexOne}><SecondaryButton label={left.label} onPress={left.onPress} /></View> : null}
@@ -273,13 +304,19 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           {chooseTargets ? <Dropdown label="Targets" value={variant ?? 'Choose'} options={config.targetChoices!.map((item) => item.name)} onChange={setVariant} /> : null}
           {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
           {goal || timeGoal ? <Text style={styles.muted}>Goal at {distance}: {[goal?.words, timeGoal].filter(Boolean).join(', with ')}.</Text> : null}
-          {!hitsOnly && (tapTargets.length || chooseTargets) ? (
+          {hitFactor ? (
+            <>
+              <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => setPowerFactor(option as PowerFactor)} />
+              <Text style={styles.muted}>Points: A 5 · C {powerFactor === 'Major' ? 4 : 3} · D {powerFactor === 'Major' ? 2 : 1} · M −10 · NS −10{steelNames.length ? ' · Steel 5 down, −10 missed' : ''}. Hit factor is points divided by time.</Text>
+            </>
+          ) : null}
+          {!hitsOnly && !hitFactor && (tapTargets.length || chooseTargets) ? (
             <>
               <Dropdown label="Tap hits" value={tapMode} options={TAP_MODES} notes={TAP_NOTES} onChange={setTapMode} />
               <Text style={styles.muted}>{TAP_NOTES[tapMode]}{goal && tapMode === NO_TAPS ? ' The goal needs your hits tapped.' : ''}</Text>
             </>
           ) : null}
-          {timedLabel && !config.rhythm ? <Dropdown label="Times" value={times} options={TIMES} onChange={setTimes} /> : null}
+          {timedLabel && !config.rhythm && !hitFactor ? <Dropdown label="Times" value={times} options={TIMES} onChange={setTimes} /> : null}
           {config.repsNote ? <Text style={styles.muted}>{config.repsNote}</Text> : null}
           <Text style={styles.muted}>These choices are kept for your next session.</Text>
         </Card>
@@ -320,6 +357,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       return [...byTarget.values()];
     })()) : undefined;
     const stats: ResultStat[] = [
+      ...(hitFactor ? [{ value: hfText(sessionHitFactor(reps)), label: 'hit factor' }] : []),
       sessionHits.length ? { value: `${sessionHits.filter((tap) => zoneOf(tap) === 'a').length} of ${sessionHits.length}`, label: 'A hits' } : { value: String(reps.length), label: reps.length === 1 ? 'rep' : 'reps' },
       ...(goal?.kind === 'group' && hits?.span ? [{ value: `${inches(hits.span)} in`, label: 'group', goal: goal.short }] : []),
       ...(goal && hits?.check ? [{ value: `${hits.check.outside.length} of ${hits.taps.length}`, label: 'hits outside the goal', goal: goal.kind === 'all-a' ? goal.short : undefined }] : []),
@@ -342,6 +380,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     const showHits = reps.some((rep) => zonesOf(rep));
     const showGroup = reps.some((rep) => groupOf(rep) !== undefined);
     const timeHead = /split/i.test(timeName) ? 'Split' : /rhythm/i.test(timeName) ? 'Rhythm' : 'Time';
+    const showHf = hitFactor && reps.some((rep) => repHitFactor(rep) !== undefined);
     return (
       <SheetPage eyebrow={eyebrow} title={editSession ? 'Edit result' : 'Results'} onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
         <View style={styles.wrap}>
@@ -361,6 +400,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
                 {!noteMode && !showHits ? <View style={styles.flexOne} /> : null}
                 {showGroup ? <Text style={[styles.tableHead, styles.numberCell]}>Group</Text> : null}
                 {seconds.length ? <Text style={[styles.tableHead, styles.numberCell]}>{timeHead}</Text> : null}
+                {showHf ? <Text style={[styles.tableHead, styles.numberCell]}>HF</Text> : null}
                 <View style={styles.rowChevron} />
               </View>
               {reps.map((rep, index) => {
@@ -373,6 +413,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
                     {!noteMode && !showHits ? <View style={styles.flexOne} /> : null}
                     {showGroup ? <Text style={[styles.tableCell, styles.numberCell]}>{width === undefined ? '–' : `${inches(width)} in`}</Text> : null}
                     {seconds.length ? <Text style={[styles.tableCell, styles.numberCell]}>{rep.seconds ? `${rep.seconds.toFixed(2)} s` : '–'}</Text> : null}
+                    {showHf ? <Text style={[styles.tableCell, styles.numberCell]}>{hfText(repHitFactor(rep))}</Text> : null}
                     <Ionicons color={colors.accent} name="chevron-forward" size={16} style={styles.rowChevron} />
                   </Pressable>
                 );
@@ -460,6 +501,16 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
               <Field label="What you saw (optional)" multiline onChangeText={(note) => setDraft((current) => ({ ...current, note }))} placeholder={noteMode.placeholder} value={draft.note} />
             </>
           ) : null}
+          {steelNames.length ? (
+            <>
+              {stepTitle(steelNames.length === 1 ? 'Mark the steel' : `Mark the ${steelNames.length} steel targets`, steelNames.every((_, index) => draft.steel[index]))}
+              {steelNames.map((name, index) => (
+                <Dropdown compact key={name} label={name} value={draft.steel[index] ?? 'Choose'} options={STEEL_RESULTS} onChange={(result) => setDraft((current) => {
+                  const steel = steelNames.map((_, i) => current.steel[i]); steel[index] = result as 'Down' | 'Missed'; return { ...current, steel };
+                })} />
+              ))}
+            </>
+          ) : null}
           {timed && timedLabel ? (
             <>
               {stepTitle(config.rhythm ? 'Your target split' : 'Your time', Boolean(draft.time))}
@@ -468,7 +519,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           ) : null}
             </>
           );
-          const hasCall = Boolean(noteMode) || timed;
+          const hasCall = Boolean(noteMode) || timed || steelNames.length > 0;
           if (!tapEach && !hasCall) return <Card style={styles.card}><Text style={styles.muted}>Shoot the rep, then tap Next rep (or Finish after the last one).</Text></Card>;
           return tapEach && tapTargets.length > 1 && hasCall
             ? <><Card style={styles.card}>{tapPart}</Card><Card style={styles.card}>{callPart}</Card></>
@@ -502,10 +553,12 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
   })));
   const read = config.hitsOnly && byTarget.size ? readTransitionHits([...byTarget.values()]) : undefined;
   const first = read?.readings[0];
+  const factors = config.hitFactor ? recent.map((session) => sessionHitFactor(session.reps!)).filter((value): value is number => value !== undefined) : [];
   return (
     <Card style={styles.trendCard}>
       <Text style={styles.title}>{allTaps.length ? 'Your hits' : config.note ? 'Your notes' : 'Your results'}</Text>
-      <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}: {plural(reps.length)}{allTaps.length ? `, ${allTaps.filter((tap) => zoneOf(tap) === 'a').length} of ${allTaps.length} hits A` : ''}.</Text>
+      <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}: {plural(reps.length)}{allTaps.length ? `, ${allTaps.filter((tap) => zoneOf(tap) === 'a').length} of ${allTaps.length} hits A` : ''}{factors.length === 1 ? `, hit factor ${factors[0]!.toFixed(2)}` : ''}.</Text>
+      {factors.length > 1 ? <Text style={styles.line}>Hit factor, by session: {factors.map((value) => value.toFixed(2)).join(' → ')}</Text> : null}
       {aShares.length > 1 ? <Text style={styles.line}>A hits, by session: {aShares.map((share) => `${share}%`).join(' → ')}</Text> : null}
       {read?.readings.map((reading) => <Text key={reading.id} style={styles.line}>• {reading.title}: {reading.count} {reading.unit === 'targets' ? (reading.count === 1 ? 'target' : 'targets') : 'hits'}</Text>)}
       {read && (first || (read.total && read.aHits === read.total)) ? (

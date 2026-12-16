@@ -66,6 +66,10 @@ export type Drill = {
   timeLevels?: Array<{ label: string; under?: number; atMost?: number }>;
   // a sub-category inside a section (the Cold Starts live in Drills; user, 2026-11-26)
   drillType?: 'Cold Start';
+  // entries that share one row in their section's list and open as tiles under it (user, 2026-12-16: Special Challenges, "under
+  // special challenges we could have a tile for table starts, seated starts, leaving positions, etc."); the group's own text is in
+  // entryGroups (src/data/skillBuilderDrills.ts)
+  group?: string;
   source?: string;
   sourceUrl?: string;
   stageNumber?: string;
@@ -153,7 +157,9 @@ export type TrainingSession = {
 // then have no `clean`; they count as clean when no mistake was picked (see repIsClean).
 // hits: where the rep's shots hit, tapped per target (optional; user, 2026-12-05); target is the target's name when the drill has several.
 // note: what the shooter saw, on a drill logged as notes (Sight Tracking, 2026-12-12)
-export type SkillRep = { variant?: string; faults: string[]; seconds?: number; clean?: boolean; note?: string; hits?: Array<{ target?: string; taps: import('./data/uspsaTarget').Tap[] }> };
+// steel and points: a Skills entry scored by hit factor (user, 2026-12-16): each steel target Down or Missed, in the config's order, and
+// the rep's points (paper zones by the session's power factor, steel 5 down or -10 missed, misses and no-shoots -10, never below zero)
+export type SkillRep = { variant?: string; faults: string[]; seconds?: number; clean?: boolean; note?: string; hits?: Array<{ target?: string; taps: import('./data/uspsaTarget').Tap[] }>; steel?: Array<'Down' | 'Missed'>; points?: number };
 
 export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;
 

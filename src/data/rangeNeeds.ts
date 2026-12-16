@@ -132,7 +132,15 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-moving-targets': { targets: 1, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 115: any scenario with the props and activated targets you have; no count, distance or start position given (the setup questions do not ask about activated targets)
   'skill-group-shooting': { targets: 1, yards: 25, movement: false, barriers: false, firearm: 'Pistol' }, // p. 81: 1 target; the goal is at 25 yd; no start position given
   'skill-wide-transitions': { targets: 2, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 165: two arrays of targets with a swing of 90 degrees or more; no count, distance or start position given (at least one target per array)
-  'skill-unmounted-movement': { targets: 2, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 189: at least two positions at least five steps apart with "a few targets"; no count, distance or start position given (at least one target per position)
+  'skill-unmounted-movement': { targets: 4, steel: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-16): four paper targets at 7 yd and a popper at 10 yd, from the holster
+  // Special Challenges' tiles (2026-12-16), as drawn (k_special_challenges.py); a table, a chair or a box is no wall or barricade
+  'skill-special-table-loaded': { targets: 3, yards: 7, holster: false, movement: false, barriers: false, firearm: 'Pistol' },
+  'skill-special-table-empty': { targets: 3, yards: 7, holster: false, movement: false, barriers: false, firearm: 'Pistol' },
+  'skill-special-seated': { targets: 3, yards: 7, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
+  'skill-special-box': { targets: 3, yards: 7, holster: false, movement: false, barriers: false, firearm: 'Pistol' },
+  'skill-special-barrel-lean': { targets: 3, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' },
+  'skill-special-low-port': { targets: 2, yards: 10, holster: true, movement: false, barriers: true, firearm: 'Pistol' },
+  'skill-special-in-out': { targets: 3, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' },
   'skill-mounted-movement': { targets: 2, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 193: targets shot from two positions 1 to 4 steps apart; no count, distance or start position given (at least one per position)
   'skill-hitting-the-spot': { targets: 3, yards: 0, movement: true, barriers: true, firearm: 'Pistol' }, // p. 195: one target at position 1, several seen through a narrow opening between two vision barriers at position 2 (at least 2); no distance or start position given
   'skill-shooting-on-move': { targets: 3, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 197: one target at each of two positions about 10 yd apart and targets in the free-fire zone between (at least 1); no target distance or start position given

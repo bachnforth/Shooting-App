@@ -5,7 +5,7 @@ import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, Vi
 import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
-import { SIGHT_TRACKING_ID, sightTrackingTip } from '../data/skillSessions';
+import { isHitFactorSkill, SIGHT_TRACKING_ID, sightTrackingTip } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { bodyAim, countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
@@ -369,7 +369,8 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   // as no trend, one goal ring could not hold their groups, and the span only grew with every run added)
   const before = beforeRuns.map((session) => readHits(session.tapHits!, goal));
   const sets = [latest, ...before];
-  const unit = drill.scoring === 'Reps' ? 'session' : 'run';
+  // a Skills session of reps (a hit-factor Skill too) is a session, a drill's result a run
+  const unit = drill.scoring === 'Reps' || isHitFactorSkill(drill.id) ? 'session' : 'run';
   const beforeName = before.length === 1 ? `the ${unit} before it` : `the ${before.length} before it`;
   const beforeHead = before.length === 1 ? '1 before' : `${before.length} before avg`;
   const dates = (list: TrainingSession[]) => {

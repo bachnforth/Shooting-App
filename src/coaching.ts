@@ -13,9 +13,9 @@ const higherIsBetter = (drill: Drill) => drill.scoring !== 'Time';
 const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const fmt = (drill: Drill, value: number) => drill.scoring === 'Time' ? `${value.toFixed(2)} s`
   : drill.scoring === 'Hit Factor' ? value.toFixed(2)
-    : drill.scoring === 'Reps' ? `${Math.round(value)}% clean`
+    : drill.scoring === 'Reps' ? `${Math.round(value)}%`
       : drill.scoring === 'Pass/Fail' ? `${Math.round(value * 100)}% passed` : `${Math.round(value)} pts`;
-const metricName = (drill: Drill) => drill.scoring === 'Time' ? 'time' : drill.scoring === 'Hit Factor' ? 'hit factor' : drill.scoring === 'Reps' ? 'clean reps' : drill.scoring === 'Pass/Fail' ? 'pass rate' : 'score';
+const metricName = (drill: Drill) => drill.scoring === 'Time' ? 'time' : drill.scoring === 'Hit Factor' ? 'hit factor' : drill.scoring === 'Reps' ? 'share of A hits' : drill.scoring === 'Pass/Fail' ? 'pass rate' : 'score';
 
 // The results saved during a range day, matched to the plan's items in order (an entry listed twice fills its first slot first).
 export function resultsByItem(run: PlanRun, sessions: TrainingSession[]) {

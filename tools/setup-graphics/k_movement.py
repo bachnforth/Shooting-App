@@ -12,6 +12,11 @@
 # the number over a target is the position it is shot from (none over Shooting on the Move's free-fire targets).
 # Interpretations (see QC_TRACKER.md): target count, kinds and placement are ours; a step is drawn as about 2.5 ft; the arrows run
 # between the position marks.
+# Unmounted Movement is a fixed setup since 2026-12-16 (user: "we need to provide a specific setup for the user"; "make sure we're
+# providing a specific range setup for each variation"): the book's sample (two paper targets for position 1; two paper targets and a
+# popper for position 2) with our numbers: positions 8 yd apart (the book: at least five steps), each pair of paper 7 yd downrange,
+# 1 yd apart edge to edge, centred on its position; the popper 10 yd downrange, right of position 2's pair. The 1 yd is drawn on
+# position 1's pair only (mirrored-stage rule) and the caption says the paper is mirrored.
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 mode = sys.argv[1]
@@ -37,6 +42,50 @@ elif mode == 'movement':
 else:
     POS, ARROW = (-10.5, -3.5, 3.5, 10.5), None
     TGT = ((-3.5, 17, '2', 't'), (11.0, 16, '4', 't'), (-11.0, 13, '1', 't'), (4.0, 12, '3', 't'))
+
+if mode == 'unmounted':
+    # the fixed setup: feet, x across with the centerline between the positions, y downrange from the positions
+    YD, HALF = 3, 0.75                         # yards in feet; half the 18-inch target face
+    GUIDE = (150, 160, 154, 200)
+    P1, P2, ROW, STEEL = -12.0, 12.0, 7 * 3, 10 * 3
+    PAIR = 2 * HALF + YD                       # centre to centre: 1 yd between the edges
+    PAPER = ((P1 - PAIR / 2, '1'), (P1 + PAIR / 2, '1'), (P2 - PAIR / 2, '2'), (P2 + PAIR / 2, '2'))
+    PX = 17.5                                  # the popper, right of position 2's pair
+    o = Scene(318, 15, 318, 302, YO=-5, dep=0.38, zs=1.0, tw=1.9)
+    o.U = lambda x, y, z=0: (o.OX + (x - 0.05 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
+    o.grid(-20, 20, -4, 32)
+    # 10 yd to the popper, on the open floor at the right
+    AR = 19.6
+    o.dashed((P2 + HW + 0.3, 0), (AR + 0.4, 0), col=GUIDE)
+    o.dashed((PX + 0.9, STEEL), (AR + 0.4, STEEL), col=GUIDE)
+    o.popper(PX, STEEL, '')
+    o.label((PX, STEEL, 4.5), '2', 'mb', size=17, col=light)
+    # 7 yd to the paper row, on the open floor at the left
+    AL = -17.2
+    o.dashed((P1 - HW - 0.3, 0), (AL - 0.4, 0), col=GUIDE)
+    o.dashed((PAPER[0][0] - HALF - 0.3, ROW), (AL - 0.4, ROW), col=GUIDE)
+    for x, n in PAPER:
+        o.target(x, ROW, '')
+        o.label((x, ROW + 0.2, 5.6), n, 'mb', size=17, col=light)
+    o.arrow((AL, 0.4), (AL, ROW - 0.4), w=3, sz=10)
+    o.label((AL - 0.45, ROW / 2), '7 yd', 'rm', size=15)
+    o.arrow((AR, 0.4), (AR, STEEL - 0.4), w=3, sz=10)
+    o.label((AR + 0.45, STEEL / 2), '10 yd', 'lm', size=15)
+    # 1 yd between position 1's pair: guides toward the shooter, the arrow just in front of the row
+    ya = ROW - 4.0
+    x0, x1 = PAPER[0][0] + HALF, PAPER[1][0] - HALF
+    o.dashed((x0, ROW - 0.6), (x0, ya - 0.6), col=GUIDE)
+    o.dashed((x1, ROW - 0.6), (x1, ya - 0.6), col=GUIDE)
+    o.arrow((x0 + 0.15, ya), (x1 - 0.15, ya), w=3, sz=9)
+    o.label(((x0 + x1) / 2 + 0.2, ya - 2.8), '1 yd', 'mm', size=15)
+    # the positions, 8 yd apart centre to centre
+    for i, x in enumerate((P1, P2)):
+        o.area([(x - HW, -0.3), (x + HW, -0.3), (x + HW, 0.3), (x - HW, 0.3)])
+        o.label((x, -2.3), f'Position {i + 1}', 'mm', size=15, col=gray)
+    o.arrow((P1 + HW + 0.4, 0), (P2 - HW - 0.4, 0), w=3, sz=10)
+    o.label((0, 2.2), '8 yd', 'mm', size=15)
+    stack([o.img], out)
+    sys.exit()
 
 o = Scene(345, S, 330, 324, YO=-4, dep=0.38, zs=1.0, tw=1.9)
 o.U = lambda x, y, z=0: (o.OX + (x - 0.05 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
