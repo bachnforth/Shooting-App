@@ -57,7 +57,7 @@ export function CompactMagazineLoadout({ group }: { group: NonNullable<Drill['lo
               <View style={styles.compactArtworkCrop}>
                 {item.firearm === 'Rifle' ? <RifleMagazineArtwork compact empty={empty} /> : <MagazineArtwork compact empty={empty} />}
               </View>
-              <Text numberOfLines={2} style={styles.compactMagLabel}>{item.label}</Text>
+              <Text numberOfLines={3} style={styles.compactMagLabel}>{item.label}</Text>
               <Text style={styles.compactRounds}>{typeof item.rounds === 'number' ? `${item.rounds} ${item.rounds === 1 ? 'rd' : 'rds'}` : item.rounds}</Text>
             </View>
           );
