@@ -8,8 +8,8 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { formatMetric } from '../analytics';
 import { coachRangeDay, resultsByItem } from '../coaching';
 import { dryFireSafety } from '../data/dryFire';
-import { Misfit, rangeMisfits } from '../data/rangeNeeds';
-import { readyPlans } from '../data/readyPlans';
+import { Misfit, rangeMisfits, rangeNeeds } from '../data/rangeNeeds';
+import { ReadyPlan, readyPlans } from '../data/readyPlans';
 import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
 import { colors } from '../theme';
@@ -34,19 +34,31 @@ function countLabel(items: Array<{ drill?: Drill; count: number }>, joiner = ' �
   return [runs ? `${runs} ${runs === 1 ? 'run' : 'runs'}` : '', sessions ? `${sessions} ${sessions === 1 ? 'session' : 'sessions'}` : ''].filter(Boolean).join(joiner) || '0 runs';
 }
 
-// rounds for the runs (a Skills session's rounds vary, so Skills are not counted)
+// About how many rounds a Skills session takes (user, 2026-12-15: "Skills round counts", so the Rounds of ammo box can fit plans of
+// Skills). The book gives no round count for a session, so this is ours: 6 reps (the app's "Six reps at a time" on Practical Accuracy),
+// each rep the Skill's own rounds, else its loadout's counted rounds, else 2 per target it needs (rangeNeeds; at least 2). A dry-fire
+// Skill (Spot to Spot Transitions: the gun is unloaded) takes none.
+const SESSION_REPS = 6;
+function sessionRounds(drill: Drill) {
+  if (drill.category === 'Dry Fire') return 0;
+  const loadout = drill.loadout?.[0]?.magazines.reduce((sum, magazine) => sum + (typeof magazine.rounds === 'number' ? magazine.rounds : 0), 0) ?? 0;
+  const perRep = drill.rounds || loadout || Math.max(2, 2 * (rangeNeeds[drill.id]?.targets ?? 1));
+  return perRep * SESSION_REPS;
+}
+// one run's rounds, or about one Skills session's
+const entryRounds = (drill: Drill) => (isSkill(drill) ? sessionRounds(drill) : drill.rounds);
+// rounds for the whole plan, Skills sessions included (their count is an estimate, so totals say "about")
 const roundsOf = (items: RangePlanItem[], drillMap: Map<string, Drill>) =>
-  items.reduce((sum, item) => { const drill = drillMap.get(item.drillId); return sum + (drill && !isSkill(drill) ? drill.rounds * item.iterations : 0); }, 0);
-// "4 runs · 1 session · about 40 rounds plus Skills"
+  items.reduce((sum, item) => { const drill = drillMap.get(item.drillId); return sum + (drill ? entryRounds(drill) * item.iterations : 0); }, 0);
+// "4 runs · 1 session · about 76 rounds"
 function totalLabel(items: RangePlanItem[], drillMap: Map<string, Drill>) {
   const rounds = roundsOf(items, drillMap);
-  const skills = items.some((item) => isSkill(drillMap.get(item.drillId)));
-  return `${countLabel(items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })))}${rounds ? ` · about ${rounds} rounds${skills ? ' plus Skills' : ''}` : ''}`;
+  return `${countLabel(items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })))}${rounds ? ` · about ${rounds} rounds` : ''}`;
 }
 
 // Fit a plan to the rounds you have (user, 2026-12-15): take one run at a time off the entries shot more than once (the one with the most
-// runs; the later one on a tie, so the day's first entries keep theirs) until the plan's rounds fit; never below one run. Skills are not
-// counted (their rounds vary), so a plan of Skills is never cut.
+// runs; the later one on a tie, so the day's first entries keep theirs) until the plan's rounds fit; never below one run. Skills count
+// their estimated session rounds but are never cut (a session is already one), so a plan of Skills that is still over says so.
 function fitToRounds(items: RangePlanItem[], drillMap: Map<string, Drill>, rounds?: number) {
   const next = items.map((item) => ({ ...item }));
   if (rounds !== undefined) {
@@ -61,6 +73,25 @@ function fitToRounds(items: RangePlanItem[], drillMap: Map<string, Drill>, round
     }
   }
   return { items: next, cut: next.some((item, index) => item.iterations !== items[index]?.iterations) };
+}
+
+// Stage Skills plans pick classifiers that fit your range (user, 2026-12-15: "identify classifiers that will match the amount of targets
+// the user selects as available"): a classifier your range cannot shoot (too many targets, or anything else it lacks) is swapped for one
+// that fits, with the same movement (Dynamic or Static), no more steel than the plan's own and not already in the plan; the most paper
+// targets you have first (so the stage uses them), then the newest. When none fits, the plan keeps its own and says what it needs.
+const stageYear = (drill: Drill) => { const year = Number(drill.id.match(/(\d\d)-\d\d$/)?.[1] ?? 0); return year > 50 ? 1900 + year : 2000 + year; };
+const stageNumber = (drill: Drill) => stageYear(drill) * 100 + Number(drill.id.slice(-2));
+function fitClassifiers(items: RangePlanItem[], drills: Drill[], drillMap: Map<string, Drill>, setup: RangeSetup) {
+  const next = items.map((item) => ({ ...item }));
+  next.forEach((item, index) => {
+    const drill = drillMap.get(item.drillId);
+    if (!drill || drill.collection !== 'Classifier' || !rangeMisfits(drill, setup).length) return;
+    const pick = drills
+      .filter((other) => other.collection === 'Classifier' && other.classifierMovement === drill.classifierMovement && (rangeNeeds[other.id]?.steel ?? 0) <= (rangeNeeds[drill.id]?.steel ?? 0) && !next.some((used) => used.drillId === other.id) && !rangeMisfits(other, setup).length)
+      .sort((a, b) => (rangeNeeds[b.id]?.targets ?? 0) - (rangeNeeds[a.id]?.targets ?? 0) || stageNumber(b) - stageNumber(a))[0];
+    if (pick) next[index] = { ...item, drillId: pick.id };
+  });
+  return { items: next, swapped: next.some((item, index) => item.drillId !== items[index]?.drillId) };
 }
 
 // The range setup a new plan starts from when no plan has one yet: nothing hidden (user, 2026-12-05).
@@ -107,17 +138,21 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
   // the range you described last, and its training focus (the first focus when none)
   const lastSetup = [...plans].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).find((plan) => plan.setup)?.setup;
   const [focus, setFocus] = useState<SkillArea>(lastSetup?.focus ?? readyFocuses[0]!);
+  // three practice and three test plans for each focus (user, 2026-12-15): one kind shown at a time
+  const [kind, setKind] = useState<ReadyPlan['kind']>('Practice');
   // rounds of ammo and paper targets you have (user, 2026-12-15), starting from the range you described last; empty is no limit
   const [rounds, setRounds] = useState<number | undefined>(lastSetup?.rounds);
   const [targets, setTargets] = useState<number | undefined>(lastSetup?.targets);
   const readySetup: RangeSetup = { ...(lastSetup ?? openRange), rounds, targets };
   // the focus's ready-made plans fitted to your rounds, the ones your range can shoot first
-  const suggestions = readyPlans.filter((ready) => ready.focus === focus).map((ready) => {
-    const fitted = fitToRounds(ready.items, drillMap, rounds);
+  const suggestions = readyPlans.filter((ready) => ready.focus === focus && ready.kind === kind).map((ready) => {
+    const stage = ready.focus === 'Stage Skills' ? fitClassifiers(ready.items, drills, drillMap, readySetup) : { items: ready.items, swapped: false };
+    const fitted = fitToRounds(stage.items, drillMap, rounds);
     const plan: RangePlan = { id: ready.id, name: ready.name, items: fitted.items, updatedAt: '' };
     const fits = roundsOf(plan.items, drillMap) <= (rounds ?? Infinity)
       && plan.items.every((item) => { const drill = drillMap.get(item.drillId); return !drill || !rangeMisfits(drill, readySetup).length; });
-    return { ready, plan, cut: fitted.cut, fits };
+    const note = [stage.swapped ? `Classifiers picked to fit your ${targets === undefined ? 'range' : `${targets} targets`}.` : '', fitted.cut ? `Runs cut to fit your ${rounds} rounds.` : ''].filter(Boolean).join(' ');
+    return { ready, plan, note, fits };
   }).sort((a, b) => Number(b.fits) - Number(a.fits));
   const finished = runs.filter((run) => run.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 
@@ -144,17 +179,18 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
       </View>
       <Text style={styles.intro}>Plan at home, shoot in order, get coaching.</Text>
 
-      {/* ready-made plans, two for each training focus (user, 2026-12-06) */}
+      {/* ready-made plans for each training focus (user, 2026-12-06), several practice and test plans each (user, 2026-12-15) */}
       <SectionTitle title="Ready-made plans" />
       <Dropdown label="Training focus" value={focus} options={readyFocuses} onChange={(area) => setFocus(area as SkillArea)} />
+      <Dropdown label="Plan type" value={kind} options={readyKinds} onChange={(option) => setKind(option as ReadyPlan['kind'])} />
       {/* rounds and targets for the day (user, 2026-12-15): the number boxes of the Your range page */}
       <View style={styles.boxRow}>
         <NumberBox label="Rounds of ammo" value={rounds} onChange={setRounds} />
         <NumberBox label="Paper targets" value={targets} onChange={setTargets} />
       </View>
       <Text style={styles.muted}>Leave a box empty for no limit.</Text>
-      {suggestions.map(({ ready, plan, cut }) => (
-        <PlanCard key={ready.id} plan={plan} drillMap={drillMap} setup={readySetup} note={cut ? `Runs cut to fit your ${rounds} rounds.` : undefined} onStart={() => onStart(plan)}
+      {suggestions.map(({ ready, plan, note }) => (
+        <PlanCard key={ready.id} plan={plan} drillMap={drillMap} setup={readySetup} note={note || undefined} onStart={() => onStart(plan)}
           links={[{ label: 'Copy and edit', onPress: () => setEditing({ ...plan, id: newId(), name: `${ready.name} (copy)`, updatedAt: new Date().toISOString(), setup: readySetup }) }]} />
       ))}
 
@@ -195,6 +231,7 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
 }
 
 const readyFocuses = skillAreaOrder.filter((area) => readyPlans.some((ready) => ready.focus === area));
+const readyKinds: ReadyPlan['kind'][] = ['Practice', 'Test'];
 
 // A number box that is empty for no limit (the Your range page's boxes)
 function NumberBox({ label, value, onChange }: { label: string; value?: number; onChange: (value: number | undefined) => void }) {
@@ -265,7 +302,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
                 <Text style={styles.itemNumber}>{index + 1}</Text>
                 <View style={styles.flexOne}>
                   <Text style={styles.itemName}>{drill?.name ?? 'Removed entry'}</Text>
-                  {drill ? <Text style={styles.muted}>{sectionOf[drill.collection]}{drill.rounds && !isSkill(drill) ? ` · ${drill.rounds} rounds a run` : ''}</Text> : null}
+                  {drill ? <Text style={styles.muted}>{sectionOf[drill.collection]}{entryRounds(drill) ? (isSkill(drill) ? ` · about ${entryRounds(drill)} rounds a session` : ` · ${drill.rounds} rounds a run`) : ''}</Text> : null}
                   {misfits.length ? <Text style={styles.misfit}>Needs {misfits.map((misfit) => misfit.text).join(', ')}</Text> : null}
                 </View>
                 <View style={styles.orderButtons}>
@@ -279,7 +316,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
                 <Pressable accessibilityLabel={`Fewer ${unitOf(drill, 2)}`} onPress={() => setIterations(index, item.iterations - 1)} style={styles.stepButton}><Ionicons color={colors.text} name="remove" size={18} /></Pressable>
                 <Text style={styles.stepValue}>{item.iterations}</Text>
                 <Pressable accessibilityLabel={`More ${unitOf(drill, 2)}`} onPress={() => setIterations(index, item.iterations + 1)} style={styles.stepButton}><Ionicons color={colors.text} name="add" size={18} /></Pressable>
-                {drill?.rounds && !isSkill(drill) ? <Text style={styles.muted}>{drill.rounds * item.iterations} rounds</Text> : null}
+                {drill && entryRounds(drill) ? <Text style={styles.muted}>{isSkill(drill) ? 'about ' : ''}{entryRounds(drill) * item.iterations} rounds</Text> : null}
               </View>
             </Card>
           );
