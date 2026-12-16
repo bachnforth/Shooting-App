@@ -1017,7 +1017,8 @@ function DrillDetail({
   const sessionConfig = skillSessionConfigs[drill.id];
   const isClassifier = drill.collection === 'Classifier';
   const resource = [...trainingResources, ...classifierResources].find((item) => item.id === drill.resourceId);
-  const extraResources = (drill.extraResourceIds ?? []).map((id) => trainingResources.find((item) => item.id === id)).filter((item): item is TrainingResource => Boolean(item));
+  // spreadsheets get no button on an entry page (house rule); the 50-round T.REX scorecard XLSX stays linked so Resources lists it under them
+  const extraResources = (drill.extraResourceIds ?? []).map((id) => trainingResources.find((item) => item.id === id)).filter((item): item is TrainingResource => Boolean(item) && item!.fileType !== 'XLSX');
   const pairedCourse = pairCourseStringsWithLoadouts(drill);
   const displayedLoadout: NonNullable<Drill['loadout']> = drill.loadout ?? [{
     magazines: [{
