@@ -31,7 +31,10 @@ export type SkillSessionConfig = {
   targets?: SkillTapTarget[];
   // drills set up on whatever targets you have (user, 2026-12-14: tap hits on Target Transitions and Wide Transitions): a "Targets"
   // drop-down on the New session page, each choice with its own tap targets; the choice is kept on each rep as its variant
-  targetChoices?: Array<{ name: string; targets: SkillTapTarget[] }>;
+  // a choice can carry its own steel targets (Unmounted Movement: the popper or a paper target in its place)
+  targetChoices?: Array<{ name: string; targets: SkillTapTarget[]; steel?: string[] }>;
+  // the drop-down's label for targetChoices, "Targets" when not given
+  targetChoiceLabel?: string;
   // a drill without parts can ask for an optional time on every rep, with this label
   timed?: string;
   faults: SkillFault[];
@@ -114,13 +117,16 @@ export const repIsClean = (rep: { clean?: boolean; faults: string[] }) => rep.cl
 // the targets whose hits can be tapped for a rep of this type
 export const tapTargetsFor = (config: SkillSessionConfig, variant?: string): SkillTapTarget[] =>
   config.variants?.find((item) => item.name === variant)?.targets ?? config.targetChoices?.find((item) => item.name === variant)?.targets ?? config.targets ?? [];
+// the steel targets of a hit-factor rep of this type, by name
+export const steelFor = (config: SkillSessionConfig, variant?: string): string[] =>
+  config.targetChoices?.find((item) => item.name === variant)?.steel ?? (config.targetChoices?.some((item) => item.name === variant) ? [] : config.steel ?? []);
 
 // rounds fired in a session, for History's count: each rep's rounds from its tap targets (by rep type), or the entry's round count per
 // rep where it has none; a drill whose round count varies (0) or a dry-fire drill adds none
 export const skillSessionRounds = (config: SkillSessionConfig, reps: SkillRep[], roundsPerRep: number) =>
   reps.reduce((sum, rep) => {
     const targets = tapTargetsFor(config, rep.variant);
-    return sum + (targets.length ? targets.reduce((total, target) => total + target.rounds, 0) + (config.steel?.length ?? 0) : roundsPerRep);
+    return sum + (targets.length ? targets.reduce((total, target) => total + target.rounds, 0) + steelFor(config, rep.variant).length : roundsPerRep);
   }, 0);
 
 // a rep's hits on the target, no-shoot hits left out (they are not hits on the target), and the rounds the rep should have
@@ -169,6 +175,9 @@ const specialChallenge: SkillSessionConfig = {
   ],
 };
 const threeTargets: SkillTapTarget[] = ['Left', 'Middle', 'Right'].map((side) => ({ name: `${side} target`, rounds: 2 }));
+
+// Unmounted Movement's paper targets, as drawn (k_movement.py unmounted)
+const unmountedPaper: SkillTapTarget[] = [1, 2].flatMap((position) => ['left', 'right'].map((side) => ({ name: `Position ${position}, ${side} target`, rounds: 2 })));
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
@@ -372,8 +381,16 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     // a fixed setup scored by hit factor (user, 2026-12-16); the targets as drawn (k_movement.py unmounted)
     hitFactor: true,
     timed: 'Time (seconds)',
-    targets: [1, 2].flatMap((position) => ['left', 'right'].map((side) => ({ name: `Position ${position}, ${side} target`, rounds: 2 }))),
+    targets: unmountedPaper,
     steel: ['Popper'],
+    // no popper: a paper target in its place, one hit, scored as paper (user, 2026-12-16: "in the absence of a steel popper it can be
+    // substituted for a paper tuxedo or similar target. For scoring purposes let's give the user the ability to select whether or not
+    // they will use the steel"); `targets` and `steel` above stay for sessions saved before the choice
+    targetChoiceLabel: 'Popper',
+    targetChoices: [
+      { name: 'Steel popper', targets: unmountedPaper, steel: ['Popper'] },
+      { name: 'Paper in its place', targets: [...unmountedPaper, { name: 'Position 2, paper popper', rounds: 1 }] },
+    ],
     // the book's own words, pp. 189-191 (user, 2026-12-15: "list potential mistakes or things to pay attention to as described directly
     // from the book"): the first correction and the tips
     unexplained: [

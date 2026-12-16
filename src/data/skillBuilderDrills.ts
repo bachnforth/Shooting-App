@@ -175,7 +175,7 @@ String 3 - Confirmation 3:
     courseOfFire: `String 1:
 1. Start standing at position 1 with the handgun holstered.
 2. On the signal, draw and fire 2 rounds at each of position 1's targets.
-3. Move to position 2, fire 2 rounds at each of its paper targets, then knock down the popper.
+3. Move to position 2, fire 2 rounds at each of its paper targets, then knock down the popper (or hit its paper stand-in once).
 
 Scoring: FORMAT
 • Hit factor: total points divided by raw time`,

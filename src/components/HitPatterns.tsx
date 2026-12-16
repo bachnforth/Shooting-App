@@ -556,7 +556,8 @@ export function SessionResultCard({ hits, goal, stats }: { hits?: HitRead; goal?
 // from the hits come first (most hits first; low left with high right as one, the grip changing, p. 92), then "Away from your aim
 // point" when most hits are (the fundamentals, pp. 82, 150), then the mistakes picked on the reps, most often first, each the app's
 // fold-out tile with the first one open; the Shooting hand drop-down last, as in the trends tile.
-export type WorkOnItem = { title: string; note?: string; lines: string[] };
+// heading: a small heading shown above the item, to start a group of rows
+export type WorkOnItem = { title: string; note?: string; lines: string[]; heading?: string };
 // sightTracking: a grip mistake was marked, so Sight Tracking is suggested; offerSightTracking: it may also be suggested from a grip trend in
 // the hits (not on Sight Tracking itself) (user, 2026-12-12)
 export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean }) {
@@ -571,7 +572,7 @@ export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offer
   const inPair = (direction: HitDirection) => gripChanged(directions, hand) && !gripChanged(directions.filter((other) => other !== direction), hand);
   const pair = directions.filter(inPair);
   const hitsIn = (list: HitDirection[]) => (hits?.away ?? []).filter((group) => list.includes(group.direction)).reduce((sum, group) => sum + group.hits.length, 0);
-  type Entry = { key: string; title: string; note?: string; body: ReactNode; count: number };
+  type Entry = { key: string; title: string; note?: string; body: ReactNode; count: number; heading?: string };
   const trends: Entry[] = [
     ...(pair.length ? [{ key: 'pair', title: pair.map((direction) => hitLabels[direction]).join(' and '), count: hitsIn(pair), body: <TrendAdvice reading={gripChangedReading} /> }] : []),
     ...directions.filter((direction) => !inPair(direction)).map((direction) => {
@@ -589,14 +590,18 @@ export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offer
   const suggest = sightTracking || (offerSightTracking && gripTrend(directions, hand));
   const entries: Entry[] = [
     ...fromHits,
-    ...mistakes.map((item) => ({ key: `mistake-${item.title}`, title: item.title, note: item.note, count: 0, body: item.lines.map((line) => <Text key={line} style={styles.line}>• {line}</Text>) })),
+    // Sight Tracking reads from the hits, so it stays above a heading over the book's rows
     ...(suggest ? [{ key: 'sight-tracking', title: sightTrackingTip.title, count: 0, body: <Text style={styles.line}>{sightTrackingTip.line}</Text> }] : []),
+    ...mistakes.map((item) => ({ key: `mistake-${item.title}`, title: item.title, note: item.note, heading: item.heading, count: 0, body: item.lines.map((line) => <Text key={line} style={styles.line}>{item.lines.length > 1 ? '• ' : ''}{line}</Text>) })),
   ];
   return (
     <Card style={styles.resultCard}>
       <Text style={styles.title}>What to work on</Text>
       {entries.length ? entries.map((entry, index) => (
-        <SubSection key={entry.key} note={entry.note} startOpen={index === 0} title={entry.title}>{entry.body}</SubSection>
+        <Fragment key={entry.key}>
+          {entry.heading ? <Text style={styles.heading}>{entry.heading}</Text> : null}
+          <SubSection note={entry.note} startOpen={index === 0} title={entry.title}>{entry.body}</SubSection>
+        </Fragment>
       )) : <Text style={styles.line}>{empty}</Text>}
       {directions.length ? (
         <>

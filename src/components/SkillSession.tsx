@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { allAReading, readTransitionHits } from '../data/transitionHits';
-import { hitFactorPoints, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
+import { steelFor, hitFactorPoints, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
@@ -24,9 +24,15 @@ const faultsFor = (config: SkillSessionConfig, variant?: string) => config.fault
 // book"): the drill's mistakes with the book's fix for each, and its general lines; on a drill whose hits are read for transitions, only
 // the mistakes hits cannot show
 const READ_FROM_HITS = ['dragged', 'early', 'overswing', 'vertical', 'under-confirmed', 'over-confirmed'];
-function watchFor(config: SkillSessionConfig, variant?: string) {
+// Each mistake is its own closed row under its name, as the hit trends above it (user, 2026-12-16: "When I select the "also watch for"
+// dropdown there is A LOT of information presented. Can you think of a way to make all the same information available, but in a more
+// consumable manner?"), and the general lines are one row of their own; the book's words are unchanged
+function watchFor(config: SkillSessionConfig, variant?: string): WorkOnItem[] {
   const faults = faultsFor(config, variant).filter((fault) => !config.hitsOnly || !READ_FROM_HITS.includes(fault.id));
-  return [...faults.map((fault) => `${fault.label}: ${fault.tryThis.join(' ')}`), ...(config.unexplained ?? [])];
+  return [
+    ...faults.map((fault) => ({ title: fault.label, lines: fault.tryThis })),
+    ...(config.unexplained?.length ? [{ title: faults.length ? 'More from the book' : 'From the book', lines: config.unexplained }] : []),
+  ];
 }
 
 const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
@@ -182,7 +188,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const noteMode = config.note;
   const allTapped = (from: Draft) => tapTargets.length > 0 && tapTargets.every((item, index) => (from.taps[index]?.length ?? 0) >= item.rounds);
   const timed = Boolean(timedLabel) && (config.rhythm || hitFactor || times === 'On');
-  const steelNames = hitFactor ? config.steel ?? [] : [];
+  const steelNames = hitFactor ? steelFor(config, variant) : [];
   // a hit-factor rep is scored only once every hit is tapped, every steel target marked and the time entered
   const scorable = (from: Draft) => allTapped(from) && steelNames.every((_, index) => from.steel[index]) && Number(from.time) > 0;
   // Next rep opens once every hit of the rep is tapped (when hits are tapped rep by rep); Finish keeps the rep on the page once anything
@@ -301,7 +307,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       <SheetPage eyebrow={drill.name} title="New session" onClose={onClose} scrollRef={scrollRef} footer={footer(null, { label: 'Start rep 1', onPress: start, disabled: chooseTargets && !variant })}>
         <Card style={styles.card}>
           {choosePart ? <Dropdown label="Part" value={variant ?? config.variants![0]!.name} options={config.variants!.map((item) => item.name)} onChange={setVariant} /> : null}
-          {chooseTargets ? <Dropdown label="Targets" value={variant ?? 'Choose'} options={config.targetChoices!.map((item) => item.name)} onChange={setVariant} /> : null}
+          {chooseTargets ? <Dropdown label={config.targetChoiceLabel ?? 'Targets'} value={variant ?? 'Choose'} options={config.targetChoices!.map((item) => item.name)} onChange={setVariant} /> : null}
           {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
           {goal || timeGoal ? <Text style={styles.muted}>Goal at {distance}: {[goal?.words, timeGoal].filter(Boolean).join(', with ')}.</Text> : null}
           {hitFactor ? (
@@ -372,7 +378,8 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
         ...transition.readings.map((reading) => ({ title: reading.title, note: reading.unit === 'targets' ? `${reading.count} ${reading.count === 1 ? 'target' : 'targets'}` : `${reading.count} of ${transition.total} hits`, lines: reading.lines })),
         ...(transition.total && transition.aHits === transition.total ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: allAReading }] : []),
       ] : []),
-      ...(watch.length ? [{ title: transition || hits ? 'Also watch for' : 'Watch for', note: transition ? 'hits do not show these' : undefined, lines: watch }] : []),
+      // the book's rows under one heading
+      ...watch.map((item, index) => (index ? item : { ...item, heading: transition ? 'Watch for: your hits do not show these' : 'Watch for' })),
     ];
     // the reps table's columns: hits and group only when reps were tapped one by one, the time when any rep has one
     const zonesOf = (rep: SkillRep) => hitParts(config, rep).join('\n');

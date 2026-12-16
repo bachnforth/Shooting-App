@@ -132,7 +132,7 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-moving-targets': { targets: 1, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 115: any scenario with the props and activated targets you have; no count, distance or start position given (the setup questions do not ask about activated targets)
   'skill-group-shooting': { targets: 1, yards: 25, movement: false, barriers: false, firearm: 'Pistol' }, // p. 81: 1 target; the goal is at 25 yd; no start position given
   'skill-wide-transitions': { targets: 2, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 165: two arrays of targets with a swing of 90 degrees or more; no count, distance or start position given (at least one target per array)
-  'skill-unmounted-movement': { targets: 4, steel: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-16): four paper targets at 7 yd and a popper at 10 yd, from the holster
+  'skill-unmounted-movement': { targets: 5, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-16): four paper targets at 7 yd and a popper at 10 yd, from the holster; the popper may be paper, so five paper targets and no steel are asked
   // Special Challenges' tiles (2026-12-16), as drawn (k_special_challenges.py); a table, a chair or a box is no wall or barricade
   'skill-special-table-loaded': { targets: 3, yards: 7, holster: false, movement: false, barriers: false, firearm: 'Pistol' },
   'skill-special-table-empty': { targets: 3, yards: 7, holster: false, movement: false, barriers: false, firearm: 'Pistol' },
