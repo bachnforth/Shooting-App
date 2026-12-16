@@ -33,7 +33,7 @@ import { importedDrills } from './src/data/importedDrills';
 import { practicalShootingStandards } from './src/data/practicalShootingStandards';
 import { hitLabels } from './src/data/hitPatterns';
 import { RangePlans } from './src/components/RangePlans';
-import { miniStageDrills, skillBuilderDrills } from './src/data/skillBuilderDrills';
+import { entryGroups, miniStageDrills, skillBuilderDrills } from './src/data/skillBuilderDrills';
 import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
 import { hideLoadingScreen } from './src/loadingScreen';
@@ -550,6 +550,16 @@ function DrillLibrary({
   const [search, setSearch] = useState('');
   const query = squash(search);
   const [openGroup, setOpenGroup] = useState<string>();
+  // a group opened from the middle of a long list (Skills' Special Challenges tile) opens at its top, and Back returns to the tile
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollY = useRef(0);
+  const listY = useRef(0);
+  const openTile = (label: string) => { listY.current = scrollY.current; setOpenGroup(label); };
+  useEffect(() => {
+    const y = openGroup ? 0 : listY.current;
+    const timer = setTimeout(() => scrollRef.current?.scrollTo({ y, animated: false }), 0);
+    return () => clearTimeout(timer);
+  }, [openGroup]);
   const [targetFormat, setTargetFormat] = useState<(typeof targetFormats)[number]>('All targets');
   // Sub-categories inside a section (Drills: cold starts), offered only when the section has them
   const [drillType, setDrillType] = useState<'All' | 'Cold starts' | 'HF scoring'>('All');
@@ -561,10 +571,12 @@ function DrillLibrary({
   const sectionFormats = groupBy ? [] : targetFormats.filter((format) => format !== 'All targets' && drills.some((drill) => (drill.targetFormat ?? 'Printable 8.5×11') === format));
   // with categories: tiles until one is opened or something is searched; an open category lists only its own entries
   const showTiles = Boolean(groupBy) && !openGroup && !query;
+  // an entry's group: its category tile (groupBy), or the tile its section's list shows it under (Drill.group: Special Challenges)
+  const groupOf = (drill: Drill) => (groupBy ? groupBy(drill).label : drill.group);
   const visible = drills.filter((drill) =>
-    (!openGroup || groupBy?.(drill).label === openGroup)
+    (!openGroup || groupOf(drill) === openGroup)
     && (!query || squash(drill.name).includes(query) || squash(drill.source ?? '').includes(query))
-    && (!filters || category === 'All' || filterValue(drill) === category)
+    && (!filters || openGroup || category === 'All' || filterValue(drill) === category)
     && (drillType === 'All' || isType(drill, drillType))
     && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
   );
@@ -573,7 +585,7 @@ function DrillLibrary({
   const tiles = groupItems(drills, (drill) => groupBy?.(drill) ?? { label: '', order: 0 });
 
   return (
-    <ScrollView contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} onScroll={(event) => { scrollY.current = event.nativeEvent.contentOffset.y; }} scrollEventThrottle={64} contentContainerStyle={styles.screenContent} showsVerticalScrollIndicator={false}>
       <View style={styles.headerRow}>
         <View style={styles.headerTitleGroup}>
           {onBack ? (
@@ -602,7 +614,7 @@ function DrillLibrary({
         <Dropdown label="Target format" value={targetFormat} options={['All targets', ...sectionFormats]} onChange={(item) => setTargetFormat(item as typeof targetFormat)} />
       ) : null}
       {hasTypes ? <Dropdown label="Type" value={drillType} options={['All', ...types]} onChange={(item) => setDrillType(item as typeof drillType)} /> : null}
-      {filters ? <Dropdown label="Training focus" value={category} options={filters} onChange={setCategory} /> : null}
+      {filters && !openGroup ? <Dropdown label="Training focus" value={category} options={filters} onChange={setCategory} /> : null}
       {showTiles ? (
         <View style={[styles.trainingSectionGrid, styles.categoryGrid]}>
           {tiles.map((group) => (
@@ -616,7 +628,17 @@ function DrillLibrary({
         <View key={group.label || 'all'}>
           {group.label ? <Text style={styles.groupHeader}>{group.label} · {group.items.length}</Text> : null}
           <View style={styles.cardList}>
-            {group.items.map((drill) => <DrillRow key={drill.id} drill={drill} sessions={sessions} onOpen={onOpen} showType={!groupBy} />)}
+            {group.items.map((drill, index) => {
+              // entries that share a group show as one tile in the list, copied from the Drills categories' tiles (user, 2026-12-16:
+              // "under special challenges we could have a tile for table starts, seated starts, leaving positions, etc."); the tile
+              // opens the group's entries
+              const tile = !groupBy && !openGroup && !query ? drill.group : undefined;
+              if (!tile) return <DrillRow key={drill.id} drill={drill} sessions={sessions} onOpen={onOpen} showType={!groupBy} />;
+              if (group.items.findIndex((item) => item.group === tile) !== index) return null;
+              const count = drills.filter((item) => item.group === tile).length;
+              return <SectionTile key={tile} icon={(entryGroups[tile]?.icon ?? 'folder-outline') as keyof typeof Ionicons.glyphMap} title={tile} description={entryGroups[tile]?.description ?? ''}
+                count={`${count} ${count === 1 ? 'entry' : 'entries'}`} onPress={() => openTile(tile)} />;
+            })}
           </View>
         </View>
       ))}
@@ -1284,7 +1306,7 @@ function DrillDetail({
               <SkillFaultTrend drill={drill} sessions={history} />
             </>
           ) : (
-            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save 2 results to see a trend.' : sessionConfig ? (sessionConfig.hitsOnly ? 'Save a session to see your hits.' : sessionConfig.faults.length ? 'Save a session to see common mistakes.' : sessionConfig.note ? 'Save a session to see your notes.' : 'Save a session to see your results.') : 'Save 2 results to see a trend.'}</Text></Card>
+            <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save 2 results to see a trend.' : sessionConfig ? (sessionConfig.hitsOnly || sessionConfig.targets || sessionConfig.targetChoices || sessionConfig.variants?.some((part) => part.targets) ? 'Save a session to see your hits.' : sessionConfig.note ? 'Save a session to see your notes.' : 'Save a session to see your results.') : 'Save 2 results to see a trend.'}</Text></Card>
           )}
           <SafetyNote compact />
         </ScrollView>

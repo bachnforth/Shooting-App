@@ -169,11 +169,18 @@ String 3 - Confirmation 3:
     // Rebuilt as a session from pp. 189-191 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-unmounted-movement', name: 'Unmounted Movement', category: 'Movement', skillArea: 'Movement',
     description: 'Learn proper technique to move into and out of shooting positions. The positions are far enough apart that it makes sense to take the gun down completely and run aggressively.',
+    // A fixed setup scored by hit factor since 2026-12-16 (user: "we need to provide a specific setup for the user"; "make sure we're
+    // providing a specific range setup for each variation"): the book's sample targets (p. 189), our distances and round counts; the
+    // book's Drill Progress Tracker (p. 191) records Drill Time and Hit Factor.
     courseOfFire: `String 1:
-1. On the signal, engage the targets from position 1.
-2. Move to position 2 and engage its targets.`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+1. Start standing at position 1 with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each of position 1's targets.
+3. Move to position 2, fire 2 rounds at each of its paper targets, then knock down the popper.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 9, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
     // Rebuilt as a session from pp. 193-194 (2026-12-06; Level 3 pages, the first pages on file for this drill)
@@ -338,16 +345,105 @@ Example with five targets, T3 designated: 3 1 3 2 3, reload, 4 3 5 3.`,
     distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
   },
+  // Special Challenges (pp. 225-226, Special Drills) as tiles, each a fixed setup scored by hit factor (user, 2026-12-16: "under
+  // special challenges we could have a tile for table starts, seated starts, leaving positions, etc. we can probably leave single hand
+  // shooting out, since that is already covered"; "make sure we're providing a specific range setup for each variation. Make the setup
+  // appropriate for the specific skill/challenge being trained"). The book names off-body starts and awkward positions, draws the
+  // barrel sample and gives the into-and-out example; every number is ours. Drawings: tools/setup-graphics/k_special_challenges.py.
   {
-    // Built as a draft session from pp. 225-226 (Special Drills) (user, 2026-12-06)
-    id: 'skill-special-challenges', name: 'Special Challenges', category: 'Accuracy', skillArea: 'Stage Skills',
-    description: 'Become comfortable with non-standard scenarios you may see in matches, such as off-body starts, awkward positions or shooting one-handed.',
+    id: 'skill-special-table-loaded', name: 'Table Start: Loaded Gun', category: 'Draw', skillArea: 'Stage Skills', group: 'Special Challenges',
+    description: 'Pick a loaded handgun up off a table and get to the first shot quickly.',
     courseOfFire: `String 1:
-1. On the signal, engage the targets while keeping to the special condition you set (for example, kneeling if you are working on kneeling).`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+1. Start standing at the position behind the table, hands relaxed at your sides. The handgun lies on the table, loaded with a round in the chamber, muzzle pointed downrange.
+2. On the signal, pick up the handgun and fire 2 rounds at each target.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 7, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
+  },
+  {
+    id: 'skill-special-table-empty', name: 'Table Start: Empty Gun', category: 'Draw', skillArea: 'Stage Skills', group: 'Special Challenges',
+    description: 'Pick an empty handgun and a magazine up off a table, load, and get to the first shot quickly.',
+    courseOfFire: `String 1:
+1. Start standing at the position behind the table, hands relaxed at your sides. The handgun lies on the table with no magazine, the chamber empty and the slide forward, muzzle pointed downrange. A loaded magazine lies beside it.
+2. On the signal, pick up the handgun, load it and fire 2 rounds at each target.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 7, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine (on the table)', rounds: 'Full' }] }],
+  },
+  {
+    id: 'skill-special-seated', name: 'Seated Start', category: 'Draw', skillArea: 'Stage Skills', group: 'Special Challenges',
+    description: 'Get up out of a chair, draw and get to the first shot quickly.',
+    courseOfFire: `String 1:
+1. Start seated in the chair, handgun holstered, hands flat on your thighs.
+2. On the signal, stand up, draw and fire 2 rounds at each target.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 7, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
+  },
+  {
+    id: 'skill-special-box', name: 'Box Start', category: 'Draw', skillArea: 'Stage Skills', group: 'Special Challenges',
+    description: 'Take a loaded handgun out of an open box and get to the first shot quickly.',
+    courseOfFire: `String 1:
+1. Start standing at the position behind the table, hands relaxed at your sides. The handgun lies in the open box on the table, loaded with a round in the chamber, muzzle pointed downrange.
+2. On the signal, take the handgun out of the box and fire 2 rounds at each target.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 7, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
+  },
+  {
+    id: 'skill-special-barrel-lean', name: 'Barrel Lean', category: 'Accuracy', skillArea: 'Stage Skills', group: 'Special Challenges',
+    description: 'Lean out past a barrel stack to shoot a target you cannot see from your position, then shoot a partial target. The book\'s sample setup.',
+    courseOfFire: `String 1:
+1. Start standing at position 1, handgun holstered.
+2. On the signal, draw and, keeping both feet at position 1, lean out past the barrels and fire 2 rounds at position 1's target.
+3. Move to position 2 and fire 2 rounds at each of its targets.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
+  },
+  {
+    id: 'skill-special-low-port', name: 'Low Port', category: 'Accuracy', skillArea: 'Stage Skills', group: 'Special Challenges',
+    description: 'Get down and shoot through a low port from a kneeling position.',
+    courseOfFire: `String 1:
+1. Start standing at the position, handgun holstered.
+2. On the signal, draw, kneel and fire 2 rounds at each target through the port.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 4, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
+  },
+  {
+    id: 'skill-special-in-out', name: 'Into and Out of Position', category: 'Movement', skillArea: 'Stage Skills', group: 'Special Challenges',
+    description: 'Get into an awkward position and back out of it at speed, as you would in a match. The book\'s next step once a position feels easy.',
+    courseOfFire: `String 1:
+1. Start standing at position 1, handgun holstered.
+2. On the signal, draw and fire 2 rounds at position 1's target.
+3. Move to position 2, kneel and fire 2 rounds at each of its targets through the port.
+4. Move back to position 1 and fire 2 more rounds at its target.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 8, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
 ];
+
+// Entries that share one row in their section's list (Drill.group) and open as tiles under it: the row's icon and words. Special
+// Challenges' words are the book's purpose (p. 225: "Things such as off body start positions, shooting in awkward positions").
+export const entryGroups: Record<string, { icon: string; description: string }> = {
+  'Special Challenges': { icon: 'extension-puzzle-outline', description: 'Off-body starts and awkward positions.' },
+};
 
 export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));
 

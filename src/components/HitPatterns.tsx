@@ -5,7 +5,7 @@ import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, Vi
 import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
-import { SIGHT_TRACKING_ID, sightTrackingTip } from '../data/skillSessions';
+import { isHitFactorSkill, SIGHT_TRACKING_ID, sightTrackingTip } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { bodyAim, countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
@@ -369,7 +369,8 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   // as no trend, one goal ring could not hold their groups, and the span only grew with every run added)
   const before = beforeRuns.map((session) => readHits(session.tapHits!, goal));
   const sets = [latest, ...before];
-  const unit = drill.scoring === 'Reps' ? 'session' : 'run';
+  // a Skills session of reps (a hit-factor Skill too) is a session, a drill's result a run
+  const unit = drill.scoring === 'Reps' || isHitFactorSkill(drill.id) ? 'session' : 'run';
   const beforeName = before.length === 1 ? `the ${unit} before it` : `the ${before.length} before it`;
   const beforeHead = before.length === 1 ? '1 before' : `${before.length} before avg`;
   const dates = (list: TrainingSession[]) => {
@@ -555,7 +556,7 @@ export function SessionResultCard({ hits, goal, stats }: { hits?: HitRead; goal?
 // from the hits come first (most hits first; low left with high right as one, the grip changing, p. 92), then "Away from your aim
 // point" when most hits are (the fundamentals, pp. 82, 150), then the mistakes picked on the reps, most often first, each the app's
 // fold-out tile with the first one open; the Shooting hand drop-down last, as in the trends tile.
-export type WorkOnItem = { title: string; note: string; lines: string[] };
+export type WorkOnItem = { title: string; note?: string; lines: string[] };
 // sightTracking: a grip mistake was marked, so Sight Tracking is suggested; offerSightTracking: it may also be suggested from a grip trend in
 // the hits (not on Sight Tracking itself) (user, 2026-12-12)
 export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean }) {

@@ -59,7 +59,11 @@ export function formatMetric(session: TrainingSession, drill: Drill) {
       return metric === 1 ? 'Pass' : 'Fail';
     case 'Reps':
       // a Skills drill logged as hits only: its share of A hits (2026-12-15)
-      return isHitsOnlyDrill(drill.id) ? `${Math.round(metric)}% A hits` : `${Math.round(metric)}% clean`;
+      // since 2026-12-15 no Skill has a call: a session with tapped hits shows its A hits, one without shows its reps; sessions saved
+      // with Clean / Not clean before then keep their share of clean reps
+      if (!isHitsOnlyDrill(drill.id) && session.reps?.some((rep) => rep.clean !== undefined || rep.faults.length)) return `${Math.round(metric)}% clean`;
+      if (isHitsOnlyDrill(drill.id) || session.tapHits?.length || !session.reps?.length) return `${Math.round(metric)}% A hits`;
+      return `${session.shots} ${session.shots === 1 ? 'rep' : 'reps'}`;
     default:
       return `${Math.round(metric)} pts`;
   }

@@ -226,7 +226,7 @@ export const readyPlans: ReadyPlan[] = [
   ] },
   { id: 'ready-stage-practice-mock', name: 'Stage Skills practice: mock stage', focus: 'Stage Skills', kind: 'Practice', items: [
     once('skill-mock-stage'), // smoothly navigate a stage
-    once('skill-special-challenges'), // off-body starts, awkward positions, one-handed
+    once('skill-special-in-out'), // Special Challenges: Into and Out of Position (p. 226's example; the single Special Challenges entry became seven tiles 2026-12-16)
     classifier('25-03'), // Let Him Cook: an L-shaped shooting area, five targets
   ] },
   { id: 'ready-stage-practice-boxes', name: 'Stage Skills practice: boxes', focus: 'Stage Skills', kind: 'Practice', items: [

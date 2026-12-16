@@ -13,9 +13,9 @@ const higherIsBetter = (drill: Drill) => drill.scoring !== 'Time';
 const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const fmt = (drill: Drill, value: number) => drill.scoring === 'Time' ? `${value.toFixed(2)} s`
   : drill.scoring === 'Hit Factor' ? value.toFixed(2)
-    : drill.scoring === 'Reps' ? `${Math.round(value)}% clean`
+    : drill.scoring === 'Reps' ? `${Math.round(value)}%`
       : drill.scoring === 'Pass/Fail' ? `${Math.round(value * 100)}% passed` : `${Math.round(value)} pts`;
-const metricName = (drill: Drill) => drill.scoring === 'Time' ? 'time' : drill.scoring === 'Hit Factor' ? 'hit factor' : drill.scoring === 'Reps' ? 'clean reps' : drill.scoring === 'Pass/Fail' ? 'pass rate' : 'score';
+const metricName = (drill: Drill) => drill.scoring === 'Time' ? 'time' : drill.scoring === 'Hit Factor' ? 'hit factor' : drill.scoring === 'Reps' ? 'share of A hits' : drill.scoring === 'Pass/Fail' ? 'pass rate' : 'score';
 
 // The results saved during a range day, matched to the plan's items in order (an entry listed twice fills its first slot first).
 export function resultsByItem(run: PlanRun, sessions: TrainingSession[]) {
@@ -137,11 +137,12 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     // reps logged as notes have no Clean / Not clean, so they are left out of the share of clean reps
     // and so are reps of a drill with no mistakes to log (Confirmation Drill: a Not clean rep there is data, user, 2026-12-13)
     // and so are reps of a drill logged as hits only (no call: user, 2026-12-15)
-    const called = reps.filter(({ drillId }) => !isNoteDrill(drillId) && !logsNoMistakes(drillId) && !isHitsOnlyDrill(drillId));
+    // and so are reps logged since the call was removed from every Skill (user, 2026-12-15): only reps that carry a call count
+    const called = reps.filter(({ drillId, rep }) => rep.clean !== undefined && !isNoteDrill(drillId) && !logsNoMistakes(drillId) && !isHitsOnlyDrill(drillId));
     const clean = called.filter(({ rep }) => repIsClean(rep)).length;
     const top = [...counts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
     if (top && top[1].count >= 2) findings.push({ tone: 'work', weight: 3, title: `Most common mistake: ${top[1].label}`, detail: `In ${top[1].count} of ${reps.length} reps${called.length ? ` (${clean} clean)` : ''}.`, focus: faultFocus[top[0]] ?? ['consistency'] });
-    else if (!called.length) { /* only reps logged as notes: nothing to count */ }
+    else if (!called.length) { /* no reps with a call (notes, hits only, or logged since 2026-12-15): nothing to count */ }
     else if (clean / called.length >= 0.8) findings.push({ tone: 'good', weight: 1, title: 'Clean skill reps', detail: `${clean} of ${called.length} reps were clean. Push the pace until mistakes show up.` });
     // no mistake came up twice and under 80% were clean: still say what was logged (user, 2026-12-05: a bad session must not go silent)
     else findings.push({
