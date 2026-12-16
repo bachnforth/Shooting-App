@@ -123,7 +123,8 @@ They are ordered by how much they would add. Each one names the build it copies.
 
 ### 8. Special Challenges tiles: the "erratic results" reading
 - **Book:** p. 225: "If you are getting erratic results, make sure you are not doing predictive shooting."
-- **Proposal:** when a tile's hits scatter with no pattern, show that line as the reading.
+- **Proposal:** the line is already in Watch for, under "Shot predictively". When a tile's hits scatter with no pattern, show it as
+  the reading of your hits instead, and take it out of Watch for, as the transition Skills now do.
 - **Copies:** the transition readings (part 1, item 2).
 - **Ours:** reading "erratic" as scattered.
 
