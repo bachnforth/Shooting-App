@@ -295,22 +295,31 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 189-191 (cues, corrections and tips). "Rough stop" and "Not ready to move" are shared with Go / Stop (and Not ready to move with Mounted Movement).
   'skill-unmounted-movement': {
     timed: 'Time (seconds, optional)',
-    unexplained: ['Move as athletically and aggressively as possible: after four or five reps you should be out of breath. Train in slow motion and you will overrun positions at matches, when adrenaline has you "juiced up".', 'A training partner, or a video of your runs, shows you what your body is actually doing.'],
+    // the book's own words, pp. 189-191 (user, 2026-12-15: "list potential mistakes or things to pay attention to as described directly
+    // from the book"): the first correction and the tips
+    unexplained: [
+      'When you move, move as athletically and aggressively as possible. After four or five repetitions, you should be out of breath. This ensures that you are training to maximize your physical potential. If you do training in slow motion expect to overrun positions in real matches when you are shooting "juiced up" from adrenaline.',
+      'When practicing the proper movement technique, it is extremely helpful to have a competent training partner that can help spot problems. In the absence of a training partner, use your phone to video your runs. This can help eliminate any doubt in your mind as to what is actually happening.',
+    ],
     faults: [
       {
+        // p. 189, the first cue
         id: 'sights-late', label: 'Sights not seen on entry',
-        tryThis: ['Have the gun up as you enter the position, and see your sights just before you mean to shoot the first target there.', 'Having the gun up is not enough: you save time by starting to shoot earlier, and you need to see your sights to shoot.'],
+        tryThis: ['Have your gun up ready to shoot as you enter a shooting position. You should see your sights in your field of view just before you mean to start shooting the first target in your second shooting location. It is not good enough just to have the gun up, you need to be actually seeing the sights. You save time by starting to shoot earlier and you need to see your sights to shoot.'],
       },
       {
+        // p. 190, the second correction
         id: 'rough-stop', label: 'Rough stop',
-        tryThis: ['Slow down into the position gently, with soft steps, to a clean stop, so you can start shooting when your sights allow.', 'If your sights bounce around a lot as you slow to a stop, fix your lower-body mechanics.'],
+        tryThis: ['Slow down into the shooting position gently. Use soft steps to come to a clean stop so you can start engaging targets when your sights dictate. If you see your sights bouncing around an excessive amount when you are slowing to a stop, you need to fix the issue with your lower body mechanics.'],
       },
       {
+        // p. 190, the third correction, and p. 189, the second cue
         id: 'not-ready', label: 'Not ready to move',
-        tryThis: ['Stop so you can move again right away: feet wide apart, square to the target, knees bent and weight 50/50.', 'After each rep, check how you are standing: knees bent, wide stance, weight 50/50, ready to move.'],
+        tryThis: ['Stop so you can move again immediately. You need to build the habit of stopping with your feet wide apart, square to the target, knees bent and 50/50 weight distribution.', 'After you finish a repetition of the exercise, you should consciously check to make sure you are standing properly. Remember: Knees bent, wide stance, 50/50 weight distribution, ready to MOVE.'],
       },
     ],
   },
+
   // pp. 193-194 (cues, correction and tips). "Rushed the shots" as on the other Skills; "Not ready to move" as on Unmounted Movement.
   'skill-mounted-movement': {
     timed: 'Time (seconds, optional)',
