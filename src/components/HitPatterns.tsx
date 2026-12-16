@@ -4,7 +4,7 @@ import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, Vi
 
 import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
-import { BookReading, bookReading, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
+import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { isHitFactorSkill, SIGHT_TRACKING_ID, sightTrackingTip } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
@@ -384,7 +384,10 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   // most hits away from the aim point (the fundamentals, pp. 82, 150); the runs before counted together
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const mostlyAway = (list: HitRead[]) => list.length > 0 && 2 * sum(list.map((set) => set.awayCount)) > sum(list.map((set) => set.taps.length));
-  const fundamentals = mostlyAway([latest]) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
+  // the grip and trigger advice (the fundamentals line and the trends tile) only on the marksmanship drills (coachesGrip, user
+  // 2026-12-16); elsewhere the card keeps the picture and the table
+  const coached = coachesGrip(drill.id);
+  const fundamentals = !coached ? '' : mostlyAway([latest]) && mostlyAway(before) ? `In your latest ${unit} and in ${beforeName}, most`
     : mostlyAway([latest]) ? `In your latest ${unit}, most` : mostlyAway(before) ? `In ${beforeName}, most` : '';
   // what the latest run's trends and the runs before's one trend usually mean, each said once, titled with where it showed; how the trends
   // changed is left to the picture (user, 2026-12-10). Low left and high right in the latest run are the grip changing during the string
@@ -457,7 +460,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
       </View>
       {fundamentals ? <Text style={styles.line}>{fundamentals} of your hits landed away from where you aimed. Work on grip pressure and the trigger finger first; if a tight group keeps landing in the same wrong place, have a friend shoot the gun to check the sights.</Text> : null}
       {anyGroups ? null : <Text style={styles.muted}>Tap at least 3 hits to see your group.</Text>}
-      {anyGroups ? (
+      {anyGroups && coached ? (
         <SubSection title="View hit pattern trends" note={directions.length ? directions.map((direction) => hitLabels[direction]).join(', ') : 'No trend'}>
           {pair.length ? <TrendAdvice reading={gripChangedReading} title={`${pair.map((direction) => hitLabels[direction]).join(' and ')}${whereOf(pairIn)}`} /> : null}
           {alone.map((direction) => {

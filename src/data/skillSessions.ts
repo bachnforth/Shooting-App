@@ -4,6 +4,7 @@
 // mistakes below are the book's list of what to watch for, with its fix for each, shown on the Results page. The mistakes and coaching are
 // written in our own words from Practical Shooting Training (Stoeger & Park); page photos in assets/resources/Practical Shooting Training/.
 import type { SkillRep } from '../types';
+import type { HitReadingId } from './transitionHits';
 import { countTapZones, zoneWithNoShoot } from './uspsaTarget';
 
 export type SkillFault = {
@@ -57,6 +58,10 @@ export type SkillSessionConfig = {
   // suggest coaching based on the hit pattern"). The faults stay as the coaching text the readings use, and the ones hits cannot show
   // are listed as things to watch for.
   hitsOnly?: boolean;
+  // on a drill read for transitions, the drill's own mistakes behind each reading of its hits, by id (user, 2026-12-16: "make sure the
+  // coaching being given is applicable to the skill being trained"): the reading gives their names and fixes in place of the general
+  // transition lines, and they leave What to watch for; null where the reading does not fit the drill; left out, the general lines
+  hitReadings?: Partial<Record<HitReadingId, string[] | null>>;
   // shot to a set rhythm (Rhythm Drill, pp. 221-223; user, 2026-12-15: "Build the tap hits feature in and provide a place to enter the
   // target split time"): the rhythm is asked on every rep with no Times choice, each rep starting from the last rep's value, and the
   // Results page and Your progress show the fastest rhythm
@@ -339,6 +344,9 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // p. 165-166 (cues and corrections). "Overswing" as on Transition Exit / Entry, "Not target focused" as on every Skill.
   'skill-wide-transitions': {
     hitsOnly: true,
+    // p. 166: "Hits patterning in the direction of the transition are often caused by "overdriving" the gun": a target's hits trending
+    // to one side get this drill's brakes, not only the relaxed shoulders of the general reading
+    hitReadings: { overswing: ['overswing'] },
     targetChoices: targetCountChoices,
     timed: 'Transition time (seconds, optional)',
     unexplained: ['Fast then slow: drive the gun hard from one array to the other and slow it down at the end of the transition, so it stops perfectly still and correctly aimed.'],
@@ -721,6 +729,10 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     // the designated target is shot first, between every other target and last, so n times; two rounds per engagement (our reading
     // of the example 3 1 3 2 3 RELOAD 4 3 5 3 with 10-round magazines: 18 rounds for five targets)
     targetChoices: [3, 4, 5, 6].map((n) => ({ name: `${n} targets`, targets: [{ name: 'Designated target', rounds: 2 * n }, ...Array.from({ length: n - 1 }, (_, i) => ({ name: `Other target ${i + 1}`, rounds: 2 }))] })),
+    // p. 182's corrections: "You may have drag on/drag off issues. You might have difficulty locating the center of the target visually
+    // due to the visual confusion of crossing targets you are not engaging right away. You may have issues over confirming or under
+    // confirming sight pictures." High or low hits read as not finding the center (our reading: the drill's array can be any shape)
+    hitReadings: { dragged: ['dragged', 'early'], overswing: ['overswing'], vertical: ['center'], 'under-confirmed': ['under-confirmed'], 'all-a': ['over-confirmed'] },
     timed: 'Time (seconds, optional)',
     // shoulders and head lines left to Overswing and Tunnel vision (redundancy rule, 2026-12-14)
     unexplained: ['This drill brings out the worst in your transitions, and anything can happen: look at your hits to see which mistake it was.'],
@@ -763,6 +775,12 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     hitsOnly: true,
     targets: [1, 2, 3].map((n) => ({ name: `Target ${n}`, rounds: 2 })),
     timed: 'Target split (seconds)',
+    // its own pages (user, 2026-12-16: "make sure the coaching being given is applicable to the skill being trained"): hits pulled to
+    // the side are drag on / drag off (p. 222: "mentally leave a target before you are done shooting it, or ... be too slow getting the
+    // gun to the next target"); hits clustered off the middle of a target are the wrong spot (p. 222), not an overswing or a missed
+    // vertical change (the El Prez array has none, p. 221); confirming is not allowed (p. 222), so scattered hits and all A hits read
+    // as past or short of the breaking point (p. 221; our reading)
+    hitReadings: { dragged: ['dragged', 'late'], clustered: ['wrong-spot'], 'under-confirmed': ['breaking-point'], 'all-a': ['speed-up'] },
     // p. 222's cue "Look exactly where you want to hit ... loose and relaxed" left to Looked at the wrong spot and Tense shoulders
     // (redundancy rule, 2026-12-15)
     unexplained: ['Do not speed up your draw with the rhythm: the draw is not part of this drill, so let it be what it naturally is and start with a good grip.'],
@@ -786,6 +804,18 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       {
         id: 'tense', label: 'Tense shoulders',
         tryThis: ['Relax. As you speed up, tension creeps into your firing hand, shoulders and arms; let it go and you may be shocked how quickly the gun transitions.'],
+      },
+      // read from the hits only (hitReadings), never listed in What to watch for: p. 221, "Keep speeding up the rhythm until you find
+      // your breaking point. Eventually you will be unable to hold things together at the rhythm you are shooting. Back off just a
+      // little bit from that point and you will have found a good 'training zone' to stick in"; p. 222, "If you are shooting at your
+      // maximum pace and still unable to break your technique, you can simply widen out the setup of the targets"
+      {
+        id: 'breaking-point', label: 'Past your breaking point',
+        tryThis: ['You can no longer hold things together at this rhythm. Back off just a little, and you will have found a good training zone to stick in.'],
+      },
+      {
+        id: 'speed-up', label: 'Not at your breaking point yet',
+        tryThis: ['Keep speeding up the rhythm until you find it.', 'If you are at your maximum pace and still cannot break your technique, widen out the targets: that will push you to the edge.'],
       },
     ],
   },

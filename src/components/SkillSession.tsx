@@ -2,9 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { allAReading, readTransitionHits } from '../data/transitionHits';
+import { allAReading, OwnLines, readTransitionHits } from '../data/transitionHits';
 import { steelFor, hitFactorPoints, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
+import { coachesGrip } from '../data/hitPatterns';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
 import { loadClassifierHhf, loadSkillDrafts, saveClassifierHhf, saveSkillDrafts, today } from '../storage';
@@ -24,11 +25,21 @@ const faultsFor = (config: SkillSessionConfig, variant?: string) => config.fault
 // book"): the drill's mistakes with the book's fix for each, and its general lines; on a drill whose hits are read for transitions, only
 // the mistakes hits cannot show
 const READ_FROM_HITS = ['dragged', 'early', 'overswing', 'vertical', 'under-confirmed', 'over-confirmed'];
+// the mistakes a drill's own hit readings name (config.hitReadings), read from the hits too
+const namedInReadings = (config: SkillSessionConfig) => Object.values(config.hitReadings ?? {}).flatMap((ids) => ids ?? []);
+// a drill's own words for the readings of its hits: each named mistake's name, then its fix, as the general lines read ("Overswing:
+// relax your shoulders. ...")
+function ownReadings(config: SkillSessionConfig): OwnLines {
+  return Object.fromEntries(Object.entries(config.hitReadings ?? {}).map(([id, ids]) => [id, ids === null ? null : ids.flatMap((faultId) => {
+    const fault = config.faults.find((item) => item.id === faultId);
+    return (fault?.tryThis ?? []).map((line, index) => (index ? line : `${fault!.label}: ${line.charAt(0).toLowerCase()}${line.slice(1)}`));
+  })]));
+}
 // Each mistake is its own closed row under its name, as the hit trends above it (user, 2026-12-16: "When I select the "also watch for"
 // dropdown there is A LOT of information presented. Can you think of a way to make all the same information available, but in a more
 // consumable manner?"), and the general lines are one row of their own; the book's words are unchanged
 function watchFor(config: SkillSessionConfig, variant?: string): WorkOnItem[] {
-  const faults = faultsFor(config, variant).filter((fault) => !config.hitsOnly || !READ_FROM_HITS.includes(fault.id));
+  const faults = faultsFor(config, variant).filter((fault) => !config.hitsOnly || ![...READ_FROM_HITS, ...namedInReadings(config)].includes(fault.id));
   return [
     ...faults.map((fault) => ({ title: fault.label, lines: fault.tryThis })),
     ...(config.unexplained?.length ? [{ title: 'Tips', lines: config.unexplained }] : []),
@@ -361,12 +372,15 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     const hits = sessionHits.length ? readHits(sessionHits, goal) : undefined;
     const seconds = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
     const timeName = (timedLabel ?? '').replace(/\s*\(.*\)$/, '').toLowerCase();
-    // a drill logged as hits only: its hits poured together target by target, read for the transition mistakes they show
+    // a drill logged as hits only: its hits poured together target by target, read for the transition mistakes they show, in the
+    // drill's own words where its pages give them
+    const own = ownReadings(config);
+    const allA = own['all-a'] === undefined ? allAReading : own['all-a'];
     const transition = hitsOnly ? readTransitionHits((() => {
       const byTarget = new Map<string, Tap[]>();
       reps.forEach((rep) => (rep.hits ?? []).forEach((hit) => byTarget.set(hit.target ?? '', [...(byTarget.get(hit.target ?? '') ?? []), ...hit.taps])));
       return [...byTarget.values()];
-    })()) : undefined;
+    })(), own) : undefined;
     const stats: ResultStat[] = [
       ...(hitFactor ? [{ value: hfText(sessionHitFactor(reps)), label: 'hit factor' }] : []),
       sessionHits.length ? { value: `${sessionHits.filter((tap) => zoneOf(tap) === 'a').length} of ${sessionHits.length}`, label: 'A hits' } : { value: String(reps.length), label: reps.length === 1 ? 'rep' : 'reps' },
@@ -381,7 +395,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     const mistakes: WorkOnItem[] = [
       ...(transition ? [
         ...transition.readings.map((reading) => ({ title: reading.title, note: reading.unit === 'targets' ? `${reading.count} ${reading.count === 1 ? 'target' : 'targets'}` : `${reading.count} of ${transition.total} hits`, lines: reading.lines })),
-        ...(transition.total && transition.aHits === transition.total ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: allAReading }] : []),
+        ...(allA && transition.total && transition.aHits === transition.total ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: allA }] : []),
       ] : []),
       // the book's rows under one heading
       ...watch.map((item, index) => (index ? item : { ...item, heading: transition ? 'Watch for: your hits do not show these' : 'Watch for' })),
@@ -400,7 +414,10 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
               (Sight Tracking, user, 2026-12-12) */}
           {!mistakes.length && !hits ? null : (
-            <WorkOnCard empty="Nothing to work on from these hits." hits={transition ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} watchFirst={WATCH_FIRST_AREAS.includes(drill.skillArea ?? '')} />
+            // the hit rows (trends read from the aim point, with their grip and trigger advice) only on the marksmanship Skills
+            // (coachesGrip, user 2026-12-16: "This feedback is not really applicable outside of skills like trigger control at speed,
+            // practical accuracy, etc."); the transition Skills have their transition readings, the rest the book's Watch for rows
+            <WorkOnCard empty="Nothing to work on from these hits." hits={transition || !coachesGrip(drill.id) ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} watchFirst={WATCH_FIRST_AREAS.includes(drill.skillArea ?? '')} />
           )}
           <Card style={styles.card}>
             <Text style={styles.title}>Reps</Text>
@@ -563,7 +580,9 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
     const key = `${index}:${hit.target ?? ''}`;
     byTarget.set(key, [...(byTarget.get(key) ?? []), ...hit.taps]);
   })));
-  const read = config.hitsOnly && byTarget.size ? readTransitionHits([...byTarget.values()]) : undefined;
+  const own = ownReadings(config);
+  const allA = own['all-a'] === undefined ? allAReading : own['all-a'];
+  const read = config.hitsOnly && byTarget.size ? readTransitionHits([...byTarget.values()], own) : undefined;
   const first = read?.readings[0];
   const factors = config.hitFactor ? recent.map((session) => sessionHitFactor(session.reps!)).filter((value): value is number => value !== undefined) : [];
   return (
@@ -573,10 +592,10 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
       {factors.length > 1 ? <Text style={styles.line}>Hit factor, by session: {factors.map((value) => value.toFixed(2)).join(' → ')}</Text> : null}
       {aShares.length > 1 ? <Text style={styles.line}>A hits, by session: {aShares.map((share) => `${share}%`).join(' → ')}</Text> : null}
       {read?.readings.map((reading) => <Text key={reading.id} style={styles.line}>• {reading.title}: {reading.count} {reading.unit === 'targets' ? (reading.count === 1 ? 'target' : 'targets') : 'hits'}</Text>)}
-      {read && (first || (read.total && read.aHits === read.total)) ? (
+      {read && (first || (allA && read.total && read.aHits === read.total)) ? (
         <View style={styles.coaching}>
           <Text style={styles.heading}>What to try</Text>
-          {(first ? first.lines : allAReading).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+          {(first ? first.lines : allA ?? []).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
         </View>
       ) : null}
       {/* a drill with parts compares them: reps and average time for each (Confirmation Drill, user, 2026-12-13) */}

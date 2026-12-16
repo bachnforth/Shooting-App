@@ -110,6 +110,22 @@ export function gripTrend(directions: HitDirection[], hand: ShootingHand) {
   return directions.some((direction) => gripDirections.includes(hand === 'Left' ? mirrored[direction] : direction));
 }
 
+// Which drills get the grip and trigger reading of their hits (user, 2026-12-16, on a Table Start: Empty Gun session's "Low left",
+// "Right" and "Away from your aim point" rows: "This feedback is not really applicable outside of skills like trigger control at speed,
+// practical accuracy, etc. the focus of this drill is quickly loading a gun from the table and firing. Please do another sweep across the
+// app to make sure the coaching being given is applicable to the skill being trained"). The book reads hits against the aim point only
+// on its marksmanship pages, each one target shot from one spot: Group Shooting (pp. 82, 144), Trigger Control at Speed (p. 148),
+// Practical Accuracy (pp. 88, 150), Doubles (p. 92) and Single-handed Shooting (pp. 95, 157; no tap targets yet). The book's one-target
+// standard drills are shot the same way, a draw and shots on one target with no transition or movement (p. 79: Pairs on One Target,
+// 4 Aces, Bill Drill, Bill / Reload / Bill), so they get it too (our reading). On every other entry the hits are still scored and drawn
+// and their trend still named, but with no grip or trigger advice: the transition Skills read their hits for transitions
+// (transitionHits.ts), and the rest give the book's own things to watch for.
+const gripCoached = new Set([
+  'skill-group-shooting', 'skill-trigger-control-speed', 'skill-practical-accuracy', 'skill-doubles', 'skill-single-handed',
+  'pst-pairs-one-target', 'pst-four-aces', 'pst-bill-drill', 'pst-bill-reload-bill',
+]);
+export const coachesGrip = (drillId: string) => gripCoached.has(drillId);
+
 export const hitAdviceNote = 'A pattern is a clue, not proof. If you saw the sights where the hit landed, check your aiming before your trigger.';
 
 export function hitAdvice(direction: HitDirection, hand: ShootingHand): Advice {

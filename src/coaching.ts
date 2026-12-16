@@ -2,7 +2,7 @@
 // into feedback and dry-fire homework. Rule-based and offline, like the Skills coaching; findings are clues, not proof.
 import { sessionDistance, sessionMetric } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
-import { gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
+import { coachesGrip, gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
 import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
 import { directionTraining, faultTraining, gripChangeTraining, zoneTraining } from './data/trainingRecs';
 import { countZones, patternOf } from './data/uspsaTarget';
@@ -119,10 +119,14 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   if (ns) findings.push({ tone: 'work', weight: 2, title: `${ns} no-shoot ${ns === 1 ? 'hit' : 'hits'}`, detail: 'On partial targets, confirm the sights on open scoring area before pressing.', focus: ['precision'], train: zoneTraining.noShoots });
   if (pen) findings.push({ tone: 'work', weight: 2, title: `${pen} procedural ${pen === 1 ? 'penalty' : 'penalties'}`, detail: 'Walk the course first and say the plan out loud.', focus: ['movement'], train: zoneTraining.procedurals });
 
-  // 3. Where the hits went: every tapped hit of the day together, or the patterns tagged on runs without taps.
-  const taps = own.flatMap((session) => session.tapHits ?? []);
+  // 3. Where the hits went: every tapped hit of the day together, or the patterns tagged on runs without taps. Only the marksmanship
+  // drills' hits (coachesGrip, user 2026-12-16: "This feedback is not really applicable outside of skills like trigger control at
+  // speed, practical accuracy, etc."): a grip or trigger reading of a stage's, a transition drill's or a table start's hits is not
+  // about the skill they train.
+  const gripRuns = own.filter((session) => coachesGrip(session.drillId));
+  const taps = gripRuns.flatMap((session) => session.tapHits ?? []);
   const directions: HitDirection[] = taps.length >= 6 ? patternOf(taps)
-    : [...new Set(own.flatMap((session) => session.tapHits?.length ? [] : session.hitPattern ?? []))];
+    : [...new Set(gripRuns.flatMap((session) => session.tapHits?.length ? [] : session.hitPattern ?? []))];
   // the drills read the direction as a right-handed shooter's (mirrored for the left hand); low left with high right is the grip changing
   const asRightHand = (direction: HitDirection) => (hand === 'Left' ? mirrored[direction] : direction);
   const gripChange = gripChanged(directions.slice(0, 2), hand);
