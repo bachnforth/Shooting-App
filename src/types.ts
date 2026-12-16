@@ -150,6 +150,8 @@ export type TrainingSession = {
     pen?: number;
     points: number;
     hitFactor: number;
+    // each shot's own time from the timer, when typed (src/data/shotTimes.ts; user, 2026-12-16)
+    shotTimes?: number[];
   }>;
 };
 
@@ -159,7 +161,7 @@ export type TrainingSession = {
 // note: what the shooter saw, on a drill logged as notes (Sight Tracking, 2026-12-12)
 // steel and points: a Skills entry scored by hit factor (user, 2026-12-16): each steel target Down or Missed, in the config's order, and
 // the rep's points (paper zones by the session's power factor, steel 5 down or -10 missed, misses and no-shoots -10, never below zero)
-export type SkillRep = { variant?: string; faults: string[]; seconds?: number; clean?: boolean; note?: string; hits?: Array<{ target?: string; taps: import('./data/uspsaTarget').Tap[] }>; steel?: Array<'Down' | 'Missed'>; points?: number };
+export type SkillRep = { variant?: string; faults: string[]; seconds?: number; shotTimes?: number[]; clean?: boolean; note?: string; hits?: Array<{ target?: string; taps: import('./data/uspsaTarget').Tap[] }>; steel?: Array<'Down' | 'Missed'>; points?: number };
 
 export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;
 

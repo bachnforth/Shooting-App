@@ -22,6 +22,7 @@ import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, p
 import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
+import { ShotTimesTrend } from './src/components/ShotTimes';
 import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
 import { isHitsOnlyDrill, isNoteDrill, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
@@ -1311,6 +1312,8 @@ function DrillDetail({
               {sessionConfig ? null : <ProgressTrend drill={drill} sessions={history} />}
               {isHitsOnlyDrill(drill.id) ? null : <HitPatternTrend drill={drill} sessions={history} />}
               <SkillFaultTrend drill={drill} sessions={history} />
+              {/* the timer's shot times, by session (user, 2026-12-16; src/components/ShotTimes.tsx) */}
+              <ShotTimesTrend drill={drill} sessions={history} />
             </>
           ) : (
             <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save 2 results to see a trend.' : sessionConfig ? (sessionConfig.hitsOnly || sessionConfig.targets || sessionConfig.targetChoices || sessionConfig.variants?.some((part) => part.targets) ? 'Save a session to see your hits.' : sessionConfig.note ? 'Save a session to see your notes.' : 'Save a session to see your results.') : 'Save 2 results to see a trend.'}</Text></Card>

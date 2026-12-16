@@ -558,7 +558,8 @@ export type WorkOnItem = { title: string; note?: string; lines: string[]; headin
 // the hits (not on Sight Tracking itself) (user, 2026-12-12)
 // watchFirst: the drill's own Watch for rows come before the hit rows (user, 2026-12-16, on Unmounted Movement's Results: a movement
 // drill opened on a grip reading, where the drill is about moving; "fix 1, 3 and 4" of the new-user review): the Movement and Stage Skills Skills (SkillSession's WATCH_FIRST_AREAS)
-export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false, watchFirst = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean; watchFirst?: boolean }) {
+// rushed: the shot times already read as too fast (src/data/shotTimes.ts), so good hits do not also say to push the pace
+export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false, watchFirst = false, rushed = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean; watchFirst?: boolean; rushed?: boolean }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
   const chooseHand = (next: ShootingHand) => {
@@ -606,7 +607,7 @@ export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offer
     ...(hits && 2 * hits.awayCount > total ? [{ key: 'away', title: 'Away from your aim point', note: `${hits.awayCount} of ${total} hits`, count: hits.awayCount,
       body: shown(directions, <Text style={styles.line}>Most of your hits landed away from where you aimed. Work on grip pressure and the trigger finger first; if a tight group keeps landing in the same wrong place, have a friend shoot the gun to check the sights.</Text>) }] : []),
     ...(hits?.read.groups.length && !directions.length ? [{ key: 'none', title: 'No trend in your hits', count: 0,
-      body: <Text style={styles.line}>Your hits are on your aim point. With hits this good, ask whether you could have fired sooner: push the pace until a trend shows.</Text> }] : []),
+      body: <Text style={styles.line}>{rushed ? 'Your hits are on your aim point.' : 'Your hits are on your aim point. With hits this good, ask whether you could have fired sooner: push the pace until a trend shows.'}</Text> }] : []),
   ];
   const suggest = sightTracking || (offerSightTracking && gripTrend(directions, hand));
   // the rows read from the hits (Sight Tracking with them, as it reads from the hits too), under "Your hits" when the drill's Watch for

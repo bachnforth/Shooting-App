@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { allAReading, OwnLines, readTransitionHits } from '../data/transitionHits';
+import { parseShotTimes, readShotTimes, shotLines, shotTimesText, summarizeShots } from '../data/shotTimes';
+import { ShotTimesNote, timeAfterShots } from './ShotTimes';
 import { steelFor, hitFactorPoints, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
 import { coachesGrip } from '../data/hitPatterns';
@@ -129,8 +131,8 @@ const TAP_NOTES: Record<string, string> = {
 };
 const TIMES = ['Off', 'On'];
 // steel: each steel target's Down or Missed, in the config's order, on an entry scored by hit factor
-type Draft = { time: string; taps: Tap[][]; note: string; steel: Array<'Down' | 'Missed' | undefined> };
-const emptyDraft: Draft = { time: '', taps: [], note: '', steel: [] };
+type Draft = { time: string; shots: string; taps: Tap[][]; note: string; steel: Array<'Down' | 'Missed' | undefined> };
+const emptyDraft: Draft = { time: '', shots: '', taps: [], note: '', steel: [] };
 
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
 export function SkillSessionModal({ drill, variant, editSession, onClose, onSave }: { drill: Drill; variant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
@@ -204,6 +206,9 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const noteMode = config.note;
   const allTapped = (from: Draft) => tapTargets.length > 0 && tapTargets.every((item, index) => (from.taps[index]?.length ?? 0) >= item.rounds);
   const timed = Boolean(timedLabel) && (config.rhythm || hitFactor || times === 'On');
+  // the timer's shot times, beside a run time (not a split, a rhythm or a transition time) on a rep of more than one shot (src/data/shotTimes.ts)
+  const repRounds = tapTargets.reduce((sum, item) => sum + item.rounds, 0);
+  const shotsAsked = timed && /^Time \(/.test(timedLabel ?? '') && repRounds !== 1;
   const steelNames = hitFactor ? steelFor(config, variant) : [];
   // a hit-factor rep is scored only once every hit is tapped, every steel target marked and the time entered
   const scorable = (from: Draft) => allTapped(from) && steelNames.every((_, index) => from.steel[index]) && Number(from.time) > 0;
@@ -211,7 +216,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   // is entered on it, or always when a rep has nothing to enter (a drill with no hits to tap and no time: the rep is just counted)
   const ready = hitFactor ? scorable(draft) : tapEach ? allTapped(draft) : true;
   const hasInput = tapEach || timed || Boolean(noteMode);
-  const written = (from: Draft) => !hasInput || from.taps.some((taps) => taps?.length) || Boolean(from.time.trim()) || Boolean(from.note.trim()) || from.steel.some(Boolean);
+  const written = (from: Draft) => !hasInput || from.taps.some((taps) => taps?.length) || Boolean(from.time.trim()) || Boolean(from.shots.trim()) || Boolean(from.note.trim()) || from.steel.some(Boolean);
   const repNumber = (editing ?? reps.length) + 1;
   const targetName = (index: number) => tapTargets[index]?.name ?? `Target ${index + 1}`;
   const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
@@ -222,8 +227,9 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   };
   const repOf = (from: Draft): SkillRep => {
     const seconds = Number(from.time);
+    const shotTimes = shotsAsked ? parseShotTimes(from.shots) : undefined;
     const hits = tapTargets.map((target, index) => ({ ...(target.name ? { target: target.name } : {}), taps: from.taps[index] ?? [] })).filter((hit) => hit.taps.length);
-    const extras = { ...(timed && seconds > 0 ? { seconds } : {}), ...(hits.length ? { hits } : {}) };
+    const extras = { ...(timed && seconds > 0 ? { seconds } : {}), ...(shotTimes ? { shotTimes } : {}), ...(hits.length ? { hits } : {}) };
     const rep: SkillRep = { variant, faults: [], ...(noteMode && from.note.trim() ? { note: from.note.trim() } : {}), ...extras };
     if (!hitFactor) return rep;
     const steel = steelNames.map((_, index) => from.steel[index]).filter((result): result is 'Down' | 'Missed' => Boolean(result));
@@ -231,7 +237,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     return { ...scored, points: hitFactorPoints(config, scored, powerFactor) };
   };
   const draftOf = (rep: SkillRep): Draft => ({
-    time: rep.seconds ? String(rep.seconds) : '',
+    time: rep.seconds ? String(rep.seconds) : '', shots: rep.shotTimes ? shotTimesText(rep.shotTimes) : '',
     taps: tapTargets.map((target) => rep.hits?.find((hit) => hit.target === target.name)?.taps ?? []), note: rep.note ?? '', steel: rep.steel ?? [],
   });
   const fresh = () => { setDraft(emptyDraft); setTargetIndex(0); scrollRef.current?.scrollTo({ y: 0, animated: false }); };
@@ -391,8 +397,16 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       ...(seconds.length && !config.rhythm ? [{ value: `${average(seconds)!.toFixed(2)} s`, label: `avg ${timeName}`, goal: config.timeGoal && config.timeGoal.distance === distance ? config.timeGoal.short : undefined }] : []),
     ];
     // what the hits show, then what to watch for from the book (the mistakes hits cannot show, on a drill read for transitions)
-    const watch = watchFor(config, variant);
+    // the timer's shot times (src/data/shotTimes.ts): what each kind of time averaged, then what the drill's own pages say about them;
+    // a mistake read from the times leaves Watch for, as one read from the hits does
+    const shotRuns = reps.map((rep) => rep.shotTimes).filter((times): times is number[] => Boolean(times?.length));
+    const shotReadings = readShotTimes(drill.id, shotRuns);
+    const watch = watchFor(config, variant).filter((item) => !shotReadings.some((reading) => reading.title === item.title));
     const mistakes: WorkOnItem[] = [
+      ...(shotRuns.length ? [
+        { title: 'Your shot times', note: `${shotRuns.length} of ${plural(reps.length)}`, lines: shotLines(summarizeShots(drill.id, shotRuns)), heading: 'Your times' },
+        ...shotReadings.map((reading) => ({ title: reading.title, note: reading.note, lines: reading.lines })),
+      ] : []),
       ...(transition ? [
         ...transition.readings.map((reading) => ({ title: reading.title, note: reading.unit === 'targets' ? `${reading.count} ${reading.count === 1 ? 'target' : 'targets'}` : `${reading.count} of ${transition.total} hits`, lines: reading.lines })),
         ...(allA && transition.total && transition.aHits === transition.total ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: allA }] : []),
@@ -417,7 +431,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
             // the hit rows (trends read from the aim point, with their grip and trigger advice) only on the marksmanship Skills
             // (coachesGrip, user 2026-12-16: "This feedback is not really applicable outside of skills like trigger control at speed,
             // practical accuracy, etc."); the transition Skills have their transition readings, the rest the book's Watch for rows
-            <WorkOnCard empty="Nothing to work on from these hits." hits={transition || !coachesGrip(drill.id) ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} watchFirst={WATCH_FIRST_AREAS.includes(drill.skillArea ?? '')} />
+            <WorkOnCard empty="Nothing to work on from these hits." hits={transition || !coachesGrip(drill.id) ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} watchFirst={WATCH_FIRST_AREAS.includes(drill.skillArea ?? '')} rushed={shotReadings.some((reading) => reading.title === 'Rushed the shots')} />
           )}
           <Card style={styles.card}>
             <Text style={styles.title}>Reps</Text>
@@ -544,6 +558,12 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
             <>
               {stepTitle(config.rhythm ? 'Your target split' : 'Your time', Boolean(draft.time))}
               <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={(time) => setDraft((current) => ({ ...current, time }))} placeholder="0.00" value={draft.time} />
+              {shotsAsked ? (
+                <>
+                  <Field keyboardType="numbers-and-punctuation" label="Shot times (optional)" onChangeText={(shots) => setDraft((current) => ({ ...current, shots, time: timeAfterShots(current.time, current.shots, shots) }))} placeholder="1.32 .21 .19" value={draft.shots} />
+                  <ShotTimesNote time={draft.time} value={draft.shots} />
+                </>
+              ) : null}
             </>
           ) : null}
             </>

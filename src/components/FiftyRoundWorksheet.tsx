@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { KeyboardAvoidingView, KeyboardTypeOptions, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent, majorDivisions, PowerFactor, powerFactorPoints } from '../classification';
 import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
@@ -9,6 +9,8 @@ import { colors } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
+import { parseShotTimes, readShotTimes, shotLines, shotTimesText, summarizeShots } from '../data/shotTimes';
+import { ShotTimesNote, timeAfterShots } from './ShotTimes';
 import { CompactMagazineLoadout } from './MagazineLoadout';
 import { practicalShootingStandards } from '../data/practicalShootingStandards';
 import { Card, Dropdown, FooterButtons, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb, SheetFooter } from './Ui';
@@ -457,8 +459,8 @@ export function prefillScorecard(drill: Drill, session: TrainingSession) {
   set('mode', session.scoringMode ?? 'String by string');
   set('entries', config.stages.map((_, index) => {
     const row = rows[index];
-    return endOfCourse || !row ? { time: text(row?.timeSeconds), a: '', c: '', d: '', m: '', ns: '', pen: '' }
-      : { time: text(row.timeSeconds), a: String(row.a), c: text(row.c), d: text(row.d), m: text(row.m), ns: text(row.ns), pen: text(row.pen) };
+    return endOfCourse || !row ? { time: text(row?.timeSeconds), a: '', c: '', d: '', m: '', ns: '', pen: '', ...(row?.shotTimes ? { shotText: shotTimesText(row.shotTimes) } : {}) }
+      : { time: text(row.timeSeconds), a: String(row.a), c: text(row.c), d: text(row.d), m: text(row.m), ns: text(row.ns), pen: text(row.pen), ...(row.shotTimes ? { shotText: shotTimesText(row.shotTimes) } : {}) };
   }));
   if (endOfCourse) {
     const zones = session.zoneHits ?? { a: 0, c: 0, d: 0, m: 0 };
@@ -532,7 +534,8 @@ export const parTimeUnit = (drillId: string) => (parTimeStandards[drillId] ? par
 
 const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c: 3, d: 1, m: -10 };
 
-type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string; pen: string };
+// shotText: the timer's shot times as typed (src/data/shotTimes.ts), optional
+type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string; pen: string; shotText?: string };
 
 const initialEntries = (stages: AssessmentConfig['stages']): Entry[] => stages.map((stage) => ({ time: '', a: String(stage.rounds), c: '', d: '', m: '', ns: '', pen: '' }));
 const numberOf = (value: string) => Math.max(0, Number(value) || 0);
@@ -789,7 +792,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     const raw = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0) - pen * (config.proceduralPenalty ?? 0);
     // USPSA rule 9.5.6: a string or course of fire never scores below zero.
     const points = floorAtZero ? Math.max(0, raw) : raw;
-    return { stage: index + 1, a, c, d, m, ns, pen, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
+    const shotTimes = parseShotTimes(entry.shotText ?? '');
+    return { stage: index + 1, a, c, d, m, ns, pen, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0, ...(shotTimes ? { shotTimes } : {}) };
   }), [entries, values.a, values.c, values.d, values.m]);
 
   const stringTotals = calculated.reduce((sum, row) => ({
@@ -841,6 +845,14 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     setSaved(false);
     setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, [key]: value } : entry));
   };
+  // the shot times fill in the string's time while it is empty or still their old total
+  const updateShots = (index: number, value: string) => {
+    setSaved(false);
+    setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, shotText: value, time: timeAfterShots(entry.time, entry.shotText ?? '', value) } : entry));
+  };
+  // the strings' shot times, read as on a Skills Results page (src/data/shotTimes.ts)
+  const shotRuns = calculated.map((row) => row.shotTimes).filter((times): times is number[] => Boolean(times?.length));
+  const shotReadings = readShotTimes(drill.id, shotRuns);
 
   const chooseScoreMode = (mode: ScoreMode) => {
     if (mode === 'End of course') {
@@ -887,6 +899,19 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
           </View>
         ) : null}
       </Card>
+      {/* the timer's shot times, when typed: each kind of time, then what the drill's own pages say about them (user, 2026-12-16) */}
+      {shotRuns.length ? (
+        <Card style={styles.guidanceCard}>
+          <Text style={styles.totalsTitle}>Your times</Text>
+          {shotLines(summarizeShots(drill.id, shotRuns)).map((line) => <Text key={line} style={styles.guidanceText}>{line}</Text>)}
+          {shotReadings.map((reading) => (
+            <Fragment key={reading.title}>
+              <Text style={styles.guidanceHeading}>{reading.title} · {reading.note}</Text>
+              {reading.lines.map((line) => <Text key={line} style={styles.guidanceText}>{line}</Text>)}
+            </Fragment>
+          ))}
+        </Card>
+      ) : null}
       {config.classifier ? (
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>Classification</Text>
@@ -1042,6 +1067,12 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     return (
       <>
         <WorksheetField label={config.pointsOnly ? 'Time (seconds, optional)' : 'Time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+        {config.pointsOnly || stage.rounds < 2 ? null : (
+          <>
+            <WorksheetField keyboardType="numbers-and-punctuation" label="Shot times (optional)" placeholder="1.32 .21 .19" value={entry.shotText ?? ''} onChangeText={(value) => updateShots(index, value)} />
+            <ShotTimesNote time={entry.time} value={entry.shotText ?? ''} />
+          </>
+        )}
         {stage.par ? (
           <View style={styles.stageMetrics}>
             <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>
@@ -1807,8 +1838,8 @@ export function UnsavedRunNote({ onDiscard }: { onDiscard: () => void }) {
   );
 }
 
-function WorksheetField({ label, compact = false, textKeyboard = false, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
-  return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={textKeyboard ? 'default' : 'decimal-pad'} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
+function WorksheetField({ label, compact = false, textKeyboard = false, keyboardType, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; keyboardType?: KeyboardTypeOptions; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
+  return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={keyboardType ?? (textKeyboard ? 'default' : 'decimal-pad')} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
 }
 
 function Summary({ label, value, accent = false, warning = false }: { label: string; value: string; accent?: boolean; warning?: boolean }) {
