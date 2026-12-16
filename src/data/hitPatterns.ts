@@ -14,7 +14,7 @@ export const hitLabels: Record<HitDirection, string> = {
   'low-left': 'Low left', low: 'Low', 'low-right': 'Low right',
 };
 
-const mirrored: Record<HitDirection, HitDirection> = {
+export const mirrored: Record<HitDirection, HitDirection> = {
   'high-left': 'high-right', high: 'high', 'high-right': 'high-left',
   left: 'right', scattered: 'scattered', right: 'left',
   'low-left': 'low-right', low: 'low', 'low-right': 'low-left',
