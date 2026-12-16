@@ -19,6 +19,7 @@
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 from PIL import ImageFilter
+import math
 mode = sys.argv[1]
 name = {'table': 'table-start', 'box': 'box-start', 'seated': 'seated-start', 'lean': 'barrel-lean', 'port': 'low-port', 'in-out': 'in-and-out'}[mode]
 out = sys.argv[2] if len(sys.argv) > 2 else f'assets/ui/skill-special-{name}-setup.png'
@@ -67,12 +68,80 @@ def number(o, x, y, n):
     o.label((x, y + 0.2, 5.6), n, 'mb', size=17, col=light)
 
 
-# copied from g2204_calm_before_the_storm.py (22-04's table and chair)
-def table(s, x0, x1, y0, y1, h=2.5):
-    col = (150, 140, 120)
-    for (lx, ly) in ((x0 + 0.15, y0 + 0.15), (x1 - 0.15, y0 + 0.15), (x0 + 0.15, y1 - 0.15), (x1 - 0.15, y1 - 0.15)):
-        s.d.line((*s.U(lx, ly, 0), *s.U(lx, ly, h)), fill=(110, 104, 92), width=3)
-    s.d.polygon([s.U(x0, y0, h), s.U(x1, y0, h), s.U(x1, y1, h), s.U(x0, y1, h)], fill=col, outline=(220, 214, 196))
+# The table (user, 2026-12-16: "In comparison with the target art, the table looks very unprofessional. Please spend sometime improving
+# the design to give it a good finished result"): drawn in the target art's look, on a 4x layer scaled down (smooth edges): the stand's
+# warm gray, light faces with darker sides, a dark outline round the whole piece, and a soft blurred shadow under it on the floor. A
+# folding range table: a top 2 in thick on two leg frames inset from the ends, each two legs with a brace.
+SS = 4
+OUTLINE = (20, 24, 21, 255)
+LEG, LEG_HI = (116, 112, 104, 255), (150, 146, 136, 255)
+
+
+def _layer(s, pts):
+    """A clear 4x layer over the screen box round these points (x, y, z), and the point-to-layer function."""
+    sc = [s.U(*p) for p in pts]
+    bx0 = int(min(c[0] for c in sc)) - 10; by0 = int(min(c[1] for c in sc)) - 10
+    bx1 = int(max(c[0] for c in sc)) + 10; by1 = int(max(c[1] for c in sc)) + 10
+    lay = Image.new('RGBA', ((bx1 - bx0) * SS, (by1 - by0) * SS), (0, 0, 0, 0))
+    def Q(px, py, pz):
+        u, v = s.U(px, py, pz); return ((u - bx0) * SS, (v - by0) * SS)
+    return lay, Q, (bx0, by0, bx1, by1)
+
+
+def _finish(s, obj, Q, box, shadow, alpha=125, blur=2.5):
+    """Shadow (a floor polygon, blurred), then the dark outline round the piece (as the target art's), then the piece, pasted down."""
+    out = Image.new('RGBA', obj.size, (0, 0, 0, 0))
+    m = Image.new('L', obj.size, 0); ImageDraw.Draw(m).polygon([Q(*p) for p in shadow], fill=alpha)
+    out.paste((0, 0, 0, 255), (0, 0), m.filter(ImageFilter.GaussianBlur(blur * SS)))
+    ring = obj.getchannel('A').point(lambda a: 255 if a > 40 else 0).filter(ImageFilter.MaxFilter(2 * SS + 1))
+    out.paste(OUTLINE, (0, 0), ring)
+    out.alpha_composite(obj)
+    bx0, by0, bx1, by1 = box
+    out = out.resize((bx1 - bx0, by1 - by0), Image.LANCZOS)
+    s.img.paste(out, (bx0, by0), out)
+
+
+def _post(d, Q, a, b, w=2.2):
+    d.line((*Q(*a), *Q(*b)), fill=LEG, width=int(w * SS))
+    off = 0.35 * w * SS                                                 # a lit left side, as on the stand legs
+    (ax, ay), (bx, by) = Q(*a), Q(*b)
+    d.line((ax - off, ay, bx - off, by), fill=LEG_HI, width=max(1, int(0.6 * SS)))
+
+
+def _shaded(lay, Q, poly, top, bottom):
+    """A face filled with a gradient from its highest screen row (top) to its lowest (bottom)."""
+    q = [Q(*p) for p in poly]
+    m = Image.new('L', lay.size, 0); ImageDraw.Draw(m).polygon(q, fill=255)
+    y0 = int(min(p[1] for p in q)); y1 = max(y0 + 1, int(max(p[1] for p in q)))
+    grad = Image.new('RGBA', lay.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(grad)
+    for y in range(y0, y1 + 1):
+        t = (y - y0) / (y1 - y0)
+        gd.line((0, y, lay.size[0], y), fill=tuple(int(top[k] + (bottom[k] - top[k]) * t) for k in range(3)) + (255,))
+    lay.paste(grad, (0, 0), m)
+
+
+def _seam(d, Q, a, b, col=(52, 50, 46, 255), w=0.9):
+    d.line((*Q(*a), *Q(*b)), fill=col, width=max(1, int(w * SS)))
+
+
+def table(s, x0, x1, y0, y1, h=2.5, t=0.17):
+    obj, Q, box = _layer(s, [(x0, y0, 0), (x1, y1, 0), (x0, y1, h), (x1, y0, h), (x0 - 0.6, y0 - 0.6, 0), (x1 + 0.8, y1 + 0.4, 0)])
+    d = ImageDraw.Draw(obj)
+    lx = (x0 + 0.5, x1 - 0.5); fy = (y0 + 0.2, y1 - 0.2)
+    for x in lx:                                                        # the frames: far leg, the brace, near leg
+        _post(d, Q, (x, fy[1], 0), (x, fy[1], h - t))
+        _post(d, Q, (x, fy[0], h - t - 0.5), (x, fy[1], h - t - 0.5), w=1.6)
+        _post(d, Q, (x, fy[0], 0), (x, fy[0], h - t))
+    # the top: the right end and the near edge (2 in thick), then the top face, lighter toward the far side, with a lit near edge
+    _shaded(obj, Q, [(x1, y0, h - t), (x1, y1, h - t), (x1, y1, h), (x1, y0, h)], (104, 100, 92), (92, 88, 81))
+    _shaded(obj, Q, [(x0, y0, h - t), (x1, y0, h - t), (x1, y0, h), (x0, y0, h)], (128, 123, 113), (108, 104, 96))
+    _shaded(obj, Q, [(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], (176, 170, 156), (156, 150, 137))
+    _seam(d, Q, (x0, y0, h), (x1, y0, h), col=(206, 200, 186, 255), w=1.1)
+    _seam(d, Q, (x1, y0, h), (x1, y0, h - t))
+    # a soft oval shadow under the top, as under the targets
+    cx, cy, rx, ry = (x0 + x1) / 2 + 0.15, (y0 + y1) / 2, (x1 - x0) / 2 + 0.3, (y1 - y0) / 2 + 0.2
+    shadow = [(cx + rx * math.cos(a), cy + ry * math.sin(a), 0) for a in [k * math.pi / 18 for k in range(36)]]
+    _finish(s, obj, Q, box, shadow, alpha=105, blur=3.5)
 
 
 def chair(s, x, y0, ss=4):
@@ -109,11 +178,18 @@ def chair(s, x, y0, ss=4):
 
 
 def open_box(s, x0, x1, y0, y1, z0, h):
-    """An open box standing on a table top at height z0: its far and side walls, the dark inside, then the near wall."""
-    side, inside, edge = (58, 62, 64), (24, 26, 27), (150, 156, 152)
-    s.d.polygon([s.U(x0, y1, z0), s.U(x1, y1, z0), s.U(x1, y1, z0 + h), s.U(x0, y1, z0 + h)], fill=side, outline=edge)
-    s.d.polygon([s.U(x0, y0, z0 + h), s.U(x1, y0, z0 + h), s.U(x1, y1, z0 + h), s.U(x0, y1, z0 + h)], fill=inside, outline=edge)
-    s.d.polygon([s.U(x0, y0, z0), s.U(x1, y0, z0), s.U(x1, y0, z0 + h), s.U(x0, y0, z0 + h)], fill=side, outline=edge)
+    """An open cardboard box on the table top at height z0, in the target art's cardboard browns and outline: the far wall's inside
+    face, the dark floor, the right wall, then the near wall, lit along its rim."""
+    obj, Q, box = _layer(s, [(x0, y0, z0), (x1, y1, z0 + h), (x0 - 0.3, y0 - 0.3, z0), (x1 + 0.4, y1, z0 + h)])
+    d = ImageDraw.Draw(obj)
+    _shaded(obj, Q, [(x0, y1, z0), (x1, y1, z0), (x1, y1, z0 + h), (x0, y1, z0 + h)], (112, 86, 56), (92, 70, 45))
+    _shaded(obj, Q, [(x0, y0, z0 + 0.05), (x1, y0, z0 + 0.05), (x1, y1, z0 + 0.05), (x0, y1, z0 + 0.05)], (58, 44, 29), (50, 38, 25))
+    _shaded(obj, Q, [(x1, y0, z0), (x1, y1, z0), (x1, y1, z0 + h), (x1, y0, z0 + h)], (122, 94, 61), (102, 78, 50))
+    _shaded(obj, Q, [(x0, y0, z0), (x1, y0, z0), (x1, y0, z0 + h), (x0, y0, z0 + h)], (168, 132, 90), (146, 113, 74))
+    _seam(d, Q, (x0, y0, z0 + h), (x1, y0, z0 + h), col=(206, 174, 128, 255), w=1.0)
+    _seam(d, Q, (x0, y1, z0 + h), (x1, y1, z0 + h), col=(140, 108, 72, 255), w=0.8)
+    _seam(d, Q, (x1, y0, z0), (x1, y0, z0 + h), col=(84, 62, 40, 255))
+    _finish(s, obj, Q, box, [(x0 + 0.05, y0 - 0.02, z0), (x1 + 0.25, y0, z0), (x1 + 0.25, y1 + 0.05, z0), (x0 + 0.05, y1, z0)], alpha=90, blur=1.5)
 
 
 def port_barricade(s, cx, y=1.0):
