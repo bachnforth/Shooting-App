@@ -1827,17 +1827,16 @@ function groupItems<T>(items: T[], categoryOf: (item: T) => Category) {
 // focus filter and the range plans, and in the book's page order inside each focus (skillBookPages). Drills, Assessments and
 // Standards run by source A to Z (each row's source logo), then by name; Practical Shooting Training's entries keep the book's order
 // (the order they are listed in), and entries with no source (your own drills) come last. Classifiers keep their stage-number order.
-const bookSource = 'Practical Shooting Training (Ben Stoeger & Joel Park)';
+// Train list order: Skills by training focus, then the book's page order; every other list A to Z by the name on its row, your own
+// entries last (user, 2026-12-16: "Proceed with option 1", then "It doesn't appear that the alphabetical order code pushed": the rows
+// show no source, so a source-first order read as no order)
 function trainOrder(items: Drill[]): Drill[] {
   const focusRank = (drill: Drill) => (drill.skillArea ? skillAreaOrder.indexOf(drill.skillArea) : skillAreaOrder.length);
   const page = (drill: Drill) => skillBookPages[drill.id] ?? 999;
-  const sourceKey = (drill: Drill) => (drill.source ? drill.source.toLowerCase() : '￿');
   return items.slice().sort((a, b) => {
     if (a.collection === 'Skill Builder' && b.collection === 'Skill Builder') return focusRank(a) - focusRank(b) || page(a) - page(b);
-    const bySource = sourceKey(a).localeCompare(sourceKey(b));
-    if (bySource) return bySource;
-    if (a.source === bookSource) return 0;
-    return a.name.localeCompare(b.name);
+    if (a.builtIn !== b.builtIn) return a.builtIn ? -1 : 1;
+    return a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' });
   });
 }
 
