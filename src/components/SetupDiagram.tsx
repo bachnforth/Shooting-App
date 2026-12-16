@@ -359,7 +359,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'imported-pstg-k-standards': {
     asset: require('../../assets/ui/pstg-k-standards-setup.png'),
     aspectRatio: 1.65,
-    note: 'The book\'s three-target setup: L, M and R side by side, 1 yard apart edge to edge. Strings 1 to 3 start at 15 yards, strings 4 and 5 at 7 yards.',
+    note: 'L, M and R stand side by side, 1 yard apart edge to edge. Strings 1 to 3 start at 15 yards, strings 4 and 5 at 7 yards.',
   },
   'imported-gateway-standards': {
     asset: require('../../assets/ui/gateway-standards-setup.png'),

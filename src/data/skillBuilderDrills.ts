@@ -400,7 +400,7 @@ Scoring: FORMAT
   },
   {
     id: 'skill-special-barrel-lean', name: 'Barrel Lean', category: 'Accuracy', skillArea: 'Stage Skills', group: 'Special Challenges',
-    description: 'Lean out past a barrel stack to shoot a target you cannot see from your position, then shoot a partial target. The book\'s sample setup.',
+    description: 'Lean out past a barrel stack to shoot a target you cannot see from your position, then shoot a partial target.',
     courseOfFire: `String 1:
 1. Start standing at position 1, handgun holstered.
 2. On the signal, draw and, keeping both feet at position 1, lean out past the barrels and fire 2 rounds at position 1's target.
@@ -425,7 +425,7 @@ Scoring: FORMAT
   },
   {
     id: 'skill-special-in-out', name: 'Into and Out of Position', category: 'Movement', skillArea: 'Stage Skills', group: 'Special Challenges',
-    description: 'Get into an awkward position and back out of it at speed, as you would in a match. The book\'s next step once a position feels easy.',
+    description: 'Get into an awkward position and back out of it at speed, as you would in a match.',
     courseOfFire: `String 1:
 1. Start standing at position 1, handgun holstered.
 2. On the signal, draw and fire 2 rounds at position 1's target.

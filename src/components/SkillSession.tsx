@@ -31,7 +31,7 @@ function watchFor(config: SkillSessionConfig, variant?: string): WorkOnItem[] {
   const faults = faultsFor(config, variant).filter((fault) => !config.hitsOnly || !READ_FROM_HITS.includes(fault.id));
   return [
     ...faults.map((fault) => ({ title: fault.label, lines: fault.tryThis })),
-    ...(config.unexplained?.length ? [{ title: faults.length ? 'More from the book' : 'From the book', lines: config.unexplained }] : []),
+    ...(config.unexplained?.length ? [{ title: 'Tips', lines: config.unexplained }] : []),
   ];
 }
 
