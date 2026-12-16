@@ -33,7 +33,7 @@ import { importedDrills } from './src/data/importedDrills';
 import { practicalShootingStandards } from './src/data/practicalShootingStandards';
 import { hitLabels } from './src/data/hitPatterns';
 import { RangePlans } from './src/components/RangePlans';
-import { entryGroups, miniStageDrills, skillBuilderDrills } from './src/data/skillBuilderDrills';
+import { entryGroups, miniStageDrills, skillBookPages, skillBuilderDrills } from './src/data/skillBuilderDrills';
 import { classifierResources } from './src/data/classifierResources';
 import { trainingResources } from './src/data/resources';
 import { hideLoadingScreen } from './src/loadingScreen';
@@ -459,7 +459,7 @@ function TrainHub({
     }
     return (
       <DrillLibrary
-        drills={drills.filter((drill) => drill.collection === selected.collection)}
+        drills={trainOrder(drills.filter((drill) => drill.collection === selected.collection))}
         eyebrow="Train"
         // every section page is titled as its Train tile (user, 2026-12-05: Skills, was "Skill Builders")
         title={section}
@@ -472,6 +472,8 @@ function TrainHub({
         filterValue={isSkills ? (drill) => drill.skillArea ?? drill.category : undefined}
         typeFilter={!isSkills}
         groupBy={section === 'Drills' ? drillGroup : undefined}
+        // Skills sit under one heading per training focus (user, 2026-12-16: option 1, focus then source)
+        headingBy={isSkills ? skillHeading : undefined}
       />
     );
   }
@@ -484,7 +486,7 @@ function TrainHub({
         <Field label="Search" placeholder="Name, stage number or source" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} />
       </View>
       {query ? (() => {
-        const found = sections.map((item) => ({ name: item.name, items: drills.filter((drill) => drill.collection === item.collection
+        const found = sections.map((item) => ({ name: item.name, items: trainOrder(drills).filter((drill) => drill.collection === item.collection
           && (squash(drill.name).includes(query) || squash(drill.stageNumber ?? '').includes(query) || squash(drill.source ?? '').includes(query))) }))
           .filter((group) => group.items.length);
         const total = found.reduce((sum, group) => sum + group.items.length, 0);
@@ -530,6 +532,7 @@ function DrillLibrary({
   filterValue = (drill) => drill.category,
   typeFilter = true,
   groupBy,
+  headingBy,
 }: {
   drills: Drill[];
   eyebrow: string;
@@ -545,6 +548,8 @@ function DrillLibrary({
   // categories in place of the Target format and Type rows (Drills: printable targets, cold starts, hit-factor drills): the page
   // opens on one tile per category (user, 2026-12-08: "let's add tiles to select the desired category"); a search lists matches
   groupBy?: (drill: Drill) => Category;
+  // headings inside the list with no category tiles (Skills: one heading per training focus)
+  headingBy?: (drill: Drill) => Category;
 }) {
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
@@ -581,7 +586,8 @@ function DrillLibrary({
     && (targetFormat === 'All targets' || (drill.targetFormat ?? 'Printable 8.5×11') === targetFormat)
   );
   // with groupBy, the list sits under headings in the order given; without it, one group with no heading
-  const groups = groupItems(visible, (drill) => (groupBy && !openGroup ? groupBy(drill) : { label: '', order: 0 }));
+  const headingOf = groupBy ?? headingBy;
+  const groups = groupItems(visible, (drill) => (headingOf && !openGroup ? headingOf(drill) : { label: '', order: 0 }));
   const tiles = groupItems(drills, (drill) => groupBy?.(drill) ?? { label: '', order: 0 });
 
   return (
@@ -1815,6 +1821,30 @@ function groupItems<T>(items: T[], categoryOf: (item: T) => Category) {
     else list.push({ ...category, items: [item] });
     return list;
   }, []).sort((x, y) => x.order - y.order);
+}
+
+// Train's list order (user, 2026-12-16: "Proceed with option 1", focus then source). Skills run in the training-focus order of the
+// focus filter and the range plans, and in the book's page order inside each focus (skillBookPages). Drills, Assessments and
+// Standards run by source A to Z (each row's source logo), then by name; Practical Shooting Training's entries keep the book's order
+// (the order they are listed in), and entries with no source (your own drills) come last. Classifiers keep their stage-number order.
+const bookSource = 'Practical Shooting Training (Ben Stoeger & Joel Park)';
+function trainOrder(items: Drill[]): Drill[] {
+  const focusRank = (drill: Drill) => (drill.skillArea ? skillAreaOrder.indexOf(drill.skillArea) : skillAreaOrder.length);
+  const page = (drill: Drill) => skillBookPages[drill.id] ?? 999;
+  const sourceKey = (drill: Drill) => (drill.source ? drill.source.toLowerCase() : '￿');
+  return items.slice().sort((a, b) => {
+    if (a.collection === 'Skill Builder' && b.collection === 'Skill Builder') return focusRank(a) - focusRank(b) || page(a) - page(b);
+    const bySource = sourceKey(a).localeCompare(sourceKey(b));
+    if (bySource) return bySource;
+    if (a.source === bookSource) return 0;
+    return a.name.localeCompare(b.name);
+  });
+}
+
+// The Skills list's headings: one per training focus, in the focus filter's order
+function skillHeading(drill: Drill): Category {
+  const area = drill.skillArea ?? 'Stage Skills';
+  return { label: area, order: skillAreaOrder.indexOf(area) };
 }
 
 // The Drills categories, as the Drills tile describes the section: printable targets, cold starts, hit-factor drills

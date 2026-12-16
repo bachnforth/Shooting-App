@@ -447,6 +447,45 @@ export const entryGroups: Record<string, { icon: string; description: string }> 
 
 export const skillBuilderDrills: Drill[] = catalog.map((drill) => ({ ...drill, targetFormat: 'USPSA/IPSC' }));
 
+// The first page of each Skill in Practical Shooting Training (from the photo index in SKILL_BUILDER_COACHING.md): Level 2 is
+// pp. 77-133, Level 3 pp. 139-210, its Special Drills pp. 211-226, Level 4 pp. 229-312. The Skills list runs in this order inside each
+// training focus (user, 2026-12-16: "Proceed with option 1", focus then source). Measurement Drill's Level 2 pages show no number,
+// so it goes by its Special Drills page.
+export const skillBookPages: Record<string, number> = {
+  'skill-group-shooting': 81,
+  'skill-trigger-control-speed': 85,
+  'skill-practical-accuracy': 87,
+  'skill-doubles': 91,
+  'skill-single-handed': 95,
+  'skill-target-transitions': 97,
+  'skill-spot-to-spot': 101,
+  'skill-transition-entry-exit': 103,
+  'skill-distance-changeup': 109,
+  'skill-moving-targets': 115,
+  'skill-movement': 117,
+  'skill-mock-stage': 121,
+  'skill-confirmation': 125,
+  'skill-sight-tracking': 131,
+  'skill-wide-transitions': 165,
+  'skill-designated-target': 181,
+  'skill-bar-hop': 185,
+  'skill-unmounted-movement': 189,
+  'skill-mounted-movement': 193,
+  'skill-hitting-the-spot': 195,
+  'skill-shooting-on-move': 197,
+  'skill-go-stop': 205,
+  'skill-measurement-drill': 215,
+  'skill-rhythm-drill': 221,
+  'skill-special-table-loaded': 225,
+  'skill-special-table-empty': 225,
+  'skill-special-seated': 225,
+  'skill-special-box': 225,
+  'skill-special-barrel-lean': 225,
+  'skill-special-low-port': 225,
+  'skill-special-in-out': 225,
+  'skill-soft-stops': 303,
+};
+
 // Hit-factor drills (user, 2026-11-27): the approved skill builders that run and score in one go like a short USPSA stage live under
 // Drills (found with the Type filter's "HF scoring"). Source: Practical Shooting Training; each keeps its hit-factor scorecard, drawing, photos and hit patterns.
 const miniStageCatalog: Drill[] = [
