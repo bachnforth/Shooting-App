@@ -7,7 +7,7 @@ import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { isHitFactorSkill, SIGHT_TRACKING_ID, sightTrackingTip } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { bodyAim, countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
+import { countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors, seriesColors } from '../theme';
@@ -231,10 +231,9 @@ function Ring({ x, y, rx, ry, degrees = 0, dashed, color = colors.white }: { x: 
 // The latest run and the runs before it drawn on one target, each set in its own color (user, 2026-12-10: "use different colors on one
 // target to identify the most recent session and the previous five"): a dashed oval round each group away from the aim point, reaching
 // back to it (user, 2026-12-08 and 2026-12-09), and, where the goal is a group size (7 and 10 yards), a ring that size placed round as
-// many hits as it holds; the aim mark only for an aim other than the body's A zone. The runs before sit under the latest, a little
+// many hits as it holds; no aim mark (removed 2026-12-16). The runs before sit under the latest, a little
 // faded. Zoomed in round every hit across the card's width; one run alone, the whole target 230 px wide.
 const RECENT_W = 230;
-const AIM_GAP = 8; const AIM_TICK = 7; // px at 230 px: the aim cross is four ticks round an open middle, so hits on the aim point stay visible
 // the part of the target the picture shows when it holds two sets, in cm: round every hit and aim point of both
 type ZoomArea = { x: number; y: number; w: number; h: number };
 const VIEW_PAD = 4; const VIEW_MIN_W = 24; const VIEW_EDGE = 6; // cm: room round the hits, narrowest view, green border shown
@@ -259,12 +258,10 @@ function RecentHits({ layers, goal, width = RECENT_W, view }: { layers: HitLayer
   const scale = view ? width / view.w : width / targetZones.width;
   const area = view ?? { x: -edge / scale, y: -edge / scale }; // the target's point at the picture's top left corner, in cm
   const frameW = view ? width : width + 2 * edge; const frameH = view ? view.h * scale : targetZones.height * scale + 2 * edge;
-  const gap = view ? 6 : AIM_GAP; const tick = view ? 6 : AIM_TICK;
   const dot = view ? 8 : 7; // px; a little larger on the zoomed picture, so the two colors are easy to tell apart
   const px = (tap: Tap) => ({ x: (tap.x - area.x) * scale, y: (tap.y - area.y) * scale });
   const inside = (value: number, size: number) => Math.max(dot / 2 + 1, Math.min(size - dot / 2 - 1, value)); // a miss off the picture sits at its edge
-  // an aim other than the body's A zone (the head's), each drawn once
-  const aims = [...new Map(layers.flatMap((layer) => layer.aims).filter((aim) => aim.x !== bodyAim.x || aim.y !== bodyAim.y).map((aim) => [`${aim.x},${aim.y}`, aim])).values()];
+  // no aim mark on the picture (user, 2026-12-16: "Can you remove the whit crosshair?"); a layer's aims only widen a zoomed view
   return (
     <View style={[styles.recentFrame, { height: frameH, width: frameW }]}>
       <Image source={tapTarget} style={{ height: targetZones.height * scale, left: -area.x * scale, position: 'absolute', top: -area.y * scale, width: targetZones.width * scale }} />
@@ -276,11 +273,6 @@ function RecentHits({ layers, goal, width = RECENT_W, view }: { layers: HitLayer
           ))}
         </Fragment>
       ))}
-      {aims.map((aim, index) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => (
-        <View key={`${index}${dx}${dy}`} pointerEvents="none" style={[styles.crossArm, {
-          height: dx ? 3 : tick, left: px(aim).x + dx! * (gap + tick / 2) - (dx ? tick : 3) / 2, top: px(aim).y + dy! * (gap + tick / 2) - (dx ? 3 : tick) / 2, width: dx ? tick : 3,
-        }]} />
-      )))}
       {/* the hits last, on top of every line, so none hides under a ring (user, 2026-12-09) */}
       {layers.map((layer, number) => layer.taps.map((tap, index) => (
         <View key={`${number}-${index}`} style={[styles.recentDot, { backgroundColor: layer.color, borderRadius: dot / 2, height: dot, opacity: layer.faded ? 0.75 : 1, width: dot, left: inside(px(tap).x, frameW) - dot / 2, top: inside(px(tap).y, frameH) - dot / 2 }]} />
@@ -314,7 +306,7 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
 // set against the 5 tapped runs before it, both on one target in two colors with a Latest / 5 before table under it (user, 2026-12-10:
 // "contrast the most recent session from the historic five recent sessions"; "use different colors on one target"; the latest is not in
 // the 5, and older runs are left out; the colors and the table's color keys copy Your progress). 2026-12-10 too: no line above the picture, no white
-// circle round the hits on the aim point, the aim mark only where the aim was not the body's A zone (the head's), nothing under the table
+// circle round the hits on the aim point, no aim mark (2026-12-16: removed everywhere), nothing under the table
 // that the pictures or the table already show, and no "the book" or page numbers in the app's text (the pages stay in these comments).
 // On a drill shot at a distance you choose, only runs from one distance are compared (a Distance drop-down picks which, when there are
 // several), and on Practical Accuracy, Doubles, Group Shooting and Trigger Control at Speed the goal for that distance follows
@@ -706,6 +698,5 @@ const styles = StyleSheet.create({
   tableHeadText: { color: colors.muted, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
   tableLabel: { color: colors.muted, fontSize: 12, fontWeight: '800' },
   tableCell: { color: colors.text, flex: 1, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '800', textAlign: 'right' },
-  crossArm: { backgroundColor: colors.white, borderColor: colors.background, borderWidth: 0.5, position: 'absolute' },
   recentDot: { borderColor: colors.background, borderWidth: 1, position: 'absolute' },
 });
