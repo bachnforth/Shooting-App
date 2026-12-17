@@ -73,6 +73,9 @@ export type SkillSessionConfig = {
   hitFactor?: boolean;
   // the steel targets of a hit-factor entry, by name, in the order they are shot
   steel?: string[];
+  // each rep's hits are tapped in the order fired, shot 1 first (Measurement Drill: the distance from shot 1 to shot 2 is the reading,
+  // src/data/muzzleRise.ts)
+  shotOrder?: boolean;
 };
 
 // a drill whose reps are logged as notes (no Clean / Not clean, so no share of clean reps)
@@ -626,6 +629,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 215-216: the book says the drill builds or corrects no technique; the mistakes are its instructions (do not push the gun back
   // down) and its tip (people overcorrect the recoil) (user, 2026-12-06)
   'skill-measurement-drill': {
+    shotOrder: true,
     variants: [{ name: 'Measure', targets: [{ rounds: 2 }] }, { name: 'Return', timed: 'Time between shots (seconds, optional)', targets: [{ rounds: 2 }] }],
     unexplained: ['This drill builds no technique: your only job is to learn how much energy it takes to return the pistol to the point of aim after a shot.', 'The muzzle should only rise a little. You do not need much muscle or effort to bring the pistol down out of recoil.'],
     faults: [

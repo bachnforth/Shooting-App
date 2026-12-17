@@ -7,6 +7,7 @@ import { parseShotTimes, readShotTimes, shotLines, shotTimesText, summarizeShots
 import { ShotTimesNote, timeAfterShots } from './ShotTimes';
 import { steelFor, hitFactorPoints, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
+import { readPart, shotDistance } from '../data/muzzleRise';
 import { coachesGrip } from '../data/hitPatterns';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
@@ -101,6 +102,9 @@ const STEEL_RESULTS = ['Down', 'Missed'];
 // " · Group 2.5 in" in a rep's line, at a distance whose goal is a group size and once two hits or more are tapped: a measure to
 // compare with the goal, not a verdict (user, 2026-12-08: "Don't think of these "standards" for the skills as pass or fail")
 function groupLine(config: SkillSessionConfig, rep: SkillRep, goal?: HitGoal) {
+  // the Measurement Drill's reading: how far shot 2 landed from shot 1 (src/data/muzzleRise.ts)
+  const apart = config.shotOrder ? shotDistance(rep) : undefined;
+  if (apart !== undefined) return ` · Shot 1 to 2: ${inches(apart)} in`;
   if (goal?.kind !== 'group') return '';
   const width = groupWidth(repTapsOf(config, rep).taps);
   return width === undefined ? '' : ` · Group ${inches(width)} in`;
@@ -387,6 +391,11 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       reps.forEach((rep) => (rep.hits ?? []).forEach((hit) => byTarget.set(hit.target ?? '', [...(byTarget.get(hit.target ?? '') ?? []), ...hit.taps])));
       return [...byTarget.values()];
     })(), own) : undefined;
+    const measure = config.shotOrder ? readPart(reps, 'Measure') : undefined;
+    const returned = config.shotOrder ? readPart(reps, 'Return') : undefined;
+    // shot 2 below shot 1 on a Return rep reads as overcorrecting the recoil (p. 216; reading "below" so is ours): the drill's own
+    // mistake, which then leaves Watch for
+    const overcorrected = returned?.below ? config.faults.find((fault) => fault.id === 'overcorrected') : undefined;
     const stats: ResultStat[] = [
       ...(hitFactor ? [{ value: hfText(sessionHitFactor(reps)), label: 'hit factor' }] : []),
       sessionHits.length ? { value: `${sessionHits.filter((tap) => zoneOf(tap) === 'a').length} of ${sessionHits.length}`, label: 'A hits' } : { value: String(reps.length), label: reps.length === 1 ? 'rep' : 'reps' },
@@ -395,14 +404,18 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       // the Rhythm Drill speeds up rep by rep, so its fastest rhythm says more than an average
       ...(seconds.length && config.rhythm ? [{ value: `${Math.min(...seconds).toFixed(2)} s`, label: `fastest ${timeName}` }] : []),
       ...(seconds.length && !config.rhythm ? [{ value: `${average(seconds)!.toFixed(2)} s`, label: `avg ${timeName}`, goal: config.timeGoal && config.timeGoal.distance === distance ? config.timeGoal.short : undefined }] : []),
+      // the Measurement Drill (pp. 215-216): Measure reps give the muzzle rise, Return reps how far shot 2 landed from shot 1
+      ...(measure?.distance !== undefined ? [{ value: `${inches(measure.distance)} in`, label: 'avg muzzle rise' }] : []),
+      ...(returned?.distance !== undefined ? [{ value: `${inches(returned.distance)} in`, label: 'avg shot 2 from shot 1' }] : []),
     ];
     // what the hits show, then what to watch for from the book (the mistakes hits cannot show, on a drill read for transitions)
     // the timer's shot times (src/data/shotTimes.ts): what each kind of time averaged, then what the drill's own pages say about them;
     // a mistake read from the times leaves Watch for, as one read from the hits does
     const shotRuns = reps.map((rep) => rep.shotTimes).filter((times): times is number[] => Boolean(times?.length));
     const shotReadings = readShotTimes(drill.id, shotRuns);
-    const watch = watchFor(config, variant).filter((item) => !shotReadings.some((reading) => reading.title === item.title));
+    const watch = watchFor(config, variant).filter((item) => !shotReadings.some((reading) => reading.title === item.title) && item.title !== overcorrected?.label);
     const mistakes: WorkOnItem[] = [
+      ...(overcorrected && returned ? [{ title: overcorrected.label, note: `shot 2 below shot 1 on ${returned.below} of ${plural(returned.tapped)}`, lines: overcorrected.tryThis }] : []),
       ...(shotRuns.length ? [
         { title: 'Your shot times', note: `${shotRuns.length} of ${plural(reps.length)}`, lines: shotLines(summarizeShots(drill.id, shotRuns)), heading: 'Your times' },
         ...shotReadings.map((reading) => ({ title: reading.title, note: reading.note, lines: reading.lines })),
@@ -416,7 +429,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     ];
     // the reps table's columns: hits and group only when reps were tapped one by one, the time when any rep has one
     const zonesOf = (rep: SkillRep) => hitParts(config, rep).join('\n');
-    const groupOf = (rep: SkillRep) => (goal?.kind === 'group' ? groupWidth(repTapsOf(config, rep).taps) : undefined);
+    const groupOf = (rep: SkillRep) => (config.shotOrder ? shotDistance(rep) : goal?.kind === 'group' ? groupWidth(repTapsOf(config, rep).taps) : undefined);
     const showHits = reps.some((rep) => zonesOf(rep));
     const showGroup = reps.some((rep) => groupOf(rep) !== undefined);
     const timeHead = /split/i.test(timeName) ? 'Split' : /rhythm/i.test(timeName) ? 'Rhythm' : 'Time';
@@ -441,7 +454,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
                 {noteMode ? <Text style={[styles.tableHead, styles.callCell]}>Note</Text> : null}
                 {showHits ? <Text style={[styles.tableHead, styles.numberCell, !noteMode && styles.flexOne]}>Hits</Text> : null}
                 {!noteMode && !showHits ? <View style={styles.flexOne} /> : null}
-                {showGroup ? <Text style={[styles.tableHead, styles.numberCell]}>Group</Text> : null}
+                {showGroup ? <Text style={[styles.tableHead, styles.numberCell]}>{config.shotOrder ? '1 to 2' : 'Group'}</Text> : null}
                 {seconds.length ? <Text style={[styles.tableHead, styles.numberCell]}>{timeHead}</Text> : null}
                 {showHf ? <Text style={[styles.tableHead, styles.numberCell]}>HF</Text> : null}
                 <View style={styles.rowChevron} />
@@ -528,7 +541,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
             <>
           {tapEach && target ? (
             <>
-              {stepTitle(rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, hitsDone)}
+              {stepTitle(config.shotOrder ? 'Tap shot 1, then shot 2' : rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, hitsDone)}
               {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ' A tap on the white no-shoot is an NS.' : ''}</Text> : null}
               {tapTargets.length > 1 ? <Dropdown compact label="Target" value={targetName(targetIndex)} options={tapTargets.map((_, index) => targetName(index))} onChange={(name) => setTargetIndex(Math.max(0, tapTargets.findIndex((_, index) => targetName(index) === name)))} /> : null}
               <TargetTapPad key={targetIndex} noShoot={target.noShoot} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
@@ -604,6 +617,10 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
   const allA = own['all-a'] === undefined ? allAReading : own['all-a'];
   const read = config.hitsOnly && byTarget.size ? readTransitionHits([...byTarget.values()], own) : undefined;
   const first = read?.readings[0];
+  // the Measurement Drill (pp. 215-216): the muzzle rise, and the Return reps' distance beside their time between shots, session by session
+  const rises = config.shotOrder ? recent.map((session) => readPart(session.reps!, 'Measure')).filter((part) => part.distance !== undefined) : [];
+  const returns = config.shotOrder ? recent.map((session) => readPart(session.reps!, 'Return')).filter((part) => part.distance !== undefined || part.seconds !== undefined) : [];
+  const returnText = (part: ReturnType<typeof readPart>) => [part.distance !== undefined ? `${inches(part.distance)} in` : '', part.seconds !== undefined ? `${part.seconds.toFixed(2)} s` : ''].filter(Boolean).join(' at ');
   const factors = config.hitFactor ? recent.map((session) => sessionHitFactor(session.reps!)).filter((value): value is number => value !== undefined) : [];
   return (
     <Card style={styles.trendCard}>
@@ -636,7 +653,9 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
           {latestNotes.map((note, index) => <Text key={index} style={styles.line}>• {note}</Text>)}
         </View>
       ) : null}
-      {timedName && times.length && !config.rhythm ? (
+      {rises.length ? <Text style={styles.line}>Muzzle rise, by session: {rises.map((part) => `${inches(part.distance!)} in`).join(' → ')}</Text> : null}
+      {returns.length ? <Text style={styles.line}>Return, shot 2 from shot 1, by session: {returns.map(returnText).join(' → ')}</Text> : null}
+      {timedName && times.length && !config.rhythm && !config.shotOrder ? (
         <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text>
       ) : null}
       {/* the Rhythm Drill speeds up rep by rep: its fastest target split per session */}
