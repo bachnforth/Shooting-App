@@ -1,14 +1,45 @@
-# QC handover: everything still open (2026-12-15, live copy v530, 117 approved; 12 Skills and 6 new standards in review)
+# QC handover: everything still open (2026-12-17, live copy v555, 120 approved; Skills, the six standards drafts and the proficiency proposals in review)
 
-## Paste this into the new chat (updated 2026-12-15)
+## Paste this into the new chat (updated 2026-12-17)
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything,
-> live copy v530). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Order for this chat"), then load the chuting-depot-qc skill.
-> Read `BOOK_NOTES.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 530). Work the open Skills first, one at a time, starting with the
-> Rhythm Drill; then the six new standards drafts.
+> live copy v555). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Start here: the proficiency proposals"), then load the
+> chuting-depot-qc skill. Read `BOOK_NOTES.md` and `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals.
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 555). Build the proficiency proposals one at a time
+> in the agreed order, starting with #3 (Measurement Drill muzzle rise); then go back to the approvals queue.
 
-## Order for this chat (user, 2026-12-14: "I want to start with the open skills, and then proceed with the new standards")
+## Start here: the proficiency proposals (user, 2026-12-17)
+
+`PROFICIENCY_REVIEW.md` holds nine proposals for better inputs and coaching, each with the book's wording, pages, what is ours and
+the build it copies. #1 Shot times is built and approved (2026-12-17, live v555; rule in SKILL.md, "Shot times"). Agreed next
+(proposed 2026-12-17; the user then asked to move to a new chat, so confirm the order once at the start): build one at a time, show
+phone screenshots and ask "Is <name> approved as it is now?" before the next:
+
+1. **#3 Measurement Drill: muzzle rise from the taps** (pp. 215-216): Measure reps show the distance shot 1 to shot 2; Return reps how
+   far shot 2 landed from shot 1 beside the time between shots, below reading as overcorrecting (p. 216; ours); Your progress by time.
+2. **#4 Confirmation Drill: Level / Reps / Avg time / A hits / Group table** on Results and Your progress (pp. 125-127).
+3. **#2 Start tiles**: first shot already shows through shot times; still to build the Loaded vs Empty comparison (ours).
+4. **#8 Special Challenges "erratic results"**: scattered hits read as its own "Shot predictively" line (p. 225), which then leaves Watch for.
+5. **#6 Classifiers: cold runs** (first run of a day; ours) as a row in the chart's table.
+6. **#5 Pass/fail standards: "By string"** passes in the last five, and range-day coaching naming the string.
+7. **#9 Mock Stage Training: optional note per run** (copies Sight Tracking's note; NOT mistake buttons).
+8. **#7 Movement Skills**: fixed setups scored by hit factor plus the direction-of-travel reading, done inside each movement Skill's approval.
+
+Then the approvals queue below. **Table Start: Empty Gun is on hold until #2 is built** (it changes that tile); it was shown on
+2026-12-16 and the user answered with the coaching sweep, not an approval.
+
+## What the 2026-12-16 / 12-17 chat changed (read first)
+
+- **Coaching fits the skill trained** (SKILL.md rule): grip and trigger hit advice only on `coachesGrip` entries
+  (`src/data/hitPatterns.ts`); transition Skills read hits in their own drill's words (`hitReadings` in `src/data/skillSessions.ts`:
+  Wide Transitions p. 166, Designated Target p. 182, Rhythm Drill pp. 221-222 with a `clustered` reading). Live v554.
+- **Shot times** (SKILL.md rule): `src/data/shotTimes.ts`, `src/components/ShotTimes.tsx`; box on Skills reps and hit-factor strings,
+  "Your times" on Results and Your progress; readings only for Practical Accuracy, Accelerator, MXAD. Live v555, approved.
+- Publishing flow unchanged: commit on the branch, merge `origin/claude/combined-review` into a temporary branch (conflicts in
+  `src/coaching.ts`: keep HEAD; `QC_TRACKER.md`: drop the markers), build, publish the new bundle with publish_files (remove the old
+  one), push the branch and `main`, check the "Publish phone app" run.
+
+## The approvals queue, after the proposals (user, 2026-12-14: "I want to start with the open skills, and then proceed with the new standards")
 
 1. **Open Skills**, in the order of the Skill builders list in `QC_TRACKER.md` (every `[~]` there). Approved so far in this run:
    Confirmation Drill, Wide Transitions, Spot to Spot Transitions, Bar Hop, Target Transitions (2026-12-14), Designated Target
