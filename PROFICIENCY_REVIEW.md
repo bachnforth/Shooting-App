@@ -40,7 +40,7 @@ means *Practical Shooting Training* (Stoeger & Park); page numbers are the book'
 
 They are ordered by how much they would add. Each one names the build it copies.
 
-### 1. Shot times from your timer (timed entries) — BUILT 2026-12-16 (user: "Start with 1")
+### 1. Shot times from your timer (timed entries) — BUILT 2026-12-16 (user: "Start with 1"), APPROVED 2026-12-17
 - **Now:** one total time per run or rep. Doubles asks for its slowest split and the Rhythm Drill for its rhythm.
 - **Book:** the corrections are read off the timer, shot by shot:
   - Accelerator, p. 106: "you should look at draw and reload times. Drawing around 1.2 seconds and reloading around 1.5 seconds ...
