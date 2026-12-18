@@ -437,7 +437,7 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
     return (
       <SheetPage eyebrow={eyebrow} title={editSession ? 'Edit result' : 'Results'} onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
         <View style={styles.wrap}>
-          <SessionResultCard goal={goal} hits={hits} stats={stats} />
+          <SessionResultCard goal={goal} hits={hits} noTrend={Boolean(config.shotOrder)} stats={stats} />
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
               (Sight Tracking, user, 2026-12-12) */}
           {!mistakes.length && !hits ? null : (

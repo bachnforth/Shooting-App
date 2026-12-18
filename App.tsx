@@ -24,7 +24,7 @@ import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/C
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { ShotTimesTrend } from './src/components/ShotTimes';
 import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
-import { isHitsOnlyDrill, isNoteDrill, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { isHitsOnlyDrill, isNoteDrill, readsOwnHits, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
 import { clearScorecard, discardRun, hasUnsavedRun, UnsavedRunNote, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasCustomScorecard, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
@@ -1310,7 +1310,7 @@ function DrillDetail({
               {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their
                   Hit patterns and Common mistakes stay */}
               {sessionConfig ? null : <ProgressTrend drill={drill} sessions={history} />}
-              {isHitsOnlyDrill(drill.id) ? null : <HitPatternTrend drill={drill} sessions={history} />}
+              {readsOwnHits(drill.id) ? null : <HitPatternTrend drill={drill} sessions={history} />}
               <SkillFaultTrend drill={drill} sessions={history} />
               {/* the timer's shot times, by session (user, 2026-12-16; src/components/ShotTimes.tsx) */}
               <ShotTimesTrend drill={drill} sessions={history} />

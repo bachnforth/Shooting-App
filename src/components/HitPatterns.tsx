@@ -526,7 +526,8 @@ function TrendAdvice({ reading, title }: { reading: BookReading; title?: string 
 export type ResultStat = { value: string; label: string; goal?: string };
 const RESULT_PIC_W = 140;
 const TREND_PIC_W = 110; // the picture in a trend row, beside its line
-export function SessionResultCard({ hits, goal, stats }: { hits?: HitRead; goal?: HitGoal; stats: ResultStat[] }) {
+// noTrend: the hits alone, with no ovals (a drill that reads its hits in its own way, readsOwnHits)
+export function SessionResultCard({ hits, goal, stats, noTrend = false }: { hits?: HitRead; goal?: HitGoal; stats: ResultStat[]; noTrend?: boolean }) {
   const picture = hits?.taps.length ? hits : undefined;
   const statViews = stats.map((stat, index) => (
     <View key={stat.label} style={[picture ? styles.statItem : styles.statCell, index > 0 && (picture ? styles.statLineTop : styles.statLineLeft)]}>
@@ -536,14 +537,14 @@ export function SessionResultCard({ hits, goal, stats }: { hits?: HitRead; goal?
     </View>
   ));
   if (!picture) return <Card style={styles.resultCard}><View style={styles.statRow}>{statViews}</View></Card>;
-  const layer: HitLayer = { taps: picture.taps, groups: picture.read.groups, aims: picture.read.aims, ring: picture.check?.center, color: seriesColors[0]! };
+  const layer: HitLayer = { taps: picture.taps, groups: noTrend ? [] : picture.read.groups, aims: picture.read.aims, ring: picture.check?.center, color: seriesColors[0]! };
   return (
     <Card style={styles.resultCard}>
       <View style={styles.resultRow}>
         <RecentHits goal={goal} layers={[layer]} view={viewOf([...picture.taps, ...picture.read.aims])} width={RESULT_PIC_W} />
         <View style={styles.statColumn}>{statViews}</View>
       </View>
-      {picture.read.groups.length ? null : <Text style={styles.muted}>Tap at least 3 hits to see your group.</Text>}
+      {picture.read.groups.length || noTrend ? null : <Text style={styles.muted}>Tap at least 3 hits to see your group.</Text>}
     </Card>
   );
 }
