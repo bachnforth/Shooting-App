@@ -27,7 +27,8 @@ export type SkillTapTarget = { name?: string; rounds: number; noShoot?: boolean 
 
 export type SkillSessionConfig = {
   // rep types the drill alternates between; `timed` asks for an optional time with that label; `targets` as below, for that rep type
-  variants?: Array<{ name: string; timed?: string; targets?: SkillTapTarget[] }>;
+  // `notes`: this part is not logged rep by rep but as one notes box for the whole session, with this prompt and example
+  variants?: Array<{ name: string; timed?: string; targets?: SkillTapTarget[]; notes?: { label: string; prompt: string; placeholder: string; before: string[] } }>;
   // the targets whose hits can be tapped on each rep, in the order they stand (left to right)
   targets?: SkillTapTarget[];
   // drills set up on whatever targets you have (user, 2026-12-14: tap hits on Target Transitions and Wide Transitions): a "Targets"
@@ -78,6 +79,11 @@ export type SkillSessionConfig = {
   shotOrder?: boolean;
 };
 
+// a session logged as one notes box (the Measurement Drill's Return part): one entry carrying the note, no reps or rounds counted
+export const isNotesSession = (session: { drillId: string; reps?: SkillRep[] }) => {
+  const rep = session.reps?.length === 1 ? session.reps[0] : undefined;
+  return rep?.note !== undefined && Boolean(skillSessionConfigs[session.drillId]?.variants?.find((item) => item.name === rep.variant)?.notes);
+};
 // a drill whose reps are logged as notes (no Clean / Not clean, so no share of clean reps)
 export const isNoteDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.note);
 export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly);
@@ -634,10 +640,16 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // down) and its tip (people overcorrect the recoil) (user, 2026-12-06)
   // Only Measure taps its hits (user, 2026-12-22: "take tap hits out of the Return portion"): p. 215 ties "The distance between the two
   // shots is the information you are looking for" to Measure alone; Return only asks to return the muzzle and speed up, so its reps are
-  // counted, with the time between shots optional
+  // not
+  // read. Return is one notes box for the session (user, 2026-12-22: "provide a notes section that prompts the user to annotate any
+  // observations and times associated with the exercise"); `timed` stays only for Return sessions saved rep by rep before that
   'skill-measurement-drill': {
     shotOrder: true,
-    variants: [{ name: 'Measure', targets: [{ rounds: 2 }] }, { name: 'Return', timed: 'Time between shots (seconds, optional)' }],
+    variants: [{ name: 'Measure', targets: [{ rounds: 2 }] }, { name: 'Return', timed: 'Time between shots (seconds, optional)', notes: {
+      label: 'Observations and times', prompt: 'What changed as you sped up? Add your times between shots if you have them.',
+      placeholder: 'e.g. 1.5 s: shot 2 back on the first. 0.4 s: shot 2 low, too much force.',
+      before: ['As you shoot faster, the main problem is the urge to overcorrect or overcontrol the recoil.', 'Return the gun with as little force as it needs: the muzzle only rises a little.'],
+    } }],
     unexplained: ['This drill builds no technique: your only job is to learn how much energy it takes to return the pistol to the point of aim after a shot.', 'The muzzle should only rise a little. You do not need much muscle or effort to bring the pistol down out of recoil.'],
     faults: [
       {

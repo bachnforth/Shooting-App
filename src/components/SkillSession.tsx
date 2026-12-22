@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { allAReading, OwnLines, readTransitionHits } from '../data/transitionHits';
 import { parseShotTimes, readShotTimes, shotLines, shotTimesText, summarizeShots } from '../data/shotTimes';
 import { ShotTimesNote, timeAfterShots } from './ShotTimes';
-import { steelFor, hitFactorPoints, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
+import { steelFor, hitFactorPoints, isNotesSession, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
 import { averageRise, shotDistance } from '../data/muzzleRise';
 import { coachesGrip } from '../data/hitPatterns';
@@ -78,6 +78,7 @@ const keptSession = (drillId: string, part?: string) => {
 // the drill page's button: "Continue session (4 reps)" while a session is kept, copied from Train's "Range day in progress: tap to continue"
 export const sessionButtonLabel = (drillId: string, part?: string) => {
   const kept = keptSession(drillId, part);
+  if (kept && isNotesSession({ drillId, reps: kept.reps })) return 'Continue session';
   return kept ? `Continue session (${plural(kept.reps.length)})` : 'Start a session';
 };
 
@@ -169,18 +170,28 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
   const tapTargets = tapTargetsFor(config, variant);
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const choosePart = Boolean(config.variants && !lockedVariant);
+  // a part logged as one notes box (the Measurement Drill's Return); a session of it saved or started rep by rep before then still opens
+  // as reps
+  const logged = editSession?.reps ?? kept?.reps;
+  const notesPart = !logged || isNotesSession({ drillId: drill.id, reps: logged }) ? config.variants?.find((item) => item.name === variant)?.notes : undefined;
+  const [sessionNote, setSessionNote] = useState(notesPart ? logged?.[0]?.note ?? '' : '');
   // asked, never assumed (user, 2026-12-15: "ask the user how many targets he is going to use ... instead of just assuming the number"):
   // no choice until one is picked (or kept from the last session), and Start rep 1 waits for it
   const chooseTargets = Boolean(config.targetChoices && !config.variants);
   // the Rhythm Drill asks its rhythm on every rep, so it needs no Times choice
-  const hasSetup = Boolean(drill.distanceChoices || (tapTargets.length && !hitsOnly) || (timedLabel && !config.rhythm) || choosePart || chooseTargets || hitFactor);
-  const [stage, setStage] = useState<Stage>(editSession ? 'results' : kept || !hasSetup ? 'rep' : 'setup');
+  const hasSetup = Boolean(drill.distanceChoices || (tapTargets.length && !hitsOnly) || (timedLabel && !config.rhythm && !notesPart) || choosePart || chooseTargets || hitFactor);
+  const [stage, setStage] = useState<Stage>(editSession && !notesPart ? 'results' : editSession ? 'rep' : kept || !hasSetup ? 'rep' : 'setup');
   const [reps, setReps] = useState<SkillRep[]>(editSession?.reps ?? kept?.reps ?? []);
   // every rep is kept on the phone as it is logged (not while a saved session is edited)
   useEffect(() => {
-    if (editSession) return;
+    if (editSession || notesPart) return;
     keepSession(sessionKey, reps.length ? { day: today(), reps, variant, distance, tapMode, times, ...(hitFactor ? { powerFactor } : {}) } : undefined);
   }, [reps]);
+  // a notes box is kept as it is typed
+  useEffect(() => {
+    if (editSession || !notesPart) return;
+    keepSession(sessionKey, sessionNote.trim() ? { day: today(), reps: [{ variant, faults: [], note: sessionNote }], variant, distance, tapMode, times } : undefined);
+  }, [sessionNote]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [targetIndex, setTargetIndex] = useState(0);
   // the rep being edited from the Results page, and the rep just saved (its "Rep N saved" line with Undo)
@@ -354,6 +365,29 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
           {config.repsNote ? <Text style={styles.muted}>{config.repsNote}</Text> : null}
           <Text style={styles.muted}>These choices are kept for your next session.</Text>
         </Card>
+      </SheetPage>
+    );
+  }
+
+  if (notesPart) {
+    // one page for the whole session: what to watch for, copied from Sight Tracking's first rep, then the notes box
+    const saveNotes = () => {
+      const note = sessionNote.trim();
+      keepSession(sessionKey, undefined);
+      onSave({ drillId: drill.id, hits: 0, shots: 0, penalties: 0, firearm: '', notes: note, reps: [{ variant, faults: [], note }] });
+    };
+    return (
+      <SheetPage eyebrow={drill.name} title={editSession ? 'Edit result' : variant ?? 'Notes'} onClose={onClose} scrollRef={scrollRef} footer={footer(null, { label: 'Save session', onPress: saveNotes, disabled: !sessionNote.trim() })}>
+        <View style={styles.wrap}>
+          <Card style={styles.card}>
+            <Text style={styles.heading}>What to watch for</Text>
+            {notesPart.before.map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+          </Card>
+          <Card style={styles.card}>
+            <Text style={styles.muted}>{notesPart.prompt}</Text>
+            <Field label={notesPart.label} multiline onChangeText={setSessionNote} placeholder={notesPart.placeholder} value={sessionNote} />
+          </Card>
+        </View>
       </SheetPage>
     );
   }
@@ -595,9 +629,10 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
   if (!config) return null;
   const recent = sessions.filter((session) => session.reps?.length).sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-RECENT_SESSIONS);
   if (!recent.length) return null;
-  const reps = recent.flatMap((session) => session.reps!);
+  const reps = recent.filter((session) => !isNotesSession(session)).flatMap((session) => session.reps!);
   const timedName = config.variants?.find((item) => item.timed)?.name ?? (config.timed ? 'Run' : undefined);
-  const latestNotes = recent[recent.length - 1]!.reps!.flatMap((rep) => (rep.note ? [rep.note] : []));
+  const latest = config.note ? recent[recent.length - 1] : [...recent].reverse().find(isNotesSession);
+  const latestNotes = (latest?.reps ?? []).flatMap((rep) => (rep.note ? [rep.note] : []));
   const fastest = recent.map((session) => session.reps!.map((rep) => rep.seconds).filter((value): value is number => Boolean(value))).filter((list) => list.length).map((list) => Math.min(...list));
   const times = recent.map((session) => average(session.reps!.filter((rep) => rep.seconds).map((rep) => rep.seconds!))).filter((value): value is number => value !== undefined);
   // each session's tapped hits (no-shoot hits left out; not a Measurement Drill Return session's, saved when they were still tapped),
@@ -619,8 +654,8 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
   const factors = config.hitFactor ? recent.map((session) => sessionHitFactor(session.reps!)).filter((value): value is number => value !== undefined) : [];
   return (
     <Card style={styles.trendCard}>
-      <Text style={styles.title}>{allTaps.length ? 'Your hits' : config.note ? 'Your notes' : 'Your results'}</Text>
-      <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}: {plural(reps.length)}{allTaps.length ? `, ${allTaps.filter((tap) => zoneOf(tap) === 'a').length} of ${allTaps.length} hits A` : ''}{factors.length === 1 ? `, hit factor ${factors[0]!.toFixed(2)}` : ''}.</Text>
+      <Text style={styles.title}>{allTaps.length ? 'Your hits' : config.note || !reps.length ? 'Your notes' : 'Your results'}</Text>
+      <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}{reps.length ? `: ${plural(reps.length)}` : ''}{allTaps.length ? `, ${allTaps.filter((tap) => zoneOf(tap) === 'a').length} of ${allTaps.length} hits A` : ''}{factors.length === 1 ? `, hit factor ${factors[0]!.toFixed(2)}` : ''}.</Text>
       {factors.length > 1 ? <Text style={styles.line}>Hit factor, by session: {factors.map((value) => value.toFixed(2)).join(' → ')}</Text> : null}
       {aShares.length > 1 ? <Text style={styles.line}>A hits, by session: {aShares.map((share) => `${share}%`).join(' → ')}</Text> : null}
       {read?.readings.map((reading) => <Text key={reading.id} style={styles.line}>• {reading.title}: {reading.count} {reading.unit === 'targets' ? (reading.count === 1 ? 'target' : 'targets') : 'hits'}</Text>)}
@@ -642,7 +677,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
         </View>
       ) : null}
       {/* a drill logged as notes: the latest session's notes, to compare what each grip did (Sight Tracking, 2026-12-12) */}
-      {config.note && latestNotes.length ? (
+      {latestNotes.length ? (
         <View style={styles.coaching}>
           <Text style={styles.heading}>Latest notes</Text>
           {latestNotes.map((note, index) => <Text key={index} style={styles.line}>• {note}</Text>)}

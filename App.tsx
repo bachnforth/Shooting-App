@@ -24,7 +24,7 @@ import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/C
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { ShotTimesTrend } from './src/components/ShotTimes';
 import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
-import { isHitsOnlyDrill, isNoteDrill, readsOwnHits, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { isHitsOnlyDrill, isNoteDrill, isNotesSession, readsOwnHits, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
 import { clearScorecard, discardRun, hasUnsavedRun, UnsavedRunNote, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasCustomScorecard, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
@@ -339,8 +339,8 @@ export default function App() {
 // a result against the average of the last 5 earlier runs of the same entry: 'up' is better (a lower time, a higher score); none on
 // pass/fail or notes drills or a first run (app review I1)
 function trendArrow(sessions: TrainingSession[], session: TrainingSession, drill: Drill): 'up' | 'down' | undefined {
-  if (drill.scoring === 'Pass/Fail' || isNoteDrill(drill.id)) return undefined;
-  const earlier = sessions.filter((other) => other.drillId === session.drillId && other.completedAt < session.completedAt).slice(0, 5);
+  if (drill.scoring === 'Pass/Fail' || isNoteDrill(drill.id) || isNotesSession(session)) return undefined;
+  const earlier = sessions.filter((other) => other.drillId === session.drillId && !isNotesSession(other) && other.completedAt < session.completedAt).slice(0, 5);
   if (!earlier.length) return undefined;
   const avg = earlier.reduce((sum, other) => sum + sessionMetric(other, drill), 0) / earlier.length;
   const now = sessionMetric(session, drill);
@@ -835,7 +835,7 @@ function History({
   const roundsOf = (session: TrainingSession) => {
     const drill = drills.get(session.drillId);
     const config = skillSessionConfigs[session.drillId];
-    if (session.reps && config) return drill?.category === 'Dry Fire' ? 0 : skillSessionRounds(config, session.reps, drill?.rounds ?? 0);
+    if (session.reps && config) return drill?.category === 'Dry Fire' || isNotesSession(session) ? 0 : skillSessionRounds(config, session.reps, drill?.rounds ?? 0);
     return parTimeUnit(session.drillId) ? drill?.rounds ?? 0 : session.shots;
   };
   const liveRounds = sessions.reduce((sum, session) => sum + roundsOf(session), 0);
@@ -918,7 +918,7 @@ function History({
                   {isOpen ? (
                     <View style={styles.historyDetails}>
                       <View style={styles.resultDetails}>
-                        <Meta icon="radio-button-on-outline" text={countLine(session)} />
+                        {isNotesSession(session) ? null : <Meta icon="radio-button-on-outline" text={countLine(session)} />}
                         {session.zoneHits ? <Text style={styles.zoneSummary}>A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}</Text> : null}
                         {session.hitPattern?.length ? <Text style={styles.zoneSummary}>Pattern: {session.hitPattern.map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
                         {session.firearm ? <Meta icon="construct-outline" text={session.firearm} /> : null}
