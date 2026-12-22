@@ -234,6 +234,7 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
 - Every Scoring card reads FORMAT first (one bullet on how the run is scored, e.g. "Time: raw time"), then STANDARD (levels or the
 - Every entry page ends with "Your progress" (Skills drill pages too, holding Hit patterns and Common mistakes); "What to work on"
 - Skills list rows show no round count, not even "Variable rounds" (user, 2026-12-22: "you would continue the reps until you make some progress or figure some things out"); a dry-fire Skill still says "Dry fire". A repeated-rep Skill's loadout is "Magazine · Full" with "N rounds per rep." (`perRep`), never one rep's rounds as the whole loadout.
+- Range plans suggest Skills only when the rounds are enough for them (user, 2026-12-22): on little ammo suggest an assessment or a couple of drills or standards. Skills share the rounds left after fixed courses (`src/data/skillRounds.ts`).
 - History: results grouped by day under a "Day · N results · N rounds" heading, one line per result with the list's EntryTile, the
   result and a trend arrow against the last 5 runs of that entry (time: lower is better; no arrow on pass/fail or notes drills);
   details and Delete open on tap, never on every line (app review I1, user 2026-12-12: "Yes").

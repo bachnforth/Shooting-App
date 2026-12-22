@@ -12,6 +12,10 @@ import { rangeNeeds } from './rangeNeeds';
 
 const setRounds: Record<string, number> = { 'skill-confirmation': 30, 'skill-measurement-drill': 20, 'skill-sight-tracking': 10 };
 const LEAST_REPS = 6;
+// Under this many rounds the app suggests no live-fire Skills (user, 2026-12-22: "if I only have 50 rounds to train with ... It would make
+// more sense to just run an assessment COF or a couple drills/standards"). 100 is ours.
+export const SKILLS_FROM = 100;
+export const enoughForSkills = (limit?: number) => limit === undefined || limit >= SKILLS_FROM;
 
 const isSkill = (drill: Drill) => drill.collection === 'Skill Builder';
 const isPractice = (drill: Drill) => isSkill(drill) && drill.category !== 'Dry Fire' && setRounds[drill.id] === undefined;

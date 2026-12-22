@@ -10,7 +10,7 @@ import { coachRangeDay, resultsByItem } from '../coaching';
 import { dryFireSafety } from '../data/dryFire';
 import { Misfit, rangeMisfits, rangeNeeds } from '../data/rangeNeeds';
 import { ReadyPlan, readyPlans } from '../data/readyPlans';
-import { planRounds } from '../data/skillRounds';
+import { enoughForSkills, planRounds } from '../data/skillRounds';
 import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
 import { colors } from '../theme';
@@ -69,6 +69,15 @@ function fitToRounds(items: RangePlanItem[], drillMap: Map<string, Drill>, round
     }
   }
   return { items: next, cut: next.some((item, index) => item.iterations !== items[index]?.iterations) };
+}
+
+// A test plan on little ammo (user, 2026-12-22: "a couple drills/standards"): entries are left off the end until one run of each that
+// is left fits, then runs are cut the usual way.
+function trimToRounds(items: RangePlanItem[], drillMap: Map<string, Drill>, rounds: number | undefined) {
+  let kept = items;
+  while (kept.length && planRounds(kept.map((item) => ({ ...item, iterations: 1 })), drillMap, rounds).over) kept = kept.slice(0, -1);
+  const fitted = fitToRounds(kept, drillMap, rounds);
+  return { items: fitted.items, cut: fitted.cut || kept.length < items.length };
 }
 
 // Stage Skills plans pick classifiers that fit your range (user, 2026-12-15: "identify classifiers that will match the amount of targets
@@ -141,15 +150,27 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
   const [targets, setTargets] = useState<number | undefined>(lastSetup?.targets);
   const readySetup: RangeSetup = { ...(lastSetup ?? openRange), rounds, targets };
   // the focus's ready-made plans fitted to your rounds, the ones your range can shoot first
-  const suggestions = readyPlans.filter((ready) => ready.focus === focus && ready.kind === kind).map((ready) => {
+  const fitReady = (of: ReadyPlan['kind']) => readyPlans.filter((ready) => ready.focus === focus && ready.kind === of).map((ready) => {
     const stage = ready.focus === 'Stage Skills' ? fitClassifiers(ready.items, drills, drillMap, readySetup) : { items: ready.items, swapped: false };
-    const fitted = fitToRounds(stage.items, drillMap, rounds);
+    const fitted = (of === 'Test' ? trimToRounds : fitToRounds)(stage.items, drillMap, rounds);
     const plan: RangePlan = { id: ready.id, name: ready.name, items: fitted.items, updatedAt: '', setup: readySetup };
-    const fits = !planRounds(plan.items, drillMap, rounds).over
+    const enough = !planRounds(plan.items, drillMap, rounds).over;
+    const fits = enough
       && plan.items.every((item) => { const drill = drillMap.get(item.drillId); return !drill || !rangeMisfits(drill, readySetup).length; });
-    const note = [stage.swapped ? `Classifiers picked to fit your ${targets === undefined ? 'range' : `${targets} targets`}.` : '', fitted.cut ? `Runs cut to fit your ${rounds} rounds.` : ''].filter(Boolean).join(' ');
-    return { ready, plan, note, fits };
-  }).sort((a, b) => Number(b.fits) - Number(a.fits));
+    const note = [stage.swapped ? `Classifiers picked to fit your ${targets === undefined ? 'range' : `${targets} targets`}.` : '', fitted.cut ? `Cut to fit your ${rounds} rounds.` : ''].filter(Boolean).join(' ');
+    return { ready, plan, note, fits, enough };
+  }).filter(({ plan, enough }) => enough && (of === 'Test' ? plan.items.length > 1 : enoughForSkills(rounds))).sort((a, b) => Number(b.fits) - Number(a.fits));
+  // Skills are suggested only when your rounds are enough for them (user, 2026-12-22); if not, an assessment (the longest that fits your
+  // rounds and range) and the focus's test plans, which are drills, standards and classifiers
+  const chosen = fitReady(kind);
+  const instead = kind === 'Practice' && !chosen.length;
+  const suggestions = instead ? fitReady('Test') : chosen;
+  const assessment = instead || !enoughForSkills(rounds)
+    ? drills.filter((drill) => drill.collection === 'Assessment' && drill.rounds <= (rounds ?? Infinity) && !rangeMisfits(drill, readySetup).length).sort((a, b) => b.rounds - a.rounds)[0] : undefined;
+  if (assessment) {
+    const plan: RangePlan = { id: `ready-${assessment.id}`, name: `Assessment: ${assessment.name}`, items: [{ drillId: assessment.id, iterations: 1 }], updatedAt: '', setup: readySetup };
+    suggestions.unshift({ ready: { id: plan.id, name: plan.name, focus, kind: 'Test', items: plan.items }, plan, note: '', fits: true, enough: true });
+  }
   const finished = runs.filter((run) => run.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 
   if (activeRun) {
@@ -185,6 +206,8 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
         <NumberBox label="Paper targets" value={targets} onChange={setTargets} />
       </View>
       <Text style={styles.muted}>Leave a box empty for no limit.</Text>
+      {instead && suggestions.length ? <Text style={styles.muted}>Not enough rounds to practice these Skills. Test yourself instead:</Text> : null}
+      {!suggestions.length ? <Text style={styles.emptyText}>No ready-made plan fits your rounds.</Text> : null}
       {suggestions.map(({ ready, plan, note }) => (
         <PlanCard key={ready.id} plan={plan} drillMap={drillMap} setup={readySetup} note={note || undefined} onStart={() => onStart(plan)}
           links={[{ label: 'Copy and edit', onPress: () => setEditing({ ...plan, id: newId(), name: `${ready.name} (copy)`, updatedAt: new Date().toISOString(), setup: readySetup }) }]} />
@@ -342,7 +365,7 @@ function EntryPicker({ drills, chosen, setup, onAdd, onClose, onChangeRange }: {
   const misfits = new Map(matches.map((drill) => [drill.id, setup ? rangeMisfits(drill, setup) : []]));
   const fits = matches.filter((drill) => !misfits.get(drill.id)?.length);
   const hidden = matches.length - fits.length;
-  const isFocus = (drill: Drill) => Boolean(setup?.focus) && isSkill(drill) && drill.skillArea === setup?.focus;
+  const isFocus = (drill: Drill) => Boolean(setup?.focus) && enoughForSkills(setup?.rounds) && isSkill(drill) && drill.skillArea === setup?.focus;
   const visible = [...fits.filter(isFocus), ...fits.filter((drill) => !isFocus(drill))];
   return (
     <SheetPage eyebrow="Range plan" title="Add entries" onClose={onClose}>
@@ -407,7 +430,7 @@ function RangeSetupPage({ setup, drills, fresh, onClose, onDone }: { setup: Rang
         </Card>
         <Card style={styles.block}>
           <Dropdown label="Training focus" value={draft.focus ?? 'None'} options={['None', ...focuses]} onChange={(option) => set({ focus: option === 'None' ? undefined : option as SkillArea })} />
-          <Text style={styles.muted}>Its Skills are listed first.</Text>
+          {enoughForSkills(draft.rounds) ? <Text style={styles.muted}>Its Skills are listed first.</Text> : null}
         </Card>
         <Text style={styles.totalLine}>{fitCount} of {drills.length} entries fit your range.</Text>
         <PrimaryButton label={fresh ? 'Next: choose entries' : 'Done'} onPress={() => onDone(draft)} />
