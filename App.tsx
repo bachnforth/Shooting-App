@@ -671,7 +671,8 @@ function DrillRow({ drill, sessions, onOpen, showType = true }: { drill: Drill; 
             {drill.drillType && showType ? <Meta icon={drillIcon(drill)} text={drillTypeLabel(drill)!} /> : null}
             <Meta icon="document-outline" text={drill.targetFormat ?? 'Printable 8.5×11'} />
             <Meta icon="navigate-outline" text={distanceLabel(drill)} />
-            <Meta icon="disc-outline" text={roundsLabel(drill)} />
+            {/* no round count on a Skill: its reps go on until something is learned (user, 2026-12-22); a dry one still says so */}
+            {drill.collection === 'Skill Builder' && drill.category !== 'Dry Fire' ? null : <Meta icon="disc-outline" text={roundsLabel(drill)} />}
             {best ? <Meta icon="trophy-outline" text={`Best ${formatMetric(best, drill)}`} accent /> : null}
           </View>
         </View>
