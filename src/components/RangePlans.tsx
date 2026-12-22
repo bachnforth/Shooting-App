@@ -35,9 +35,9 @@ function countLabel(items: Array<{ drill?: Drill; count: number }>, joiner = ' �
   return [runs ? `${runs} ${runs === 1 ? 'run' : 'runs'}` : '', sessions ? `${sessions} ${sessions === 1 ? 'session' : 'sessions'}` : ''].filter(Boolean).join(joiner) || '0 runs';
 }
 
-// "18 rounds", "up to 96 rounds" (a practice Skill's share of your ammo), "at least 48 rounds" (when the plan is over it)
+// "18 rounds", "up to 96 rounds" (a practice Skill's share of your ammo), "about 48 rounds" (when the plan is over it)
 type PlanRounds = ReturnType<typeof planRounds>;
-const roundsText = (row: PlanRounds['each'][number], count: number) => (row?.rounds ? `${row.upTo ? 'up to ' : row.atLeast ? 'at least ' : ''}${row.rounds * count} rounds` : '');
+const roundsText = (row: PlanRounds['each'][number], count: number) => (row?.rounds ? `${row.upTo ? 'up to ' : row.atLeast ? 'about ' : ''}${row.rounds * count} rounds` : '');
 // " · 6 rounds a run", " · up to 96 rounds a session"
 const eachText = (row: PlanRounds['each'][number], drill: Drill | undefined) => {
   const text = roundsText(row, 1);
@@ -48,7 +48,7 @@ function totalLabel(items: RangePlanItem[], drillMap: Map<string, Drill>, limit?
   const plan = planRounds(items, drillMap, limit);
   const rounds = limit === undefined
     ? (plan.fixed ? `${plan.fixed} rounds${plan.liveSkills ? ' plus your Skills reps' : ''}` : '')
-    : plan.total ? `${plan.atLeast ? 'at least ' : plan.upTo ? 'up to ' : ''}${plan.total} rounds` : '';
+    : plan.total ? `${plan.atLeast ? 'about ' : plan.upTo ? 'up to ' : ''}${plan.total} rounds` : '';
   return `${countLabel(items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })))}${rounds ? ` · ${rounds}` : ''}`;
 }
 
@@ -279,7 +279,8 @@ function PlanCard({ plan, drillMap, setup, note, onStart, links }: { plan: Range
       })}
       {note ? <Text style={styles.muted}>{note}</Text> : null}
       {needs ? <Text style={styles.misfit}>Needs {needs}.</Text> : null}
-      {setup?.rounds !== undefined && shares.over && !misfits.flat().some((misfit) => misfit.kind === 'rounds') ? <Text style={styles.misfit}>More than your {setup.rounds} rounds.</Text> : null}
+      {setup?.rounds !== undefined && shares.fixedOver && !misfits.flat().some((misfit) => misfit.kind === 'rounds') ? <Text style={styles.misfit}>More than your {setup.rounds} rounds.</Text> : null}
+      {shares.over && !shares.fixedOver ? <Text style={styles.muted}>Skills practice is more useful with more rounds.</Text> : null}
       <PrimaryButton disabled={!plan.items.length} label="Start at the range" onPress={onStart} />
       <View style={styles.linkRow}>
         {links.map((link) => <Pressable key={link.label} onPress={link.onPress}><Text style={styles.link}>{link.label}</Text></Pressable>)}
@@ -347,7 +348,8 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
         })}
         <SecondaryButton label="Add entries" onPress={() => setPicking(true)} />
         {items.length ? <Text style={styles.totalLine}>Total: {totalLabel(items, drillMap, setup?.rounds)}</Text> : null}
-        {setup?.rounds !== undefined && shares.over ? <Text style={styles.overLine}>More than your {setup.rounds} rounds.</Text> : null}
+        {setup?.rounds !== undefined && shares.fixedOver ? <Text style={styles.overLine}>More than your {setup.rounds} rounds.</Text> : null}
+        {shares.over && !shares.fixedOver ? <Text style={styles.muted}>Skills practice is more useful with more rounds.</Text> : null}
         <PrimaryButton disabled={!items.length} label="Save plan" onPress={() => onSave({ ...plan, name: name.trim(), items, ...(setup ? { setup } : {}), updatedAt: new Date().toISOString() })} />
       </View>
       {picking ? <EntryPicker drills={drills} setup={setup} onClose={() => setPicking(false)} onAdd={add} onChangeRange={() => { setPicking(false); setAskRange(true); }} chosen={items.map((item) => item.drillId)} /> : null}

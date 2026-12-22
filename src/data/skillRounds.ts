@@ -5,7 +5,8 @@
 //   repetitions ...", at each of three levels; Measurement Drill, p. 216, "does not have any objective to build or correct technique";
 //   Sight Tracking, p. 131, "Test the cause and affect relationships related to your grip". Ours: 20 (5 pairs for each part) and 10.
 //   Every other live-fire Skill is practice: they share what is left, each session getting the same number of whole reps (ours).
-// Six reps (ours, 2026-12-15) is the least a practice session needs; under that, a plan is over your rounds. With no round limit a
+// Six reps (ours, 2026-12-15) is the least a practice session needs; under that the Skills are less useful, not impossible, so the app
+// only says so (user, 2026-12-22: "Technically a shooter could practice the skills with 50 rounds"; "Soften the warnings please"). With no round limit a
 // Skill shows no count.
 import type { Drill, RangePlanItem } from '../types';
 import { rangeNeeds } from './rangeNeeds';
@@ -35,11 +36,13 @@ export function planRounds(items: RangePlanItem[], drillMap: Map<string, Drill>,
   const fixed = total((drill) => (isSkill(drill) ? 0 : drill.rounds));
   const least = total((drill) => (isPractice(drill) ? repRounds(drill) * LEAST_REPS : known(drill)));
   const over = limit !== undefined && least > limit;
+  // the fixed courses alone need more than you have: a real shortage, not a matter of how useful the Skills are
+  const fixedOver = limit !== undefined && fixed > limit;
   const practice = total((drill) => (isPractice(drill) ? repRounds(drill) : 0));
   const reps = limit === undefined || over || !practice ? LEAST_REPS : Math.floor((limit - total(known)) / practice);
   const each = rows.map(({ drill }) => {
     if (!drill || (limit === undefined && isSkill(drill) && drill.category !== 'Dry Fire')) return undefined;
     return isPractice(drill) ? { rounds: repRounds(drill) * reps, upTo: !over, atLeast: over } : { rounds: known(drill), upTo: false, atLeast: false };
   });
-  return { each, fixed, least, over, upTo: practice > 0 && !over, atLeast: practice > 0 && over, total: total((drill) => (isPractice(drill) ? repRounds(drill) * reps : known(drill))), liveSkills: rows.some(({ drill }) => drill && isSkill(drill) && drill.category !== 'Dry Fire') };
+  return { each, fixed, least, over, fixedOver, upTo: practice > 0 && !over, atLeast: practice > 0 && over, total: total((drill) => (isPractice(drill) ? repRounds(drill) * reps : known(drill))), liveSkills: rows.some(({ drill }) => drill && isSkill(drill) && drill.category !== 'Dry Fire') };
 }
