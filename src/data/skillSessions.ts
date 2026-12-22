@@ -646,8 +646,8 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   'skill-measurement-drill': {
     shotOrder: true,
     variants: [{ name: 'Measure', targets: [{ rounds: 2 }] }, { name: 'Return', timed: 'Time between shots (seconds, optional)', notes: {
-      label: 'Observations and times', prompt: 'What changed as you sped up? Add your distance, and your times between shots if you have them.',
-      placeholder: 'e.g. 5 yards, 1.5 seconds: fist-sized group. 0.4 seconds: second shots went low.',
+      label: 'Observations and times', prompt: 'What changed as you sped up? Add your distance, and your splits (times between shots) if you have them.',
+      placeholder: 'e.g. 5 yards: fist-sized group, splits varied from 0.18 to 0.25 s. Fastest pairs went low.',
       before: ['As you shoot faster, the main problem is the urge to overcorrect or overcontrol the recoil.', 'Return the gun with as little force as it needs: the muzzle only rises a little.'],
     } }],
     unexplained: ['This drill builds no technique: your only job is to learn how much energy it takes to return the pistol to the point of aim after a shot.', 'The muzzle should only rise a little. You do not need much muscle or effort to bring the pistol down out of recoil.'],
