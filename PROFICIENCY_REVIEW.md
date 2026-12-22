@@ -85,6 +85,8 @@ They are ordered by how much they would add. Each one names the build it copies.
   - Your progress: the return distance as the time between shots comes down.
 - **Copies:** the Results stat row (as Group), and the Hit patterns table.
 - **Ours:** inches, and reading "below" as overcorrecting.
+- **Changed 2026-12-22 (user):** the Return part has no tap hits, so its distance and the overcorrecting reading are gone; only the
+  Measure muzzle rise is read. See the QC_TRACKER.md entry.
 
 ### 4. Confirmation Drill: time and accuracy per level side by side (no new input)
 - **Now:** Your progress lists reps and average time per level. The Results page gives one A-hit count and one average time.

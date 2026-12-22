@@ -632,9 +632,12 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   },
   // pp. 215-216: the book says the drill builds or corrects no technique; the mistakes are its instructions (do not push the gun back
   // down) and its tip (people overcorrect the recoil) (user, 2026-12-06)
+  // Only Measure taps its hits (user, 2026-12-22: "take tap hits out of the Return portion"): p. 215 ties "The distance between the two
+  // shots is the information you are looking for" to Measure alone; Return only asks to return the muzzle and speed up, so its reps are
+  // counted, with the time between shots optional
   'skill-measurement-drill': {
     shotOrder: true,
-    variants: [{ name: 'Measure', targets: [{ rounds: 2 }] }, { name: 'Return', timed: 'Time between shots (seconds, optional)', targets: [{ rounds: 2 }] }],
+    variants: [{ name: 'Measure', targets: [{ rounds: 2 }] }, { name: 'Return', timed: 'Time between shots (seconds, optional)' }],
     unexplained: ['This drill builds no technique: your only job is to learn how much energy it takes to return the pistol to the point of aim after a shot.', 'The muzzle should only rise a little. You do not need much muscle or effort to bring the pistol down out of recoil.'],
     faults: [
       {
