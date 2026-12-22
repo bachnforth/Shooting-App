@@ -77,6 +77,9 @@ export type SkillSessionConfig = {
   // each rep's hits are tapped in the order fired, shot 1 first (Measurement Drill: the distance from shot 1 to shot 2 is the reading,
   // src/data/muzzleRise.ts)
   shotOrder?: boolean;
+  // a drill whose parts are levels to compare (Confirmation Drill): the Results page and Your progress show them side by side, each
+  // level's reps, average time, A hits and group (proficiency proposal 4), under this column name
+  compareParts?: string;
 };
 
 // a session logged as one notes box (the Measurement Drill's Return part): one entry carrying the note, no reps or rounds counted
@@ -600,6 +603,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // the results compare the levels (SkillFaultTrend)
   'skill-confirmation': {
     repsNote: 'For example, 10 reps of each confirmation level.',
+    compareParts: 'Level',
     variants: [1, 2, 3].map((n) => ({ name: `Confirmation ${n}`, timed: 'Time (seconds, optional)', targets: [{ rounds: 1 }] })),
     before: ['Make sure you use the confirmation you intend to. You are collecting good data, not chasing a good hit.', 'If a shot did not use it, undo that rep and fire it again.'],
     unexplained: ['Higher levels take longer, but the hits are much cleaner.'],

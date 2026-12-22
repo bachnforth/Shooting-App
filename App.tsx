@@ -1321,7 +1321,7 @@ function DrillDetail({
           )}
           <SafetyNote compact />
         </ScrollView>
-        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} editSession={editSession?.drillId === drill.id ? editSession : undefined} onClose={() => setTraining(undefined)} onSave={(session) => { onSave(session); setSkillSaved(training); setTraining(undefined); }} /> : null}
+        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} sessions={history} editSession={editSession?.drillId === drill.id ? editSession : undefined} onClose={() => setTraining(undefined)} onSave={(session) => { onSave(session); setSkillSaved(training); setTraining(undefined); }} /> : null}
       </SafeAreaView>
     </Modal>
   );

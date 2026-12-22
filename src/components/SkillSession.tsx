@@ -113,6 +113,39 @@ function groupLine(config: SkillSessionConfig, rep: SkillRep, goal?: HitGoal) {
   return width === undefined ? '' : ` · Group ${inches(width)} in`;
 }
 
+// Levels side by side (proficiency proposal 4; pp. 125-127, "a good sample of data that gives you an idea of the time and accuracy
+// difference between different levels of confirmation"), the table copied from Hit patterns. Each level is its own session, so each row
+// is that level's latest one (ours; sessions pooled would only widen a group, as on Hit patterns); a level not shot yet shows dashes.
+type LevelSession = Pick<TrainingSession, 'reps' | 'tapHits'>;
+function LevelTable({ config, sessions }: { config: SkillSessionConfig; sessions: LevelSession[] }) {
+  const rows = config.variants!.map(({ name }) => {
+    const latest = [...sessions].reverse().find((session) => session.reps?.some((rep) => rep.variant === name));
+    const reps = (latest?.reps ?? []).filter((rep) => rep.variant === name);
+    const tapped = reps.flatMap((rep) => repTapsOf(config, rep).taps);
+    // hits tapped once at the end belong to the session, not a rep
+    const taps = tapped.length || latest?.reps?.length !== reps.length ? tapped : latest?.tapHits ?? [];
+    const time = average(reps.filter((rep) => rep.seconds).map((rep) => rep.seconds!));
+    const width = groupWidth(taps);
+    return { name, values: [
+      reps.length ? String(reps.length) : '–', time === undefined ? '–' : `${time.toFixed(2)} s`,
+      taps.length ? `${taps.filter((tap) => zoneOf(tap) === 'a').length} of ${taps.length}` : '–', width === undefined ? '–' : `${inches(width)} in`,
+    ] };
+  });
+  return (
+    <View>
+      <View style={styles.tableRow}>
+        {[config.compareParts!, 'Reps', 'Avg time', 'A hits', 'Group'].map((head, index) => <Text key={head} style={[styles.tableHead, styles.levelCell, index === 0 && styles.levelName, index === 1 && styles.levelReps]}>{head}</Text>)}
+      </View>
+      {rows.map((row) => (
+        <View key={row.name} style={[styles.tableRow, styles.tableLine]}>
+          <Text style={[styles.tableCell, styles.levelCell, styles.levelName]}>{row.name.replace(/^.* /, '')}</Text>
+          {row.values.map((value, index) => <Text key={index} style={[styles.tableCell, styles.levelCell, index === 0 && styles.levelReps]}>{value}</Text>)}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const average = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : undefined;
 
 // Guided rep logging (user, 2026-12-09: "the process of logging each rep is kind of clunky and burdensome. I want it to be guided and
@@ -142,15 +175,15 @@ type Draft = { time: string; shots: string; taps: Tap[][]; note: string; steel: 
 const emptyDraft: Draft = { time: '', shots: '', taps: [], note: '', steel: [] };
 
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
-export function SkillSessionModal({ drill, variant, editSession, onClose, onSave }: { drill: Drill; variant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
-  return <SkillSessionLog drill={drill} lockedVariant={variant} editSession={editSession} onClose={onClose} onSave={onSave} />;
+export function SkillSessionModal({ drill, variant, sessions, editSession, onClose, onSave }: { drill: Drill; variant?: string; sessions?: TrainingSession[]; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
+  return <SkillSessionLog drill={drill} lockedVariant={variant} sessions={sessions} editSession={editSession} onClose={onClose} onSave={onSave} />;
 }
 
 // Log a session of reps on a fundamentals drill: each rep's hits and time (optional); the Results page reads the hits and lists what to
 // watch for from the book (no Clean / Not clean and no mistake buttons since 2026-12-15). lockedVariant:
 // the part of the drill this session trains (from its Train button).
 // editSession (app review I5): a saved session opened again on its Results page, its reps, notes, photo and distance filled in
-export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, onSave }: { drill: Drill; lockedVariant?: string; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
+export function SkillSessionLog({ drill, lockedVariant, sessions = [], editSession, onClose, onSave }: { drill: Drill; lockedVariant?: string; sessions?: TrainingSession[]; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
   const config = skillSessionConfigs[drill.id]!;
   const sessionKey = keptKey(drill.id, lockedVariant);
   const [kept] = useState(() => (editSession ? undefined : keptSession(drill.id, lockedVariant)));
@@ -468,6 +501,13 @@ export function SkillSessionLog({ drill, lockedVariant, editSession, onClose, on
       <SheetPage eyebrow={eyebrow} title={editSession ? 'Edit result' : 'Results'} onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
         <View style={styles.wrap}>
           <SessionResultCard goal={goal} hits={hits} noTrend={Boolean(config.shotOrder)} stats={stats} />
+          {config.compareParts ? (
+            <Card style={styles.card}>
+              <Text style={styles.title}>By {config.compareParts.toLowerCase()}</Text>
+              <Text style={styles.muted}>This session, beside your latest at the other {config.compareParts.toLowerCase()}s.</Text>
+              <LevelTable config={config} sessions={[...sessions.filter((session) => session.id !== editSession?.id).sort((a, b) => a.completedAt.localeCompare(b.completedAt)), sessionOf()]} />
+            </Card>
+          ) : null}
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
               (Sight Tracking, user, 2026-12-12) */}
           {!mistakes.length && !hits ? null : (
@@ -657,7 +697,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
       <Text style={styles.title}>{allTaps.length ? 'Your hits' : config.note || !reps.length ? 'Your notes' : 'Your results'}</Text>
       <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}{reps.length ? `: ${plural(reps.length)}` : ''}{allTaps.length ? `, ${allTaps.filter((tap) => zoneOf(tap) === 'a').length} of ${allTaps.length} hits A` : ''}{factors.length === 1 ? `, hit factor ${factors[0]!.toFixed(2)}` : ''}.</Text>
       {factors.length > 1 ? <Text style={styles.line}>Hit factor, by session: {factors.map((value) => value.toFixed(2)).join(' → ')}</Text> : null}
-      {aShares.length > 1 ? <Text style={styles.line}>A hits, by session: {aShares.map((share) => `${share}%`).join(' → ')}</Text> : null}
+      {aShares.length > 1 && !config.compareParts ? <Text style={styles.line}>A hits, by session: {aShares.map((share) => `${share}%`).join(' → ')}</Text> : null}
       {read?.readings.map((reading) => <Text key={reading.id} style={styles.line}>• {reading.title}: {reading.count} {reading.unit === 'targets' ? (reading.count === 1 ? 'target' : 'targets') : 'hits'}</Text>)}
       {read && (first || (allA && read.total && read.aHits === read.total)) ? (
         <View style={styles.coaching}>
@@ -665,15 +705,11 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
           {(first ? first.lines : allA ?? []).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
         </View>
       ) : null}
-      {/* a drill with parts compares them: reps and average time for each (Confirmation Drill, user, 2026-12-13) */}
-      {config.variants && !config.faults.length ? (
+      {/* a drill with levels compares them side by side (Confirmation Drill, user, 2026-12-13; a table since proposal 4) */}
+      {config.compareParts ? (
         <View style={styles.coaching}>
-          {config.variants.map(({ name }) => {
-            const own = reps.filter((rep) => rep.variant === name);
-            if (!own.length) return null;
-            const time = average(own.filter((rep) => rep.seconds).map((rep) => rep.seconds!));
-            return <Text key={name} style={styles.line}>• {name}: {plural(own.length)}{time !== undefined ? `, ${time.toFixed(2)} s average` : ''}</Text>;
-          })}
+          <Text style={styles.heading}>Latest session at each {config.compareParts.toLowerCase()}</Text>
+          <LevelTable config={config} sessions={sessions.filter((session) => session.reps?.length).sort((a, b) => a.completedAt.localeCompare(b.completedAt))} />
         </View>
       ) : null}
       {/* a drill logged as notes: the latest session's notes, to compare what each grip did (Sight Tracking, 2026-12-12) */}
@@ -684,7 +720,7 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
         </View>
       ) : null}
       {rises.length ? <Text style={styles.line}>Muzzle rise, by session: {rises.map((value) => `${inches(value)} in`).join(' → ')}</Text> : null}
-      {timedName && times.length && !config.rhythm ? (
+      {timedName && times.length && !config.rhythm && !config.compareParts ? (
         <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text>
       ) : null}
       {/* the Rhythm Drill speeds up rep by rep: its fastest target split per session */}
@@ -726,6 +762,9 @@ const styles = StyleSheet.create({
   callCell: { flex: 1 },
   callNote: { color: colors.muted, fontSize: 12, fontWeight: '700', marginTop: 2 },
   rowChevron: { marginTop: 1, width: 16 },
+  levelCell: { flex: 1.3, textAlign: 'right' },
+  levelName: { flex: 0.9, textAlign: 'left' },
+  levelReps: { flex: 0.8 },
   pressed: { opacity: 0.6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
