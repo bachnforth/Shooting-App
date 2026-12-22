@@ -41,7 +41,7 @@ function countLabel(items: Array<{ drill?: Drill; count: number }>, joiner = ' Â
 const SESSION_REPS = 6;
 function sessionRounds(drill: Drill) {
   if (drill.category === 'Dry Fire') return 0;
-  const loadout = drill.loadout?.[0]?.magazines.reduce((sum, magazine) => sum + (typeof magazine.rounds === 'number' ? magazine.rounds : 0), 0) ?? 0;
+  const loadout = drill.loadout?.[0]?.perRep ?? drill.loadout?.[0]?.magazines.reduce((sum, magazine) => sum + (typeof magazine.rounds === 'number' ? magazine.rounds : 0), 0) ?? 0;
   const perRep = drill.rounds || loadout || Math.max(2, 2 * (rangeNeeds[drill.id]?.targets ?? 1));
   return perRep * SESSION_REPS;
 }

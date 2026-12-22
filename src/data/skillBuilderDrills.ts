@@ -17,9 +17,11 @@ String 2 - Entry:
 2. On the signal, move the gun to the other target.
 3. Get an appropriate sight picture and fire 1 round.`,
     distanceYards: 10, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    // a full magazine, one rep's rounds in the note: the reps are repeated, so one rep's count read as the whole loadout (user, 2026-12-22,
+    // on the Measurement Drill: the 2 rounds "seems like it would contradict #4 under the COF"; "Yes, apply it to all four")
     loadout: [
-      { magazines: [{ label: 'Magazine', rounds: 1 }] },
-      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: '1 round per rep.', perRep: 1 },
+      { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: '1 round per rep.', perRep: 1 },
     ],
   },
   {
@@ -55,7 +57,9 @@ String 2 - Entry:
     // "any desired distance" (p. 85): picked from the same choices, with the same hit goal for each, measured over the session's
     // reps (one shot each; user, 2026-12-08: "Did you include trigger control at speed for the distance drop downs and the group sizes?")
     distanceChoices: hitGoalDistances,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 1 }] }],
+    // a full magazine, one rep's rounds in the note: the reps are repeated, so one rep's count read as the whole loadout (user, 2026-12-22,
+    // on the Measurement Drill: the 2 rounds "seems like it would contradict #4 under the COF"; "Yes, apply it to all four")
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: '1 round per rep.', perRep: 1 }],
   },
   {
     // New from pp. 81-83 (2026-12-06); the move-back sentence as on the other distance-choice Skills (app review S2, user 2026-12-12)
@@ -149,10 +153,12 @@ String 3 - Confirmation 3:
 1. Start with a two-handed grip on the gun, aimed at the bottom of T3's stand.
 2. On the signal, fire 1 round at the very center of T3's A\u00A0zone once your dot is stopped and steady there (a dot, not a streak), or with iron sights, once the front sight is stopped in the rear notch.`,
     distanceYards: 5, rounds: 1, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    // a full magazine, one rep's rounds in the note: the reps are repeated, so one rep's count read as the whole loadout (user, 2026-12-22,
+    // on the Measurement Drill: the 2 rounds "seems like it would contradict #4 under the COF"; "Yes, apply it to all four")
     loadout: [
-      { magazines: [{ label: 'Magazine', rounds: 1 }] },
-      { magazines: [{ label: 'Magazine', rounds: 1 }] },
-      { magazines: [{ label: 'Magazine', rounds: 1 }] },
+      { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: '1 round per rep.', perRep: 1 },
+      { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: '1 round per rep.', perRep: 1 },
+      { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: '1 round per rep.', perRep: 1 },
     ],
   },
   {
@@ -265,9 +271,11 @@ String 2 - Return:
 3. Return the muzzle to the original point of aim and fire a second shot.
 4. Start slowly (1 or 2 seconds between shots) and build up until you are shooting as fast as you can pull the trigger.`,
     distanceYards: 5, rounds: 2, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
+    // a full magazine, one rep's rounds in the note: the reps are repeated, so one rep's count read as the whole loadout (user, 2026-12-22,
+    // on the Measurement Drill: the 2 rounds "seems like it would contradict #4 under the COF"; "Yes, apply it to all four")
     loadout: [
-      { magazines: [{ label: 'Magazine', rounds: 2 }] },
-      { magazines: [{ label: 'Magazine', rounds: 2 }] },
+      { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: '2 rounds per rep.', perRep: 2 },
+      { magazines: [{ label: 'Magazine', rounds: 'Full' }], note: '2 rounds per rep.', perRep: 2 },
     ],
   },
   {

@@ -84,6 +84,8 @@ export type Drill = {
   loadout?: Array<{
     title?: string;
     note?: string;
+    // a Skill shot as repeated reps from a full magazine: one rep's rounds (said in the note), for range plans' round estimates
+    perRep?: number;
     magazines: Array<{
       label: string;
       rounds: number | 'Full' | 'Empty';
