@@ -10,6 +10,7 @@ import { coachRangeDay, resultsByItem } from '../coaching';
 import { dryFireSafety } from '../data/dryFire';
 import { Misfit, rangeMisfits, rangeNeeds } from '../data/rangeNeeds';
 import { ReadyPlan, readyPlans } from '../data/readyPlans';
+import { planRounds } from '../data/skillRounds';
 import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
 import { colors } from '../theme';
@@ -34,35 +35,30 @@ function countLabel(items: Array<{ drill?: Drill; count: number }>, joiner = ' �
   return [runs ? `${runs} ${runs === 1 ? 'run' : 'runs'}` : '', sessions ? `${sessions} ${sessions === 1 ? 'session' : 'sessions'}` : ''].filter(Boolean).join(joiner) || '0 runs';
 }
 
-// About how many rounds a Skills session takes (user, 2026-12-15: "Skills round counts", so the Rounds of ammo box can fit plans of
-// Skills). The book gives no round count for a session, so this is ours: 6 reps (the app's "Six reps at a time" on Practical Accuracy),
-// each rep the Skill's own rounds, else its loadout's counted rounds, else 2 per target it needs (rangeNeeds; at least 2). A dry-fire
-// Skill (Spot to Spot Transitions: the gun is unloaded) takes none.
-const SESSION_REPS = 6;
-function sessionRounds(drill: Drill) {
-  if (drill.category === 'Dry Fire') return 0;
-  const loadout = drill.loadout?.[0]?.perRep ?? drill.loadout?.[0]?.magazines.reduce((sum, magazine) => sum + (typeof magazine.rounds === 'number' ? magazine.rounds : 0), 0) ?? 0;
-  const perRep = drill.rounds || loadout || Math.max(2, 2 * (rangeNeeds[drill.id]?.targets ?? 1));
-  return perRep * SESSION_REPS;
-}
-// one run's rounds, or about one Skills session's
-const entryRounds = (drill: Drill) => (isSkill(drill) ? sessionRounds(drill) : drill.rounds);
-// rounds for the whole plan, Skills sessions included (their count is an estimate, so totals say "about")
-const roundsOf = (items: RangePlanItem[], drillMap: Map<string, Drill>) =>
-  items.reduce((sum, item) => { const drill = drillMap.get(item.drillId); return sum + (drill ? entryRounds(drill) * item.iterations : 0); }, 0);
-// "4 runs · 1 session · about 76 rounds"
-function totalLabel(items: RangePlanItem[], drillMap: Map<string, Drill>) {
-  const rounds = roundsOf(items, drillMap);
-  return `${countLabel(items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })))}${rounds ? ` · about ${rounds} rounds` : ''}`;
+// "18 rounds", "up to 96 rounds" (a practice Skill's share of your ammo), "at least 48 rounds" (when the plan is over it)
+type PlanRounds = ReturnType<typeof planRounds>;
+const roundsText = (row: PlanRounds['each'][number], count: number) => (row?.rounds ? `${row.upTo ? 'up to ' : row.atLeast ? 'at least ' : ''}${row.rounds * count} rounds` : '');
+// " · 6 rounds a run", " · up to 96 rounds a session"
+const eachText = (row: PlanRounds['each'][number], drill: Drill | undefined) => {
+  const text = roundsText(row, 1);
+  return text ? ` · ${text} a ${unitOf(drill, 1)}` : '';
+};
+// "3 runs · 3 sessions · up to 144 rounds"; with no limit, "3 runs · 3 sessions · 18 rounds plus your Skills reps"
+function totalLabel(items: RangePlanItem[], drillMap: Map<string, Drill>, limit?: number) {
+  const plan = planRounds(items, drillMap, limit);
+  const rounds = limit === undefined
+    ? (plan.fixed ? `${plan.fixed} rounds${plan.liveSkills ? ' plus your Skills reps' : ''}` : '')
+    : plan.total ? `${plan.atLeast ? 'at least ' : plan.upTo ? 'up to ' : ''}${plan.total} rounds` : '';
+  return `${countLabel(items.map((item) => ({ drill: drillMap.get(item.drillId), count: item.iterations })))}${rounds ? ` · ${rounds}` : ''}`;
 }
 
 // Fit a plan to the rounds you have (user, 2026-12-15): take one run at a time off the entries shot more than once (the one with the most
 // runs; the later one on a tie, so the day's first entries keep theirs) until the plan's rounds fit; never below one run. Skills count
-// their estimated session rounds but are never cut (a session is already one), so a plan of Skills that is still over says so.
+// the least they need (src/data/skillRounds.ts) but are never cut (a session is already one), so a plan of Skills that is still over says so.
 function fitToRounds(items: RangePlanItem[], drillMap: Map<string, Drill>, rounds?: number) {
   const next = items.map((item) => ({ ...item }));
   if (rounds !== undefined) {
-    while (roundsOf(next, drillMap) > rounds) {
+    while (planRounds(next, drillMap, rounds).over) {
       let pick = -1;
       next.forEach((item, index) => {
         const drill = drillMap.get(item.drillId);
@@ -148,8 +144,8 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
   const suggestions = readyPlans.filter((ready) => ready.focus === focus && ready.kind === kind).map((ready) => {
     const stage = ready.focus === 'Stage Skills' ? fitClassifiers(ready.items, drills, drillMap, readySetup) : { items: ready.items, swapped: false };
     const fitted = fitToRounds(stage.items, drillMap, rounds);
-    const plan: RangePlan = { id: ready.id, name: ready.name, items: fitted.items, updatedAt: '' };
-    const fits = roundsOf(plan.items, drillMap) <= (rounds ?? Infinity)
+    const plan: RangePlan = { id: ready.id, name: ready.name, items: fitted.items, updatedAt: '', setup: readySetup };
+    const fits = !planRounds(plan.items, drillMap, rounds).over
       && plan.items.every((item) => { const drill = drillMap.get(item.drillId); return !drill || !rangeMisfits(drill, readySetup).length; });
     const note = [stage.swapped ? `Classifiers picked to fit your ${targets === undefined ? 'range' : `${targets} targets`}.` : '', fitted.cut ? `Runs cut to fit your ${rounds} rounds.` : ''].filter(Boolean).join(' ');
     return { ready, plan, note, fits };
@@ -247,16 +243,19 @@ function NumberBox({ label, value, onChange }: { label: string; value?: number; 
 function PlanCard({ plan, drillMap, setup, note, onStart, links }: { plan: RangePlan; drillMap: Map<string, Drill>; setup?: RangeSetup; note?: string; onStart: () => void; links: Array<{ label: string; onPress: () => void }> }) {
   const misfits = setup ? plan.items.map((item) => { const drill = drillMap.get(item.drillId); return drill ? rangeMisfits(drill, setup) : []; }) : [];
   const needs = misfitReasons(misfits, 'and'); // a plan needs all of them
+  const shares = planRounds(plan.items, drillMap, setup?.rounds);
   return (
     <Card style={styles.planCard}>
       <Text style={styles.planName}>{plan.name || 'Untitled plan'}</Text>
-      <Text style={styles.muted}>{plan.items.length} {plan.items.length === 1 ? 'entry' : 'entries'} · {totalLabel(plan.items, drillMap)}</Text>
-      {plan.items.map((item, index) => (
-        <Text key={`${item.drillId}-${index}`} style={styles.planLine}>{index + 1}. {drillMap.get(item.drillId)?.name ?? 'Removed entry'} × {item.iterations}</Text>
-      ))}
+      <Text style={styles.muted}>{plan.items.length} {plan.items.length === 1 ? 'entry' : 'entries'} · {totalLabel(plan.items, drillMap, setup?.rounds)}</Text>
+      {plan.items.map((item, index) => {
+        const drill = drillMap.get(item.drillId);
+        const share = roundsText(shares.each[index], item.iterations);
+        return <Text key={`${item.drillId}-${index}`} style={styles.planLine}>{index + 1}. {drill?.name ?? 'Removed entry'} × {item.iterations}{share ? <Text style={styles.muted}> · {share}</Text> : null}</Text>;
+      })}
       {note ? <Text style={styles.muted}>{note}</Text> : null}
       {needs ? <Text style={styles.misfit}>Needs {needs}.</Text> : null}
-      {setup?.rounds !== undefined && roundsOf(plan.items, drillMap) > setup.rounds && !misfits.flat().some((misfit) => misfit.kind === 'rounds') ? <Text style={styles.misfit}>More than your {setup.rounds} rounds.</Text> : null}
+      {setup?.rounds !== undefined && shares.over && !misfits.flat().some((misfit) => misfit.kind === 'rounds') ? <Text style={styles.misfit}>More than your {setup.rounds} rounds.</Text> : null}
       <PrimaryButton disabled={!plan.items.length} label="Start at the range" onPress={onStart} />
       <View style={styles.linkRow}>
         {links.map((link) => <Pressable key={link.label} onPress={link.onPress}><Text style={styles.link}>{link.label}</Text></Pressable>)}
@@ -273,6 +272,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
   const [setup, setSetup] = useState<RangeSetup | undefined>(plan.setup);
   const [askRange, setAskRange] = useState(!plan.items.length);
   const [picking, setPicking] = useState(false);
+  const shares = planRounds(items, drillMap, setup?.rounds);
   // a new entry goes after the last one of its part of the day or an earlier part; it can be moved anywhere after
   const add = (drill: Drill) => setItems((current) => {
     let at = 0;
@@ -302,7 +302,7 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
                 <Text style={styles.itemNumber}>{index + 1}</Text>
                 <View style={styles.flexOne}>
                   <Text style={styles.itemName}>{drill?.name ?? 'Removed entry'}</Text>
-                  {drill ? <Text style={styles.muted}>{sectionOf[drill.collection]}{entryRounds(drill) ? (isSkill(drill) ? ` · about ${entryRounds(drill)} rounds a session` : ` · ${drill.rounds} rounds a run`) : ''}</Text> : null}
+                  {drill ? <Text style={styles.muted}>{sectionOf[drill.collection]}{eachText(shares.each[index], drill)}</Text> : null}
                   {misfits.length ? <Text style={styles.misfit}>Needs {misfits.map((misfit) => misfit.text).join(', ')}</Text> : null}
                 </View>
                 <View style={styles.orderButtons}>
@@ -316,14 +316,14 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
                 <Pressable accessibilityLabel={`Fewer ${unitOf(drill, 2)}`} onPress={() => setIterations(index, item.iterations - 1)} style={styles.stepButton}><Ionicons color={colors.text} name="remove" size={18} /></Pressable>
                 <Text style={styles.stepValue}>{item.iterations}</Text>
                 <Pressable accessibilityLabel={`More ${unitOf(drill, 2)}`} onPress={() => setIterations(index, item.iterations + 1)} style={styles.stepButton}><Ionicons color={colors.text} name="add" size={18} /></Pressable>
-                {drill && entryRounds(drill) ? <Text style={styles.muted}>{isSkill(drill) ? 'about ' : ''}{entryRounds(drill) * item.iterations} rounds</Text> : null}
+                <Text style={styles.muted}>{roundsText(shares.each[index], item.iterations)}</Text>
               </View>
             </Card>
           );
         })}
         <SecondaryButton label="Add entries" onPress={() => setPicking(true)} />
-        {items.length ? <Text style={styles.totalLine}>Total: {totalLabel(items, drillMap)}</Text> : null}
-        {setup?.rounds !== undefined && roundsOf(items, drillMap) > setup.rounds ? <Text style={styles.overLine}>More than your {setup.rounds} rounds.</Text> : null}
+        {items.length ? <Text style={styles.totalLine}>Total: {totalLabel(items, drillMap, setup?.rounds)}</Text> : null}
+        {setup?.rounds !== undefined && shares.over ? <Text style={styles.overLine}>More than your {setup.rounds} rounds.</Text> : null}
         <PrimaryButton disabled={!items.length} label="Save plan" onPress={() => onSave({ ...plan, name: name.trim(), items, ...(setup ? { setup } : {}), updatedAt: new Date().toISOString() })} />
       </View>
       {picking ? <EntryPicker drills={drills} setup={setup} onClose={() => setPicking(false)} onAdd={add} onChangeRange={() => { setPicking(false); setAskRange(true); }} chosen={items.map((item) => item.drillId)} /> : null}
@@ -356,7 +356,7 @@ function EntryPicker({ drills, chosen, setup, onAdd, onClose, onChangeRange }: {
             <Pressable key={drill.id} onPress={() => onAdd(drill)} style={({ pressed }) => [styles.pickRow, pressed && styles.pressed]}>
               <View style={styles.flexOne}>
                 <Text style={styles.itemName}>{drill.stageNumber ? `${drill.stageNumber} · ` : ''}{drill.name}</Text>
-                <Text style={styles.muted}>{sectionOf[drill.collection]} · {drill.scoring}{drill.rounds ? ` · ${drill.rounds} rounds` : ''}{isFocus(drill) ? <Text style={styles.focusTag}> · Your focus</Text> : null}</Text>
+                <Text style={styles.muted}>{sectionOf[drill.collection]} · {drill.scoring}{drill.rounds && !isSkill(drill) ? ` · ${drill.rounds} rounds` : ''}{isFocus(drill) ? <Text style={styles.focusTag}> · Your focus</Text> : null}</Text>
               </View>
               {count ? <Text style={styles.addedTag}>Added{count > 1 ? ` ×${count}` : ''}</Text> : <Ionicons color={colors.accent} name="add-circle-outline" size={22} />}
             </Pressable>
@@ -419,6 +419,7 @@ function RangeSetupPage({ setup, drills, fresh, onClose, onDone }: { setup: Rang
 // At the range: the plan's entries in order with each one's runs logged; the next one is marked. Each entry opens its own page.
 function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { run: PlanRun; drills: Map<string, Drill>; sessions: TrainingSession[]; onOpenDrill: (drill: Drill) => void; onFinish: () => void; onBack: () => void }) {
   const rows = resultsByItem(run, sessions);
+  const shares = planRounds(run.items, drills, run.rounds);
   const nextIndex = rows.findIndex((row) => row.results.length < row.item.iterations);
   const done = rows.reduce((sum, row) => sum + row.results.length, 0);
   const total = rows.reduce((sum, row) => sum + row.item.iterations, 0);
@@ -443,7 +444,7 @@ function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { ru
               <Text style={[styles.itemNumber, complete && styles.doneNumber]}>{complete ? '✓' : index + 1}</Text>
               <View style={styles.flexOne}>
                 <Text style={styles.itemName}>{drill?.name ?? 'Removed entry'}</Text>
-                <Text style={styles.muted}>{capital(unitOf(drill, 1))} {Math.min(results.length + (complete ? 0 : 1), item.iterations)} of {item.iterations}{drill ? ` · ${sectionOf[drill.collection]}` : ''}</Text>
+                <Text style={styles.muted}>{capital(unitOf(drill, 1))} {Math.min(results.length + (complete ? 0 : 1), item.iterations)} of {item.iterations}{drill ? ` · ${sectionOf[drill.collection]}` : ''}{eachText(shares.each[index], drill)}</Text>
               </View>
               {isNext ? <Text style={styles.nextTag}>Next</Text> : null}
             </View>

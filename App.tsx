@@ -249,7 +249,7 @@ export default function App() {
 
   const updatePlans = (next: RangePlan[]) => { setPlans(next); savePlans(next); };
   const updateRuns = (next: PlanRun[]) => { setPlanRuns(next); savePlanRuns(next); };
-  const startRun = (plan: RangePlan) => updateRuns([...planRuns, { id: `run-${Date.now()}`, planId: plan.id, planName: plan.name, items: plan.items, startedAt: new Date().toISOString() }]);
+  const startRun = (plan: RangePlan) => updateRuns([...planRuns, { id: `run-${Date.now()}`, planId: plan.id, planName: plan.name, items: plan.items, startedAt: new Date().toISOString(), ...(plan.setup?.rounds !== undefined ? { rounds: plan.setup.rounds } : {}) }]);
   const finishRun = (run: PlanRun) => updateRuns(planRuns.map((item) => (item.id === run.id ? { ...item, finishedAt: new Date().toISOString() } : item)));
 
   // a Delete button on every History result (user, 2026-12-07: remove a test result); the confirm works on the web too

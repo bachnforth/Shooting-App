@@ -171,4 +171,6 @@ export type NewSession = Omit<TrainingSession, 'id' | 'completedAt'>;
 export type RangePlanItem = { drillId: string; iterations: number };
 export type RangePlan = { id: string; name: string; items: RangePlanItem[]; updatedAt: string; setup?: RangeSetup };
 // One range day: the plan as it was started (a copy, so later edits to the plan do not change it), when it started and finished.
-export type PlanRun = { id: string; planId: string; planName: string; items: RangePlanItem[]; startedAt: string; finishedAt?: string };
+export type PlanRun = { id: string; planId: string; planName: string; items: RangePlanItem[]; startedAt: string; finishedAt?: string;
+  // the rounds you brought, for each Skill's share at the range (src/data/skillRounds.ts)
+  rounds?: number };
