@@ -160,7 +160,8 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
     const note = [stage.swapped ? `Classifiers picked to fit your ${targets === undefined ? 'range' : `${targets} targets`}.` : '', fitted.cut ? `Cut to fit your ${rounds} rounds.` : ''].filter(Boolean).join(' ');
     return { ready, plan, note, fits, enough };
   }).filter(({ plan, enough }) => enough && (of === 'Test' ? plan.items.length > 1 : enoughForSkills(rounds))).sort((a, b) => Number(b.fits) - Number(a.fits));
-  // Skills are suggested only when your rounds are enough for them (user, 2026-12-22); if not, an assessment (the longest that fits your
+  // Skills are suggested only when your rounds make them useful (user, 2026-12-22; they can still be practiced on fewer, so the app never
+  // says you cannot); if not, an assessment (the longest that fits your
   // rounds and range) and the focus's test plans, which are drills, standards and classifiers
   const chosen = fitReady(kind);
   const instead = kind === 'Practice' && !chosen.length;
@@ -206,7 +207,7 @@ export function RangePlans({ drills, sessions, plans, runs, activeRun, onSavePla
         <NumberBox label="Paper targets" value={targets} onChange={setTargets} />
       </View>
       <Text style={styles.muted}>Leave a box empty for no limit.</Text>
-      {instead && suggestions.length ? <Text style={styles.muted}>Not enough rounds to practice these Skills. Test yourself instead:</Text> : null}
+      {instead && suggestions.length ? <Text style={styles.muted}>Skills practice is more useful with more rounds. Test yourself instead:</Text> : null}
       {!suggestions.length ? <Text style={styles.emptyText}>No ready-made plan fits your rounds.</Text> : null}
       {suggestions.map(({ ready, plan, note }) => (
         <PlanCard key={ready.id} plan={plan} drillMap={drillMap} setup={readySetup} note={note || undefined} onStart={() => onStart(plan)}
