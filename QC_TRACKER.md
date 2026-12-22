@@ -158,7 +158,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [~] Moving Targets
 - [~] Movement (Skills session, draft 2026-12-06)
 - [~] Mock Stage Training (Skills session, 2026-12-06)
-- [~] Measurement Drill (Skills session, 2026-12-06)
+- [x] Measurement Drill (Skills session, approved 2026-12-22)
 - [x] Trigger Control at Speed (Skills session, approved 2026-12-10)
 - [x] Practical Accuracy (Skills session, approved 2026-12-11)
 - [x] Doubles (Skills session, approved 2026-12-12)
@@ -1163,3 +1163,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
 - 2026-12-22: Measurement Drill's Return part is one notes box, not reps (user: "The return session is still kind of confusing. I think the best thing to do is to provide a notes section that prompts the user to annotate any observations and times associated with the exercise."). Start a session opens one page: What to watch for (the two overcorrecting lines, p. 216; card copied from Sight Tracking), then "Observations and times" with a prompt and an example (wording ours), then Save session (needs some text). One box for the whole session, not one per rep (our reading of the request). Notes are kept on the phone as typed ("Continue session"). History shows "Notes" and the text, and counts no rounds, since the number fired is not asked; Your progress shows the latest under "Latest notes". Notes sessions stay out of bests, trends, rep and A-hit counts. Return sessions saved rep by rep before still open as reps. Live v563.
 - 2026-12-22: Measurement Drill's Return notes example reworded: "e.g. 5 yards, 1.5 seconds: fist-sized group. 0.4 seconds: second shots went low." (was "shot 2 back on the first", which the user found unclear, then: "The likelihood of 2 rounds hitting the same spot is extremely low. Maybe something like a fist sized group at [distance]/[time], etc."). The prompt asks for the distance too. Times and wording ours; 5 yards is p. 215's distance. Live v564.
 - 2026-12-22: Same example again: "e.g. 5 yards: fist-sized group, splits varied from 0.18 to 0.25 s. Fastest pairs went low." (user: "1.5 seconds between shots at 5yds is very unrealistic. How about something like: splits varies from .18-.25s"). The prompt says "splits (times between shots)". The course of fire keeps p. 215's "1 or 2 seconds between shots" as the slow start. Live v565.
+- 2026-12-22: Measurement Drill approved, with proficiency proposal #3 (user: "Just remove the fastest pairs went low blurb. Then it's approved."; blurb removed, the Return example now ends at the splits). 121 approved (58 non-classifier items). Live v566.
