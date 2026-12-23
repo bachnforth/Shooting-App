@@ -32,9 +32,8 @@ and 4 ideas (I); plus 14 rules that contradict each other (Q) and 3 things to ch
 - **Names in History:** one result of every entry (141) loaded at once and each name measured.
 - **Side by side:** all entries of a kind next to each other, and all 109 drawings and target pictures the entries show.
 - **Saved results:** 21 kinds of result saved through the real pages, then read back in History, Personal bests, the lists and Your
-  progress. A run with misses on every scored drill, standard and assessment (46), its Results page compared with History: 45 saved
-  and compared; T.REX ARMS 50-Round Carbine was not (my own entry over-filled a string). Scoring worked out by hand is Part 3's job,
-  except for the entries in R1.
+  progress. A run with misses or over-par runs saved on every scored drill, standard and assessment (46), its Results page compared
+  with History: 43 agree, 3 do not (R1). Scoring worked out by hand is Part 3's job, except for the entries in R1.
 - **Scans:** every text for words, units, spelling and repeated facts; text sizes, colors, corner rounding, contrast, tap size,
   spacing; the rounds of every scorecard (90) against that string's magazines; every drawing for shape, sharpness, label size and
   lines through labels. All drawing scripts re-run in a scratch copy: the pictures in use come out unchanged.
@@ -49,10 +48,10 @@ screen reader) was not run.
 ## 2. Rule breaks and wrong results
 
 - [~] **R1. Three entries show a different result once they are saved.**
-  - Where: P1T Elite Performance Standards when 6 or 7 of its 8 runs pass; Xray Alpha CQB Assessment and Bill Drill Run Down with any miss. The Results page
-    is right; History, Personal bests, the lists and Your progress are wrong. P1T Elite with 6 of 8 runs passed: Results PASS,
-    History "Fail". Xray Alpha with one miss: Results 235 of 240, History 225. Bill Drill Run Down with two misses: 80 of 90,
-    History 60. The other 43 scored drills, standards and assessments agree.
+  - Where: P1T Elite Performance Standards when 6 or 7 of its 8 runs pass; Xray Alpha CQB Assessment and Bill Drill Run Down with
+    any miss. The Results page is right; History, Personal bests, the lists and Your progress are wrong. P1T Elite with 6 of 8 runs
+    passed: Results PASS, History "Fail". Xray Alpha with one miss: Results 235 of 240, History 225. Bill Drill Run Down with two
+    misses: 80 of 90, History 60. The other 43 scored drills, standards and assessments agree.
   - The Results pages follow the sources: Xray Alpha "Miss = 0 points" (CQB-Warm-Up.pdf), Bill Drill Run Down "miss = 0", P1T Elite
     "6 out of the 8 runs must be clean & you must have at least one passing run on each stage".
   - Cause: History takes 10 points off for every miss (`src/analytics.ts` `netPoints`), as USPSA does, and wants every run passed
