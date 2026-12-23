@@ -6,7 +6,7 @@
 > live copy v577). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Start here: the proficiency proposals"), then load the
 > chuting-depot-qc skill. Read `BOOK_NOTES.md` and `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals.
 > Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 577). Build the proficiency proposals one at a time
-> in the agreed order, starting with #8 (Special Challenges erratic results; #3, #4 and #2 are approved); then go back to the approvals queue.
+> in the agreed order (#3, #4, #2 and #8 are approved), starting with the Hit patterns item under them, then #6; then go back to the approvals queue.
 
 ## Start here: the proficiency proposals (user, 2026-12-17)
 
@@ -18,7 +18,8 @@ phone screenshots and ask "Is <name> approved as it is now?" before the next:
 1. **#3 Measurement Drill: built, changed and approved 2026-12-22** (v566): Measure reads the muzzle rise; Return is one notes box.
 2. **#4 Confirmation Drill level table: built and approved 2026-12-23** (v567; Hit patterns by level v568).
 3. **#2 Start tiles: Loaded and Empty table built and approved 2026-12-23** (v569; First shot and splits drop-down across the app v574).
-4. **#8 Special Challenges hit reading** built 2026-12-23 (v577), waiting for approval: scattered hits (p. 225) and, at the user's request, shots dragged on and off the targets, with a Target order drop-down; the four transition Skills got the same drag test (QC_TRACKER.md, 2026-12-23, last two entries). A wider item follows it: directions named from too few hits (the 2026-12-23 correction entry).
+4. **#8 Special Challenges hit reading** built and approved 2026-12-23 (v577): scattered hits (p. 225) and, at the user's request, shots dragged on and off the targets, with a Target order drop-down; the four transition Skills got the same drag test.
+   - **Next, before #6: Hit patterns names directions from too few hits** (told to the user 2026-12-23; numbers in QC_TRACKER.md, the 2026-12-23 correction entry). It changes approved pages, so it needs the user's yes first.
 5. **#6 Classifiers: cold runs** (first run of a day; ours) as a row in the chart's table.
 6. **#5 Pass/fail standards: "By string"** passes in the last five, and range-day coaching naming the string.
 7. **#9 Mock Stage Training: optional note per run** (copies Sight Tracking's note; NOT mistake buttons).

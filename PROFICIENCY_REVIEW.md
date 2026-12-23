@@ -123,7 +123,7 @@ They are ordered by how much they would add. Each one names the build it copies.
   name a hit reading, add it in the drill's own words. The fixed setup tells the app which way you moved.
 - **Copies:** Unmounted Movement (fixed setup, hit factor), and the transition readings' own-words rule (part 1, item 2).
 
-### 8. Special Challenges tiles: the "erratic results" reading
+### 8. Special Challenges tiles: the "erratic results" reading — BUILT, APPROVED 2026-12-23 (with shots dragged on and off the targets, at the user's request)
 - **Book:** p. 225: "If you are getting erratic results, make sure you are not doing predictive shooting."
 - **Proposal:** the line is already in Watch for, under "Shot predictively". When a tile's hits scatter with no pattern, show it as
   the reading of your hits instead, and take it out of Watch for, as the transition Skills now do.
