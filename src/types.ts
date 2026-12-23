@@ -132,6 +132,8 @@ export type TrainingSession = {
   scoringMode?: 'String by string' | 'End of course';
   division?: string;
   powerFactor?: 'Major' | 'Minor';
+  // the order a Skill's targets were shot in, where a dragged shot is read from it (src/data/transitionHits.ts)
+  targetOrder?: 'Left to right' | 'Right to left';
   photoUri?: string;
   // a Skills session: each rep's type, the mistakes seen (none = clean) and an optional time (src/data/skillSessions.ts)
   reps?: SkillRep[];

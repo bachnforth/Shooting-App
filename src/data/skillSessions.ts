@@ -3,9 +3,9 @@
 // potential mistakes or things to pay attention to as described directly from the book") each rep logs its hits and time only; the
 // mistakes below are the book's list of what to watch for, with its fix for each, shown on the Results page. The mistakes and coaching are
 // written in our own words from Practical Shooting Training (Stoeger & Park); page photos in assets/resources/Practical Shooting Training/.
-import type { SkillRep } from '../types';
-import type { HitReadingId } from './transitionHits';
-import { countTapZones, zoneWithNoShoot } from './uspsaTarget';
+import type { SkillRep, TrainingSession } from '../types';
+import type { Beside, HitReadingId, TargetHits } from './transitionHits';
+import { countTapZones, Tap, zoneWithNoShoot } from './uspsaTarget';
 
 export type SkillFault = {
   id: string;
@@ -23,7 +23,8 @@ export type SkillFault = {
 
 // A target whose hits can be tapped on each rep (user, 2026-12-05): its name when the drill has several, the rounds fired at it in one
 // rep, and whether a no-shoot hangs over it (Distance Changeup's far target).
-export type SkillTapTarget = { name?: string; rounds: number; noShoot?: boolean };
+// beside: the sides of it another target stands on, shot in the same position, where the setup is fixed (a shot can be dragged that way)
+export type SkillTapTarget = { name?: string; rounds: number; noShoot?: boolean; beside?: Beside };
 
 export type SkillSessionConfig = {
   // rep types the drill alternates between; `timed` asks for an optional time with that label; `targets` as below, for that rep type
@@ -101,6 +102,18 @@ export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[
 // the reading, so it has no Hit patterns card and its Results picture no trend ovals (user, 2026-12-18: "Drop the card", on the
 // Measurement Drill's High / Low trend, which only showed the muzzle rise the drill makes on purpose)
 export const readsOwnHits = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly || skillSessionConfigs[drillId]?.shotOrder);
+// a tile that reads its hits for dragged shots and scatter (Special Challenges): Hit patterns' ovals and Trend row come from that reading,
+// so the page never names a direction beside it
+export const readsTogether = (config?: SkillSessionConfig) => Boolean(config?.hitReadings && !config.hitsOnly);
+// a session's hits, target by target, with what a dragged shot is read from: the sides it can be dragged to (either one on the transition
+// Skills, where the targets stand as the shooter set them up) and the order the targets were shot in
+export function targetHitsOf(config: SkillSessionConfig, session: Pick<TrainingSession, 'reps' | 'targetOrder'>): TargetHits[] {
+  const reps = session.reps ?? [];
+  const places = tapTargetsFor(config, reps[0]?.variant);
+  const byTarget = new Map<string, Tap[]>();
+  reps.forEach((rep) => (rep.hits ?? []).forEach((hit) => byTarget.set(hit.target ?? '', [...(byTarget.get(hit.target ?? '') ?? []), ...hit.taps])));
+  return [...byTarget].map(([name, taps]) => (config.hitsOnly ? { name, taps, beside: 'both' } : { name, taps, beside: places.find((target) => target.name === name)?.beside, order: session.targetOrder, once: reps.length }));
+}
 export const isHitFactorSkill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitFactor);
 
 // a hit-factor rep's points (USPSA scoring, the hit-factor drills' values): paper A 5, C 3 (4 major), D 1 (2 major), each miss and
@@ -176,8 +189,10 @@ const specialChallenge: SkillSessionConfig = {
   hitFactor: true,
   // p. 225, "If you are getting erratic results, make sure you are not doing predictive shooting": hits scattered with no pattern read as
   // Shot predictively and Under-confirmed, neither listed when the hits do not show it (user, 2026-12-23: with all As "it doesn't seem likely that the shooter was using an inappropriate
-  // confirmation level, but the app lists "shot predictively" under what to work on"); the transition readings do not fit these tiles
-  hitReadings: { 'under-confirmed': ['predictive', 'under-confirmed'], dragged: null, overswing: null, vertical: null },
+  // confirmation level, but the app lists "shot predictively" under what to work on"). Dragged shots read as on the transition Skills, in their
+  // general lines (pp. 98, 160, 161): these pages do not name them, but each rep has transitions (user, 2026-12-23: "I was trying to
+  // simulate a shooter that was dragging shots on and off the targets during his transitions")
+  hitReadings: { 'under-confirmed': ['predictive', 'under-confirmed'] },
   // p. 226, the second cue: a question, never a mistake's name
   allA: ['Constantly evaluate the aiming scheme you are using for each target. Are you over/under confirming for the given target? Look for opportunities to increase your speed or optimize your points scored.'],
   timed: 'Time (seconds)',
@@ -207,7 +222,7 @@ const specialChallenge: SkillSessionConfig = {
 };
 const startTiles = ['skill-special-table-loaded', 'skill-special-table-empty', 'skill-special-seated', 'skill-special-box'];
 const tableStarts = [{ id: 'skill-special-table-loaded', name: 'Loaded' }, { id: 'skill-special-table-empty', name: 'Empty' }];
-const threeTargets: SkillTapTarget[] = ['Left', 'Middle', 'Right'].map((side) => ({ name: `${side} target`, rounds: 2 }));
+const threeTargets: SkillTapTarget[] = (['right', 'both', 'left'] as const).map((beside, index) => ({ name: `${['Left', 'Middle', 'Right'][index]} target`, rounds: 2, beside }));
 
 // Unmounted Movement's paper targets, as drawn (k_movement.py unmounted)
 const unmountedPaper: SkillTapTarget[] = [1, 2].flatMap((position) => ['left', 'right'].map((side) => ({ name: `Position ${position}, ${side} target`, rounds: 2 })));
@@ -408,9 +423,9 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     ['skill-special-table-empty', threeTargets, tableStarts],
     ['skill-special-seated', threeTargets],
     ['skill-special-box', threeTargets],
-    ['skill-special-barrel-lean', [{ name: 'Position 1 target', rounds: 2 }, { name: 'Position 2, left target', rounds: 2 }, { name: 'Position 2, right target', rounds: 2 }]],
-    ['skill-special-low-port', [{ name: 'Left target', rounds: 2 }, { name: 'Right target', rounds: 2 }]],
-    ['skill-special-in-out', [{ name: 'Position 1 target', rounds: 4 }, { name: 'Position 2, left target', rounds: 2 }, { name: 'Position 2, right target', rounds: 2 }]],
+    ['skill-special-barrel-lean', [{ name: 'Position 1 target', rounds: 2 }, { name: 'Position 2, left target', rounds: 2, beside: 'right' }, { name: 'Position 2, right target', rounds: 2, beside: 'left' }]],
+    ['skill-special-low-port', [{ name: 'Left target', rounds: 2, beside: 'right' }, { name: 'Right target', rounds: 2, beside: 'left' }]],
+    ['skill-special-in-out', [{ name: 'Position 1 target', rounds: 4 }, { name: 'Position 2, left target', rounds: 2, beside: 'right' }, { name: 'Position 2, right target', rounds: 2, beside: 'left' }]],
   ] as Array<[string, SkillTapTarget[], SkillSessionConfig['compareStarts']?]>).map(([id, targets, compareStarts]) => [id, { ...specialChallenge, targets, ...(compareStarts ? { compareStarts } : {}), ...(startTiles.includes(id) ? { firstShot: true } : {}) }])),
 
   'skill-unmounted-movement': {

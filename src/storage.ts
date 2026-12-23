@@ -15,7 +15,7 @@ const SKILL_DRAFT_KEY = '@shooting-progress/skill-drafts-v1';
 // powerFactor is remembered per division (e.g. Limited major, Carry Optics minor).
 export type ClassifierHhfStore = { division?: string; hhf: Record<string, string>; powerFactor?: Record<string, 'Major' | 'Minor'>; skillPowerFactor?: 'Major' | 'Minor'; shootingHand?: 'Right' | 'Left';
   // each Skills drill's last session set-up (Distance, Tap hits, Times), offered again on the next session (user, 2026-12-09)
-  skillSetup?: Record<string, { distance?: string; tapHits?: string; times?: string; part?: string }>;
+  skillSetup?: Record<string, { distance?: string; tapHits?: string; times?: string; part?: string; targetOrder?: 'Left to right' | 'Right to left' }>;
   // each entry's last saved run set-up (Distance, Standard, Holster, Reloads, Tier, How do you want to score?), offered again on the next
   // run, as the Skills keep theirs (app review I3)
   entrySetup?: Record<string, Record<string, string | number>>;

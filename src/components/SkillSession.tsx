@@ -2,10 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { allAReading, OwnLines, readTransitionHits } from '../data/transitionHits';
+import { allAReading, leadingLines, OwnLines, readingCount, readTransitionHits, TARGET_ORDERS, TargetOrder } from '../data/transitionHits';
 import { readShotTimes, shotLines, startText, startTimes, summarizeShots } from '../data/shotTimes';
 import { StartTimesDrop } from './ShotTimes';
-import { steelFor, hitFactorPoints, isNotesSession, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
+import { steelFor, hitFactorPoints, isNotesSession, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor, targetHitsOf, readsTogether } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
 import { averageRise, shotDistance } from '../data/muzzleRise';
 import { coachesGrip } from '../data/hitPatterns';
@@ -61,7 +61,7 @@ const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
 // A session in progress is kept on the phone rep by rep (first-time user review item 2, user 2026-12-13: "Yes, go ahead and build item
 // 2 as you planned it"), by drill and part, so a reload, a locked phone or the X does not lose its reps; it opens again on the next rep,
 // and is dropped once saved, on Start over, or the next day. Read back when the app starts (hydrateSkillDrafts).
-type KeptSession = { day: string; reps: SkillRep[]; variant?: string; distance?: string; tapMode: string; times: string; powerFactor?: PowerFactor };
+type KeptSession = { day: string; reps: SkillRep[]; variant?: string; distance?: string; tapMode: string; times: string; powerFactor?: PowerFactor; targetOrder?: TargetOrder };
 type PowerFactor = 'Major' | 'Minor';
 let keptSessions: Record<string, KeptSession> = {};
 const keptKey = (drillId: string, part?: string) => `${drillId}|${part ?? ''}`;
@@ -235,7 +235,10 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   // its power factor, remembered with the hit-factor drills' (FiftyRoundWorksheet's skillPowerFactor)
   const [powerFactor, setPowerFactor] = useState<PowerFactor>(kept?.powerFactor ?? editSession?.powerFactor ?? 'Minor');
   const [times, setTimes] = useState(kept?.times ?? 'Off');
+  // the order the targets are shot in: asked, never assumed, as the Targets drop-down (a dragged shot is read from it)
+  const [targetOrder, setTargetOrder] = useState<TargetOrder | undefined>(kept?.targetOrder ?? editSession?.targetOrder);
   const tapTargets = tapTargetsFor(config, variant);
+  const asksOrder = tapTargets.some((target) => target.beside);
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const choosePart = Boolean(config.variants && !lockedVariant);
   // a part logged as one notes box (the Measurement Drill's Return); a session of it saved or started rep by rep before then still opens
@@ -253,7 +256,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   // every rep is kept on the phone as it is logged (not while a saved session is edited)
   useEffect(() => {
     if (editSession || notesPart) return;
-    keepSession(sessionKey, reps.length ? { day: today(), reps, variant, distance, tapMode, times, ...(hitFactor ? { powerFactor } : {}) } : undefined);
+    keepSession(sessionKey, reps.length ? { day: today(), reps, variant, distance, tapMode, times, ...(hitFactor ? { powerFactor } : {}), ...(targetOrder ? { targetOrder } : {}) } : undefined);
   }, [reps]);
   // a notes box is kept as it is typed
   useEffect(() => {
@@ -279,6 +282,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
       if (kept.distance && drill.distanceChoices?.includes(kept.distance)) setDistance(kept.distance);
       if (kept.tapHits && TAP_MODES.includes(kept.tapHits)) setTapMode(kept.tapHits);
       if (kept.times && TIMES.includes(kept.times)) setTimes(kept.times);
+      if (kept.targetOrder) setTargetOrder(kept.targetOrder);
       if (kept.part && !lockedVariant && config.variants?.some((item) => item.name === kept.part)) setVariant(kept.part);
       if (kept.part && config.targetChoices?.some((item) => item.name === kept.part)) setVariant(kept.part);
     });
@@ -307,7 +311,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
 
   const start = () => {
-    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, ...(hitFactor ? { skillPowerFactor: powerFactor } : {}), skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times, part: choosePart || chooseTargets ? variant : undefined } } }));
+    loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, ...(hitFactor ? { skillPowerFactor: powerFactor } : {}), skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times, part: choosePart || chooseTargets ? variant : undefined, targetOrder } } }));
     setStage('rep');
   };
   const repOf = (from: Draft): SkillRep => {
@@ -388,6 +392,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     return {
       drillId: drill.id, hits: tapHits.length ? tapHits.filter((tap) => zoneOf(tap) === 'a').length : reps.length, shots: tapHits.length || reps.length, penalties: 0, firearm: '', notes, ...(drill.distanceChoices && distance ? { distance } : {}),
       timeSeconds: average(secondsList), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
+      ...(targetOrder ? { targetOrder } : {}),
       // scored by hit factor: the reps' points and times added up, so History and Your progress show points over time, as the
       // hit-factor drills' scorecard does for its strings
       ...(hitFactor ? { powerFactor, points: reps.reduce((sum, rep) => sum + (rep.points ?? 0), 0), timeSeconds: secondsList.reduce((sum, value) => sum + value, 0) } : {}),
@@ -411,12 +416,13 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
 
   if (stage === 'setup') {
     return (
-      <SheetPage eyebrow={drill.name} title="New session" onClose={onClose} scrollRef={scrollRef} footer={footer(null, { label: 'Start rep 1', onPress: start, disabled: chooseTargets && !variant })}>
+      <SheetPage eyebrow={drill.name} title="New session" onClose={onClose} scrollRef={scrollRef} footer={footer(null, { label: 'Start rep 1', onPress: start, disabled: (chooseTargets && !variant) || (asksOrder && !targetOrder) })}>
         <Card style={styles.card}>
           {choosePart ? <Dropdown label="Part" value={variant ?? config.variants![0]!.name} options={config.variants!.map((item) => item.name)} onChange={setVariant} /> : null}
           {chooseTargets ? <Dropdown label={config.targetChoiceLabel ?? 'Targets'} value={variant ?? 'Choose'} options={config.targetChoices!.map((item) => item.name)} onChange={setVariant} /> : null}
           {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
           {goal || timeGoal ? <Text style={styles.muted}>Goal at {distance}: {[goal?.words, timeGoal].filter(Boolean).join(', with ')}.</Text> : null}
+          {asksOrder ? <Dropdown label="Target order" value={targetOrder ?? 'Choose'} options={TARGET_ORDERS} onChange={(option) => setTargetOrder(option as TargetOrder)} /> : null}
           {hitFactor ? (
             <>
               <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => setPowerFactor(option as PowerFactor)} />
@@ -490,11 +496,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     // drill's own words where its pages give them
     const own = ownReadings(config);
     const allA = config.allA ?? (own['all-a'] === undefined ? allAReading : own['all-a']);
-    const transition = readsHits(config) ? readTransitionHits((() => {
-      const byTarget = new Map<string, Tap[]>();
-      reps.forEach((rep) => (rep.hits ?? []).forEach((hit) => byTarget.set(hit.target ?? '', [...(byTarget.get(hit.target ?? '') ?? []), ...hit.taps])));
-      return [...byTarget.values()];
-    })(), own) : undefined;
+    const transition = readsHits(config) ? readTransitionHits([targetHitsOf(config, { reps, targetOrder })], own, readsTogether(config)) : undefined;
     const rise = config.shotOrder ? averageRise(reps) : undefined;
     const firstShot = config.firstShot ? average(reps.flatMap((rep) => (rep.shotTimes?.length ? [rep.shotTimes[0]!] : []))) : undefined;
     const stats: ResultStat[] = [
@@ -521,7 +523,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
         ...shotReadings.map((reading) => ({ title: reading.title, note: reading.note, lines: reading.lines })),
       ] : []),
       ...(transition ? [
-        ...transition.readings.map((reading, index) => ({ heading: index ? undefined : 'Your hits', title: reading.title, note: reading.unit === 'targets' ? `${reading.count} ${reading.count === 1 ? 'target' : 'targets'}` : `${reading.count} of ${transition.total} hits`, lines: reading.lines })),
+        ...transition.readings.map((reading, index) => ({ heading: index ? undefined : 'Your hits', title: reading.title, note: reading.unit === 'hits' && !reading.note ? `${reading.count} of ${transition.total} hits` : readingCount(reading), lines: reading.lines })),
         ...(allA && transition.total && transition.aHits === transition.total ? [{ heading: 'Your hits', title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: allA }] : []),
       ] : []),
       // the book's rows under one heading
@@ -537,7 +539,8 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     return (
       <SheetPage eyebrow={eyebrow} title={editSession ? 'Edit result' : 'Results'} onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage(tapMode === AT_END && tapTargets.length ? 'taps' : 'rep') }, { label: `Save session (${plural(reps.length)})`, onPress: save })}>
         <View style={styles.wrap}>
-          <SessionResultCard goal={goal} hits={hits} noTrend={Boolean(config.shotOrder)} stats={stats} />
+          {/* dragged shots named below: ovals round those hits only, so the picture and the list name the same hits (Special Challenges draw no others) */}
+          <SessionResultCard goal={goal} hits={hits} noTrend={Boolean(config.shotOrder || transition?.ovals.length) || readsTogether(config)} ovals={transition?.ovals} stats={stats} />
           {config.compareParts ? (
             <Card style={styles.card}>
               <Text style={styles.title}>By {config.compareParts.toLowerCase()}</Text>
@@ -719,14 +722,9 @@ export function SkillFaultTrend({ drill, sessions, allSessions }: { drill: Drill
   const sessionTaps = recent.map((session) => (config.shotOrder && !tapTargetsFor(config, session.reps![0]!.variant).length ? [] : session.tapHits ?? session.reps!.flatMap((rep) => repTapsOf(config, rep).taps))).filter((taps) => taps.length);
   const aShares = sessionTaps.map((taps) => Math.round((100 * taps.filter((tap) => zoneOf(tap) === 'a').length) / taps.length));
   const allTaps = sessionTaps.flat();
-  const byTarget = new Map<string, Tap[]>();
-  if (readsHits(config)) recent.forEach((session, index) => session.reps!.forEach((rep) => (rep.hits ?? []).forEach((hit) => {
-    const key = `${index}:${hit.target ?? ''}`;
-    byTarget.set(key, [...(byTarget.get(key) ?? []), ...hit.taps]);
-  })));
   const own = ownReadings(config);
   const allA = config.allA ?? (own['all-a'] === undefined ? allAReading : own['all-a']);
-  const read = readsHits(config) && byTarget.size ? readTransitionHits([...byTarget.values()], own) : undefined;
+  const read = readsHits(config) && allTaps.length ? readTransitionHits(recent.map((session) => targetHitsOf(config, session)).filter((targets) => targets.length), own, readsTogether(config)) : undefined;
   const first = read?.readings[0];
   // the Measurement Drill (p. 215): the muzzle rise, session by session
   const rises = config.shotOrder ? recent.map((session) => averageRise(session.reps!)).filter((value): value is number => value !== undefined) : [];
@@ -737,11 +735,11 @@ export function SkillFaultTrend({ drill, sessions, allSessions }: { drill: Drill
       <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}{reps.length ? `: ${plural(reps.length)}` : ''}{allTaps.length ? `, ${allTaps.filter((tap) => zoneOf(tap) === 'a').length} of ${allTaps.length} hits A` : ''}{factors.length === 1 ? `, hit factor ${factors[0]!.toFixed(2)}` : ''}.</Text>
       {factors.length > 1 ? <Text style={styles.line}>Hit factor, by session: {factors.map((value) => value.toFixed(2)).join(' → ')}</Text> : null}
       {aShares.length > 1 && !config.compareParts ? <Text style={styles.line}>A hits, by session: {aShares.map((share) => `${share}%`).join(' → ')}</Text> : null}
-      {read?.readings.map((reading) => <Text key={reading.id} style={styles.line}>• {reading.title}: {reading.count} {reading.unit === 'targets' ? (reading.count === 1 ? 'target' : 'targets') : 'hits'}</Text>)}
+      {read?.readings.map((reading) => <Text key={reading.id} style={styles.line}>• {reading.title}: {readingCount(reading)}</Text>)}
       {read && (first || (allA && read.total && read.aHits === read.total)) ? (
         <View style={styles.coaching}>
           <Text style={styles.heading}>What to try</Text>
-          {(first ? first.lines : allA ?? []).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
+          {(first ? leadingLines(read.readings) : allA ?? []).map((line) => <Text key={line} style={styles.line}>• {line}</Text>)}
         </View>
       ) : null}
       {/* a drill with levels compares them side by side (Confirmation Drill, user, 2026-12-13; a table since proposal 4) */}
