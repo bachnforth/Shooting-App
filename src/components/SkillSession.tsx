@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { allAReading, OwnLines, readTransitionHits } from '../data/transitionHits';
-import { parseShotTimes, readShotTimes, shotLines, shotTimesText, summarizeShots } from '../data/shotTimes';
-import { ShotTimesNote, timeAfterShots } from './ShotTimes';
+import { parseShotTimes, readShotTimes, shotLines, shotTimesText, startTimes, summarizeShots } from '../data/shotTimes';
+import { ShotTimesNote, StartTimesNote, timeAfterShots, timeAfterStart } from './ShotTimes';
 import { steelFor, hitFactorPoints, isNotesSession, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor } from '../data/skillSessions';
 import { inches } from '../data/hitGroups';
 import { averageRise, shotDistance } from '../data/muzzleRise';
@@ -204,8 +204,8 @@ const TAP_NOTES: Record<string, string> = {
 };
 const TIMES = ['Off', 'On'];
 // steel: each steel target's Down or Missed, in the config's order, on an entry scored by hit factor
-type Draft = { time: string; shots: string; taps: Tap[][]; note: string; steel: Array<'Down' | 'Missed' | undefined> };
-const emptyDraft: Draft = { time: '', shots: '', taps: [], note: '', steel: [] };
+type Draft = { time: string; shots: string; first: string; splits: string; taps: Tap[][]; note: string; steel: Array<'Down' | 'Missed' | undefined> };
+const emptyDraft: Draft = { time: '', shots: '', first: '', splits: '', taps: [], note: '', steel: [] };
 
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
 export function SkillSessionModal({ drill, variant, sessions, allSessions, editSession, onClose, onSave }: { drill: Drill; variant?: string; sessions?: TrainingSession[]; allSessions?: TrainingSession[]; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
@@ -299,7 +299,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   // is entered on it, or always when a rep has nothing to enter (a drill with no hits to tap and no time: the rep is just counted)
   const ready = hitFactor ? scorable(draft) : tapEach ? allTapped(draft) : true;
   const hasInput = tapEach || timed || Boolean(noteMode);
-  const written = (from: Draft) => !hasInput || from.taps.some((taps) => taps?.length) || Boolean(from.time.trim()) || Boolean(from.shots.trim()) || Boolean(from.note.trim()) || from.steel.some(Boolean);
+  const written = (from: Draft) => !hasInput || from.taps.some((taps) => taps?.length) || Boolean(from.time.trim()) || Boolean(from.shots.trim()) || Boolean(from.first.trim()) || Boolean(from.splits.trim()) || Boolean(from.note.trim()) || from.steel.some(Boolean);
   const repNumber = (editing ?? reps.length) + 1;
   const targetName = (index: number) => tapTargets[index]?.name ?? `Target ${index + 1}`;
   const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
@@ -310,7 +310,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   };
   const repOf = (from: Draft): SkillRep => {
     const seconds = Number(from.time);
-    const shotTimes = shotsAsked ? parseShotTimes(from.shots) : undefined;
+    const shotTimes = !shotsAsked ? undefined : config.firstShot ? startTimes(from.first, from.splits) : parseShotTimes(from.shots);
     const hits = tapTargets.map((target, index) => ({ ...(target.name ? { target: target.name } : {}), taps: from.taps[index] ?? [] })).filter((hit) => hit.taps.length);
     const extras = { ...(timed && seconds > 0 ? { seconds } : {}), ...(shotTimes ? { shotTimes } : {}), ...(hits.length ? { hits } : {}) };
     const rep: SkillRep = { variant, faults: [], ...(noteMode && from.note.trim() ? { note: from.note.trim() } : {}), ...extras };
@@ -320,8 +320,12 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     return { ...scored, points: hitFactorPoints(config, scored, powerFactor) };
   };
   const draftOf = (rep: SkillRep): Draft => ({
-    time: rep.seconds ? String(rep.seconds) : '', shots: rep.shotTimes ? shotTimesText(rep.shotTimes) : '',
+    time: rep.seconds ? String(rep.seconds) : '', shots: rep.shotTimes ? shotTimesText(rep.shotTimes) : '', first: rep.shotTimes ? shotTimesText(rep.shotTimes.slice(0, 1)) : '', splits: rep.shotTimes ? shotTimesText(rep.shotTimes.slice(1)) : '',
     taps: tapTargets.map((target) => rep.hits?.find((hit) => hit.target === target.name)?.taps ?? []), note: rep.note ?? '', steel: rep.steel ?? [],
+  });
+  const setStartTimes = (change: Partial<Pick<Draft, 'first' | 'splits'>>) => setDraft((current) => {
+    const next = { ...current, ...change };
+    return { ...next, time: timeAfterStart(current.time, startTimes(current.first, current.splits), startTimes(next.first, next.splits), repRounds) };
   });
   const fresh = () => { setDraft(emptyDraft); setTargetIndex(0); scrollRef.current?.scrollTo({ y: 0, animated: false }); };
   const nextRep = () => {
@@ -494,7 +498,9 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
       return [...byTarget.values()];
     })(), own) : undefined;
     const rise = config.shotOrder ? averageRise(reps) : undefined;
+    const firstShot = config.firstShot ? average(reps.flatMap((rep) => (rep.shotTimes?.length ? [rep.shotTimes[0]!] : []))) : undefined;
     const stats: ResultStat[] = [
+      ...(firstShot !== undefined ? [{ value: `${firstShot.toFixed(2)} s`, label: 'avg first shot' }] : []),
       ...(hitFactor ? [{ value: hfText(sessionHitFactor(reps)), label: 'hit factor' }] : []),
       sessionHits.length ? { value: `${sessionHits.filter((tap) => zoneOf(tap) === 'a').length} of ${sessionHits.length}`, label: 'A hits' } : { value: String(reps.length), label: reps.length === 1 ? 'rep' : 'reps' },
       ...(goal?.kind === 'group' && hits?.span ? [{ value: `${inches(hits.span)} in`, label: 'group', goal: goal.short }] : []),
@@ -680,8 +686,15 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
           {timed && timedLabel ? (
             <>
               {stepTitle(config.rhythm ? 'Your target split' : 'Your time', Boolean(draft.time))}
+              {/* the start tiles train the first shot, so it comes first, in its own box (user, 2026-12-23) */}
+              {shotsAsked && config.firstShot ? (
+                <>
+                  <Field keyboardType="decimal-pad" label="First shot (seconds, optional)" onChangeText={(first) => setStartTimes({ first })} placeholder="0.00" value={draft.first} />
+                  <Field keyboardType="numbers-and-punctuation" label="Splits (optional)" onChangeText={(splits) => setStartTimes({ splits })} placeholder=".21 .30 .19" value={draft.splits} />
+                </>
+              ) : null}
               <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={(time) => setDraft((current) => ({ ...current, time }))} placeholder="0.00" value={draft.time} />
-              {shotsAsked ? (
+              {shotsAsked && config.firstShot ? <StartTimesNote first={draft.first} rounds={repRounds} splits={draft.splits} time={draft.time} /> : shotsAsked ? (
                 <>
                   <Field keyboardType="numbers-and-punctuation" label="Shot times (optional)" onChangeText={(shots) => setDraft((current) => ({ ...current, shots, time: timeAfterShots(current.time, current.shots, shots) }))} placeholder="1.32 .21 .19" value={draft.shots} />
                   <ShotTimesNote time={draft.time} value={draft.shots} />

@@ -83,6 +83,8 @@ export type SkillSessionConfig = {
   // two tiles that are one exercise begun two ways (Table Start, loaded and empty): the Results page and Your progress show the latest
   // session of each side by side (proficiency proposal 2)
   compareStarts?: Array<{ id: string; name: string }>;
+  // a start tile: First shot and Splits boxes in place of Shot times, and the first shot leads the Results card (user, 2026-12-23)
+  firstShot?: boolean;
 };
 
 // a session logged as one notes box (the Measurement Drill's Return part): one entry carrying the note, no reps or rounds counted
@@ -198,6 +200,7 @@ const specialChallenge: SkillSessionConfig = {
     },
   ],
 };
+const startTiles = ['skill-special-table-loaded', 'skill-special-table-empty', 'skill-special-seated', 'skill-special-box'];
 const tableStarts = [{ id: 'skill-special-table-loaded', name: 'Loaded' }, { id: 'skill-special-table-empty', name: 'Empty' }];
 const threeTargets: SkillTapTarget[] = ['Left', 'Middle', 'Right'].map((side) => ({ name: `${side} target`, rounds: 2 }));
 
@@ -403,7 +406,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     ['skill-special-barrel-lean', [{ name: 'Position 1 target', rounds: 2 }, { name: 'Position 2, left target', rounds: 2 }, { name: 'Position 2, right target', rounds: 2 }]],
     ['skill-special-low-port', [{ name: 'Left target', rounds: 2 }, { name: 'Right target', rounds: 2 }]],
     ['skill-special-in-out', [{ name: 'Position 1 target', rounds: 4 }, { name: 'Position 2, left target', rounds: 2 }, { name: 'Position 2, right target', rounds: 2 }]],
-  ] as Array<[string, SkillTapTarget[], SkillSessionConfig['compareStarts']?]>).map(([id, targets, compareStarts]) => [id, { ...specialChallenge, targets, ...(compareStarts ? { compareStarts } : {}) }])),
+  ] as Array<[string, SkillTapTarget[], SkillSessionConfig['compareStarts']?]>).map(([id, targets, compareStarts]) => [id, { ...specialChallenge, targets, ...(compareStarts ? { compareStarts } : {}), ...(startTiles.includes(id) ? { firstShot: true } : {}) }])),
 
   'skill-unmounted-movement': {
     // a fixed setup scored by hit factor (user, 2026-12-16); the targets as drawn (k_movement.py unmounted)

@@ -17,13 +17,27 @@ export function parseShotTimes(text: string): number[] | undefined {
   const running = values.length > 1 && values.every((value, index) => !index || value > values[index - 1]!);
   return running ? values.map((value, index) => Number((index ? value - values[index - 1]! : value).toFixed(2))) : values;
 }
+// The start tiles' two boxes (user, 2026-12-23: "The main thing we care about for these drills is the time of the first shot. Let's make
+// two option entries: first shot and splits"), kept as the shot times are: the first shot, then each split. Splits are always read as
+// splits, never running times; without a first shot there is nothing to keep, as the first time stored is always the first shot.
+const numbersIn = (text: string) => (text.match(/\d*\.?\d+/g) ?? []).map(Number).filter((value) => value > 0);
+export function startTimes(first: string, splits: string): number[] | undefined {
+  const start = numbersIn(first)[0];
+  return start === undefined ? undefined : [start, ...numbersIn(splits)];
+}
 // back to the box's text, and a time as the timer shows it (.21, 1.32)
 export const shotTimesText = (times: number[]) => times.map(timeText).join(' ');
 export const timeText = (seconds: number) => (seconds < 1 ? seconds.toFixed(2).replace(/^0/, '') : seconds.toFixed(2));
 export const shotTimesTotal = (times: number[]) => Number(times.reduce((sum, value) => sum + value, 0).toFixed(2));
 
 // the courses whose shots the app can tell apart: their order of fire (the rest read first shot, then the time between shots)
+// the start tiles: 2 rounds at each of 3 targets
+const start: ShotKind[] = ['first', 'split', 'transition', 'split', 'transition', 'split'];
 const plans: Record<string, ShotKind[]> = {
+  'skill-special-table-loaded': start,
+  'skill-special-table-empty': start,
+  'skill-special-seated': start,
+  'skill-special-box': start,
   // draw and six shots on one target (pp. 87, 149)
   'skill-practical-accuracy': ['first', 'split', 'split', 'split', 'split', 'split'],
   // draw, 2 on each of 3 targets, reload, 2 more on each (pp. 105, 171)

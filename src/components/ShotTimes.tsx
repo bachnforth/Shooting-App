@@ -2,7 +2,7 @@
 // Skills rep and a scorecard string, and the Your progress card (its look copied from SkillFaultTrend's "Your hits" card).
 import { StyleSheet, Text, View } from 'react-native';
 
-import { averageOf, parseShotTimes, readShotTimes, ShotKind, shotTimesTotal, summarizeShots, timeText } from '../data/shotTimes';
+import { averageOf, parseShotTimes, readShotTimes, ShotKind, shotTimesTotal, startTimes, summarizeShots, timeText } from '../data/shotTimes';
 import { colors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 import { Card } from './Ui';
@@ -25,6 +25,33 @@ export function ShotTimesNote({ value, time }: { value: string; time: string }) 
     <Text style={styles.muted}>
       {times.length} {times.length === 1 ? 'shot' : 'shots'}: first {timeText(times[0]!)}{times.length > 1 ? `, then ${times.slice(1).map(timeText).join(' ')}` : ''}. Adds up to {total.toFixed(2)} s.
       {off ? <Text style={styles.warning}> Your time is {Number(time).toFixed(2)} s.</Text> : null}
+    </Text>
+  );
+}
+
+// The start tiles' First shot and Splits boxes: the time fills in only once every shot's time is there (a first shot alone is not the
+// run's time), and only while the time box is empty or holds the old total
+export function timeAfterStart(time: string, old: number[] | undefined, next: number[] | undefined, rounds: number) {
+  const total = (times?: number[]) => (times?.length === rounds ? shotTimesTotal(times) : undefined);
+  const before = total(old);
+  const after = total(next);
+  if (time.trim() && (before === undefined || Math.abs(Number(time) - before) >= 0.005)) return time;
+  return after === undefined ? '' : after.toFixed(2);
+}
+export function StartTimesNote({ first, splits, time, rounds }: { first: string; splits: string; time: string; rounds: number }) {
+  const times = startTimes(first, splits);
+  const entered = Number(time);
+  if (!times) {
+    return splits.trim()
+      ? <Text style={[styles.muted, styles.warning]}>Add the first shot too, or the splits are not saved.</Text>
+      : <Text style={styles.muted}>First shot and splits are as your timer lists them. Enter all {rounds - 1} splits and the time fills in.</Text>;
+  }
+  const total = shotTimesTotal(times);
+  const off = entered > 0 && (times.length === rounds ? Math.abs(entered - total) > 0.05 : total > entered + 0.05);
+  return (
+    <Text style={styles.muted}>
+      {times.length > 1 ? `First shot and ${times.length - 1} ${times.length === 2 ? 'split' : 'splits'} add up to ${total.toFixed(2)} s.` : `Enter all ${rounds - 1} splits and the time fills in.`}
+      {off ? <Text style={styles.warning}> Your time is {entered.toFixed(2)} s.</Text> : null}
     </Text>
   );
 }
