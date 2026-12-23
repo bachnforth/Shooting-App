@@ -4,7 +4,7 @@
 // them against the corrections of the transition drills in Practical Shooting Training. The thresholds are ours; the readings and
 // coaching are the book's (pages in each comment). Hits are read on the body (aimed at the A zone's middle, as on the other Skills).
 import { groupWidth } from './hitGoals';
-import type { AimGroup } from './hitGroups';
+import { AimGroup, leansToward } from './hitGroups';
 import { bodyAim, Tap, targetZones, zoneOf } from './uspsaTarget';
 
 export type TransitionReading = { id: string; title: string; count: number; unit: 'hits' | 'targets'; note?: string; lines: string[] };
@@ -31,11 +31,15 @@ const UP_DOWN_CM = (SIDE_CM * (aBottom - aTop)) / (aRight - aLeft);
 // a hit above or below the body's A zone, within its width
 const offVertical = (tap: Tap) => zoneOf(tap) !== 'a' && tap.x >= aLeft && tap.x <= aRight && (tap.y < aTop || tap.y > aBottom);
 
-// a target's (or a session's) hits leaning to one side of the middle, and hits spread wide with enough of them outside the A zone
-const leansToSide = (taps: Tap[]) => {
+// hits mostly on one side of the middle, and hits spread wide with enough of them outside the A zone
+const mostlyOneSide = (taps: Tap[]) => {
   const left = taps.filter((tap) => tap.x < bodyAim.x).length;
   return Math.max(left, taps.length - left) / taps.length >= SIDE_TREND && Math.abs(taps.reduce((sum, tap) => sum + tap.x - bodyAim.x, 0) / taps.length) >= SIDE_CM;
 };
+// a target's hits trending to one side: that, and by more than chance (the lean test of hitGroups.ts; ours, approved 2026-12-23): with 4 hits a target, a
+// shooter with no lean was told so on at least one of three targets in about 1 session in 4
+const leansToSide = (taps: Tap[]) => mostlyOneSide(taps) && (leansToward(taps, bodyAim, 'left') || leansToward(taps, bodyAim, 'right'));
+const leansUpOrDown = (taps: Tap[]) => leansToward(taps, bodyAim, 'high') || leansToward(taps, bodyAim, 'low');
 const offA = (taps: Tap[]) => taps.filter((tap) => zoneOf(tap) !== 'a').length;
 const isScattered = (taps: Tap[]) => (groupWidth(taps) ?? 0) > SCATTER_CM && offA(taps) / taps.length >= SCATTER_OFF;
 
@@ -129,12 +133,12 @@ export function readTransitionHits(sessions: TargetHits[][], own: OwnLines = {},
     const toSide = leansToSide(list);
     const high = list.filter((tap) => tap.y < bodyAim.y).length;
     const upDown = Math.max(high, list.length - high) / list.length >= SIDE_TREND
-      && Math.abs(list.reduce((sum, tap) => sum + tap.y - bodyAim.y, 0) / list.length) >= UP_DOWN_CM;
+      && Math.abs(list.reduce((sum, tap) => sum + tap.y - bodyAim.y, 0) / list.length) >= UP_DOWN_CM && leansUpOrDown(list);
     if (clusters && (toSide || upDown)) clustered += 1;
     else if (!clusters && toSide) overswing += 1;
     else if (others(list).length >= 3 && isScattered(others(list))) scattered += 1;
   });
-  const erratic = !together ? [] : sessions.map((targets) => others(targets.flatMap((target) => target.taps))).filter((list) => list.length >= ERRATIC_MIN && isScattered(list) && !leansToSide(list));
+  const erratic = !together ? [] : sessions.map((targets) => others(targets.flatMap((target) => target.taps))).filter((list) => list.length >= ERRATIC_MIN && isScattered(list) && !mostlyOneSide(list));
   const vertical = all.filter(offVertical).length;
   // each reading in the drill's own words where it has them (user, 2026-12-16: "make sure the coaching being given is applicable to the
   // skill being trained"), the general transition lines where it does not, and left out where the drill says it does not fit

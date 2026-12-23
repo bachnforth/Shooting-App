@@ -5,7 +5,8 @@ import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { coachesGrip, gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
 import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
 import { directionTraining, faultTraining, gripChangeTraining, zoneTraining } from './data/trainingRecs';
-import { countZones, patternOf } from './data/uspsaTarget';
+import { patternOf } from './data/hitGroups';
+import { countZones } from './data/uspsaTarget';
 import { Drill, PlanRun, RangePlanItem, TrainingSession } from './types';
 
 // train: the app's drills that work on this alone, best first (src/data/trainingRecs.ts); seenIn: the drills it showed up in, which are
@@ -132,7 +133,7 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   const gripChange = gripChanged(directions.slice(0, 2), hand);
   directions.slice(0, 2).forEach((direction) => {
     const advice = hitAdvice(direction, hand);
-    findings.push({ tone: 'work', weight: 3, title: `Hit pattern: ${hitLabels[direction].toLowerCase()}`, detail: `Dropped hits leaned ${hitLabels[direction].toLowerCase()}${taps.length ? ` (${taps.length} tapped)` : ''}. Common causes: ${advice.causes.join(' ').replace(/\.$/, '')}.`, focus: directionFocus[direction],
+    findings.push({ tone: 'work', weight: 3, title: `Hit pattern: ${hitLabels[direction].toLowerCase()}`, detail: `${direction === 'scattered' ? 'Your hits landed wide with no one direction' : `Your hits leaned ${hitLabels[direction].toLowerCase()}`}${taps.length ? ` (${taps.length} tapped)` : ''}. Common causes: ${advice.causes.join(' ').replace(/\.$/, '')}.`, focus: directionFocus[direction],
       train: gripChange ? gripChangeTraining : directionTraining[asRightHand(direction)] });
   });
 

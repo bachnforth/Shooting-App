@@ -107,8 +107,12 @@ the hands felt as each shot broke (pp. 89, 152, 155). Patterns are clues, not pr
   middle (the book: "you hit where you look", one exact coin-sized spot, pp. 87, 151), not from the tightest cluster. The amber goal
   ring is placed round as many hits as it holds (consistency). Most hits away from the aim point points to the fundamentals: grip
   pressure and trigger-finger placement (p. 150); a small group always in the same wrong place, the sights or zero (p. 82). The
-  book gives no size for "on the aim point"; the app uses about an inch (our reading). The book has no picture for a straight-low
-  group (only low left), so the app says so there.
+  book gives no size for "on the aim point"; the app uses about an inch (our reading). It gives no number of hits for a trend either,
+  only "Be looking at where the majority of the hits are going" and "Flyers can, and will, still happen" (pp. 89, 152): since 2026-12-23
+  the app names a direction only from 3 hits up that chance does not explain (our reading, `src/data/hitGroups.ts`). On photos of 12 of
+  its targets that agrees with the book's words except on three: the two "high" ones (pp. 88, 92) read high right, and the 25 yard
+  group on p. 93, about 1.6 in low, reads low. The book has no picture for a straight-low group (only low left), so the app says so
+  there.
 
 ## 5. The drills on file, in one line each
 

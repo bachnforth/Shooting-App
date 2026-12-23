@@ -8,7 +8,7 @@ import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading,
 import { isHitFactorSkill, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs, targetHitsOf } from '../data/skillSessions';
 import { readTransitionHits } from '../data/transitionHits';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
+import { countTapZones, Tap, targetZones, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors, seriesColors } from '../theme';
@@ -235,13 +235,18 @@ function Ring({ x, y, rx, ry, degrees = 0, dashed, color = colors.white }: { x: 
 // many hits as it holds; no aim mark (removed 2026-12-16). The runs before sit under the latest, a little
 // faded. Zoomed in round every hit across the card's width; one run alone, the whole target 230 px wide.
 const RECENT_W = 230;
-// the part of the target the picture shows when it holds two sets, in cm: round every hit and aim point of both
+// the part of the target the picture shows when it holds two sets, in cm: round every hit and aim point of both, and the whole of their ovals
 type ZoomArea = { x: number; y: number; w: number; h: number };
 const VIEW_PAD = 4; const VIEW_MIN_W = 24; const VIEW_EDGE = 6; // cm: room round the hits, narrowest view, green border shown
-function viewOf(points: Tap[]): ZoomArea {
+function viewOf(points: Tap[], groups: AimGroup[] = []): ZoomArea {
   const xs = points.map((point) => point.x); const ys = points.map((point) => point.y);
-  const left = Math.min(...xs) - VIEW_PAD; const right = Math.max(...xs) + VIEW_PAD;
-  const top = Math.min(...ys) - VIEW_PAD; const bottom = Math.max(...ys) + VIEW_PAD;
+  // how far each oval reaches from its middle, across the picture and down it, with 1 cm to spare
+  const ovals = groups.filter((group) => !group.onAim).map(({ center, along, across, degrees }) => {
+    const cos = Math.cos((degrees * Math.PI) / 180); const sin = Math.sin((degrees * Math.PI) / 180);
+    return { ...center, w: Math.hypot(along * cos, across * sin) + 1, h: Math.hypot(along * sin, across * cos) + 1 };
+  });
+  const left = Math.min(Math.min(...xs) - VIEW_PAD, ...ovals.map((oval) => oval.x - oval.w)); const right = Math.max(Math.max(...xs) + VIEW_PAD, ...ovals.map((oval) => oval.x + oval.w));
+  const top = Math.min(Math.min(...ys) - VIEW_PAD, ...ovals.map((oval) => oval.y - oval.h)); const bottom = Math.max(Math.max(...ys) + VIEW_PAD, ...ovals.map((oval) => oval.y + oval.h));
   let w = Math.max(right - left, VIEW_MIN_W); let h = Math.max(bottom - top, w * 1.15);
   w = Math.min(Math.max(w, h / 1.7), targetZones.width + 2 * VIEW_EDGE); h = Math.min(h, targetZones.height + 2 * VIEW_EDGE);
   const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
@@ -327,16 +332,41 @@ export function readHits(taps: Tap[], goal?: HitGoal) {
     awayCount: away.reduce((sum, group) => sum + group.hits.length, 0),
     check: goal && read.groups.length ? goalRing(goal, taps) : undefined,
     span: goal?.kind === 'group' && read.groups.length ? groupWidth(taps) : undefined,
-    directions: away.map((group) => group.direction),
+    directions: [...new Set(away.map((group) => group.direction))],
   };
 }
 export type HitRead = ReturnType<typeof readHits>;
 
-// the trend most of the runs before show, a tie going to the one with more hits in it, or None (the rule of beforeTop below)
-const mostSeen = (runs: Array<Array<{ name: string; hits: number }>>) => {
-  const tally = new Map<string, { runs: number; hits: number }>();
-  runs.flat().forEach(({ name, hits }) => { const count = tally.get(name) ?? { runs: 0, hits: 0 }; tally.set(name, { runs: count.runs + 1, hits: count.hits + hits }); });
-  return [...tally.entries()].sort((a, b) => b[1].runs - a[1].runs || b[1].hits - a[1].hits)[0]?.[0] ?? 'None';
+// Hits with no trend (ours, approved 2026-12-23): good ones ask for more speed (p. 151, "Even if your target looks great, constantly be assessing if
+// you could have shot sooner or more aggressively"); loose ones do not, and there is no one side to fix, so the grip and the feel of the
+// hands (pp. 88, 151: "When you feel an errant shot happen because you pushed the gun sideways or some similar mistake, you will generally stop
+// making that mistake so frequently"). Good: at most 15% outside the distance's goal, or, with no goal, 85% A hits (the range day's "Accurate day").
+// Hits that are good but for their strays are not spread, so they get their own line (a tapped run of 4 on the aim point and 2 low left).
+const GOOD_SHARE = 0.85;
+const FEEL = 'Once you feel what sends a shot wide, you do it less often.';
+const noTrendLines = (hits: HitRead) => {
+  const off = hits.check ? hits.check.outside : hits.taps.filter((tap) => zoneOf(tap) !== 'a');
+  const good = (list: Tap[]) => list.filter((tap) => !off.includes(tap)).length >= GOOD_SHARE * list.length;
+  if (good(hits.taps)) return { good: true, says: 'Your hits are on your aim point.', next: 'With hits this good, ask whether you could have fired sooner: push the pace until a trend shows.' };
+  const strays = hits.read.flyers;
+  const rest = hits.taps.filter((tap) => !strays.includes(tap));
+  if (strays.length && good(rest)) {
+    const wide = strays.length === 1 ? 'One landed wide, and one hit alone is no trend.' : `The other ${strays.length} landed wide, too few on any one side to show a trend.`;
+    return { good: false, says: `${rest.length} of your ${hits.taps.length} hits were around your aim point. ${wide}`, next: `Notice how your hands feel as each shot breaks. ${FEEL}` };
+  }
+  return { good: false, says: 'Your hits spread around your aim point, with no clear side to fix.', next: `Grip the gun the same way for every shot, and notice how your hands feel. ${FEEL}` };
+};
+
+// The trend most of the runs before show, a tie going to the one with more hits in it (user, 2026-12-11: "limit the trend for the previous
+// sessions to 1 overall trend", then "instead of most severe, I should have said most recurring"; the tie is our choice). A trend that showed in
+// only one of three runs or more does not recur, so it is none (ours, approved 2026-12-23).
+const mostSeen = <Name extends string>(runs: Array<Array<{ name: Name; hits: number }>>): Name | undefined => {
+  const tally = new Map<Name, { runs: number; hits: number }>();
+  runs.forEach((run) => new Set(run.map((trend) => trend.name)).forEach((name) => {
+    const count = tally.get(name) ?? { runs: 0, hits: 0 };
+    tally.set(name, { runs: count.runs + 1, hits: run.reduce((sum, trend) => sum + (trend.name === name ? trend.hits : 0), count.hits) });
+  }));
+  return [...tally.entries()].filter(([, count]) => count.runs > 1 || runs.length < 3).sort((a, b) => b[1].runs - a[1].runs || b[1].hits - a[1].hits)[0]?.[0];
 };
 
 export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
@@ -388,18 +418,11 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   // hit is a stray; the runs before show the reading most of them have, each read on its own, as their trend below
   const ownRead = readsTogether(parts) ? (session: TrainingSession) => readTransitionHits([targetHitsOf(parts!, session)], {}, true) : undefined;
   const latestOwn = ownRead?.(latestRun);
-  const ownBefore = ownRead ? mostSeen(beforeRuns.map((session) => ownRead(session).trends)) : '';
+  const ownBefore = (ownRead && mostSeen(beforeRuns.map((session) => ownRead(session).trends))) || 'None';
   const strays = !latestOwn && sets.some((set) => set.read.flyers.length);
-  // The runs before show one overall trend, the most recurring (user, 2026-12-11: "limit the trend for the previous sessions to 1 overall
-  // trend", then "instead of most severe, I should have said most recurring"): the direction that showed in the most of them; a tie goes
-  // to the one with more hits in it over those runs (our choice)
+  // the runs before show one overall trend, the most recurring (mostSeen)
   type Direction = HitRead['directions'][number];
-  const tally = new Map<Direction, { runs: number; hits: number }>();
-  before.forEach((set) => set.away.forEach((group) => {
-    const count = tally.get(group.direction) ?? { runs: 0, hits: 0 };
-    tally.set(group.direction, { runs: count.runs + 1, hits: count.hits + group.hits.length });
-  }));
-  const beforeTop = [...tally.entries()].sort((a, b) => b[1].runs - a[1].runs || b[1].hits - a[1].hits)[0]?.[0];
+  const beforeTop = mostSeen(before.map((set) => set.away.map((group) => ({ name: group.direction, hits: group.hits.length }))));
   // most hits away from the aim point (the fundamentals, pp. 82, 150); the runs before counted together
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const mostlyAway = (list: HitRead[]) => list.length > 0 && 2 * sum(list.map((set) => set.awayCount)) > sum(list.map((set) => set.taps.length));
@@ -428,7 +451,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
     ...(before.length ? [{ taps: beforeTaps, groups: [], aims: beforeAims, color: columns[1]!.color, faded: true }] : []),
     { taps: latest.taps, groups: latestOwn ? latestOwn.ovals : latest.read.groups, aims: latest.read.aims, ring: latest.check?.center, color: columns[0]!.color },
   ];
-  const view = before.length ? viewOf([...latest.taps, ...beforeTaps, ...latest.read.aims, ...beforeAims]) : undefined;
+  const view = before.length ? viewOf([...latest.taps, ...beforeTaps, ...latest.read.aims, ...beforeAims], latestOwn ? latestOwn.ovals : latest.read.groups) : undefined;
   // the runs before: the average per run (whole numbers, as Your progress rounds its points), the share of all their hits, and their one
   // trend; the latest's trends one to a line, so none breaks across two
   const average = (values: number[]) => sum(values) / values.length;
@@ -498,8 +521,8 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
           ) : null}
           {!directions.length ? (
             <View style={styles.adviceBlock}>
-              <Text style={styles.summary}>Your hits are on your aim point.</Text>
-              <Text style={styles.line}>With hits this good, ask whether you could have fired sooner: push the pace until a trend shows.</Text>
+              <Text style={styles.summary}>{noTrendLines(latest).says}</Text>
+              <Text style={styles.line}>{noTrendLines(latest).next}</Text>
             </View>
           ) : null}
           <Text style={styles.muted}>{readingNote}</Text>
@@ -561,7 +584,7 @@ export function SessionResultCard({ hits, goal, stats, noTrend = false, ovals = 
   return (
     <Card style={styles.resultCard}>
       <View style={styles.resultRow}>
-        <RecentHits goal={goal} layers={[layer]} view={viewOf([...picture.taps, ...picture.read.aims])} width={RESULT_PIC_W} />
+        <RecentHits goal={goal} layers={[layer]} view={viewOf([...picture.taps, ...picture.read.aims], layer.groups)} width={RESULT_PIC_W} />
         <View style={styles.statColumn}>{statViews}</View>
       </View>
       {picture.read.groups.length || noTrend ? null : <Text style={styles.muted}>Tap at least 3 hits to see your group.</Text>}
@@ -602,13 +625,15 @@ export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offer
     const groups = (hits?.away ?? []).filter((group) => list.includes(group.direction));
     const mine = groups.flatMap((group) => group.hits);
     const others = (hits?.taps ?? []).filter((tap) => !mine.includes(tap));
+    // where the rest sat, or, with most of the hits in this one group, how far off it is
+    const place = onAim ? `${onAim} of your ${total} hits were around your aim point.` : groups.length === 1 && 2 * mine.length > total ? `Your group sits about ${inches(groups[0]!.offset)} in from your aim point.` : '';
     return (
       <>
         <View style={styles.resultRow}>
           <RecentHits layers={[{ taps: others, groups: [], aims: [], color: colors.muted, faded: true }, { taps: mine, groups, aims: hits?.read.aims ?? [], color: seriesColors[0]! }]}
-            view={viewOf([...(hits?.taps ?? []), ...(hits?.read.aims ?? [])])} width={TREND_PIC_W} />
+            view={viewOf([...(hits?.taps ?? []), ...(hits?.read.aims ?? [])], groups)} width={TREND_PIC_W} />
           <View style={styles.flexOne}>
-            <Text style={styles.line}>{onAim} of your {total} hits were on your aim point.</Text>
+            {place ? <Text style={styles.line}>{place}</Text> : null}
             {2 * mine.length < total ? <Text style={styles.muted}>A pattern in fewer than half your hits is a clue, not proof: see if it shows again next session.</Text> : null}
           </View>
         </View>
@@ -623,12 +648,13 @@ export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offer
       return { key: direction, title: hitLabels[direction], count: hitsIn([direction]), body: shown([direction], reading ? <TrendAdvice reading={reading} /> : <DirectionAdvice direction={direction} hand={hand} />) };
     }),
   ].sort((a, b) => b.count - a.count).map((entry) => ({ ...entry, note: `${entry.count} of ${total} hits` }));
+  const none = hits ? noTrendLines(hits) : { says: '', next: '', good: true };
   const fromHits: Entry[] = [
     ...trends,
     ...(hits && 2 * hits.awayCount > total ? [{ key: 'away', title: 'Away from your aim point', note: `${hits.awayCount} of ${total} hits`, count: hits.awayCount,
       body: shown(directions, <Text style={styles.line}>Most of your hits landed away from where you aimed. Work on grip pressure and the trigger finger first; if a tight group keeps landing in the same wrong place, have a friend shoot the gun to check the sights.</Text>) }] : []),
     ...(hits?.read.groups.length && !directions.length ? [{ key: 'none', title: 'No trend in your hits', count: 0,
-      body: <Text style={styles.line}>{rushed ? 'Your hits are on your aim point.' : 'Your hits are on your aim point. With hits this good, ask whether you could have fired sooner: push the pace until a trend shows.'}</Text> }] : []),
+      body: <Text style={styles.line}>{none.says}{rushed && none.good ? '' : ` ${none.next}`}</Text> }] : []),
   ];
   const suggest = sightTracking || (offerSightTracking && gripTrend(directions, hand));
   // the rows read from the hits (Sight Tracking with them, as it reads from the hits too), under "Your hits" when the drill's Watch for

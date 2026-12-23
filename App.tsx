@@ -33,6 +33,7 @@ import { CompactMagazineLoadout, MagazineLoadout } from './src/components/Magazi
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
 import { practicalShootingStandards } from './src/data/practicalShootingStandards';
+import { patternIn } from './src/data/hitGroups';
 import { hitLabels } from './src/data/hitPatterns';
 import { RangePlans } from './src/components/RangePlans';
 import { entryGroups, miniStageDrills, skillBookPages, skillBuilderDrills } from './src/data/skillBuilderDrills';
@@ -921,7 +922,7 @@ function History({
                       <View style={styles.resultDetails}>
                         {isNotesSession(session) ? null : <Meta icon="radio-button-on-outline" text={countLine(session)} />}
                         {session.zoneHits ? <Text style={styles.zoneSummary}>A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}</Text> : null}
-                        {session.hitPattern?.length ? <Text style={styles.zoneSummary}>Pattern: {session.hitPattern.map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
+                        {patternIn(session).length ? <Text style={styles.zoneSummary}>Pattern: {patternIn(session).map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
                         {session.firearm ? <Meta icon="construct-outline" text={session.firearm} /> : null}
                         {session.penalties ? <Meta icon="warning-outline" text={penaltyText(session)} /> : null}
                       </View>

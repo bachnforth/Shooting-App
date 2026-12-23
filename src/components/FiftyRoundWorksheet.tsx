@@ -7,7 +7,8 @@ import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '
 import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, loadScorecardDrafts, saveClassifierHhf, saveScorecardDrafts, today } from '../storage';
 import { colors, inputTextSize } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
-import { countZones, patternOf, Tap } from '../data/uspsaTarget';
+import { patternOf } from '../data/hitGroups';
+import { countZones, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { readShotTimes, shotLines, startText, startTimes, summarizeShots } from '../data/shotTimes';
 import { NumberInput } from './NumberPad';

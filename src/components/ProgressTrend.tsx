@@ -4,6 +4,7 @@ import { Image, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'rea
 import { formatShortDate, sessionDistance, sessionDivision, sessionMetric } from '../analytics';
 import { classCutoffs, classFromPercent, classifierDivisions } from '../classification';
 import { classifierHhf } from '../data/classifierHhf';
+import { patternIn } from '../data/hitGroups';
 import { hitLabels } from '../data/hitPatterns';
 import { colors, seriesColors } from '../theme';
 import { Drill, TrainingSession } from '../types';
@@ -183,9 +184,9 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
         </View>
       ) : null}
       {/* the tapped run's target photo and hit pattern, when it has them (user, 2026-11-25) */}
-      {pick && (pick.session.photoUri || pick.session.hitPattern?.length) ? (
+      {pick && (pick.session.photoUri || patternIn(pick.session).length) ? (
         <View style={styles.pickDetail}>
-          {pick.session.hitPattern?.length ? <Text style={styles.pickText}>{formatShortDate(pick.session.completedAt)} · Pattern: {pick.session.hitPattern.map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
+          {patternIn(pick.session).length ? <Text style={styles.pickText}>{formatShortDate(pick.session.completedAt)} · Pattern: {patternIn(pick.session).map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
           {pick.session.photoUri ? <Image resizeMode="contain" source={{ uri: pick.session.photoUri }} style={styles.pickPhoto} /> : null}
         </View>
       ) : null}

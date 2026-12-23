@@ -1,7 +1,6 @@
 // Tap-on-target scoring (user, 2026-11-30): the shooter taps where each shot hit on a USPSA target; the app scores each tap by the zone
 // it falls in and works out the hit pattern. Zone outlines live in uspsaTargetZones.json (cm), the same file that draws the picture.
 import zones from './uspsaTargetZones.json';
-import { HitDirection } from './hitPatterns';
 
 export type Tap = { x: number; y: number }; // cm from the target's top-left corner; outside the target is a miss
 export type TapZone = 'a' | 'c' | 'd' | 'm';
@@ -67,9 +66,7 @@ const bodyCenter = center(targetZones.bodyA);
 export const bodyAim = bodyCenter; // where a shooter aims on the body: the A zone's middle (center mass)
 const headBottom = Math.max(...targetZones.head.map((p) => p[1]!));
 
-// Where the hits outside the A zones went, as seen on the target: each one is placed in one of eight directions from the A zone it
-// was aimed at (the head's for hits at head height, else the body's). A direction counts when it holds at least a third of those hits;
-// four or more hits with none reaching two in five are "scattered".
+// The eight directions a hit can go from the A zone it was aimed at, in degrees (0 = right, 90 = up); hits are read in src/data/hitGroups.ts.
 export const directionAngles = { right: 0, 'high-right': 45, high: 90, 'high-left': 135, left: 180, 'low-left': 225, low: 270, 'low-right': 315 } as const;
 export type HitHeading = keyof typeof directionAngles;
 
@@ -79,17 +76,4 @@ export function directionOf(tap: Tap): { from: Tap; direction: HitHeading } {
   const angle = (Math.atan2(from.y - tap.y, tap.x - from.x) * 180) / Math.PI; // 0 = right, 90 = up
   const sector = Math.round(((angle + 360) % 360) / 45) % 8;
   return { from, direction: (Object.keys(directionAngles) as HitHeading[])[sector]! };
-}
-
-export function patternOf(taps: Tap[]): HitDirection[] {
-  const off = taps.filter((tap) => zoneOf(tap) !== 'a');
-  if (!off.length) return [];
-  const counts = new Map<HitDirection, number>();
-  off.forEach((tap) => {
-    const { direction } = directionOf(tap);
-    counts.set(direction, (counts.get(direction) ?? 0) + 1);
-  });
-  const top = Math.max(...counts.values());
-  if (off.length >= 4 && top / off.length < 0.4) return ['scattered'];
-  return [...counts.entries()].filter(([, count]) => count / off.length >= 1 / 3).sort((a, b) => b[1] - a[1]).map(([direction]) => direction);
 }
