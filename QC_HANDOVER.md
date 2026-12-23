@@ -1,11 +1,11 @@
-# QC handover: everything still open (2026-12-17, live copy v574, 122 approved; Skills, the six standards drafts and the proficiency proposals in review)
+# QC handover: everything still open (2026-12-17, live copy v575, 122 approved; Skills, the six standards drafts and the proficiency proposals in review)
 
 ## Paste this into the new chat (updated 2026-12-17)
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything,
-> live copy v574). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Start here: the proficiency proposals"), then load the
+> live copy v575). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Start here: the proficiency proposals"), then load the
 > chuting-depot-qc skill. Read `BOOK_NOTES.md` and `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 574). Build the proficiency proposals one at a time
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 575). Build the proficiency proposals one at a time
 > in the agreed order, starting with #8 (Special Challenges erratic results; #3, #4 and #2 are approved); then go back to the approvals queue.
 
 ## Start here: the proficiency proposals (user, 2026-12-17)
@@ -18,7 +18,7 @@ phone screenshots and ask "Is <name> approved as it is now?" before the next:
 1. **#3 Measurement Drill: built, changed and approved 2026-12-22** (v566): Measure reads the muzzle rise; Return is one notes box.
 2. **#4 Confirmation Drill level table: built and approved 2026-12-23** (v567; Hit patterns by level v568).
 3. **#2 Start tiles: Loaded and Empty table built and approved 2026-12-23** (v569; First shot and splits drop-down across the app v574).
-4. **#8 Special Challenges "erratic results"**: scattered hits read as its own "Shot predictively" line (p. 225), which then leaves Watch for.
+4. **#8 Special Challenges "erratic results"** built 2026-12-23 (v575), waiting for approval; then offer the same "a third outside the A zone" rule for the transition Skills (see QC_TRACKER): scattered hits read as its own "Shot predictively" line (p. 225), which then leaves Watch for.
 5. **#6 Classifiers: cold runs** (first run of a day; ours) as a row in the chart's table.
 6. **#5 Pass/fail standards: "By string"** passes in the last five, and range-day coaching naming the string.
 7. **#9 Mock Stage Training: optional note per run** (copies Sight Tracking's note; NOT mistake buttons).

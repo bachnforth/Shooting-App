@@ -172,6 +172,9 @@ const targetCountChoices = [2, 3, 4, 5, 6].map((n) => ({ name: `${n} targets`, t
 // pay attention to as described directly from the book"), shared by its tiles
 const specialChallenge: SkillSessionConfig = {
   hitFactor: true,
+  // p. 225, "If you are getting erratic results, make sure you are not doing predictive shooting": hits scattered with no pattern read as
+  // Shot predictively, which then leaves Watch for (proficiency proposal 8); the transition readings do not fit these tiles
+  hitReadings: { 'under-confirmed': ['predictive'], dragged: null, overswing: null, vertical: null, 'all-a': null },
   timed: 'Time (seconds)',
   unexplained: [
     'When the shooting is awkward or difficult, remember shooting fundamentals. Confirm sight alignment and carefully stack pressure onto the trigger for each demanding shot and you will get the best chance at a good score you could possibly have that day.',
