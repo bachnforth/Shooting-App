@@ -18,6 +18,7 @@ export type OwnLines = Partial<Record<HitReadingId, string[] | null>>;
 const SIDE_TREND = 0.8; // share of a target's hits on one side of its middle that reads as a trend to that side
 const SIDE_CM = 2.5; // and how far off the middle, on average, they must sit
 const SCATTER_CM = 20; // a target's hits spread wider than this (about 8 in) with no trend read as scattered
+const SCATTER_OFF = 1 / 3; // when at least this share of them is outside the A zone too, so good hits are not (user, 2026-12-23)
 
 const [aLeft, aRight] = (() => { const xs = targetZones.bodyA.map((p) => p[0]!); return [Math.min(...xs), Math.max(...xs)]; })();
 const [aTop, aBottom] = (() => { const ys = targetZones.bodyA.map((p) => p[1]!); return [Math.min(...ys), Math.max(...ys)]; })();
@@ -30,13 +31,8 @@ const offSide = (tap: Tap) => zoneOf(tap) !== 'a' && (tap.x < aLeft || tap.x > a
 // a hit above or below the body's A zone, within its width
 const offVertical = (tap: Tap) => zoneOf(tap) !== 'a' && tap.x >= aLeft && tap.x <= aRight && (tap.y < aTop || tap.y > aBottom);
 
-// Special Challenges (proficiency proposal 8): a target reads as scattered only when at least this share of its hits is outside the A
-// zone too (ours), so a session of mostly A hits is never called erratic
-export const ERRATIC_OFF = 1 / 3;
-
-// targets: each target's hits for the session (all reps poured together, target by target); own: the drill's own lines (OwnLines);
-// offShare: the least share of a target's hits outside the A zone for it to read as scattered
-export function readTransitionHits(targets: Tap[][], own: OwnLines = {}, offShare = 0): { readings: TransitionReading[]; total: number; aHits: number } {
+// targets: each target's hits for the session (all reps poured together, target by target); own: the drill's own lines (OwnLines)
+export function readTransitionHits(targets: Tap[][], own: OwnLines = {}): { readings: TransitionReading[]; total: number; aHits: number } {
   const all = targets.flat();
   const total = all.length;
   const aHits = all.filter((tap) => zoneOf(tap) === 'a').length;
@@ -55,7 +51,7 @@ export function readTransitionHits(targets: Tap[][], own: OwnLines = {}, offShar
       && Math.abs(taps.reduce((sum, tap) => sum + tap.y - bodyAim.y, 0) / taps.length) >= UP_DOWN_CM;
     if (clusters && (toSide || upDown)) clustered += 1;
     else if (!clusters && toSide) overswing += 1;
-    else if ((groupWidth(taps) ?? 0) > SCATTER_CM && taps.filter((tap) => zoneOf(tap) !== 'a').length / taps.length >= offShare) scattered += 1;
+    else if ((groupWidth(taps) ?? 0) > SCATTER_CM && taps.filter((tap) => zoneOf(tap) !== 'a').length / taps.length >= SCATTER_OFF) scattered += 1;
   });
   const pulled = all.filter(offSide).length;
   const vertical = all.filter(offVertical).length;

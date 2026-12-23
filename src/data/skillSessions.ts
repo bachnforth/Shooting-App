@@ -63,6 +63,8 @@ export type SkillSessionConfig = {
   // coaching being given is applicable to the skill being trained"): the reading gives their names and fixes in place of the general
   // transition lines, and they leave What to watch for; null where the reading does not fit the drill; left out, the general lines
   hitReadings?: Partial<Record<HitReadingId, string[] | null>>;
+  // what a session of all A hits says, where it is not one of the drill's mistakes (Special Challenges)
+  allA?: string[];
   // shot to a set rhythm (Rhythm Drill, pp. 221-223; user, 2026-12-15: "Build the tap hits feature in and provide a place to enter the
   // target split time"): the rhythm is asked on every rep with no Times choice, each rep starting from the last rep's value, and the
   // Results page and Your progress show the fastest rhythm
@@ -173,10 +175,15 @@ const targetCountChoices = [2, 3, 4, 5, 6].map((n) => ({ name: `${n} targets`, t
 const specialChallenge: SkillSessionConfig = {
   hitFactor: true,
   // p. 225, "If you are getting erratic results, make sure you are not doing predictive shooting": hits scattered with no pattern read as
-  // Shot predictively, which then leaves Watch for (proficiency proposal 8); the transition readings do not fit these tiles
-  hitReadings: { 'under-confirmed': ['predictive'], dragged: null, overswing: null, vertical: null, 'all-a': null },
+  // Shot predictively and Under-confirmed, neither listed when the hits do not show it (user, 2026-12-23: with all As "it doesn't seem likely that the shooter was using an inappropriate
+  // confirmation level, but the app lists "shot predictively" under what to work on"); the transition readings do not fit these tiles
+  hitReadings: { 'under-confirmed': ['predictive', 'under-confirmed'], dragged: null, overswing: null, vertical: null },
+  // p. 226, the second cue: a question, never a mistake's name
+  allA: ['Constantly evaluate the aiming scheme you are using for each target. Are you over/under confirming for the given target? Look for opportunities to increase your speed or optimize your points scored.'],
   timed: 'Time (seconds)',
   unexplained: [
+    // p. 226, the third correction, whole: it is about both kinds of aiming mistake, which all A hits do not show
+    'It is common for people to use wildly incorrect aiming schemes when negotiating special challenges. Some aggressive shooters barely look at their sights. Some people go entirely the other direction and over confirm. Be sure you are carefully assessing yourself as you go.',
     'When the shooting is awkward or difficult, remember shooting fundamentals. Confirm sight alignment and carefully stack pressure onto the trigger for each demanding shot and you will get the best chance at a good score you could possibly have that day.',
     'The best piece of advice to remember for special challenges is that you do not need to be the best at everything. You need to be able to hit the targets under pressure. Shooting from an awkward position is a challenge for everyone and no one is going to be comfortable doing it. Suppress the feelings you have about being too slow and simply execute the shots.',
   ],
@@ -187,14 +194,9 @@ const specialChallenge: SkillSessionConfig = {
       tryThis: ['If you are getting erratic results, make sure you are not doing predictive shooting. It is not productive to get a marginal time advantage, but have spotty results. Predictive shooting is best done when the circumstances are more normal.'],
     },
     {
-      // p. 226, the first correction, and the third's "Some aggressive shooters barely look at their sights"
+      // p. 226, the first correction
       id: 'under-confirmed', label: 'Under-confirmed',
-      tryThis: ['Pay close attention to the sight pictures you are seeing. As the shooting gets more awkward or difficult, your gun will not behave the same as when you are standing comfortably in your preferred stance. If you sense the gun is not properly aimed where it needs to be, have the discipline to hold off on shooting until it is.', 'It is common for people to use wildly incorrect aiming schemes when negotiating special challenges. Some aggressive shooters barely look at their sights.'],
-    },
-    {
-      // p. 226, the third correction's other half and the second cue
-      id: 'over-confirmed', label: 'Over-confirmed',
-      tryThis: ['Some people go entirely the other direction and over confirm. Be sure you are carefully assessing yourself as you go.', 'Constantly evaluate the aiming scheme you are using for each target. Are you over/under confirming for the given target? Look for opportunities to increase your speed or optimize your points scored.'],
+      tryThis: ['Pay close attention to the sight pictures you are seeing. As the shooting gets more awkward or difficult, your gun will not behave the same as when you are standing comfortably in your preferred stance. If you sense the gun is not properly aimed where it needs to be, have the discipline to hold off on shooting until it is.'],
     },
     {
       // p. 226, the second correction
