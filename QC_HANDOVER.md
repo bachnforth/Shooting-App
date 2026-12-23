@@ -1,11 +1,11 @@
-# QC handover: everything still open (2026-12-17, live copy v572, 121 approved; Skills, the six standards drafts and the proficiency proposals in review)
+# QC handover: everything still open (2026-12-17, live copy v573, 121 approved; Skills, the six standards drafts and the proficiency proposals in review)
 
 ## Paste this into the new chat (updated 2026-12-17)
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything,
-> live copy v572). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Start here: the proficiency proposals"), then load the
+> live copy v573). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Start here: the proficiency proposals"), then load the
 > chuting-depot-qc skill. Read `BOOK_NOTES.md` and `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 572). Build the proficiency proposals one at a time
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 573). Build the proficiency proposals one at a time
 > in the agreed order, starting with #2 (Start tiles; #3 and #4 are approved); then go back to the approvals queue.
 
 ## Start here: the proficiency proposals (user, 2026-12-17)

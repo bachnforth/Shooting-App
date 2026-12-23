@@ -13,7 +13,7 @@ import { ReadyPlan, readyPlans } from '../data/readyPlans';
 import { enoughForSkills, planRounds } from '../data/skillRounds';
 import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
-import { colors } from '../theme';
+import { colors, inputTextSize } from '../theme';
 import { Drill, PlanRun, RangePlan, RangePlanItem, RangeSetup, SkillArea, skillAreaOrder, TrainingSession } from '../types';
 import { Card, confirmThen, Dropdown, Eyebrow, Field, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './Ui';
 
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   stepButton: { alignItems: 'center', backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 8, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
   stepValue: { color: colors.text, fontSize: 18, fontWeight: '900', minWidth: 24, textAlign: 'center' },
   totalLine: { color: colors.text, fontSize: 13, fontWeight: '800', textAlign: 'center' },
-  search: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, color: colors.text, fontSize: 15, minHeight: 46, paddingHorizontal: 16 },
+  search: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, color: colors.text, fontSize: inputTextSize, minHeight: 46, paddingHorizontal: 16 },
   pillRow: { gap: 8 },
   pickRow: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 12 },
   pressed: { opacity: 0.7 },

@@ -2,6 +2,9 @@
 // 14 (cards, boxes, buttons) or 999 (pills), dots and circles half their size; UI colors from this list only (drawings keep their own).
 // App review I4 (user, 2026-12-12: "Yes proceed, but check your work"): spacing (padding, margin, gap) in steps of 4 only: 4, 8, 12, 16,
 // 20, 24, 28, 32 ...; 1-3 px nudges that line things up are kept. A long page title wraps (headerTitleText) instead of running off the page.
+// The text in every box you type in: an iPhone zooms the whole page in on a box with text under 16, pushing the right edge off the
+// screen (user's photo, 2026-12-23), so these are the one exception to the sizes above.
+export const inputTextSize = 16;
 export const colors = {
   background: '#101714',
   surface: '#18211D',

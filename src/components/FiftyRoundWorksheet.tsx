@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent, majorDivisions, PowerFactor, powerFactorPoints } from '../classification';
 import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
 import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, loadScorecardDrafts, saveClassifierHhf, saveScorecardDrafts, today } from '../storage';
-import { colors } from '../theme';
+import { colors, inputTextSize } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
@@ -1902,7 +1902,7 @@ const styles = StyleSheet.create({
   stageNumberText: { color: colors.accent, fontSize: 15, fontWeight: '900' }, stageTitle: { color: colors.text, fontSize: 15, fontWeight: '900' },
   stageDescription: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 2 },
   field: { gap: 4 }, compactField: { flex: 1, gap: 4 }, fieldLabel: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
-  input: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 8, borderWidth: 1, color: colors.text, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 8 },
+  input: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 8, borderWidth: 1, color: colors.text, fontSize: inputTextSize, minHeight: 44, paddingHorizontal: 12, paddingVertical: 8 },
   zoneRow: { flexDirection: 'row', gap: 8 }, stageMetrics: { flexDirection: 'row', justifyContent: 'space-between' }, stageMetric: { color: colors.accent, fontSize: 12, fontWeight: '900' },
   warningText: { color: colors.danger, fontSize: 12, textAlign: 'center' },
   totalsCard: { backgroundColor: colors.surfaceRaised, gap: 12 }, totalsTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },

@@ -17,7 +17,7 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { colors } from '../theme';
+import { colors, inputTextSize } from '../theme';
 import { NumberInput } from './NumberPad';
 
 // Ask before something that cannot be undone: the phone's own dialog, or plain confirm() on the web (Alert shows no buttons there,
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     color: colors.text,
-    fontSize: 15,
+    fontSize: inputTextSize,
     minHeight: 48,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   fieldMultiline: { minHeight: 92, textAlignVertical: 'top' },
   smallFieldWrap: { gap: 4 },
   smallFieldLabel: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
-  smallField: { borderRadius: 8, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 8 },
+  smallField: { borderRadius: 8, minHeight: 44, paddingHorizontal: 12, paddingVertical: 8 },
   dropdownBox: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
   dropdownValue: { color: colors.text, flexShrink: 1, fontSize: 15 },
   dropdownList: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 8, borderWidth: 1, overflow: 'hidden' },
