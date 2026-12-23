@@ -15,7 +15,7 @@ import { loadClassifierHhf, loadSkillDrafts, saveClassifierHhf, saveSkillDrafts,
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
 import { readHits, ResultStat, SessionResultCard, TAP_W_REP, TargetPhotoField, TargetTapPad, WorkOnCard, WorkOnItem } from './HitPatterns';
-import { Card, confirmThen, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
+import { Card, confirmThen, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage, TimesField } from './Ui';
 
 const RECENT_SESSIONS = 5;
 
@@ -690,13 +690,13 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
               {shotsAsked && config.firstShot ? (
                 <>
                   <Field keyboardType="decimal-pad" label="First shot (seconds, optional)" onChangeText={(first) => setStartTimes({ first })} placeholder="0.00" value={draft.first} />
-                  <Field keyboardType="numbers-and-punctuation" label="Splits (optional)" onChangeText={(splits) => setStartTimes({ splits })} placeholder=".21 .30 .19" value={draft.splits} />
+                  <TimesField label="Splits (optional)" onChangeText={(splits) => setStartTimes({ splits })} placeholder=".21 .30 .19" value={draft.splits} />
                 </>
               ) : null}
               <Field keyboardType="decimal-pad" label={timedLabel} onChangeText={(time) => setDraft((current) => ({ ...current, time }))} placeholder="0.00" value={draft.time} />
               {shotsAsked && config.firstShot ? <StartTimesNote first={draft.first} rounds={repRounds} splits={draft.splits} time={draft.time} /> : shotsAsked ? (
                 <>
-                  <Field keyboardType="numbers-and-punctuation" label="Shot times (optional)" onChangeText={(shots) => setDraft((current) => ({ ...current, shots, time: timeAfterShots(current.time, current.shots, shots) }))} placeholder="1.32 .21 .19" value={draft.shots} />
+                  <TimesField label="Shot times (optional)" onChangeText={(shots) => setDraft((current) => ({ ...current, shots, time: timeAfterShots(current.time, current.shots, shots) }))} placeholder="1.32 .21 .19" value={draft.shots} />
                   <ShotTimesNote time={draft.time} value={draft.shots} />
                 </>
               ) : null}

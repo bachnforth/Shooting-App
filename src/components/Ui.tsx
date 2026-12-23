@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 
 import { colors } from '../theme';
+import { TimesInput } from './TimesPad';
 
 // Ask before something that cannot be undone: the phone's own dialog, or plain confirm() on the web (Alert shows no buttons there,
 // so a delete behind it never happened in the live copy or the iPhone web app)
@@ -195,6 +196,16 @@ export function Field({ label, small = false, ...props }: TextInputProps & { lab
         style={[styles.field, small && styles.smallField, props.multiline && styles.fieldMultiline]}
         {...props}
       />
+    </View>
+  );
+}
+
+// Field for a list of times, typed on the app's own keypad (TimesPad.tsx)
+export function TimesField({ label, ...props }: { label: string; value: string; placeholder?: string; onChangeText: (text: string) => void }) {
+  return (
+    <View style={styles.fieldWrap}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <TimesInput placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.field} {...props} />
     </View>
   );
 }

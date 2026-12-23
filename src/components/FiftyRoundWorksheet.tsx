@@ -11,6 +11,7 @@ import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { parseShotTimes, readShotTimes, shotLines, shotTimesText, summarizeShots } from '../data/shotTimes';
 import { ShotTimesNote, timeAfterShots } from './ShotTimes';
+import { TimesInput } from './TimesPad';
 import { CompactMagazineLoadout } from './MagazineLoadout';
 import { practicalShootingStandards } from '../data/practicalShootingStandards';
 import { Card, Dropdown, FooterButtons, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb, SheetFooter } from './Ui';
@@ -1069,7 +1070,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         <WorksheetField label={config.pointsOnly ? 'Time (seconds, optional)' : 'Time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
         {config.pointsOnly || stage.rounds < 2 ? null : (
           <>
-            <WorksheetField keyboardType="numbers-and-punctuation" label="Shot times (optional)" placeholder="1.32 .21 .19" value={entry.shotText ?? ''} onChangeText={(value) => updateShots(index, value)} />
+            <View style={styles.field}><Text style={styles.fieldLabel}>Shot times (optional)</Text><TimesInput placeholder="1.32 .21 .19" placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} value={entry.shotText ?? ''} onChangeText={(value) => updateShots(index, value)} /></View>
             <ShotTimesNote time={entry.time} value={entry.shotText ?? ''} />
           </>
         )}
