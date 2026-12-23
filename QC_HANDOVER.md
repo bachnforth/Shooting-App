@@ -19,7 +19,7 @@ phone screenshots and ask "Is <name> approved as it is now?" before the next:
 2. **#4 Confirmation Drill level table: built and approved 2026-12-23** (v567; Hit patterns by level v568).
 3. **#2 Start tiles: Loaded and Empty table built and approved 2026-12-23** (v569; First shot and splits drop-down across the app v574).
 4. **#8 Special Challenges hit reading** built and approved 2026-12-23 (v577): scattered hits (p. 225) and, at the user's request, shots dragged on and off the targets, with a Target order drop-down; the four transition Skills got the same drag test.
-   - **Next, before #6: Hit patterns names directions from too few hits** (told to the user 2026-12-23; numbers in QC_TRACKER.md, the 2026-12-23 correction entry). It changes approved pages, so it needs the user's yes first.
+   - **Next, before #6: Hit patterns names directions from chance.** Drafted, tested and proposed to the user 2026-12-23; NOT live, it changes approved pages and waits for their yes. The code is `design/hit-patterns-false-trends.patch` (`git apply` it on v577), the picture `design/hit-patterns-false-trends-proposal.png`, numbers and limits in the last QC_TRACKER.md entry. After a yes: apply, typecheck, compare every Skill with the live build, then ship as v578.
 5. **#6 Classifiers: cold runs** (first run of a day; ours) as a row in the chart's table.
 6. **#5 Pass/fail standards: "By string"** passes in the last five, and range-day coaching naming the string.
 7. **#9 Mock Stage Training: optional note per run** (copies Sight Tracking's note; NOT mistake buttons).
