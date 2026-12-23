@@ -61,7 +61,7 @@ They are ordered by how much they would add. Each one names the build it copies.
   lines.
 - **Ours:** the box, reading the times by the course of fire, and "about twice the others".
 
-### 2. First-shot time on the start tiles (Table Start: Loaded Gun, Table Start: Empty Gun, Seated Start, Box Start)
+### 2. First-shot time on the start tiles (Table Start: Loaded Gun, Table Start: Empty Gun, Seated Start, Box Start) — BUILT, APPROVED 2026-12-23
 - **Now:** the total time and hits give a hit factor, plus the Watch for rows.
 - **Book:** p. 225: "Become comfortable with non-standard scenarios ... off body start positions". The standards add time "for an
   unloaded start" (p. 79), so the start itself costs time, and that is what these tiles train.
@@ -88,7 +88,7 @@ They are ordered by how much they would add. Each one names the build it copies.
 - **Changed 2026-12-22 (user):** the Return part has no tap hits, so its distance and the overcorrecting reading are gone; only the
   Measure muzzle rise is read, and Return is one notes box for observations and times. See the QC_TRACKER.md entries.
 
-### 4. Confirmation Drill: time and accuracy per level side by side (no new input)
+### 4. Confirmation Drill: time and accuracy per level side by side (no new input) — BUILT 2026-12-22, APPROVED 2026-12-23
 - **Now:** Your progress lists reps and average time per level. The Results page gives one A-hit count and one average time.
 - **Book:** pp. 125-127: ten reps per level, and "At the end of this test you should have a good sample of data that gives you an
   idea of the time and accuracy difference between different levels of confirmation."

@@ -1,4 +1,4 @@
-# QC handover: everything still open (2026-12-17, live copy v574, 121 approved; Skills, the six standards drafts and the proficiency proposals in review)
+# QC handover: everything still open (2026-12-17, live copy v574, 122 approved; Skills, the six standards drafts and the proficiency proposals in review)
 
 ## Paste this into the new chat (updated 2026-12-17)
 
@@ -6,7 +6,7 @@
 > live copy v574). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Start here: the proficiency proposals"), then load the
 > chuting-depot-qc skill. Read `BOOK_NOTES.md` and `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals.
 > Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 574). Build the proficiency proposals one at a time
-> in the agreed order, starting with #2 (Start tiles; #3 and #4 are approved); then go back to the approvals queue.
+> in the agreed order, starting with #8 (Special Challenges erratic results; #3, #4 and #2 are approved); then go back to the approvals queue.
 
 ## Start here: the proficiency proposals (user, 2026-12-17)
 
@@ -17,14 +17,14 @@ phone screenshots and ask "Is <name> approved as it is now?" before the next:
 
 1. **#3 Measurement Drill: built, changed and approved 2026-12-22** (v566): Measure reads the muzzle rise; Return is one notes box.
 2. **#4 Confirmation Drill level table: built and approved 2026-12-23** (v567; Hit patterns by level v568).
-3. **#2 Start tiles: Loaded vs Empty table built 2026-12-23, waiting for approval** (v569; First shot and Splits boxes on the four start tiles v570; own keypad on every number box v572; the two boxes became a drop-down across the app v574). Once approved, start #8.
+3. **#2 Start tiles: Loaded and Empty table built and approved 2026-12-23** (v569; First shot and splits drop-down across the app v574).
 4. **#8 Special Challenges "erratic results"**: scattered hits read as its own "Shot predictively" line (p. 225), which then leaves Watch for.
 5. **#6 Classifiers: cold runs** (first run of a day; ours) as a row in the chart's table.
 6. **#5 Pass/fail standards: "By string"** passes in the last five, and range-day coaching naming the string.
 7. **#9 Mock Stage Training: optional note per run** (copies Sight Tracking's note; NOT mistake buttons).
 8. **#7 Movement Skills**: fixed setups scored by hit factor plus the direction-of-travel reading, done inside each movement Skill's approval.
 
-Then the approvals queue below. **Table Start: Empty Gun is on hold until #2 is built** (it changes that tile); it was shown on
+Then the approvals queue below. **Table Start: Empty Gun approved 2026-12-23.** Before that it was shown on
 2026-12-16 and the user answered with the coaching sweep, not an approval.
 
 ## What the 2026-12-16 / 12-17 chat changed (read first)
@@ -43,7 +43,7 @@ Then the approvals queue below. **Table Start: Empty Gun is on hold until #2 is 
 1. **Open Skills**, in the order of the Skill builders list in `QC_TRACKER.md` (every `[~]` there). Approved so far in this run:
    Confirmation Drill, Wide Transitions, Spot to Spot Transitions, Bar Hop, Target Transitions (2026-12-14), Designated Target
    and Rhythm Drill (2026-12-15). Since 2026-12-15 no Skill has Clean / Not clean or mistake buttons (hits, times and the book's
-   Watch for list; see SKILL.md). Special Challenges was removed (user, 2026-12-16), then brought back the same day as seven tiles with fixed setups, and Unmounted Movement got a fixed setup; both are scored by hit factor (see SKILL.md). Unmounted Movement and Table Start: Loaded Gun approved 2026-12-16. Coaching swept on 2026-12-16 so it fits each skill trained (rule in SKILL.md, "Coaching fits the skill trained"); proposals for better inputs and coaching are in PROFICIENCY_REVIEW.md, #1 Shot times built and approved (2026-12-17); the rest wait for the user to pick. #2's first shot already shows on the start tiles through shot times. **Next: the other six Special Challenges tiles** (Table Start: Empty Gun first; shown 2026-12-16, the user answered with the coaching sweep, so ask again), Mounted Movement, Hitting the Spot, Shooting on
+   Watch for list; see SKILL.md). Special Challenges was removed (user, 2026-12-16), then brought back the same day as seven tiles with fixed setups, and Unmounted Movement got a fixed setup; both are scored by hit factor (see SKILL.md). Unmounted Movement and Table Start: Loaded Gun approved 2026-12-16. Coaching swept on 2026-12-16 so it fits each skill trained (rule in SKILL.md, "Coaching fits the skill trained"); proposals for better inputs and coaching are in PROFICIENCY_REVIEW.md, #1 Shot times built and approved (2026-12-17); the rest wait for the user to pick. #2's first shot already shows on the start tiles through shot times. **Next: the other five Special Challenges tiles** (Table Start: Empty Gun approved 2026-12-23; Seated Start first), Mounted Movement, Hitting the Spot, Shooting on
    the Move, Go / Stop, the earlier drafts Moving Targets, Movement and Mock Stage Training, and Soft Stops (added
    by another chat, 2026-12-14). For each: phone screenshots (SendUserFile), the book's wording (pages in `BOOK_NOTES.md` /
    `SKILL_BUILDER_COACHING.md`) beside every line of the page with our own content marked, then the one question
