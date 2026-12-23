@@ -141,6 +141,8 @@ export type TrainingSession = {
   tapHits?: import("./data/uspsaTarget").Tap[];
   // the range day (a run of a range plan) this result was saved in (user, 2026-11-30)
   planRunId?: string;
+  // the first shot and each split of a run logged with one time (src/data/shotTimes.ts); runs of strings keep theirs in stageResults
+  shotTimes?: number[];
   stageResults?: Array<{
     stage: number;
     timeSeconds: number;

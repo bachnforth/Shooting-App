@@ -83,7 +83,7 @@ export type SkillSessionConfig = {
   // two tiles that are one exercise begun two ways (Table Start, loaded and empty): the Results page and Your progress show the latest
   // session of each side by side (proficiency proposal 2)
   compareStarts?: Array<{ id: string; name: string }>;
-  // a start tile: First shot and Splits boxes in place of Shot times, and the first shot leads the Results card (user, 2026-12-23)
+  // a start tile: the first shot leads the Results card (user, 2026-12-23)
   firstShot?: boolean;
 };
 

@@ -22,9 +22,10 @@ import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, p
 import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
-import { ShotTimesTrend } from './src/components/ShotTimes';
+import { ShotTimesTrend, StartTimesDrop } from './src/components/ShotTimes';
 import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
 import { isHitsOnlyDrill, isNoteDrill, isNotesSession, readsOwnHits, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { startText, startTimes } from './src/data/shotTimes';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
 import { clearScorecard, discardRun, hasUnsavedRun, UnsavedRunNote, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasCustomScorecard, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
@@ -1370,6 +1371,7 @@ const standardLabel = (option: { label: string; seconds: number }) => `${option.
 // editSession (app review I5): the saved result's boxes filled in, and Save replaces it
 function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
   const [time, setTime] = useState('');
+  const [start, setStart] = useState({ first: '', splits: '' });
   const [points, setPoints] = useState('');
   const [aHits, setAHits] = useState('');
   const [cHits, setCHits] = useState('');
@@ -1388,7 +1390,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
   useEffect(() => {
     if (drill) {
       setDrillMisses(''); setStandardIndex(0); setDistanceIndex(0);
-      setTime(''); setPoints(''); setAHits(drill.rounds ? String(drill.rounds) : ''); setCHits(''); setDHits(''); setMisses('');
+      setTime(''); setStart({ first: '', splits: '' }); setPoints(''); setAHits(drill.rounds ? String(drill.rounds) : ''); setCHits(''); setDHits(''); setMisses('');
       setPenalties(''); setHits(drill.rounds ? String(drill.rounds) : ''); setShots(drill.rounds ? String(drill.rounds) : '');
       setFirearm(''); setNotes(''); setPhotoUri(undefined);
       if (editSession) {
@@ -1397,6 +1399,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
         const parts = editSession.notes.split(' · ');
         setDistanceIndex(Math.max(0, drill.distanceChoices?.indexOf(editSession.distance ?? '') ?? 0));
         setStandardIndex(Math.max(0, drill.timeStandards?.findIndex((item) => parts.some((part) => part.includes(`(${item.label.toLowerCase()} `))) ?? 0));
+        setStart(startText(editSession.shotTimes));
         setTime(raw ?? (editSession.timeSeconds !== undefined ? String(editSession.timeSeconds) : ''));
         setDrillMisses(drill.collection === 'Drill' && missCount ? String(missCount) : '');
         setPoints(editSession.points !== undefined ? String(editSession.points) : '');
@@ -1426,6 +1429,9 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
   // time-band drills (Triple Ten): misses add time, and the final time places the run in a level
   const finalTime = drillTime > 0 ? Math.round((drillTime + missCount * (drill.missPenaltySeconds ?? 0)) * 100) / 100 : 0;
   const level = drill.timeLevels && finalTime > 0 ? drill.timeLevels.find((band) => (band.under === undefined && band.atMost === undefined) || (band.under !== undefined && finalTime < band.under) || (band.atMost !== undefined && finalTime <= band.atMost)) : undefined;
+  // the first shot and splits under the time, as on the scorecards
+  const shotTimes = startTimes(start.first, start.splits);
+  const startDrop = <StartTimesDrop small {...start} rounds={drill.rounds || undefined} time={time} onChange={({ time: next, ...text }) => { setTime(next); setStart(text); }} />;
   const timeRequired = drill.scoring === 'Time' || drill.scoring === 'Hit Factor';
   const pointsRequired = drill.scoring === 'Points';
   const usesZones = drill.scoring === 'Hit Factor';
@@ -1462,6 +1468,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
                   <Dropdown compact label="Distance" value={distance} options={drill.distanceChoices} onChange={(option: string) => setDistanceIndex(Math.max(0, drill.distanceChoices!.indexOf(option)))} />
                 ) : null}
                 <Field small keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
+                {startDrop}
                 <Field small keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
                 {drill.timeStandards && drill.timeStandards.length > 1 ? (
                   <Dropdown compact label="Standard" value={standardLabel(drill.timeStandards[standardIndex]!)} options={drill.timeStandards.map(standardLabel)}
@@ -1483,6 +1490,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
               </>
             ) : null}
             {!isDrill && timeRequired ? <Field small keyboardType="decimal-pad" label="Time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
+            {!isDrill && timeRequired ? startDrop : null}
             {!isDrill && pointsRequired ? <Field small keyboardType="decimal-pad" label="Points" onChangeText={setPoints} placeholder="28" value={points} /> : null}
             {isDrill ? null : usesZones ? (
               <>
@@ -1530,7 +1538,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
                   firearm: firearm.trim(),
                   distance,
                   notes: [distance ?? '', standard ? `${drillPassed ? 'Pass' : 'Fail'} (${standard.label.toLowerCase()} ${standardText})` : '', level ? `${level.label} (raw ${drillTime.toFixed(2)} s)` : '', missCount ? `${missCount} miss${missCount === 1 ? '' : 'es'}` : '', notes.trim()].filter(Boolean).join(' · '),
-                  photoUri,
+                  photoUri, shotTimes,
                 } : {
                   drillId: drill.id,
                   timeSeconds: time ? Number(time) : undefined,
@@ -1541,7 +1549,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
                   shots: usesZones ? zoneShots : Number(shots) || 0,
                   firearm: firearm.trim(),
                   notes: notes.trim(),
-                  photoUri,
+                  photoUri, shotTimes: timeRequired ? shotTimes : undefined,
                 }); }}
               />
             </View>

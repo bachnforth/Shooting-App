@@ -9,15 +9,7 @@ import { skillSessionConfigs } from './skillSessions';
 // transition to the next target, a reload; 'shot' where the course does not say which (the time since the shot before)
 export type ShotKind = 'first' | 'split' | 'transition' | 'reload' | 'shot';
 
-// The times as typed: numbers in any order of spaces and commas, each shot's own time (the timer's split column) or the running
-// times (its time column; read as such when every number is larger than the one before). Returns each shot's own time.
-export function parseShotTimes(text: string): number[] | undefined {
-  const values = (text.match(/\d*\.?\d+/g) ?? []).map(Number).filter((value) => value > 0);
-  if (!values.length) return undefined;
-  const running = values.length > 1 && values.every((value, index) => !index || value > values[index - 1]!);
-  return running ? values.map((value, index) => Number((index ? value - values[index - 1]! : value).toFixed(2))) : values;
-}
-// The start tiles' two boxes (user, 2026-12-23: "The main thing we care about for these drills is the time of the first shot. Let's make
+// The two boxes' text (user, 2026-12-23, first on the start tiles, then "across the whole app": "The main thing we care about for these drills is the time of the first shot. Let's make
 // two option entries: first shot and splits"), kept as the shot times are: the first shot, then each split. Splits are always read as
 // splits, never running times; without a first shot there is nothing to keep, as the first time stored is always the first shot.
 const numbersIn = (text: string) => (text.match(/\d*\.?\d+/g) ?? []).map(Number).filter((value) => value > 0);
@@ -25,8 +17,8 @@ export function startTimes(first: string, splits: string): number[] | undefined 
   const start = numbersIn(first)[0];
   return start === undefined ? undefined : [start, ...numbersIn(splits)];
 }
-// back to the box's text, and a time as the timer shows it (.21, 1.32)
-export const shotTimesText = (times: number[]) => times.map(timeText).join(' ');
+// saved times back to the two boxes' text, and a time as the timer shows it (.21, 1.32)
+export const startText = (times: number[] = []) => ({ first: times.slice(0, 1).map(timeText).join(''), splits: times.slice(1).map(timeText).join(' ') });
 export const timeText = (seconds: number) => (seconds < 1 ? seconds.toFixed(2).replace(/^0/, '') : seconds.toFixed(2));
 export const shotTimesTotal = (times: number[]) => Number(times.reduce((sum, value) => sum + value, 0).toFixed(2));
 

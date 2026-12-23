@@ -212,11 +212,11 @@ export function Field({ label, small = false, ...props }: TextInputProps & { lab
 }
 
 // Field for a list of times, typed on the app's own keypad (NumberPad.tsx)
-export function TimesField({ label, ...props }: { label: string; value: string; placeholder?: string; onChangeText: (text: string) => void }) {
+export function TimesField({ label, small = false, ...props }: { label: string; small?: boolean; value: string; placeholder?: string; onChangeText: (text: string) => void }) {
   return (
-    <View style={styles.fieldWrap}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <NumberInput keys="times" placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.field} {...props} />
+    <View style={small ? styles.smallFieldWrap : styles.fieldWrap}>
+      <Text style={small ? styles.smallFieldLabel : styles.fieldLabel}>{label}</Text>
+      <NumberInput keys="times" placeholderTextColor={colors.muted} selectionColor={colors.accent} style={[styles.field, small && styles.smallField]} {...props} />
     </View>
   );
 }

@@ -9,9 +9,9 @@ import { colors, inputTextSize } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
-import { parseShotTimes, readShotTimes, shotLines, shotTimesText, summarizeShots } from '../data/shotTimes';
+import { readShotTimes, shotLines, startText, startTimes, summarizeShots } from '../data/shotTimes';
 import { NumberInput } from './NumberPad';
-import { ShotTimesNote, timeAfterShots } from './ShotTimes';
+import { StartText, StartTimesDrop } from './ShotTimes';
 import { CompactMagazineLoadout } from './MagazineLoadout';
 import { practicalShootingStandards } from '../data/practicalShootingStandards';
 import { Card, Dropdown, FooterButtons, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb, SheetFooter } from './Ui';
@@ -440,6 +440,7 @@ export function prefillScorecard(drill: Drill, session: TrainingSession) {
     const second = parts.find((part) => part.startsWith('Second chance: '));
     const retried = second ? (second.match(/\d+/g) ?? []).map((value) => Number(value) - 1) : [];
     set('times', par.stages.map((_, index) => text(rows[index]?.timeSeconds)));
+    set('starts', par.stages.map((_, index) => startText(rows[index]?.shotTimes)));
     set('misses', par.stages.map((_, index) => text(rows[index]?.m)));
     set('retries', par.stages.map((_, index) => retried.includes(index)));
     set('notes', userNotes(session.notes, labels));
@@ -450,7 +451,7 @@ export function prefillScorecard(drill: Drill, session: TrainingSession) {
   if (pd) {
     const endOfCourse = rows.length > 0 && rows.every((row) => !row.a && !row.c && !row.d && !row.m) && session.hits > 0;
     set('mode', endOfCourse ? 'End of course' : 'String by string');
-    set('entries', pd.strings.map((_, index) => ({ time: text(rows[index]?.timeSeconds), zero: endOfCourse ? '' : String(rows[index]?.a ?? ''), one: endOfCourse ? '' : text(rows[index]?.c), three: endOfCourse ? '' : text(rows[index]?.d), miss: endOfCourse ? '' : text(rows[index]?.m) })));
+    set('entries', pd.strings.map((_, index) => ({ time: text(rows[index]?.timeSeconds), zero: endOfCourse ? '' : String(rows[index]?.a ?? ''), one: endOfCourse ? '' : text(rows[index]?.c), three: endOfCourse ? '' : text(rows[index]?.d), miss: endOfCourse ? '' : text(rows[index]?.m), ...startText(rows[index]?.shotTimes) })));
     set('notes', userNotes(session.notes));
     set('entered', pd.strings.map(() => true));
     return;
@@ -460,8 +461,8 @@ export function prefillScorecard(drill: Drill, session: TrainingSession) {
   set('mode', session.scoringMode ?? 'String by string');
   set('entries', config.stages.map((_, index) => {
     const row = rows[index];
-    return endOfCourse || !row ? { time: text(row?.timeSeconds), a: '', c: '', d: '', m: '', ns: '', pen: '', ...(row?.shotTimes ? { shotText: shotTimesText(row.shotTimes) } : {}) }
-      : { time: text(row.timeSeconds), a: String(row.a), c: text(row.c), d: text(row.d), m: text(row.m), ns: text(row.ns), pen: text(row.pen), ...(row.shotTimes ? { shotText: shotTimesText(row.shotTimes) } : {}) };
+    return endOfCourse || !row ? { time: text(row?.timeSeconds), a: '', c: '', d: '', m: '', ns: '', pen: '', ...startText(row?.shotTimes) }
+      : { time: text(row.timeSeconds), a: String(row.a), c: text(row.c), d: text(row.d), m: text(row.m), ns: text(row.ns), pen: text(row.pen), ...startText(row.shotTimes) };
   }));
   if (endOfCourse) {
     const zones = session.zoneHits ?? { a: 0, c: 0, d: 0, m: 0 };
@@ -535,11 +536,30 @@ export const parTimeUnit = (drillId: string) => (parTimeStandards[drillId] ? par
 
 const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c: 3, d: 1, m: -10 };
 
-// shotText: the timer's shot times as typed (src/data/shotTimes.ts), optional
-type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string; pen: string; shotText?: string };
+// first, splits: the first shot and splits as typed (src/data/shotTimes.ts), optional
+type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string; pen: string } & Partial<StartText>;
 
 const initialEntries = (stages: AssessmentConfig['stages']): Entry[] => stages.map((stage) => ({ time: '', a: String(stage.rounds), c: '', d: '', m: '', ns: '', pen: '' }));
 const numberOf = (value: string) => Math.max(0, Number(value) || 0);
+
+const timesOf = (entry: Partial<StartText>) => startTimes(entry.first ?? '', entry.splits ?? '');
+
+// the first shots and splits typed on a run: each kind of time, then what the drill's own pages say about them (user, 2026-12-16)
+function YourTimes({ drillId, runs }: { drillId: string; runs: number[][] }) {
+  if (!runs.length) return null;
+  return (
+    <Card style={styles.guidanceCard}>
+      <Text style={styles.totalsTitle}>Your times</Text>
+      {shotLines(summarizeShots(drillId, runs)).map((line) => <Text key={line} style={styles.guidanceText}>{line}</Text>)}
+      {readShotTimes(drillId, runs).map((reading) => (
+        <Fragment key={reading.title}>
+          <Text style={styles.guidanceHeading}>{reading.title} · {reading.note}</Text>
+          {reading.lines.map((line) => <Text key={line} style={styles.guidanceText}>{line}</Text>)}
+        </Fragment>
+      ))}
+    </Card>
+  );
+}
 
 export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill; onClose: () => void; onSave: (session: NewSession) => void }) {
   const config = configFor(drill);
@@ -561,7 +581,8 @@ export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill;
     const shots = a + c + d + m;
     const values = valuesFor(config);
     const points = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0);
-    return { stage: index + 1, a, c, d, m, ns, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0 };
+    const shotTimes = timesOf(entry);
+    return { stage: index + 1, a, c, d, m, ns, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0, ...(shotTimes ? { shotTimes } : {}) };
   }), [entries]);
 
   if (!drill) return null;
@@ -615,6 +636,7 @@ export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill;
                     <View style={styles.flex}><Text style={styles.stageTitle}>String {stage.stage} · {stage.rounds} {stage.rounds === 1 ? 'round' : 'rounds'}</Text><Text style={styles.stageDescription}>{stage.label}</Text></View>
                   </View>
                   <WorksheetField label="Time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+                  <StartTimesDrop small first={entry.first ?? ''} onChange={(next) => setEntries((current) => current.map((item, i) => (i === index ? { ...item, ...next } : item)))} rounds={stage.rounds} splits={entry.splits ?? ''} time={entry.time} />
                   <View style={styles.zoneRow}>
                     {(['a', 'c', 'd', 'm'] as const).map((zone) => (
                       <WorksheetField compact key={zone} label={zone.toUpperCase()} placeholder="0" value={entry[zone]} onChangeText={(value) => update(index, zone, value)} />
@@ -793,7 +815,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     const raw = a * values.a + c * values.c + d * values.d + m * values.m - ns * (config.noShootPenalty ?? 0) - pen * (config.proceduralPenalty ?? 0);
     // USPSA rule 9.5.6: a string or course of fire never scores below zero.
     const points = floorAtZero ? Math.max(0, raw) : raw;
-    const shotTimes = parseShotTimes(entry.shotText ?? '');
+    const shotTimes = timesOf(entry);
     return { stage: index + 1, a, c, d, m, ns, pen, timeSeconds: time, shots, points, hitFactor: time ? points / time : 0, ...(shotTimes ? { shotTimes } : {}) };
   }), [entries, values.a, values.c, values.d, values.m]);
 
@@ -846,14 +868,12 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     setSaved(false);
     setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, [key]: value } : entry));
   };
-  // the shot times fill in the string's time while it is empty or still their old total
-  const updateShots = (index: number, value: string) => {
+  const updateStart = (index: number, next: StartText & { time: string }) => {
     setSaved(false);
-    setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, shotText: value, time: timeAfterShots(entry.time, entry.shotText ?? '', value) } : entry));
+    setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, ...next } : entry));
   };
   // the strings' shot times, read as on a Skills Results page (src/data/shotTimes.ts)
   const shotRuns = calculated.map((row) => row.shotTimes).filter((times): times is number[] => Boolean(times?.length));
-  const shotReadings = readShotTimes(drill.id, shotRuns);
 
   const chooseScoreMode = (mode: ScoreMode) => {
     if (mode === 'End of course') {
@@ -900,19 +920,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
           </View>
         ) : null}
       </Card>
-      {/* the timer's shot times, when typed: each kind of time, then what the drill's own pages say about them (user, 2026-12-16) */}
-      {shotRuns.length ? (
-        <Card style={styles.guidanceCard}>
-          <Text style={styles.totalsTitle}>Your times</Text>
-          {shotLines(summarizeShots(drill.id, shotRuns)).map((line) => <Text key={line} style={styles.guidanceText}>{line}</Text>)}
-          {shotReadings.map((reading) => (
-            <Fragment key={reading.title}>
-              <Text style={styles.guidanceHeading}>{reading.title} · {reading.note}</Text>
-              {reading.lines.map((line) => <Text key={line} style={styles.guidanceText}>{line}</Text>)}
-            </Fragment>
-          ))}
-        </Card>
-      ) : null}
+      <YourTimes drillId={drill.id} runs={shotRuns} />
       {config.classifier ? (
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>Classification</Text>
@@ -1068,12 +1076,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     return (
       <>
         <WorksheetField label={config.pointsOnly ? 'Time (seconds, optional)' : 'Time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
-        {config.pointsOnly || stage.rounds < 2 ? null : (
-          <>
-            <View style={styles.field}><Text style={styles.fieldLabel}>Shot times (optional)</Text><NumberInput keys="times" placeholder="1.32 .21 .19" placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} value={entry.shotText ?? ''} onChangeText={(value) => updateShots(index, value)} /></View>
-            <ShotTimesNote time={entry.time} value={entry.shotText ?? ''} />
-          </>
-        )}
+        <StartTimesDrop small first={entry.first ?? ''} onChange={(next) => updateStart(index, next)} rounds={stage.rounds} splits={entry.splits ?? ''} time={entry.time} />
         {stage.par ? (
           <View style={styles.stageMetrics}>
             <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>
@@ -1191,6 +1194,8 @@ function CourseScoreCard({ string, children }: { string: InlineString; children:
 type ParTimeStandard = {
   stages: Array<{ par: number; label: string }>;
   minimumPasses: number;
+  // the shots in each string, from its course (they add up to the entry's round count): one shot has no splits to ask for
+  shots: number[];
   requiredGroups?: number[][];
   // strings scored together on one page (P1T: each stage is run twice; user, 2026-11-28: "Score stage N" for both runs)
   scoreGroups?: Array<{ title: string; strings: number[] }>;
@@ -1227,6 +1232,7 @@ type ParTimeStandard = {
 
 const parTimeStandards: Record<string, ParTimeStandard> = {
   'imported-j3-standard': {
+    shots: [5, 3, 2, 1, 6, 1],
     minimumPasses: 6,
     countMisses: true,
     unit: 'string',
@@ -1254,6 +1260,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     ],
   },
   'imported-p1t-elite': {
+    shots: [5, 5, 2, 2, 6, 6, 6, 6],
     minimumPasses: 6,
     countMisses: true,
     requiredGroups: [[0, 1], [2, 3], [4, 5], [6, 7]],
@@ -1285,6 +1292,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     ],
   },
   'imported-norstar-tier-one': {
+    shots: [1, 3, 4, 6, 1],
     minimumPasses: 5,
     countMisses: true,
     unit: 'string',
@@ -1299,6 +1307,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     ],
   },
   'imported-candle-challenge': {
+    shots: [6, 3, 6, 1, 4, 4, 3, 5],
     minimumPasses: 8,
     countMisses: true,
     secondChance: true,
@@ -1316,6 +1325,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     ],
   },
   'imported-manzano-cold-standards': {
+    shots: [1, 5, 5, 6, 5, 1],
     minimumPasses: 6,
     countMisses: true,
     unit: 'string',
@@ -1339,6 +1349,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
   },
   // Modern Samurai Black Belt (2026-12-14): copied from Manzano Cold Standards' levels, one par time per string for each belt
   'imported-msp-black-belt': {
+    shots: [5, 1, 6, 1],
     minimumPasses: 4,
     countMisses: true,
     unit: 'string',
@@ -1367,6 +1378,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     ],
   },
   'imported-aht-man-card': {
+    shots: [1, 1, 1, 1, 2],
     minimumPasses: 5,
     countMisses: true,
     unit: 'string',
@@ -1381,6 +1393,7 @@ const parTimeStandards: Record<string, ParTimeStandard> = {
     ],
   },
   'imported-raven-wing': {
+    shots: [8, 6],
     minimumPasses: 2,
     countMisses: true,
     requirement: 'Pass both stages within their par times with all required hits.',
@@ -1404,7 +1417,7 @@ export function loadoutForLevel(drillId: string, group: InlineString['loadout'])
 const handicapLabel = (option: { label: string; add: number }, digits: number) => option.add ? `${option.label} (${option.add > 0 ? '+' : '−'}${Math.abs(option.add).toFixed(digits)} s)` : option.label;
 
 export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, onBack }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus | number[]; onDone?: (allEntered: boolean) => void; onBack?: () => void }) {
-  const standard = parTimeStandards[drill.id] ?? { stages: [], minimumPasses: 0, requirement: '' };
+  const standard = parTimeStandards[drill.id] ?? { stages: [], shots: [], minimumPasses: 0, requirement: '' };
   const [tierIndex, setTierIndex] = useDraft(`${drill.id}|tier`, () => 0);
   const tier = standard.tiers?.[tierIndex];
   // a tier that adds time (Norstar), as opposed to a level with its own par times (Manzano)
@@ -1424,6 +1437,8 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
   const [times, setTimes] = useDraft<string[]>(`${drill.id}|times`, () => stages.map(() => ''));
   const [misses, setMisses] = useDraft<string[]>(`${drill.id}|misses`, () => stages.map(() => ''));
   const countMisses = !!standard.countMisses;
+  const [starts, setStarts] = useDraft<StartText[]>(`${drill.id}|starts`, () => stages.map(() => ({ first: '', splits: '' })));
+  const startRuns = stages.map((_, index) => timesOf(starts[index] ?? {}));
   const [retries, setRetries] = useDraft<boolean[]>(`${drill.id}|retries`, () => stages.map(() => false));
   const retryStrings = stages.map((_, index) => index).filter((index) => standard.secondChance && retries[index]);
   const unit = standard.unit ?? 'stage';
@@ -1493,6 +1508,8 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
             <View style={styles.inlineScoreArea}>
               {withLabel ? <Text style={styles.stageDescription}>{stage.label}</Text> : null}
               <WorksheetField label={addTier || handicaps ? 'Raw time (seconds)' : 'Time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
+              <StartTimesDrop small first={starts[index]?.first ?? ''} rounds={standard.shots[index]} splits={starts[index]?.splits ?? ''} time={times[index] ?? ''}
+                onChange={({ time: next, ...start }) => { updateTime(index, next); setStarts((current) => stages.map((_, i) => (i === index ? start : current[i] ?? { first: '', splits: '' }))); }} />
               {countMisses ? <WorksheetField whole label={`Misses (hits outside the ${tier?.missZones?.[index] ?? standard.missZone ?? 'required zone'})`} placeholder="0" value={misses[index] ?? ''} onChangeText={(value) => updateMisses(index, value)} /> : null}
               {standard.secondChance ? (
                 <View style={styles.scoreModeRow}>
@@ -1517,6 +1534,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
         <View style={styles.totalLine}><Text style={styles.totalLabel}>{addTier ? 'Combined raw time' : handicaps ? 'Combined adjusted time' : 'Combined time'}</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} s</Text></View>
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall result</Text><Text style={!complete ? styles.totalValue : overallPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : overallPassed ? 'PASS' : 'FAIL'}</Text></View>
       </Card>
+      <YourTimes drillId={drill.id} runs={startRuns.filter((run): run is number[] => Boolean(run))} />
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
       {!complete && !saved ? <Text style={styles.footerHint}>{addTier ? 'Enter a raw time for every string.' : handicaps ? `Enter a raw time for every ${unit}.` : `Enter a time for every ${unit}.`}</Text> : null}
@@ -1530,9 +1548,9 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
         firearm,
         notes: tier ? [tier.label, handicaps ? holster?.label : '', notes].filter(Boolean).join(' · ') : handicaps ? [holster?.label, reload ? `reloads ${reload.label.toLowerCase()}` : '', notes].filter(Boolean).join(' · ')
           : retryStrings.length ? [`Second chance: ${unit}${retryStrings.length > 1 ? 's' : ''} ${retryStrings.map((index) => index + 1).join(', ')}`, notes].filter(Boolean).join(' · ') : notes,
-        stageResults: stages.map((_, index) => ({ stage: index + 1, timeSeconds: numericTimes[index] ?? 0, a: 0, c: 0, d: 0, m: missCounts[index] ?? 0, points: stagePassed(index) ? 1 : 0, hitFactor: 0 })),
+        stageResults: stages.map((_, index) => ({ stage: index + 1, timeSeconds: numericTimes[index] ?? 0, a: 0, c: 0, d: 0, m: missCounts[index] ?? 0, points: stagePassed(index) ? 1 : 0, hitFactor: 0, ...(startRuns[index] ? { shotTimes: startRuns[index] } : {}) })),
       });
-      setTimes(stages.map(() => '')); setMisses(stages.map(() => '')); setRetries(stages.map(() => false)); setFirearm(''); setNotes(''); clearRun(drill.id, ['times', 'misses', 'retries', 'firearm', 'notes']); setSaved(true);
+      setTimes(stages.map(() => '')); setStarts(stages.map(() => ({ first: '', splits: '' }))); setMisses(stages.map(() => '')); setRetries(stages.map(() => false)); setFirearm(''); setNotes(''); clearRun(drill.id, ['times', 'starts', 'misses', 'retries', 'firearm', 'notes']); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
@@ -1617,7 +1635,7 @@ const pointsDownStandards: Record<string, PointsDownStandard> = {
 
 export const hasPointsDownScorecard = (drillId: string) => drillId in pointsDownStandards;
 
-type PdEntry = { time: string; zero: string; one: string; three: string; miss: string };
+type PdEntry = { time: string; zero: string; one: string; three: string; miss: string } & Partial<StartText>;
 
 export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone, onBack }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void; onBack?: () => void }) {
   const standard = pointsDownStandards[drill.id]!;
@@ -1639,7 +1657,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
   };
   const rows = entries.map((entry, index) => {
     const rounds = standard.strings[index]!;
-    return { rounds, time: numberOf(entry.time), ...score(entry, rounds) };
+    return { rounds, time: numberOf(entry.time), shotTimes: timesOf(entry), ...score(entry, rounds) };
   });
   const totalRounds = standard.strings.reduce((sum, rounds) => sum + rounds, 0);
   const endRow = score(endEntry, totalRounds);
@@ -1682,6 +1700,8 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
     return (
       <>
         <WorksheetField label="Raw time (seconds)" placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+        <StartTimesDrop small first={entry.first ?? ''} rounds={row.rounds} splits={entry.splits ?? ''} time={entry.time}
+          onChange={(next) => { setSaved(false); setEntries((current) => current.map((item, i) => (i === index ? { ...item, ...next } : item))); }} />
         {endOfCourse ? <Text style={styles.timeOnlyHint}>Score hits after the whole course.</Text> : (
           <>
             {zoneBoxes(entry, row.zero, (key, value) => update(index, key, value))}
@@ -1719,6 +1739,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
           <View style={styles.totalLine}><Text style={styles.totalLabel}>Standard result</Text><Text style={!level ? styles.totalValue : level === standard.levels[0] ? styles.passResult : styles.failResult}>{level ? level.label.toUpperCase() : 'Pending'}</Text></View>
         ) : <View style={styles.totalLine}><Text style={styles.totalLabel}>Classification</Text><Text style={level ? styles.totalAccent : styles.totalValue}>{level?.label ?? 'Pending'}</Text></View>}
       </Card>
+      <YourTimes drillId={drill.id} runs={rows.flatMap((row) => (row.shotTimes ? [row.shotTimes] : []))} />
       <Card style={styles.guidanceCard}>
         {standard.passFail ? (
           <>
@@ -1744,7 +1765,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
         shots: rows.reduce((sum, row) => sum + row.rounds, 0),
         firearm,
         notes: [level ? `${level.label} (raw ${totalTime.toFixed(2)} s, ${standard.zones ? `+${penalty.toFixed(2)} s` : `${pointsDown} down`})` : '', notes].filter(Boolean).join(' · '),
-        stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: endOfCourse ? 0 : row.zero, c: endOfCourse ? 0 : row.one, d: endOfCourse ? 0 : row.three, m: endOfCourse ? 0 : row.miss, points: endOfCourse ? 0 : row.down, hitFactor: 0 })),
+        stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: endOfCourse ? 0 : row.zero, c: endOfCourse ? 0 : row.one, d: endOfCourse ? 0 : row.three, m: endOfCourse ? 0 : row.miss, points: endOfCourse ? 0 : row.down, hitFactor: 0, ...(row.shotTimes ? { shotTimes: row.shotTimes } : {}) })),
       });
       setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes']); setSaved(true);
       }} />
