@@ -5,7 +5,7 @@ import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, Vi
 import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
-import { isHitFactorSkill, SIGHT_TRACKING_ID, sightTrackingTip } from '../data/skillSessions';
+import { isHitFactorSkill, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, targetZones, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
@@ -334,6 +334,7 @@ export type HitRead = ReturnType<typeof readHits>;
 export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   const [pickedDistance, setPickedDistance] = useState<string>();
+  const [pickedLevel, setPickedLevel] = useState<string>();
   const [rowWidth, setRowWidth] = useState(0);
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
   const chooseHand = (next: ShootingHand) => {
@@ -350,7 +351,12 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const order = (name: string) => { const index = drill.distanceChoices?.indexOf(name) ?? -1; return index < 0 ? 999 : index; };
   const distances = byDistance ? [...new Set(tapped.map(distanceOf))].sort((a, b) => order(a) - order(b)) : [];
   const distance = byDistance ? (pickedDistance && distances.includes(pickedDistance) ? pickedDistance : distanceOf(newest)) : undefined;
-  const runs = tapped.filter((session) => !distance || distanceOf(session) === distance);
+  // the Confirmation Drill's levels the same way (user, 2026-12-23): a session is compared only with earlier ones at its own level
+  const parts = skillSessionConfigs[drill.id];
+  const levelOf = (session: TrainingSession) => session.reps?.[0]?.variant;
+  const levels = parts?.compareParts ? (parts.variants ?? []).map((part) => part.name).filter((name) => tapped.some((session) => levelOf(session) === name)) : [];
+  const level = levels.length ? (pickedLevel && levels.includes(pickedLevel) ? pickedLevel : levelOf(newest)) : undefined;
+  const runs = tapped.filter((session) => (!distance || distanceOf(session) === distance) && (!level || levelOf(session) === level));
   const latestRun = runs[runs.length - 1]!;
   const beforeRuns = runs.slice(-1 - RECENT_TAPPED, -1);
   const goal = distance && distance !== NOT_RECORDED ? hitGoalFor(drill.id, distance) : undefined;
@@ -436,6 +442,7 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
     <Card style={styles.card}>
       <Text style={styles.title}>Hit patterns</Text>
       {distances.length > 1 ? <Dropdown compact label="Distance" value={distance!} options={distances} onChange={setPickedDistance} /> : null}
+      {levels.length > 1 ? <Dropdown compact label={parts!.compareParts!} value={level!} options={levels} onChange={setPickedLevel} /> : null}
       {/* both sets: the card's full width, so overlapping rings stay apart; one run: the whole target at 230 px */}
       <View onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}>
         {before.length && !rowWidth ? null : <RecentHits goal={goal} layers={layers} view={view} width={before.length ? rowWidth : RECENT_W} />}
