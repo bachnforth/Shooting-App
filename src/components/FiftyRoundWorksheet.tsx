@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, KeyboardTypeOptions, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent, majorDivisions, PowerFactor, powerFactorPoints } from '../classification';
 import { classifierHhf, classifierHhfSource, classifierHhfSourceByStage } from '../data/classifierHhf';
@@ -10,8 +10,8 @@ import { Drill, NewSession, TrainingSession } from '../types';
 import { countZones, patternOf, Tap } from '../data/uspsaTarget';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { parseShotTimes, readShotTimes, shotLines, shotTimesText, summarizeShots } from '../data/shotTimes';
+import { NumberInput } from './NumberPad';
 import { ShotTimesNote, timeAfterShots } from './ShotTimes';
-import { TimesInput } from './TimesPad';
 import { CompactMagazineLoadout } from './MagazineLoadout';
 import { practicalShootingStandards } from '../data/practicalShootingStandards';
 import { Card, Dropdown, FooterButtons, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb, SheetFooter } from './Ui';
@@ -1070,7 +1070,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         <WorksheetField label={config.pointsOnly ? 'Time (seconds, optional)' : 'Time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
         {config.pointsOnly || stage.rounds < 2 ? null : (
           <>
-            <View style={styles.field}><Text style={styles.fieldLabel}>Shot times (optional)</Text><TimesInput placeholder="1.32 .21 .19" placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} value={entry.shotText ?? ''} onChangeText={(value) => updateShots(index, value)} /></View>
+            <View style={styles.field}><Text style={styles.fieldLabel}>Shot times (optional)</Text><NumberInput keys="times" placeholder="1.32 .21 .19" placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} value={entry.shotText ?? ''} onChangeText={(value) => updateShots(index, value)} /></View>
             <ShotTimesNote time={entry.time} value={entry.shotText ?? ''} />
           </>
         )}
@@ -1493,7 +1493,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
             <View style={styles.inlineScoreArea}>
               {withLabel ? <Text style={styles.stageDescription}>{stage.label}</Text> : null}
               <WorksheetField label={addTier || handicaps ? 'Raw time (seconds)' : 'Time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
-              {countMisses ? <WorksheetField label={`Misses (hits outside the ${tier?.missZones?.[index] ?? standard.missZone ?? 'required zone'})`} placeholder="0" value={misses[index] ?? ''} onChangeText={(value) => updateMisses(index, value)} /> : null}
+              {countMisses ? <WorksheetField whole label={`Misses (hits outside the ${tier?.missZones?.[index] ?? standard.missZone ?? 'required zone'})`} placeholder="0" value={misses[index] ?? ''} onChangeText={(value) => updateMisses(index, value)} /> : null}
               {standard.secondChance ? (
                 <View style={styles.scoreModeRow}>
                   <Pressable onPress={() => toggleRetry(index)}><Pill active={!!retries[index]}>{retries[index] ? '✓ Second chance used' : 'Second chance used'}</Pill></Pressable>
@@ -1839,8 +1839,11 @@ export function UnsavedRunNote({ onDiscard }: { onDiscard: () => void }) {
   );
 }
 
-function WorksheetField({ label, compact = false, textKeyboard = false, keyboardType, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; keyboardType?: KeyboardTypeOptions; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
-  return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput keyboardType={keyboardType ?? (textKeyboard ? 'default' : 'decimal-pad')} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} /></View>;
+// whole: a count (the small side-by-side boxes are all counts); otherwise a number with a point
+function WorksheetField({ label, compact = false, textKeyboard = false, whole = compact, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; whole?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
+  return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text>{textKeyboard
+    ? <TextInput selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} />
+    : <NumberInput keys={whole ? 'whole' : 'decimal'} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} />}</View>;
 }
 
 function Summary({ label, value, accent = false, warning = false }: { label: string; value: string; accent?: boolean; warning?: boolean }) {

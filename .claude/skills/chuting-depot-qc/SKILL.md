@@ -253,3 +253,5 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   uniformity only: never the drill's intent or how it is scored (app review S15, user 2026-12-12).
   conversion and never "Variable distance" when the strings say the distances (app review S14).
 - Before publishing the live copy, read its current index.html (another session may have published): keep what it holds and change only the bundle name.
+
+- **Number boxes use the app's keypad** (`src/components/NumberPad.tsx`, user 2026-12-23: "I want to use the app's keyboard everywhere in the app"). Use `Field` with `keyboardType="number-pad"` or `"decimal-pad"`, `TimesField`, or `WorksheetField` (`whole` for counts); never a bare `TextInput` for a number. Boxes for words keep the phone's keyboard.
