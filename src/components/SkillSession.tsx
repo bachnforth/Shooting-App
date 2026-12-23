@@ -131,14 +131,47 @@ function LevelTable({ config, sessions }: { config: SkillSessionConfig; sessions
       taps.length ? `${taps.filter((tap) => zoneOf(tap) === 'a').length} of ${taps.length}` : '–', width === undefined ? '–' : `${inches(width)} in`,
     ] };
   });
+  return <CompareTable heads={[config.compareParts!, 'Reps', 'Avg time', 'A hits', 'Group']} rows={rows.map((row) => ({ ...row, name: row.name.replace(/^.* /, '') }))} />;
+}
+
+// Table Start: Loaded Gun beside Empty Gun (proficiency proposal 2, user, 2026-12-23: "Yes, build the Loaded and Empty table"): each
+// tile's latest session, and what loading costs, to the first shot where both have shot times, else in total time. The comparison is
+// ours; the line stays off when a start is missing or empty was no slower.
+function StartTable({ starts, sessions }: { starts: NonNullable<SkillSessionConfig['compareStarts']>; sessions: Array<Pick<TrainingSession, 'drillId' | 'reps'>> }) {
+  const read = starts.map(({ id, name }) => {
+    const reps = [...sessions].reverse().find((session) => session.drillId === id && session.reps?.length)?.reps ?? [];
+    return {
+      name, reps: reps.length, factor: sessionHitFactor(reps),
+      first: average(reps.flatMap((rep) => (rep.shotTimes?.length ? [rep.shotTimes[0]!] : []))),
+      time: average(reps.flatMap((rep) => (rep.seconds ? [rep.seconds] : []))),
+    };
+  });
+  const [loaded, empty] = read;
+  const cost = (from?: number, to?: number) => (from === undefined || to === undefined ? undefined : Number((Number(to.toFixed(2)) - Number(from.toFixed(2))).toFixed(2)));
+  const toFirst = cost(loaded?.first, empty?.first);
+  const total = cost(loaded?.time, empty?.time);
+  const line = toFirst !== undefined ? (toFirst > 0 ? `Loading takes you ${toFirst.toFixed(2)} s to the first shot.` : '') : total !== undefined && total > 0 ? `Loading adds ${total.toFixed(2)} s to your time.` : '';
+  const seconds = (value?: number) => (value === undefined ? '–' : `${value.toFixed(2)} s`);
+  return (
+    <>
+      <CompareTable
+        heads={['Start', 'Reps', 'First shot', 'Time', 'HF']}
+        rows={read.map((row) => ({ name: row.name, values: [row.reps ? String(row.reps) : '–', seconds(row.first), seconds(row.time), row.factor === undefined ? '–' : row.factor.toFixed(2)] }))}
+      />
+      {line ? <Text style={styles.line}>{line}</Text> : null}
+    </>
+  );
+}
+
+function CompareTable({ heads, rows }: { heads: string[]; rows: Array<{ name: string; values: string[] }> }) {
   return (
     <View>
       <View style={styles.tableRow}>
-        {[config.compareParts!, 'Reps', 'Avg time', 'A hits', 'Group'].map((head, index) => <Text key={head} style={[styles.tableHead, styles.levelCell, index === 0 && styles.levelName, index === 1 && styles.levelReps]}>{head}</Text>)}
+        {heads.map((head, index) => <Text key={head} style={[styles.tableHead, styles.levelCell, index === 0 && styles.levelName, index === 1 && styles.levelReps]}>{head}</Text>)}
       </View>
       {rows.map((row) => (
         <View key={row.name} style={[styles.tableRow, styles.tableLine]}>
-          <Text style={[styles.tableCell, styles.levelCell, styles.levelName]}>{row.name.replace(/^.* /, '')}</Text>
+          <Text style={[styles.tableCell, styles.levelCell, styles.levelName]}>{row.name}</Text>
           {row.values.map((value, index) => <Text key={index} style={[styles.tableCell, styles.levelCell, index === 0 && styles.levelReps]}>{value}</Text>)}
         </View>
       ))}
@@ -175,15 +208,15 @@ type Draft = { time: string; shots: string; taps: Tap[][]; note: string; steel: 
 const emptyDraft: Draft = { time: '', shots: '', taps: [], note: '', steel: [] };
 
 // The Train button on a course card (user, 2026-11-27: "Train Exit") opens the session for that part of the drill.
-export function SkillSessionModal({ drill, variant, sessions, editSession, onClose, onSave }: { drill: Drill; variant?: string; sessions?: TrainingSession[]; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
-  return <SkillSessionLog drill={drill} lockedVariant={variant} sessions={sessions} editSession={editSession} onClose={onClose} onSave={onSave} />;
+export function SkillSessionModal({ drill, variant, sessions, allSessions, editSession, onClose, onSave }: { drill: Drill; variant?: string; sessions?: TrainingSession[]; allSessions?: TrainingSession[]; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
+  return <SkillSessionLog drill={drill} lockedVariant={variant} sessions={sessions} allSessions={allSessions} editSession={editSession} onClose={onClose} onSave={onSave} />;
 }
 
 // Log a session of reps on a fundamentals drill: each rep's hits and time (optional); the Results page reads the hits and lists what to
 // watch for from the book (no Clean / Not clean and no mistake buttons since 2026-12-15). lockedVariant:
 // the part of the drill this session trains (from its Train button).
 // editSession (app review I5): a saved session opened again on its Results page, its reps, notes, photo and distance filled in
-export function SkillSessionLog({ drill, lockedVariant, sessions = [], editSession, onClose, onSave }: { drill: Drill; lockedVariant?: string; sessions?: TrainingSession[]; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
+export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessions = [], editSession, onClose, onSave }: { drill: Drill; lockedVariant?: string; sessions?: TrainingSession[]; allSessions?: TrainingSession[]; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
   const config = skillSessionConfigs[drill.id]!;
   const sessionKey = keptKey(drill.id, lockedVariant);
   const [kept] = useState(() => (editSession ? undefined : keptSession(drill.id, lockedVariant)));
@@ -508,6 +541,13 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], editSessi
               <LevelTable config={config} sessions={[...sessions.filter((session) => session.id !== editSession?.id).sort((a, b) => a.completedAt.localeCompare(b.completedAt)), sessionOf()]} />
             </Card>
           ) : null}
+          {config.compareStarts ? (
+            <Card style={styles.card}>
+              <Text style={styles.title}>Loaded and empty</Text>
+              <Text style={styles.muted}>This session, beside your latest from the other start.</Text>
+              <StartTable starts={config.compareStarts} sessions={[...allSessions.filter((session) => session.id !== editSession?.id).sort((a, b) => a.completedAt.localeCompare(b.completedAt)), sessionOf()]} />
+            </Card>
+          ) : null}
           {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
               (Sight Tracking, user, 2026-12-12) */}
           {!mistakes.length && !hits ? null : (
@@ -664,7 +704,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], editSessi
 
 // Across sessions (last few): the share of A hits session by session and, on a drill read for transitions, what its hits read most
 // often; the times; the latest notes on a drill logged as notes. Mistakes are no longer logged (2026-12-15), so none are counted.
-export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
+export function SkillFaultTrend({ drill, sessions, allSessions }: { drill: Drill; sessions: TrainingSession[]; allSessions: TrainingSession[] }) {
   const config = skillSessionConfigs[drill.id];
   if (!config) return null;
   const recent = sessions.filter((session) => session.reps?.length).sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-RECENT_SESSIONS);
@@ -710,6 +750,12 @@ export function SkillFaultTrend({ drill, sessions }: { drill: Drill; sessions: T
         <View style={styles.coaching}>
           <Text style={styles.heading}>Latest session at each {config.compareParts.toLowerCase()}</Text>
           <LevelTable config={config} sessions={sessions.filter((session) => session.reps?.length).sort((a, b) => a.completedAt.localeCompare(b.completedAt))} />
+        </View>
+      ) : null}
+      {config.compareStarts ? (
+        <View style={styles.coaching}>
+          <Text style={styles.heading}>Latest session from each start</Text>
+          <StartTable starts={config.compareStarts} sessions={[...allSessions].sort((a, b) => a.completedAt.localeCompare(b.completedAt))} />
         </View>
       ) : null}
       {/* a drill logged as notes: the latest session's notes, to compare what each grip did (Sight Tracking, 2026-12-12) */}
@@ -763,8 +809,8 @@ const styles = StyleSheet.create({
   callNote: { color: colors.muted, fontSize: 12, fontWeight: '700', marginTop: 2 },
   rowChevron: { marginTop: 1, width: 16 },
   levelCell: { flex: 1.3, textAlign: 'right' },
-  levelName: { flex: 0.9, textAlign: 'left' },
-  levelReps: { flex: 0.8 },
+  levelName: { flex: 1, textAlign: 'left' },
+  levelReps: { flex: 0.7 },
   pressed: { opacity: 0.6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },

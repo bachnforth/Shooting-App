@@ -1312,7 +1312,7 @@ function DrillDetail({
                   Hit patterns and Common mistakes stay */}
               {sessionConfig ? null : <ProgressTrend drill={drill} sessions={history} />}
               {readsOwnHits(drill.id) ? null : <HitPatternTrend drill={drill} sessions={history} />}
-              <SkillFaultTrend drill={drill} sessions={history} />
+              <SkillFaultTrend drill={drill} sessions={history} allSessions={sessions} />
               {/* the timer's shot times, by session (user, 2026-12-16; src/components/ShotTimes.tsx) */}
               <ShotTimesTrend drill={drill} sessions={history} />
             </>
@@ -1321,7 +1321,7 @@ function DrillDetail({
           )}
           <SafetyNote compact />
         </ScrollView>
-        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} sessions={history} editSession={editSession?.drillId === drill.id ? editSession : undefined} onClose={() => setTraining(undefined)} onSave={(session) => { onSave(session); setSkillSaved(training); setTraining(undefined); }} /> : null}
+        {training !== undefined ? <SkillSessionModal drill={drill} variant={training || undefined} sessions={history} allSessions={sessions} editSession={editSession?.drillId === drill.id ? editSession : undefined} onClose={() => setTraining(undefined)} onSave={(session) => { onSave(session); setSkillSaved(training); setTraining(undefined); }} /> : null}
       </SafeAreaView>
     </Modal>
   );

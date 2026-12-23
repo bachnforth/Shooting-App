@@ -80,6 +80,9 @@ export type SkillSessionConfig = {
   // a drill whose parts are levels to compare (Confirmation Drill): the Results page and Your progress show them side by side, each
   // level's reps, average time, A hits and group (proficiency proposal 4), under this column name
   compareParts?: string;
+  // two tiles that are one exercise begun two ways (Table Start, loaded and empty): the Results page and Your progress show the latest
+  // session of each side by side (proficiency proposal 2)
+  compareStarts?: Array<{ id: string; name: string }>;
 };
 
 // a session logged as one notes box (the Measurement Drill's Return part): one entry carrying the note, no reps or rounds counted
@@ -195,6 +198,7 @@ const specialChallenge: SkillSessionConfig = {
     },
   ],
 };
+const tableStarts = [{ id: 'skill-special-table-loaded', name: 'Loaded' }, { id: 'skill-special-table-empty', name: 'Empty' }];
 const threeTargets: SkillTapTarget[] = ['Left', 'Middle', 'Right'].map((side) => ({ name: `${side} target`, rounds: 2 }));
 
 // Unmounted Movement's paper targets, as drawn (k_movement.py unmounted)
@@ -392,14 +396,14 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // Special Challenges (pp. 225-226): every tile a fixed setup scored by hit factor (user, 2026-12-16), with the book's own words on
   // what to watch for (they were Special Challenges' list before it was removed and brought back as tiles)
   ...Object.fromEntries(([
-    ['skill-special-table-loaded', threeTargets],
-    ['skill-special-table-empty', threeTargets],
+    ['skill-special-table-loaded', threeTargets, tableStarts],
+    ['skill-special-table-empty', threeTargets, tableStarts],
     ['skill-special-seated', threeTargets],
     ['skill-special-box', threeTargets],
     ['skill-special-barrel-lean', [{ name: 'Position 1 target', rounds: 2 }, { name: 'Position 2, left target', rounds: 2 }, { name: 'Position 2, right target', rounds: 2 }]],
     ['skill-special-low-port', [{ name: 'Left target', rounds: 2 }, { name: 'Right target', rounds: 2 }]],
     ['skill-special-in-out', [{ name: 'Position 1 target', rounds: 4 }, { name: 'Position 2, left target', rounds: 2 }, { name: 'Position 2, right target', rounds: 2 }]],
-  ] as Array<[string, SkillTapTarget[]]>).map(([id, targets]) => [id, { ...specialChallenge, targets }])),
+  ] as Array<[string, SkillTapTarget[], SkillSessionConfig['compareStarts']?]>).map(([id, targets, compareStarts]) => [id, { ...specialChallenge, targets, ...(compareStarts ? { compareStarts } : {}) }])),
 
   'skill-unmounted-movement': {
     // a fixed setup scored by hit factor (user, 2026-12-16); the targets as drawn (k_movement.py unmounted)
