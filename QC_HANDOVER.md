@@ -18,7 +18,7 @@ phone screenshots and ask "Is <name> approved as it is now?" before the next:
 1. **#3 Measurement Drill: built, changed and approved 2026-12-22** (v566): Measure reads the muzzle rise; Return is one notes box.
 2. **#4 Confirmation Drill level table: built and approved 2026-12-23** (v567; Hit patterns by level v568).
 3. **#2 Start tiles: Loaded and Empty table built and approved 2026-12-23** (v569; First shot and splits drop-down across the app v574).
-4. **#8 Special Challenges "erratic results"** built 2026-12-23, waiting for approval (v576; the "a third outside the A zone" rule is on the transition Skills too): scattered hits read as its own "Shot predictively" line (p. 225), which then leaves Watch for.
+4. **#8 Special Challenges "erratic results"** built 2026-12-23 (v576), not approved: the user questioned its Your progress screen the same day; a fix is proposed and waiting for a yes, and a wider item follows it (directions named from too few hits). Both are in QC_TRACKER.md, 2026-12-23, last two entries: scattered hits read as its own "Shot predictively" line (p. 225), which then leaves Watch for.
 5. **#6 Classifiers: cold runs** (first run of a day; ours) as a row in the chart's table.
 6. **#5 Pass/fail standards: "By string"** passes in the last five, and range-day coaching naming the string.
 7. **#9 Mock Stage Training: optional note per run** (copies Sight Tracking's note; NOT mistake buttons).
