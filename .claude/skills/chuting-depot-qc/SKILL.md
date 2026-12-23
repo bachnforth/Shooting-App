@@ -231,8 +231,13 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   plain drawing of its idea (Candle: a candle). Ask the user for a screenshot rather than guess a logo from search results
   (app review S14, user 2026-12-12).
 - A list row's distance is the nearest to the farthest the entry is shot from, in the source's own unit ("3–25 m"), never a
+  conversion and never "Variable distance" when the strings say the distances (app review S14).
 - Every Scoring card reads FORMAT first (one bullet on how the run is scored, e.g. "Time: raw time"), then STANDARD (levels or the
+  pass mark), then PENALTIES where the source has them; source-specific blocks (PAR TIMES, DAY/NIGHT STANDARDS, TIERS) keep their
+  names. A miss rule reads "One miss fails the string" or "One miss fails the standard". No one person's runs on a card. Reword for
+  uniformity only: never the drill's intent or how it is scored (app review S15, user 2026-12-12).
 - Every entry page ends with "Your progress" (Skills drill pages too, holding Hit patterns and Common mistakes); "What to work on"
+  is only the Skills Results page's list (app review S17, user 2026-12-12: "Yes").
 - Skills list rows show no round count, not even "Variable rounds" (user, 2026-12-22: "you would continue the reps until you make some progress or figure some things out"); a dry-fire Skill still says "Dry fire". A repeated-rep Skill's loadout is "Magazine · Full" with "N rounds per rep." (`perRep`), never one rep's rounds as the whole loadout.
 - A Skill part with nothing to measure is one notes box for the session, not reps (user, 2026-12-22, Measurement Drill's Return: "provide a notes section that prompts the user to annotate any observations and times"): `notes` on the part in `skillSessions.ts`.
 - Range plans suggest Skills only from 100 rounds up (user, 2026-12-22): on little ammo suggest an assessment or a couple of drills or standards. It is about what is useful: never write that a shooter cannot practice a Skill on few rounds. Skills share the rounds left after fixed courses (`src/data/skillRounds.ts`).
@@ -247,9 +252,4 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
 - Train list order (user, 2026-12-16: "Proceed with option 1", focus then source; App.tsx `trainOrder`, `skillHeading`): Skills sit under one heading per training focus in `skillAreaOrder` (the focus filter's and the range plans' order), in the book's page order inside each (`skillBookPages` in src/data/skillBuilderDrills.ts: give every new Skill its first page). Drills (inside each category tile), Assessments and Standards run A to Z by the name on the row (rows show no source, so never sort by it), your own drills last. Classifiers keep their stage-number order. Train's search lists in the same order.
 - A Resource library row shows the file's picture (`preview`) in the 72-wide column, drawn with `previewImage` like the entry pages, and the file type under the subtitle; a new file with a picture gets it in the list too, a file without one keeps the file-type box (app review I7, user 2026-12-13: "Yes").
 - The bottom bar's colour runs down to the screen's bottom edge under the iPhone's swipe-up line (the page's SafeAreaView drops its bottom padding while the bar shows, `safeAreaWebTabs`; the bar pads `calc(4px + env(safe-area-inset-bottom))`). A new fixed bottom bar does the same; never add the swipe-up height to a page's height (P1 follow-up, user 2026-12-13: "Yes").
-  is only the Skills Results page's list (app review S17, user 2026-12-12: "Yes").
-  pass mark), then PENALTIES where the source has them; source-specific blocks (PAR TIMES, DAY/NIGHT STANDARDS, TIERS) keep their
-  names. A miss rule reads "One miss fails the string" or "One miss fails the standard". No one person's runs on a card. Reword for
-  uniformity only: never the drill's intent or how it is scored (app review S15, user 2026-12-12).
-  conversion and never "Variable distance" when the strings say the distances (app review S14).
 - Before publishing the live copy, read its current index.html (another session may have published): keep what it holds and change only the bundle name.
