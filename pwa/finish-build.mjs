@@ -166,6 +166,25 @@ const FIT_SCREEN = `(function () {
   setInterval(fit, 1000);
 })();`;
 
+// No leftover zoom (user's photo, 2026-12-23: the home page 16/15 too big, its right edge off the screen). An iPhone zooms in on a
+// small box and keeps that zoom through a reload, so it outlived the update that stopped it (inputTextSize in src/theme.ts). Allowing
+// no zoom for a moment brings the page back to its normal size; then pinching to zoom works again. Done while the app opens (the
+// page starts with it), and when the app comes back to the front still zoomed in.
+const VIEWPORT = 'width=device-width, initial-scale=1, viewport-fit=cover';
+const NO_ZOOM = `${VIEWPORT}, maximum-scale=1`;
+const CLEAR_ZOOM = `(function () {
+  var meta = document.querySelector('meta[name="viewport"]'), timer;
+  function allowZoom(ms) { clearTimeout(timer); timer = setTimeout(function () { meta.setAttribute('content', '${VIEWPORT}'); }, ms); }
+  function clearZoom() {
+    if (!window.visualViewport || visualViewport.scale < 1.01) return;
+    meta.setAttribute('content', '${NO_ZOOM}');
+    allowZoom(500);
+  }
+  addEventListener('load', function () { allowZoom(1500); });
+  addEventListener('pageshow', function (e) { if (e.persisted) clearZoom(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) clearZoom(); });
+})();`;
+
 // Newest version on open (first-time user review; user, 2026-12-14: "Newest version"). An iPhone home-screen app is rarely started
 // fresh: it comes back to the front as it was left, so a published update used to show only after closing the app and opening it
 // again, and even then the phone could reuse its stored copy of the page for up to 10 minutes (the site lets it keep one that long).
@@ -221,7 +240,7 @@ const UPDATE_CHECK = (build) => `(function () {
 let html = readFileSync(join(out, 'index.html'), 'utf8');
 html = html
   .replaceAll('src="/_expo/', 'src="_expo/')
-  .replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />')
+  .replace(/<meta name="viewport"[^>]*>/, `<meta name="viewport" content="${NO_ZOOM}" />`)
   .replace(
     '</head>',
     `    <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -234,6 +253,7 @@ html = html
 ${launchLinks}
     <style>html,body{background:${BG}}html.fit-screen{height:var(--screen-h)!important}html.fit-screen [aria-modal="true"]{bottom:auto!important;height:var(--screen-h)!important}</style>
     <script>${FIT_SCREEN}</script>
+    <script>${CLEAR_ZOOM}</script>
     <script>__CD_UPDATE_CHECK__</script>
   </head>`,
   )
