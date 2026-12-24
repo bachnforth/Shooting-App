@@ -1,4 +1,4 @@
-# QC handover (2026-12-24, live copy v586, 123 approved, 18 in review)
+# QC handover (2026-12-24, live copy v586, 124 approved, 17 in review)
 
 ## Paste this into the new chat
 
@@ -6,15 +6,15 @@
 > copy v586). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
 > https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 586). Finish the last proficiency proposal, #7 (the movement Skills), one
-> Skill at a time: Mounted Movement waits for the user's approval, Hitting the Spot is next; then go back to the approvals queue,
+> Skill at a time: Mounted Movement is approved, Hitting the Spot is next; then go back to the approvals queue,
 > starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Waiting for the user: "Is Mounted Movement approved as it is now?" (v586).
+- `main` holds everything. Nothing waits for the user; Hitting the Spot is being built.
 - Live review copy: v586, artifact version `1798121521-1a6f`, script `appjs/static/js/web/index-aae633c138989284c682a29a7142bc82.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 123 approved and 18 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 124 approved and 17 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #8 Special Challenges hit reading. Built along the way and confirmed by the user: the app's own keypad, the First shot and splits drop-down, Hit patterns that name a direction only when the hits show one. The user's words and
@@ -27,7 +27,7 @@
 One Skill at a time, in the table's order. Each gets a fixed setup (a drawing with every distance and spacing, a start position and a
 round count) scored by hit factor, and, where its own pages say so, a reading of hits that trend in the direction of travel.
 
-- **Copy:** Mounted Movement (built 2026-12-24, v586, itself a copy of Unmounted Movement, approved 2026-12-16): session config
+- **Copy:** Mounted Movement (approved 2026-12-24, v586, itself a copy of Unmounted Movement, approved 2026-12-16): session config
   `'skill-mounted-movement'` in `src/data/skillSessions.ts`, page in `src/data/skillBuilderDrills.ts`, drawing
   `python3 tools/setup-graphics/k_movement.py mounted`, range needs `src/data/rangeNeeds.ts`; the reasoning is in `QC_TRACKER.md`,
   2026-12-24, "Mounted Movement, live v586".
@@ -52,7 +52,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 | Skill | Book pages (Level 3; Level 4) | Drawing script | Ours on the page today |
 |---|---|---|---|
-| Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Built (v586), waiting for approval.** Ours: its numbers, the start at position 1, moving right |
+| Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Approved 2026-12-24 (v586).** Ours: its numbers, the start at position 1, moving right |
 | Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | "Stance too tall or narrow" |
 | Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | Distance shown as variable: the printed 10 yd is between positions |
 | Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | "Position" for the book's "cone" |
