@@ -71,7 +71,7 @@ means (right-handed shooter; mirror left and right for a left-handed one):
 | Small group in the wrong place | Sights or zero; have a friend shoot the gun to check | 82 |
 | Hits trend to one side after transitions | Over-swinging: relax the shoulders | 99, 163 |
 | Hits pattern in the direction of a wide transition | Over-driving: brake earlier; stop tracking the sight | 166 |
-| Hits trend in the direction you are moving | Sight-focused instead of target-focused | 186, 197-198 |
+| Hits trend in the direction you are moving | Sight-focused instead of target-focused | 186, 197-198, 288, 296 |
 | Hits dragged onto the edge (between targets, edge D, C, A perforation) | Firing before the gun arrives: see the sights on the target first | 161, 172 |
 | Hits dragged off | Eyes left the target before the last shot | 98, 172 |
 | Widely scattered, no pattern | Use a more precise aiming scheme; on movement, wait for the sight picture | 163, 206 |
@@ -167,7 +167,8 @@ consistent. Each drill repeats with a harder goal, as at Level 3. Notes below ar
   dot); MXAD all A's under 2.3 s; Designated Target suggests 3 to 5 targets (developed by Hwansik Kim).
 - **Movement** (pp. 277-309): Moving Targets adds sequencing complex movers (swingers hit low); Bar Hop should "sound like" four targets
   at 10 yards or less; Unmounted Movement positions at least 5 steps apart, out of breath after 4-5 reps; Mounted Movement 1-4 steps
-  apart, blend positions, switch to reactive shooting while off balance. **Soft Stops** (pp. 303-305) is new at Level 4: three
+  apart, blend positions, switch to reactive shooting while off balance; Shooting on the Move (pp. 295-296) adds changing how fast you
+  move from rep to rep and comparing hit factors over a number of runs to see how fast still gives acceptable hits. **Soft Stops** (pp. 303-305) is new at Level 4: three
   positions, the middle one shot without fully stopping; the feet stop for a moment while the body (the shoulders, on video) keeps
   moving; shoot target-focused and reactive there. Track the A Zone (pp. 299-301) and Go / Stop (pp. 307-309) read much as at Level 3.
 - **Full Stage Training** (p. 312; Level 4's name for Mock Stage Training; pp. 310-311, its start, not on file): change the order every

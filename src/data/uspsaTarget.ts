@@ -2,11 +2,12 @@
 // it falls in and works out the hit pattern. Zone outlines live in uspsaTargetZones.json (cm), the same file that draws the picture.
 import zones from './uspsaTargetZones.json';
 
-export type Tap = { x: number; y: number }; // cm from the target's top-left corner; outside the target is a miss
+// cm from the target's top-left corner; outside the target is a miss. covered: it hit the target's hard cover (tapAlone below), a miss too
+export type Tap = { x: number; y: number; covered?: true };
 export type TapZone = 'a' | 'c' | 'd' | 'm';
 type Poly = number[][];
 
-export const targetZones = zones as { width: number; height: number; border: number; provisional: boolean; noShootDrop: number; outline: Poly; head: Poly; headA: Poly; bodyC: Poly; bodyA: Poly };
+export const targetZones = zones as { width: number; height: number; border: number; provisional: boolean; noShootDrop: number; hardCover: { left: number; right: number }; outline: Poly; head: Poly; headA: Poly; bodyC: Poly; bodyA: Poly };
 
 function inside(poly: Poly, x: number, y: number) {
   let hit = false;
@@ -30,26 +31,35 @@ function edgeDistance(poly: Poly, x: number, y: number) {
 }
 
 // A tap off the target, or on its 0.5 cm non-scoring border, is a miss.
-export function zoneOf({ x, y }: Tap): TapZone {
+export function zoneOf({ x, y, covered }: Tap): TapZone {
   const z = targetZones;
-  if (!inside(z.outline, x, y) || edgeDistance(z.outline, x, y) < z.border) return 'm';
+  if (covered || !inside(z.outline, x, y) || edgeDistance(z.outline, x, y) < z.border) return 'm';
   if (inside(z.headA, x, y) || inside(z.bodyA, x, y)) return 'a';
   if (inside(z.head, x, y) || inside(z.bodyC, x, y)) return 'c';
   return 'd';
 }
 
-// A target with a no-shoot hung over it (Distance Changeup's far target): the no-shoot is a target outline lowered by noShootDrop cm; a
-// tap on it is a no-shoot hit, whatever is behind it (user, 2026-12-05).
-export function zoneWithNoShoot(tap: Tap, noShoot?: boolean): TapZone | 'ns' {
+// What a setup puts on a target.
+// noShoot: a no-shoot hung over it (Distance Changeup's far target), a target outline lowered by noShootDrop cm; a tap on it is a no-shoot
+// hit, whatever is behind it (user, 2026-12-05).
+// hardCover: hard cover on both sides of it (Shooting on the Move's first target), black from the two hardCover lines out to its edges; a
+// hit on it "will not count for score or penalty" (rule 9.1.6.1), so its round is a miss.
+export type Covers = { noShoot?: boolean; hardCover?: boolean };
+export function zoneOnTarget(tap: Tap, { noShoot, hardCover }: Covers = {}): TapZone | 'ns' {
   if (noShoot && inside(targetZones.outline, tap.x, tap.y - targetZones.noShootDrop)) return 'ns';
+  if (hardCover && (tap.x < targetZones.hardCover.left || tap.x >= targetZones.hardCover.right)) return 'm';
   return zoneOf(tap);
 }
 
-export function countTapZones(taps: Tap[], noShoot?: boolean) {
+export function countTapZones(taps: Tap[], covers?: Covers) {
   const counts = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
-  taps.forEach((tap) => { counts[zoneWithNoShoot(tap, noShoot)] += 1; });
+  taps.forEach((tap) => { counts[zoneOnTarget(tap, covers)] += 1; });
   return counts;
 }
+
+// A hit as the one-target pictures and a saved session's hits hold it, away from the target it was on: one on hard cover keeps that with
+// it, so it stays where it landed and is a miss wherever it is counted.
+export const tapAlone = (tap: Tap, covers?: Covers): Tap => (zoneOnTarget(tap, covers) === 'm' && zoneOf(tap) !== 'm' ? { ...tap, covered: true } : tap);
 
 export function countZones(taps: Tap[]) {
   const counts = { a: 0, c: 0, d: 0, m: 0 };

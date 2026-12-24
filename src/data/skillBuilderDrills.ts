@@ -226,13 +226,20 @@ Scoring: FORMAT
   {
     // Rebuilt as a session from pp. 197-198 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-shooting-on-move', name: 'Shooting on the Move', category: 'Movement', skillArea: 'Movement',
+    // p. 197's purpose ("Ability to shoot accurately while you move from one location to another")
     description: 'Learn to shoot accurately while you move from one location to another.',
+    // A fixed setup scored by hit factor since 2026-12-24, copied from Mounted Movement above: the book's sample targets, positions about 10
+    // yards apart and instructions (pp. 197 and 295), our distances, round counts and start; p. 296 says to compare runs by hit factor.
     courseOfFire: `String 1:
-1. On the signal, engage the target at position 1, then start moving to position 2.
-2. While you move, engage the targets in the free-fire zone as effectively as you can.
-3. Engage the target at position 2 when you arrive.`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+1. Start standing at position 1 with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at position 1's target.
+3. Start moving to position 2. Fire 2 rounds at each target in the "free fire zone" as effectively as possible while you move.
+4. Fire 2 rounds at position 2's target from position 2 when you arrive.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 10, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
     // Rebuilt as a session from pp. 205-207 (2026-12-06; Level 3 pages, the first pages on file for this drill)

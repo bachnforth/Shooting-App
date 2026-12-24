@@ -6,7 +6,7 @@
 import type { SkillRep, TrainingSession } from '../types';
 import { readMovementHits, Way } from './movementHits';
 import { Beside, HitReadingId, HitsRead, OwnLines, readTransitionHits, TargetHits } from './transitionHits';
-import { countTapZones, Tap, zoneWithNoShoot } from './uspsaTarget';
+import { countTapZones, Covers, Tap, tapAlone, zoneOnTarget } from './uspsaTarget';
 
 export type SkillFault = {
   id: string;
@@ -23,10 +23,11 @@ export type SkillFault = {
 };
 
 // A target whose hits can be tapped on each rep (user, 2026-12-05): its name when the drill has several, the rounds fired at it in one
-// rep, and whether a no-shoot hangs over it (Distance Changeup's far target).
+// rep, and what is on it: a no-shoot hung over it (Distance Changeup's far target) or hard cover on both sides (Shooting on the Move's first).
 // beside: the sides of it another target stands on, shot in the same position, where the setup is fixed (a shot can be dragged that way)
-// conventional: shot from a conventional position beside the drill's hard one, so its poor hits are read on their own (Hitting the Spot)
-export type SkillTapTarget = { name?: string; rounds: number; noShoot?: boolean; beside?: Beside; conventional?: boolean };
+// conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot), or standing still beside the ones shot on
+// the move (Shooting on the Move), so its poor hits are read on their own
+export type SkillTapTarget = Covers & { name?: string; rounds: number; beside?: Beside; conventional?: boolean };
 
 export type SkillSessionConfig = {
   // rep types the drill alternates between; `timed` asks for an optional time with that label; `targets` as below, for that rep type
@@ -120,7 +121,7 @@ export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[
 // Measurement Drill's High / Low trend, which only showed the muzzle rise the drill makes on purpose)
 export const readsOwnHits = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly || skillSessionConfigs[drillId]?.shotOrder);
 // a Skill that reads its hits together, for dragged shots and scatter (Special Challenges) or for poor hits and the way you moved (Mounted
-// Movement, Hitting the Spot): Hit patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
+// Movement, Hitting the Spot, Shooting on the Move): Hit patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
 export const readsTogether = (config?: SkillSessionConfig) => Boolean(config?.hitReadings && !config.hitsOnly);
 // a session's hits, target by target, with what a dragged shot is read from: the sides it can be dragged to (either one on the transition
 // Skills, where the targets stand as the shooter set them up) and the order the targets were shot in; on a movement Skill, the no-shoot
@@ -158,7 +159,7 @@ export function hitFactorPoints(config: SkillSessionConfig, rep: Pick<SkillRep, 
   const values = powerFactor === 'Major' ? { a: 5, c: 4, d: 2 } : { a: 5, c: 3, d: 1 };
   const targets = tapTargetsFor(config, rep.variant);
   const paper = (rep.hits ?? []).reduce((sum, hit) => {
-    const zones = countTapZones(hit.taps, targets.find((target) => target.name === hit.target)?.noShoot);
+    const zones = countTapZones(hit.taps, targets.find((target) => target.name === hit.target));
     return sum + zones.a * values.a + zones.c * values.c + zones.d * values.d - 10 * (zones.m + 2 * zones.ns);
   }, 0);
   const steel = (rep.steel ?? []).reduce((sum, result) => sum + (result === 'Down' ? 5 : -10), 0);
@@ -207,12 +208,12 @@ export const skillSessionRounds = (config: SkillSessionConfig, reps: SkillRep[],
   }, 0);
 
 // a rep's hits on the target, no-shoot hits left out (they are not hits on the target), how many those were, and the rounds the rep
-// should have
+// should have; a hit on hard cover stays where it landed, marked as one (tapAlone)
 export function repTapsOf(config: SkillSessionConfig, rep: SkillRep) {
   const targets = tapTargetsFor(config, rep.variant);
   const all = (rep.hits ?? []).flatMap((hit) => {
-    const noShoot = targets.find((target) => target.name === hit.target)?.noShoot;
-    return hit.taps.map((tap) => ({ tap, on: zoneWithNoShoot(tap, noShoot) }));
+    const target = targets.find((item) => item.name === hit.target);
+    return hit.taps.map((tap) => ({ tap: tapAlone(tap, target), on: zoneOnTarget(tap, target) }));
   });
   const taps = all.filter((hit) => hit.on !== 'ns').map((hit) => hit.tap);
   return { taps, noShoots: all.length - taps.length, rounds: targets.reduce((sum, target) => sum + target.rounds, 0) };
@@ -282,6 +283,14 @@ const spotPaper: SkillTapTarget[] = [
   { name: 'Position 1 target', rounds: 4, conventional: true },
   ...['left', 'middle', 'right'].map((side) => ({ name: `Position 2, ${side} target`, rounds: 2, ...(side === 'right' ? { noShoot: true } : {}) })),
 ];
+// Shooting on the Move's, as drawn (k_movement.py on-move): position 1's target with hard cover on both sides and position 2's behind a
+// no-shoot, both shot standing still, and the three in the free fire zone between them, shot on the move
+const onMovePaper: SkillTapTarget[] = [
+  { name: 'Position 1 target', rounds: 2, hardCover: true, conventional: true },
+  ...['left', 'middle', 'right'].map((side) => ({ name: `Free fire zone, ${side} target`, rounds: 2 })),
+  { name: 'Position 2 target', rounds: 2, noShoot: true, conventional: true },
+];
+const MOVE_SPEED = 'Modulate your movement speed as you do more repetitions. This will help you get a sense for how quickly you can move and still get acceptable hits. To get an accurate assessment of this, you can calculate hit factors over a number of runs using a number of different strategies.';
 const BLEND = 'Assess position 2 very carefully. If there is a viable way to "blend" together the targets where you can in any way maintain motion through the position, try to do it. The little tricks like this are the time savers at matches that make the difference in major championship matches.';
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
@@ -610,18 +619,41 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // pp. 197-198 (cues, corrections and tips). "Not target focused" and "Rushed the shots" as on the other Skills.
+  // pp. 197-198, and the Level 4 pages 295-296. A fixed setup since 2026-12-24, copied from Mounted Movement: its hits tapped target by
+  // target, the time asked, scored by hit factor (p. 296: "you can calculate hit factors over a number of runs"). As p. 198's correction
+  // picture shows it, only the hits fired on the move trend, so the two positions' targets are what they are compared with (movementHits.ts).
   'skill-shooting-on-move': {
-    timed: 'Time (seconds, optional)',
-    unexplained: ['Bend your knees and get down low: your lower body keeps you stable. If your sights bounce around too much, fix it with your lower-body mechanics.', "To see how your movement moves your sights, walk the drill holding a half-full water bottle upside down at arm's length, as you would hold your pistol. Try setting your feet down more gently and taking shorter steps: your sights move the way the water does."],
+    hitFactor: true, moves: 'right', timed: 'Time (seconds)', targets: onMovePaper,
+    // p. 198's two corrections, each listed only when the hits show it
+    hitReadings: { travel: ['sight'], poor: ['rushed'] },
+    // the paragraph p. 296 adds (also part of "As you improve", which leaves it out when this row shows)
+    allA: [MOVE_SPEED],
+    // the book's own words: p. 197's first two cues and p. 198's tip
+    unexplained: [
+      'When there is movement involved, be it you are moving or the target moving, it is necessary to shoot with your vision focused on the target. This is the most missed element of shooting on the move and it cannot be repeated often enough. If you shoot focused on your front sight or dot, you will tend to "drag" hits in the same direction that you are moving. When you are focused on the sights, it becomes exceedingly difficult to "track" the target. When there is movement involved, you do need to continually adjust your aim. This adjustment happens nearly automatically when you focus on the target.',
+      'When you are shooting on the move, disregard what you think you know in terms of predictive shooting. Your ability to predict how the gun is going to track is greatly diminished when you add in the movement element. Switch to reactive shooting and you will see your results improve. Do NOT rush your shooting. You are saving time by shooting as you move so it is not necessary to shoot at maximum possible pace.',
+      "Moving through the drill while holding a half full water bottle upside-down at arm's length like you would hold your pistol can show you a lot about how your movement affects your sights. Notice how the water in the bottle moves as you experiment. Try setting your feet down more gently as you move and try taking shorter steps. Your sights are moving in the same way the water does.",
+    ],
+    // p. 198's Evolution, and the paragraph p. 296 adds
+    evolution: [
+      'The main variable you should play around with on this exercise is the target difficulty/distance. Understanding what your abilities and limitations are is going to help you get an accurate "gut feeling" for what precisely you can get away with as it relates to shooting while you move. Do not be shy about putting no-shoots up to test yourself. Try setting the targets at very close range and see how aggressively you can move and still get acceptable hits. Experimentation is important.',
+      MOVE_SPEED,
+    ],
     faults: [
       {
+        // p. 198, the first correction
         id: 'sight', label: 'Not target focused',
-        tryThis: ['Hits trending in the direction you are moving mean you were focused on your sights.', 'Keep your vision on the target. You can then "track" it, and the gun adjusts its aim almost automatically.'],
+        tryThis: ['If you shoot focused on your sights, you will have hits trending in the direction you are travelling. It is imperative you shoot target focused.'],
       },
       {
+        // p. 198, the second correction
         id: 'rushed', label: 'Rushed the shots',
-        tryThis: ['Shooting as you move already saves time, so there is no need to shoot at your fastest pace.', 'Stay away from predictive shooting (firing at a set pace): react to your sights for each shot.'],
+        tryThis: ['Shoot reacting to your sights for each shot. Try to stay away from predictive shooting. If you are feeling rushed and shooting wildly, you will struggle. React to what you are seeing for each shot and the results will be excellent.'],
+      },
+      {
+        // p. 198, the third cue
+        id: 'bouncing', label: 'Sights bouncing around',
+        tryThis: ['Bend your knees and get down nice and low. You are going to want to use your lower body to maintain stability. If you see your sights bouncing around an unacceptable amount, you will fix that with lower body mechanics.'],
       },
     ],
   },

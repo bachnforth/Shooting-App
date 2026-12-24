@@ -11,7 +11,7 @@ import { inches } from '../data/hitGroups';
 import { averageRise, shotDistance } from '../data/muzzleRise';
 import { coachesGrip } from '../data/hitPatterns';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { countTapZones, Tap, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
+import { countTapZones, Tap, tapAlone, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
 import { loadClassifierHhf, loadSkillDrafts, saveClassifierHhf, saveSkillDrafts, today } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
@@ -47,11 +47,11 @@ function ownReadings(config: SkillSessionConfig): OwnLines {
 // said: lines another row of the page already gives, so none shows twice
 function watchFor(config: SkillSessionConfig, variant?: string, said: string[] = []): WorkOnItem[] {
   const faults = faultsFor(config, variant).filter((fault) => !readsHits(config) || ![...READ_FROM_HITS, ...namedInReadings(config)].includes(fault.id));
-  const tips = (config.unexplained ?? []).filter((line) => !said.includes(line));
+  const rows = [{ title: 'Tips', lines: config.unexplained }, { title: 'As you improve', lines: config.evolution }]
+    .map(({ title, lines = [] }) => ({ title, lines: lines.filter((line) => !said.includes(line)) }));
   return [
     ...faults.map((fault) => ({ title: fault.label, lines: fault.tryThis })),
-    ...(tips.length ? [{ title: 'Tips', lines: tips }] : []),
-    ...(config.evolution?.length ? [{ title: 'As you improve', lines: config.evolution }] : []),
+    ...rows.filter((row) => row.lines.length),
   ];
 }
 
@@ -106,7 +106,7 @@ function hitParts(config: SkillSessionConfig, rep: SkillRep) {
   if (config.shotOrder && !targets.length) return [];
   const total = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
   (rep.hits ?? []).forEach((hit) => {
-    const counts = countTapZones(hit.taps, targets.find((target) => target.name === hit.target)?.noShoot);
+    const counts = countTapZones(hit.taps, targets.find((target) => target.name === hit.target));
     (Object.keys(total) as Array<keyof typeof total>).forEach((key) => { total[key] += counts[key]; });
   });
   // scored, a round on the no-shoot is also the miss on its target, as on the scorecards: A, C, D and M add up to the rounds
@@ -410,14 +410,14 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   const untouched = tapMode === AT_END && tapTargets.length > 1 && !endTaps.some((taps) => taps?.length) ? editSession?.tapHits : undefined;
   // rounds on a no-shoot: no hits on the target, so they are not drawn with them, but no A hits either, so they count in the total
   const noShoots = untouched ? noShootsOf(config, editSession!)
-    : tapMode === AT_END ? tapTargets.reduce((sum, target, index) => sum + countTapZones(endTaps[index] ?? [], target.noShoot).ns, 0)
+    : tapMode === AT_END ? tapTargets.reduce((sum, target, index) => sum + countTapZones(endTaps[index] ?? [], target).ns, 0)
     : reps.reduce((sum, rep) => sum + repTapsOf(config, rep).noShoots, 0);
   const sessionOf = (): NewSession => {
     const secondsList = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
     // every tapped hit of the session on one target, for Hit patterns on the drill page (no-shoot hits left out: they are not hits
     // on the target): each rep's, or the hits tapped once at the end
     const tapHits = untouched ?? (tapMode === AT_END
-      ? tapTargets.flatMap((target, index) => (endTaps[index] ?? []).filter((tap) => zoneWithNoShoot(tap, target.noShoot) !== 'ns'))
+      ? tapTargets.flatMap((target, index) => (endTaps[index] ?? []).filter((tap) => zoneOnTarget(tap, target) !== 'ns').map((tap) => tapAlone(tap, target)))
       : reps.flatMap((rep) => repTapsOf(config, rep).taps));
     // A hits of all hits when hits were tapped (History shows "A hits"); otherwise the reps. An older session saved with the clean call
     // still counts its clean reps when it is edited (skillReading, src/analytics.ts)
@@ -507,11 +507,11 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     return (
       <SheetPage eyebrow={eyebrow} title="Tap your hits" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage('rep') }, { label: 'See results', onPress: () => setStage('results') })}>
         <Card style={styles.card}>
-          <Text style={styles.muted}>Tap every hit of the session ({plural(reps.length)}). Outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''}</Text>
+          <Text style={styles.muted}>Tap every hit of the session ({plural(reps.length)}). Outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''}{tapTargets.some((target) => target.hardCover) ? ' A tap on the black hard cover is a miss too.' : ''}</Text>
           {tapTargets.map((target, index) => (
             <View key={target.name ?? index} style={styles.group}>
               {tapTargets.length > 1 ? <Text style={styles.heading}>{targetName(index)}</Text> : null}
-              <TargetTapPad noShoot={target.noShoot} prompt={null} tip={index === 0} rounds={target.rounds * reps.length} taps={endTaps[index] ?? []} onChange={(next) => setEndTaps((current) => {
+              <TargetTapPad hardCover={target.hardCover} noShoot={target.noShoot} prompt={null} tip={index === 0} rounds={target.rounds * reps.length} taps={endTaps[index] ?? []} onChange={(next) => setEndTaps((current) => {
                 const copy = tapTargets.map((_, i) => current[i] ?? []); copy[index] = next; return copy;
               })} />
             </View>
@@ -698,9 +698,9 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
           {tapEach && target ? (
             <>
               {stepTitle(config.shotOrder ? 'Tap shot 1, then shot 2' : rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, hitsDone)}
-              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ` A tap on the white no-shoot is an NS${hitFactor ? ' and also a miss' : ''}.` : ''}</Text> : null}
+              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ` A tap on the white no-shoot is an NS${hitFactor ? ' and also a miss' : ''}.` : ''}{target.hardCover ? ' A tap on the black hard cover is a miss too.' : ''}</Text> : null}
               {tapTargets.length > 1 ? <Dropdown compact label="Target" value={targetName(targetIndex)} options={tapTargets.map((_, index) => targetName(index))} onChange={(name) => setTargetIndex(Math.max(0, tapTargets.findIndex((_, index) => targetName(index) === name)))} /> : null}
-              <TargetTapPad key={targetIndex} noShoot={target.noShoot} noShootMisses={hitFactor} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
+              <TargetTapPad hardCover={target.hardCover} key={targetIndex} noShoot={target.noShoot} noShootMisses={hitFactor} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
             </>
           ) : null}
             </>

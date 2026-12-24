@@ -63,3 +63,21 @@ nd.line(ns_pts + [ns_pts[0]], fill=(34, 36, 32, 255), width=3)
 out_ns = os.path.join(ROOT, 'assets', 'ui', 'uspsa-tap-target-ns.png')
 ns_img.save(out_ns)
 print('saved', os.path.abspath(out_ns), ns_img.size)
+
+# The same target with hard cover on both sides (Shooting on the Move's first target, p. 197; drawn as Mock Stage Training's T4): the body
+# is black left and right of the two hardCover lines, out to the target's edge; the head stays open. One more C label, as the cover hides
+# the two beside the A zone.
+left, right = Z['hardCover']['left'], Z['hardCover']['right']
+neck = max(y for x, y in Z['head'])
+hc_img = img.copy()
+label_layer = d
+d = ImageDraw.Draw(hc_img)
+sides = Image.new('L', (W, H), 0); sm = ImageDraw.Draw(sides)
+sm.rectangle([0, neck * S, left * S - 1, H], fill=255); sm.rectangle([right * S, neck * S, W, H], fill=255)
+body = Image.new('L', (W, H), 0); ImageDraw.Draw(body).polygon(pts(Z['outline']), fill=255)
+hc_img.paste(Image.new('RGBA', (W, H), (6, 6, 6, 255)), (0, 0), Image.composite(sides, Image.new('L', (W, H), 0), body))
+label('C', 22.5, 54)
+d = label_layer
+out_hc = os.path.join(ROOT, 'assets', 'ui', 'uspsa-tap-target-hc.png')
+hc_img.save(out_hc)
+print('saved', os.path.abspath(out_hc), hc_img.size)

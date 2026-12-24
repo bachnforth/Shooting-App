@@ -5,18 +5,20 @@ const { chromium, appData, serve, wait, savedRuns, openApp } = require('./kit.js
 
 const PORT = 8796;
 const WORKERS = 4;
-const { entries, skillSessionConfigs, tapTargetsFor, hitFactorPoints } = appData();
+const { entries, skillSessionConfigs, tapTargetsFor, hitFactorPoints, repTapsOf } = appData();
 // hits round the A zone's middle, the first `low` of them low left (cm on the target)
 const taps = (count, low = 0) => Array.from({ length: count }, (_, index) => (index < low ? { x: 13.5, y: 47 + index }
   : { x: 22.5 + ((index % 4) - 1.5) * 1.6, y: 34 + ((index % 3) - 1) * 1.8 }));
-// a target behind a no-shoot is hit on the head, its last round on the no-shoot
+// a target behind a no-shoot is hit on the head, its last round on the no-shoot; one with hard cover on its sides, its last round on that
 const overNoShoot = (count) => Array.from({ length: count }, (_, index) => ({ x: 22.5, y: index < count - 1 ? 5 : 30 }));
-const hitsOn = (id, variant) => tapTargetsFor(skillSessionConfigs[id], variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: (target.noShoot ? overNoShoot : taps)(target.rounds) }));
-// a session whose reps were all tapped: every hit an A but the rounds on a no-shoot, which count and are not kept with the hits
-const tapped = (reps, more) => {
-  const all = reps.flatMap((rep) => rep.hits.flatMap((target) => target.taps));
-  const kept = reps.flatMap((rep) => rep.hits.flatMap((target) => target.taps.filter((tap) => !(target.taps.length === 2 && tap.x === 22.5 && tap.y === 30))));
-  return { reps, hits: kept.length, shots: all.length, tapHits: kept, ...more };
+const besideCover = (count) => Array.from({ length: count }, (_, index) => ({ x: index < count - 1 ? 23.5 : 11.5, y: 34 }));
+const hitsOn = (id, variant) => tapTargetsFor(skillSessionConfigs[id], variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: (target.noShoot ? overNoShoot : target.hardCover ? besideCover : taps)(target.rounds) }));
+// a session whose reps were all tapped, every hit an A but the ones on a cover: the hits the app keeps with it (repTapsOf) and its count of A hits;
+// a round on a no-shoot is not kept but counts all the same, one on hard cover is kept as a miss
+const tapped = (reps, more) => (id) => {
+  const read = reps.map((rep) => repTapsOf(skillSessionConfigs[id], rep));
+  const [kept, noShoots] = [read.flatMap((rep) => rep.taps), read.reduce((sum, rep) => sum + rep.noShoots, 0)];
+  return { reps, hits: kept.filter((tap) => !tap.covered).length, shots: kept.length + noShoots, tapHits: kept, ...more };
 };
 const scored = { faults: [], variant: 'Paper in its place', seconds: 7.4, hits: hitsOn('skill-unmounted-movement', 'Paper in its place') };
 scored.points = hitFactorPoints(skillSessionConfigs['skill-unmounted-movement'], scored, 'Minor');
@@ -28,6 +30,7 @@ const onCourse = (id, variant, more) => {
 };
 const [behindSteel, behindPaper] = [onCourse('skill-mounted-movement', 'Steel popper', { steel: ['Missed'] }), onCourse('skill-mounted-movement', 'Paper in its place')];
 const shotTwice = onCourse('skill-hitting-the-spot', 'Steel popper', { steel: ['Down'] }); // four rounds on position 1's target
+const pastCover = onCourse('skill-shooting-on-move'); // a miss on position 1's hard cover, a round on position 2's no-shoot
 const tableStart = { faults: [], seconds: 3.1, shotTimes: [1.5, 1.75, 2.1, 2.3, 2.8, 3.1], hits: hitsOn('skill-special-table-loaded') };
 tableStart.points = hitFactorPoints(skillSessionConfigs['skill-special-table-loaded'], tableStart, 'Minor');
 
@@ -43,6 +46,7 @@ const KINDS = [
   ['scored by hit factor, with a no-shoot and steel', 'skill-mounted-movement', tapped([behindSteel, behindSteel], { powerFactor: 'Minor', points: behindSteel.points * 2, timeSeconds: 14.2 })],
   ['scored by hit factor, with a no-shoot and a paper popper', 'skill-mounted-movement', tapped([behindPaper], { powerFactor: 'Minor', points: behindPaper.points, timeSeconds: 7.1 })],
   ['scored by hit factor, with one target shot twice', 'skill-hitting-the-spot', tapped([shotTwice, shotTwice], { powerFactor: 'Minor', points: shotTwice.points * 2, timeSeconds: 14.2 })],
+  ['scored by hit factor, with hard cover and a no-shoot', 'skill-shooting-on-move', tapped([pastCover, pastCover], { powerFactor: 'Minor', points: pastCover.points * 2, timeSeconds: 14.2 })],
   ['from before it was scored by hit factor, with a mistake no longer listed', 'skill-hitting-the-spot', { hits: 1, shots: 2, timeSeconds: 8.8, reps: [{ faults: ['over-confirmed'], clean: false, seconds: 8.9 }, { faults: [], clean: true, seconds: 8.7 }] }],
   ['from before it was scored by hit factor, times', 'skill-mounted-movement', { hits: 2, shots: 2, timeSeconds: 3.5, reps: [{ faults: [], seconds: 3.6 }, { faults: [], seconds: 3.4 }] }],
   ['from before it was scored by hit factor, with the old clean call', 'skill-mounted-movement', { hits: 1, shots: 2, reps: [{ faults: ['rushed'], clean: false }, { faults: [], clean: true }] }],
@@ -54,7 +58,7 @@ const KINDS = [
   ['notes only', 'skill-sight-tracking', { hits: 2, shots: 2, reps: [{ faults: [], note: 'Dot lifted straight up.' }, { faults: [], note: 'Lost it on shot 3.' }] }],
   ['from before every rep was tapped', 'skill-target-transitions', { hits: 2, shots: 2, timeSeconds: 3.5, reps: [{ faults: [], variant: '3 targets', seconds: 3.6 }, { faults: [], variant: '3 targets', seconds: 3.4 }] }],
   ['with the old clean call', 'skill-practical-accuracy', { distance: '7 yd', hits: 1, shots: 2, timeSeconds: 3.3, reps: [{ faults: ['Rushed the shots'], clean: false, seconds: 3.2 }, { faults: [], clean: true, seconds: 3.4 }] }],
-].map(([kind, id, saved]) => ({ kind, entry: entries.find((entry) => entry.id === id), saved }))
+].map(([kind, id, saved]) => ({ kind, entry: entries.find((entry) => entry.id === id), saved: typeof saved === 'function' ? saved(id) : saved }))
   .filter(({ kind, entry }) => !process.argv[3] || new RegExp(process.argv[3], 'i').test(`${entry.name} ${kind}`));
 
 // the same whatever order the fields were saved in

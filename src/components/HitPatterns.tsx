@@ -7,7 +7,7 @@ import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { countTapZones, Tap, targetZones, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
+import { countTapZones, Tap, targetZones, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors, seriesColors } from '../theme';
@@ -25,6 +25,8 @@ const GUTTER = 26; // tappable border around the target for misses
 const tapTarget = require('../../assets/ui/uspsa-tap-target.png');
 // the same target with a no-shoot hung over it, lowered by targetZones.noShootDrop (Distance Changeup's far target)
 const tapTargetNoShoot = require('../../assets/ui/uspsa-tap-target-ns.png');
+// and with hard cover on both sides, black outside targetZones.hardCover (Shooting on the Move's first target)
+const tapTargetHardCover = require('../../assets/ui/uspsa-tap-target-hc.png');
 
 // Press and hold (user, 2026-12-05: "add a hold/drag feature for precise placement"): a quick tap places a shot where it lands, as before;
 // holding still for HOLD_MS brings up the shot under the finger with a magnifier showing its exact spot and zone, a drag moves it and
@@ -78,14 +80,15 @@ export function TapHoldTip() {
 
 // prompt: the line above the target (null leaves it out, e.g. when several targets share one prompt above them); noShoot: the target has
 // a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS); noShootMisses: that round is counted as a miss
-// too, as the scorecards count it (a Skill scored by hit factor).
+// too, as the scorecards count it (a Skill scored by hit factor); hardCover: the target has hard cover on both sides (a tap on it is a miss).
 // tip: the one-time press-and-hold tip above this target (off on the second and later targets of a page)
-export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, noShootMisses, width = TARGET_W, tip = true }: {
-  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; noShootMisses?: boolean; width?: number; tip?: boolean;
+export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, noShootMisses, hardCover, width = TARGET_W, tip = true }: {
+  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; noShootMisses?: boolean; hardCover?: boolean; width?: number; tip?: boolean;
 }) {
   const PX = width / targetZones.width; // px per cm
   const HOLE = 0.9 * PX * ZOOM; // a 9 mm hole, magnified: the ring in the middle of the magnifier
-  const counts = countTapZones(taps, noShoot);
+  const covers = { noShoot, hardCover };
+  const counts = countTapZones(taps, covers);
   const pictureH = (targetZones.height + (noShoot ? targetZones.noShootDrop : 0)) * PX;
   const frameW = width + 2 * GUTTER;
   const frameH = pictureH + 2 * GUTTER;
@@ -165,7 +168,7 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
     loupeLeft = Math.max(-LOUPE_GAP, Math.min(frameW - LOUPE + LOUPE_GAP, loupeLeft));
     loupeTop = Math.max(0, Math.min(frameH - LOUPE, loupeTop));
   }
-  const picture = noShoot ? tapTargetNoShoot : tapTarget;
+  const picture = noShoot ? tapTargetNoShoot : hardCover ? tapTargetHardCover : tapTarget;
   return (
     <View style={styles.tapBlock}>
       {tip ? <TapHoldTip /> : null}
@@ -185,7 +188,7 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
         <View pointerEvents="none" style={styles.tapInner}>
           <Image source={picture} style={{ height: pictureH, left: GUTTER, position: 'absolute', top: GUTTER, width }} />
           {shown.map((tap, index) => {
-            const zone = zoneWithNoShoot(tap, noShoot);
+            const zone = zoneOnTarget(tap, covers);
             return (
               <View key={index} style={[styles.dot, zone === 'm' && styles.dotMiss, zone === 'ns' && styles.dotNoShoot, index === activeIndex && styles.dotActive, { left: GUTTER + tap.x * PX - 8, top: GUTTER + tap.y * PX - 8 }]}>
                 <Text style={[styles.dotText, zone === 'ns' && styles.dotTextNoShoot]}>{index + 1}</Text>
@@ -197,13 +200,13 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
               <Image source={picture} style={{ height: pictureH * ZOOM, left: LOUPE / 2 + (GUTTER - drag.x) * ZOOM, position: 'absolute', top: LOUPE / 2 + (GUTTER - drag.y) * ZOOM, width: width * ZOOM }} />
               {shown.map((tap, index) => {
                 if (index === activeIndex) return null;
-                const p = toPx(tap); const zone = zoneWithNoShoot(tap, noShoot);
+                const p = toPx(tap); const zone = zoneOnTarget(tap, covers);
                 return <View key={index} style={[styles.loupeDot, zone === 'm' && styles.dotMiss, zone === 'ns' && styles.dotNoShoot, { left: LOUPE / 2 + (p.x - drag.x) * ZOOM - 6, top: LOUPE / 2 + (p.y - drag.y) * ZOOM - 6 }]} />;
               })}
               <View style={[styles.crossH, { top: LOUPE / 2 }]} />
               <View style={[styles.crossV, { left: LOUPE / 2 }]} />
               <View style={[styles.hole, { height: HOLE, left: LOUPE / 2 - HOLE / 2, top: LOUPE / 2 - HOLE / 2, width: HOLE }]} />
-              <Text style={styles.loupeZone}>{zoneNames[zoneWithNoShoot(dragTap, noShoot)]}</Text>
+              <Text style={styles.loupeZone}>{zoneNames[zoneOnTarget(dragTap, covers)]}</Text>
             </View>
           ) : null}
         </View>

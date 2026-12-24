@@ -237,6 +237,7 @@ Use this on every scorecard that scores A, C, D and M hits, and for optional per
 2. Zones follow the USPSA Competition Rules (September 2026), Appendix B1, p. 87, stored in `src/data/uspsaTargetZones.json` (cm); the
    picture is drawn from the same numbers by `tools/setup-graphics/uspsa_tap_target.py`. Head outside its A box scores C; a tap on the
    0.5 cm non-scoring border or off the target is a miss (red dot). A no-shoot hung over a target (`noShoot`) counts NS (dark dot).
+   Hard cover on both sides (`hardCover`, 2026-12-24, Shooting on the Move) is black up to the A zone; a tap on it is a miss (rule 9.1.6.1).
 3. Quick tap places a numbered dot; press and hold (0.3 s) shows the magnifier (zone label, 9 mm ring) to place or move a shot; a swipe
    still scrolls. Prompt ends with "To place a shot precisely or move one, press and hold, then drag."
 4. "n of N marked · A · C · D · M" under the target; amber outline "Undo last" and "Clear all" buttons side by side.
