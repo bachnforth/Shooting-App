@@ -14,7 +14,7 @@
 - `main` holds everything. Go / Stop waits for the user's approval, sent again with v591: the user asked for a plainer description and
   found "What to work on" confusing, so on every Skill's Results page it now holds only what the session shows, and the drill's mistakes
   have their own card, "What to watch for" (log 2026-12-24; the skill's "What to work on and What to watch for never share a box").
-- Live review copy: v591, artifact version `LIVEVERSION`, script `appjs/static/js/web/index-265ea9fdaaf2abcbb92815ecb549d6d0.js`.
+- Live review copy: v591, artifact version `1798142255-afa1`, script `appjs/static/js/web/index-265ea9fdaaf2abcbb92815ecb549d6d0.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 126 approved and 15 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
