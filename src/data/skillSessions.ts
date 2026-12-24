@@ -43,6 +43,8 @@ export type SkillSessionConfig = {
   faults: SkillFault[];
   // the drill's general lines from the book, listed after its mistakes in What to watch for
   unexplained?: string[];
+  // how to take the drill further (the book's Evolution), its own row, last in What to watch for
+  evolution?: string[];
   // how many reps to run, shown when a session starts (moved from the drill page's old How to log card, 2026-12-09)
   repsNote?: string;
   // a time goal at one distance, shown with that distance's hit goal on the New session page (words) and under the time on the Results
@@ -51,9 +53,10 @@ export type SkillSessionConfig = {
   // each rep is logged as a short note, in place of the Clean / Not clean call (user, 2026-12-12, Sight Tracking: "The clean/not clean
   // selection doesn't really make sense here"; "Use a note"): the step's title, the box's label and an example; the mistakes stay, optional
   note?: { label: string; ask: string; placeholder: string };
-  // an optional note beside each rep's time, the same box (proficiency proposal 9, Mock Stage Training): the drill keeps its reps, times
-  // and Watch for, and Your progress lists the notes of the last sessions, to see which mistakes come back
-  repNote?: { label: string; ask: string; placeholder: string };
+  // nothing is saved (user, 2026-12-24, Mock Stage Training: "I don't think saving data for this type of training is very useful,
+  // considering the setup would likely differ every time"): no session button, no Your progress, and what to watch for sits on the
+  // entry's own page; on a range day it is a step with nothing to log
+  unlogged?: boolean;
   // what to watch for, shown above the first rep (user, 2026-12-12, Sight Tracking: the What to work on tile "would be more useful in the
   // description or something before the user does the drill")
   before?: string[];
@@ -100,8 +103,9 @@ export const isNotesSession = (session: { drillId: string; reps?: SkillRep[] }) 
 };
 // a drill whose reps are logged as notes (no Clean / Not clean, so no share of clean reps)
 export const isNoteDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.note);
-// what was written in a session of a drill with a note beside each rep: the reps' notes, then the session's own (saved before its reps
-// carried one)
+// an entry that saves nothing; sessions saved before that stay in History, where they can be read and deleted
+export const isUnlogged = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.unlogged);
+// what was written in such a session: its reps' notes, then its own
 export const sessionNotes = (session: Pick<TrainingSession, 'reps' | 'notes'>) =>
   [...(session.reps ?? []).map((rep) => rep.note ?? ''), session.notes].map((note) => note.trim()).filter(Boolean);
 export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly);
@@ -725,13 +729,30 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // pp. 121-122 and 209-210 (cues, corrections and tips). "Over-confirmed" and "Under-confirmed" as on the other Skills (user, 2026-12-06)
+  // pp. 121-122 and 209-210 (cues, corrections, Evolution and tips). "Over-confirmed" and "Under-confirmed" as on the other Skills (user,
+  // 2026-12-06). Page 210's Evolution was left out, as on every Skill, until the user asked for it (2026-12-24)
   'skill-mock-stage': {
-    timed: 'Time (seconds, optional)',
-    // p. 122, "The larger goal here is to see what happens and spot the "big picture" trends. Ask yourself the following: What mistakes am
-    // I making repeatedly?"; p. 210's Drill Progress Tracker has a Notes column on every line, after Drill Time and Hit Factor. The example is ours
-    repNote: { label: 'Your note', ask: 'What happened (optional)', placeholder: 'Stopped to think before position 3.' },
-    unexplained: ['Shoot your mock stage just like a match stage: do not focus on training cues during the run.', 'Look at the big picture: what mistakes do you make repeatedly, what exercises would fix them, and are you confident you can perform on a random set of competition stages?'],
+    unlogged: true,
+    unexplained: [
+      'Shoot your mock stage just like a match stage: do not focus on training cues during the run.',
+      // p. 210: "The main reason to do full stage training is to observe your abilities. You should take this as an opportunity to test your
+      // shooting under a variety of circumstances. You want to make sure that you spot weak points in technique or mindset ..."
+      'The main reason to do mock stages is to observe your abilities: test your shooting under a variety of circumstances, and spot weak points in technique or mindset so you can train them.',
+      // pp. 122 and 210: "The way you shoot, your style, your inclinations, and your habits are what you are assessing when doing this
+      // exercise. You are not trying to accomplish anything specific by doing this training."
+      'You are assessing the way you shoot: your style, your inclinations and your habits. You are not trying to accomplish anything specific.',
+      'Look at the big picture: what mistakes do you make repeatedly, what exercises would fix them, and are you confident you can perform on a random set of competition stages?',
+    ],
+    // p. 210: "Eventually, you should be able to change the order of targets/positions every single run and be able to hold a good
+    // performance. Once you can pick an order, visualize it and then execute it without hesitation, you are in excellent shape. You should
+    // alternate start positions and shooting style (one handed, kneeling, prone, etc.)."
+    evolution: [
+      'Work toward holding a good performance with a new order of targets and positions every run. Once you can pick an order, visualize it and shoot it without hesitation, you are in excellent shape.',
+      'Alternate your start position and your shooting style: one-handed, kneeling, prone and so on.',
+      // p. 312 (the same training at Level 4): "Alternate between pushing for an aggressive time, shooting your "match" mode and shooting a
+      // safer style."
+      'Alternate your pace: push for an aggressive time, shoot your match pace, then shoot a safer style.',
+    ],
     faults: [
       {
         id: 'hesitated', label: 'Hesitated or forgot the plan',

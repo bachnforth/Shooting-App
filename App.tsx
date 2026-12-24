@@ -23,8 +23,9 @@ import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButto
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { ShotTimesTrend, StartTimesDrop } from './src/components/ShotTimes';
-import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
-import { isNoteDrill, isNotesSession, readsOwnHits, sessionNotes, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { watchPhoneKeyboard } from './src/components/keyboardRoom';
+import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal, WatchForSection } from './src/components/SkillSession';
+import { isNoteDrill, isNotesSession, isUnlogged, readsOwnHits, sessionNotes, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { startText, startTimes } from './src/data/shotTimes';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
@@ -197,6 +198,8 @@ export default function App() {
   }, []);
   // the web app's loading screen stays until the first page is drawn (user, 2026-12-12: the target loading screen)
   useEffect(() => { if (ready) hideLoadingScreen(); }, [ready]);
+  // the phone's keyboard never hides the box being typed in (user, 2026-12-24)
+  useEffect(() => watchPhoneKeyboard(), []);
 
   // app review I5: the result being edited (from History's Edit), its entry open on its own score screen
   const [editing, setEditing] = useState<TrainingSession>();
@@ -308,7 +311,7 @@ export default function App() {
         drill={selectedDrill}
         sessions={sessions}
         rangeNote={(() => {
-          if (!activeRun || !selectedDrill) return undefined;
+          if (!activeRun || !selectedDrill || isUnlogged(selectedDrill.id)) return undefined;
           const planned = activeRun.items.filter((item) => item.drillId === selectedDrill.id).reduce((sum, item) => sum + item.iterations, 0);
           if (!planned) return undefined;
           const logged = sessions.filter((session) => session.planRunId === activeRun.id && session.drillId === selectedDrill.id).length;
@@ -810,16 +813,16 @@ function ClassifierLibrary({
 // par-time standard (its hits / shots count those), or hits; none where only the reps were counted, as the line above already says so
 const countLine = (session: TrainingSession, drill: Drill) => {
   const unit = parTimeUnit(session.drillId);
-  // a Skills drill logged as notes (Sight Tracking, 2026-12-12), or with a note beside its time (Mock Stage Training): how many reps carry one
+  // a Skills drill logged as notes (Sight Tracking, 2026-12-12), or a session whose reps carry some (an old Mock Stage Training one)
   const noted = session.reps?.filter((rep) => rep.note).length ?? 0;
   if (session.reps && (isNoteDrill(session.drillId) || noted)) return `notes on ${noted} of ${session.reps.length} reps`;
   if (skillReading(session, drill) === 'reps') return undefined;
   if (session.reps) return `${session.hits}/${session.shots} ${skillReading(session, drill) === 'clean' ? 'clean reps' : 'A hits'}`;
   return unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
 };
-// a result's notes in History; each rep's on a drill with a note beside its time
+// a result's notes in History; the reps' too on an entry that no longer saves anything, as no other page shows them
 const notesText = (session: TrainingSession) => {
-  const notes = skillSessionConfigs[session.drillId]?.repNote ? sessionNotes(session) : [];
+  const notes = isUnlogged(session.drillId) ? sessionNotes(session) : [];
   return notes.length > 1 ? notes.map((note) => `• ${note}`).join('\n') : notes[0] ?? session.notes;
 };
 
@@ -865,7 +868,8 @@ function History({
   // app review I2 (user, 2026-12-12: "the continue tiles, etc. should only appear after the history tile is selected", then "Yes"): under the week, where you
   // left off (the last entry, one tap back to it) and the bests of the three entries trained most; Home keeps only its tiles, Train, History, Resources
   const known = sessions.filter((session) => drills.has(session.drillId));
-  const last = known[0];
+  // not an entry that no longer saves anything: there is nothing on its page to go on with
+  const last = known.find((session) => !isUnlogged(session.drillId));
   const counts = new Map<string, number>(); known.forEach((session) => counts.set(session.drillId, (counts.get(session.drillId) ?? 0) + 1));
   const bests = [...counts.entries()].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => drills.get(id)!).filter((drill) => !isNoteDrill(drill.id))
     .map((drill) => ({ drill, best: personalBest(known, drill) })).filter((item): item is { drill: Drill; best: TrainingSession } => Boolean(item.best));
@@ -937,11 +941,14 @@ function History({
                       {notesText(session) ? <Text style={styles.historyNotes}>{notesText(session)}</Text> : null}
                       {session.photoUri ? <Image source={{ uri: session.photoUri }} style={styles.targetThumb} /> : null}
                       <View style={styles.resultActions}>
-                        {/* app review I5: Edit opens the entry's own score screen filled in with this result; Save replaces it */}
-                        <Pressable accessibilityLabel={`Edit ${drill.name} result`} accessibilityRole="button" onPress={() => onEdit(session)} style={styles.resultDelete}>
-                          <Ionicons color={colors.accent} name="create-outline" size={15} />
-                          <Text style={styles.resultEditText}>Edit</Text>
-                        </Pressable>
+                        {/* app review I5: Edit opens the entry's own score screen filled in with this result; Save replaces it (none on an
+                            entry that no longer saves anything: its score screen is gone) */}
+                        {isUnlogged(drill.id) ? null : (
+                          <Pressable accessibilityLabel={`Edit ${drill.name} result`} accessibilityRole="button" onPress={() => onEdit(session)} style={styles.resultDelete}>
+                            <Ionicons color={colors.accent} name="create-outline" size={15} />
+                            <Text style={styles.resultEditText}>Edit</Text>
+                          </Pressable>
+                        )}
                         <Pressable accessibilityLabel={`Delete ${drill.name} result`} accessibilityRole="button" onPress={() => onDelete(session)} style={styles.resultDelete}>
                           <Ionicons color={colors.danger} name="trash-outline" size={15} />
                           <Text style={styles.resultDeleteText}>Delete</Text>
@@ -1032,7 +1039,9 @@ function DrillDetail({
   }, [drill?.id, editSession?.id]);
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
-  const sessionConfig = skillSessionConfigs[drill.id];
+  // an entry that saves nothing has no session to start and no Your progress: its page says what to watch for instead
+  const unlogged = isUnlogged(drill.id);
+  const sessionConfig = unlogged ? undefined : skillSessionConfigs[drill.id];
   const isClassifier = drill.collection === 'Classifier';
   const resource = [...trainingResources, ...classifierResources].find((item) => item.id === drill.resourceId);
   // spreadsheets get no button on an entry page (house rule); the 50-round T.REX scorecard XLSX stays linked so Resources lists it under them
@@ -1310,13 +1319,14 @@ function DrillDetail({
               <View key={`${String(scoreView)}-${discards}`}>{renderScorecard(scoreView === 'all' ? undefined : scoreView)}</View>
             </SheetPage>
           ) : null}
+          {unlogged ? <WatchForSection drillId={drill.id} /> : null}
           {/* the source, just above Your progress on every page (user, 2026-11-27/28; Drills too since 2026-12-07: "I thought we were
               putting that towards the bottom") */}
           {sourceBlock}
           {/* every page ends with "Your progress"; on Skills drills it holds Hit patterns and Common mistakes (no progress chart, user
               2026-12-05), and "What to work on" is the Results page's list only (app review S17) */}
-          <SectionTitle title="Your progress" />
-          {history.length ? (
+          {unlogged ? null : <SectionTitle title="Your progress" />}
+          {unlogged ? null : history.length ? (
             <>
               {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their
                   Hit patterns and Common mistakes stay */}

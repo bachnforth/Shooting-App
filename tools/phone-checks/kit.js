@@ -40,9 +40,11 @@ const wait = (page, ms = 300) => page.waitForTimeout(ms);
 const pageText = async (page) => (await page.evaluate(() => document.body.innerText)).replace(/\n+/g, ' / ');
 const savedRuns = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)) || [], RUNS_KEY);
 
-// the app on a phone-sized page, with `runs` saved in it (newest first, as the app keeps them) and `store` for any other saved key
-async function openApp(browser, port, { runs = [], store = {}, device = 'iPhone 13', timezone = 'UTC', scale } = {}) {
-  const context = await browser.newContext({ ...devices[device], timezoneId: timezone, ...(scale ? { deviceScaleFactor: scale } : {}) });
+// the app on a phone-sized page, with `runs` saved in it (newest first, as the app keeps them) and `store` for any other saved key; `size`
+// for a page as tall as the whole screen (the home-screen app), `init` a function to run in the page before the app, and its argument
+async function openApp(browser, port, { runs = [], store = {}, device = 'iPhone 13', timezone = 'UTC', scale, size, init } = {}) {
+  const context = await browser.newContext({ ...devices[device], timezoneId: timezone, ...(scale ? { deviceScaleFactor: scale } : {}), ...(size ? { viewport: size } : {}) });
+  if (init) await context.addInitScript(...init);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.errors = [];
@@ -57,10 +59,12 @@ async function openApp(browser, port, { runs = [], store = {}, device = 'iPhone 
   return page;
 }
 
-// opens an entry from Train's search, closing the entry page that is open first (Escape closes a page)
+// opens an entry from Train's search, closing the entry page that is open first (Escape closes a page). Every entry page ends with the
+// safety line; not every one has Your progress (Mock Stage Training saves nothing)
+const LAST_LINE = 'Follow all range rules.';
 async function openEntry(page, entry) {
   const box = page.locator('input[placeholder="Name, stage number or source"]');
-  if (await page.evaluate(() => [...document.querySelectorAll('div')].some((item) => !item.childElementCount && item.textContent === 'Your progress'))) {
+  if (await page.evaluate((line) => [...document.querySelectorAll('div')].some((item) => !item.childElementCount && item.textContent.startsWith(line)), LAST_LINE)) {
     await page.keyboard.press('Escape');
     await wait(page, 350);
   }
@@ -71,7 +75,7 @@ async function openEntry(page, entry) {
   // a word like "Movement" is also a tag: the row's title is the largest text that matches
   const index = await page.getByText(name, { exact: true }).evaluateAll((items) => items.map((item) => parseFloat(getComputedStyle(item).fontSize)).reduce((best, size, at, all) => (size >= all[best] ? at : best), 0));
   await page.getByText(name, { exact: true }).nth(index).tap();
-  await page.getByText('Your progress', { exact: true }).last().waitFor({ state: 'attached' });
+  await page.getByText(LAST_LINE).last().waitFor({ state: 'attached' });
   await wait(page, 350);
 }
 

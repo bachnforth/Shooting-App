@@ -18,7 +18,6 @@ const withSteel = { faults: [], variant: 'Steel popper', seconds: 6.9, hits: hit
 withSteel.points = hitFactorPoints(skillSessionConfigs['skill-unmounted-movement'], withSteel, 'Minor');
 const tableStart = { faults: [], seconds: 3.1, shotTimes: [1.5, 1.75, 2.1, 2.3, 2.8, 3.1], hits: hitsOn('skill-special-table-loaded') };
 tableStart.points = hitFactorPoints(skillSessionConfigs['skill-special-table-loaded'], tableStart, 'Minor');
-const note = 'Forgot T5, went back for it.';
 
 const KINDS = [
   ['tapped after each rep, times and splits', 'skill-practical-accuracy', { distance: '7 yd', hits: 10, shots: 12, tapHits: [...taps(6, 2), ...taps(6)], timeSeconds: 3.3, reps: [{ faults: [], seconds: 3.2, shotTimes: [1.6, 1.9, 2.2, 2.5, 2.8, 3.2], hits: [{ taps: taps(6, 2) }] }, { faults: [], seconds: 3.4, hits: [{ taps: taps(6) }] }] }],
@@ -32,8 +31,6 @@ const KINDS = [
   ['scored by hit factor, with a target order and splits', 'skill-special-table-loaded', tapped([tableStart], { powerFactor: 'Minor', points: tableStart.points, timeSeconds: 3.1, targetOrder: 'Left to right' })],
   ['one level, times', 'skill-confirmation', tapped([{ faults: [], variant: 'Confirmation 2', seconds: 1.4, hits: hitsOn('skill-confirmation', 'Confirmation 2') }], { timeSeconds: 1.4 })],
   ['a rhythm on every rep', 'skill-rhythm-drill', tapped([{ faults: [], seconds: 0.4, hits: hitsOn('skill-rhythm-drill') }], { timeSeconds: 0.4 })],
-  ['times and notes', 'skill-mock-stage', { hits: 2, shots: 2, timeSeconds: 14.1, reps: [{ faults: [], seconds: 14.2, note }, { faults: [], seconds: 14 }] }],
-  ['notes, no times', 'skill-mock-stage', { hits: 1, shots: 1, reps: [{ faults: [], note }] }],
   ['notes only', 'skill-sight-tracking', { hits: 2, shots: 2, reps: [{ faults: [], note: 'Dot lifted straight up.' }, { faults: [], note: 'Lost it on shot 3.' }] }],
   ['from before every rep was tapped', 'skill-target-transitions', { hits: 2, shots: 2, timeSeconds: 3.5, reps: [{ faults: [], variant: '3 targets', seconds: 3.6 }, { faults: [], variant: '3 targets', seconds: 3.4 }] }],
   ['with the old clean call', 'skill-practical-accuracy', { distance: '7 yd', hits: 1, shots: 2, timeSeconds: 3.3, reps: [{ faults: ['Rushed the shots'], clean: false, seconds: 3.2 }, { faults: [], clean: true, seconds: 3.4 }] }],

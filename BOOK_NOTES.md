@@ -134,7 +134,9 @@ Pages are Level 2 / Level 3. Times and setups the app uses are in `src/data/skil
 - MXAD (113-114 / 179-180): 6 on the 5-yard target, 2 on the 12-yard one; all A's under 4 s, then 2.75 s (+0.5 s far-first).
 - Moving Targets (115-116 / 183-184): track the spot you want to hit; sequence movers to avoid waiting.
 - Movement, Mock Stage Training (117-122 / 209-210): see section 2; in mock stages, look for the big-picture trends and ask which
-  mistakes repeat and which drills would fix them.
+  mistakes repeat and which drills would fix them. Page 210 adds that the point is to observe your abilities under varied circumstances
+  and find weak points in technique or mindset to train, and to keep changing the stage: a new order every run, other start positions,
+  other styles (one-handed, kneeling, prone).
 - Confirmation Drill (125-127 / 211-213): single shots at 5 yards from a low start, ten reps per confirmation level; it measures, it
   does not train.
 - Sight Tracking (131 / 217): no target; watch the sights in recoil while changing hand pressure.

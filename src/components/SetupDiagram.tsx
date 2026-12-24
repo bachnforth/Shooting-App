@@ -56,7 +56,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   // Spot to Spot's sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 101), so it shows the same drawing
   'skill-spot-to-spot': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example. Use whatever targets you are training on.' },
   'skill-bar-hop': { asset: require('../../assets/ui/skill-bar-hop-setup.png'), aspectRatio: 1.222, note: 'The stick only makes you move; it is not a fault line.' },
-  'skill-mock-stage': { asset: require('../../assets/ui/skill-mock-stage-setup.png'), aspectRatio: 1.833, note: "An example, in this order: T1 to T4 from position 1, T3 to T6 from position 2, T2 and T3 from position 3. Build a stage with several shooting positions and targets; a target can be shot from more than one position." },
+  'skill-mock-stage': { asset: require('../../assets/ui/skill-mock-stage-setup.png'), aspectRatio: 1.833, note: "An example, in this order: engage T1 to T4 from position 1, T3 to T6 from position 2, T2 and T3 from position 3. Build a stage with several shooting positions and targets; a target can be shot from more than one position." },
   // Target Transitions' sample setup is the same random target set as Single-handed Shooting's (pp. 95 and 97)
   // set-up lives in the caption, not the course of fire (user, 2026-12-15: "Under CoF is really setup. Not a part of the COF")
   'skill-target-transitions': { asset: require('../../assets/ui/skill-single-handed-setup.png'), aspectRatio: 1.435, note: 'An example. Set up targets of mixed distance and shot difficulty (steel plates or poppers are optional), a plain cross-section of what you expect at matches.' },

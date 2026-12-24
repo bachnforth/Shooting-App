@@ -17,7 +17,7 @@ const KINDS = [
   ['Triple Ten Drill', 'Score a run', { timeSeconds: 9.1, hits: 10, shots: 10 }],
   ['J3 Tactical Pistol Standards', 'Score string 1', { timeSeconds: 12, hits: 6, shots: 6, points: 6, stageResults: strings(6) }],
   ['Practical Accuracy', 'Start a session', { distance: '7 yd', tapHits: taps, hits: 6, shots: 6, reps: [{ faults: [], seconds: 3.2, hits: [{ taps }] }] }],
-  ['Mock Stage Training', 'Start a session', { hits: 1, shots: 1, reps: [{ faults: [], seconds: 14.2, note: 'Forgot T5, went back for it.' }] }],
+  ['Go / Stop', 'Start a session', { hits: 1, shots: 1, reps: [{ faults: [], seconds: 4.2 }] }],
 ];
 
 (async () => {

@@ -603,7 +603,8 @@ export type WorkOnItem = { title: string; note?: string; lines: string[]; headin
 // watchFirst: the drill's own Watch for rows come before the hit rows (user, 2026-12-16, on Unmounted Movement's Results: a movement
 // drill opened on a grip reading, where the drill is about moving; "fix 1, 3 and 4" of the new-user review): the Movement and Stage Skills Skills (SkillSession's WATCH_FIRST_AREAS)
 // rushed: the shot times already read as too fast (src/data/shotTimes.ts), so good hits do not also say to push the pace
-export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false, watchFirst = false, rushed = false }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean; watchFirst?: boolean; rushed?: boolean }) {
+// title: none on an entry's own page, where the section heading above the card names it
+export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false, watchFirst = false, rushed = false, title = 'What to work on' }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean; watchFirst?: boolean; rushed?: boolean; title?: string | null }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
   const chooseHand = (next: ShootingHand) => {
@@ -668,7 +669,7 @@ export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offer
   const entries: Entry[] = watchFirst ? [...mistakeRows, ...headed] : [...headed, ...mistakeRows];
   return (
     <Card style={styles.resultCard}>
-      <Text style={styles.title}>What to work on</Text>
+      {title ? <Text style={styles.title}>{title}</Text> : null}
       {entries.length ? entries.map((entry, index) => (
         <Fragment key={entry.key}>
           {entry.heading ? <Text style={styles.heading}>{entry.heading}</Text> : null}

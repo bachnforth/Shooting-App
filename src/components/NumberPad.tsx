@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 
 import { colors } from '../theme';
+import { giveRoomBack, makeRoom } from './keyboardRoom';
 import { Portal } from './Portal';
 
 // whole: a count; decimal: one time or number with a point; times: a list of times, with a space between them
@@ -15,7 +16,6 @@ export type NumberKeys = 'whole' | 'decimal' | 'times';
 const web = Platform.OS === 'web';
 const nativeKeyboard = { whole: 'number-pad', decimal: 'decimal-pad', times: 'numbers-and-punctuation' } as const;
 const notAllowed = { whole: /[^\d]/g, decimal: /[^\d.]/g, times: /[^\d.,\s]/g };
-const GAP = 16;
 
 // the text and cursor after a key, typed over what is selected: one point in a number, one space between numbers
 export function pressKey(text: string, start: number, end: number, key: string): { text: string; caret: number } {
@@ -33,12 +33,6 @@ export function pressKey(text: string, start: number, end: number, key: string):
 
 // the box whose keypad is open: opening another closes it
 let closeOpen: (() => void) | undefined;
-
-const scrollerOf = (box: HTMLElement) => {
-  let parent = box.parentElement;
-  while (parent && !/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) parent = parent.parentElement;
-  return parent;
-};
 
 type NumberInputProps = Omit<TextInputProps, 'value' | 'onChangeText' | 'inputMode' | 'keyboardType'> & { keys: NumberKeys; value?: string; onChangeText?: (text: string) => void };
 export function NumberInput({ keys, value = '', onChangeText, onFocus, ...props }: NumberInputProps) {
@@ -63,18 +57,12 @@ export function NumberInput({ keys, value = '', onChangeText, onFocus, ...props 
     caret.current = undefined;
   }, [value]);
 
-  // while open: room to scroll under the page, the box above the keypad, and a tap anywhere else closes it
+  // while open: room to scroll under the page, the box above the keypad (keyboardRoom.ts), and a tap anywhere else closes it
   useLayoutEffect(() => {
     const element = box();
     const panel = pad.current as unknown as HTMLElement | null;
     if (!open || !element || !panel) return undefined;
-    const scroller = scrollerOf(element);
-    const padding = scroller?.style.paddingBottom ?? '';
-    if (scroller) {
-      scroller.style.paddingBottom = `${panel.offsetHeight}px`;
-      const hidden = element.getBoundingClientRect().bottom + GAP - panel.getBoundingClientRect().top;
-      if (hidden > 0) scroller.scrollTop += hidden;
-    }
+    makeRoom(close, element, panel.offsetHeight, panel.getBoundingClientRect().top);
     // judged where the tap began: opening can scroll the page under the tap that opened it
     let away = false;
     const down = (event: Event) => { const target = event.target as Node; away = !panel.contains(target) && target !== element; };
@@ -84,7 +72,7 @@ export function NumberInput({ keys, value = '', onChangeText, onFocus, ...props 
     return () => {
       document.removeEventListener('pointerdown', down, true);
       document.removeEventListener('click', outside, true);
-      if (scroller) scroller.style.paddingBottom = padding;
+      giveRoomBack(close);
     };
   }, [open]);
   useEffect(() => () => { if (closeOpen === close) closeOpen = undefined; }, []);

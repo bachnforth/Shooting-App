@@ -246,14 +246,20 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   pass mark), then PENALTIES where the source has them; source-specific blocks (PAR TIMES, DAY/NIGHT STANDARDS, TIERS) keep their
   names. A miss rule reads "One miss fails the string" or "One miss fails the standard". No one person's runs on a card. Reword for
   uniformity only: never the drill's intent or how it is scored (app review S15, user 2026-12-12).
-- Every entry page ends with "Your progress" (Skills drill pages too, holding Hit patterns and Common mistakes); "What to work on"
+- Every entry page ends with "Your progress" (Skills drill pages too, holding Hit patterns and Common mistakes; only an entry that saves
+  nothing has none, see below); "What to work on"
   is only the Skills Results page's list (app review S17, user 2026-12-12: "Yes").
 - Skills list rows show no round count, not even "Variable rounds" (user, 2026-12-22: "you would continue the reps until you make some progress or figure some things out"); a dry-fire Skill still says "Dry fire". A repeated-rep Skill's loadout is "Magazine · Full" with "N rounds per rep." (`perRep`), never one rep's rounds as the whole loadout.
-- A note beside each rep (proficiency proposal #9, built 2026-12-24; Mock Stage Training): `repNote` in the session config, for a Skill
-  whose pages ask which mistakes keep coming back. The time comes first, then the step "Your note" with one optional box. Results' Reps
-  table shows a Note column when any rep has a note, there is no second notes box, Your progress lists "Latest notes" with the earlier
-  sessions' in the closed "Earlier notes", and History shows them. `note` is only for a Skill logged as notes and nothing else (Sight
-  Tracking). Never mistake buttons, and the app never reads what a note says.
+- An entry that saves nothing (user, 2026-12-24, Mock Stage Training: "the information for mock stage training is useful, but I don't
+  think saving data for this type of training is very useful, considering the setup would likely differ every time"): `unlogged` in its
+  session config. No session button and no Your progress; its Watch for rows (the Skills Results page's, first row open) sit on the
+  entry's own page under "What to watch for", between the course and the source (`WatchForSection`). On a range day it is a step with
+  "Nothing to log" that holds up neither the count nor Finish. Results saved before stay in History, readable and deletable, with no
+  Edit, never a best and never under Continue. It replaces the note beside each rep (`repNote`, proposal #9, v582 and v583 only): do not
+  bring that back. `note` is only for a Skill logged as notes and nothing else (Sight Tracking).
+- The book's Evolution, how to take a drill further, is its own row "As you improve", last in What to watch for (`evolution`). Only Mock
+  Stage Training has it, where the user asked for p. 210's wording (2026-12-24); on the other Skills it stays out (user, 2026-11-25)
+  until they ask.
 - What a Skills session counts (a correction, 2026-12-24; `skillReading` in `src/analytics.ts`): A hits when hits were tapped, only its reps
   when they were not, clean reps on one saved with the call (before 2026-12-15). History words it that way, and bests, arrows and the range
   day's review compare a session only with ones that count the same thing: one that only counted its reps has no best and no arrow.
@@ -276,3 +282,7 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
 - Before publishing the live copy, read its current index.html (another session may have published): keep what it holds and change only the bundle name.
 
 - **Number boxes use the app's keypad** (`src/components/NumberPad.tsx`, user 2026-12-23: "I want to use the app's keyboard everywhere in the app"). Use `Field` with `keyboardType="number-pad"` or `"decimal-pad"`, `TimesField`, or `WorksheetField` (`whole` for counts); never a bare `TextInput` for a number. Boxes for words keep the phone's keyboard.
+- **A box you type in is never behind a keyboard** (user, 2026-12-24: "the note text box was obscured by the keyboard"):
+  `src/components/keyboardRoom.ts` makes the room under the page for the app's keypad and the phone's keyboard alike, for every box in the
+  app, so a new box needs nothing of its own. Its page must scroll (a `ScrollView`), and nothing else may set a page's bottom padding
+  while a keyboard is up. After a change to it, or a new kind of page with a box for words: `tools/phone-checks/keyboard.js`.

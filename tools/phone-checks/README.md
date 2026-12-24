@@ -30,11 +30,21 @@ It taps the number boxes on one page of each kind (Score a run, a Skills rep, Ed
 the app's keypad comes up. Half a minute. Run it after any change to how pages open: two pages that open together can leave the one
 behind holding the cursor, and then nothing can be typed on the one on top. A new kind of page with number boxes goes into `KINDS`.
 
+## Does a box for words stay above the phone's keyboard? (`keyboard.js`)
+
+    node tools/phone-checks/keyboard.js <scratchpad>/new
+
+A browser on a computer has no keyboard on its screen, so the script plays an iPhone's: it covers the lower part of the page a moment
+after a box gets the cursor. It taps every box for words on one page of each kind, low on the screen and right after the app's keypad was
+used, on two sizes of phone, and checks that the box is in view above it, that a number box tapped next is too, and that the page is as
+before when the keyboard goes. Under a minute; a second argument limits it to pages whose name matches. A new kind of page with such a
+box goes into `PAGES`. The real keyboard only shows on an iPhone: ask the user to try one box.
+
 ## Does an edited Skills session keep everything? (`edits.js`)
 
     node tools/phone-checks/edits.js <scratchpad>/new
 
-It opens 16 kinds of saved Skills session with Edit and saves each twice: as it is, and after opening rep 1 and tapping Save rep. What
+It opens 14 kinds of saved Skills session with Edit and saves each twice: as it is, and after opening rep 1 and tapping Save rep. What
 is saved must be what was there. Under a minute. A new saved field, or a new choice on the New session page, goes into `KINDS`.
 
 ## Checking one page by taps (`kit.js`)
@@ -55,7 +65,8 @@ is saved must be what was there. Under a minute. A new saved field, or a new cho
 - `tapHit(page, right, up)` taps the open target, in cm from the middle of the A zone (right to about 0.3 cm); `typeNumber(page, '2.40')` types on the app's
   keypad after a number box was tapped; `pick(page, 'Distance', '10 yd')` chooses from a drop-down; `savedRuns(page)` gives what was saved.
 - `openApp` options: `device: 'iPhone SE'` (320 wide) as well as the usual iPhone 13 (390 wide), `timezone`, `store` for other saved
-  keys, `scale: 1` for quick screenshots that only you look at.
+  keys, `scale: 1` for quick screenshots that only you look at, `size: { width: 402, height: 874 }` for a page as tall as the whole
+  screen (the home-screen app), `init: [run, value]` for a function to run in the page before the app.
 - Made-up saved hits (`tapHits`, a rep's `hits`) are in cm on the target: the middle of the A zone is about x 22.5, y 34.
 - Pages stay open behind each other, so take the last match (`.last()`, `lastIndexOf`). Escape closes the page on top.
 - `page.errors` lists errors in the page, `server.missing` files the app asked for and did not get. Both should be empty.

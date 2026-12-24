@@ -2,6 +2,8 @@
 
 The user's choice (2026-11-25): the app leaves out the book's coaching sections (Cues, Corrections, Evolution, Tips) for now; they are
 kept here, summarised in our own words, in case the user wants a short "Cues" card on every skill builder later.
+Since then the Skills show the book's cues, corrections and tips as "Watch for"; the Evolution parts stay out, except on Mock Stage
+Training ("As you improve", user 2026-12-24).
 Source: *Practical Shooting Training*, Ben Stoeger & Joel Park. The user's page photos are in
 `assets/resources/Practical Shooting Training/` (not bundled into the app).
 

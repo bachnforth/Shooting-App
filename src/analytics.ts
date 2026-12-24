@@ -1,7 +1,7 @@
 import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
 import { meetsPassMark, parTimeStandards, savedStrings } from './data/parTimeStandards';
-import { isNoteDrill, isNotesSession } from './data/skillSessions';
+import { isNoteDrill, isNotesSession, isUnlogged } from './data/skillSessions';
 
 export function netPoints(session: TrainingSession) {
   // Classifier results (they carry a division) keep the scorecard's own total, which already applies the zero floor per string.
@@ -90,7 +90,7 @@ export function sessionDivision(session: TrainingSession) {
 }
 
 export function personalBest(sessions: TrainingSession[], drill: Drill) {
-  if (isNoteDrill(drill.id)) return undefined;
+  if (isNoteDrill(drill.id) || isUnlogged(drill.id)) return undefined;
   const own = sessions.filter((session) => session.drillId === drill.id && !isNotesSession(session) && skillReading(session, drill) !== 'reps');
   // a Skill's best share of A hits once hits are tapped, never an old share of clean reps
   const tapped = own.filter((session) => skillReading(session, drill) === 'hits');

@@ -11,6 +11,7 @@ import { dryFireSafety } from '../data/dryFire';
 import { Misfit, rangeMisfits, rangeNeeds } from '../data/rangeNeeds';
 import { ReadyPlan, readyPlans } from '../data/readyPlans';
 import { enoughForSkills, planRounds } from '../data/skillRounds';
+import { isUnlogged } from '../data/skillSessions';
 import { ShootingHand } from '../data/hitPatterns';
 import { loadClassifierHhf } from '../storage';
 import { colors, inputTextSize } from '../theme';
@@ -445,13 +446,19 @@ function RangeSetupPage({ setup, drills, fresh, onClose, onDone }: { setup: Rang
   );
 }
 
+// The runs still to log of each entry of a range day; none on an entry that saves nothing (Mock Stage Training), so it holds up neither the
+// count nor Finish
+const leftToLog = ({ item, results }: ReturnType<typeof resultsByItem>[number]) => (isUnlogged(item.drillId) ? 0 : item.iterations - results.length);
+
 // At the range: the plan's entries in order with each one's runs logged; the next one is marked. Each entry opens its own page.
 function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { run: PlanRun; drills: Map<string, Drill>; sessions: TrainingSession[]; onOpenDrill: (drill: Drill) => void; onFinish: () => void; onBack: () => void }) {
   const rows = resultsByItem(run, sessions);
   const shares = planRounds(run.items, drills, run.rounds);
-  const nextIndex = rows.findIndex((row) => row.results.length < row.item.iterations);
-  const done = rows.reduce((sum, row) => sum + row.results.length, 0);
-  const total = rows.reduce((sum, row) => sum + row.item.iterations, 0);
+  const toLog = rows.filter((row) => !isUnlogged(row.item.drillId));
+  const done = toLog.reduce((sum, row) => sum + row.results.length, 0);
+  const total = toLog.reduce((sum, row) => sum + row.item.iterations, 0);
+  // one with nothing to log is next until something after it is logged, as nothing else shows it was shot
+  const nextIndex = rows.findIndex((row, index) => (isUnlogged(row.item.drillId) ? !rows.slice(index + 1).some((later) => later.results.length) : leftToLog(row) > 0));
   return (
     <ScrollView contentContainerStyle={styles.screen} showsVerticalScrollIndicator={false}>
       <View style={styles.headerRow}>
@@ -461,11 +468,12 @@ function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { ru
           <Text style={styles.pageTitle}>{run.planName || 'Range plan'}</Text>
         </View>
       </View>
-      <View style={styles.progressTrack}><View style={[styles.progressBar, { width: `${total ? (done / total) * 100 : 0}%` }]} /></View>
-      <Text style={styles.muted}>{done} of {total} logged. Results you save count here.</Text>
+      {total ? <View style={styles.progressTrack}><View style={[styles.progressBar, { width: `${(done / total) * 100}%` }]} /></View> : null}
+      {total ? <Text style={styles.muted}>{done} of {total} logged. Results you save count here.</Text> : null}
       {rows.map(({ item, results }, index) => {
         const drill = drills.get(item.drillId);
-        const complete = results.length >= item.iterations;
+        const unlogged = isUnlogged(item.drillId);
+        const complete = !unlogged && results.length >= item.iterations;
         const isNext = index === nextIndex;
         return (
           <Card key={`${item.drillId}-${index}`} style={[styles.dayCard, isNext && styles.nextCard, complete && styles.doneCard]}>
@@ -473,19 +481,21 @@ function RangeDay({ run, drills, sessions, onOpenDrill, onFinish, onBack }: { ru
               <Text style={[styles.itemNumber, complete && styles.doneNumber]}>{complete ? '✓' : index + 1}</Text>
               <View style={styles.flexOne}>
                 <Text style={styles.itemName}>{drill?.name ?? 'Removed entry'}</Text>
-                <Text style={styles.muted}>{capital(unitOf(drill, 1))} {Math.min(results.length + (complete ? 0 : 1), item.iterations)} of {item.iterations}{drill ? ` · ${sectionOf[drill.collection]}` : ''}{eachText(shares.each[index], drill)}</Text>
+                <Text style={styles.muted}>{unlogged ? 'Nothing to log' : `${capital(unitOf(drill, 1))} ${Math.min(results.length + (complete ? 0 : 1), item.iterations)} of ${item.iterations}`}{drill ? ` · ${sectionOf[drill.collection]}` : ''}{eachText(shares.each[index], drill)}</Text>
               </View>
               {isNext ? <Text style={styles.nextTag}>Next</Text> : null}
             </View>
-            <View style={styles.dots}>
-              {Array.from({ length: item.iterations }, (_, i) => <View key={i} style={[styles.dot, i < results.length && styles.dotDone]} />)}
-            </View>
+            {unlogged ? null : (
+              <View style={styles.dots}>
+                {Array.from({ length: item.iterations }, (_, i) => <View key={i} style={[styles.dot, i < results.length && styles.dotDone]} />)}
+              </View>
+            )}
             {results.length && drill ? <Text style={styles.resultLine}>{results.map((result) => formatMetric(result, drill)).join('  ·  ')}</Text> : null}
-            {drill ? (isNext ? <PrimaryButton label={results.length ? `Open for ${unitOf(drill, 1)} ${results.length + 1}` : 'Open'} onPress={() => onOpenDrill(drill)} /> : <SecondaryButton label={complete ? `Open (extra ${unitOf(drill, 2)} count too)` : 'Open'} onPress={() => onOpenDrill(drill)} />) : null}
+            {drill ? (isNext ? <PrimaryButton label={results.length && !unlogged ? `Open for ${unitOf(drill, 1)} ${results.length + 1}` : 'Open'} onPress={() => onOpenDrill(drill)} /> : <SecondaryButton label={complete ? `Open (extra ${unitOf(drill, 2)} count too)` : 'Open'} onPress={() => onOpenDrill(drill)} />) : null}
           </Card>
         );
       })}
-      <PrimaryButton label={nextIndex === -1 ? 'Finish and get coaching' : 'Finish early and get coaching'} onPress={() => (nextIndex === -1 ? onFinish() : confirmThen('Finish the range day?', `Not logged yet: ${countLabel(rows.map(({ item, results }) => ({ drill: drills.get(item.drillId), count: Math.max(0, item.iterations - results.length) })), ' and ')}.`, 'Finish', onFinish))} />
+      <PrimaryButton label={done === total ? 'Finish and get coaching' : 'Finish early and get coaching'} onPress={() => (done === total ? onFinish() : confirmThen('Finish the range day?', `Not logged yet: ${countLabel(rows.map((row) => ({ drill: drills.get(row.item.drillId), count: leftToLog(row) })), ' and ')}.`, 'Finish', onFinish))} />
     </ScrollView>
   );
 }
@@ -520,7 +530,7 @@ export function RangeDayCoaching({ run, drills, sessions, onOpenDrill, onBack }:
           return (
             <View key={`${item.drillId}-${index}`} style={styles.resultRow}>
               <Text style={styles.itemName}>{index + 1}. {drill?.name ?? 'Removed entry'}</Text>
-              <Text style={styles.muted}>{results.length ? results.map((result) => (drill ? formatMetric(result, drill) : '')).join('  ·  ') : 'Not shot'}{results.length < item.iterations ? `  (${results.length} of ${item.iterations} ${unitOf(drill, item.iterations)})` : ''}</Text>
+              <Text style={styles.muted}>{results.length ? results.map((result) => (drill ? formatMetric(result, drill) : '')).join('  ·  ') : isUnlogged(item.drillId) ? 'Nothing to log' : 'Not shot'}{leftToLog({ item, results }) ? `  (${results.length} of ${item.iterations} ${unitOf(drill, item.iterations)})` : ''}</Text>
             </View>
           );
         })}
