@@ -1,4 +1,4 @@
-# QC handover (2026-12-24, live copy v587, 124 approved, 17 in review)
+# QC handover (2026-12-24, live copy v587, 125 approved, 16 in review)
 
 ## Paste this into the new chat
 
@@ -6,15 +6,15 @@
 > copy v587). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
 > https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 587). Finish the last proficiency proposal, #7 (the movement Skills), one
-> Skill at a time: Mounted Movement is approved, Hitting the Spot waits for the user's approval, Shooting on the Move is next; then go
-> back to the approvals queue, starting with Seated Start.
+> Skill at a time: Mounted Movement and Hitting the Spot are approved, Shooting on the Move is next; then go back to the approvals
+> queue, starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Waiting for the user: "Is Hitting the Spot approved as it is now?" (v587, sent with the book's words beside ours).
+- `main` holds everything. Nothing waits for the user; Shooting on the Move is being built.
 - Live review copy: v587, artifact version `1798125771-26aa`, script `appjs/static/js/web/index-6ed0e3e6c4cb76e1f760dcbfa5e33020.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 124 approved and 17 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 125 approved and 16 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #8 Special Challenges hit reading. Built along the way and confirmed by the user: the app's own keypad, the First shot and splits drop-down, Hit patterns that name a direction only when the hits show one. The user's words and
@@ -54,7 +54,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 | Skill | Book pages (Level 3; Level 4) | Drawing script | Ours on the page today |
 |---|---|---|---|
 | Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Approved 2026-12-24 (v586).** Ours: its numbers, the start at position 1, moving right |
-| Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | **In review (v587).** Ours: its numbers, the start holstered, "Leaned instead of stepping", "Stance too tall or narrow", the tests |
+| Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | **Approved 2026-12-24 (v587).** Ours: its numbers, the start holstered, "Leaned instead of stepping", "Stance too tall or narrow", the tests |
 | Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | Distance shown as variable: the printed 10 yd is between positions |
 | Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | "Position" for the book's "cone" |
 | Moving Targets | 115-116 (Level 2), 183-184; 277-278 | `k_moving_targets.py` | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order". The user set it aside "for later" on 2026-12-08 |

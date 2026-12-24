@@ -182,7 +182,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [~] Special Challenges tiles: Low Port
 - [~] Special Challenges tiles: Into and Out of Position
 - [x] Mounted Movement (approved 2026-12-24)
-- [~] Hitting the Spot
+- [x] Hitting the Spot (approved 2026-12-24)
 - [~] Shooting on the Move
 - [x] Track the A Zone
 - [~] Go / Stop
@@ -1284,3 +1284,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
   - Simulated, 300 made-up sessions of each kind, percent of sessions at 1 / 2 / 3 / 5 reps. No fault, 94% A: position 2 named 6 / 17 / 15 / 5 (nearly always the covered target), position 1 0 / 1 / 0 / 0. 77% A: position 2 30 / 69 / 66 / 62 (the covered target 21 / 61 / 56 / 52), position 1 4 / 25 / 26 / 15. Leans for the left target: that target named 15 / 59 / 75 / 91. Leans for the left and the right: left 21 / 80 / 93 / 92, right 61 / 95 / 98 / 100. Leans for all of position 2: 93 / 100 / 100 / 100. Poor at position 1 only: its row 39 / 84 / 92 / 93, position 2 6 / 16 / 14 / 5. Every hit pushed left: position 2 39 / 25 / 10 / 3, no longer 85 to 97 as in the first version. Popper missed half the time: named 0 / 24 / 51 / 80. The other 12 Skills whose hits are read, old code against new on 33,864 made-up sessions: no difference.
   - Limits to say openly: one rep shows little; the covered target is named often because only its head is open; position 1's target is shot before and after position 2, and its four hits cannot be told apart.
   - Checked at phone size in Chromium, not on a phone, on the exact live files: two whole sessions by taps (steel popper and paper popper, two rounds on the no-shoot, a popper missed), points and hit factor against a separate count; ten made-up shooters on Results; Your progress with six sessions; sessions from before it was scored, alone and beside scored ones; a range day's review; the two ready-made range plans that use it (whole reps of 11 rounds); all 141 entries and 32 Skills' session pages against v586 (only this Skill differs); 22 kinds of saved session edited, everything kept; the number boxes and the boxes for words; no errors.
+- 2026-12-24: Hitting the Spot approved (user: "Yes, it's approved", to "Is Hitting the Spot approved as it is now?"). 125 approved (62 non-classifier items), 16 in review. As approved, live v587: the fixed setup and the numbers in the entry above (an 18 in opening 2 yd past the fault line, targets at 7 and 10 yd, positions 4 yd apart, 11 rounds, start holstered at position 1), hit factor, poor hits read by position with their limits (the covered target is named often), "Over-confirmed" as a tip, and the row "As you improve". Told with it: the opening's size is calculated, not tried on a range.
