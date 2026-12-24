@@ -12,7 +12,7 @@
 ## Where things stand
 
 - `main` holds everything. Shooting on the Move waits for the user's approval; nothing else does.
-- Live review copy: v588, artifact version `1798131336-19dd`, script `appjs/static/js/web/index-d15217bfb0b820862d50e359f4932e46.js`.
+- Live review copy: v589, artifact version `1798135425-5272`, script `appjs/static/js/web/index-113e5de68c57a16be9f6c3fcf6657776.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 125 approved and 16 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
