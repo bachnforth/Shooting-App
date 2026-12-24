@@ -77,10 +77,11 @@ export function TapHoldTip() {
 }
 
 // prompt: the line above the target (null leaves it out, e.g. when several targets share one prompt above them); noShoot: the target has
-// a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS).
+// a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS); noShootMisses: that round is counted as a miss
+// too, as the scorecards count it (a Skill scored by hit factor).
 // tip: the one-time press-and-hold tip above this target (off on the second and later targets of a page)
-export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, width = TARGET_W, tip = true }: {
-  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; width?: number; tip?: boolean;
+export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, noShootMisses, width = TARGET_W, tip = true }: {
+  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; noShootMisses?: boolean; width?: number; tip?: boolean;
 }) {
   const PX = width / targetZones.width; // px per cm
   const HOLE = 0.9 * PX * ZOOM; // a 9 mm hole, magnified: the ring in the middle of the magnifier
@@ -207,7 +208,7 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
           ) : null}
         </View>
       </View>
-      <Text style={[styles.summary, full && styles.summaryDone]}>{taps.length} of {rounds} marked · A {counts.a} · C {counts.c} · D {counts.d} · M {counts.m}{noShoot ? ` · NS ${counts.ns}` : ''}</Text>
+      <Text style={[styles.summary, full && styles.summaryDone]}>{taps.length} of {rounds} marked · A {counts.a} · C {counts.c} · D {counts.d} · M {counts.m + (noShootMisses ? counts.ns : 0)}{noShoot ? ` · NS ${counts.ns}` : ''}</Text>
       {taps.length ? (
         // Undo and Clear as full amber buttons, easy to see and hit at the range (user, 2026-12-05; they were small underlined links)
         <View style={styles.buttonRow}>

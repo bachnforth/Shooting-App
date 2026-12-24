@@ -1,18 +1,18 @@
-# QC handover (2026-12-24, live copy v585, 123 approved, 18 in review)
+# QC handover (2026-12-24, live copy v586, 123 approved, 18 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v585). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v586). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 585). Finish the last proficiency proposal, #7 (the movement Skills), one
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 586). Finish the last proficiency proposal, #7 (the movement Skills), one
 > Skill at a time: Mounted Movement waits for the user's approval, Hitting the Spot is next; then go back to the approvals queue,
 > starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Waiting for the user: "Is Mounted Movement approved as it is now?" (v585).
-- Live review copy: v585, artifact version `1798121167-3919`, script `appjs/static/js/web/index-f6090896ef6d52af6568661d2228499e.js`.
+- `main` holds everything. Waiting for the user: "Is Mounted Movement approved as it is now?" (v586).
+- Live review copy: v586, artifact version `1798121521-1a6f`, script `appjs/static/js/web/index-aae633c138989284c682a29a7142bc82.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 123 approved and 18 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -27,10 +27,10 @@
 One Skill at a time, in the table's order. Each gets a fixed setup (a drawing with every distance and spacing, a start position and a
 round count) scored by hit factor, and, where its own pages say so, a reading of hits that trend in the direction of travel.
 
-- **Copy:** Mounted Movement (built 2026-12-24, v585, itself a copy of Unmounted Movement, approved 2026-12-16): session config
+- **Copy:** Mounted Movement (built 2026-12-24, v586, itself a copy of Unmounted Movement, approved 2026-12-16): session config
   `'skill-mounted-movement'` in `src/data/skillSessions.ts`, page in `src/data/skillBuilderDrills.ts`, drawing
   `python3 tools/setup-graphics/k_movement.py mounted`, range needs `src/data/rangeNeeds.ts`; the reasoning is in `QC_TRACKER.md`,
-  2026-12-24, "Mounted Movement, live v585".
+  2026-12-24, "Mounted Movement, live v586".
 - **What it adds, ready for the others:** `moves: 'left' | 'right'` (the side the course moves toward) turns on the movement hit reading
   (`src/data/movementHits.ts`): hits trending the way you moved, and poor hits by target. `hitReadings: { travel: [...], poor: [...] }`
   names the drill's own mistakes behind each; `allA` is what all A hits say; `evolution` is the row "As you improve". `noShoot: true` on a
@@ -52,7 +52,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 | Skill | Book pages (Level 3; Level 4) | Drawing script | Ours on the page today |
 |---|---|---|---|
-| Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Built (v585), waiting for approval.** Ours: its numbers, the start at position 1, moving right |
+| Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Built (v586), waiting for approval.** Ours: its numbers, the start at position 1, moving right |
 | Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | "Stance too tall or narrow" |
 | Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | Distance shown as variable: the printed 10 yd is between positions |
 | Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | "Position" for the book's "cone" |
@@ -108,7 +108,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 - The skill holds the rest. The newest rules, from this last chat, are in its "Workflow" part: true lines, realistic examples, answer
   the fault the user is simulating first, look up why something was removed before proposing it again, label pictures.
 
-## Updating the live copy (these steps were used for v578 to v585)
+## Updating the live copy (these steps were used for v578 to v586)
 
 1. `git fetch origin main`; merge it if it moved. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
 2. `npx tsc --noEmit` (finds typing mistakes), then `npx expo export --platform web --output-dir <scratchpad>/new` (builds the web
@@ -124,7 +124,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    path the script names (`assets/assets/...`), and remove one it replaces. After a package change compare the icon font too
    (`find <scratchpad>/new/assets -name 'Ionicons*'`): if its path moved and it is not uploaded, every icon is an empty box.
 7. Test exactly those files (serve the folder with `kit.js`), then `get_artifact` for the live version and `publish_files` with that
-   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v586 what changed".
+   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v587 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
 
@@ -132,7 +132,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 
 - Whether the note box now stays above the keyboard on the user's iPhone: asked with v584. If not, ask for a screenshot and what was
   tapped just before; `src/components/keyboardRoom.ts` holds the whole fix.
-- The book's Evolution ("As you improve") on the other Skills, as on Mock Stage Training (v584) and Mounted Movement (v585): offered to the
+- The book's Evolution ("As you improve") on the other Skills, as on Mock Stage Training (v584) and Mounted Movement (v586): offered to the
   user, their choice of 2026-11-25 still leaves it out.
 - Showing Sight Tracking's notes in its History details (offered with #9, no answer).
 - Partly covered targets the book's samples show and our approved drawings do not (offered with #9): Single-handed Shooting p. 95 (a
