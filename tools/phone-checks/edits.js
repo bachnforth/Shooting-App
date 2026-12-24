@@ -22,11 +22,12 @@ const scored = { faults: [], variant: 'Paper in its place', seconds: 7.4, hits: 
 scored.points = hitFactorPoints(skillSessionConfigs['skill-unmounted-movement'], scored, 'Minor');
 const withSteel = { faults: [], variant: 'Steel popper', seconds: 6.9, hits: hitsOn('skill-unmounted-movement', 'Steel popper'), steel: ['Down'] };
 withSteel.points = hitFactorPoints(skillSessionConfigs['skill-unmounted-movement'], withSteel, 'Minor');
-const mounted = (variant, more) => {
-  const rep = { faults: [], variant, seconds: 7.1, hits: hitsOn('skill-mounted-movement', variant), ...more };
-  return { ...rep, points: hitFactorPoints(skillSessionConfigs['skill-mounted-movement'], rep, 'Minor') };
+const onCourse = (id, variant, more) => {
+  const rep = { faults: [], variant, seconds: 7.1, hits: hitsOn(id, variant), ...more };
+  return { ...rep, points: hitFactorPoints(skillSessionConfigs[id], rep, 'Minor') };
 };
-const [behindSteel, behindPaper] = [mounted('Steel popper', { steel: ['Missed'] }), mounted('Paper in its place')];
+const [behindSteel, behindPaper] = [onCourse('skill-mounted-movement', 'Steel popper', { steel: ['Missed'] }), onCourse('skill-mounted-movement', 'Paper in its place')];
+const shotTwice = onCourse('skill-hitting-the-spot', 'Steel popper', { steel: ['Down'] }); // four rounds on position 1's target
 const tableStart = { faults: [], seconds: 3.1, shotTimes: [1.5, 1.75, 2.1, 2.3, 2.8, 3.1], hits: hitsOn('skill-special-table-loaded') };
 tableStart.points = hitFactorPoints(skillSessionConfigs['skill-special-table-loaded'], tableStart, 'Minor');
 
@@ -41,6 +42,8 @@ const KINDS = [
   ['scored by hit factor, with steel', 'skill-unmounted-movement', tapped([withSteel], { powerFactor: 'Minor', points: withSteel.points, timeSeconds: 6.9 })],
   ['scored by hit factor, with a no-shoot and steel', 'skill-mounted-movement', tapped([behindSteel, behindSteel], { powerFactor: 'Minor', points: behindSteel.points * 2, timeSeconds: 14.2 })],
   ['scored by hit factor, with a no-shoot and a paper popper', 'skill-mounted-movement', tapped([behindPaper], { powerFactor: 'Minor', points: behindPaper.points, timeSeconds: 7.1 })],
+  ['scored by hit factor, with one target shot twice', 'skill-hitting-the-spot', tapped([shotTwice, shotTwice], { powerFactor: 'Minor', points: shotTwice.points * 2, timeSeconds: 14.2 })],
+  ['from before it was scored by hit factor, with a mistake no longer listed', 'skill-hitting-the-spot', { hits: 1, shots: 2, timeSeconds: 8.8, reps: [{ faults: ['over-confirmed'], clean: false, seconds: 8.9 }, { faults: [], clean: true, seconds: 8.7 }] }],
   ['from before it was scored by hit factor, times', 'skill-mounted-movement', { hits: 2, shots: 2, timeSeconds: 3.5, reps: [{ faults: [], seconds: 3.6 }, { faults: [], seconds: 3.4 }] }],
   ['from before it was scored by hit factor, with the old clean call', 'skill-mounted-movement', { hits: 1, shots: 2, reps: [{ faults: ['rushed'], clean: false }, { faults: [], clean: true }] }],
   ['three targets tapped once at the end, one round on the no-shoot', 'skill-distance-changeup', { hits: 5, shots: 6, tapHits: taps(5), timeSeconds: 4.1, reps: [{ faults: [], seconds: 4.1 }] }],

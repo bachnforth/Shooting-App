@@ -60,8 +60,9 @@ export const TARGET_ORDERS: TargetOrder[] = ['Left to right', 'Right to left'];
 export type Beside = 'left' | 'right' | 'both';
 // one target's hits in one session; once: the most hits a drag can explain on one side of it (the gun crosses it once a rep, on the way
 // in or on the way out), where the places are known; aim: where it was aimed at, the body's A zone when left out; noShoot: a no-shoot hangs
-// over it; steel: a steel target's results, which has no taps (the last three for the movement Skills, movementHits.ts)
-export type TargetHits = { name?: string; taps: Tap[]; beside?: Beside; order?: TargetOrder; once?: number; aim?: Tap; noShoot?: boolean; steel?: Array<'Down' | 'Missed'> };
+// over it; steel: a steel target's results, which has no taps; conventional: shot from a conventional position beside the drill's hard one
+// (the last four for the movement Skills, movementHits.ts)
+export type TargetHits = { name?: string; taps: Tap[]; beside?: Beside; order?: TargetOrder; once?: number; aim?: Tap; noShoot?: boolean; steel?: Array<'Down' | 'Missed'>; conventional?: boolean };
 type DragHit = { tap: Tap; target: TargetHits; out: number };
 
 export function readDrag(targets: TargetHits[]): DragHit[] {
@@ -112,6 +113,9 @@ const DRAG_LINES = [
   'Shot dragged: moving your eyes off a target before you are done shooting it drags the hits off it, most often on targets you see as easy. Keep your eyes on the target until you are done shooting it.',
   'Broke shot early: pressing before the gun gets to the aim point drags the hit onto the target. See your sights show up on the target you are moving to before you fire.',
 ];
+
+// p. 163: "If the hits are widely scattered on a target with no real pattern, select a more precise aiming scheme."
+export const underConfirmed = 'Under-confirmed: select a more precise aiming scheme for that target.';
 
 // sessions: each session's hits, target by target (all its reps together); own: the drill's own lines (OwnLines). Each session is read for
 // drags on its own and the hits added up, as Hit patterns reads the runs before one by one, so the two cards agree.
@@ -166,10 +170,7 @@ export function readTransitionHits(sessions: TargetHits[][], own: OwnLines = {},
     ...reading('vertical', 'High or low hits', clusters || together ? 0 : vertical, 'hits', [
       'Missed the vertical change: moving the gun straight left or right after a target can give high or low hits. Look at the exact spot you want to hit on the next target; the sights go where you look.',
     ]),
-    // p. 163: "If the hits are widely scattered on a target with no real pattern, select a more precise aiming scheme."
-    ...reading('under-confirmed', 'Hits scattered with no pattern', scattered, 'targets', [
-      'Under-confirmed: select a more precise aiming scheme for that target.',
-    ]),
+    ...reading('under-confirmed', 'Hits scattered with no pattern', scattered, 'targets', [underConfirmed]),
   ].sort((a, b) => b.count - a.count);
   // hits read together: how many of the session's (other) hits are outside the A zone, or how many of several sessions read so
   if (erratic.length && own['under-confirmed'] !== null) readings.push({

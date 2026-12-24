@@ -25,7 +25,8 @@ export type SkillFault = {
 // A target whose hits can be tapped on each rep (user, 2026-12-05): its name when the drill has several, the rounds fired at it in one
 // rep, and whether a no-shoot hangs over it (Distance Changeup's far target).
 // beside: the sides of it another target stands on, shot in the same position, where the setup is fixed (a shot can be dragged that way)
-export type SkillTapTarget = { name?: string; rounds: number; noShoot?: boolean; beside?: Beside };
+// conventional: shot from a conventional position beside the drill's hard one, so its poor hits are read on their own (Hitting the Spot)
+export type SkillTapTarget = { name?: string; rounds: number; noShoot?: boolean; beside?: Beside; conventional?: boolean };
 
 export type SkillSessionConfig = {
   // rep types the drill alternates between; `timed` asks for an optional time with that label; `targets` as below, for that rep type
@@ -73,8 +74,9 @@ export type SkillSessionConfig = {
   hitReadings?: Partial<Record<HitReadingId, string[] | null>>;
   // what a session of all A hits says, where it is not one of the drill's mistakes (Special Challenges)
   allA?: string[];
-  // a movement Skill on a fixed course: the side you move toward. Its hits are read for shots trending that way and for poor hits
-  // (movementHits.ts; 'travel' and 'poor' in hitReadings), in place of the transition readings
+  // a movement Skill on a fixed course: the side you move toward, where its pages say what that does to the hits. A Skill with 'poor' in
+  // hitReadings has its hits read for poor ones by target, and with `moves` for shots trending that way too ('travel'), in place of the
+  // transition readings (movementHits.ts)
   moves?: Way;
   // shot to a set rhythm (Rhythm Drill, pp. 221-223; user, 2026-12-15: "Build the tap hits feature in and provide a place to enter the
   // target split time"): the rhythm is asked on every rep with no Times choice, each rep starting from the last rep's value, and the
@@ -117,13 +119,14 @@ export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[
 // the reading, so it has no Hit patterns card and its Results picture no trend ovals (user, 2026-12-18: "Drop the card", on the
 // Measurement Drill's High / Low trend, which only showed the muzzle rise the drill makes on purpose)
 export const readsOwnHits = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly || skillSessionConfigs[drillId]?.shotOrder);
-// a Skill that reads its hits together, for dragged shots and scatter (Special Challenges) or for the way you moved (Mounted Movement): Hit
-// patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
+// a Skill that reads its hits together, for dragged shots and scatter (Special Challenges) or for poor hits and the way you moved (Mounted
+// Movement, Hitting the Spot): Hit patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
 export const readsTogether = (config?: SkillSessionConfig) => Boolean(config?.hitReadings && !config.hitsOnly);
 // a session's hits, target by target, with what a dragged shot is read from: the sides it can be dragged to (either one on the transition
 // Skills, where the targets stand as the shooter set them up) and the order the targets were shot in; on a movement Skill, the no-shoot
 // over a target and each steel target's results
 type Shot = Pick<TrainingSession, 'reps' | 'targetOrder'>;
+const readsMovement = (config: SkillSessionConfig) => Boolean(config.hitReadings?.poor);
 function targetHitsOf(config: SkillSessionConfig, session: Shot): TargetHits[] {
   const reps = session.reps ?? [];
   const places = tapTargetsFor(config, reps[0]?.variant);
@@ -132,16 +135,16 @@ function targetHitsOf(config: SkillSessionConfig, session: Shot): TargetHits[] {
   const paper = [...byTarget].map(([name, taps]): TargetHits => {
     if (config.hitsOnly) return { name, taps, beside: 'both' };
     const place = places.find((target) => target.name === name);
-    return config.moves ? { name, taps, noShoot: place?.noShoot } : { name, taps, beside: place?.beside, order: session.targetOrder, once: reps.length };
+    return readsMovement(config) ? { name, taps, noShoot: place?.noShoot, conventional: place?.conventional } : { name, taps, beside: place?.beside, order: session.targetOrder, once: reps.length };
   });
-  if (!config.moves || !paper.length) return paper;
+  if (!readsMovement(config) || !paper.length) return paper;
   return [...paper, ...steelFor(config, reps[0]?.variant).map((name, index) => ({ name, taps: [], steel: reps.flatMap((rep) => rep.steel?.[index] ?? []) }))];
 }
-// what one session's hits show, or several sessions' added up: the way you moved on a movement Skill, the transitions between targets on
-// the rest; own: the drill's own lines
+// what one session's hits show, or several sessions' added up: poor hits and the way you moved on a movement Skill, the transitions between
+// targets on the rest; own: the drill's own lines
 export function readSessionHits(config: SkillSessionConfig, sessions: Shot[], own: OwnLines = {}): HitsRead {
   const hits = sessions.map((session) => targetHitsOf(config, session)).filter((targets) => targets.length);
-  return config.moves ? readMovementHits(hits, config.moves, own) : readTransitionHits(hits, own, readsTogether(config));
+  return readsMovement(config) ? readMovementHits(hits, config.moves, own) : readTransitionHits(hits, own, readsTogether(config));
 }
 export const isHitFactorSkill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitFactor);
 // a session saved before its Skill was scored by hit factor (reps with no points): it is read and edited as it was logged, and never set
@@ -273,6 +276,13 @@ const threeTargets: SkillTapTarget[] = (['right', 'both', 'left'] as const).map(
 const unmountedPaper: SkillTapTarget[] = [1, 2].flatMap((position) => ['left', 'right'].map((side) => ({ name: `Position ${position}, ${side} target`, rounds: 2 })));
 const mountedPaper = unmountedPaper.map((target, index) => (index === 3 ? { ...target, noShoot: true } : target));
 const GUN_UP = 'Make sure you keep your gun up and ready to shoot. Always be looking to fire the next shot sooner.';
+// Hitting the Spot's, as drawn (k_hitting_the_spot.py): position 1's target, shot before and after position 2 (its four hits cannot be told
+// apart), and position 2's three, a no-shoot over the right one
+const spotPaper: SkillTapTarget[] = [
+  { name: 'Position 1 target', rounds: 4, conventional: true },
+  ...['left', 'middle', 'right'].map((side) => ({ name: `Position 2, ${side} target`, rounds: 2, ...(side === 'right' ? { noShoot: true } : {}) })),
+];
+const BLEND = 'Assess position 2 very carefully. If there is a viable way to "blend" together the targets where you can in any way maintain motion through the position, try to do it. The little tricks like this are the time savers at matches that make the difference in major championship matches.';
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
@@ -560,22 +570,43 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // pp. 195-196 (cues, correction and tips). "Over-confirmed" as on Practical Accuracy.
+  // pp. 195-196, and the Level 4 pages 291-292. A fixed setup since 2026-12-24, copied from Mounted Movement: its hits tapped target by
+  // target, the time asked, scored by hit factor. These pages say nothing of hits trending the way you move, so there is no `moves`.
+  // p. 195's second cue is one of the Tips (it was a mistake, "Over-confirmed": all A hits name none, user, 2026-12-23).
   'skill-hitting-the-spot': {
-    timed: 'Time (seconds, optional)',
-    unexplained: ['Have a plan. Walk the drill through as you would at a match, and find markers, such as spots on the vision barrier, that help you find each exact shooting spot in position 2.'],
+    hitFactor: true, timed: 'Time (seconds)', targets: spotPaper, steel: ['Popper'],
+    // the same popper choice as Mounted Movement's; the paper in its place stands between position 2's left and middle targets
+    targetChoiceLabel: 'Popper',
+    targetChoices: [
+      { name: 'Steel popper', targets: spotPaper, steel: ['Popper'] },
+      { name: 'Paper in its place', targets: [...spotPaper.slice(0, 2), { name: 'Position 2, paper popper', rounds: 1 }, ...spotPaper.slice(2)] },
+    ],
+    // p. 196's correction is about position 2, the targets seen through the opening: listed only when their hits are poor (movementHits.ts)
+    hitReadings: { poor: ['lean'] },
+    // p. 292, the third cue (also a tip, which leaves the Tips row when this row shows)
+    allA: [BLEND],
+    // the book's own words: p. 195's second cue, p. 292's third, and p. 196's tip ("the group" there is a misprint for the ground)
+    unexplained: [
+      'When it comes to shooting, the best practice is to react to what you are seeing. You will be off balance or unstable as you work through position 2. If your sights look good, start shooting. It is common on this drill for people to be far too conservative as it relates to what the sights need to look like.',
+      BLEND,
+      'The most important thing you need to bear in mind for this drill is, it requires you to have a plan. You need to take the drill seriously. Walk it through just like you would in a match. Find "markers" (spots on the vision barrier or the ground) that help you find your shooting position. You must have a specific strategy to locate the exact, correct shooting locations when you move to position 2. Do not neglect this step.',
+    ],
+    // p. 196's Evolution
+    evolution: [
+      'The main variable you can focus on to change things up is the opening in position 2. By altering the width of the opening and the distance of that opening from the fault line you can make life for yourself extremely easy or very difficult. As you improve, do not be shy about making this drill very tough.',
+      'You should also alter your path through position 2. You can work the position left to right or right to left and that will usually make things change quite a bit.',
+      'Do not be shy about stipulating a "goofy" order of target engagement. Goofy orders are orders that make no sense for a match. For example, shooting the center target in position 2 then the left and then finally the right target would add challenge. This makes for good training even if you would not do it in a match.',
+    ],
     faults: [
       {
+        // p. 196, the correction
         id: 'lean', label: 'Leaned instead of stepping',
-        tryThis: ['Feeling off balance or unstable usually means you are leaning a little to see a target instead of moving the extra half step.', 'Move that little bit more so you can stand comfortably and shoot. It makes the shooting easier.'],
+        tryThis: ['If you find yourself excessively off balance or unstable, the likely cause is that you are making yourself lean a little bit to see a target as opposed to moving the extra half step so you can stand comfortably and engage it. This problem is common. Move an extra little bit to make the shooting easier.'],
       },
       {
+        // p. 195, the first cue
         id: 'narrow', label: 'Stance too tall or narrow',
-        tryThis: ['Standing tall with your feet close together makes the small position changes in position 2 much harder.', 'Get low, get wide and be ready to move.'],
-      },
-      {
-        id: 'over-confirmed', label: 'Over-confirmed',
-        tryThis: ['On this drill people are often far too careful about what the sights need to look like.', 'You will be a little off balance or unstable as you work through position 2. React to what you see: if your sights look good, start shooting.'],
+        tryThis: ['When it comes to moving through this drill, the most important thing you can do is to get your stance nice and wide. If you set the drill up properly, you will need to make a few small position changes when working through position 2 of the drill. If you are standing tall with your feet close together, the difficulty of this will be magnified quickly. Get low, get wide and be ready to move.'],
       },
     ],
   },

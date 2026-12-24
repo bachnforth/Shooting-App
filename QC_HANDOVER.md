@@ -1,18 +1,18 @@
-# QC handover (2026-12-24, live copy v586, 124 approved, 17 in review)
+# QC handover (2026-12-24, live copy v587, 124 approved, 17 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v586). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v587). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 586). Finish the last proficiency proposal, #7 (the movement Skills), one
-> Skill at a time: Mounted Movement is approved, Hitting the Spot is next; then go back to the approvals queue,
-> starting with Seated Start.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 587). Finish the last proficiency proposal, #7 (the movement Skills), one
+> Skill at a time: Mounted Movement is approved, Hitting the Spot waits for the user's approval, Shooting on the Move is next; then go
+> back to the approvals queue, starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Nothing waits for the user; Hitting the Spot is being built.
-- Live review copy: v586, artifact version `1798121521-1a6f`, script `appjs/static/js/web/index-aae633c138989284c682a29a7142bc82.js`.
+- `main` holds everything. Waiting for the user: "Is Hitting the Spot approved as it is now?" (v587, sent with the book's words beside ours).
+- Live review copy: v587, artifact version `1798125771-26aa`, script `appjs/static/js/web/index-6ed0e3e6c4cb76e1f760dcbfa5e33020.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 124 approved and 17 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -31,11 +31,12 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
   `'skill-mounted-movement'` in `src/data/skillSessions.ts`, page in `src/data/skillBuilderDrills.ts`, drawing
   `python3 tools/setup-graphics/k_movement.py mounted`, range needs `src/data/rangeNeeds.ts`; the reasoning is in `QC_TRACKER.md`,
   2026-12-24, "Mounted Movement, live v586".
-- **What it adds, ready for the others:** `moves: 'left' | 'right'` (the side the course moves toward) turns on the movement hit reading
-  (`src/data/movementHits.ts`): hits trending the way you moved, and poor hits by target. `hitReadings: { travel: [...], poor: [...] }`
-  names the drill's own mistakes behind each; `allA` is what all A hits say; `evolution` is the row "As you improve". `noShoot: true` on a
-  tap target covers it. Sessions saved before a Skill was scored stay as logged (`isUnscored`). Not built yet: a tap target with hard cover
-  (Shooting on the Move, Soft Stops).
+- **What it adds, ready for the others:** `hitReadings: { travel: [...], poor: [...] }` names the drill's own mistakes behind each row of
+  the movement hit reading (`src/data/movementHits.ts`); `poor` turns the reading on (poor hits by target), and
+  `moves: 'left' | 'right'` (the side the course moves toward) adds hits trending the way you moved, only where the pages name it.
+  `conventional: true` on a tap target (Hitting the Spot) keeps an easy position's target out of the drill's own mistake; `allA` is what
+  all A hits say; `evolution` is the row "As you improve". `noShoot: true` on a tap target covers it. Sessions saved before a Skill was
+  scored stay as logged (`isUnscored`). Not built yet: a tap target with hard cover (Shooting on the Move, Soft Stops).
 - Say every page of the Skill in the app, or say plainly why a part is left out (user, 2026-12-24: "Is there a reason that you didn't
   include the wording from pg. 210?"). Check each reading with made-up shooters, with and without the fault, before showing it.
 - **Book:** hits trending in the direction you move, pp. 186 and 197-198; hits scattered widely while moving, p. 206.
@@ -53,7 +54,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 | Skill | Book pages (Level 3; Level 4) | Drawing script | Ours on the page today |
 |---|---|---|---|
 | Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Approved 2026-12-24 (v586).** Ours: its numbers, the start at position 1, moving right |
-| Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | "Stance too tall or narrow" |
+| Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | **In review (v587).** Ours: its numbers, the start holstered, "Leaned instead of stepping", "Stance too tall or narrow", the tests |
 | Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | Distance shown as variable: the printed 10 yd is between positions |
 | Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | "Position" for the book's "cone" |
 | Moving Targets | 115-116 (Level 2), 183-184; 277-278 | `k_moving_targets.py` | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order". The user set it aside "for later" on 2026-12-08 |
@@ -108,7 +109,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 - The skill holds the rest. The newest rules, from this last chat, are in its "Workflow" part: true lines, realistic examples, answer
   the fault the user is simulating first, look up why something was removed before proposing it again, label pictures.
 
-## Updating the live copy (these steps were used for v578 to v586)
+## Updating the live copy (these steps were used for v578 to v587)
 
 1. `git fetch origin main`; merge it if it moved. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
 2. `npx tsc --noEmit` (finds typing mistakes), then `npx expo export --platform web --output-dir <scratchpad>/new` (builds the web
@@ -124,7 +125,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    path the script names (`assets/assets/...`), and remove one it replaces. After a package change compare the icon font too
    (`find <scratchpad>/new/assets -name 'Ionicons*'`): if its path moved and it is not uploaded, every icon is an empty box.
 7. Test exactly those files (serve the folder with `kit.js`), then `get_artifact` for the live version and `publish_files` with that
-   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v587 what changed".
+   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v588 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
 
@@ -132,7 +133,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 
 - Whether the note box now stays above the keyboard on the user's iPhone: asked with v584. If not, ask for a screenshot and what was
   tapped just before; `src/components/keyboardRoom.ts` holds the whole fix.
-- The book's Evolution ("As you improve") on the other Skills, as on Mock Stage Training (v584) and Mounted Movement (v586): offered to the
+- The book's Evolution ("As you improve") on the other Skills, as on Mock Stage Training, Mounted Movement and Hitting the Spot: offered to the
   user, their choice of 2026-11-25 still leaves it out.
 - Showing Sight Tracking's notes in its History details (offered with #9, no answer).
 - Partly covered targets the book's samples show and our approved drawings do not (offered with #9): Single-handed Shooting p. 95 (a

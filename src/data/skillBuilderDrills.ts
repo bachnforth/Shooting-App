@@ -208,13 +208,20 @@ Scoring: FORMAT
   {
     // Rebuilt as a session from pp. 195-196 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-hitting-the-spot', name: 'Hitting the Spot', category: 'Movement', skillArea: 'Stage Skills',
-    description: 'Learn to move precisely through complicated target and position sequences.',
+    // p. 195's purpose, in its own words
+    description: 'Learn to navigate with precision through complicated target/positioning sequences.',
+    // A fixed setup scored by hit factor since 2026-12-24, copied from Mounted Movement above: the book's sample targets and order (pp. 195
+    // and 291), our distances, opening, round counts and start; the book's Drill Progress Tracker (p. 196) records Drill Time and Hit Factor.
     courseOfFire: `String 1:
-1. Start in position 1. On the signal, engage its target.
-2. Move to position 2 and engage its targets through the opening.
-3. Move back to position 1 and engage its target again.`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+1. Start standing at position 1 with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at position 1's target.
+3. Move to position 2, behind the fault line. Fire 2 rounds at each of its paper targets and knock down the popper (or hit its paper stand-in once), every shot through the opening.
+4. Move back to position 1 and fire 2 more rounds at its target.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 11, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
     // Rebuilt as a session from pp. 197-198 (2026-12-06; Level 3 pages, the first pages on file for this drill)
