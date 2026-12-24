@@ -1,6 +1,6 @@
 import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
-import { meetsPassMark, savedStandard, savedStrings } from './data/parTimeStandards';
+import { meetsPassMark, parTimeStandards, savedStrings } from './data/parTimeStandards';
 import { isHitsOnlyDrill, isNoteDrill, isNotesSession } from './data/skillSessions';
 
 export function netPoints(session: TrainingSession) {
@@ -41,8 +41,9 @@ export function sessionMetric(session: TrainingSession, drill: Drill) {
     case 'Hit Factor':
       return hitFactor(session);
     case 'Pass/Fail': {
-      // a standard scored string by string passes on its own pass mark, as its Results page says
-      const standard = savedStandard(session.drillId); const strings = savedStrings(session);
+      // a standard scored string by string passes on its own pass mark, as its Results page says (P1T Elite: 6 of 8 runs, one on every
+      // stage; user, 2026-12-24: it read "Fail" in History and Your progress unless all 8 passed)
+      const standard = parTimeStandards[session.drillId]; const strings = savedStrings(session);
       if (standard && strings) return meetsPassMark(standard, strings.map((string) => string.points === 1)) ? 1 : 0;
       return session.hits >= session.shots && withinPar(session, drill) ? 1 : 0;
     }

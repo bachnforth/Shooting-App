@@ -6,7 +6,7 @@ import { classCutoffs, classFromPercent, classifierDivisions } from '../classifi
 import { classifierHhf } from '../data/classifierHhf';
 import { patternIn } from '../data/hitGroups';
 import { hitLabels } from '../data/hitPatterns';
-import { ParTimeStandard, partsOf, savedStandard, savedStrings, tierOf } from '../data/parTimeStandards';
+import { ParTimeStandard, partsOf, parTimeStandards, savedStrings, tierOf } from '../data/parTimeStandards';
 import { colors, seriesColors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 import { Dropdown } from './Ui';
@@ -86,7 +86,7 @@ export function ProgressTrend({ drill, sessions: allSessions }: { drill: Drill; 
   const lowerIsBetter = drill.scoring === 'Time';
   // a standard shot on levels with their own par times shows one level at a time, the latest run's first, with a drop-down when runs were
   // shot on more than one (copied from Hit patterns' Distance)
-  const standard = savedStandard(drill.id);
+  const standard = parTimeStandards[drill.id];
   const tiers = (standard?.tiers ?? []).filter((item) => allSessions.some((session) => tierOf(session) === item));
   const tier = tiers.find((item) => item.label === pickedTier) ?? tierOf(allSessions[allSessions.length - 1]!);
   const sessions = tier ? allSessions.filter((session) => tierOf(session) === tier) : allSessions;

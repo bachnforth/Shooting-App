@@ -1,43 +1,27 @@
-# QC handover (2026-12-24, live copy v580, 122 approved, 19 in review)
+# QC handover (2026-12-24, live copy v581, 122 approved, 19 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v580). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v581). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 580). Proposal #5 (pass/fail standards: which string keeps failing) is
-> built and waits for my answer. Then build #9 (Mock Stage Training notes) and #7 (the movement Skills), one at a time; then go back
-> to the approvals queue, starting with Seated Start.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 581). Build the remaining proficiency proposals one at a time in the agreed
+> order: #9 (Mock Stage Training notes), then #7 (the movement Skills); then go back to the approvals queue, starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. One question is waiting for the user: proposal #5, below.
-- Live review copy: v580, artifact version `1798080440-24a1`, script `appjs/static/js/web/index-db12ee7d7b789a0b7211cb48eaaa4f0e.js`.
+- `main` holds everything. No question is waiting for the user.
+- Live review copy: v581, artifact version `1798080985-1025`, script `appjs/static/js/web/index-abdb7ed63c6eb44dc083cf23395c2f3e.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 122 approved and 19 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
-  Drill's level table, #6 classifiers' Cold runs, #8 Special Challenges hit reading. Built along the way and confirmed by the user: the app's own
-  keypad, the First shot and splits drop-down, Hit patterns that name a direction only when the hits show one. The user's words and
+  Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
+  Cold runs, #8 Special Challenges hit reading. Built along the way and confirmed by the user: the app's own keypad, the First shot and splits drop-down, Hit patterns that name a direction only when the hits show one. The user's words and
   the checks are in the `QC_TRACKER.md` lines of 2026-12-16 to 12-24; the rules that came out of them are in the skill.
 
 ## Next, in this order
 
-### 1. Proposal #5: which string of a pass/fail standard keeps failing (built, live v580, waiting for the user's answer)
-
-What was built, copied and checked, and what is ours: `QC_TRACKER.md`, 2026-12-24, "Proficiency proposal #5 built".
-
-- **Asked:** whether it is approved as it is now, and whether to correct P1T Elite the same way.
-- **P1T Elite shows a pass as a fail once saved:** 7 of 8 runs passed reads PASS on its Results page and "Fail" in History and Your
-  progress. On a yes, take the P1T condition out of `savedStandard` in `src/data/parTimeStandards.ts` (its comment says how): History,
-  Your progress (a row per stage, each run twice) and the range day's review then use its own pass mark. Tried in a separate build on
-  2026-12-24: old runs correct themselves. Then tell the Polish review chat that its R1 is done for P1T Elite; Xray Alpha CQB and Bill
-  Drill Run Down stay with that chat.
-- **On an approval:** mark #5 in `PROFICIENCY_REVIEW.md` and the skill's line, log it, and go to #9. The count stays 122: it is rows in
-  Your progress, not an entry.
-- **Seen on the way, not changed:** on a pass/fail entry the range day's "below your usual" line reads oddly ("Today's average pass
-  rate was 0% passed, 100% off your last 4 results (25% passed).").
-
-### 2. Proposal #9: a note on each Mock Stage Training run
+### 1. Proposal #9: a note on each Mock Stage Training run
 
 An optional note per run, with the latest notes in Your progress. Never mistake buttons (removed from every Skill, 2026-12-15).
 
@@ -48,7 +32,7 @@ An optional note per run, with the latest notes in Your progress. Never mistake 
   Mock Stage Training (`skill-mock-stage`, `skillSessions.ts` line 722) also has an optional time, so it needs an option of its own.
 - It is still in review, so end with "Is Mock Stage Training approved as it is now?".
 
-### 3. Proposal #7: the movement Skills, each with its own approval
+### 2. Proposal #7: the movement Skills, each with its own approval
 
 One Skill at a time, in the table's order. Each gets a fixed setup (a drawing with every distance and spacing, a start position and a
 round count) scored by hit factor, and, where its own pages say so, a reading of hits that trend in the direction of travel.
@@ -70,7 +54,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 | Movement | 117-119 (Level 2) | `k_movement.py movement` | Two positions, five targets; "Unsafe muzzle or finger", "Not at full speed", "Gun mounted late" |
 | Soft Stops | 303-305 (Level 4 only) | `k_movement.py soft-stops` | log 2026-12-14 |
 
-### 4. The approvals queue
+### 3. The approvals queue
 
 **Five Special Challenges tiles, in this order:** Seated Start, Box Start, Barrel Lean, Low Port, Into and Out of Position (book pp.
 225-226, 327-328). The setups and numbers are ours (log 2026-12-16). They are built like the two approved Table Start tiles, and their
@@ -102,8 +86,8 @@ Broke shot early, Rough stop, Tense shoulders); names the book does not print ar
 
 The **Polish review** (started 2026-12-23) works on branch `claude/laughing-faraday-dvwln2`, not merged into `main`. Its
 `POLISH_REVIEW.md` lists 36 findings, 14 rules that contradict each other and 3 checks for the iPhone; it changes documents only.
-Leave its findings to that chat unless the user brings one up here. It touches this work in four places: R1 (P1T Elite, above;
-also Xray Alpha CQB and Bill Drill Run Down, where History takes 10 points off per miss), R3 (a failed run can be the "best"; needs
+Leave its findings to that chat unless the user brings one up here. It touches this work in four places: R1 (done for P1T
+Elite since v581; Xray Alpha CQB and Bill Drill Run Down, where History takes 10 points off per miss, stay with that chat), R3 (a failed run can be the "best"; needs
 the user's choice), R9 (J3's line under Your progress is gone since v580) and Q2 (captions, with #7). Its repair of three cut-off rules in the skill is already in `main`; when it merges, only
 `QC_TRACKER.md` clashes: keep the lines of both sides.
 
@@ -118,7 +102,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 - The skill holds the rest. The newest rules, from this last chat, are in its "Workflow" part: true lines, realistic examples, answer
   the fault the user is simulating first, look up why something was removed before proposing it again, label pictures.
 
-## Updating the live copy (these steps were used for v578 to v580)
+## Updating the live copy (these steps were used for v578 to v581)
 
 1. `git fetch origin main`; merge it if it moved. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
 2. `npx tsc --noEmit` (finds typing mistakes), then `npx expo export --platform web --output-dir <scratchpad>/new` (builds the web
@@ -132,13 +116,15 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    path the script names (`assets/assets/...`), and remove one it replaces. After a package change compare the icon font too
    (`find <scratchpad>/new/assets -name 'Ionicons*'`): if its path moved and it is not uploaded, every icon is an empty box.
 7. Test exactly those files (serve the folder with `kit.js`), then `get_artifact` for the live version and `publish_files` with that
-   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v581 what changed".
+   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v582 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
 
 ## Smaller open items (offer one when it fits, never in a bundle)
 
 - Reading shots dragged on and off targets on Distance Changeup and Unmounted Movement too, as on the transition Skills.
+- On a pass/fail entry the range day's "below your usual" line reads oddly: "Today's average pass rate was 0% passed, 100% off your last
+  4 results (25% passed)."
 - Hit patterns calls the book's two "high" example targets (pp. 88, 92) "High right".
 - Whether to build the 14-string long Man Card (the Word file's "Rifle OWB").
 - Resources, "Other drills and targets": 13 files with no entry. Build each as an entry or remove it. One is Hold-Off Transition, which

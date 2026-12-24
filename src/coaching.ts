@@ -6,7 +6,7 @@ import { coachesGrip, gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels
 import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
 import { directionTraining, faultTraining, gripChangeTraining, stringTraining, zoneTraining } from './data/trainingRecs';
 import { patternOf } from './data/hitGroups';
-import { ParTimeStandard, partsOf, savedStandard, savedStrings, stagesFor, tierOf } from './data/parTimeStandards';
+import { ParTimeStandard, partsOf, parTimeStandards, savedStrings, stagesFor, tierOf } from './data/parTimeStandards';
 import { countZones } from './data/uspsaTarget';
 import { Drill, PlanRun, RangePlanItem, TrainingSession } from './types';
 
@@ -71,7 +71,7 @@ function failedStrings(drill: Drill, standard: ParTimeStandard, failed: Training
 // book's own drills; counting a standard's strings one by one is ours). Training and homework follow that string, not the whole standard.
 function whyFailed(drill: Drill, failed: TrainingSession[], lastFive: TrainingSession[]): Pick<Finding, 'detail' | 'focus' | 'train'> {
   const aimAt = (focus: CoachFocus[]) => ({ focus, train: focus.flatMap((aim) => stringTraining[aim] ?? []) });
-  const standard = savedStandard(drill.id);
+  const standard = parTimeStandards[drill.id];
   const runs = lastFive.filter(savedStrings);
   const strings = standard ? failedStrings(drill, standard, failed, runs) : [];
   if (standard && strings.length) {
@@ -83,12 +83,12 @@ function whyFailed(drill: Drill, failed: TrainingSession[], lastFive: TrainingSe
     const today = strings.length === 1
       ? `${named(strings, true)} ${[...(over.length ? ['was over par'] : []), ...(missed.length ? [had] : [])].join(' and ')}`
       : [...(over.length ? [`${named(over)} ${plural(over.length, 'was', 'were')} over par`] : []), ...(missed.length ? [`${named(missed)} ${had}`] : [])].join('; ');
-    // one run says which strings failed, not which one keeps failing
-    const fewest = Math.min(...strings.map((item) => item.passes));
-    const worst = runs.length > 1 ? strings.filter((item) => item.passes === fewest) : strings;
-    const { passes, tries } = worst[0]!;
-    const record = `passed in ${passes || 'none'} of your last ${tries} runs.`;
-    const keeps = runs.length < 2 ? '' : strings.length === 1 ? ` It ${record}` : worst.length === strings.length ? ` Each ${record}`
+    // one try says which strings failed, not which one keeps failing. A stage shot twice in every run counts its own runs (P1T Elite)
+    const { tries } = strings[0]!;
+    const passes = Math.min(...strings.map((item) => item.passes));
+    const worst = tries > 1 ? strings.filter((item) => item.passes === passes) : strings;
+    const record = standard.scoreGroups ? `passed ${passes || 'none'} of its last ${tries} runs.` : `passed in ${passes || 'none'} of your last ${tries} runs.`;
+    const keeps = tries < 2 ? '' : strings.length === 1 ? ` It ${record}` : worst.length === strings.length ? ` Each ${record}`
       : ` Of these, ${named(worst, true)} ${worst.length === 1 ? 'fails the most: it' : 'fail the most: each'} ${record}`;
     const aims = worst.map((item) => (item.over ? item.test : 'precision'));
     const count = (aim: CoachFocus) => aims.filter((other) => other === aim).length;

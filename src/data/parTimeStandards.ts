@@ -242,11 +242,6 @@ export const stagesFor = (standard: ParTimeStandard, tier?: Tier) => standard.st
 export const meetsPassMark = (standard: ParTimeStandard, passed: boolean[]) => passed.filter(Boolean).length >= standard.minimumPasses
   && (standard.requiredGroups ?? []).every((group) => group.some((index) => passed[index]));
 
-// The standard a saved run is read back with, string by string. P1T Elite is left out until the user answers whether to correct it: a run
-// that passes with 6 or 7 of its 8 reads "Fail" in History and Your progress (Polish review R1; QC_HANDOVER.md). Take this line's
-// condition away to read it by its own pass mark and stage by stage, as the others are.
-export const savedStandard = (drillId: string) => (drillId === 'imported-p1t-elite' ? undefined : parTimeStandards[drillId]);
-
 // the level a run was shot at (Norstar's tier, Manzano's level, Modern Samurai's belt), saved as the first part of its notes; a run
 // without one was shot at the first. Its par times differ, so a run is compared only with runs at the same level
 export function tierOf(session: TrainingSession) {
