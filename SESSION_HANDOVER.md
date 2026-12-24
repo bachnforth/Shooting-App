@@ -1,7 +1,7 @@
-# Current state (2026-12-12): read this first
-- **Next: the app-wide review. Start from `REVIEW_HANDOVER.md`** (its "Paste this into the new chat"). Everything else still open
-  is in `QC_HANDOVER.md` ("Where we stopped"). Branch `claude/chuting-depot-qc-approval-vohqm4`; `main` matches it. Live review
-  copy v452. 108 approved. The notes below are older history.
+# Current state (2026-12-24): read this first
+- **What to do next is at the top of `QC_HANDOVER.md`.** `main` holds everything; live review copy v579; 122 approved, 19 in review.
+- In this file, "The guiding principle", "The patterns to copy" and "How to review one entry" still hold. The rest is history: where it
+  differs from `QC_HANDOVER.md`'s top, the skill or `QC_TRACKER.md`, they are right.
 
 # Earlier state (2026-11-30)
 - **Branch for review: `claude/sharp-darwin-z1gr2n`** holds all the work (2026-12-01): it merged `claude/beautiful-dijkstra-72qbhk`
@@ -27,7 +27,7 @@
 
 # Handover: Chuting Depot QC workflow (2026-11-26, end of session)
 
-## Paste this into a new chat
+## The paste-in text of 2026-11-26 (old, do not use: the current one is at the top of `QC_HANDOVER.md`)
 
 > Continue the Chuting Depot QC work. Repository bachnforth/Shooting-App, branch claude/beautiful-dijkstra-72qbhk.
 > Read SESSION_HANDOVER.md first and load the chuting-depot-qc skill. Classifiers, Standards, Assessments and Drills (cold starts
@@ -69,7 +69,7 @@ New to programming: explain jargon in plain words, do all the work, ask only for
 page plus the PDF or a screenshot of the web page) and the drawing or a phone-sized screenshot. `[x]` in the tracker only after the
 user says "approved".
 
-## Where things stand
+## Where things stood on 2026-11-26 (history)
 - **Classifiers:** all 63 approved.
 - **Standards:** all approved: AP, J3, P1T Elite, Raven Wing, Norstar Tier 1, IBX, Wilson 5x5. PMM Warm-Up was removed by the user.
 - **Assessments:** the eight T.REX / Xray Alpha assessments approved earlier; they now use the shared hit-factor scorecard.
@@ -104,7 +104,7 @@ one, then apply the same pattern to all 19.
 4. `npm run typecheck`, `npx expo export --platform web`, check in a phone-sized browser (Playwright, 390 x 844), publish the live copy,
    send source + screenshot, log `[~]` in `QC_TRACKER.md`, commit and push. `[x]` and `HANDOVER.md` only after "approved".
 
-## Open items
+## Open items on 2026-11-26 (history; today's are in `QC_HANDOVER.md`)
 1. NEXT: the 19 skill builders (ask for their source first).
 2. D18 (classifier "category"/movement pill) and D8 (History page label / summary): on hold until the user brings them up.
 3. 03-03 and 24-06 keep a combined 10 ft arrow across the centerline (user left them).
@@ -113,28 +113,17 @@ one, then apply the same pattern to all 19.
 5. The Raven Wing web page also has a Rifle Standard; not added (user: not now).
 
 ## Network
-The environment "Chuting Depot" allows luckygunner.com, jugoshinjujutsu.com, point1tactics.com and ravenwinglimited.com.
-point1tactics.com refuses automated requests (406): ask the user for the text. YouTube is blocked. To read another site: call
-`get_environment`, then `update_environment` with `add_allowed_hosts` (the user approves a card).
+`get_environment` lists the sites this environment allows (the standards' own sites and YouTube were added since this was written).
+point1tactics.com refuses automated requests (406): ask the user for the text. To read another site: call `get_environment`, then
+`update_environment` with `add_allowed_hosts` (the user approves a card).
 
 ## Publishing the live copy (in a new session)
 Every time the live copy (artifact) is published, also merge the working branch into `main` and push `main` (user, 2026-12-05). The iPhone home-screen app (https://bachnforth.github.io/Shooting-App/) rebuilds from `main` on every push (`.github/workflows/deploy-phone-app.yml`), so this keeps it identical to the artifact. Fetch `main` first and merge it into the branch if other sessions moved it; check the Actions run went green.
 
 The home-screen app sets every page and pop-up page to the screen's own height (`FIT_SCREEN` in `pwa/finish-build.mjs`, 2026-12-09, reworked 2026-12-10): with the see-through status bar the iPhone sizes the page as if it started below the status bar. Never add the shortfall to the page's height: the iPhone can later size the page correctly without telling the page, and the added shortfall then pushes the bottom bar off the screen (the user's 2026-12-10 screenshots: about 54 pt cut off). It runs only in the home-screen app, so the review copy never shows it and it can only be checked on the user's phone.
 
-1. `Artifact` action `list` with scope `files` on the URL above, then read `index.html` (path) and the page itself (a read without
-   `path`) so a publish is allowed.
-2. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
-3. Build: `npx expo export --platform web --output-dir <scratchpad>/web`. Copy the new bundle to `<scratchpad>/live/appjs/static/js/web/`
-   and any new image to the same path under `<scratchpad>/live/assets/assets/...` (drill previews are in `assets/assets/ui/drill-previews/`);
-   run `sed -i 's#"/assets/#"assets/#g'` on the bundle.
-4. `<scratchpad>/live/index.html` holds only `<title>Chuting Depot</title>`, the style line
-   `<style>html,body{height:100%}body{overflow:hidden;background:#0d1512}#root{display:flex;height:100%;flex:1}</style>`,
-   `<div id="root"></div>` and the script tag for the new bundle (`defer`).
-5. Publish to the same URL with a `files` map: new files, and `null` for the old bundle and any replaced image. The viewer cannot open
-   PDFs, so PDF buttons are tested in the real app.
-6. Phone check: serve `<scratchpad>/web` with `python3 -m http.server`, Playwright at 390 x 844, tap "Choose drills", then the section
-   ("Drills", "Standards", "Assessments", "Skills", or "Official USPSA" for classifiers), then the entry.
+The steps, tested on v578 and v579, are in `QC_HANDOVER.md` ("Updating the live copy"). Never write its `index.html` from scratch: take the
+live one and change only the bundle's name (it also holds the loading screen).
 
 ## Drawing helper (`scene.py`)
 - `Scene.target(...)` (USPSA art, covers, cant, drop ...), `Scene.idpa(x, y)` (IDPA target in the same look; art from `idpa_art.py`),
@@ -154,7 +143,7 @@ The home-screen app sets every page and pop-up page to the screen's own height (
 - 2026-11-25: Approved: Accelerator, Distance Changeup, MXAD. Set aside off the app (in `setAsideSkillBuilders`): Transition Exit / Entry, Movement, Mock Stage Training, Measurement Drill, Spot to Spot Transitions. Waiting for book pages: Moving Targets, Trigger Control at Speed, Practical Accuracy, Wide Transitions, Bar Hop, Unmounted Movement, Mounted Movement, Hitting the Spot, Shooting on the Move, Track the A Zone, Go / Stop.
 - 2026-11-25 (later): Track the A Zone approved; Bar Hop set aside. In the app: 4 approved (Accelerator, Distance Changeup, MXAD, Track the A Zone) and 9 waiting for pages (Moving Targets, Trigger Control at Speed, Practical Accuracy, Wide Transitions, Unmounted Movement, Mounted Movement, Hitting the Spot, Shooting on the Move, Go / Stop). Set aside: Transition Exit / Entry, Movement, Mock Stage Training, Measurement Drill, Spot to Spot Transitions, Bar Hop.
 
-## Update 2026-11-27: Mini stages and Skills sessions (read this first)
+## Update 2026-11-27: Mini stages and Skills sessions (history)
 - Drills: Accelerator, Distance Changeup, MXAD, Track the A Zone moved there (approved; hit-factor scorecard, `skill: true`), found with the Type filter "HF scoring" (All / Cold starts / HF scoring; user dropped the "Mini stages" name).
 - Skills = fundamentals drills logged as sessions of reps (`scoring: 'Reps'`): `src/components/SkillSession.tsx` (SkillSessionLog, SkillFaultTrend),
   mistakes and coaching per drill in `src/data/skillSessions.ts`. Prototype: Transition Exit / Entry, in review. To add a drill: book pages,

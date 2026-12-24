@@ -10,10 +10,8 @@ The next major design objective is to standardize range setup graphics across th
 
 ## Next session (start here)
 
-**Pending approval (2026-11-30): Candle Challenge** (standard, in review; merged into `main`; see `SESSION_HANDOVER.md`).
-
-**2026-11-24: read `SESSION_HANDOVER.md` first.** It has the current state, the open decision on turned-target aim lines (D17) and the
-order of the remaining work. The text below is older background.
+**2026-12-24: read `QC_HANDOVER.md` first.** Its top has the current state and the order of the remaining work. This file is the list of
+what is approved ("One hundred and twenty-two items", below); its other text is older background.
 
 
 The classifier work goes in series order. Done: 03, 06, 08, 09, 13, 18, 19, 20, 21, 22, 23 and 25 (22-series approved 2026-11-02 to 11-11; 23-series 2026-11-11 to 11-12). 24-01 Can You Strong and Weak Hand approved 2026-11-12; 24-02 approved 2026-11-12 (same layout as 22-01). 24-04 approved 2026-11-14; 24-06 approved 2026-11-18; 24-08 approved 2026-11-22; 24-09 approved 2026-11-22 (24-08 approved 2026-11-22 after corrections; 24-series complete). 99-10 Times Two approved 2026-11-22. Next: then the 99 stages. Wall stages use the shortened-depth view from 21-01 (see the skill file). For each stage: merge the branch into `main` (fast-forward) when the user says so, read the brief (`assets/resources/USPSA/NN-NN.pdf`, all pages: plan views and target/no-shoot detail pages often hold the measurements), build the drawing in `tools/setup-graphics/gNNNN_*.py`, add the `seriesDetails` entry, the scorecard config, the `SetupDiagram` entry and the `interactiveTrexAssessments` id, run the checks, publish the live copy, log in `QC_TRACKER.md`, and send the brief with the update. Read `.claude/skills/chuting-depot-qc/SKILL.md` first: it holds every rule the user has set (overlap check, notes only say what the drawing cannot, no-shoot wedges in briefs, measurements to stand legs or base bars, "target edge", and more).
@@ -80,6 +78,7 @@ One hundred and twenty-two items are approved and complete: fifty-nine non-class
 - Designated Target Skills session (approved 2026-12-15; Targets asked 3 to 6; logged as hits only, coaching read from the hit pattern; two full magazines; shots dragged on or off need at least two clear hits, approved 2026-12-23)
 - Unmounted Movement Skills session (approved 2026-12-16; fixed setup scored by hit factor, steel popper or a paper one, Watch for first on Results)
 - Measurement Drill Skills session (approved 2026-12-22; Measure taps shot 1 then shot 2 for the muzzle rise; Return is one notes box)
+- Table Start: Loaded Gun Special Challenges tile (approved 2026-12-16; pick up and fire, 2 at each of 3 targets, scored by hit factor; the redrawn folding table; its dragged and scattered hit reading approved 2026-12-23)
 - Table Start: Empty Gun Special Challenges tile (approved 2026-12-23; pick up, load and fire, 2 at each of 3 targets, scored by hit factor; compared with Table Start: Loaded Gun; shots dragged on or off read with the Target order, approved 2026-12-23)
 - One Per Target (approved 2026-12-07; the book's standard drills: hit-factor scoring with a distance choice, setup drawing, no par times)
 - Pairs on One Target (approved 2026-12-07; one target, no drawing)

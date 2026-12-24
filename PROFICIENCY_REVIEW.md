@@ -71,7 +71,7 @@ They are ordered by how much they would add. Each one names the build it copies.
 - **Copies:** Unmounted Movement's per-rep time box, and the Rhythm Drill's "Fastest target split, by session" line.
 - **Ours:** the loaded and empty comparison.
 
-### 3. Measurement Drill: measure the muzzle rise from the taps (no new input)
+### 3. Measurement Drill: measure the muzzle rise from the taps (no new input) — BUILT, APPROVED 2026-12-22 (Return is a notes box)
 - **Now:** Measure and Return reps are tapped (2 hits each) and Return has an optional time between shots. The Results page shows
   A hits.
 - **Book:** p. 215: "Fire a second shot at the point the gun recoiled to without re-aiming ... The distance between the two shots is
@@ -96,7 +96,7 @@ They are ordered by how much they would add. Each one names the build it copies.
   comparison the page asks for, and nothing else.
 - **Copies:** the Hit patterns table's look.
 
-### 5. Standards scored pass or fail: which string keeps failing (no new input)
+### 5. Standards scored pass or fail: which string keeps failing (no new input) — NEXT
 - **Now:** Your progress counts whole-run passes in the last five runs.
 - **Book:** p. 79: a pass is a clean run 9 times out of 10, and one attempt means little. Each string of a standard tests one
   thing (a draw, a reload, one hand), so the string that fails most names what to train.
@@ -104,7 +104,7 @@ They are ordered by how much they would add. Each one names the build it copies.
   name that string instead of only "did not pass".
 - **Copies:** the chart's "passes in the last five" figure, per string.
 
-### 6. Classifiers: cold runs apart from repeats (no new input) — BUILT 2026-12-24 (v579), waiting for approval
+### 6. Classifiers: cold runs apart from repeats (no new input) — BUILT, APPROVED 2026-12-24 (v579)
 - **Now:** every run's percent on one chart.
 - **Book:** Classifier Training repeats a classifier toward a percent of the national high hit factor (p. 133, Level 2; p. 321,
   Level 4, with "100% on a cold run" as a stretch goal).
