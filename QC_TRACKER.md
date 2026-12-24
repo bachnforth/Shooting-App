@@ -157,7 +157,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] MXAD (Matt Xray Alpha Drill)
 - [~] Moving Targets
 - [~] Movement (Skills session, draft 2026-12-06)
-- [~] Mock Stage Training (Skills session, 2026-12-06)
+- [x] Mock Stage Training (informs only, nothing saved; approved 2026-12-24)
 - [x] Measurement Drill (Skills session, approved 2026-12-22)
 - [x] Trigger Control at Speed (Skills session, approved 2026-12-10)
 - [x] Practical Accuracy (Skills session, approved 2026-12-11)
@@ -1261,3 +1261,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
   - New phone check `tools/phone-checks/keyboard.js`: plays an iPhone's keyboard over 14 kinds of page on two sizes of phone, 134 checks. On v583 it found the box hidden 32 times; on v584 never, also when the phone does not slide its screen, held sideways, and in the home-screen version.
   - Checked at phone size in Chromium, not on a phone: all 141 entries' pages and 32 Skills' session pages against v583 (only Mock Stage Training differs); saved Skills sessions edited (14 kinds, everything kept); every kind of number box; seven range days with Mock Stage Training in them (first, last, alone, with an old session), old sessions in History, the smallest iPhone width; the exact live files, no errors. Only the user's iPhone can show the real keyboard.
   - Found, not changed yet: the ready-made range plan "Transitions test: the book's drills" breaks the rule that the app never says "the book" (listed in `QC_HANDOVER.md`, for the next update).
+- 2026-12-24: Mock Stage Training approved (user: "Yes, it's approved", to "Is Mock Stage Training approved as it is now?"). 123 approved (60 non-classifier items), 18 in review. As approved, live v584: nothing saved, "What to watch for" on its own page with p. 210's wording and the row "As you improve", the example beginning "engage T1 to T4 from position 1", T6 behind a no-shoot, no distances in the drawing. That settles proficiency proposal #9. The user did not answer on "As you improve" for the other Skills, nor on trying the note box on the iPhone.

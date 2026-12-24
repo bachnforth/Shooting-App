@@ -1,20 +1,19 @@
-# QC handover (2026-12-24, live copy v584, 122 approved, 19 in review)
+# QC handover (2026-12-24, live copy v584, 123 approved, 18 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
 > copy v584). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 584). First settle Mock Stage Training's approval (it saves nothing now),
-> then build the last proficiency proposal, #7 (the movement Skills), one Skill at a time; then go back to the approvals queue, starting
-> with Seated Start.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 584). Build the last proficiency proposal, #7 (the movement Skills), one Skill at a time, starting with Mounted Movement; then
+> go back to the approvals queue, starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Waiting for the user: "Is Mock Stage Training approved as it is now?".
+- `main` holds everything. Nothing is waiting for the user.
 - Live review copy: v584, artifact version `1798105067-7618`, script `appjs/static/js/web/index-327453f4d831743d0e5558cb9e5448b1.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 122 approved and 19 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 123 approved and 18 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #8 Special Challenges hit reading. Built along the way and confirmed by the user: the app's own keypad, the First shot and splits drop-down, Hit patterns that name a direction only when the hits show one. The user's words and
@@ -22,14 +21,7 @@
 
 ## Next, in this order
 
-### 1. Mock Stage Training: the user's answer
-
-Since v584 it saves nothing (user, 2026-12-24): its page informs, with p. 210's wording in, and no session is started from it; the note
-of proposal #9 is gone. What changed, the book's words and what is ours are in `QC_TRACKER.md`, 2026-12-24, v584. On a yes: `[x]` in
-`QC_TRACKER.md` and 123 approved in `HANDOVER.md`.
-Its drawing shows no distances because the book gives none, and it stays the reader's own stage (never part of #7).
-
-### 2. Proposal #7: the movement Skills, each with its own approval
+### 1. Proposal #7: the movement Skills, each with its own approval
 
 One Skill at a time, in the table's order. Each gets a fixed setup (a drawing with every distance and spacing, a start position and a
 round count) scored by hit factor, and, where its own pages say so, a reading of hits that trend in the direction of travel.
@@ -59,7 +51,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 | Movement | 117-119 (Level 2) | `k_movement.py movement` | Two positions, five targets; "Unsafe muzzle or finger", "Not at full speed", "Gun mounted late" |
 | Soft Stops | 303-305 (Level 4 only) | `k_movement.py soft-stops` | log 2026-12-14 |
 
-### 3. The approvals queue
+### 2. The approvals queue
 
 **Five Special Challenges tiles, in this order:** Seated Start, Box Start, Barrel Lean, Low Port, Into and Out of Position (book pp.
 225-226, 327-328). The setups and numbers are ours (log 2026-12-16). They are built like the two approved Table Start tiles, and their

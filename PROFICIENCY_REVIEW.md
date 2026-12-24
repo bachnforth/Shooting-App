@@ -134,7 +134,7 @@ They are ordered by how much they would add. Each one names the build it copies.
 - **Copies:** the transition readings (part 1, item 2).
 - **Ours:** reading "erratic" as scattered.
 
-### 9. Mock Stage Training: a note per run — BUILT 2026-12-24 (v582), TAKEN BACK the same day at the user's request (v584)
+### 9. Mock Stage Training: a note per run — BUILT 2026-12-24 (v582), TAKEN BACK the same day at the user's request (v584, APPROVED)
 - **User, 2026-12-24:** "I think the information for mock stage training is useful, but I don't think saving data for this type of
   training is very useful, considering the setup would likely differ every time." Mock Stage Training now saves nothing: its page carries
   the advice (`QC_TRACKER.md`, 2026-12-24, v584). What the proposal corrected for every Skill stays. Do not propose the note again.
