@@ -1,11 +1,12 @@
 // Range-day coaching (user, 2026-11-30): at the end of a range plan, look at the results saved during it for trends and turn them
 // into feedback and dry-fire homework. Rule-based and offline, like the Skills coaching; findings are clues, not proof.
-import { sessionDistance, sessionMetric } from './analytics';
+import { sessionDistance, sessionMetric, withinPar } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { coachesGrip, gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
 import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
-import { directionTraining, faultTraining, gripChangeTraining, zoneTraining } from './data/trainingRecs';
+import { directionTraining, faultTraining, gripChangeTraining, stringTraining, zoneTraining } from './data/trainingRecs';
 import { patternOf } from './data/hitGroups';
+import { ParTimeStandard, partsOf, savedStandard, savedStrings, stagesFor, tierOf } from './data/parTimeStandards';
 import { countZones } from './data/uspsaTarget';
 import { Drill, PlanRun, RangePlanItem, TrainingSession } from './types';
 
@@ -45,6 +46,62 @@ const directionFocus: Record<HitDirection, CoachFocus[]> = {
   'low-right': ['grip'], 'high-left': ['grip'], high: ['sights'], scattered: ['calling'],
 };
 
+const plural = (count: number, one: string, many = `${one}s`) => (count === 1 ? one : many);
+const listed = (numbers: number[]) => (numbers.length < 2 ? numbers.join() : `${numbers.slice(0, -1).join(', ')} and ${numbers[numbers.length - 1]}`);
+
+type FailedString = { number: number; label: string; test: CoachFocus; over: boolean; misses: number; passes: number; tries: number };
+
+// The strings of a standard that failed today and how, with their passes in the last five runs (runs: today's among them, as Your progress
+// counts them). A string that failed with no miss was over its par time.
+function failedStrings(drill: Drill, standard: ParTimeStandard, failed: TrainingSession[], runs: TrainingSession[]): FailedString[] {
+  const rows = failed.flatMap((session) => savedStrings(session) ?? []);
+  const stages = stagesFor(standard, tierOf(failed[0]!));
+  return partsOf(drill, standard, tierOf(failed[0]!)).map(({ label, strings }, index) => {
+    const lost = rows.filter((row) => strings.includes(row.stage - 1) && row.points !== 1);
+    const tries = runs.flatMap((session) => strings.map((at) => savedStrings(session)![at]!.points === 1));
+    return {
+      number: index + 1, label, test: standard.tests[strings[0]!]!, over: lost.some((row) => !row.m || row.timeSeconds > stages[row.stage - 1]!.par),
+      misses: lost.reduce((sum, row) => sum + row.m, 0), passes: tries.filter(Boolean).length, tries: tries.length,
+    };
+  }).filter((string) => string.over || string.misses);
+}
+
+// Why the runs of a pass/fail entry failed. A standard names its strings (proficiency proposal #5): the ones that failed today, then how often
+// the one that fails the most has passed ("A single attempt does not mean much; you are looking for consistency.", p. 79, said of the
+// book's own drills; counting a standard's strings one by one is ours). Training and homework follow that string, not the whole standard.
+function whyFailed(drill: Drill, failed: TrainingSession[], lastFive: TrainingSession[]): Pick<Finding, 'detail' | 'focus' | 'train'> {
+  const aimAt = (focus: CoachFocus[]) => ({ focus, train: focus.flatMap((aim) => stringTraining[aim] ?? []) });
+  const standard = savedStandard(drill.id);
+  const runs = lastFive.filter(savedStrings);
+  const strings = standard ? failedStrings(drill, standard, failed, runs) : [];
+  if (standard && strings.length) {
+    // "string 5 (7 yd · 2 card · Reload · 4 card)", "strings 2 and 5"
+    const named = (list: FailedString[], course = false) => `${plural(list.length, standard.scoreGroups ? 'stage' : 'string')} ${listed(list.map((item) => item.number))}${course && list.length === 1 ? ` (${list[0]!.label})` : ''}`;
+    const over = strings.filter((item) => item.over);
+    const missed = strings.filter((item) => item.misses);
+    const had = missed.length === 1 ? `had ${missed[0]!.misses} ${plural(missed[0]!.misses, 'miss', 'misses')}` : 'had misses';
+    const today = strings.length === 1
+      ? `${named(strings, true)} ${[...(over.length ? ['was over par'] : []), ...(missed.length ? [had] : [])].join(' and ')}`
+      : [...(over.length ? [`${named(over)} ${plural(over.length, 'was', 'were')} over par`] : []), ...(missed.length ? [`${named(missed)} ${had}`] : [])].join('; ');
+    // one run says which strings failed, not which one keeps failing
+    const fewest = Math.min(...strings.map((item) => item.passes));
+    const worst = runs.length > 1 ? strings.filter((item) => item.passes === fewest) : strings;
+    const { passes, tries } = worst[0]!;
+    const record = `passed in ${passes || 'none'} of your last ${tries} runs.`;
+    const keeps = runs.length < 2 ? '' : strings.length === 1 ? ` It ${record}` : worst.length === strings.length ? ` Each ${record}`
+      : ` Of these, ${named(worst, true)} ${worst.length === 1 ? 'fails the most: it' : 'fail the most: each'} ${record}`;
+    const aims = worst.map((item) => (item.over ? item.test : 'precision'));
+    const count = (aim: CoachFocus) => aims.filter((other) => other === aim).length;
+    return { detail: `${today[0]!.toUpperCase()}${today.slice(1)}.${keeps}`, ...aimAt([...new Set(aims)].sort((a, b) => count(b) - count(a))) };
+  }
+  const aim = aimAt([drill.category === 'Reload' ? 'reload' : drill.category === 'Draw' ? 'draw' : 'precision']);
+  if (drill.builtIn) return { detail: drill.category === 'Draw' ? 'The draw and first shot decide these.' : 'Check which strings failed: time or misses.', ...aim };
+  // your own drill has one time and its misses
+  const over = failed.filter((session) => !withinPar(session, drill)).length;
+  const misses = failed.reduce((sum, session) => sum + Math.max(0, session.shots - session.hits), 0);
+  return { detail: [...(over ? [`Over par in ${over} ${plural(over, 'run')}.`] : []), ...(misses ? [`${misses} ${plural(misses, 'miss', 'misses')}.`] : [])].join(' '), ...aim };
+}
+
 export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills: Map<string, Drill>, hand: ShootingHand) {
   const findings: Finding[] = [];
   const own = sessions.filter((session) => session.planRunId === run.id).sort((a, b) => a.completedAt.localeCompare(b.completedAt));
@@ -55,17 +112,19 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     const drill = drills.get(id);
     // a Skills drill logged as notes has no result to compare (Sight Tracking, 2026-12-12)
     if (!drill || isNoteDrill(id)) return;
-    // a drill shot at a distance you choose is compared distance by distance, like with like (user, 2026-12-06)
-    const distances = drill.distanceChoices ? [...new Set(own.filter((session) => session.drillId === id).map(sessionDistance))] : [undefined];
-    distances.forEach((distance) => {
-      const same = (session: TrainingSession) => session.drillId === id && (!drill.distanceChoices || sessionDistance(session) === distance);
-      const name = drill.distanceChoices && distance ? `${drill.name} (${distance})` : drill.name;
+    // a drill shot at a distance you choose is compared distance by distance, like with like (user, 2026-12-06), and a standard with
+    // levels, each with its own par times, level by level (Norstar's tiers, Manzano's levels, Modern Samurai's belts)
+    const setupOf = (session: TrainingSession) => (drill.distanceChoices ? sessionDistance(session) : tierOf(session)?.label);
+    [...new Set(own.filter((session) => session.drillId === id).map(setupOf))].forEach((setup) => {
+      const same = (session: TrainingSession) => session.drillId === id && setupOf(session) === setup;
+      const name = setup ? `${drill.name} (${setup})` : drill.name;
       const today = own.filter(same);
       const values = today.map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);
       if (!values.length) return;
       const better = (a: number, b: number) => higherIsBetter(drill) ? a > b : a < b;
-      const before = sessions.filter((session) => same(session) && session.planRunId !== run.id && session.completedAt < run.startedAt)
-        .sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-5).map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);
+      const earlier = sessions.filter((session) => same(session) && session.planRunId !== run.id && session.completedAt < run.startedAt)
+        .sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-5);
+      const before = earlier.map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);
       const todayAvg = average(values);
       if (before.length) {
         const prior = average(before);
@@ -90,12 +149,8 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
       }
       // pass / fail standards and par times: which strings failed
       if (drill.scoring === 'Pass/Fail') {
-        const failed = today.filter((session) => session.hits < session.shots).length;
-        if (failed) {
-          const focus: CoachFocus[] = drill.category === 'Reload' ? ['reload'] : drill.category === 'Draw' ? ['draw'] : ['precision'];
-          const train = drill.category === 'Reload' ? zoneTraining.reload : drill.category === 'Draw' ? zoneTraining.draw : [];
-          findings.push({ tone: 'work', weight: 2, title: `${name}: ${failed} of ${today.length} ${today.length === 1 ? 'run' : 'runs'} did not pass`, detail: `${drill.category === 'Draw' ? 'The draw and first shot decide these.' : 'Check which strings failed: time or misses.'}`, focus, train, seenIn: [id] });
-        }
+        const failed = today.filter((session) => sessionMetric(session, drill) !== 1);
+        if (failed.length) findings.push({ tone: 'work', weight: 2, title: `${name}: ${failed.length} of ${today.length} ${plural(today.length, 'run')} did not pass`, ...whyFailed(drill, failed, [...earlier, ...today].slice(-5)), seenIn: [id] });
       }
     });
   });

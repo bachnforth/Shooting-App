@@ -1,0 +1,270 @@
+// The standards passed or failed on par times, string by string: each string's par time and shots, the levels and the pass mark. The
+// scorecard scores a run with them (src/components/FiftyRoundWorksheet.tsx); Your progress and the range day's review read the saved runs
+// back with the same ones.
+import { Drill, TrainingSession } from '../types';
+import { CoachFocus } from './dryFire';
+
+export type ParTimeStandard = {
+  stages: Array<{ par: number; label: string }>;
+  minimumPasses: number;
+  // the shots in each string, from its course (they add up to the entry's round count): one shot has no splits to ask for
+  shots: number[];
+  // what to train when a string is over par, for the range day's review (proficiency proposal #5; our reading of each course): the
+  // reload where the string has one on the clock, else the draw where the gun starts holstered; the run between 15 and 5 meters on
+  // Candle Challenge and the three distances on Raven Wing's second. 'precision' where the gun starts up (Man Card) or the source gives
+  // no start position (Manzano): the results do not say more
+  tests: CoachFocus[];
+  requiredGroups?: number[][];
+  // strings scored together on one page (P1T: each stage is run twice; user, 2026-11-28: "Score stage N" for both runs)
+  scoreGroups?: Array<{ title: string; strings: number[] }>;
+  requirement: string;
+  // `add`: seconds added to every par (Norstar tiers). `pars`: the level's own par times, in place of the stages' (Manzano Cold
+  // Standards: Handgun, Rifle and a Demi God level of each); `labels` replaces a string's label on that level (by string index);
+  // `firearm`: the loadout's magazines are drawn for that firearm on that level (user, 2026-12-08: rifle magazines on the Rifle levels).
+  // `missZones`: the zone named in the Misses box on that level (by string index), where it differs from `missZone`.
+  tiers?: Array<{ label: string; add: number; pars?: number[]; labels?: Record<number, string>; firearm?: 'Pistol' | 'Rifle'; missZones?: Record<number, string> }>;
+  // the tiers' drop-down label (default "Tier")
+  tierLabel?: string;
+  // a Misses box under each stage's time: a stage with any miss fails, whatever its time (Raven Wing, J3, P1T; user 2026-11-26:
+  // every pass/fail par-time standard gets it as it is reviewed)
+  countMisses?: boolean;
+  // the zone named in the Misses box, "Misses (hits outside the C-zone)" (user, 2026-12-08, Manzano Cold Standards); default "required zone"
+  missZone?: string;
+  // a "Second chance used" switch on each string: a failed string may be shot once more and the second try entered (Candle Challenge,
+  // user 2026-11-30); the strings that needed it are listed on the results and in the saved notes
+  secondChance?: boolean;
+  // what the course calls its parts on the scorecard ("string" or the default "stage")
+  unit?: 'string';
+  // Time handicaps added to each stage's raw time (J3): one holster choice for every stage, plus a reload choice that adds time only on
+  // the stages with a reload. The adjusted time is what is compared with par.
+  handicaps?: {
+    // `add` may be negative: time taken off (Modern Samurai: ALS and SLS, -0.20 s)
+    holsters: Array<{ label: string; add: number }>;
+    // no reload choice where the standard has none (Modern Samurai)
+    reloads?: Array<{ label: string; add: number }>;
+    reloadStages?: number[];
+    // how the hint names the reload stages (default: "stages N and M")
+    reloadWhere?: string;
+  };
+};
+
+export const parTimeStandards: Record<string, ParTimeStandard> = {
+  'imported-j3-standard': {
+    shots: [5, 3, 2, 1, 6, 1],
+    tests: ['draw', 'reload', 'draw', 'draw', 'reload', 'draw'],
+    minimumPasses: 6,
+    countMisses: true,
+    unit: 'string',
+    requirement: 'Pass every string within its par time with all required hits.',
+    handicaps: {
+      holsters: [
+        { label: 'IWB (concealed)', add: 0 },
+        { label: 'OWB, no retention', add: 0.2 },
+        { label: 'OWB, ALS only', add: 0.1 },
+        { label: 'OWB, ALS + SLS', add: 0 },
+      ],
+      reloads: [
+        { label: 'From concealment', add: 0 },
+        { label: 'Not from concealment', add: 0.2 },
+      ],
+      reloadStages: [1, 4],
+    },
+    stages: [
+    { par: 1.99, label: '3 yd · 3 A\u00A0zone + 2 card' },
+    { par: 4.00, label: '3 yd · Moving A\u00A0zone · Reload · Card' },
+    { par: 1.99, label: '5 yd · 2 card' },
+    { par: 0.99, label: '5 yd · 1 A\u00A0zone' },
+    { par: 6.00, label: '7 yd · 2 card · Reload · 4 card' },
+    { par: 1.50, label: '15 yd · 1 A\u00A0zone' },
+    ],
+  },
+  'imported-p1t-elite': {
+    shots: [5, 5, 2, 2, 6, 6, 6, 6],
+    tests: ['draw', 'draw', 'draw', 'draw', 'reload', 'reload', 'draw', 'draw'],
+    minimumPasses: 6,
+    countMisses: true,
+    requiredGroups: [[0, 1], [2, 3], [4, 5], [6, 7]],
+    scoreGroups: [{ title: 'Stage 1', strings: [0, 1] }, { title: 'Stage 2', strings: [2, 3] }, { title: 'Stage 3', strings: [4, 5] }, { title: 'Stage 4', strings: [6, 7] }],
+    requirement: 'Pass 6 of 8 runs, including at least one pass on every stage.',
+    handicaps: {
+      holsters: [
+        { label: 'IWB (concealed)', add: 0 },
+        { label: 'OWB, no retention', add: 0.2 },
+        { label: 'OWB, ALS only', add: 0.1 },
+        { label: 'OWB, ALS + SLS', add: 0 },
+      ],
+      reloads: [
+        { label: 'From concealment', add: 0 },
+        { label: 'Not from concealment', add: 0.2 },
+      ],
+      reloadStages: [4, 5],
+      reloadWhere: 'both Stage 3 runs',
+    },
+    stages: [
+      { par: 2.60, label: 'Stage 1 · Run 1 · 15 yd · 5 A\u00A0zone' },
+      { par: 2.60, label: 'Stage 1 · Run 2 · 15 yd · 5 A\u00A0zone' },
+      { par: 1.90, label: 'Stage 2 · Run 1 · 10 yd · 2 head box' },
+      { par: 1.90, label: 'Stage 2 · Run 2 · 10 yd · 2 head box' },
+      { par: 4.99, label: 'Stage 3 · Run 1 · 7 yd · Reload · 6 head box' },
+      { par: 4.99, label: 'Stage 3 · Run 2 · 7 yd · Reload · 6 head box' },
+      { par: 1.99, label: 'Stage 4 · Run 1 · 3 yd · Moving · 6 A\u00A0zone' },
+      { par: 1.99, label: 'Stage 4 · Run 2 · 3 yd · Moving · 6 A\u00A0zone' },
+    ],
+  },
+  'imported-norstar-tier-one': {
+    shots: [1, 3, 4, 6, 1],
+    tests: ['draw', 'draw', 'reload', 'draw', 'draw'],
+    minimumPasses: 5,
+    countMisses: true,
+    unit: 'string',
+    requirement: 'Pass all five strings within their par times. One miss fails the standard.',
+    tiers: [{ label: 'Tier 1', add: 0 }, { label: 'Tier 2', add: 0.2 }, { label: 'Tier 3', add: 0.5 }],
+    stages: [
+      { par: 1.0, label: '3 m · 1 head' },
+      { par: 1.3, label: '3 m · 2 body, 1 head · Tactical reload' },
+      { par: 3.0, label: '5 m · 1 body · Reload · 3 body' },
+      { par: 2.0, label: '7 m · 6 body' },
+      { par: 1.5, label: '25 m · 1 body' },
+    ],
+  },
+  'imported-candle-challenge': {
+    shots: [6, 3, 6, 1, 4, 4, 3, 5],
+    tests: ['reload', 'draw', 'draw', 'draw', 'reload', 'reload', 'movement', 'draw'],
+    minimumPasses: 8,
+    countMisses: true,
+    secondChance: true,
+    unit: 'string',
+    requirement: 'Pass all eight strings within their par times with no misses. A failed string may be shot once more.',
+    stages: [
+      { par: 4.0, label: '3 m · 3 A6 · Reload · 3 A6' },
+      { par: 2.0, label: '3 m · 2 A5, 1 A6' },
+      { par: 3.0, label: '7 m · 3 A5, 3 A6' },
+      { par: 1.5, label: '7 m · 1 A6' },
+      { par: 4.5, label: '7 m · 2 A6 · Reload · 2 A6' },
+      { par: 4.5, label: '15 m · 3 A5 · Reload · 1 A6' },
+      { par: 10.0, label: '15 m · A5 · 5 m · A5 · 15 m · A6' },
+      { par: 4.0, label: '25 m · 5 A4' },
+    ],
+  },
+  'imported-manzano-cold-standards': {
+    shots: [1, 5, 5, 6, 5, 1],
+    tests: ['precision', 'precision', 'precision', 'reload', 'precision', 'precision'],
+    minimumPasses: 6,
+    countMisses: true,
+    unit: 'string',
+    requirement: 'Pass all six strings within their par times with no misses.',
+    tierLabel: 'Level',
+    missZone: 'C\u00A0zone',
+    tiers: [
+      { label: 'Handgun', add: 0, pars: [1.5, 2.5, 5, 7, 7, 2.5] },
+      { label: 'Handgun Demi God', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5] },
+      { label: 'Rifle', add: 0, pars: [0.85, 2, 2.5, 5, 5, 1.5], firearm: 'Rifle' },
+      { label: 'Rifle Demi God', add: 0, pars: [0.43, 1, 1.25, 3.5, 3.5, 1.5], labels: { 5: '25 yd · 1 round · Head box' }, firearm: 'Rifle', missZones: { 5: 'head box' } },
+    ],
+    stages: [
+      { par: 1.5, label: '5 yd · 1 round' },
+      { par: 2.5, label: '5 yd · 5 rounds' },
+      { par: 5, label: '10 yd · 5 rounds' },
+      { par: 7, label: '10 yd · 3 rounds · Reload · 3 rounds' },
+      { par: 7, label: '25 yd · 5 rounds' },
+      { par: 2.5, label: '25 yd · 1 round' },
+    ],
+  },
+  // Modern Samurai Black Belt (2026-12-14): copied from Manzano Cold Standards' levels, one par time per string for each belt
+  'imported-msp-black-belt': {
+    shots: [5, 1, 6, 1],
+    tests: ['draw', 'draw', 'draw', 'draw'],
+    minimumPasses: 4,
+    countMisses: true,
+    unit: 'string',
+    requirement: 'Pass all four strings within the par times for your belt with no misses. One failed string fails the standard.',
+    tierLabel: 'Belt',
+    // shot from concealment; the holster adjustments from the user's screenshot of the Modern Samurai video (2026-12-14)
+    handicaps: {
+      holsters: [
+        { label: 'Concealed', add: 0 },
+        { label: 'Open or competition, passive or no retention', add: 0.2 },
+        { label: 'ALS and SLS', add: -0.2 },
+      ],
+    },
+    tiers: [
+      { label: 'Blue belt', add: 0, pars: [3.0, 1.5, 3.0, 2.25] },
+      { label: 'Purple belt', add: 0, pars: [2.5, 1.3, 2.5, 2.0] },
+      // the user's screenshots, 2026-12-14 (the video's table and a search summary); not on today's web page
+      { label: 'Brown belt', add: 0, pars: [2.15, 1.1, 2.15, 1.65] },
+      { label: 'Black belt', add: 0, pars: [2.0, 1.0, 2.0, 1.5] },
+    ],
+    stages: [
+      { par: 3.0, label: '3 yd · 3 A\u00A0zone + 2 card' },
+      { par: 1.5, label: '7 yd · 1 A\u00A0zone' },
+      { par: 3.0, label: '7 yd · 6 A\u00A0zone' },
+      { par: 2.25, label: '25 yd · 1 A\u00A0zone' },
+    ],
+  },
+  'imported-aht-man-card': {
+    shots: [1, 1, 1, 1, 2],
+    tests: ['precision', 'draw', 'precision', 'precision', 'draw'],
+    minimumPasses: 5,
+    countMisses: true,
+    unit: 'string',
+    requirement: 'Pass all five strings within their par times with every hit in the C\u00A0zone. One attempt.',
+    missZone: 'C\u00A0zone',
+    stages: [
+      { par: 1.0, label: 'Pistol · Compressed ready · 1 round' },
+      { par: 1.5, label: 'Pistol · Holster · 1 round' },
+      { par: 1.0, label: 'Rifle · Low ready · 1 round' },
+      { par: 1.0, label: 'Rifle · High ready · 1 round' },
+      { par: 2.5, label: 'Rifle 1 round · Transition · Pistol 1 round' },
+    ],
+  },
+  'imported-raven-wing': {
+    shots: [8, 6],
+    tests: ['reload', 'transitions'],
+    minimumPasses: 2,
+    countMisses: true,
+    requirement: 'Pass both stages within their par times with all required hits.',
+    stages: [
+      { par: 4.50, label: '5 yd · Body/head · Reload · Head/body' },
+      { par: 3.75, label: '7, 15 and 25 yd · 2 A\u00A0zone each' },
+    ],
+  },
+};
+
+type Tier = NonNullable<ParTimeStandard['tiers']>[number];
+
+// each string's label and par time on a level
+export const stagesFor = (standard: ParTimeStandard, tier?: Tier) => standard.stages.map((stage, index) => ({
+  label: tier?.labels?.[index] ?? stage.label,
+  par: tier?.pars?.[index] ?? Math.round((stage.par + (tier?.add ?? 0)) * 100) / 100,
+}));
+
+// the standard's own pass mark: enough strings passed, and one in each group that needs one (P1T Elite: 6 of 8 runs, one on every stage)
+export const meetsPassMark = (standard: ParTimeStandard, passed: boolean[]) => passed.filter(Boolean).length >= standard.minimumPasses
+  && (standard.requiredGroups ?? []).every((group) => group.some((index) => passed[index]));
+
+// The standard a saved run is read back with, string by string. P1T Elite is left out until the user answers whether to correct it: a run
+// that passes with 6 or 7 of its 8 reads "Fail" in History and Your progress (Polish review R1; QC_HANDOVER.md). Take this line's
+// condition away to read it by its own pass mark and stage by stage, as the others are.
+export const savedStandard = (drillId: string) => (drillId === 'imported-p1t-elite' ? undefined : parTimeStandards[drillId]);
+
+// the level a run was shot at (Norstar's tier, Manzano's level, Modern Samurai's belt), saved as the first part of its notes; a run
+// without one was shot at the first. Its par times differ, so a run is compared only with runs at the same level
+export function tierOf(session: TrainingSession) {
+  const tiers = parTimeStandards[session.drillId]?.tiers;
+  const name = session.notes.split(' · ')[0];
+  return tiers?.find((tier) => tier.label === name) ?? tiers?.[0];
+}
+
+// a saved run's strings in course order (points 1 passed, 0 failed; m misses; the time compared with par), or undefined where it has none
+export function savedStrings(session: TrainingSession) {
+  const rows = session.stageResults;
+  return rows?.length && rows.length === parTimeStandards[session.drillId]?.stages.length ? rows : undefined;
+}
+
+// what a standard is passed or failed on, named as its page names it: each string, or each stage where every stage is run twice (P1T Elite)
+export function partsOf(drill: Drill, standard: ParTimeStandard, tier?: Tier): Array<{ name: string; label: string; strings: number[] }> {
+  const labels = stagesFor(standard, tier).map((stage) => stage.label);
+  if (standard.scoreGroups) return standard.scoreGroups.map(({ title, strings }) => ({ name: title, label: labels[strings[0]!]!.replace(/^Stage \d+ · Run \d+ · /, ''), strings }));
+  const names = drill.courseOfFire.split('\n').filter((line) => /^String \d+\b.*:$/.test(line)).map((line) => line.slice(0, -1));
+  return labels.map((label, index) => ({ name: names[index] ?? `String ${index + 1}`, label, strings: [index] }));
+}

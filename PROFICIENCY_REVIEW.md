@@ -96,13 +96,16 @@ They are ordered by how much they would add. Each one names the build it copies.
   comparison the page asks for, and nothing else.
 - **Copies:** the Hit patterns table's look.
 
-### 5. Standards scored pass or fail: which string keeps failing (no new input) — NEXT
+### 5. Standards scored pass or fail: which string keeps failing (no new input) — BUILT 2026-12-24 (v580), in review
 - **Now:** Your progress counts whole-run passes in the last five runs.
 - **Book:** p. 79: a pass is a clean run 9 times out of 10, and one attempt means little. Each string of a standard tests one
   thing (a draw, a reload, one hand), so the string that fails most names what to train.
 - **Proposal:** add a "By string" line under the chart, for example "String 3 (reload): 2 of 5 passed". Range-day coaching would
   name that string instead of only "did not pass".
 - **Copies:** the chart's "passes in the last five" figure, per string.
+- **Built as:** a row per string under the run's own row in Your progress, one level at a time where the standard has levels, and the
+  range day's review names the string, what went wrong and how often it passed. P1T Elite waits for the user's answer.
+- **Ours:** counting string by string (p. 79 speaks of the book's own drills), and what each string trains.
 
 ### 6. Classifiers: cold runs apart from repeats (no new input) — BUILT, APPROVED 2026-12-24 (v579)
 - **Now:** every run's percent on one chart.

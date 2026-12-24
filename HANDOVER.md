@@ -266,6 +266,7 @@ Use this on every scorecard that scores A, C, D and M hits, and for optional per
 - `src/data/importedDrills.ts` — imported drills, standards, assessments, instructions, and loadouts.
 - `src/data/skillBuilderDrills.ts` — skill-builder material.
 - `src/components/FiftyRoundWorksheet.tsx` — interactive multi-string assessment scoring.
+- `src/data/parTimeStandards.ts` — the pass/fail standards: each string's par time and shots, the levels and the pass marks.
 - `src/components/MagazineLoadout.tsx` — full and compact loadout artwork.
 - `src/components/SetupDiagram.tsx` — setup-graphic registry and code-drawn legacy diagrams.
 - `src/data/resources.ts` — source documents and printable resources.

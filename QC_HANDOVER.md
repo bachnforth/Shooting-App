@@ -1,18 +1,18 @@
-# QC handover (2026-12-24, live copy v579, 122 approved, 19 in review)
+# QC handover (2026-12-24, live copy v580, 122 approved, 19 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v579). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v580). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 579). Build the remaining proficiency proposals one at a time in the
-> agreed order: #5 (pass/fail standards: which string keeps failing), #9 (Mock Stage Training notes), then #7 (the movement Skills);
-> then go back to the approvals queue, starting with Seated Start.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 580). Proposal #5 (pass/fail standards: which string keeps failing) is
+> built and waits for my answer. Then build #9 (Mock Stage Training notes) and #7 (the movement Skills), one at a time; then go back
+> to the approvals queue, starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Nothing is half built, and no question from the last chat is waiting for an answer.
-- Live review copy: v579, artifact version `1798077062-8871`, script `appjs/static/js/web/index-f18244a68a4ee30c7b03e6e5c554e6b2.js`.
+- `main` holds everything. One question is waiting for the user: proposal #5, below.
+- Live review copy: v580, artifact version `1798080440-24a1`, script `appjs/static/js/web/index-db12ee7d7b789a0b7211cb48eaaa4f0e.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 122 approved and 19 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -22,32 +22,20 @@
 
 ## Next, in this order
 
-### 1. Proposal #5: which string of a pass/fail standard keeps failing
+### 1. Proposal #5: which string of a pass/fail standard keeps failing (built, live v580, waiting for the user's answer)
 
-In Your progress, one row per string under the run's own row (the proposal's example: "String 3 (reload): 2 of 5 passed"), and the
-range day's review names that string instead of "Check which strings failed: time or misses." No new input.
+What was built, copied and checked, and what is ours: `QC_TRACKER.md`, 2026-12-24, "Proficiency proposal #5 built".
 
-- **Book, p. 79, exact words:** "The par times are set so you should be able to do a proper repetition 9/10 times to demonstrate
-  proficiency. A single attempt does not mean much; you are looking for consistency." It says this of its own ten drills. Counting
-  passes string by string is ours.
-- **Copy:** the Cold runs rows, approved 2026-12-24 (`rowOf` and `summary` in `src/components/ProgressTrend.tsx`). These entries
-  already use that table, with the columns Latest and Passes (last 5) and no chart.
-- **The eight entries** (`parTimeStandards` in `src/components/FiftyRoundWorksheet.tsx`, line 1234; strings that must pass): J3 6 of
-  6, P1T Elite 6 of 8 with at least one on each stage (4 stages, each run twice), Norstar Tier 1 5 of 5, Candle Challenge 8 of 8,
-  Manzano Tactical Cold Standards 6 of 6, Modern Samurai 4 of 4 (a draft), Achilles Heel Man Card 5 of 5, Raven Wing 2 of 2.
-- **Data already saved with every run:** `stageResults`, one row per string: `points` 1 passed or 0 failed, `m` misses, `timeSeconds`
-  (written at line 1552). Skip a run that has none.
-- **Count the same level only:** Norstar's tier, Manzano's level and Modern Samurai's belt change the par times. They are saved only as
-  the first part of the run's `notes`, before " · ".
-- **To decide with a picture:** all eight rows on a phone (Candle Challenge), or only the strings that failed; P1T's rows per stage or
-  per run.
-- **Range day:** the finding is at `src/coaching.ts` line 92.
-- **A fault to settle with it: P1T Elite shows a pass as a fail.** Confirmed on v579 by scoring a run with taps (2026-12-24): 7 of 8
-  runs passed; Results says PASS, Your progress "Fail, 0 of 1", History "Fail". Results uses the standard's own pass mark
-  (`minimumPasses`, `requiredGroups`); `sessionMetric` in `src/analytics.ts` and line 93 of `src/coaching.ts` want every run passed.
-  The run itself is saved right, so mending the reading also mends old runs. P1T Elite is the only one of the eight with this fault.
-  It is finding R1 of the Polish review chat (below), which was waiting for the user's answer on it. Ask the user once whether to fix
-  it here with #5: string rows under a wrong "Fail" would contradict each other.
+- **Asked:** whether it is approved as it is now, and whether to correct P1T Elite the same way.
+- **P1T Elite shows a pass as a fail once saved:** 7 of 8 runs passed reads PASS on its Results page and "Fail" in History and Your
+  progress. On a yes, take the P1T condition out of `savedStandard` in `src/data/parTimeStandards.ts` (its comment says how): History,
+  Your progress (a row per stage, each run twice) and the range day's review then use its own pass mark. Tried in a separate build on
+  2026-12-24: old runs correct themselves. Then tell the Polish review chat that its R1 is done for P1T Elite; Xray Alpha CQB and Bill
+  Drill Run Down stay with that chat.
+- **On an approval:** mark #5 in `PROFICIENCY_REVIEW.md` and the skill's line, log it, and go to #9. The count stays 122: it is rows in
+  Your progress, not an entry.
+- **Seen on the way, not changed:** on a pass/fail entry the range day's "below your usual" line reads oddly ("Today's average pass
+  rate was 0% passed, 100% off your last 4 results (25% passed).").
 
 ### 2. Proposal #9: a note on each Mock Stage Training run
 
@@ -114,9 +102,9 @@ Broke shot early, Rough stop, Tense shoulders); names the book does not print ar
 
 The **Polish review** (started 2026-12-23) works on branch `claude/laughing-faraday-dvwln2`, not merged into `main`. Its
 `POLISH_REVIEW.md` lists 36 findings, 14 rules that contradict each other and 3 checks for the iPhone; it changes documents only.
-Leave its findings to that chat unless the user brings one up here. It touches this work in three places: R1 (P1T Elite, above;
+Leave its findings to that chat unless the user brings one up here. It touches this work in four places: R1 (P1T Elite, above;
 also Xray Alpha CQB and Bill Drill Run Down, where History takes 10 points off per miss), R3 (a failed run can be the "best"; needs
-the user's choice) and Q2 (captions, with #7). Its repair of three cut-off rules in the skill is already in `main`; when it merges, only
+the user's choice), R9 (J3's line under Your progress is gone since v580) and Q2 (captions, with #7). Its repair of three cut-off rules in the skill is already in `main`; when it merges, only
 `QC_TRACKER.md` clashes: keep the lines of both sides.
 
 Other chats push to `main`: run `git fetch origin main` before every update and merge it first if it moved.
@@ -130,7 +118,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 - The skill holds the rest. The newest rules, from this last chat, are in its "Workflow" part: true lines, realistic examples, answer
   the fault the user is simulating first, look up why something was removed before proposing it again, label pictures.
 
-## Updating the live copy (these steps were used for v578 and v579)
+## Updating the live copy (these steps were used for v578 to v580)
 
 1. `git fetch origin main`; merge it if it moved. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
 2. `npx tsc --noEmit` (finds typing mistakes), then `npx expo export --platform web --output-dir <scratchpad>/new` (builds the web
@@ -144,7 +132,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    path the script names (`assets/assets/...`), and remove one it replaces. After a package change compare the icon font too
    (`find <scratchpad>/new/assets -name 'Ionicons*'`): if its path moved and it is not uploaded, every icon is an empty box.
 7. Test exactly those files (serve the folder with `kit.js`), then `get_artifact` for the live version and `publish_files` with that
-   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v580 what changed".
+   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v581 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
 
@@ -178,7 +166,8 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 - Skills: page text `src/data/skillBuilderDrills.ts`; sessions, mistakes and coaching `src/data/skillSessions.ts`; session pages
   `src/components/SkillSession.tsx`. Hit reading: `src/data/hitPatterns.ts`, `src/data/transitionHits.ts`.
 - Other entries: `src/data/importedDrills.ts`, `src/data/practicalShootingStandards.ts` (the book's drills), `src/data/classifiers.ts`.
-  Scorecards: `src/components/FiftyRoundWorksheet.tsx`. Your progress: `src/components/ProgressTrend.tsx`.
+  Scorecards: `src/components/FiftyRoundWorksheet.tsx`; the pass/fail standards they score: `src/data/parTimeStandards.ts`. Your
+  progress: `src/components/ProgressTrend.tsx`.
 - Range plans: `src/components/RangePlans.tsx`, `src/data/rangeNeeds.ts`, `src/data/readyPlans.ts`, `src/data/skillRounds.ts`; the range
   day's review `src/coaching.ts`.
 - Drawings: `tools/setup-graphics/` (one script each), shown through `src/components/SetupDiagram.tsx`.

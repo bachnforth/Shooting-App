@@ -12,7 +12,7 @@ const { entries, skillSessionConfigs, tapTargetsFor, hitFactorPoints } = appData
 const list = entries.filter((entry) => !only || new RegExp(only, 'i').test(`${entry.stageNumber ?? ''} ${entry.name}`));
 
 // how many strings each pass/fail standard has, from its `shots` list
-const strings = Object.fromEntries([...fs.readFileSync(path.join(ROOT, 'src/components/FiftyRoundWorksheet.tsx'), 'utf8')
+const strings = Object.fromEntries([...fs.readFileSync(path.join(ROOT, 'src/data/parTimeStandards.ts'), 'utf8')
   .matchAll(/'(imported-[^']+)': \{\n\s+shots: \[([^\]]*)\]/g)].map((match) => [match[1], match[2].split(',').length]));
 
 const random = (seed) => { let state = seed; const next = () => (state = (state * 16807) % 2147483647) / 2147483647; return { next, bell: () => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next()) }; };

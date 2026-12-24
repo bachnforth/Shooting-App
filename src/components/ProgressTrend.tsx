@@ -6,8 +6,10 @@ import { classCutoffs, classFromPercent, classifierDivisions } from '../classifi
 import { classifierHhf } from '../data/classifierHhf';
 import { patternIn } from '../data/hitGroups';
 import { hitLabels } from '../data/hitPatterns';
+import { ParTimeStandard, partsOf, savedStandard, savedStrings, tierOf } from '../data/parTimeStandards';
 import { colors, seriesColors } from '../theme';
 import { Drill, TrainingSession } from '../types';
+import { Dropdown } from './Ui';
 
 // "Your progress": a small table (latest, best, last-five average) and a line chart of the results over time.
 // Classifiers plot percent of HHF, one line per division, with hairlines where each class starts; other entries
@@ -61,11 +63,34 @@ function coldRuns(sessions: TrainingSession[]) {
   return new Set([...firstOf.values()].map((session) => session.id));
 }
 
-export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
+// A standard passed or failed string by string shows which string keeps failing: a row for each under the run's own (proficiency proposal
+// #5), with its course as the scorecard writes it. "A single attempt does not mean much; you are looking for consistency." (p. 79, said of
+// the book's own ten drills; counting each string's passes is ours). The same last five runs as the run's own row; one saved without its
+// strings is left out.
+function stringRows(drill: Drill, standard: ParTimeStandard, lastFive: TrainingSession[]) {
+  const runs = lastFive.map((session) => savedStrings(session)?.map((string) => string.points === 1));
+  if (!runs.some(Boolean)) return [];
+  const count = (tries: boolean[]) => (tries.length ? `${tries.filter(Boolean).length} of ${tries.length}` : '–');
+  return partsOf(drill, standard, tierOf(lastFive[0]!)).map(({ name, label, strings }) => {
+    const triesOf = (run?: boolean[]) => (run ? strings.map((index) => run[index]!) : []);
+    const latest = triesOf(runs[runs.length - 1]);
+    return { name, label, latest: latest.length === 1 ? (latest[0] ? 'Pass' : 'Fail') : count(latest), passes: count(runs.flatMap(triesOf)) };
+  });
+}
+
+export function ProgressTrend({ drill, sessions: allSessions }: { drill: Drill; sessions: TrainingSession[] }) {
   const [width, setWidth] = useState(0);
   const [selected, setSelected] = useState<string>();
+  const [pickedTier, setPickedTier] = useState<string>();
   const isClassifier = drill.collection === 'Classifier';
   const lowerIsBetter = drill.scoring === 'Time';
+  // a standard shot on levels with their own par times shows one level at a time, the latest run's first, with a drop-down when runs were
+  // shot on more than one (copied from Hit patterns' Distance)
+  const standard = savedStandard(drill.id);
+  const tiers = (standard?.tiers ?? []).filter((item) => allSessions.some((session) => tierOf(session) === item));
+  const tier = tiers.find((item) => item.label === pickedTier) ?? tierOf(allSessions[allSessions.length - 1]!);
+  const sessions = tier ? allSessions.filter((session) => tierOf(session) === tier) : allSessions;
+  const strings = standard ? stringRows(drill, standard, sessions.slice(-5)) : [];
   const series = buildSeries(drill, sessions);
   const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : drill.scoring === 'Time' ? `${value.toFixed(2)} s` : drill.scoring === 'Hit Factor' ? value.toFixed(2) : drill.scoring === 'Pass/Fail' ? (value === 1 ? 'Pass' : 'Fail') : drill.scoring === 'Reps' ? `${Math.round(value)}%` : `${Math.round(value)} pts`;
   const better = (a: number, b: number) => lowerIsBetter ? (a < b ? a : b) : (a > b ? a : b);
@@ -116,11 +141,12 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
   return (
     <View style={styles.card}>
       {isClassifier ? <Text style={styles.eyebrow}>Percent of HHF</Text> : null}
+      {tiers.length > 1 ? <Dropdown compact label={standard!.tierLabel ?? 'Tier'} value={tier!.label} options={tiers.map((item) => item.label)} onChange={setPickedTier} /> : null}
       <View style={styles.table}>
         <View style={styles.row}>
-          {named ? <Text style={[styles.head, styles.nameCell]}>{isClassifier ? 'Division' : drill.distanceChoices ? 'Distance' : 'Part'}</Text> : null}
+          {named ? <Text style={[styles.head, styles.nameCell]}>{isClassifier ? 'Division' : drill.distanceChoices ? 'Distance' : 'Part'}</Text> : strings.length ? <Text style={[styles.head, styles.stringName]}> </Text> : null}
           <Text style={styles.head}>Latest</Text>
-          <Text style={styles.head}>{passFail ? 'Passes (last 5)' : 'Best'}</Text>
+          <Text style={styles.head}>{passFail ? 'Passes (last\u00A05)' : 'Best'}</Text>
           {passFail ? null : <Text style={styles.head}>Last 5 avg</Text>}
         </View>
         {summary.map(({ line, coldRow, latest, best, average, passes, lastFiveCount }) => (
@@ -131,10 +157,20 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
                 <View style={[styles.key, coldRow ? undefined : { backgroundColor: line.color }]} />
                 <Text style={styles.cellText}>{coldRow ? 'Cold runs' : line.name}</Text>
               </View>
-            ) : null}
+            ) : strings.length ? <Text style={[styles.cellText, styles.stringName]}>Overall</Text> : null}
             <Text style={styles.cell}>{format(latest)}{isClassifier ? <Text style={styles.classText}> {classLetter(latest)}</Text> : null}</Text>
             <Text style={styles.cell}>{passFail ? `${passes} of ${lastFiveCount}` : format(best)}{isClassifier ? <Text style={styles.classText}> {classLetter(best)}</Text> : null}</Text>
             {passFail ? null : <Text style={styles.cell}>{format(average)}</Text>}
+          </View>
+        ))}
+        {strings.map((string) => (
+          <View key={string.name} style={[styles.stringRow, styles.rowLine]}>
+            <View style={styles.stringLine}>
+              <Text style={[styles.cellText, styles.stringName]}>{string.name}</Text>
+              <Text style={styles.cell}>{string.latest}</Text>
+              <Text style={styles.cell}>{string.passes}</Text>
+            </View>
+            <Text style={styles.stringLabel}>{string.label}</Text>
           </View>
         ))}
       </View>
@@ -211,10 +247,11 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
           {pick.session.photoUri ? <Image resizeMode="contain" source={{ uri: pick.session.photoUri }} style={styles.pickPhoto} /> : null}
         </View>
       ) : null}
-      <Text style={styles.caption}>
-        {passFail ? 'Latest result and passes in your last 5.'
-          : `${isClassifier ? 'Lines mark the class cutoffs. ' : lowerIsBetter ? 'Lower is better. ' : ''}Tap a dot for its run.${shown.length < sessions.length ? ` Last ${MAX_RUNS} runs.` : ''}${hasCold ? ' Cold runs are your first of the day on this classifier.' : ''}`}
-      </Text>
+      {passFail ? null : (
+        <Text style={styles.caption}>
+          {`${isClassifier ? 'Lines mark the class cutoffs. ' : lowerIsBetter ? 'Lower is better. ' : ''}Tap a dot for its run.${shown.length < sessions.length ? ` Last ${MAX_RUNS} runs.` : ''}${hasCold ? ' Cold runs are your first of the day on this classifier.' : ''}`}
+        </Text>
+      )}
     </View>
   );
 }
@@ -232,6 +269,11 @@ const styles = StyleSheet.create({
   cellText: { color: colors.text, fontSize: 13, fontWeight: '800' },
   cell: { color: colors.text, flex: 1, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '800', textAlign: 'right' },
   classText: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  stringRow: { gap: 2, paddingVertical: 8 },
+  stringLine: { alignItems: 'center', flexDirection: 'row' },
+  // room for "String 2 · 1 Shot Drill" on one line
+  stringName: { flex: 1.6 },
+  stringLabel: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   chart: { height: CHART_HEIGHT, marginTop: 12, position: 'relative' },
   gridLine: { backgroundColor: colors.border, height: 1, position: 'absolute' },
   baseLine: { backgroundColor: colors.border, height: 1, position: 'absolute' },

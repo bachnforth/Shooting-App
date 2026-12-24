@@ -273,7 +273,7 @@ STANDARD
   {
     // Cold start from Manzano Tactical's Cold Standards sheet (user, 2026-12-08: "add the manzano tactical cold standards ... to cold
     // starts"). The sheet gives each string as rounds / par / yards (3R3: 3 rounds, reload, 3 rounds) for Handgun and Rifle, each
-    // with a harder Demi God row; it names no start position or target. Par times per level: parTimeStandards (FiftyRoundWorksheet).
+    // with a harder Demi God row; it names no start position or target. Par times per level: src/data/parTimeStandards.ts.
     id: 'imported-manzano-cold-standards', name: 'Manzano Tactical Cold Standards', category: 'Speed',
     description: 'Six strings at 5, 10 and 25 yards for handgun or rifle, each within its par time, with a harder Demi God level for each.',
     courseOfFire: `String 1:

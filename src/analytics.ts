@@ -1,5 +1,6 @@
 import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
+import { meetsPassMark, savedStandard, savedStrings } from './data/parTimeStandards';
 import { isHitsOnlyDrill, isNoteDrill, isNotesSession } from './data/skillSessions';
 
 export function netPoints(session: TrainingSession) {
@@ -26,6 +27,13 @@ export function hitFactor(session: TrainingSession) {
   return netPoints(session) / session.timeSeconds;
 }
 
+// your own Pass/Fail drills (first-time user review item 4) keep their par time as a time standard: a pass is within it with no misses, as
+// Log a result shows it; the built-in pass/fail entries have no time standard and count over-par shots as misses
+export function withinPar(session: TrainingSession, drill: Drill) {
+  const par = drill.timeStandards?.[0];
+  return !par || (session.timeSeconds !== undefined && (par.under ? session.timeSeconds < par.seconds : session.timeSeconds <= par.seconds));
+}
+
 export function sessionMetric(session: TrainingSession, drill: Drill) {
   switch (drill.scoring) {
     case 'Time':
@@ -33,11 +41,10 @@ export function sessionMetric(session: TrainingSession, drill: Drill) {
     case 'Hit Factor':
       return hitFactor(session);
     case 'Pass/Fail': {
-      // your own Pass/Fail drills (first-time user review item 4) keep their par time as a time standard: a pass is within it with no
-      // misses, as Log a result shows it; the built-in pass/fail entries have no time standard and count over-par shots as misses
-      const par = drill.timeStandards?.[0];
-      const inTime = !par || (session.timeSeconds !== undefined && (par.under ? session.timeSeconds < par.seconds : session.timeSeconds <= par.seconds));
-      return session.hits >= session.shots && inTime ? 1 : 0;
+      // a standard scored string by string passes on its own pass mark, as its Results page says
+      const standard = savedStandard(session.drillId); const strings = savedStrings(session);
+      if (standard && strings) return meetsPassMark(standard, strings.map((string) => string.points === 1)) ? 1 : 0;
+      return session.hits >= session.shots && withinPar(session, drill) ? 1 : 0;
     }
     case 'Reps':
       return session.shots ? (session.hits / session.shots) * 100 : 0;

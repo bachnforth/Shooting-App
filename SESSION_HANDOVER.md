@@ -1,5 +1,5 @@
 # Current state (2026-12-24): read this first
-- **What to do next is at the top of `QC_HANDOVER.md`.** `main` holds everything; live review copy v579; 122 approved, 19 in review.
+- **What to do next is at the top of `QC_HANDOVER.md`.** `main` holds everything; live review copy v580; 122 approved, 19 in review.
 - In this file, "The guiding principle", "The patterns to copy" and "How to review one entry" still hold. The rest is history: where it
   differs from `QC_HANDOVER.md`'s top, the skill or `QC_TRACKER.md`, they are right.
 
@@ -89,7 +89,7 @@ user says "approved".
 |---|---|---|
 | Classifier | "Stage procedure & loadout" card, classifier drawing | Shared hit-factor "Scorecard" (`InlineFiftyRoundWorksheet`, `config.classifier`: division, power factor, HHF card) |
 | Hit-factor standard / assessment (A/C/D/M) | Scoring card, course strings as cards, drawing | Same shared "Scorecard" without division/HHF; self-filling A box; string-by-string or end-of-course |
-| Pass/fail par-time standard | J3 layout (numbered steps per string; FORMAT, PAR TIMES, COURSE RULES, ...) | `InlineParTimeWorksheet` (`parTimeStandards`) with the Misses box (`countMisses: true`); handicaps/tiers where printed |
+| Pass/fail par-time standard | J3 layout (numbered steps per string; FORMAT, PAR TIMES, COURSE RULES, ...) | `InlineParTimeWorksheet` (`parTimeStandards` in `src/data/parTimeStandards.ts`) with the Misses box (`countMisses: true`); handicaps/tiers where printed |
 | Time + points down (IDPA) | J3 layout, IDPA drawing (`Scene.idpa`) | `InlinePointsDownWorksheet` (-0 fills itself in; string-by-string or end-of-course) |
 | Printable-target drill | One-line description, PDF preview picture above each PDF button, numbered course + loadout, printed standard | "Log a result": time and misses; `timeStandards` (pass/fail) or `timeLevels` (+ `missPenaltySeconds`) |
 | Skills drill (reps) | Course cards with Train / Start a session buttons; no How to log card (2026-12-09) | Guided session pages (`SkillSessionLog`): set-up, one screen per rep with a fixed bottom bar, taps once at the end if chosen, Results and save like the Standards' |

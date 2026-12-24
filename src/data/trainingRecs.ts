@@ -3,6 +3,7 @@
 // alone, best first; the coaching then picks up to three (src/coaching.ts recommendTraining). Grounded in Practical Shooting Training
 // (BOOK_NOTES.md; pages beside each line). A weak area the results cannot pin down (a day below your usual, a fade, a group in the
 // wrong place, which points to the sights or zero) gets no drill.
+import { CoachFocus } from './dryFire';
 import { HitDirection } from './hitPatterns';
 
 // Skills mistakes, by the mistake's id; `drillId:faultId` first where one id means different things on different drills.
@@ -93,7 +94,15 @@ export const zoneTraining = {
   noShoots: ['skill-distance-changeup'],
   // procedurals: walk the stage and shoot it as planned (p. 121)
   procedurals: ['skill-mock-stage'],
-  // a pass / fail standard failed on a draw or a reload: the book's own one-target drills with only that in them (pp. 79-80)
+};
+
+// A string of a pass / fail standard over its par time, by what the string tests (`tests` in src/data/parTimeStandards.ts).
+export const stringTraining: Partial<Record<CoachFocus, string[]>> = {
+  // a draw or a reload: the book's own one-target drills with only that in them (pp. 79-80)
   draw: ['pst-pairs-one-target'],
   reload: ['pst-four-aces'],
+  // 2 rounds each at 7, 15 and 25 yards (Raven Wing), the Accelerator's own distances and rounds (p. 105)
+  transitions: ['skill-accelerator'],
+  // a run between two firing lines (Candle Challenge): far enough apart "to dismount the gun completely and run aggressively" (p. 189)
+  movement: ['skill-unmounted-movement'],
 };
