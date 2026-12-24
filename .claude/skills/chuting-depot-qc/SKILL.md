@@ -249,6 +249,14 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
 - Every entry page ends with "Your progress" (Skills drill pages too, holding Hit patterns and Common mistakes); "What to work on"
   is only the Skills Results page's list (app review S17, user 2026-12-12: "Yes").
 - Skills list rows show no round count, not even "Variable rounds" (user, 2026-12-22: "you would continue the reps until you make some progress or figure some things out"); a dry-fire Skill still says "Dry fire". A repeated-rep Skill's loadout is "Magazine · Full" with "N rounds per rep." (`perRep`), never one rep's rounds as the whole loadout.
+- A note beside each rep (proficiency proposal #9, built 2026-12-24; Mock Stage Training): `repNote` in the session config, for a Skill
+  whose pages ask which mistakes keep coming back. The time comes first, then the step "Your note" with one optional box. Results' Reps
+  table shows a Note column when any rep has a note, there is no second notes box, Your progress lists "Latest notes" with the earlier
+  sessions' in the closed "Earlier notes", and History shows them. `note` is only for a Skill logged as notes and nothing else (Sight
+  Tracking). Never mistake buttons, and the app never reads what a note says.
+- What a Skills session counts (a correction, 2026-12-24; `skillReading` in `src/analytics.ts`): A hits when hits were tapped, only its reps
+  when they were not, clean reps on one saved with the call (before 2026-12-15). History words it that way, and bests, arrows and the range
+  day's review compare a session only with ones that count the same thing: one that only counted its reps has no best and no arrow.
 - A Skill part with nothing to measure is one notes box for the session, not reps (user, 2026-12-22, Measurement Drill's Return: "provide a notes section that prompts the user to annotate any observations and times"): `notes` on the part in `skillSessions.ts`.
 - Range plans suggest Skills only from 100 rounds up (user, 2026-12-22): on little ammo suggest an assessment or a couple of drills or standards. It is about what is useful: never write that a shooter cannot practice a Skill on few rounds. Skills share the rounds left after fixed courses (`src/data/skillRounds.ts`).
 - History: results grouped by day under a "Day · N results · N rounds" heading, one line per result with the list's EntryTile, the

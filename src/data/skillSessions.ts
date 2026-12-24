@@ -49,8 +49,11 @@ export type SkillSessionConfig = {
   // page (short); a goal, never pass or fail
   timeGoal?: { distance: string; words: string; short: string };
   // each rep is logged as a short note, in place of the Clean / Not clean call (user, 2026-12-12, Sight Tracking: "The clean/not clean
-  // selection doesn't really make sense here"; "Use a note"): the box's label and an example; the mistakes stay, optional
-  note?: { label: string; placeholder: string };
+  // selection doesn't really make sense here"; "Use a note"): the step's title, the box's label and an example; the mistakes stay, optional
+  note?: { label: string; ask: string; placeholder: string };
+  // an optional note beside each rep's time, the same box (proficiency proposal 9, Mock Stage Training): the drill keeps its reps, times
+  // and Watch for, and Your progress lists the notes of the last sessions, to see which mistakes come back
+  repNote?: { label: string; ask: string; placeholder: string };
   // what to watch for, shown above the first rep (user, 2026-12-12, Sight Tracking: the What to work on tile "would be more useful in the
   // description or something before the user does the drill")
   before?: string[];
@@ -97,6 +100,10 @@ export const isNotesSession = (session: { drillId: string; reps?: SkillRep[] }) 
 };
 // a drill whose reps are logged as notes (no Clean / Not clean, so no share of clean reps)
 export const isNoteDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.note);
+// what was written in a session of a drill with a note beside each rep: the reps' notes, then the session's own (saved before its reps
+// carried one)
+export const sessionNotes = (session: Pick<TrainingSession, 'reps' | 'notes'>) =>
+  [...(session.reps ?? []).map((rep) => rep.note ?? ''), session.notes].map((note) => note.trim()).filter(Boolean);
 export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly);
 // a drill whose hits are read in its own way (the transition Skills, the Measurement Drill's muzzle rise): its "Your hits" card carries
 // the reading, so it has no Hit patterns card and its Results picture no trend ovals (user, 2026-12-18: "Drop the card", on the
@@ -357,7 +364,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // p. 131 (cues and corrections). No target, so no tap target and no time. A note on each rep (user, 2026-12-12): the page gives nothing
   // to score, only "Assess how the sights move" and "Notice how the sights track differently as you adjust your hand pressure".
   'skill-sight-tracking': {
-    note: { label: 'Grip and sights', placeholder: 'More support hand: the dot came straight back down.' },
+    note: { label: 'Grip and sights', ask: 'What you saw (optional)', placeholder: 'More support hand: the dot came straight back down.' },
     // the cue, then the correction (p. 131), shown above the first rep; the "Did not see the sights move" button was removed (user,
     // 2026-12-12: "Get rid of the did not see sights button"), so its correction now sits here
     noTarget: true,
@@ -721,6 +728,9 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 121-122 and 209-210 (cues, corrections and tips). "Over-confirmed" and "Under-confirmed" as on the other Skills (user, 2026-12-06)
   'skill-mock-stage': {
     timed: 'Time (seconds, optional)',
+    // p. 122, "The larger goal here is to see what happens and spot the "big picture" trends. Ask yourself the following: What mistakes am
+    // I making repeatedly?"; p. 210's Drill Progress Tracker has a Notes column on every line, after Drill Time and Hit Factor. The example is ours
+    repNote: { label: 'Your note', ask: 'What happened (optional)', placeholder: 'Stopped to think before position 3.' },
     unexplained: ['Shoot your mock stage just like a match stage: do not focus on training cues during the run.', 'Look at the big picture: what mistakes do you make repeatedly, what exercises would fix them, and are you confident you can perform on a random set of competition stages?'],
     faults: [
       {

@@ -1,7 +1,7 @@
 import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
 import { meetsPassMark, parTimeStandards, savedStrings } from './data/parTimeStandards';
-import { isHitsOnlyDrill, isNoteDrill, isNotesSession } from './data/skillSessions';
+import { isNoteDrill, isNotesSession } from './data/skillSessions';
 
 export function netPoints(session: TrainingSession) {
   // Classifier results (they carry a division) keep the scorecard's own total, which already applies the zero floor per string.
@@ -54,6 +54,15 @@ export function sessionMetric(session: TrainingSession, drill: Drill) {
   }
 }
 
+// What a Skills session's hits and shots count: A hits when hits were tapped, only its reps when they were not ("Don't tap", or a Skill with
+// no hits to tap), clean reps on one saved with the Clean / Not clean call (removed from every Skill 2026-12-15). A session is compared only
+// with ones that count the same thing, and one that only counted its reps with none: it read as 100% A hits, so it was the personal best and
+// "better than usual" on a range day (a correction found with proficiency proposal 9, 2026-12-24)
+export const skillReading = (session: TrainingSession, drill: Drill): 'clean' | 'hits' | 'reps' | undefined =>
+  drill.scoring !== 'Reps' || !session.reps?.length ? undefined
+    : session.reps.some((rep) => rep.clean !== undefined || rep.faults.length) ? 'clean'
+    : session.tapHits?.length ? 'hits' : 'reps';
+
 export function formatMetric(session: TrainingSession, drill: Drill) {
   // a Skills drill logged as notes has no share of clean reps (Sight Tracking, 2026-12-12)
   if (isNoteDrill(drill.id)) return `${session.shots} ${session.shots === 1 ? 'rep' : 'reps'}`;
@@ -67,12 +76,8 @@ export function formatMetric(session: TrainingSession, drill: Drill) {
     case 'Pass/Fail':
       return metric === 1 ? 'Pass' : 'Fail';
     case 'Reps':
-      // a Skills drill logged as hits only: its share of A hits (2026-12-15)
-      // since 2026-12-15 no Skill has a call: a session with tapped hits shows its A hits, one without shows its reps; sessions saved
-      // with Clean / Not clean before then keep their share of clean reps
-      if (!isHitsOnlyDrill(drill.id) && session.reps?.some((rep) => rep.clean !== undefined || rep.faults.length)) return `${Math.round(metric)}% clean`;
-      if (isHitsOnlyDrill(drill.id) || session.tapHits?.length || !session.reps?.length) return `${Math.round(metric)}% A hits`;
-      return `${session.shots} ${session.shots === 1 ? 'rep' : 'reps'}`;
+      if (skillReading(session, drill) === 'reps') return `${session.shots} ${session.shots === 1 ? 'rep' : 'reps'}`;
+      return `${Math.round(metric)}% ${skillReading(session, drill) === 'clean' ? 'clean' : 'A hits'}`;
     default:
       return `${Math.round(metric)} pts`;
   }
@@ -86,7 +91,10 @@ export function sessionDivision(session: TrainingSession) {
 
 export function personalBest(sessions: TrainingSession[], drill: Drill) {
   if (isNoteDrill(drill.id)) return undefined;
-  const candidates = sessions.filter((session) => session.drillId === drill.id && !isNotesSession(session));
+  const own = sessions.filter((session) => session.drillId === drill.id && !isNotesSession(session) && skillReading(session, drill) !== 'reps');
+  // a Skill's best share of A hits once hits are tapped, never an old share of clean reps
+  const tapped = own.filter((session) => skillReading(session, drill) === 'hits');
+  const candidates = tapped.length ? tapped : own;
   if (!candidates.length) return undefined;
   return candidates.reduce((best, current) => {
     const bestMetric = sessionMetric(best, drill);

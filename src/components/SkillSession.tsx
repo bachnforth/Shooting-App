@@ -5,7 +5,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { allAReading, leadingLines, OwnLines, readingCount, readTransitionHits, TARGET_ORDERS, TargetOrder } from '../data/transitionHits';
 import { readShotTimes, shotLines, startText, startTimes, summarizeShots } from '../data/shotTimes';
 import { StartTimesDrop } from './ShotTimes';
-import { steelFor, hitFactorPoints, isNotesSession, repHitFactor, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor, targetHitsOf, readsTogether } from '../data/skillSessions';
+import { steelFor, hitFactorPoints, isNotesSession, repHitFactor, repTapsOf, sessionHitFactor, sessionNotes, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor, targetHitsOf, readsTogether } from '../data/skillSessions';
+import { formatShortDate } from '../analytics';
 import { inches } from '../data/hitGroups';
 import { averageRise, shotDistance } from '../data/muzzleRise';
 import { coachesGrip } from '../data/hitPatterns';
@@ -14,6 +15,7 @@ import { countTapZones, Tap, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget
 import { loadClassifierHhf, loadSkillDrafts, saveClassifierHhf, saveSkillDrafts, today } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
+import { SubSection } from './ClassifierInfo';
 import { readHits, ResultStat, SessionResultCard, TAP_W_REP, TargetPhotoField, TargetTapPad, WorkOnCard, WorkOnItem } from './HitPatterns';
 import { Card, confirmThen, Dropdown, Field, PrimaryButton, SecondaryButton, SheetPage } from './Ui';
 
@@ -291,8 +293,8 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   const goal = hitGoalFor(drill.id, distance);
   const timeGoal = config.timeGoal && config.timeGoal.distance === distance ? config.timeGoal.words : undefined;
   const tapEach = tapMode === EACH_REP && tapTargets.length > 0;
-  // a drill logged as notes (Sight Tracking)
-  const noteMode = config.note;
+  // a note on each rep: the whole log on Sight Tracking, beside the time on Mock Stage Training
+  const noteBox = config.note ?? config.repNote;
   const allTapped = (from: Draft) => tapTargets.length > 0 && tapTargets.every((item, index) => (from.taps[index]?.length ?? 0) >= item.rounds);
   const timed = Boolean(timedLabel) && (config.rhythm || hitFactor || times === 'On');
   // the timer's shot times, beside a run time (not a split, a rhythm or a transition time) on a rep of more than one shot (src/data/shotTimes.ts)
@@ -302,9 +304,10 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   // a hit-factor rep is scored only once every hit is tapped, every steel target marked and the time entered
   const scorable = (from: Draft) => allTapped(from) && steelNames.every((_, index) => from.steel[index]) && Number(from.time) > 0;
   // Next rep opens once every hit of the rep is tapped (when hits are tapped rep by rep); Finish keeps the rep on the page once anything
-  // is entered on it, or always when a rep has nothing to enter (a drill with no hits to tap and no time: the rep is just counted)
+  // is entered on it, or always when a rep has nothing it needs (a drill with no hits to tap and no time: the rep is just counted, with
+  // or without a note)
   const ready = hitFactor ? scorable(draft) : tapEach ? allTapped(draft) : true;
-  const hasInput = tapEach || timed || Boolean(noteMode);
+  const hasInput = tapEach || timed || Boolean(config.note);
   const written = (from: Draft) => !hasInput || from.taps.some((taps) => taps?.length) || Boolean(from.time.trim()) || Boolean(from.first.trim()) || Boolean(from.splits.trim()) || Boolean(from.note.trim()) || from.steel.some(Boolean);
   const repNumber = (editing ?? reps.length) + 1;
   const targetName = (index: number) => tapTargets[index]?.name ?? `Target ${index + 1}`;
@@ -319,7 +322,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     const shotTimes = shotsAsked ? startTimes(from.first, from.splits) : undefined;
     const hits = tapTargets.map((target, index) => ({ ...(target.name ? { target: target.name } : {}), taps: from.taps[index] ?? [] })).filter((hit) => hit.taps.length);
     const extras = { ...(timed && seconds > 0 ? { seconds } : {}), ...(shotTimes ? { shotTimes } : {}), ...(hits.length ? { hits } : {}) };
-    const rep: SkillRep = { variant, faults: [], ...(noteMode && from.note.trim() ? { note: from.note.trim() } : {}), ...extras };
+    const rep: SkillRep = { variant, faults: [], ...(noteBox && from.note.trim() ? { note: from.note.trim() } : {}), ...extras };
     if (!hitFactor) return rep;
     const steel = steelNames.map((_, index) => from.steel[index]).filter((result): result is 'Down' | 'Missed' => Boolean(result));
     const scored = { ...rep, ...(steel.length ? { steel } : {}) };
@@ -405,8 +408,8 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   const startOver = () => confirmThen('Start over?', `The ${plural(reps.length)} logged so far will be cleared.`, 'Start over', () => {
     setReps([]); setJustSaved(null); fresh(); setStage(hasSetup ? 'setup' : 'rep');
   });
-  const repSummary = (rep: SkillRep) => noteMode ? rep.note ?? 'No note'
-    : [rep.seconds ? `${rep.seconds.toFixed(2)} s` : '', hitParts(config, rep).join(' · ') || (tapEach ? 'No hits' : ''), hitFactor ? `HF ${hfText(repHitFactor(rep))}` : ''].filter(Boolean).join(' · ') + groupLine(config, rep, goal) || 'Logged';
+  const repSummary = (rep: SkillRep) => config.note ? rep.note ?? 'No note'
+    : [rep.seconds ? `${rep.seconds.toFixed(2)} s` : '', hitParts(config, rep).join(' · ') || (tapEach ? 'No hits' : ''), hitFactor ? `HF ${hfText(repHitFactor(rep))}` : '', rep.note ?? ''].filter(Boolean).join(' · ') + groupLine(config, rep, goal) || 'Logged';
   const footer = (left: { label: string; onPress: () => void } | null, right: { label: string; onPress: () => void; disabled?: boolean }) => (
     <>
       {left ? <View style={styles.flexOne}><SecondaryButton label={left.label} onPress={left.onPress} /></View> : null}
@@ -529,10 +532,11 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
       // the book's rows under one heading
       ...watch.map((item, index) => (index ? { ...item, general: Boolean(transition) } : { ...item, general: Boolean(transition), heading: transition ? 'Watch for: your hits do not show these' : 'Watch for' })),
     ];
-    // the reps table's columns: hits and group only when reps were tapped one by one, the time when any rep has one
+    // the reps table's columns: hits and group only when reps were tapped one by one, the time and a note beside it when any rep has one
     const zonesOf = (rep: SkillRep) => hitParts(config, rep).join('\n');
     const groupOf = (rep: SkillRep) => (config.shotOrder ? shotDistance(rep) : goal?.kind === 'group' ? groupWidth(repTapsOf(config, rep).taps) : undefined);
     const showHits = reps.some((rep) => zonesOf(rep));
+    const showNote = Boolean(config.note) || reps.some((rep) => rep.note);
     const showGroup = reps.some((rep) => groupOf(rep) !== undefined);
     const timeHead = /split/i.test(timeName) ? 'Split' : /rhythm/i.test(timeName) ? 'Rhythm' : 'Time';
     const showHf = hitFactor && reps.some((rep) => repHitFactor(rep) !== undefined);
@@ -568,9 +572,9 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
             <View>
               <View style={styles.tableRow}>
                 <Text style={[styles.tableHead, styles.repNumber]}>#</Text>
-                {noteMode ? <Text style={[styles.tableHead, styles.callCell]}>Note</Text> : null}
-                {showHits ? <Text style={[styles.tableHead, styles.numberCell, !noteMode && styles.flexOne]}>Hits</Text> : null}
-                {!noteMode && !showHits ? <View style={styles.flexOne} /> : null}
+                {showNote ? <Text style={[styles.tableHead, styles.callCell]}>Note</Text> : null}
+                {showHits ? <Text style={[styles.tableHead, styles.numberCell, !showNote && styles.flexOne]}>Hits</Text> : null}
+                {!showNote && !showHits ? <View style={styles.flexOne} /> : null}
                 {showGroup ? <Text style={[styles.tableHead, styles.numberCell]}>{config.shotOrder ? '1 to 2' : 'Group'}</Text> : null}
                 {seconds.length ? <Text style={[styles.tableHead, styles.numberCell]}>{timeHead}</Text> : null}
                 {showHf ? <Text style={[styles.tableHead, styles.numberCell]}>HF</Text> : null}
@@ -581,9 +585,9 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
                 return (
                   <Pressable accessibilityLabel={`Change rep ${index + 1}`} accessibilityRole="button" key={index} onPress={() => edit(index)} style={({ pressed }) => [styles.tableRow, styles.tableLine, pressed && styles.pressed]}>
                     <Text style={[styles.tableCell, styles.repNumber]}>{index + 1}</Text>
-                    {noteMode ? <View style={styles.callCell}><Text style={styles.tableCell}>{rep.note ?? '–'}</Text></View> : null}
-                    {showHits ? <Text style={[styles.tableCell, styles.numberCell, !noteMode && styles.flexOne]}>{zonesOf(rep) || '–'}</Text> : null}
-                    {!noteMode && !showHits ? <View style={styles.flexOne} /> : null}
+                    {showNote ? <View style={styles.callCell}><Text style={styles.tableCell}>{rep.note ?? '–'}</Text></View> : null}
+                    {showHits ? <Text style={[styles.tableCell, styles.numberCell, !showNote && styles.flexOne]}>{zonesOf(rep) || '–'}</Text> : null}
+                    {!showNote && !showHits ? <View style={styles.flexOne} /> : null}
                     {showGroup ? <Text style={[styles.tableCell, styles.numberCell]}>{width === undefined ? '–' : `${inches(width)} in`}</Text> : null}
                     {seconds.length ? <Text style={[styles.tableCell, styles.numberCell]}>{rep.seconds ? `${rep.seconds.toFixed(2)} s` : '–'}</Text> : null}
                     {showHf ? <Text style={[styles.tableCell, styles.numberCell]}>{hfText(repHitFactor(rep))}</Text> : null}
@@ -594,14 +598,15 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
             </View>
           </Card>
           {/* no target photo on a drill fired at no target, and no second notes box on a drill whose reps carry notes (user, 2026-12-12:
-              "The target photo tile is useless here"; "There is also 2 places for notes currently. That seems unnecessary.") */}
+              "The target photo tile is useless here"; "There is also 2 places for notes currently. That seems unnecessary."); a Mock Stage
+              Training session saved with its own notes, before its reps carried any, keeps the box when it is edited */}
           {config.noTarget ? null : (
             <Card style={styles.card}>
               <Text style={styles.photoTitle}>Target photo</Text>
               <TargetPhotoField uri={photoUri} onChange={setPhotoUri} />
             </Card>
           )}
-          {noteMode ? null : <Field small label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What did you notice?" value={notes} />}
+          {config.note || (config.repNote && !editSession?.notes) ? null : <Field small label="Notes (optional)" multiline onChangeText={setNotes} placeholder="What did you notice?" value={notes} />}
         </View>
       </SheetPage>
     );
@@ -668,12 +673,6 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
           );
           const callPart = (
             <>
-          {noteMode ? (
-            <>
-              {stepTitle(noteMode.label, Boolean(draft.note.trim()))}
-              <Field label="What you saw (optional)" multiline onChangeText={(note) => setDraft((current) => ({ ...current, note }))} placeholder={noteMode.placeholder} value={draft.note} />
-            </>
-          ) : null}
           {steelNames.length ? (
             <>
               {stepTitle(steelNames.length === 1 ? 'Mark the steel' : `Mark the ${steelNames.length} steel targets`, steelNames.every((_, index) => draft.steel[index]))}
@@ -691,10 +690,17 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
               {shotsAsked ? <StartTimesDrop first={draft.first} onChange={(next) => setDraft((current) => ({ ...current, ...next }))} rounds={repRounds || undefined} splits={draft.splits} time={draft.time} /> : null}
             </>
           ) : null}
+          {noteBox ? (
+            <>
+              {stepTitle(noteBox.label, Boolean(draft.note.trim()))}
+              <Field label={noteBox.ask} multiline onChangeText={(note) => setDraft((current) => ({ ...current, note }))} placeholder={noteBox.placeholder} value={draft.note} />
+            </>
+          ) : null}
             </>
           );
-          const hasCall = Boolean(noteMode) || timed || steelNames.length > 0;
-          if (!tapEach && !hasCall) return <Card style={styles.card}><Text style={styles.muted}>Shoot the rep, then tap Next rep (or Finish after the last one).</Text></Card>;
+          const hasCall = Boolean(noteBox) || timed || steelNames.length > 0;
+          // a rep that needs nothing entered: Next and Finish both count it
+          if (!hasInput) return <Card style={styles.card}><Text style={styles.muted}>Shoot the rep, then tap Next rep (or Finish after the last one).</Text>{hasCall ? callPart : null}</Card>;
           return tapEach && tapTargets.length > 1 && hasCall
             ? <><Card style={styles.card}>{tapPart}</Card><Card style={styles.card}>{callPart}</Card></>
             : <Card style={styles.card}>{tapPart}{hasCall ? callPart : null}</Card>;
@@ -714,7 +720,17 @@ export function SkillFaultTrend({ drill, sessions, allSessions }: { drill: Drill
   const reps = recent.filter((session) => !isNotesSession(session)).flatMap((session) => session.reps!);
   const timedName = config.variants?.find((item) => item.timed)?.name ?? (config.timed ? 'Run' : undefined);
   const latest = config.note ? recent[recent.length - 1] : [...recent].reverse().find(isNotesSession);
-  const latestNotes = (latest?.reps ?? []).flatMap((rep) => (rep.note ? [rep.note] : []));
+  // a drill with a note beside each rep's time (Mock Stage Training): the last session with notes, the earlier ones folded below it, to
+  // see which mistakes come back (p. 122: "you spot the patterns in your shooting that are holding you back")
+  const noted = config.repNote ? recent.filter((session) => sessionNotes(session).length).reverse() : [];
+  const latestNotes = noted.length ? sessionNotes(noted[0]!) : (latest?.reps ?? []).flatMap((rep) => (rep.note ? [rep.note] : []));
+  const noteLines = (notes: string[]) => notes.map((note, index) => <Text key={index} style={styles.line}>• {note}</Text>);
+  const notesBlock = latestNotes.length ? (
+    <View style={styles.coaching}>
+      <Text style={styles.heading}>Latest notes</Text>
+      {noteLines(latestNotes)}
+    </View>
+  ) : null;
   const fastest = recent.map((session) => session.reps!.map((rep) => rep.seconds).filter((value): value is number => Boolean(value))).filter((list) => list.length).map((list) => Math.min(...list));
   const times = recent.map((session) => average(session.reps!.filter((rep) => rep.seconds).map((rep) => rep.seconds!))).filter((value): value is number => value !== undefined);
   // each session's tapped hits (no-shoot hits left out; not a Measurement Drill Return session's, saved when they were still tapped),
@@ -756,18 +772,24 @@ export function SkillFaultTrend({ drill, sessions, allSessions }: { drill: Drill
         </View>
       ) : null}
       {/* a drill logged as notes: the latest session's notes, to compare what each grip did (Sight Tracking, 2026-12-12) */}
-      {latestNotes.length ? (
-        <View style={styles.coaching}>
-          <Text style={styles.heading}>Latest notes</Text>
-          {latestNotes.map((note, index) => <Text key={index} style={styles.line}>• {note}</Text>)}
-        </View>
-      ) : null}
+      {config.repNote ? null : notesBlock}
       {rises.length ? <Text style={styles.line}>Muzzle rise, by session: {rises.map((value) => `${inches(value)} in`).join(' → ')}</Text> : null}
       {timedName && times.length && !config.rhythm && !config.compareParts ? (
         <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text>
       ) : null}
       {/* the Rhythm Drill speeds up rep by rep: its fastest target split per session */}
       {config.rhythm && fastest.length ? <Text style={styles.muted}>Fastest target split, by session: {fastest.map((value) => value.toFixed(2)).join(' → ')} s</Text> : null}
+      {config.repNote ? notesBlock : null}
+      {noted.length > 1 ? (
+        <SubSection title="Earlier notes" note={`${noted.length - 1} ${noted.length === 2 ? 'session' : 'sessions'}`}>
+          {noted.slice(1).map((session) => (
+            <View key={session.id}>
+              <Text style={styles.heading}>{formatShortDate(session.completedAt)}</Text>
+              {noteLines(sessionNotes(session))}
+            </View>
+          ))}
+        </SubSection>
+      ) : null}
     </Card>
   );
 }

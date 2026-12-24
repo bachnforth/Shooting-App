@@ -15,6 +15,13 @@ prints each line of text found in only one of them. All 141 entries take about a
 match: `compare.js old new "J3|El Presidente"`. It reads text only: look at pictures and charts yourself. Pass/fail standards get
 saved strings, Skills get reps with tapped hits; a new kind of saved field has to be added to `runsOf` or `session`.
 
+## Did a change to the shared session touch only the Skills it should? (`sessions.js`)
+
+    node tools/phone-checks/sessions.js <scratchpad>/old <scratchpad>/new
+
+It opens every Skill's session in both builds, part by part: the New session page, rep 1 with times on, and rep 2 after Next rep. It
+prints the pages whose text differs. All 32 Skills take under a minute; a third argument limits it to names that match.
+
 ## Checking one page by taps (`kit.js`)
 
     const { chromium, appData, serve, openApp, openEntry, typeNumber, wait, pageText, savedRuns } = require('./kit.js');

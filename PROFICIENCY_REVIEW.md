@@ -134,7 +134,7 @@ They are ordered by how much they would add. Each one names the build it copies.
 - **Copies:** the transition readings (part 1, item 2).
 - **Ours:** reading "erratic" as scattered.
 
-### 9. Mock Stage Training: a note per run
+### 9. Mock Stage Training: a note per run — BUILT 2026-12-24 (v582), in review with Mock Stage Training
 - **Book:** pp. 121-122: ask "What mistakes am I making repeatedly? What specific exercises should I do to mitigate these mistakes?"
   and "spot the big picture trends".
 - **Proposal:** an optional note per run, with Your progress showing the latest notes. This is not mistake buttons, which were

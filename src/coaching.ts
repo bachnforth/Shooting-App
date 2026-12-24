@@ -1,6 +1,6 @@
 // Range-day coaching (user, 2026-11-30): at the end of a range plan, look at the results saved during it for trends and turn them
 // into feedback and dry-fire homework. Rule-based and offline, like the Skills coaching; findings are clues, not proof.
-import { sessionDistance, sessionMetric, withinPar } from './analytics';
+import { sessionDistance, sessionMetric, skillReading, withinPar } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { coachesGrip, gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
 import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
@@ -116,7 +116,8 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     // levels, each with its own par times, level by level (Norstar's tiers, Manzano's levels, Modern Samurai's belts)
     const setupOf = (session: TrainingSession) => (drill.distanceChoices ? sessionDistance(session) : tierOf(session)?.label);
     [...new Set(own.filter((session) => session.drillId === id).map(setupOf))].forEach((setup) => {
-      const same = (session: TrainingSession) => session.drillId === id && setupOf(session) === setup;
+      // a Skills session is compared by its share of A hits, so only one with tapped hits
+      const same = (session: TrainingSession) => session.drillId === id && setupOf(session) === setup && ['hits', undefined].includes(skillReading(session, drill));
       const name = setup ? `${drill.name} (${setup})` : drill.name;
       const today = own.filter(same);
       const values = today.map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);

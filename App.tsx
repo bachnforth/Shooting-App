@@ -18,13 +18,13 @@ import {
 } from 'react-native';
 
 import { DocumentViewerHost, showDocument } from './src/components/DocumentViewer';
-import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionDistance, sessionMetric } from './src/analytics';
+import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionDistance, sessionMetric, skillReading } from './src/analytics';
 import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { ShotTimesTrend, StartTimesDrop } from './src/components/ShotTimes';
 import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal } from './src/components/SkillSession';
-import { isHitsOnlyDrill, isNoteDrill, isNotesSession, readsOwnHits, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { isNoteDrill, isNotesSession, readsOwnHits, sessionNotes, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { startText, startTimes } from './src/data/shotTimes';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
@@ -339,10 +339,11 @@ export default function App() {
 }
 
 // a result against the average of the last 5 earlier runs of the same entry: 'up' is better (a lower time, a higher score); none on
-// pass/fail or notes drills or a first run (app review I1)
+// pass/fail or notes drills, a session that only counted its reps, or a first run (app review I1); a Skills session only against ones that
+// count the same thing
 function trendArrow(sessions: TrainingSession[], session: TrainingSession, drill: Drill): 'up' | 'down' | undefined {
-  if (drill.scoring === 'Pass/Fail' || isNoteDrill(drill.id) || isNotesSession(session)) return undefined;
-  const earlier = sessions.filter((other) => other.drillId === session.drillId && !isNotesSession(other) && other.completedAt < session.completedAt).slice(0, 5);
+  if (drill.scoring === 'Pass/Fail' || isNoteDrill(drill.id) || isNotesSession(session) || skillReading(session, drill) === 'reps') return undefined;
+  const earlier = sessions.filter((other) => other.drillId === session.drillId && !isNotesSession(other) && skillReading(other, drill) === skillReading(session, drill) && other.completedAt < session.completedAt).slice(0, 5);
   if (!earlier.length) return undefined;
   const avg = earlier.reduce((sum, other) => sum + sessionMetric(other, drill), 0) / earlier.length;
   const now = sessionMetric(session, drill);
@@ -805,14 +806,21 @@ function ClassifierLibrary({
   );
 }
 
-// a result's count line in History: clean reps of a Skills session, strings or stages passed of a par-time standard (its hits / shots
-// count those), or hits
-const countLine = (session: TrainingSession) => {
+// a result's count line in History: a Skills session's A hits (clean reps on one saved with a call), strings or stages passed of a
+// par-time standard (its hits / shots count those), or hits; none where only the reps were counted, as the line above already says so
+const countLine = (session: TrainingSession, drill: Drill) => {
   const unit = parTimeUnit(session.drillId);
-  // a Skills drill logged as notes (Sight Tracking, 2026-12-12): how many reps carry one
-  if (session.reps && isNoteDrill(session.drillId)) return `notes on ${session.reps.filter((rep) => rep.note).length} of ${session.shots} reps`;
-  if (session.reps && isHitsOnlyDrill(session.drillId)) return `${session.hits}/${session.shots} A hits`;
-  return session.reps ? `${session.hits}/${session.shots} clean reps` : unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
+  // a Skills drill logged as notes (Sight Tracking, 2026-12-12), or with a note beside its time (Mock Stage Training): how many reps carry one
+  const noted = session.reps?.filter((rep) => rep.note).length ?? 0;
+  if (session.reps && (isNoteDrill(session.drillId) || noted)) return `notes on ${noted} of ${session.reps.length} reps`;
+  if (skillReading(session, drill) === 'reps') return undefined;
+  if (session.reps) return `${session.hits}/${session.shots} ${skillReading(session, drill) === 'clean' ? 'clean reps' : 'A hits'}`;
+  return unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
+};
+// a result's notes in History; each rep's on a drill with a note beside its time
+const notesText = (session: TrainingSession) => {
+  const notes = skillSessionConfigs[session.drillId]?.repNote ? sessionNotes(session) : [];
+  return notes.length > 1 ? notes.map((note) => `• ${note}`).join('\n') : notes[0] ?? session.notes;
 };
 
 function History({
@@ -920,13 +928,13 @@ function History({
                   {isOpen ? (
                     <View style={styles.historyDetails}>
                       <View style={styles.resultDetails}>
-                        {isNotesSession(session) ? null : <Meta icon="radio-button-on-outline" text={countLine(session)} />}
+                        {isNotesSession(session) || !countLine(session, drill) ? null : <Meta icon="radio-button-on-outline" text={countLine(session, drill)!} />}
                         {session.zoneHits ? <Text style={styles.zoneSummary}>A {session.zoneHits.a} · C {session.zoneHits.c} · D {session.zoneHits.d} · M {session.zoneHits.m}</Text> : null}
                         {patternIn(session).length ? <Text style={styles.zoneSummary}>Pattern: {patternIn(session).map((direction) => hitLabels[direction]).join(', ')}</Text> : null}
                         {session.firearm ? <Meta icon="construct-outline" text={session.firearm} /> : null}
                         {session.penalties ? <Meta icon="warning-outline" text={penaltyText(session)} /> : null}
                       </View>
-                      {session.notes ? <Text style={styles.historyNotes}>{session.notes}</Text> : null}
+                      {notesText(session) ? <Text style={styles.historyNotes}>{notesText(session)}</Text> : null}
                       {session.photoUri ? <Image source={{ uri: session.photoUri }} style={styles.targetThumb} /> : null}
                       <View style={styles.resultActions}>
                         {/* app review I5: Edit opens the entry's own score screen filled in with this result; Save replaces it */}
@@ -1782,7 +1790,7 @@ function ResultRow({ drill, session }: { drill: Drill; session: TrainingSession 
   return (
     <Card style={styles.resultRow}>
       <View style={styles.resultIcon}><Ionicons color={colors.success} name="checkmark" size={18} /></View>
-      <View style={styles.flexOne}><Text style={styles.cardTitle}>{drill.name}</Text><Text style={styles.resultDate}>{formatShortDate(session.completedAt)} · {countLine(session)}</Text></View>
+      <View style={styles.flexOne}><Text style={styles.cardTitle}>{drill.name}</Text><Text style={styles.resultDate}>{[formatShortDate(session.completedAt), countLine(session, drill)].filter(Boolean).join(' · ')}</Text></View>
       <Text style={styles.resultMetric}>{formatMetric(session, drill)}</Text>
     </Card>
   );
