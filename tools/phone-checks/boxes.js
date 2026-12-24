@@ -5,9 +5,10 @@ const { chromium, appData, serve, wait, openApp, openEntry, pick } = require('./
 
 const PORT = 8798;
 const WORKERS = 4;
-const { entries } = appData();
+const { entries, skillSessionConfigs, tapTargetsFor } = appData();
 const named = (name) => entries.find((entry) => entry.name === name || entry.stageNumber === name);
 const taps = Array.from({ length: 6 }, (_, index) => ({ x: 21.5 + index * 0.6, y: 34 })); // cm on the target: the A zone's middle is about 22.5, 34
+const goStop = tapTargetsFor(skillSessionConfigs['skill-go-stop']).map(({ name, rounds, noShoot }) => ({ target: name, taps: Array.from({ length: rounds }, (_, index) => ({ x: 21.5 + index * 0.3, y: noShoot ? 5 : 34 })) }));
 const strings = (count) => Array.from({ length: count }, (_, index) => ({ stage: index + 1, timeSeconds: 2, a: 0, c: 0, d: 0, m: 0, points: 1, hitFactor: 0 }));
 
 // one entry for each kind of score page: the button that opens it, and what a saved result of it holds
@@ -17,7 +18,8 @@ const KINDS = [
   ['Triple Ten Drill', 'Score a run', { timeSeconds: 9.1, hits: 10, shots: 10 }],
   ['J3 Tactical Pistol Standards', 'Score string 1', { timeSeconds: 12, hits: 6, shots: 6, points: 6, stageResults: strings(6) }],
   ['Practical Accuracy', 'Start a session', { distance: '7 yd', tapHits: taps, hits: 6, shots: 6, reps: [{ faults: [], seconds: 3.2, hits: [{ taps }] }] }],
-  ['Go / Stop', 'Start a session', { hits: 1, shots: 1, reps: [{ faults: [], seconds: 4.2 }] }],
+  ['Go / Stop', 'Start a session', { powerFactor: 'Minor', timeSeconds: 18.4, points: 70, tapHits: goStop.flatMap((target) => target.taps), hits: 14, shots: 14, reps: [{ faults: [], seconds: 18.4, points: 70, hits: goStop }] }],
+  ['Movement', 'Start a session', { hits: 1, shots: 1, reps: [{ faults: [], seconds: 4.2 }] }], // a time and no hits
 ];
 
 (async () => {
@@ -61,7 +63,10 @@ const KINDS = [
     await wait(page, 2700);
     await openEntry(page, entry);
     await tap(page, button);
-    if (button === 'Start a session') { await pick(page, 'Times', 'On'); await tap(page, 'Start rep 1'); }
+    if (button === 'Start a session') { // a Skill scored by hit factor asks the time without being told to
+      if (await page.getByText('Times', { exact: true }).count()) await pick(page, 'Times', 'On');
+      await tap(page, 'Start rep 1');
+    }
     await check(page, `${button}: ${name}`);
     if (page.errors.length) { bad++; console.log(`BAD  ${name}: errors on the page`, page.errors); }
     await page.context().close();

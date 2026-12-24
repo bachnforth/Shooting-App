@@ -153,11 +153,15 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   for the best hits (`comstockTapLine`): one picture holds every target's hits, so it cannot tell which target an extra one was on.
   Virginia Count, and sources that print it, take no make-up shots and their Scoring card says so ("No make-up shots"); where a source
   says nothing, say nothing.
-- Movement Skills' hits (proficiency proposal 7, Mounted Movement 2026-12-24, in review): `readMovementHits` in
-  `src/data/movementHits.ts` is the one reading, turned on by `moves` (the side the course moves toward) in the session config. It names
-  hits trending the way you moved (p. 288, also pp. 198 and 304) and poor hits by target (p. 193), each only when the hits show it; the
-  drill's own words answer (`hitReadings: travel, poor`), all A hits say `allA`, and the Evolution pages are the row "As you improve"
-  (`evolution`). The number on a "Poor hits" row is every hit that was no A, so it adds up with the A hits above it.
+- Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot and Shooting on the Move approved 2026-12-24):
+  `readMovementHits` in `src/data/movementHits.ts` is the one reading, turned on by `hitReadings: { poor }` in the session config. It names
+  poor hits by target (p. 193) and, only where the drill's pages say it (`moves`, the side the course moves toward), hits trending the way
+  you moved (p. 288, also pp. 198 and 304), each only when the hits show it; the drill's own words answer (`hitReadings: travel, poor`),
+  all A hits say `allA`, and the Evolution pages are the row "As you improve" (`evolution`). Hits pushed the same way wherever the shooter
+  stands are the shooter's own trend, never called poor or scattered: read from the `conventional` target where a Skill has one, else (Go /
+  Stop) from a push that shows at the first position and at the others. The number on a "Poor hits" row is every hit that was no A, so it
+  adds up with the A hits above it. Before changing the reading, simulate shooters with and without the fault, and compare every other
+  Skill's reading old against new.
 - Several fixed setups of one book drill are tiles (user, 2026-12-16, Special Challenges): entries share `group` and show as ONE
   tile in their section's list where the first of them would be (the Drills categories' `SectionTile`: icon, name, the book's purpose
   in a few words from `entryGroups`, the entry count); the tile opens the group's entries as list rows, titled with the group, Back

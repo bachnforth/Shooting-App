@@ -1,11 +1,12 @@
-// Reading a movement Skill's hits (proficiency proposal 7; Mounted Movement first, then Hitting the Spot and Shooting on the Move).
+// Reading a movement Skill's hits (proficiency proposal 7; Mounted Movement first, then Hitting the Spot, Shooting on the Move and Go / Stop).
 // The pages name two mistakes that hits show, and each is listed only when the hits show it (user, 2026-12-23, on a mistake listed beside
 // all A hits: "it doesn't seem likely that the shooter was using an inappropriate confirmation level"):
 // - shots trending the way you moved (p. 288; pp. 198 and 304 say it again): "you should be suspicious that you are not shooting target
 //   focused. When you move, you will tend to drag shots off the target if you stare at the front sight or the dot";
 // - poor hits on the targets shot off balance (p. 193): "switch away from predictive shooting to reactive shooting"; Hitting the Spot
 //   (p. 196) names the lean behind being off balance, and nothing about the way you move, so its hits are read for this one alone; Shooting
-//   on the Move (p. 198), poor hits while moving: "Shoot reacting to your sights for each shot".
+//   on the Move (p. 198), poor hits while moving: "Shoot reacting to your sights for each shot"; Go / Stop (p. 206), "widely scattered hits on
+//   the target you are engaging": "waiting to get an appropriate sight picture".
 // The tests are ours; the words are the drill's own (hitReadings in skillSessions.ts). Simulated with this code (QC_TRACKER.md, 2026-12-24).
 import { AimGroup, readFromAim } from './hitGroups';
 import { hitLabels } from './hitPatterns';
@@ -62,6 +63,24 @@ function readOwnTrend(targets: TargetHits[]): Tap[] {
   const trends = targets.filter((target) => target.conventional).flatMap((target) => trendsOf(onTarget(target)));
   const alike = (group: AimGroup) => trends.some((trend) => trend.direction.split('-').some((side) => group.direction.split('-').includes(side)));
   return [...trends, ...trendsOf(targets.filter((target) => !target.conventional).flatMap(onTarget)).filter(alike)].flatMap((group) => group.hits);
+}
+
+// A Skill whose pages single out no position and no way (Go / Stop) has no such target. Its first position is reached running back left, the
+// others running right, so a trend that takes in a share of the hits at the first and of the hits at the others is the shooter's own: the runs
+// did not make it, and hits pushed one way are not "widely scattered" (p. 206). It explains every hit out that way: a push is wider on a far
+// target. Each hit is seen as if aimed at the body: a covered target is aimed at its head.
+function readPush(targets: TargetHits[]): Tap[] {
+  const seen = targets.flatMap((target, place) => onTarget(target).map((tap) => {
+    const aim = target.noShoot ? headAim : bodyAim;
+    return { tap, first: !place, x: bodyAim.x + tap.x - aim.x, y: bodyAim.y + tap.y - aim.y };
+  }));
+  const shared = (group: AimGroup) => [seen.filter((hit) => hit.first), seen.filter((hit) => !hit.first)]
+    .every((hits) => hits.filter((hit) => group.hits.includes(hit)).length >= Math.max(1, POOR_SHARE * hits.length));
+  const outToward = (to: Tap) => (hit: Tap) => {
+    const [x, y, toX, toY] = [hit.x - bodyAim.x, hit.y - bodyAim.y, to.x - bodyAim.x, to.y - bodyAim.y] as const;
+    return x * toX + y * toY > Math.abs(x * toY - y * toX); // within 45 degrees of it
+  };
+  return trendsOf(seen).filter(shared).flatMap((group) => seen.filter(outToward(group.center))).map((hit) => hit.tap);
 }
 
 // one target's rounds, how many were poor (outside the A zone; on a target covered by a no-shoot, off its head; a popper not down), and
@@ -126,7 +145,8 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   const reads = sessions.map((targets) => readTravel(targets, way));
   const shown = reads.filter((read) => read.hits.length);
   const moved = new Set(shown.length < 2 && sessions.length > 2 ? [] : shown.flatMap((read) => read.hits));
-  const explained = new Set([...moved, ...sessions.flatMap(readOwnTrend)]);
+  const alike = !way && !sessions.flat().some((target) => target.conventional); // every position is shot the same way (Go / Stop)
+  const explained = new Set([...moved, ...sessions.flatMap(alike ? readPush : readOwnTrend)]);
   const taps = sessions.flat().flatMap((target) => target.taps.map((tap) => zoneOnTarget(tap, target)));
   const spots = new Map<string, Spot>();
   sessions.flat().forEach((target) => {
@@ -144,7 +164,10 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   const often = (some: Spot[]) => added(some, 'poor') > POOR_MIN && added(some, 'poor') / added(some, 'hits') >= POOR_SHARE;
   const paper = all.filter((spot) => spot.kind !== 'steel' && !spot.conventional);
   const conventional = all.filter((spot) => spot.conventional && often([spot]) && (spot.kind !== 'covered' || spot.poor / spot.hits >= COVERED_SHARE));
-  const named = poorSpots(all);
+  const spotted = poorSpots(all);
+  // poor hits on the open targets too, none of them more than the rest: they are everywhere, not on the covered one alone (p. 206's picture)
+  const everywhere = alike && spotted.every((spot) => spot.kind === 'covered') && often(paper.filter((spot) => spot.kind === 'open'));
+  const named = everywhere ? [] : spotted;
   const counted = named.length ? named : often(paper) ? paper : [];
   const steelOnly = named.length > 0 && named.every((spot) => spot.kind === 'steel');
   // no target stands out, or all of the free fire zone's do: the hard position's targets as one, where there is a conventional one beside it

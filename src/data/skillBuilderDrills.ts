@@ -244,13 +244,21 @@ Scoring: FORMAT
   {
     // Rebuilt as a session from pp. 205-207 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-go-stop', name: 'Go / Stop', category: 'Movement', skillArea: 'Movement',
-    description: 'Ingrain the ability to stay low and ready to move.', // "Developed by Hwansik Kim" removed (user, 2026-12-15)
+    // the purposes of pp. 205 and 307 in one line; "Developed by Hwansik Kim" removed (user, 2026-12-15)
+    description: 'Ingrain the ability to stay low and ready to move, and eliminate to the greatest extent possible "false" or extra steps.',
+    // A fixed setup scored by hit factor since 2026-12-24, copied from Shooting on the Move above: the book's four positions, sample
+    // targets and order (pp. 205 and 307), our distances, round counts and start; the book's Drill Progress Tracker (p. 207) records Drill
+    // Time and Hit Factor.
     courseOfFire: `String 1:
-1. Start at position 1. On the signal, engage its targets.
-2. Move to position 2 and engage its target, then move back to position 1 and engage its target again.
-3. Continue in the order 1-2-1-3-1-4-1, finishing back at position 1.`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+1. Start standing at position 1 with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at position 1's target.
+3. Move to position 2 and fire 2 rounds at its target, then move back to position 1 and fire 2 rounds at its target.
+4. Continue the same way with positions 3 and 4, finishing after returning to position 1. The full order is 1,\u00A02,\u00A01,\u00A03,\u00A01,\u00A04,\u00A01.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 14, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
     // New from pp. 303-305 (Level 4, 2026-12-14; first seen at Level 4, user picked it to draft: "Soft Stops"). Draft, in review.

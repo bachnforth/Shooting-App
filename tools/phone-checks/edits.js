@@ -30,6 +30,7 @@ const onCourse = (id, variant, more) => {
 };
 const [behindSteel, behindPaper] = [onCourse('skill-mounted-movement', 'Steel popper', { steel: ['Missed'] }), onCourse('skill-mounted-movement', 'Paper in its place')];
 const shotTwice = onCourse('skill-hitting-the-spot', 'Steel popper', { steel: ['Down'] }); // four rounds on position 1's target
+const fourTimes = onCourse('skill-go-stop'); // eight rounds on position 1's target, a round on position 2's no-shoot
 const pastCover = onCourse('skill-shooting-on-move'); // a miss on position 1's hard cover, a round on position 2's no-shoot
 // a make-up shot on every target: the misses above are made up, the hit on the no-shoot stays
 const madeUp = onCourse('skill-shooting-on-move', undefined, { hits: hitsOn('skill-shooting-on-move', undefined, 1), shotTimes: [1.4, 1.62, 1.85, 2.5, 2.74, 2.96, 3.5, 3.73, 3.94, 4.5, 4.71, 4.93, 6.6, 6.84, 7.1] });
@@ -48,6 +49,7 @@ const KINDS = [
   ['scored by hit factor, with a no-shoot and steel', 'skill-mounted-movement', tapped([behindSteel, behindSteel], { powerFactor: 'Minor', points: behindSteel.points * 2, timeSeconds: 14.2 })],
   ['scored by hit factor, with a no-shoot and a paper popper', 'skill-mounted-movement', tapped([behindPaper], { powerFactor: 'Minor', points: behindPaper.points, timeSeconds: 7.1 })],
   ['scored by hit factor, with one target shot twice', 'skill-hitting-the-spot', tapped([shotTwice, shotTwice], { powerFactor: 'Minor', points: shotTwice.points * 2, timeSeconds: 14.2 })],
+  ['scored by hit factor, with one target shot four times and a no-shoot', 'skill-go-stop', tapped([fourTimes, fourTimes], { powerFactor: 'Minor', points: fourTimes.points * 2, timeSeconds: 14.2 })],
   ['scored by hit factor, with hard cover and a no-shoot', 'skill-shooting-on-move', tapped([pastCover, pastCover], { powerFactor: 'Minor', points: pastCover.points * 2, timeSeconds: 14.2 })],
   ['scored by hit factor, with make-up shots and splits', 'skill-shooting-on-move', tapped([madeUp, pastCover], { powerFactor: 'Minor', points: madeUp.points + pastCover.points, timeSeconds: 14.2 })],
   ['from before it was scored by hit factor, with a mistake no longer listed', 'skill-hitting-the-spot', { hits: 1, shots: 2, timeSeconds: 8.8, reps: [{ faults: ['over-confirmed'], clean: false, seconds: 8.9 }, { faults: [], clean: true, seconds: 8.7 }] }],

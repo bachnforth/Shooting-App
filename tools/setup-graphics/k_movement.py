@@ -6,9 +6,10 @@
 # that you must stop to shoot them), position 2 two close ones (shot without fully stopping).
 # Usage: python3 tools/setup-graphics/k_movement.py unmounted|mounted|on-move|go-stop|movement|soft-stops [out.png]
 # Feet: x across the range with the centerline at 0, y downrange from the shooting positions.
-# The three fixed setups below turn the book's words into yards (at least five steps: 8 yd; 1 to 4 steps: 3 yd; about 10 yards: 10 yd).
-# The rest are drawn as examples after the book's pictures: the book's cones drawn as the short firing line of the other Skills, named in
-# gray; the number over a target is the position it is shot from (none over the targets of Shooting on the Move's free fire zone).
+# The four fixed setups below turn the book's words into yards (at least five steps: 8 yd; 1 to 4 steps: 3 yd; about 10 yards: 10 yd;
+# Go / Stop's page gives no distance). Movement and Soft Stops are still drawn as examples after the book's pictures. In all of them the
+# book's cones are drawn as the short firing line of the other Skills, named in gray; the number over a target is the position it is shot
+# from (none over the targets of Shooting on the Move's free fire zone).
 # Interpretations (see QC_TRACKER.md): target count, kinds and placement are ours; a step is drawn as about 2.5 ft; the arrows run
 # between the position marks.
 # Unmounted Movement is a fixed setup since 2026-12-16 (user: "we need to provide a specific setup for the user"; "make sure we're
@@ -26,6 +27,10 @@
 # 295): position 1's with hard cover on both sides (as Mock Stage Training's T4), three open ones for the free fire zone (near, far, near),
 # position 2's with a no-shoot over its lower part. Our numbers: positions 10 yd apart centre to centre (the book: about 10 yards), each
 # straight behind its own target; the near targets 7 yd and the far ones 10 yd downrange; the five targets evenly spaced, 2 yd edge to edge.
+# Go / Stop is a fixed setup since 2026-12-24, after Shooting on the Move: the book's four positions in a line, one sample target each in
+# its order (pp. 205 and 307): near, far with a no-shoot over its lower part, near, far. Our numbers: positions 4 yd apart centre to
+# centre, so the order 1 2 1 3 1 4 1 runs 4, 8 and 12 yd, there and back; each target straight in front of its position (the dashed lines),
+# the near ones at 7 yd and the far ones at 10 yd.
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 mode = sys.argv[1]
@@ -33,17 +38,14 @@ name = {'unmounted': 'unmounted-movement', 'mounted': 'mounted-movement', 'on-mo
 out = sys.argv[2] if len(sys.argv) > 2 else f'assets/ui/skill-{name}-setup.png'
 HW = 1.6                                       # half width of each position mark
 S = 21
-if mode in ('unmounted', 'mounted', 'on-move'):
+if mode in ('unmounted', 'mounted', 'on-move', 'go-stop'):
     pass                                       # fixed setups, drawn below
 elif mode == 'soft-stops':
     POS, ARROW = (-12.0, 0.0, 12.0), None
     TGT = ((11.0, 18, '3', 't'), (-12.5, 17, '1', 't'), (15.0, 15, '3', 't'), (-3.2, 11, '2', 't'), (3.2, 11, '2', 't'))
-elif mode == 'movement':
+else:                                          # movement
     POS, ARROW = (-8.0, 4.0), None
     TGT = ((9.0, 18, '2', 't'), (-2.0, 17, '1', 't'), (-10.5, 14, '1', 't'), (2.5, 13, '2', 't'), (12.0, 12, '2', 't'))
-else:
-    POS, ARROW = (-10.5, -3.5, 3.5, 10.5), None
-    TGT = ((-3.5, 17, '2', 't'), (11.0, 16, '4', 't'), (-11.0, 13, '1', 't'), (4.0, 12, '3', 't'))
 
 if mode == 'unmounted':
     # the fixed setup: feet, x across with the centerline between the positions, y downrange from the positions
@@ -177,6 +179,41 @@ if mode == 'on-move':
     o.arrow((P1 + 0.15, yp), (P2 - 0.15, yp), w=3, sz=10)
     o.label((0.2, yp + 2.4), '10 yd', 'mm', size=15)
     o.label((0, -2.3), 'Free fire zone', 'mm', size=15, col=gray)
+    stack([o.img], out)
+    sys.exit()
+
+if mode == 'go-stop':
+    YD, HALF = 3, 0.75                         # yards in feet; half the 18-inch target face
+    GUIDE = (150, 160, 154, 200)
+    NEAR, FAR, STEP = 7 * YD, 10 * YD, 4 * YD
+    POS = tuple((i - 1.5) * STEP for i in range(4))
+    # left to right: each position's target straight in front of it; position 2's behind a no-shoot
+    TGT = tuple((x, NEAR if i % 2 == 0 else FAR, 'ns' if i == 1 else None, str(i + 1)) for i, x in enumerate(POS))
+    o = Scene(304, 13, 335, 288, YO=-5, dep=0.38, zs=1.0, tw=1.9)
+    o.U = lambda x, y, z=0: (o.OX + (x - 0.05 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
+    o.grid(-24, 24, -4, 32)
+    AL, AR = POS[0] - 3.6, POS[-1] + 3.6       # 7 yd on the open floor at the left, 10 yd at the right
+    o.dashed((POS[0] - HW - 0.3, 0), (AL - 0.3, 0), col=GUIDE)
+    o.dashed((POS[0] - HALF - 0.3, NEAR), (AL - 0.3, NEAR), col=GUIDE)
+    o.dashed((POS[-1] + HW + 0.3, 0), (AR + 0.3, 0), col=GUIDE)
+    o.dashed((POS[-1] + HALF + 0.3, FAR), (AR + 0.3, FAR), col=GUIDE)
+    for x, y, cover, n in TGT: o.dashed((x, 0.6), (x, y - 0.6), col=GUIDE)       # from the middle of each mark to its target
+    for x, y, cover, n in sorted(TGT, key=lambda t: -t[1]):        # far ones first
+        o.target(x, y, '')
+        if cover == 'ns': o.ns_face(x, y, drop=5.2 * (23 - 5) / 207)   # one head height, as k_distance_changeup.py
+        o.label((x, y + 0.2, 5.6), n, 'mb', size=17, col=light)
+    o.arrow((AL, 0.4), (AL, NEAR - 0.4), w=3, sz=10)
+    o.label((AL - 0.45, NEAR / 2), '7 yd', 'rm', size=15)
+    o.arrow((AR, 0.4), (AR, FAR - 0.4), w=3, sz=10)
+    o.label((AR + 0.45, FAR / 2), '10 yd', 'lm', size=15)
+    # the positions, 4 yd apart from the middle of each mark
+    yp = 3.4
+    for i, x in enumerate(POS):
+        o.area([(x - HW, -0.3), (x + HW, -0.3), (x + HW, 0.3), (x - HW, 0.3)])
+        o.label((x, -2.3), f'Position {i + 1}', 'mm', size=15, col=gray)
+    for a, b in zip(POS, POS[1:]):
+        o.arrow((a + 0.15, yp), (b - 0.15, yp), w=3, sz=10)
+        o.label(((a + b) / 2 + 0.2, yp + 2.9), '4 yd', 'mm', size=15)
     stack([o.img], out)
     sys.exit()
 

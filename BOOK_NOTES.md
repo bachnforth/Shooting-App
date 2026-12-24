@@ -170,7 +170,8 @@ consistent. Each drill repeats with a harder goal, as at Level 3. Notes below ar
   apart, blend positions, switch to reactive shooting while off balance; Shooting on the Move (pp. 295-296) adds changing how fast you
   move from rep to rep and comparing hit factors over a number of runs to see how fast still gives acceptable hits. **Soft Stops** (pp. 303-305) is new at Level 4: three
   positions, the middle one shot without fully stopping; the feet stop for a moment while the body (the shoulders, on video) keeps
-  moving; shoot target-focused and reactive there. Track the A Zone (pp. 299-301) and Go / Stop (pp. 307-309) read much as at Level 3.
+  moving; shoot target-focused and reactive there. Track the A Zone (pp. 299-301) and Go / Stop (pp. 307-309) read much as at Level 3; Go / Stop adds
+  "false" steps, ones that only turn your body around instead of taking you where you are going, to be cut out (pp. 307-308).
 - **Full Stage Training** (p. 312; Level 4's name for Mock Stage Training; pp. 310-311, its start, not on file): change the order every
   run until you can pick an order, see it and shoot it without hesitating; alternate start positions and styles (one-handed, kneeling,
   prone); alternate an aggressive run, your match pace and a safe run. The point is to spot the big-picture patterns.

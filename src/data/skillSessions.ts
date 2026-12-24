@@ -122,7 +122,7 @@ export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[
 // Measurement Drill's High / Low trend, which only showed the muzzle rise the drill makes on purpose)
 export const readsOwnHits = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly || skillSessionConfigs[drillId]?.shotOrder);
 // a Skill that reads its hits together, for dragged shots and scatter (Special Challenges) or for poor hits and the way you moved (Mounted
-// Movement, Hitting the Spot, Shooting on the Move): Hit patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
+// Movement, Hitting the Spot, Shooting on the Move, Go / Stop): Hit patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
 export const readsTogether = (config?: SkillSessionConfig) => Boolean(config?.hitReadings && !config.hitsOnly);
 // a session's hits, target by target, with what a dragged shot is read from: the sides it can be dragged to (either one on the transition
 // Skills, where the targets stand as the shooter set them up) and the order the targets were shot in; on a movement Skill, the no-shoot
@@ -312,6 +312,10 @@ const onMovePaper: SkillTapTarget[] = [
   ...['left', 'middle', 'right'].map((side) => ({ name: `Free fire zone, ${side} target`, rounds: 2 })),
   { name: 'Position 2 target', rounds: 2, noShoot: true, conventional: true },
 ];
+// Go / Stop's, as drawn (k_movement.py go-stop): one target a position. The order 1 2 1 3 1 4 1 comes to position 1 four times, and its
+// eight hits cannot be told apart; position 2's target is behind a no-shoot
+const goStopPaper: SkillTapTarget[] = [1, 2, 3, 4].map((position) => ({ name: `Position ${position} target`, rounds: position === 1 ? 8 : 2, ...(position === 2 ? { noShoot: true } : {}) }));
+const SMOKER = 'Move aggressively. This drill is physically demanding: it is a "smoker." It is important that you leverage all your athletic ability to the greatest extent possible. This drill will not be an effective training tool without going at it aggressively to produce the errors you are attempting to fix.';
 const MOVE_SPEED = 'Modulate your movement speed as you do more repetitions. This will help you get a sense for how quickly you can move and still get acceptable hits. To get an accurate assessment of this, you can calculate hit factors over a number of runs using a number of different strategies.';
 const BLEND = 'Assess position 2 very carefully. If there is a viable way to "blend" together the targets where you can in any way maintain motion through the position, try to do it. The little tricks like this are the time savers at matches that make the difference in major championship matches.';
 
@@ -679,22 +683,44 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // pp. 205-207 (cues, correction and tips). "Rough stop" and "Not ready to move" as on Unmounted Movement.
+  // pp. 205-207, and the Level 4 pages 307-309. A fixed setup since 2026-12-24, copied from Hitting the Spot: its hits tapped target by
+  // target, the time asked, scored by hit factor (p. 207's tracker records Drill Time and Hit Factor). These pages say nothing of hits
+  // trending the way you move, so there is no `moves`. "Rough stop" and "Not ready to move" as on Unmounted Movement.
   'skill-go-stop': {
-    timed: 'Time (seconds, optional)',
-    unexplained: ['Move aggressively. This drill is a "smoker": it only works if you use all your athletic ability, hard enough to bring out the errors you are trying to fix.', 'Recovering between runs takes a long time; set up a second drill alongside this one to use the downtime. Video your runs or have a partner watch: your movement is almost impossible to judge yourself.'],
+    hitFactor: true, timed: 'Time (seconds)', targets: goStopPaper,
+    // p. 206's second correction, listed only when the hits show it (movementHits.ts)
+    hitReadings: { poor: ['under-confirmed'] },
+    // p. 205, the first cue (also a tip, which leaves the Tips row when this row shows)
+    allA: [SMOKER],
+    // the book's own words: p. 205's first cue, and the tips on pp. 206 and 309 (p. 207 leaves out "one")
+    unexplained: [
+      SMOKER,
+      'This drill is very physically demanding. If you are doing it properly, it will take substantial amounts of time to shoot the drill, physically recover and shoot the drill again. It is wise to set up a second drill alongside this one to avoid extended downtime and prolong the training session.',
+      'This drill is a good one to use video on. The assessment of your movement style is virtually impossible to do without seeing it from a third person point of view. If you do not have a training partner watching you, be sure to check what is going on by using video.',
+    ],
+    // the Evolution of pp. 206 and 308; p. 308 adds the lines on false steps
+    evolution: [
+      'Try this drill with targets of different difficulty and risk levels. Close ranged targets will place the emphasis for this drill on fast changes of direction. More difficult targets will punish you for not stopping correctly and getting to stability to shoot accurately. Work on the whole spectrum of possibilities.',
+      'Vary the direction of your movement. This drill can be run laterally, up range/downrange, or diagonally. As you improve, test out the less common movement directions to learn more. On the more difficult movement directions, make sure that you do not have "false" steps into, or out of position. These are steps that do not move you in the direction you are trying to go, but just reorient your body.',
+    ],
     faults: [
       {
+        // p. 206, the first correction
         id: 'rough-stop', label: 'Rough stop',
-        tryThis: ['Take short steps as you approach the next position to help you slow down. If you try to stop in a single step, you will likely not control your body well enough to stop properly.'],
+        tryThis: ['If you feel like you are stopping rough into a shooting position, you want to take short steps as you approach the next position to help you decelerate. If you attempt to stop in the space of a single step, you will likely be unable to control your body and get it stopped properly.'],
       },
       {
+        // p. 205, the second cue, and p. 206, the third
         id: 'not-ready', label: 'Not ready to move',
-        tryThis: ['No extra steps or movement when you leave a position: no small steps to change your stance, no coiling up like a spring, no drop step.', 'Stop and settle in each position already "pre-loaded", with your stance wide, ready to move to the next.'],
+        tryThis: [
+          'Do your best to get your stance set up nice and wide. You want to have the ability to efficiently move to the next shooting position when you get done shooting.',
+          'Make sure you do not have extraneous steps or movement when you exit a shooting position. This means taking small steps to change your stance, coiling your body up like a spring, or drop stepping should not occur when you are trying to move. You should stop and stabilize in position already "pre-loaded" and ready to move.',
+        ],
       },
       {
+        // p. 206, the second correction
         id: 'under-confirmed', label: 'Under-confirmed',
-        tryThis: ['Widely scattered hits on a target mean you shot before you had an acceptable sight picture.', 'Make sure you wait for the sight picture each target needs.'],
+        tryThis: ['If you have widely scattered hits on the target you are engaging, make sure that you are waiting to get an appropriate sight picture on the targets.'],
       },
     ],
   },
@@ -758,7 +784,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
         tryThis: ['A small group in the wrong spot may mean your sights need adjusting.', 'If you are not sure whether it is you or the sights, have a friend shoot your gun to confirm the zero.'],
       },
       {
-        // added at Eric's request (2026-12-12); not on pp. 81-83 or 143-144. Same name, id and wording as Go / Stop's (one target here)
+        // added at Eric's request (2026-12-12); not on pp. 81-83 or 143-144. Same name and id as Go / Stop's, in our own words of p. 206 (one target here)
         id: 'under-confirmed', label: 'Under-confirmed',
         tryThis: ['Widely scattered hits mean you shot before you had an acceptable sight picture.', 'Make sure you wait for the sight picture you need before each shot.'],
       },
