@@ -1,4 +1,4 @@
-# QC handover (2026-12-24, live copy v589, 125 approved, 16 in review)
+# QC handover (2026-12-24, live copy v589, 126 approved, 15 in review)
 
 ## Paste this into the new chat
 
@@ -6,15 +6,15 @@
 > copy v589). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
 > https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 589). Finish the last proficiency proposal, #7 (the movement Skills), one
-> Skill at a time: Mounted Movement and Hitting the Spot are approved, Shooting on the Move waits for my approval, Go / Stop is next;
-> then go back to the approvals queue, starting with Seated Start.
+> Skill at a time: Mounted Movement, Hitting the Spot and Shooting on the Move are approved, Go / Stop is next; then go back to the
+> approvals queue, starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Shooting on the Move waits for the user's approval; nothing else does.
+- `main` holds everything. Nothing waits for the user; Go / Stop is being built.
 - Live review copy: v589, artifact version `1798135425-5272`, script `appjs/static/js/web/index-113e5de68c57a16be9f6c3fcf6657776.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 125 approved and 16 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 126 approved and 15 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #8 Special Challenges hit reading. Built along the way and confirmed by the user: the app's own keypad, the First shot and splits drop-down, Hit patterns that name a direction only when the hits show one. The user's words and
@@ -57,7 +57,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 |---|---|---|---|
 | Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Approved 2026-12-24 (v586).** Ours: its numbers, the start at position 1, moving right |
 | Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | **Approved 2026-12-24 (v587).** Ours: its numbers, the start holstered, "Leaned instead of stepping", "Stance too tall or narrow", the tests |
-| Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | **In review (v588; make-up shots added in v589 at the user's request).** Ours: every number but the 10 yd between positions, the start holstered, "Sights bouncing around", the tests |
+| Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | **Approved 2026-12-24 (v589, with the make-up shots the user asked for).** Ours: every number but the 10 yd between positions, the start holstered, "Sights bouncing around", the tests |
 | Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | "Position" for the book's "cone" |
 | Moving Targets | 115-116 (Level 2), 183-184; 277-278 | `k_moving_targets.py` | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order". The user set it aside "for later" on 2026-12-08 |
 | Movement | 117-119 (Level 2) | `k_movement.py movement` | Two positions, five targets; "Unsafe muzzle or finger", "Not at full speed", "Gun mounted late" |
