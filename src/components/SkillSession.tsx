@@ -5,8 +5,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { allAReading, leadingLines, OwnLines, readingCount, readTransitionHits, TARGET_ORDERS, TargetOrder } from '../data/transitionHits';
 import { readShotTimes, shotLines, startText, startTimes, summarizeShots } from '../data/shotTimes';
 import { StartTimesDrop } from './ShotTimes';
-import { steelFor, hitFactorPoints, isNotesSession, repHitFactor, repTapsOf, sessionHitFactor, sessionNotes, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor, targetHitsOf, readsTogether } from '../data/skillSessions';
-import { formatShortDate } from '../analytics';
+import { steelFor, hitFactorPoints, isNotesSession, repHitFactor, repIsClean, repTapsOf, sessionHitFactor, sessionNotes, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor, targetHitsOf, readsTogether } from '../data/skillSessions';
+import { formatShortDate, skillReading } from '../analytics';
 import { inches } from '../data/hitGroups';
 import { averageRise, shotDistance } from '../data/muzzleRise';
 import { coachesGrip } from '../data/hitPatterns';
@@ -207,6 +207,11 @@ const TAP_NOTES: Record<string, string> = {
   [NO_TAPS]: 'Count your reps (and times, if on) without hits. Quickest, but no hit trends from this session.',
 };
 const TIMES = ['Off', 'On'];
+// the set-up choices a saved session was logged with, read from what it holds: an edited session opens with them, so a changed rep keeps
+// its time and is only asked for the hits it was asked for (2026-12-24: a changed rep lost its time without a word, and a session with its
+// hits tapped once at the end, or not tapped, could not have a rep changed)
+const tapModeOf = ({ reps, tapHits }: TrainingSession) => (reps?.some((rep) => rep.hits?.length) ? EACH_REP : tapHits?.length ? AT_END : NO_TAPS);
+const timesOf = ({ reps }: TrainingSession) => (reps?.some((rep) => rep.seconds) ? 'On' : 'Off');
 // steel: each steel target's Down or Missed, in the config's order, on an entry scored by hit factor
 type Draft = { time: string; first: string; splits: string; taps: Tap[][]; note: string; steel: Array<'Down' | 'Missed' | undefined> };
 const emptyDraft: Draft = { time: '', first: '', splits: '', taps: [], note: '', steel: [] };
@@ -228,15 +233,16 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   const scrollRef = useRef<ScrollView>(null);
   const [distance, setDistance] = useState(kept?.distance ?? editSession?.distance ?? drill.distanceChoices?.[0]);
   const [variant, setVariant] = useState(lockedVariant ?? kept?.variant ?? editSession?.reps?.[0]?.variant ?? config.variants?.[0]?.name);
-  const [tapChoice, setTapMode] = useState(kept?.tapMode ?? EACH_REP);
+  const [tapChoice, setTapMode] = useState(kept?.tapMode ?? (editSession ? tapModeOf(editSession) : EACH_REP));
   // a drill whose hits are read for transitions taps every rep's hits: tapping is the log (user, 2026-12-15)
   const hitsOnly = Boolean(config.hitsOnly);
   // an entry scored by hit factor taps every rep's hits, marks its steel and asks its time (user, 2026-12-16: a specific setup, scored)
   const hitFactor = Boolean(config.hitFactor);
-  const tapMode = hitsOnly || hitFactor ? EACH_REP : tapChoice;
+  // (a session saved before a drill asked for hits on every rep is edited without them)
+  const tapMode = hitFactor || (hitsOnly && !editSession) ? EACH_REP : tapChoice;
   // its power factor, remembered with the hit-factor drills' (FiftyRoundWorksheet's skillPowerFactor)
   const [powerFactor, setPowerFactor] = useState<PowerFactor>(kept?.powerFactor ?? editSession?.powerFactor ?? 'Minor');
-  const [times, setTimes] = useState(kept?.times ?? 'Off');
+  const [times, setTimes] = useState(kept?.times ?? (editSession ? timesOf(editSession) : 'Off'));
   // the order the targets are shot in: asked, never assumed, as the Targets drop-down (a dragged shot is read from it)
   const [targetOrder, setTargetOrder] = useState<TargetOrder | undefined>(kept?.targetOrder ?? editSession?.targetOrder);
   const tapTargets = tapTargetsFor(config, variant);
@@ -270,7 +276,9 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   // the rep being edited from the Results page, and the rep just saved (its "Rep N saved" line with Undo)
   const [editing, setEditing] = useState<number | null>(null);
   const [justSaved, setJustSaved] = useState<number | null>(null);
-  const [endTaps, setEndTaps] = useState<Tap[][]>([]);
+  // hits tapped once at the end come back on their target; a drill with several targets did not save which one, so its saved hits stay
+  // until new ones are tapped (sessionOf)
+  const [endTaps, setEndTaps] = useState<Tap[][]>(editSession?.tapHits && tapMode === AT_END && tapTargets.length === 1 ? [editSession.tapHits] : []);
   const [photoUri, setPhotoUri] = useState<string | undefined>(editSession?.photoUri);
   const [notes, setNotes] = useState(editSession?.notes ?? '');
 
@@ -366,7 +374,8 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   const edit = (index: number) => { setEditing(index); setDraft(draftOf(reps[index]!)); setTargetIndex(0); setJustSaved(null); setStage('rep'); };
   const saveEdit = () => {
     if (editing === null || !ready) return;
-    setReps((current) => current.map((rep, index) => (index !== editing ? rep : { ...repOf(draft), ...(!tapTargets.length && rep.hits ? { hits: rep.hits } : {}) })));
+    // what a rep is no longer asked (the clean call and mistakes of an older one) stays as it was saved
+    setReps((current) => current.map((rep, index) => (index !== editing ? rep : { ...repOf(draft), faults: rep.faults, ...(rep.clean !== undefined ? { clean: rep.clean } : {}), ...(!tapTargets.length && rep.hits ? { hits: rep.hits } : {}) })));
     setEditing(null); fresh(); setStage('results');
   };
   const cancelEdit = () => { setEditing(null); fresh(); setStage('results'); };
@@ -388,13 +397,19 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     const secondsList = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
     // every tapped hit of the session on one target, for Hit patterns on the drill page (no-shoot hits left out: they are not hits
     // on the target): each rep's, or the hits tapped once at the end
-    const tapHits = tapMode === AT_END
+    const untouched = tapMode === AT_END && tapTargets.length > 1 && !endTaps.some((taps) => taps?.length) ? editSession?.tapHits : undefined;
+    const tapHits = untouched ?? (tapMode === AT_END
       ? tapTargets.flatMap((target, index) => (endTaps[index] ?? []).filter((tap) => zoneWithNoShoot(tap, target.noShoot) !== 'ns'))
-      : reps.flatMap((rep) => repTapsOf(config, rep).taps);
-    // A hits of all hits when hits were tapped (History shows "A hits"); otherwise the reps
+      : reps.flatMap((rep) => repTapsOf(config, rep).taps));
+    // A hits of all hits when hits were tapped (History shows "A hits"); otherwise the reps. An older session saved with the clean call
+    // still counts its clean reps when it is edited (skillReading, src/analytics.ts)
+    const called = editSession && skillReading(editSession, drill) === 'clean';
+    const count = called ? { hits: reps.filter(repIsClean).length, shots: reps.length }
+      : { hits: tapHits.length ? tapHits.filter((tap) => zoneOf(tap) === 'a').length : reps.length, shots: tapHits.length || reps.length };
     return {
-      drillId: drill.id, hits: tapHits.length ? tapHits.filter((tap) => zoneOf(tap) === 'a').length : reps.length, shots: tapHits.length || reps.length, penalties: 0, firearm: '', notes, ...(drill.distanceChoices && distance ? { distance } : {}),
-      timeSeconds: average(secondsList), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length ? { tapHits } : {}),
+      drillId: drill.id, ...count, penalties: 0, firearm: '', notes, ...(drill.distanceChoices && distance ? { distance } : {}),
+      // hits all taken off a saved session are gone (without an empty list, App.tsx would put the saved ones back)
+      timeSeconds: average(secondsList), reps, ...(photoUri ? { photoUri } : {}), ...(tapHits.length || (editSession?.tapHits && tapMode === AT_END) ? { tapHits } : {}),
       ...(targetOrder ? { targetOrder } : {}),
       // scored by hit factor: the reps' points and times added up, so History and Your progress show points over time, as the
       // hit-factor drills' scorecard does for its strings

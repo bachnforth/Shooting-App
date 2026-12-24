@@ -22,6 +22,21 @@ saved strings, Skills get reps with tapped hits; a new kind of saved field has t
 It opens every Skill's session in both builds, part by part: the New session page, rep 1 with times on, and rep 2 after Next rep. It
 prints the pages whose text differs. All 32 Skills take under a minute; a third argument limits it to names that match.
 
+## Does the keypad open on every number box? (`boxes.js`)
+
+    node tools/phone-checks/boxes.js <scratchpad>/new
+
+It taps the number boxes on one page of each kind (Score a run, a Skills rep, Edit from History, the range plan pages) and checks that
+the app's keypad comes up. Half a minute. Run it after any change to how pages open: two pages that open together can leave the one
+behind holding the cursor, and then nothing can be typed on the one on top. A new kind of page with number boxes goes into `KINDS`.
+
+## Does an edited Skills session keep everything? (`edits.js`)
+
+    node tools/phone-checks/edits.js <scratchpad>/new
+
+It opens 16 kinds of saved Skills session with Edit and saves each twice: as it is, and after opening rep 1 and tapping Save rep. What
+is saved must be what was there. Under a minute. A new saved field, or a new choice on the New session page, goes into `KINDS`.
+
 ## Checking one page by taps (`kit.js`)
 
     const { chromium, appData, serve, openApp, openEntry, typeNumber, wait, pageText, savedRuns } = require('./kit.js');
@@ -41,5 +56,6 @@ prints the pages whose text differs. All 32 Skills take under a minute; a third 
   keypad after a number box was tapped; `pick(page, 'Distance', '10 yd')` chooses from a drop-down; `savedRuns(page)` gives what was saved.
 - `openApp` options: `device: 'iPhone SE'` (320 wide) as well as the usual iPhone 13 (390 wide), `timezone`, `store` for other saved
   keys, `scale: 1` for quick screenshots that only you look at.
+- Made-up saved hits (`tapHits`, a rep's `hits`) are in cm on the target: the middle of the A zone is about x 22.5, y 34.
 - Pages stay open behind each other, so take the last match (`.last()`, `lastIndexOf`). Escape closes the page on top.
 - `page.errors` lists errors in the page, `server.missing` files the app asked for and did not get. Both should be empty.

@@ -1,18 +1,18 @@
-# QC handover (2026-12-24, live copy v582, 122 approved, 19 in review)
+# QC handover (2026-12-24, live copy v583, 122 approved, 19 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v582). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v583). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 582). First settle Mock Stage Training's approval (proposal #9 is built),
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 583). First settle Mock Stage Training's approval (proposal #9 is built),
 > then build the last proficiency proposal, #7 (the movement Skills), one Skill at a time; then go back to the approvals queue, starting
 > with Seated Start.
 
 ## Where things stand
 
 - `main` holds everything. Waiting for the user: "Is Mock Stage Training approved as it is now?".
-- Live review copy: v582, artifact version `1798082036-2c90`, script `appjs/static/js/web/index-302d17737605b720d9a1d8b066685396.js`.
+- Live review copy: v583, artifact version `1798084042-df5f`, script `appjs/static/js/web/index-b7ea0d3b777e8fb332a5c058b4f9c2ab.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 122 approved and 19 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -24,8 +24,8 @@
 
 ### 1. Mock Stage Training: the user's answer
 
-Proposal #9 (a note on each run) is built and live since v582; what it does, the book's words and what is ours are in `QC_TRACKER.md`,
-2026-12-24. On a yes: `[x]` in `QC_TRACKER.md`, 123 approved in `HANDOVER.md`, "BUILT AND APPROVED" on #9 in `PROFICIENCY_REVIEW.md`.
+Proposal #9 (a note on each run) is built and live since v582, its drawing corrected in v583 (T6's no-shoot); what it does, the book's
+words and what is ours are in `QC_TRACKER.md`, 2026-12-24. On a yes: `[x]` in `QC_TRACKER.md`, 123 approved in `HANDOVER.md`, "BUILT AND APPROVED" on #9 in `PROFICIENCY_REVIEW.md`.
 Its drawing shows no distances because the book gives none, and it stays the reader's own stage (never part of #7).
 
 ### 2. Proposal #7: the movement Skills, each with its own approval
@@ -39,6 +39,14 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 - **Book:** hits trending in the direction you move, pp. 186 and 197-198; hits scattered widely while moving, p. 206.
 - Numbers the book does not print are ours: log each one, and show the book's words beside ours when presenting.
 - The captions "An example. Set up ..." on these drawings go with the fixed setups (Polish review, Q2).
+- **Covered targets:** the book's samples have targets partly covered by a no-shoot (white over the lower part) or by hard cover on both
+  sides; our drawings show them open. Draw them with the fixed setup: the no-shoot as on Mock Stage Training's T6 and Distance
+  Changeup's far target (`o.ns_face(x, y, drop=5.2 * (23 - 5) / 207)`), the hard cover as on Mock Stage Training's T4, `noShoots` in
+  the range needs, and an NS tap on that target. Compared with the photos 2026-12-24: Mounted Movement p. 193, position 2's third target
+  (beside the popper), no-shoot; Hitting the Spot p. 195, position 2's last target, no-shoot; Shooting on the Move p. 197, position 1's
+  target hard cover, position 2's no-shoot; Go / Stop p. 205, position 2's target, no-shoot; Movement p. 117, position 1's second
+  target, no-shoot; Soft Stops p. 303, position 1's target hard cover, position 3's second a no-shoot; Moving Targets p. 115 has none.
+- Run `sessions.js`, `edits.js` and `boxes.js` (`tools/phone-checks/README.md`) after each one.
 
 | Skill | Book pages (Level 3; Level 4) | Drawing script | Ours on the page today |
 |---|---|---|---|
@@ -98,13 +106,13 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 - The skill holds the rest. The newest rules, from this last chat, are in its "Workflow" part: true lines, realistic examples, answer
   the fault the user is simulating first, look up why something was removed before proposing it again, label pictures.
 
-## Updating the live copy (these steps were used for v578 to v582)
+## Updating the live copy (these steps were used for v578 to v583)
 
 1. `git fetch origin main`; merge it if it moved. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
 2. `npx tsc --noEmit` (finds typing mistakes), then `npx expo export --platform web --output-dir <scratchpad>/new` (builds the web
    version). "Refused" lines for cdp.expo.dev are harmless.
 3. Check it at phone size: `tools/phone-checks/README.md`. `compare.js` shows which entry pages a change touched, `sessions.js` which
-   Skills' sessions, each in about a minute.
+   Skills' sessions, each in about a minute; `edits.js` and `boxes.js` that saved sessions and number boxes still work.
 4. Take `index.html` from the live copy itself (`list_files`, then `read_file`) and change only the script's name. Never write it from
    scratch: it also holds the loading screen (`#cd-loading`, its styles and script).
 5. Copy `<scratchpad>/new/_expo/static/js/web/index-<hash>.js` to `appjs/static/js/web/` in a folder of its own, through
@@ -113,13 +121,16 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    path the script names (`assets/assets/...`), and remove one it replaces. After a package change compare the icon font too
    (`find <scratchpad>/new/assets -name 'Ionicons*'`): if its path moved and it is not uploaded, every icon is an empty box.
 7. Test exactly those files (serve the folder with `kit.js`), then `get_artifact` for the live version and `publish_files` with that
-   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v583 what changed".
+   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v584 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
 
 ## Smaller open items (offer one when it fits, never in a bundle)
 
 - Showing Sight Tracking's notes in its History details, as Mock Stage Training's are (offered with #9).
+- Partly covered targets the book's samples show and our approved drawings do not (offered with #9): Single-handed Shooting p. 95 (a
+  fifth target, left out; Target Transitions and Spot to Spot Transitions share the drawing), Wide Transitions p. 165 (the right
+  pair's second target), Designated Target p. 181 (T5), Unmounted Movement p. 189 (position 1's second target; scored, so its NS too).
 - Reading shots dragged on and off targets on Distance Changeup and Unmounted Movement too, as on the transition Skills.
 - On a pass/fail entry the range day's "below your usual" line reads oddly: "Today's average pass rate was 0% passed, 100% off your last
   4 results (25% passed)."

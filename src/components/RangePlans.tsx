@@ -295,7 +295,10 @@ function PlanEditor({ plan, drills, drillMap, onCancel, onSave }: { plan: RangeP
   const [name, setName] = useState(plan.name);
   const [items, setItems] = useState<RangePlanItem[]>(plan.items);
   const [setup, setSetup] = useState<RangeSetup | undefined>(plan.setup);
-  const [askRange, setAskRange] = useState(!plan.items.length);
+  const [askRange, setAskRange] = useState(false);
+  // opened once this page is there, as editing a result opens its score page (App.tsx): when two pages opened in the same instant, the
+  // one behind could keep the cursor, and no number could be typed on the range page (2026-12-24)
+  useEffect(() => { if (!plan.items.length) setAskRange(true); }, []);
   const [picking, setPicking] = useState(false);
   const shares = planRounds(items, drillMap, setup?.rounds);
   // a new entry goes after the last one of its part of the day or an earlier part; it can be moved anywhere after

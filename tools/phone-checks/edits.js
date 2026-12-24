@@ -1,0 +1,96 @@
+// Does a saved Skills session keep everything when it is edited? Each kind of session is opened with Edit from History and saved again
+// without a change, once as it is and once after opening rep 1 and tapping Save rep: what is saved must be what was there.
+// node tools/phone-checks/edits.js <web export, or the live copy's files> [name to look for]
+const { chromium, appData, serve, wait, savedRuns, openApp } = require('./kit.js');
+
+const PORT = 8796;
+const WORKERS = 4;
+const { entries, skillSessionConfigs, tapTargetsFor, hitFactorPoints } = appData();
+// hits round the A zone's middle, the first `low` of them low left (cm on the target)
+const taps = (count, low = 0) => Array.from({ length: count }, (_, index) => (index < low ? { x: 13.5, y: 47 + index }
+  : { x: 22.5 + ((index % 4) - 1.5) * 1.6, y: 34 + ((index % 3) - 1) * 1.8 }));
+const hitsOn = (id, variant) => tapTargetsFor(skillSessionConfigs[id], variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: taps(target.rounds) }));
+// a session whose reps were all tapped: every hit an A
+const tapped = (reps, more) => { const all = reps.flatMap((rep) => rep.hits.flatMap((target) => target.taps)); return { reps, hits: all.length, shots: all.length, tapHits: all, ...more }; };
+const scored = { faults: [], variant: 'Paper in its place', seconds: 7.4, hits: hitsOn('skill-unmounted-movement', 'Paper in its place') };
+scored.points = hitFactorPoints(skillSessionConfigs['skill-unmounted-movement'], scored, 'Minor');
+const withSteel = { faults: [], variant: 'Steel popper', seconds: 6.9, hits: hitsOn('skill-unmounted-movement', 'Steel popper'), steel: ['Down'] };
+withSteel.points = hitFactorPoints(skillSessionConfigs['skill-unmounted-movement'], withSteel, 'Minor');
+const tableStart = { faults: [], seconds: 3.1, shotTimes: [1.5, 1.75, 2.1, 2.3, 2.8, 3.1], hits: hitsOn('skill-special-table-loaded') };
+tableStart.points = hitFactorPoints(skillSessionConfigs['skill-special-table-loaded'], tableStart, 'Minor');
+const note = 'Forgot T5, went back for it.';
+
+const KINDS = [
+  ['tapped after each rep, times and splits', 'skill-practical-accuracy', { distance: '7 yd', hits: 10, shots: 12, tapHits: [...taps(6, 2), ...taps(6)], timeSeconds: 3.3, reps: [{ faults: [], seconds: 3.2, shotTimes: [1.6, 1.9, 2.2, 2.5, 2.8, 3.2], hits: [{ taps: taps(6, 2) }] }, { faults: [], seconds: 3.4, hits: [{ taps: taps(6) }] }] }],
+  ['tapped once at the end, times', 'skill-practical-accuracy', { distance: '7 yd', hits: 10, shots: 12, tapHits: taps(12, 2), timeSeconds: 3.3, reps: [{ faults: [], seconds: 3.2 }, { faults: [], seconds: 3.4 }] }],
+  ['tapped once at the end, no times', 'skill-group-shooting', { distance: '10 yd', hits: 10, shots: 10, tapHits: taps(10), reps: [{ faults: [] }, { faults: [] }] }],
+  ['three targets tapped once at the end, times', 'skill-distance-changeup', { hits: 6, shots: 6, tapHits: taps(6), timeSeconds: 4.1, reps: [{ faults: [], seconds: 4.1 }] }],
+  ['not tapped, times', 'skill-practical-accuracy', { distance: '7 yd', hits: 2, shots: 2, timeSeconds: 3.3, reps: [{ faults: [], seconds: 3.2 }, { faults: [], seconds: 3.4 }] }],
+  ['hits on every rep, times', 'skill-target-transitions', tapped([{ faults: [], variant: '3 targets', seconds: 3.6, hits: hitsOn('skill-target-transitions', '3 targets') }], { timeSeconds: 3.6 })],
+  ['scored by hit factor', 'skill-unmounted-movement', tapped([scored, scored], { powerFactor: 'Minor', points: scored.points * 2, timeSeconds: 14.8 })],
+  ['scored by hit factor, with steel', 'skill-unmounted-movement', tapped([withSteel], { powerFactor: 'Minor', points: withSteel.points, timeSeconds: 6.9 })],
+  ['scored by hit factor, with a target order and splits', 'skill-special-table-loaded', tapped([tableStart], { powerFactor: 'Minor', points: tableStart.points, timeSeconds: 3.1, targetOrder: 'Left to right' })],
+  ['one level, times', 'skill-confirmation', tapped([{ faults: [], variant: 'Confirmation 2', seconds: 1.4, hits: hitsOn('skill-confirmation', 'Confirmation 2') }], { timeSeconds: 1.4 })],
+  ['a rhythm on every rep', 'skill-rhythm-drill', tapped([{ faults: [], seconds: 0.4, hits: hitsOn('skill-rhythm-drill') }], { timeSeconds: 0.4 })],
+  ['times and notes', 'skill-mock-stage', { hits: 2, shots: 2, timeSeconds: 14.1, reps: [{ faults: [], seconds: 14.2, note }, { faults: [], seconds: 14 }] }],
+  ['notes, no times', 'skill-mock-stage', { hits: 1, shots: 1, reps: [{ faults: [], note }] }],
+  ['notes only', 'skill-sight-tracking', { hits: 2, shots: 2, reps: [{ faults: [], note: 'Dot lifted straight up.' }, { faults: [], note: 'Lost it on shot 3.' }] }],
+  ['from before every rep was tapped', 'skill-target-transitions', { hits: 2, shots: 2, timeSeconds: 3.5, reps: [{ faults: [], variant: '3 targets', seconds: 3.6 }, { faults: [], variant: '3 targets', seconds: 3.4 }] }],
+  ['with the old clean call', 'skill-practical-accuracy', { distance: '7 yd', hits: 1, shots: 2, timeSeconds: 3.3, reps: [{ faults: ['Rushed the shots'], clean: false, seconds: 3.2 }, { faults: [], clean: true, seconds: 3.4 }] }],
+].map(([kind, id, saved]) => ({ kind, entry: entries.find((entry) => entry.id === id), saved }))
+  .filter(({ kind, entry }) => !process.argv[3] || new RegExp(process.argv[3], 'i').test(`${entry.name} ${kind}`));
+
+// the same whatever order the fields were saved in
+const plain = (value) => JSON.stringify(value, (_, item) => (item && typeof item === 'object' && !Array.isArray(item)
+  ? Object.fromEntries(Object.entries(item).filter(([, part]) => part !== undefined).sort(([a], [b]) => (a < b ? -1 : 1))) : item));
+const repText = (rep) => [rep.seconds ? `${rep.seconds} s` : 'no time', rep.shotTimes ? 'splits' : '', rep.hits ? `${rep.hits.reduce((sum, target) => sum + target.taps.length, 0)} hits` : '', rep.note ? 'note' : ''].filter(Boolean).join(', ');
+const brief = (run) => `${run.hits} of ${run.shots}, ${run.tapHits?.length ?? 0} tapped, time ${run.timeSeconds ?? 'none'}, reps: ${run.reps.map(repText).join(' | ')}`;
+
+(async () => {
+  const server = await serve(process.argv[2], PORT);
+  const browser = await chromium.launch();
+  let bad = 0;
+
+  async function edit({ entry, saved }, change) {
+    const before = JSON.parse(JSON.stringify({ id: 'saved', drillId: entry.id, completedAt: new Date(Date.UTC(2026, 11, 20, 17)).toISOString(), penalties: 0, firearm: '', notes: '', ...saved }));
+    const page = await openApp(browser, PORT, { runs: [before], scale: 1 });
+    const tap = async (text, ms = 500) => { await page.getByText(text, { exact: typeof text === 'string' }).last().tap(); await wait(page, ms); };
+    const toEnd = () => page.evaluate(() => [...document.querySelectorAll('div')].filter((part) => part.scrollHeight > part.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(part).overflowY))
+      .forEach((part) => { part.scrollTop = part.scrollHeight; }));
+    await tap('History');
+    await page.getByLabel(`${entry.name} details`).first().tap();
+    await wait(page, 300);
+    await tap('Edit', 800);
+    let result;
+    if (change) {
+      await page.getByLabel('Change rep 1').tap();
+      await wait(page, 600);
+      await toEnd();
+      await tap('Save rep', 600);
+      if (await page.getByText('Save rep', { exact: true }).count()) result = 'Save rep does nothing: the page waits for something this session was not asked';
+    }
+    if (!result) {
+      await toEnd();
+      await tap(/^Save session/, 600);
+      const after = (await savedRuns(page))[0];
+      if (plain(after) !== plain(before)) result = `not kept\n       before: ${brief(before)}\n       after:  ${brief(after)}`;
+    }
+    if (page.errors.length) result = `${result ?? ''} errors on the page: ${page.errors.join('; ')}`;
+    await page.context().close();
+    if (result) bad++;
+    return `     ${change ? 'after Save rep' : 'saved as it is'}: ${result ?? 'everything kept'}`;
+  }
+
+  const jobs = [...KINDS];
+  const work = async () => {
+    for (let kind = jobs.shift(); kind; kind = jobs.shift()) {
+      const lines = [];
+      for (const change of [false, true]) lines.push(await edit(kind, change).catch((error) => { bad++; return `     could not be read: ${error.message.split('\n').slice(0, 3).join(' ')}`; }));
+      console.log(`${kind.entry.name}, ${kind.kind}\n${lines.join('\n')}`);
+    }
+  };
+  await Promise.all(Array.from({ length: WORKERS }, work));
+  console.log(bad ? `${bad} of ${KINDS.length * 2} to look at` : `${KINDS.length} kinds of session: everything kept`);
+  await browser.close();
+  server.close();
+})();
