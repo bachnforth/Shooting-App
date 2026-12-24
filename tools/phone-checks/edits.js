@@ -12,7 +12,7 @@ const taps = (count, low = 0) => Array.from({ length: count }, (_, index) => (in
 // a target behind a no-shoot is hit on the head, its last round on the no-shoot; one with hard cover on its sides, its last round on that
 const overNoShoot = (count) => Array.from({ length: count }, (_, index) => ({ x: 22.5, y: index < count - 1 ? 5 : 30 }));
 const besideCover = (count) => Array.from({ length: count }, (_, index) => ({ x: index < count - 1 ? 23.5 : 11.5, y: 34 }));
-const hitsOn = (id, variant) => tapTargetsFor(skillSessionConfigs[id], variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: (target.noShoot ? overNoShoot : target.hardCover ? besideCover : taps)(target.rounds) }));
+const hitsOn = (id, variant, extra = 0) => tapTargetsFor(skillSessionConfigs[id], variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: (target.noShoot ? overNoShoot : target.hardCover ? besideCover : taps)(target.rounds + extra) }));
 // a session whose reps were all tapped, every hit an A but the ones on a cover: the hits the app keeps with it (repTapsOf) and its count of A hits;
 // a round on a no-shoot is not kept but counts all the same, one on hard cover is kept as a miss
 const tapped = (reps, more) => (id) => {
@@ -31,6 +31,8 @@ const onCourse = (id, variant, more) => {
 const [behindSteel, behindPaper] = [onCourse('skill-mounted-movement', 'Steel popper', { steel: ['Missed'] }), onCourse('skill-mounted-movement', 'Paper in its place')];
 const shotTwice = onCourse('skill-hitting-the-spot', 'Steel popper', { steel: ['Down'] }); // four rounds on position 1's target
 const pastCover = onCourse('skill-shooting-on-move'); // a miss on position 1's hard cover, a round on position 2's no-shoot
+// a make-up shot on every target: the misses above are made up, the hit on the no-shoot stays
+const madeUp = onCourse('skill-shooting-on-move', undefined, { hits: hitsOn('skill-shooting-on-move', undefined, 1), shotTimes: [1.4, 1.62, 1.85, 2.5, 2.74, 2.96, 3.5, 3.73, 3.94, 4.5, 4.71, 4.93, 6.6, 6.84, 7.1] });
 const tableStart = { faults: [], seconds: 3.1, shotTimes: [1.5, 1.75, 2.1, 2.3, 2.8, 3.1], hits: hitsOn('skill-special-table-loaded') };
 tableStart.points = hitFactorPoints(skillSessionConfigs['skill-special-table-loaded'], tableStart, 'Minor');
 
@@ -47,6 +49,7 @@ const KINDS = [
   ['scored by hit factor, with a no-shoot and a paper popper', 'skill-mounted-movement', tapped([behindPaper], { powerFactor: 'Minor', points: behindPaper.points, timeSeconds: 7.1 })],
   ['scored by hit factor, with one target shot twice', 'skill-hitting-the-spot', tapped([shotTwice, shotTwice], { powerFactor: 'Minor', points: shotTwice.points * 2, timeSeconds: 14.2 })],
   ['scored by hit factor, with hard cover and a no-shoot', 'skill-shooting-on-move', tapped([pastCover, pastCover], { powerFactor: 'Minor', points: pastCover.points * 2, timeSeconds: 14.2 })],
+  ['scored by hit factor, with make-up shots and splits', 'skill-shooting-on-move', tapped([madeUp, pastCover], { powerFactor: 'Minor', points: madeUp.points + pastCover.points, timeSeconds: 14.2 })],
   ['from before it was scored by hit factor, with a mistake no longer listed', 'skill-hitting-the-spot', { hits: 1, shots: 2, timeSeconds: 8.8, reps: [{ faults: ['over-confirmed'], clean: false, seconds: 8.9 }, { faults: [], clean: true, seconds: 8.7 }] }],
   ['from before it was scored by hit factor, times', 'skill-mounted-movement', { hits: 2, shots: 2, timeSeconds: 3.5, reps: [{ faults: [], seconds: 3.6 }, { faults: [], seconds: 3.4 }] }],
   ['from before it was scored by hit factor, with the old clean call', 'skill-mounted-movement', { hits: 1, shots: 2, reps: [{ faults: ['rushed'], clean: false }, { faults: [], clean: true }] }],

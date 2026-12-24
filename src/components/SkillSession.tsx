@@ -5,13 +5,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { allAReading, leadingLines, OwnLines, readingCount, TARGET_ORDERS, TargetOrder } from '../data/transitionHits';
 import { readShotTimes, shotLines, startText, startTimes, summarizeShots } from '../data/shotTimes';
 import { StartTimesDrop } from './ShotTimes';
-import { steelFor, hitFactorPoints, isNotesSession, isUnscored, noShootsOf, repHitFactor, repIsClean, repTapsOf, sessionHitFactor, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor, readSessionHits, readsTogether } from '../data/skillSessions';
+import { steelFor, hitFactorPoints, isNotesSession, isUnscored, noShootsOf, repHitFactor, repIsClean, repTapsOf, repZones, sessionHitFactor, shotsAt, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor, readSessionHits, readsTogether } from '../data/skillSessions';
 import { skillReading } from '../analytics';
 import { inches } from '../data/hitGroups';
 import { averageRise, shotDistance } from '../data/muzzleRise';
 import { coachesGrip } from '../data/hitPatterns';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { countTapZones, Tap, tapAlone, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
+import { countTapZones, scoredZones, Tap, tapAlone, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
 import { loadClassifierHhf, loadSkillDrafts, saveClassifierHhf, saveSkillDrafts, today } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
@@ -104,13 +104,7 @@ function hitParts(config: SkillSessionConfig, rep: SkillRep) {
   const targets = tapTargetsFor(config, rep.variant);
   // the Measurement Drill's Return reps are not read, though older ones were tapped
   if (config.shotOrder && !targets.length) return [];
-  const total = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
-  (rep.hits ?? []).forEach((hit) => {
-    const counts = countTapZones(hit.taps, targets.find((target) => target.name === hit.target));
-    (Object.keys(total) as Array<keyof typeof total>).forEach((key) => { total[key] += counts[key]; });
-  });
-  // scored, a round on the no-shoot is also the miss on its target, as on the scorecards: A, C, D and M add up to the rounds
-  if (config.hitFactor) total.m += total.ns;
+  const total = repZones(config, rep);
   return [
     ...(['a', 'c', 'd', 'm', 'ns'] as const).filter((key) => total[key]).map((key) => `${key.toUpperCase()} ${total[key]}`),
     ...(rep.steel?.length ? [`Steel ${rep.steel.filter((result) => result === 'Down').length}/${rep.steel.length}`] : []),
@@ -287,6 +281,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   }, [sessionNote]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [targetIndex, setTargetIndex] = useState(0);
+  const [passed, setPassed] = useState<number>(); // a target gone on from without a make-up shot (goOn, below)
   // the rep being edited from the Results page, and the rep just saved (its "Rep N saved" line with Undo)
   const [editing, setEditing] = useState<number | null>(null);
   const [justSaved, setJustSaved] = useState<number | null>(null);
@@ -319,10 +314,11 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   const noteBox = config.note;
   const allTapped = (from: Draft) => tapTargets.length > 0 && tapTargets.every((item, index) => (from.taps[index]?.length ?? 0) >= item.rounds);
   const timed = Boolean(timedLabel) && (config.rhythm || hitFactor || times === 'On');
-  // the timer's shot times, beside a run time (not a split, a rhythm or a transition time) on a rep of more than one shot (src/data/shotTimes.ts)
-  const repRounds = tapTargets.reduce((sum, item) => sum + item.rounds, 0);
-  const shotsAsked = timed && /^Time \(/.test(timedLabel ?? '') && repRounds !== 1;
   const steelNames = hitFactor ? steelFor(config, variant) : [];
+  // the timer's shot times, beside a run time (not a split, a rhythm or a transition time) on a rep of more than one shot (src/data/shotTimes.ts):
+  // the rep's shots are the ones on paper, make-up shots tapped among them, and one at each steel target
+  const repRounds = tapTargets.reduce((sum, item, index) => sum + shotsAt(item, draft.taps[index]), 0) + steelNames.length;
+  const shotsAsked = timed && /^Time \(/.test(timedLabel ?? '') && repRounds !== 1;
   // a hit-factor rep is scored only once every hit is tapped, every steel target marked and the time entered
   const scorable = (from: Draft) => allTapped(from) && steelNames.every((_, index) => from.steel[index]) && Number(from.time) > 0;
   // Next rep opens once every hit of the rep is tapped (when hits are tapped rep by rep); Finish keeps the rep on the page once anything
@@ -353,7 +349,9 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     time: rep.seconds ? String(rep.seconds) : '', ...startText(rep.shotTimes),
     taps: tapTargets.map((target) => rep.hits?.find((hit) => hit.target === target.name)?.taps ?? []), note: rep.note ?? '', steel: rep.steel ?? [],
   });
-  const fresh = () => { setDraft(emptyDraft); setTargetIndex(0); scrollRef.current?.scrollTo({ y: 0, animated: false }); };
+  const fresh = () => { setDraft(emptyDraft); setTargetIndex(0); setPassed(undefined); scrollRef.current?.scrollTo({ y: 0, animated: false }); };
+  // a saved rep back on the page, its misses already gone on from
+  const bringBack = (rep: SkillRep) => { setDraft(draftOf(rep)); setTargetIndex(0); setPassed(0); setJustSaved(null); };
   const nextRep = () => {
     if (!ready) return;
     setReps((current) => [...current, repOf(draft)]);
@@ -367,7 +365,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     const last = reps[reps.length - 1];
     if (!last) return;
     setReps((current) => current.slice(0, -1));
-    setDraft(draftOf(last)); setTargetIndex(0); setJustSaved(null);
+    bringBack(last);
   };
   const finish = () => {
     const done = (keep: boolean) => {
@@ -384,7 +382,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     }
     done(written(draft));
   };
-  const edit = (index: number) => { setEditing(index); setDraft(draftOf(reps[index]!)); setTargetIndex(0); setJustSaved(null); setStage('rep'); };
+  const edit = (index: number) => { setEditing(index); bringBack(reps[index]!); setStage('rep'); };
   const saveEdit = () => {
     if (editing === null || !ready) return;
     // what a rep is no longer asked (the clean call and mistakes of an older one) stays as it was saved
@@ -392,18 +390,33 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     setEditing(null); fresh(); setStage('results');
   };
   const cancelEdit = () => { setEditing(null); fresh(); setStage('results'); };
-  const setTaps = (index: number, next: Tap[]) => {
-    setDraft((current) => { const taps = tapTargets.map((_, i) => current.taps[i] ?? []); taps[index] = next; return { ...current, taps }; });
-    // guided: once a target's hits are all marked, the next target comes up
+  // a scored target with every round marked and a hit still missing: the page waits there for a make-up shot (user, 2026-12-24: "we need to
+  // offer additional taps for partial targets with a NS so that the shooter can score the run properly"); the bar goes on without one
+  const isShort = (index: number, taps: Tap[] = []) => {
     const target = tapTargets[index];
-    if (target && next.length >= target.rounds && index < tapTargets.length - 1) setTargetIndex(index + 1);
+    return hitFactor && target !== undefined && taps.length >= target.rounds && scoredZones(taps, target.rounds, target).m > 0;
+  };
+  const toEnd = () => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+  const lastTarget = tapTargets.length - 1;
+  const goOn = () => { if (targetIndex < lastTarget) setTargetIndex(targetIndex + 1); else { setPassed(targetIndex); toEnd(); } };
+  const setTaps = (index: number, next: Tap[]) => {
+    const before = draft.taps[index] ?? [];
+    setDraft((current) => { const taps = tapTargets.map((_, i) => current.taps[i] ?? []); taps[index] = next; return { ...current, taps }; });
+    setPassed(undefined);
+    // guided: once a target's hits are all marked, the next target comes up (not on an Undo, which can leave enough of them); a make-up
+    // shot that ends the rep's last wait scrolls on as below
+    const target = tapTargets[index];
+    if (!target || next.length < target.rounds || next.length < before.length || isShort(index, next)) return;
+    if (index < lastTarget) setTargetIndex(index + 1);
+    if (hitsDone && isShort(index, before)) toEnd();
   };
   // guided: once every hit of the rep is marked, the page scrolls on to the call (user, 2026-12-09, on a phone: "after I tap, I then need
   // to scroll down after the "undo last/clear all" options appear")
   const hitsDone = tapMode === EACH_REP && tapTargets.length > 0 && tapTargets.every((item, index) => (draft.taps[index]?.length ?? 0) >= item.rounds);
+  const waits = passed !== targetIndex && isShort(targetIndex, draft.taps[targetIndex]);
   useEffect(() => {
-    if (!hitsDone || stage !== 'rep') return undefined;
-    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+    if (!hitsDone || waits || stage !== 'rep') return undefined;
+    const timer = toEnd();
     return () => clearTimeout(timer);
   }, [hitsDone, stage]);
   // hits tapped once at the end of a saved session stay as they were until new ones are tapped
@@ -463,7 +476,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
           {hitFactor ? (
             <>
               <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => setPowerFactor(option as PowerFactor)} />
-              <Text style={styles.muted}>Points: A 5 · C {powerFactor === 'Major' ? 4 : 3} · D {powerFactor === 'Major' ? 2 : 1} · M −10 · NS −10{steelNames.length ? ' · Steel 5 down, −10 missed' : ''}. Hit factor is points divided by time.</Text>
+              <Text style={styles.muted}>Points: A 5 · C {powerFactor === 'Major' ? 4 : 3} · D {powerFactor === 'Major' ? 2 : 1} · M −10 · NS −10{steelNames.length ? ' · Steel 5 down, −10 missed' : ''}. Make-up shots are allowed: the best hits on each target count. Hit factor is points divided by time.</Text>
             </>
           ) : null}
           {!hitsOnly && !hitFactor && (tapTargets.length || chooseTargets) ? (
@@ -666,9 +679,9 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
       title={`Rep ${repNumber}`}
       onClose={onClose}
       scrollRef={scrollRef}
-      footer={editing !== null
-        ? footer({ label: 'Cancel', onPress: cancelEdit }, { label: 'Save rep', onPress: saveEdit, disabled: !ready })
-        : footer({ label: 'Finish', onPress: finish }, { label: 'Next rep →', onPress: nextRep, disabled: !ready })}
+      footer={footer(editing !== null ? { label: 'Cancel', onPress: cancelEdit } : { label: 'Finish', onPress: finish },
+        waits && !ready ? { label: targetIndex < lastTarget ? 'Next target →' : 'Next step →', onPress: goOn }
+        : editing !== null ? { label: 'Save rep', onPress: saveEdit, disabled: !ready } : { label: 'Next rep →', onPress: nextRep, disabled: !ready })}
     >
       <View style={styles.wrap}>
         {saved ? (
@@ -698,9 +711,9 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
           {tapEach && target ? (
             <>
               {stepTitle(config.shotOrder ? 'Tap shot 1, then shot 2' : rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, hitsDone)}
-              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ` A tap on the white no-shoot is an NS${hitFactor ? ' and also a miss' : ''}.` : ''}{target.hardCover ? ' A tap on the black hard cover is a miss too.' : ''}</Text> : null}
+              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ` A tap on the white no-shoot is an NS${hitFactor ? ', and also a miss until a make-up shot replaces it' : ''}.` : ''}{target.hardCover ? ' A tap on the black hard cover is a miss too.' : ''}</Text> : null}
               {tapTargets.length > 1 ? <Dropdown compact label="Target" value={targetName(targetIndex)} options={tapTargets.map((_, index) => targetName(index))} onChange={(name) => setTargetIndex(Math.max(0, tapTargets.findIndex((_, index) => targetName(index) === name)))} /> : null}
-              <TargetTapPad hardCover={target.hardCover} key={targetIndex} noShoot={target.noShoot} noShootMisses={hitFactor} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
+              <TargetTapPad hardCover={target.hardCover} key={targetIndex} noShoot={target.noShoot} comstock={hitFactor} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
             </>
           ) : null}
             </>

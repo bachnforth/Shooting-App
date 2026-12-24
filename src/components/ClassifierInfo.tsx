@@ -71,20 +71,42 @@ export function SubSection({ title, note, children, startOpen = false }: { title
   );
 }
 
+// How a classifier is scored, from its own Scoring text: Virginia Count (a set number of shots) or Comstock (any number), and the hits that
+// score on each paper target; every stage with no-shoots names them in its description or setup notes.
+function stageRules(drill: Drill) {
+  const details = drill.scoringDetails ?? '';
+  return {
+    virginia: details.startsWith('Virginia Count'),
+    best: details.match(/Best (\d+) hits/)?.[1] ?? '2',
+    hasNoShoot: `${drill.description} ${drill.setupNotes ?? ''}`.toLowerCase().includes('no-shoot'),
+  };
+}
+
+// The line over a Comstock classifier's tap target (user, 2026-12-24, on make-up shots: "Do a sweep to see where else this would be
+// applicable"): one picture takes the hits of every target, so it cannot tell which target an extra hit was on, and takes the ones that
+// score. Undefined on a Virginia Count stage, where the target's own line stands.
+export function comstockTapLine(drill: Drill) {
+  const { virginia, best, hasNoShoot } = stageRules(drill);
+  if (drill.collection !== 'Classifier' || virginia) return undefined;
+  const steel = (drill.steelTargets ?? 0) > 0;
+  const hits = drill.paperTargets
+    ? `Tap your best ${best} hits on each ${steel ? 'paper ' : ''}target, make-up shots included${steel ? ', and the A\u00A0zone for each steel target that fell' : ''}; outside the target is a miss.`
+    : 'Tap the A\u00A0zone for each steel target that fell; outside the target is a miss.';
+  return `${hits} The boxes fill in from your taps.${hasNoShoot ? ' A hit on a no-shoot goes in the NS box.' : ''}`;
+}
+
 // What to write in each scorecard box, listing only the penalties that can happen on this stage.
 // Values and rule numbers from the USPSA Competition Rules (September 2026): misses 9.4.4, no-shoots 9.4.2,
 // procedurals 10.1.2 (each -10 where an A is worth 5).
 function recordGuide(drill: Drill) {
-  const details = drill.scoringDetails ?? '';
-  const virginia = details.startsWith('Virginia Count');
-  const best = details.match(/Best (\d+) hits/)?.[1] ?? '2';
+  const { virginia, best, hasNoShoot } = stageRules(drill);
   const course = drill.courseOfFire.toLowerCase();
   const misses: string[] = [];
   if ((drill.paperTargets ?? 0) > 0) misses.push(virginia ? 'Each required hit that is not on its target' : `Each hit short of the best ${best} on a paper target`);
   if ((drill.steelTargets ?? 0) > 0) misses.push('Each popper that does not fall');
-  // Every stage with no-shoots names them in its description or setup notes.
-  const noShoots = `${drill.description} ${drill.setupNotes ?? ''}`.toLowerCase().includes('no-shoot')
-    ? ['Each hit on a no-shoot (rule 9.4.2). A shot that hits only the no-shoot is also an M on its target']
+  // where any number of shots may be fired, the miss can be made up; the no-shoot hit stays (9.2.2.1, 9.4.2; user, 2026-12-24)
+  const noShoots = hasNoShoot
+    ? [`Each hit on a no-shoot (rule 9.4.2). A shot that hits only the no-shoot is also an M on its target${virginia ? '' : ', until a make-up shot replaces it; the NS stays'}`]
     : [];
   const strong = course.includes('strong hand only');
   const weak = course.includes('weak hand only');

@@ -27,6 +27,15 @@ export function makeRoom(holder: object, box: HTMLElement, height: number, top: 
   if (hidden > 0) page.scrollTop += Math.min(hidden, place.top - page.getBoundingClientRect().top);
 }
 
+// Brings a line that appeared below its page's edge into view (web and home-screen app). Only that page scrolls, and only as far as needed:
+// the browser's own scrollIntoView can move the whole screen with it, and the bottom bar off its edge.
+export function bringIntoView(line: unknown, gap = 12) {
+  if (Platform.OS !== 'web' || !(line instanceof HTMLElement)) return;
+  const page = pageOf(line);
+  const hidden = page ? line.getBoundingClientRect().bottom + gap - page.getBoundingClientRect().bottom : 0;
+  if (hidden > 0) page?.scrollBy({ top: hidden, behavior: 'smooth' });
+}
+
 // only the keyboard that has the room gives it back: another one that opened since keeps it
 export function giveRoomBack(holder: object) {
   if (room?.holder !== holder) return;

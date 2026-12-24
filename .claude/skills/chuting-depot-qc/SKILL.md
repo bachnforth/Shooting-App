@@ -138,8 +138,21 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   points line copied from their scorecard; each rep taps every hit, marks each steel target Down or Missed (`steel`, a compact
   drop-down each, "Choose" until picked) and asks the time, and Next rep waits for all three; the Results page shows the hit factor
   first (3 decimals, as the scorecard's "HF"), the reps table an HF column. Finish on a half-entered rep asks before leaving it out.
-  A round on a no-shoot is an NS and also a miss (rules 9.4.2, 9.4.4): it counts among the hits everywhere, and Hit patterns gets a
-  "No-shoots" row. A Skill that becomes scored keeps its older sessions as they were logged (`isUnscored`): never a made-up hit factor.
+  A round on a no-shoot is an NS and also a miss until a make-up shot replaces it (rules 9.4.2, 9.4.4; next point): it counts among
+  the hits everywhere, and Hit patterns gets a "No-shoots" row. A Skill that becomes scored keeps its older sessions as they were
+  logged (`isUnscored`): never a made-up hit factor.
+- Make-up shots (user, 2026-12-24: "For COFs that are not Virginia count, we need to offer additional taps for partial targets with a NS
+  so that the shooter can score the run properly ... he can make the "M" up with a make up shot to get some points back, but he is still
+  penalized for the NS"): where any number of shots may be fired (Comstock, rule 9.2.2) a target scores its best hits (9.2.2.1), an M for
+  each one still missing, and every no-shoot hit stays (9.4.2). `scoredZones` in `src/data/uspsaTarget.ts` is the one rule. Every Skill
+  with `hitFactor` is shot that way: its tap target takes every shot fired (`comstock` on `TargetTapPad`), a target short of a hit waits
+  ("Tap any make-up shots too."), a make-up shot moves on by itself and the bar's "Next target →" goes on without one; on a short screen
+  the page moves up to show the offer, only after a pause in the taps (`bringIntoView`), never under a quick next tap; First shot and
+  splits and History's rounds count every shot, make-up shots and steel included. The rule is told on the New session page's points line,
+  never in a Scoring card there (a Skill that is simply hit factor has none, user, 2026-12-14). A Comstock classifier's tap target asks
+  for the best hits (`comstockTapLine`): one picture holds every target's hits, so it cannot tell which target an extra one was on.
+  Virginia Count, and sources that print it, take no make-up shots and their Scoring card says so ("No make-up shots"); where a source
+  says nothing, say nothing.
 - Movement Skills' hits (proficiency proposal 7, Mounted Movement 2026-12-24, in review): `readMovementHits` in
   `src/data/movementHits.ts` is the one reading, turned on by `moves` (the side the course moves toward) in the session config. It names
   hits trending the way you moved (p. 288, also pp. 198 and 304) and poor hits by target (p. 193), each only when the hits show it; the

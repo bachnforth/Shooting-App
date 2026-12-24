@@ -57,6 +57,18 @@ export function countTapZones(taps: Tap[], covers?: Covers) {
   return counts;
 }
 
+// What a target scores where any number of shots may be fired (Comstock; user, 2026-12-24: "if a shooter accidentally shoots a NS ... he can
+// make the "M" up with a make up shot to get some points back, but he is still penalized for the NS"). Rule 9.2.2.1: "the highest value
+// stipulated number of hits per target, minus penalties": its best `rounds` hits, an M for each one still missing, and every hit on its
+// no-shoot (9.4.2). With no more taps than `rounds`, every shot off the target, on hard cover or on the no-shoot is an M.
+export function scoredZones(taps: Tap[], rounds: number, covers?: Covers) {
+  const all = countTapZones(taps, covers);
+  const a = Math.min(all.a, rounds);
+  const c = Math.min(all.c, rounds - a);
+  const d = Math.min(all.d, rounds - a - c);
+  return { a, c, d, m: Math.min(taps.length, rounds) - a - c - d, ns: all.ns };
+}
+
 // A hit as the one-target pictures and a saved session's hits hold it, away from the target it was on: one on hard cover keeps that with
 // it, so it stays where it landed and is a miss wherever it is counted.
 export const tapAlone = (tap: Tap, covers?: Covers): Tap => (zoneOnTarget(tap, covers) === 'm' && zoneOf(tap) !== 'm' ? { ...tap, covered: true } : tap);

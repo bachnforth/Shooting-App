@@ -6,7 +6,7 @@
 import type { SkillRep, TrainingSession } from '../types';
 import { readMovementHits, Way } from './movementHits';
 import { Beside, HitReadingId, HitsRead, OwnLines, readTransitionHits, TargetHits } from './transitionHits';
-import { countTapZones, Covers, Tap, tapAlone, zoneOnTarget } from './uspsaTarget';
+import { countTapZones, countZones, Covers, scoredZones, Tap, tapAlone, zoneOnTarget } from './uspsaTarget';
 
 export type SkillFault = {
   id: string;
@@ -84,7 +84,8 @@ export type SkillSessionConfig = {
   // Results page and Your progress show the fastest rhythm
   rhythm?: boolean;
   // scored by hit factor on a fixed setup (user, 2026-12-16: "we need to provide a specific setup for the user"; Unmounted Movement's
-  // Drill Progress Tracker, p. 191, records Drill Time and Hit Factor): every rep's hits are tapped target by target, each steel target
+  // Drill Progress Tracker, p. 191, records Drill Time and Hit Factor), Comstock: any number of shots, each target's best hits count, so
+  // make-up shots are tapped too (user, 2026-12-24): every rep's hits are tapped target by target, each steel target
   // in `steel` is marked Down or Missed, and the time is asked every rep with no Times choice; the New session page asks the power
   // factor (Minor / Major, remembered with the hit-factor drills'), and the Results page, History and Your progress show the hit factor
   hitFactor?: boolean;
@@ -152,18 +153,37 @@ export const isHitFactorSkill = (drillId: string) => Boolean(skillSessionConfigs
 // beside scored ones (its reps over its time read as a hit factor, and an edit saved it as 0.00)
 export const isUnscored = (session: Pick<TrainingSession, 'drillId' | 'reps' | 'points'>) => isHitFactorSkill(session.drillId) && Boolean(session.reps?.length) && session.points === undefined;
 
+// a rep's hits by zone, added up over its targets: on a Skill scored by hit factor what each target scores (scoredZones: a round on the
+// no-shoot or off the target is an M until a make-up shot replaces it, so A, C, D and M add up to the rounds asked for), elsewhere every hit
+// as it was tapped; so too a hit of an older session on a target the drill no longer has
+export function repZones(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'variant'>) {
+  const targets = tapTargetsFor(config, rep.variant);
+  const total = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
+  (rep.hits ?? []).forEach((hit) => {
+    const target = targets.find((item) => item.name === hit.target);
+    const counts = config.hitFactor ? scoredZones(hit.taps, target?.rounds ?? hit.taps.length, target) : countTapZones(hit.taps, target);
+    (Object.keys(total) as Array<keyof typeof total>).forEach((key) => { total[key] += counts[key]; });
+  });
+  return total;
+}
+// and a session's, for the range day's review: the no-shoot rounds are M's on their targets there too, scored or not
+export function sessionZones(config: SkillSessionConfig, session: Pick<TrainingSession, 'reps' | 'tapHits' | 'shots'>) {
+  const reps = session.reps ?? [];
+  if (config.hitFactor && reps.some((rep) => rep.hits?.length)) {
+    return reps.map((rep) => repZones(config, rep)).reduce((sum, rep) => ({ a: sum.a + rep.a, c: sum.c + rep.c, d: sum.d + rep.d, m: sum.m + rep.m }), { a: 0, c: 0, d: 0, m: 0 });
+  }
+  if (!session.tapHits?.length) return undefined;
+  const hits = countZones(session.tapHits);
+  return { ...hits, m: hits.m + noShootsOf(config, session) };
+}
 // a hit-factor rep's points (USPSA scoring, the hit-factor drills' values): paper A 5, C 3 (4 major), D 1 (2 major), each miss -10
-// (rule 9.4.4), each hit on a no-shoot -10 (9.4.2) and -10 more for the round missing on its target, each steel target 5 down or -10
-// missed; never below zero (9.5.6), as on the hit-factor drills' scorecard
+// (rule 9.4.4), each hit on a no-shoot -10 (9.4.2), each steel target 5 down or -10 missed; never below zero (9.5.6), as on the hit-factor
+// drills' scorecard
 export function hitFactorPoints(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'steel' | 'variant'>, powerFactor: 'Major' | 'Minor') {
   const values = powerFactor === 'Major' ? { a: 5, c: 4, d: 2 } : { a: 5, c: 3, d: 1 };
-  const targets = tapTargetsFor(config, rep.variant);
-  const paper = (rep.hits ?? []).reduce((sum, hit) => {
-    const zones = countTapZones(hit.taps, targets.find((target) => target.name === hit.target));
-    return sum + zones.a * values.a + zones.c * values.c + zones.d * values.d - 10 * (zones.m + 2 * zones.ns);
-  }, 0);
+  const { a, c, d, m, ns } = repZones(config, rep);
   const steel = (rep.steel ?? []).reduce((sum, result) => sum + (result === 'Down' ? 5 : -10), 0);
-  return Math.max(0, paper + steel);
+  return Math.max(0, a * values.a + c * values.c + d * values.d - 10 * (m + ns) + steel);
 }
 // a rep's hit factor (points per second; the book's tracker gives one per run), and a session's: all its points over all its time, as
 // the hit-factor drills' scorecard adds up its strings
@@ -199,12 +219,14 @@ export const tapTargetsFor = (config: SkillSessionConfig, variant?: string): Ski
 export const steelFor = (config: SkillSessionConfig, variant?: string): string[] =>
   config.targetChoices?.find((item) => item.name === variant)?.steel ?? (config.targetChoices?.some((item) => item.name === variant) ? [] : config.steel ?? []);
 
+// the rounds fired at a target in one rep: the ones it asks for, or more where make-up shots were tapped too
+export const shotsAt = (target: SkillTapTarget, taps: Tap[] = []) => Math.max(target.rounds, taps.length);
 // rounds fired in a session, for History's count: each rep's rounds from its tap targets (by rep type), or the entry's round count per
 // rep where it has none; a drill whose round count varies (0) or a dry-fire drill adds none
 export const skillSessionRounds = (config: SkillSessionConfig, reps: SkillRep[], roundsPerRep: number) =>
   reps.reduce((sum, rep) => {
     const targets = tapTargetsFor(config, rep.variant);
-    return sum + (targets.length ? targets.reduce((total, target) => total + target.rounds, 0) + steelFor(config, rep.variant).length : roundsPerRep);
+    return sum + (targets.length ? targets.reduce((total, target) => total + shotsAt(target, rep.hits?.find((hit) => hit.target === target.name)?.taps), 0) + steelFor(config, rep.variant).length : roundsPerRep);
   }, 0);
 
 // a rep's hits on the target, no-shoot hits left out (they are not hits on the target), how many those were, and the rounds the rep

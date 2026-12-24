@@ -10,6 +10,7 @@ import { Drill, NewSession, TrainingSession } from '../types';
 import { patternOf } from '../data/hitGroups';
 import { meetsPassMark, parTimeStandards, stagesFor, tierOf } from '../data/parTimeStandards';
 import { countZones, Tap } from '../data/uspsaTarget';
+import { comstockTapLine } from './ClassifierInfo';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { readShotTimes, shotLines, startText, startTimes, summarizeShots } from '../data/shotTimes';
 import { NumberInput } from './NumberPad';
@@ -1024,7 +1025,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     <>
     {canTap && tapKey !== undefined ? (
       tapOpen[tapKey] || taps[tapKey]?.length ? (
-        <TargetTapPad rounds={rounds} taps={taps[tapKey] ?? []} onChange={(next) => {
+        <TargetTapPad prompt={comstockTapLine(drill)} rounds={rounds} taps={taps[tapKey] ?? []} onChange={(next) => {
           setSaved(false);
           setTaps((current) => ({ ...current, [tapKey]: next }));
           const counts = countZones(next);

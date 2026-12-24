@@ -3,7 +3,7 @@
 import { isMeasured, sessionDistance, sessionMetric, withinPar } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { coachesGrip, gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
-import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, noShootsOf, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
+import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, noShootsOf, repIsClean, sessionZones, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
 import { directionTraining, faultTraining, gripChangeTraining, stringTraining, zoneTraining } from './data/trainingRecs';
 import { patternOf } from './data/hitGroups';
 import { ParTimeStandard, partsOf, parTimeStandards, savedStrings, stagesFor, tierOf } from './data/parTimeStandards';
@@ -158,14 +158,16 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
 
   // 2. Hits across the day: A-zone share, misses, no-shoots and procedurals. A result without a scorecard (a Skills session) counts
   // its tapped hits instead (user, 2026-12-05: misses on Skills reps count too), with the rest as the scorecards count it: a round on a
-  // no-shoot is a miss on its target too, a steel target down is an A and one left standing a miss.
+  // no-shoot is a miss on its target too, unless a make-up shot replaced it (sessionZones), a steel target down is an A and one left
+  // standing a miss.
   const noShootHits = (session: TrainingSession) => { const config = skillSessionConfigs[session.drillId]; return config ? noShootsOf(config, session) : 0; };
   const zones = own.reduce((sum, session) => {
-    const hits = session.zoneHits ?? (session.tapHits?.length ? countZones(session.tapHits) : undefined);
+    const config = skillSessionConfigs[session.drillId];
+    const hits = session.zoneHits ?? (config ? sessionZones(config, session) : session.tapHits?.length ? countZones(session.tapHits) : undefined);
     if (!hits) return sum;
     const steel = (session.reps ?? []).flatMap((rep) => rep.steel ?? []);
     const down = steel.filter((result) => result === 'Down').length;
-    return { a: sum.a + hits.a + down, c: sum.c + hits.c, d: sum.d + hits.d, m: sum.m + hits.m + noShootHits(session) + steel.length - down };
+    return { a: sum.a + hits.a + down, c: sum.c + hits.c, d: sum.d + hits.d, m: sum.m + hits.m + steel.length - down };
   }, { a: 0, c: 0, d: 0, m: 0 });
   const parMisses = own.reduce((sum, session) => sum + (drills.get(session.drillId)?.scoring === 'Pass/Fail' ? (session.stageResults ?? []).reduce((total, row) => total + row.m, 0) : 0), 0);
   const ns = own.reduce((sum, session) => sum + (session.penaltyCounts?.ns ?? 0) + noShootHits(session), 0);

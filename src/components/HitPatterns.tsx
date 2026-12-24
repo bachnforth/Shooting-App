@@ -7,12 +7,13 @@ import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { countTapZones, Tap, targetZones, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
+import { countTapZones, scoredZones, Tap, targetZones, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors, seriesColors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 import { SubSection } from './ClassifierInfo';
+import { bringIntoView } from './keyboardRoom';
 import { Card, Dropdown, SecondaryButton } from './Ui';
 
 const RECENT_TAPPED = 5;
@@ -34,6 +35,7 @@ const tapTargetHardCover = require('../../assets/ui/uspsa-tap-target-hc.png');
 const HOLD_MS = 300;
 const SLOP = 10; // px a finger may drift during the hold before the press counts as a scroll
 const PICK = 14; // px: a hold this close to a marked shot picks that shot up
+const PAUSE_MS = 800; // with no tap for this long, the page may move to show the offer of make-up shots
 const LOUPE = 108; // magnifier, px across
 const ZOOM = 3;
 const LOUPE_GAP = 40; // px between the finger and the magnifier
@@ -79,20 +81,23 @@ export function TapHoldTip() {
 }
 
 // prompt: the line above the target (null leaves it out, e.g. when several targets share one prompt above them); noShoot: the target has
-// a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS); noShootMisses: that round is counted as a miss
-// too, as the scorecards count it (a Skill scored by hit factor); hardCover: the target has hard cover on both sides (a tap on it is a miss).
+// a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS); hardCover: the target has hard cover on both
+// sides (a tap on it is a miss); comstock: any number of shots may be fired at it (a Skill scored by hit factor), so make-up shots past
+// `rounds` are marked too and the line under it shows what the target scores (scoredZones): a round on the no-shoot is also a miss, until a
+// make-up shot replaces it.
 // tip: the one-time press-and-hold tip above this target (off on the second and later targets of a page)
-export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, noShootMisses, hardCover, width = TARGET_W, tip = true }: {
-  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; noShootMisses?: boolean; hardCover?: boolean; width?: number; tip?: boolean;
+export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, hardCover, comstock, width = TARGET_W, tip = true }: {
+  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; hardCover?: boolean; comstock?: boolean; width?: number; tip?: boolean;
 }) {
   const PX = width / targetZones.width; // px per cm
   const HOLE = 0.9 * PX * ZOOM; // a 9 mm hole, magnified: the ring in the middle of the magnifier
   const covers = { noShoot, hardCover };
-  const counts = countTapZones(taps, covers);
+  const counts = comstock ? scoredZones(taps, rounds, covers) : countTapZones(taps, covers);
   const pictureH = (targetZones.height + (noShoot ? targetZones.noShootDrop : 0)) * PX;
   const frameW = width + 2 * GUTTER;
   const frameH = pictureH + 2 * GUTTER;
-  const full = taps.length >= rounds;
+  const done = taps.length >= rounds;
+  const full = done && !comstock; // no more shots to mark
   const frame = useRef<View>(null);
   const press = useRef<{ x: number; y: number; dragging: boolean; cancelled: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -105,7 +110,16 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
   // the touch's position in the frame (the frame is the responder and its contents ignore touches, so location is frame-relative)
   const at = (event: GestureResponderEvent) => ({ x: event.nativeEvent.locationX, y: event.nativeEvent.locationY });
   const end = () => { if (press.current?.timer) clearTimeout(press.current.timer); press.current = null; showDrag(null); };
-  useEffect(() => () => { if (press.current?.timer) clearTimeout(press.current.timer); }, []);
+  // the offer of make-up shots can come up below the page's edge (a short screen): the page then moves up to show it (user, 2026-12-09:
+  // "after I tap, I then need to scroll down"), but only once no tap has followed for a moment, never under a quick next one
+  const offerLine = useRef<Text>(null);
+  const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const mark = (next: Tap[]) => {
+    onChange(next);
+    clearTimeout(pause.current);
+    pause.current = setTimeout(() => { if (!press.current) bringIntoView(offerLine.current); }, PAUSE_MS);
+  };
+  useEffect(() => () => { clearTimeout(press.current?.timer); clearTimeout(pause.current); }, []);
 
   // Web: once a hold has started, stop the page from scrolling under the drag; no long-press menu or text selection on the target.
   useEffect(() => {
@@ -149,8 +163,8 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
     if (current && !current.cancelled) {
       if (current.dragging && placed) {
         const tap = toTap(placed.x, placed.y);
-        onChange(placed.index === null ? [...taps, tap] : taps.map((old, i) => (i === placed.index ? tap : old)));
-      } else if (!current.dragging && !full) onChange([...taps, toTap(current.x, current.y)]);
+        mark(placed.index === null ? [...taps, tap] : taps.map((old, i) => (i === placed.index ? tap : old)));
+      } else if (!current.dragging && !full) mark([...taps, toTap(current.x, current.y)]);
     }
     end();
   };
@@ -169,6 +183,9 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
     loupeTop = Math.max(0, Math.min(frameH - LOUPE, loupeTop));
   }
   const picture = noShoot ? tapTargetNoShoot : hardCover ? tapTargetHardCover : tapTarget;
+  const marked = taps.length > rounds ? `${taps.length} marked, best ${rounds === 1 ? '1 counts' : `${rounds} count`}` : `${taps.length} of ${rounds} marked`;
+  // a count keeps its letter and the dot after it, so a narrow page never starts a line with a number or a dot
+  const summary = [marked, ...(['a', 'c', 'd', 'm', 'ns'] as const).filter((key) => key !== 'ns' || noShoot).map((key) => `${key.toUpperCase()}\u00A0${counts[key]}`)].join('\u00A0· ');
   return (
     <View style={styles.tapBlock}>
       {tip ? <TapHoldTip /> : null}
@@ -211,7 +228,8 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
           ) : null}
         </View>
       </View>
-      <Text style={[styles.summary, full && styles.summaryDone]}>{taps.length} of {rounds} marked · A {counts.a} · C {counts.c} · D {counts.d} · M {counts.m + (noShootMisses ? counts.ns : 0)}{noShoot ? ` · NS ${counts.ns}` : ''}</Text>
+      <Text style={[styles.summary, done && styles.summaryDone]}>{summary}</Text>
+      {comstock && done && counts.m ? <Text ref={offerLine} style={styles.line}>Tap any make-up shots too.</Text> : null}
       {taps.length ? (
         // Undo and Clear as full amber buttons, easy to see and hit at the range (user, 2026-12-05; they were small underlined links)
         <View style={styles.buttonRow}>

@@ -1,11 +1,11 @@
-# QC handover (2026-12-24, live copy v588, 125 approved, 16 in review)
+# QC handover (2026-12-24, live copy v589, 125 approved, 16 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v588). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v589). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 588). Finish the last proficiency proposal, #7 (the movement Skills), one
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 589). Finish the last proficiency proposal, #7 (the movement Skills), one
 > Skill at a time: Mounted Movement and Hitting the Spot are approved, Shooting on the Move waits for my approval, Go / Stop is next;
 > then go back to the approvals queue, starting with Seated Start.
 
@@ -38,6 +38,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
   `moves` too (Shooting on the Move) it marks a target shot standing still, which the hits fired on the move are compared with. `allA` is
   what all A hits say; `evolution` is the row "As you improve". `noShoot: true` on a tap target covers its lower part, `hardCover: true`
   both sides up to the A zone (a tap on the black is a miss). Sessions saved before a Skill was scored stay as logged (`isUnscored`).
+  `hitFactor: true` also takes make-up shots on every target (user, 2026-12-24; the skill's "Make-up shots"): nothing to add per Skill.
 - Say every page of the Skill in the app, or say plainly why a part is left out (user, 2026-12-24: "Is there a reason that you didn't
   include the wording from pg. 210?"). Check each reading with made-up shooters, with and without the fault, before showing it.
 - **Book:** hits trending in the direction you move, pp. 186 and 197-198; hits scattered widely while moving, p. 206.
@@ -56,7 +57,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 |---|---|---|---|
 | Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Approved 2026-12-24 (v586).** Ours: its numbers, the start at position 1, moving right |
 | Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | **Approved 2026-12-24 (v587).** Ours: its numbers, the start holstered, "Leaned instead of stepping", "Stance too tall or narrow", the tests |
-| Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | **In review (v588).** Ours: every number but the 10 yd between positions, the start holstered, "Sights bouncing around", the tests |
+| Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | **In review (v588; make-up shots added in v589 at the user's request).** Ours: every number but the 10 yd between positions, the start holstered, "Sights bouncing around", the tests |
 | Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | "Position" for the book's "cone" |
 | Moving Targets | 115-116 (Level 2), 183-184; 277-278 | `k_moving_targets.py` | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order". The user set it aside "for later" on 2026-12-08 |
 | Movement | 117-119 (Level 2) | `k_movement.py movement` | Two positions, five targets; "Unsafe muzzle or finger", "Not at full speed", "Gun mounted late" |
@@ -110,7 +111,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 - The skill holds the rest. The newest rules, from this last chat, are in its "Workflow" part: true lines, realistic examples, answer
   the fault the user is simulating first, look up why something was removed before proposing it again, label pictures.
 
-## Updating the live copy (these steps were used for v578 to v588)
+## Updating the live copy (these steps were used for v578 to v589)
 
 1. `git fetch origin main`; merge it if it moved. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
 2. `npx tsc --noEmit` (finds typing mistakes), then `npx expo export --platform web --output-dir <scratchpad>/new` (builds the web
@@ -126,7 +127,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    path the script names (`assets/assets/...`), and remove one it replaces. After a package change compare the icon font too
    (`find <scratchpad>/new/assets -name 'Ionicons*'`): if its path moved and it is not uploaded, every icon is an empty box.
 7. Test exactly those files (serve the folder with `kit.js`), then `get_artifact` for the live version and `publish_files` with that
-   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v589 what changed".
+   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v590 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
 

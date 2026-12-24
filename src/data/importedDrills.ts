@@ -987,7 +987,8 @@ String 8 - 20 to 5 meters:
 Scoring: FORMAT
 • Hit factor: total points divided by the total time of all strings
 • A\u00A0=\u00A05, C\u00A0=\u00A03, D\u00A0=\u00A01, miss\u00A0=\u00A0-10
-• 50 rounds · 250 points`,
+• 50 rounds · 250 points
+• No make-up shots`,
     distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-50-pistol', extraResourceIds: ['trex-scorecard'], source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 2 }] },
@@ -1039,7 +1040,8 @@ String 7 - 25 to 5 meters:
 Scoring: FORMAT
 • Hit factor: total points divided by the total time of all strings
 • A\u00A0=\u00A05, C\u00A0=\u00A03, D\u00A0=\u00A01, miss\u00A0=\u00A0-10
-• 50 rounds · 250 points`,
+• 50 rounds · 250 points
+• No make-up shots`,
     distanceYards: 0, rounds: 50, scoring: 'Hit Factor', builtIn: true, collection: 'Assessment', resourceId: 'trex-50-carbine', extraResourceIds: ['trex-scorecard'], source: 'T.REX ARMS',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Rifle mag', rounds: 1, firearm: 'Rifle' }] },
