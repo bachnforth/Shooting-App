@@ -1,9 +1,9 @@
 // Range-day coaching (user, 2026-11-30): at the end of a range plan, look at the results saved during it for trends and turn them
 // into feedback and dry-fire homework. Rule-based and offline, like the Skills coaching; findings are clues, not proof.
-import { sessionDistance, sessionMetric, skillReading, withinPar } from './analytics';
+import { isMeasured, sessionDistance, sessionMetric, withinPar } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { coachesGrip, gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
-import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
+import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, noShootsOf, repIsClean, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
 import { directionTraining, faultTraining, gripChangeTraining, stringTraining, zoneTraining } from './data/trainingRecs';
 import { patternOf } from './data/hitGroups';
 import { ParTimeStandard, partsOf, parTimeStandards, savedStrings, stagesFor, tierOf } from './data/parTimeStandards';
@@ -116,8 +116,8 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     // levels, each with its own par times, level by level (Norstar's tiers, Manzano's levels, Modern Samurai's belts)
     const setupOf = (session: TrainingSession) => (drill.distanceChoices ? sessionDistance(session) : tierOf(session)?.label);
     [...new Set(own.filter((session) => session.drillId === id).map(setupOf))].forEach((setup) => {
-      // a Skills session is compared by its share of A hits, so only one with tapped hits
-      const same = (session: TrainingSession) => session.drillId === id && setupOf(session) === setup && ['hits', undefined].includes(skillReading(session, drill));
+      // a Skills session is compared by its share of A hits, so only one with tapped hits, or by its hit factor
+      const same = (session: TrainingSession) => session.drillId === id && setupOf(session) === setup && isMeasured(session, drill);
       const name = setup ? `${drill.name} (${setup})` : drill.name;
       const today = own.filter(same);
       const values = today.map((session) => sessionMetric(session, drill)).filter((value) => drill.scoring === 'Pass/Fail' || value > 0);
@@ -157,21 +157,27 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   });
 
   // 2. Hits across the day: A-zone share, misses, no-shoots and procedurals. A result without a scorecard (a Skills session) counts
-  // its tapped hits instead (user, 2026-12-05: misses on Skills reps count too).
+  // its tapped hits instead (user, 2026-12-05: misses on Skills reps count too), with the rest as the scorecards count it: a round on a
+  // no-shoot is a miss on its target too, a steel target down is an A and one left standing a miss.
+  const noShootHits = (session: TrainingSession) => { const config = skillSessionConfigs[session.drillId]; return config ? noShootsOf(config, session) : 0; };
   const zones = own.reduce((sum, session) => {
     const hits = session.zoneHits ?? (session.tapHits?.length ? countZones(session.tapHits) : undefined);
-    return hits ? { a: sum.a + hits.a, c: sum.c + hits.c, d: sum.d + hits.d, m: sum.m + hits.m } : sum;
+    if (!hits) return sum;
+    const steel = (session.reps ?? []).flatMap((rep) => rep.steel ?? []);
+    const down = steel.filter((result) => result === 'Down').length;
+    return { a: sum.a + hits.a + down, c: sum.c + hits.c, d: sum.d + hits.d, m: sum.m + hits.m + noShootHits(session) + steel.length - down };
   }, { a: 0, c: 0, d: 0, m: 0 });
+  const parMisses = own.reduce((sum, session) => sum + (drills.get(session.drillId)?.scoring === 'Pass/Fail' ? (session.stageResults ?? []).reduce((total, row) => total + row.m, 0) : 0), 0);
+  const ns = own.reduce((sum, session) => sum + (session.penaltyCounts?.ns ?? 0) + noShootHits(session), 0);
   const scored = zones.a + zones.c + zones.d + zones.m;
   if (scored >= 6) {
     const aShare = zones.a / scored;
-    if (aShare >= 0.85) findings.push({ tone: 'good', weight: 1, title: 'Accurate day', detail: `${Math.round(aShare * 100)}% A's on ${scored} scored hits. Push the pace.`, focus: ['draw'] });
+    // never beside a miss or a no-shoot hit, whose own lines say to call every shot (2026-12-24: "Push the pace" stood beside "4 misses")
+    if (aShare >= 0.85 && !zones.m && !parMisses && !ns) findings.push({ tone: 'good', weight: 1, title: 'Accurate day', detail: `${Math.round(aShare * 100)}% A's on ${scored} scored hits. Push the pace.`, focus: ['draw'] });
     else if (aShare < 0.7) findings.push({ tone: 'work', weight: 3, title: 'Points dropped on the target', detail: `${Math.round(aShare * 100)}% A's (${zones.a} A, ${zones.c} C, ${zones.d} D, ${zones.m} M). Slow down just enough to see an acceptable sight picture.`, focus: ['sights', 'calling'], train: zoneTraining.pointsDropped });
     if (zones.m) findings.push({ tone: 'work', weight: 3, title: `${zones.m} ${zones.m === 1 ? 'miss' : 'misses'}`, detail: 'Each miss costs 15 points against an A. Call every shot; make up any you did not see hit.', focus: ['calling'], train: zoneTraining.misses });
   }
-  const parMisses = own.reduce((sum, session) => sum + (drills.get(session.drillId)?.scoring === 'Pass/Fail' ? (session.stageResults ?? []).reduce((total, row) => total + row.m, 0) : 0), 0);
   if (parMisses) findings.push({ tone: 'work', weight: 3, title: `${parMisses} ${parMisses === 1 ? 'miss' : 'misses'} on the standards`, detail: 'A miss fails a string on most standards. Accuracy first, then speed.', focus: ['precision', 'calling'], train: zoneTraining.misses });
-  const ns = own.reduce((sum, session) => sum + (session.penaltyCounts?.ns ?? 0), 0);
   const pen = own.reduce((sum, session) => sum + (session.penaltyCounts?.pen ?? 0), 0);
   if (ns) findings.push({ tone: 'work', weight: 2, title: `${ns} no-shoot ${ns === 1 ? 'hit' : 'hits'}`, detail: 'On partial targets, confirm the sights on open scoring area before pressing.', focus: ['precision'], train: zoneTraining.noShoots });
   if (pen) findings.push({ tone: 'work', weight: 2, title: `${pen} procedural ${pen === 1 ? 'penalty' : 'penalties'}`, detail: 'Walk the course first and say the plan out loud.', focus: ['movement'], train: zoneTraining.procedurals });

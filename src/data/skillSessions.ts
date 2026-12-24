@@ -4,7 +4,8 @@
 // mistakes below are the book's list of what to watch for, with its fix for each, shown on the Results page. The mistakes and coaching are
 // written in our own words from Practical Shooting Training (Stoeger & Park); page photos in assets/resources/Practical Shooting Training/.
 import type { SkillRep, TrainingSession } from '../types';
-import type { Beside, HitReadingId, TargetHits } from './transitionHits';
+import { readMovementHits, Way } from './movementHits';
+import { Beside, HitReadingId, HitsRead, OwnLines, readTransitionHits, TargetHits } from './transitionHits';
 import { countTapZones, Tap, zoneWithNoShoot } from './uspsaTarget';
 
 export type SkillFault = {
@@ -72,6 +73,9 @@ export type SkillSessionConfig = {
   hitReadings?: Partial<Record<HitReadingId, string[] | null>>;
   // what a session of all A hits says, where it is not one of the drill's mistakes (Special Challenges)
   allA?: string[];
+  // a movement Skill on a fixed course: the side you move toward. Its hits are read for shots trending that way and for poor hits
+  // (movementHits.ts; 'travel' and 'poor' in hitReadings), in place of the transition readings
+  moves?: Way;
   // shot to a set rhythm (Rhythm Drill, pp. 221-223; user, 2026-12-15: "Build the tap hits feature in and provide a place to enter the
   // target split time"): the rhythm is asked on every rep with no Times choice, each rep starting from the last rep's value, and the
   // Results page and Your progress show the fastest rhythm
@@ -113,28 +117,46 @@ export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[
 // the reading, so it has no Hit patterns card and its Results picture no trend ovals (user, 2026-12-18: "Drop the card", on the
 // Measurement Drill's High / Low trend, which only showed the muzzle rise the drill makes on purpose)
 export const readsOwnHits = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly || skillSessionConfigs[drillId]?.shotOrder);
-// a tile that reads its hits for dragged shots and scatter (Special Challenges): Hit patterns' ovals and Trend row come from that reading,
-// so the page never names a direction beside it
+// a Skill that reads its hits together, for dragged shots and scatter (Special Challenges) or for the way you moved (Mounted Movement): Hit
+// patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
 export const readsTogether = (config?: SkillSessionConfig) => Boolean(config?.hitReadings && !config.hitsOnly);
 // a session's hits, target by target, with what a dragged shot is read from: the sides it can be dragged to (either one on the transition
-// Skills, where the targets stand as the shooter set them up) and the order the targets were shot in
-export function targetHitsOf(config: SkillSessionConfig, session: Pick<TrainingSession, 'reps' | 'targetOrder'>): TargetHits[] {
+// Skills, where the targets stand as the shooter set them up) and the order the targets were shot in; on a movement Skill, the no-shoot
+// over a target and each steel target's results
+type Shot = Pick<TrainingSession, 'reps' | 'targetOrder'>;
+function targetHitsOf(config: SkillSessionConfig, session: Shot): TargetHits[] {
   const reps = session.reps ?? [];
   const places = tapTargetsFor(config, reps[0]?.variant);
   const byTarget = new Map<string, Tap[]>();
   reps.forEach((rep) => (rep.hits ?? []).forEach((hit) => byTarget.set(hit.target ?? '', [...(byTarget.get(hit.target ?? '') ?? []), ...hit.taps])));
-  return [...byTarget].map(([name, taps]) => (config.hitsOnly ? { name, taps, beside: 'both' } : { name, taps, beside: places.find((target) => target.name === name)?.beside, order: session.targetOrder, once: reps.length }));
+  const paper = [...byTarget].map(([name, taps]): TargetHits => {
+    if (config.hitsOnly) return { name, taps, beside: 'both' };
+    const place = places.find((target) => target.name === name);
+    return config.moves ? { name, taps, noShoot: place?.noShoot } : { name, taps, beside: place?.beside, order: session.targetOrder, once: reps.length };
+  });
+  if (!config.moves || !paper.length) return paper;
+  return [...paper, ...steelFor(config, reps[0]?.variant).map((name, index) => ({ name, taps: [], steel: reps.flatMap((rep) => rep.steel?.[index] ?? []) }))];
+}
+// what one session's hits show, or several sessions' added up: the way you moved on a movement Skill, the transitions between targets on
+// the rest; own: the drill's own lines
+export function readSessionHits(config: SkillSessionConfig, sessions: Shot[], own: OwnLines = {}): HitsRead {
+  const hits = sessions.map((session) => targetHitsOf(config, session)).filter((targets) => targets.length);
+  return config.moves ? readMovementHits(hits, config.moves, own) : readTransitionHits(hits, own, readsTogether(config));
 }
 export const isHitFactorSkill = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitFactor);
+// a session saved before its Skill was scored by hit factor (reps with no points): it is read and edited as it was logged, and never set
+// beside scored ones (its reps over its time read as a hit factor, and an edit saved it as 0.00)
+export const isUnscored = (session: Pick<TrainingSession, 'drillId' | 'reps' | 'points'>) => isHitFactorSkill(session.drillId) && Boolean(session.reps?.length) && session.points === undefined;
 
-// a hit-factor rep's points (USPSA scoring, the hit-factor drills' values): paper A 5, C 3 (4 major), D 1 (2 major), each miss and
-// no-shoot hit -10, each steel target 5 down or -10 missed; never below zero, as on the hit-factor drills' scorecard
+// a hit-factor rep's points (USPSA scoring, the hit-factor drills' values): paper A 5, C 3 (4 major), D 1 (2 major), each miss -10
+// (rule 9.4.4), each hit on a no-shoot -10 (9.4.2) and -10 more for the round missing on its target, each steel target 5 down or -10
+// missed; never below zero (9.5.6), as on the hit-factor drills' scorecard
 export function hitFactorPoints(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'steel' | 'variant'>, powerFactor: 'Major' | 'Minor') {
   const values = powerFactor === 'Major' ? { a: 5, c: 4, d: 2 } : { a: 5, c: 3, d: 1 };
   const targets = tapTargetsFor(config, rep.variant);
   const paper = (rep.hits ?? []).reduce((sum, hit) => {
     const zones = countTapZones(hit.taps, targets.find((target) => target.name === hit.target)?.noShoot);
-    return sum + zones.a * values.a + zones.c * values.c + zones.d * values.d - 10 * (zones.m + zones.ns);
+    return sum + zones.a * values.a + zones.c * values.c + zones.d * values.d - 10 * (zones.m + 2 * zones.ns);
   }, 0);
   const steel = (rep.steel ?? []).reduce((sum, result) => sum + (result === 'Down' ? 5 : -10), 0);
   return Math.max(0, paper + steel);
@@ -181,14 +203,25 @@ export const skillSessionRounds = (config: SkillSessionConfig, reps: SkillRep[],
     return sum + (targets.length ? targets.reduce((total, target) => total + target.rounds, 0) + steelFor(config, rep.variant).length : roundsPerRep);
   }, 0);
 
-// a rep's hits on the target, no-shoot hits left out (they are not hits on the target), and the rounds the rep should have
+// a rep's hits on the target, no-shoot hits left out (they are not hits on the target), how many those were, and the rounds the rep
+// should have
 export function repTapsOf(config: SkillSessionConfig, rep: SkillRep) {
   const targets = tapTargetsFor(config, rep.variant);
-  const taps = (rep.hits ?? []).flatMap((hit) => {
+  const all = (rep.hits ?? []).flatMap((hit) => {
     const noShoot = targets.find((target) => target.name === hit.target)?.noShoot;
-    return hit.taps.filter((tap) => zoneWithNoShoot(tap, noShoot) !== 'ns');
+    return hit.taps.map((tap) => ({ tap, on: zoneWithNoShoot(tap, noShoot) }));
   });
-  return { taps, rounds: targets.reduce((sum, target) => sum + target.rounds, 0) };
+  const taps = all.filter((hit) => hit.on !== 'ns').map((hit) => hit.tap);
+  return { taps, noShoots: all.length - taps.length, rounds: targets.reduce((sum, target) => sum + target.rounds, 0) };
+}
+
+// a session's rounds on a no-shoot, which count among its hits wherever its A hits are counted: from its reps' taps, or, with the hits
+// tapped once at the end, the ones its saved count holds over the hits it keeps
+export function noShootsOf(config: SkillSessionConfig, session: Pick<TrainingSession, 'reps' | 'tapHits' | 'shots'>) {
+  const reps = session.reps ?? [];
+  if (reps.some((rep) => rep.hits?.length)) return reps.reduce((sum, rep) => sum + repTapsOf(config, rep).noShoots, 0);
+  const covered = tapTargetsFor(config, reps[0]?.variant).some((target) => target.noShoot);
+  return covered && session.tapHits?.length ? Math.max(0, session.shots - session.tapHits.length) : 0;
 }
 
 // 2 to 6 targets, 2 rounds on each (our count: the book's drills print none; a pair is its usual engagement)
@@ -235,8 +268,11 @@ const startTiles = ['skill-special-table-loaded', 'skill-special-table-empty', '
 const tableStarts = [{ id: 'skill-special-table-loaded', name: 'Loaded' }, { id: 'skill-special-table-empty', name: 'Empty' }];
 const threeTargets: SkillTapTarget[] = (['right', 'both', 'left'] as const).map((beside, index) => ({ name: `${['Left', 'Middle', 'Right'][index]} target`, rounds: 2, beside }));
 
-// Unmounted Movement's paper targets, as drawn (k_movement.py unmounted)
+// Unmounted Movement's paper targets, as drawn (k_movement.py unmounted), and Mounted Movement's (mounted): the same names, a no-shoot
+// over position 2's right one
 const unmountedPaper: SkillTapTarget[] = [1, 2].flatMap((position) => ['left', 'right'].map((side) => ({ name: `Position ${position}, ${side} target`, rounds: 2 })));
+const mountedPaper = unmountedPaper.map((target, index) => (index === 3 ? { ...target, noShoot: true } : target));
+const GUN_UP = 'Make sure you keep your gun up and ready to shoot. Always be looking to fire the next shot sooner.';
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
   // pp. 103-104 (cues and corrections); "Shot dragged" from the transition corrections on p. 98
@@ -478,22 +514,49 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     ],
   },
 
-  // pp. 193-194 (cues, correction and tips). "Rushed the shots" as on the other Skills; "Not ready to move" as on Unmounted Movement.
+  // pp. 193-194, and the Level 4 pages 287-288. A fixed setup since 2026-12-24, copied from Unmounted Movement: its hits tapped target by
+  // target, the time asked, scored by hit factor. p. 194's tip on shooting faster is one of the Tips, as on its page (it was a mistake,
+  // "Rushed the shots": the hits can show rushing, so it cannot stand under the ones they do not).
   'skill-mounted-movement': {
-    timed: 'Time (seconds, optional)',
-    unexplained: ['Keep the gun up and ready to shoot, and always look to fire the next shot sooner.', 'Blend the positions together rather than moving between them quickly.'],
+    hitFactor: true, moves: 'right', timed: 'Time (seconds)', targets: mountedPaper, steel: ['Popper'],
+    // the same popper choice as Unmounted Movement's; the paper in its place stands between position 2's two targets
+    targetChoiceLabel: 'Popper',
+    targetChoices: [
+      { name: 'Steel popper', targets: mountedPaper, steel: ['Popper'] },
+      { name: 'Paper in its place', targets: [...mountedPaper.slice(0, 3), { name: 'Position 2, paper popper', rounds: 1 }, ...mountedPaper.slice(3)] },
+    ],
+    // the two mistakes hits show, each listed only when they do (movementHits.ts)
+    hitReadings: { travel: ['sight'], poor: ['off-balance'] },
+    // p. 193, the first cue (also the first tip, which leaves the Tips row when this row shows)
+    allA: [GUN_UP],
+    // the book's own words: p. 193's first two cues, p. 287's fourth, and p. 194's tip
+    unexplained: [
+      GUN_UP,
+      'Focus on blending the positions together rather than moving in between them quickly.',
+      'Make sure you remain target focused during the movement.',
+      'It is important you do not conflate the idea of blending two positions together by shooting as you move between them with the idea of shooting faster. When learning these skills, many people early in their shooting career naturally want to shoot faster during this exercise. It is important that you DO NOT give in to this temptation. The movement serves the shooting and not the other way around.',
+    ],
+    // p. 194's Evolution, and the paragraph p. 288 adds, as on Mock Stage Training
+    evolution: [
+      'Run this exercise with movement in any direction. It is a quite common situation at matches where you will be keeping the gun in action and engaging targets while you move only a couple steps. It is important that you feel comfortable and secure in all possible scenarios.',
+      'Be sure to vary the target difficulty, especially on the targets you are engaging during the movement. Easier, low risk targets will lend themselves to more aggressive movement. Tougher targets will make movement during engagement more difficult. Work all these potential scenarios.',
+      'You should occasionally set up the targets to be more difficult than you find reasonable. This will allow you to assess your limits and perhaps realize that you have expanded them somewhat.',
+    ],
     faults: [
       {
+        // p. 288, the second correction
+        id: 'sight', label: 'Not target focused',
+        tryThis: ['If you have shots trending in the direction of your movement, you should be suspicious that you are not shooting target focused. When you move, you will tend to drag shots off the target if you stare at the front sight or the dot. Ensure this is not the case by frequently thinking about what your vision is doing while you assess your repetitions.'],
+      },
+      {
+        // p. 193, the correction
         id: 'off-balance', label: 'Poor hits while off balance',
-        tryThis: ['When you are off balance, moving, or things are harder than normal, predictive shooting (firing at a set pace) does not work well. Switch to reactive shooting: see your sights recover between shots.', 'As you get more stable (as the movement finishes), you can switch back to predictive shooting.'],
+        tryThis: ['If the target or targets that you are engaging while your weight is off balance have poor hits, remember that your ability to shoot using predictive fire is going to be hampered. When you are off balance, moving, or the circumstances are in any way more challenging than normal, switch away from predictive shooting to reactive shooting. Make sure you are seeing your sights recover between shots. As you gain more and more stability (as your movement completes) you can switch to predictive shooting.'],
       },
       {
-        id: 'rushed', label: 'Rushed the shots',
-        tryThis: ['Blending two positions by shooting as you move between them is not the same as shooting faster. Do not give in to the urge to speed up.', 'The movement serves the shooting, not the other way around.'],
-      },
-      {
+        // p. 193, the third cue
         id: 'not-ready', label: 'Not ready to move',
-        tryThis: ['Finish in a proper stance: wide, low and weight 50/50 if possible.'],
+        tryThis: ['Make sure that you finish the exercise in a proper stance. You should be set up wide, low and 50/50 weight distribution if possible.'],
       },
     ],
   },

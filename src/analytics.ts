@@ -1,7 +1,7 @@
 import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
 import { meetsPassMark, parTimeStandards, savedStrings } from './data/parTimeStandards';
-import { isNoteDrill, isNotesSession, isUnlogged } from './data/skillSessions';
+import { isNoteDrill, isNotesSession, isUnlogged, isUnscored } from './data/skillSessions';
 
 export function netPoints(session: TrainingSession) {
   // Classifier results (they carry a division) keep the scorecard's own total, which already applies the zero floor per string.
@@ -34,8 +34,11 @@ export function withinPar(session: TrainingSession, drill: Drill) {
   return !par || (session.timeSeconds !== undefined && (par.under ? session.timeSeconds < par.seconds : session.timeSeconds <= par.seconds));
 }
 
+// how a result is read: as its entry is scored, or by its reps where it was saved before its Skill was scored by hit factor
+const scoringOf = (session: TrainingSession, drill: Drill) => (isUnscored(session) ? 'Reps' : drill.scoring);
+
 export function sessionMetric(session: TrainingSession, drill: Drill) {
-  switch (drill.scoring) {
+  switch (scoringOf(session, drill)) {
     case 'Time':
       return session.timeSeconds ?? 0;
     case 'Hit Factor':
@@ -59,16 +62,19 @@ export function sessionMetric(session: TrainingSession, drill: Drill) {
 // with ones that count the same thing, and one that only counted its reps with none: it read as 100% A hits, so it was the personal best and
 // "better than usual" on a range day (a correction found with proficiency proposal 9, 2026-12-24)
 export const skillReading = (session: TrainingSession, drill: Drill): 'clean' | 'hits' | 'reps' | undefined =>
-  drill.scoring !== 'Reps' || !session.reps?.length ? undefined
+  scoringOf(session, drill) !== 'Reps' || !session.reps?.length ? undefined
     : session.reps.some((rep) => rep.clean !== undefined || rep.faults.length) ? 'clean'
     : session.tapHits?.length ? 'hits' : 'reps';
+// whether others of its entry can be set beside it: a Skills session counts by its share of A hits or its hit factor, never by its reps,
+// by clean reps, or from before its Skill was scored
+export const isMeasured = (session: TrainingSession, drill: Drill) => !isUnscored(session) && ['hits', undefined].includes(skillReading(session, drill));
 
 export function formatMetric(session: TrainingSession, drill: Drill) {
   // a Skills drill logged as notes has no share of clean reps (Sight Tracking, 2026-12-12)
   if (isNoteDrill(drill.id)) return `${session.shots} ${session.shots === 1 ? 'rep' : 'reps'}`;
   if (isNotesSession(session)) return 'Notes';
   const metric = sessionMetric(session, drill);
-  switch (drill.scoring) {
+  switch (scoringOf(session, drill)) {
     case 'Time':
       return metric ? `${metric.toFixed(2)} s` : '—';
     case 'Hit Factor':
@@ -93,8 +99,8 @@ export function personalBest(sessions: TrainingSession[], drill: Drill) {
   if (isNoteDrill(drill.id) || isUnlogged(drill.id)) return undefined;
   const own = sessions.filter((session) => session.drillId === drill.id && !isNotesSession(session) && skillReading(session, drill) !== 'reps');
   // a Skill's best share of A hits once hits are tapped, never an old share of clean reps
-  const tapped = own.filter((session) => skillReading(session, drill) === 'hits');
-  const candidates = tapped.length ? tapped : own;
+  const measured = own.filter((session) => isMeasured(session, drill));
+  const candidates = measured.length ? measured : own;
   if (!candidates.length) return undefined;
   return candidates.reduce((best, current) => {
     const bestMetric = sessionMetric(best, drill);

@@ -138,6 +138,13 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   points line copied from their scorecard; each rep taps every hit, marks each steel target Down or Missed (`steel`, a compact
   drop-down each, "Choose" until picked) and asks the time, and Next rep waits for all three; the Results page shows the hit factor
   first (3 decimals, as the scorecard's "HF"), the reps table an HF column. Finish on a half-entered rep asks before leaving it out.
+  A round on a no-shoot is an NS and also a miss (rules 9.4.2, 9.4.4): it counts among the hits everywhere, and Hit patterns gets a
+  "No-shoots" row. A Skill that becomes scored keeps its older sessions as they were logged (`isUnscored`): never a made-up hit factor.
+- Movement Skills' hits (proficiency proposal 7, Mounted Movement 2026-12-24, in review): `readMovementHits` in
+  `src/data/movementHits.ts` is the one reading, turned on by `moves` (the side the course moves toward) in the session config. It names
+  hits trending the way you moved (p. 288, also pp. 198 and 304) and poor hits by target (p. 193), each only when the hits show it; the
+  drill's own words answer (`hitReadings: travel, poor`), all A hits say `allA`, and the Evolution pages are the row "As you improve"
+  (`evolution`). The number on a "Poor hits" row is every hit that was no A, so it adds up with the A hits above it.
 - Several fixed setups of one book drill are tiles (user, 2026-12-16, Special Challenges): entries share `group` and show as ONE
   tile in their section's list where the first of them would be (the Drills categories' `SectionTile`: icon, name, the book's purpose
   in a few words from `entryGroups`, the entry count); the tile opens the group's entries as list rows, titled with the group, Back

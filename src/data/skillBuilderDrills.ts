@@ -191,12 +191,19 @@ Scoring: FORMAT
   {
     // Rebuilt as a session from pp. 193-194 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-mounted-movement', name: 'Mounted Movement', category: 'Movement', skillArea: 'Movement',
-    description: 'Make short movements with the gun mounted and ready to fire. Shoot as the sights dictate.',
+    // p. 193's purpose, in its own words
+    description: 'Perform short movements with the gun mounted and ready to fire. Shoot as the sights dictate.',
+    // A fixed setup scored by hit factor since 2026-12-24, copied from Unmounted Movement above: the book's sample targets (pp. 193 and
+    // 287), our distances, round counts and start; the book's Drill Progress Tracker (p. 194) records Drill Time and Hit Factor.
     courseOfFire: `String 1:
-1. Start in either position.
-2. On the signal, engage each target from its position.`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+1. Start standing at position 1 with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each of position 1's targets.
+3. Keep the gun up as you move to position 2. Fire 2 rounds at each of its paper targets and knock down the popper (or hit its paper stand-in once).
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 9, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
     // Rebuilt as a session from pp. 195-196 (2026-12-06; Level 3 pages, the first pages on file for this drill)

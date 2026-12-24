@@ -5,8 +5,7 @@ import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, Vi
 import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
-import { isHitFactorSkill, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs, targetHitsOf } from '../data/skillSessions';
-import { readTransitionHits } from '../data/transitionHits';
+import { isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, Tap, targetZones, zoneOf, zoneWithNoShoot } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
@@ -414,9 +413,9 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
     return first === last ? first : `${first} – ${last}`;
   };
   const anyGroups = sets.some((set) => set.read.groups.length);
-  // Special Challenges (user, 2026-12-23): the Trend row names what Your hits below names, the ovals go round the dragged hits only, and no
-  // hit is a stray; the runs before show the reading most of them have, each read on its own, as their trend below
-  const ownRead = readsTogether(parts) ? (session: TrainingSession) => readTransitionHits([targetHitsOf(parts!, session)], {}, true) : undefined;
+  // Special Challenges (user, 2026-12-23), and Mounted Movement: the Trend row names what Your hits below names, the ovals go round those
+  // hits, and no hit is a stray; the runs before show the reading most of them have, each read on its own, as their trend below
+  const ownRead = readsTogether(parts) ? (session: TrainingSession) => readSessionHits(parts!, [session]) : undefined;
   const latestOwn = ownRead?.(latestRun);
   const ownBefore = (ownRead && mostSeen(beforeRuns.map((session) => ownRead(session).trends))) || 'None';
   const strays = !latestOwn && sets.some((set) => set.read.flyers.length);
@@ -462,9 +461,13 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const beforeTrend = !read.length ? '–' : beforeTop ? hitLabels[beforeTop] : 'None';
   const latestTrend = !latest.read.groups.length ? '–' : latest.away.length ? latest.directions.map((direction) => hitLabels[direction]).join('\n') : 'None';
   const beforeValues = (value: string) => (before.length ? [value] : []);
+  // rounds on a no-shoot count among the hits and get a row of their own when there are any, as strays do; the picture leaves them out, as
+  // they are not on the target
+  const noShoots = [latestRun, ...beforeRuns].map((session) => (parts ? noShootsOf(parts, session) : 0));
   const rows: { label: string; values: string[] }[] = [
     { label: 'Dates', values: columns.map((column) => dates(column.runs)) },
-    { label: 'Hits', values: [String(latest.taps.length), ...beforeValues(String(Math.round(average(before.map((set) => set.taps.length)))))] },
+    { label: 'Hits', values: [String(latest.taps.length + noShoots[0]!), ...beforeValues(String(Math.round(average(before.map((set, index) => set.taps.length + noShoots[index + 1]!)))))] },
+    ...(noShoots.some(Boolean) ? [{ label: 'No-shoots', values: [String(noShoots[0]), ...beforeValues(String(Math.round(average(noShoots.slice(1)))))] }] : []),
     ...(ringed ? [{ label: 'Group span', values: [latest.span ? `${inches(latest.span)} in` : '–', ...beforeValues(spans.length ? `${inches(average(spans))} in` : '–')] }] : []),
     ...(goal ? [{ label: 'Outside the goal', values: [
       latest.check ? percent(latest.check.outside.length, latest.taps.length) : '–',

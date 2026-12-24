@@ -25,7 +25,7 @@ import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns'
 import { ShotTimesTrend, StartTimesDrop } from './src/components/ShotTimes';
 import { watchPhoneKeyboard } from './src/components/keyboardRoom';
 import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal, WatchForSection } from './src/components/SkillSession';
-import { isNoteDrill, isNotesSession, isUnlogged, readsOwnHits, sessionNotes, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { isNoteDrill, isNotesSession, isUnlogged, isUnscored, readsOwnHits, sessionNotes, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { startText, startTimes } from './src/data/shotTimes';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
@@ -848,7 +848,7 @@ function History({
   const roundsOf = (session: TrainingSession) => {
     const drill = drills.get(session.drillId);
     const config = skillSessionConfigs[session.drillId];
-    if (session.reps && config) return drill?.category === 'Dry Fire' || isNotesSession(session) ? 0 : skillSessionRounds(config, session.reps, drill?.rounds ?? 0);
+    if (session.reps && config) return drill?.category === 'Dry Fire' || isNotesSession(session) || isUnscored(session) ? 0 : skillSessionRounds(config, session.reps, drill?.rounds ?? 0);
     return parTimeUnit(session.drillId) ? drill?.rounds ?? 0 : session.shots;
   };
   const liveRounds = sessions.reduce((sum, session) => sum + roundsOf(session), 0);

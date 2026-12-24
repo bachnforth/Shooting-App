@@ -11,7 +11,8 @@ export type TransitionReading = { id: string; title: string; count: number; unit
 // the readings below, by id, and the all-A row the Results page adds ('all-a'); 'clustered' is read only for a drill that names it
 // (the Rhythm Drill, p. 222: "Hits clustered outside of the A-zone is indicative of looking at the wrong spot on the target"), in place
 // of the overswing and high-or-low readings
-export type HitReadingId = 'dragged' | 'overswing' | 'vertical' | 'clustered' | 'under-confirmed' | 'all-a';
+// 'travel' and 'poor' are the movement Skills' (movementHits.ts)
+export type HitReadingId = 'dragged' | 'overswing' | 'vertical' | 'clustered' | 'under-confirmed' | 'all-a' | 'travel' | 'poor';
 // a drill's own words for a reading (its own mistakes, from its own pages), in place of the general lines; null where the reading does
 // not fit the drill
 export type OwnLines = Partial<Record<HitReadingId, string[] | null>>;
@@ -58,12 +59,13 @@ export const TARGET_ORDERS: TargetOrder[] = ['Left to right', 'Right to left'];
 // the sides of a target a shot can be dragged to: where another target of that position stands; none when left out
 export type Beside = 'left' | 'right' | 'both';
 // one target's hits in one session; once: the most hits a drag can explain on one side of it (the gun crosses it once a rep, on the way
-// in or on the way out), where the places are known
-export type TargetHits = { name?: string; taps: Tap[]; beside?: Beside; order?: TargetOrder; once?: number };
+// in or on the way out), where the places are known; aim: where it was aimed at, the body's A zone when left out; noShoot: a no-shoot hangs
+// over it; steel: a steel target's results, which has no taps (the last three for the movement Skills, movementHits.ts)
+export type TargetHits = { name?: string; taps: Tap[]; beside?: Beside; order?: TargetOrder; once?: number; aim?: Tap; noShoot?: boolean; steel?: Array<'Down' | 'Missed'> };
 type DragHit = { tap: Tap; target: TargetHits; out: number };
 
 export function readDrag(targets: TargetHits[]): DragHit[] {
-  const all = targets.flatMap((target) => target.taps.map((tap) => ({ tap, target, out: tap.x - bodyAim.x, up: tap.y - bodyAim.y })));
+  const all = targets.flatMap((target) => target.taps.map((tap) => ({ tap, target, out: tap.x - (target.aim ?? bodyAim).x, up: tap.y - (target.aim ?? bodyAim).y })));
   const wide = all.filter((hit) => zoneOf(hit.tap) !== 'a' && (hit.tap.x < aLeft || hit.tap.x > aRight) && Math.abs(hit.out) > Math.abs(hit.up));
   const rest = all.filter((hit) => !wide.includes(hit));
   const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -89,7 +91,7 @@ function targetsNamed(names: string[]) {
 
 // the oval round some hits, holding every one of them, along the way they spread (the trend ovals of hitGroups.ts reach back to the aim
 // point and take in hits near it, so they do not show which hits were dragged)
-function ovalRound(hits: Tap[]): AimGroup {
+export function ovalRound(hits: Tap[]): AimGroup {
   const middle = { x: hits.reduce((sum, tap) => sum + tap.x, 0) / hits.length, y: hits.reduce((sum, tap) => sum + tap.y, 0) / hits.length };
   const away = hits.map((tap) => ({ x: tap.x - middle.x, y: tap.y - middle.y }));
   const sum = (value: (tap: Tap) => number) => away.reduce((total, tap) => total + value(tap), 0);
@@ -101,9 +103,9 @@ function ovalRound(hits: Tap[]): AimGroup {
   return { hits, aim: bodyAim, offset: Math.hypot(middle.x - bodyAim.x, middle.y - bodyAim.y), direction: middle.x < bodyAim.x ? 'left' : 'right', onAim: false, center: middle, along: wide * grow + 1.6, across: tall * grow + 1.6, degrees: (tilt * 180) / Math.PI };
 }
 
-// what a session's hits show: the readings for the Results page and Your progress; the names for Hit patterns' Trend row, with the hits
-// in each; and the ovals round the dragged hits for the pictures
-export type HitsRead = { readings: TransitionReading[]; total: number; aHits: number; trends: Array<{ name: string; hits: number }>; ovals: AimGroup[] };
+// what a session's hits show: the readings for the Results page and Your progress; whether every one was an A; the names for Hit patterns'
+// Trend row, with the hits in each; and the ovals round the dragged hits for the pictures
+export type HitsRead = { readings: TransitionReading[]; total: number; aHits: number; allA: boolean; trends: Array<{ name: string; hits: number }>; ovals: AimGroup[] };
 
 // p. 98 and p. 160 (dragged off), p. 98 and p. 161 (dragged on)
 const DRAG_LINES = [
@@ -120,7 +122,7 @@ export function readTransitionHits(sessions: TargetHits[][], own: OwnLines = {},
   const all = sessions.flatMap((targets) => targets.flatMap((target) => target.taps));
   const total = all.length;
   const aHits = total - offA(all);
-  if (!total) return { readings: [], total, aHits, trends: [], ovals: [] };
+  if (!total) return { readings: [], total, aHits, allA: false, trends: [], ovals: [] };
   const dragged = own.dragged === null ? [] : sessions.flatMap(readDrag);
   const taps = new Set(dragged.map((hit) => hit.tap));
   // hits a drag explains are not also called scattered
@@ -175,7 +177,7 @@ export function readTransitionHits(sessions: TargetHits[][], own: OwnLines = {},
     note: sessions.length === 1 ? `${offA(erratic[0]!)} of ${erratic[0]!.length} outside A` : `${erratic.length} of ${sessions.length} sessions`,
   });
   return {
-    readings, total, aHits,
+    readings, total, aHits, allA: aHits === total,
     trends: [
       ...(off.length ? [{ name: 'Dragged off', hits: off.length }] : []),
       ...(on.length ? [{ name: 'Dragged on', hits: on.length }] : []),

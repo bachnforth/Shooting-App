@@ -64,7 +64,8 @@ const center = (poly: Poly) => {
 const headCenter = center(targetZones.headA);
 const bodyCenter = center(targetZones.bodyA);
 export const bodyAim = bodyCenter; // where a shooter aims on the body: the A zone's middle (center mass)
-const headBottom = Math.max(...targetZones.head.map((p) => p[1]!));
+export const headAim = headCenter; // and on the head, the only part a no-shoot over the body leaves open
+export const headBottom = Math.max(...targetZones.head.map((p) => p[1]!));
 
 // The eight directions a hit can go from the A zone it was aimed at, in degrees (0 = right, 90 = up); hits are read in src/data/hitGroups.ts.
 export const directionAngles = { right: 0, 'high-right': 45, high: 90, 'high-left': 135, left: 180, 'low-left': 225, low: 270, 'low-right': 315 } as const;

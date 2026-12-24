@@ -74,8 +74,9 @@ export const readyPlans: ReadyPlan[] = [
     once('imported-raven-wing'), // "rapid transitions across 7-, 15- and 25-yard targets"
     classifier('99-11'), // El Presidente: turn, draw, two rounds per target, reload, two more per target
   ] },
-  { id: 'ready-transitions-test-book', name: "Transitions test: the book's drills", focus: 'Transitions', kind: 'Test', items: [
-    once('imported-p1t-cold-v2'), // a cold start with target transitions
+  // named for what its three share (it was "the book's drills": app text never says "the book")
+  { id: 'ready-transitions-test-book', name: 'Transitions test: with a reload', focus: 'Transitions', kind: 'Test', items: [
+    once('imported-p1t-cold-v2'), // a cold start with target transitions and a slide-lock reload
     three('pst-el-prez'),
     three('pst-criss-cross'),
   ] },

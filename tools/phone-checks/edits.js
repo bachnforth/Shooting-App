@@ -9,13 +9,24 @@ const { entries, skillSessionConfigs, tapTargetsFor, hitFactorPoints } = appData
 // hits round the A zone's middle, the first `low` of them low left (cm on the target)
 const taps = (count, low = 0) => Array.from({ length: count }, (_, index) => (index < low ? { x: 13.5, y: 47 + index }
   : { x: 22.5 + ((index % 4) - 1.5) * 1.6, y: 34 + ((index % 3) - 1) * 1.8 }));
-const hitsOn = (id, variant) => tapTargetsFor(skillSessionConfigs[id], variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: taps(target.rounds) }));
-// a session whose reps were all tapped: every hit an A
-const tapped = (reps, more) => { const all = reps.flatMap((rep) => rep.hits.flatMap((target) => target.taps)); return { reps, hits: all.length, shots: all.length, tapHits: all, ...more }; };
+// a target behind a no-shoot is hit on the head, its last round on the no-shoot
+const overNoShoot = (count) => Array.from({ length: count }, (_, index) => ({ x: 22.5, y: index < count - 1 ? 5 : 30 }));
+const hitsOn = (id, variant) => tapTargetsFor(skillSessionConfigs[id], variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: (target.noShoot ? overNoShoot : taps)(target.rounds) }));
+// a session whose reps were all tapped: every hit an A but the rounds on a no-shoot, which count and are not kept with the hits
+const tapped = (reps, more) => {
+  const all = reps.flatMap((rep) => rep.hits.flatMap((target) => target.taps));
+  const kept = reps.flatMap((rep) => rep.hits.flatMap((target) => target.taps.filter((tap) => !(target.taps.length === 2 && tap.x === 22.5 && tap.y === 30))));
+  return { reps, hits: kept.length, shots: all.length, tapHits: kept, ...more };
+};
 const scored = { faults: [], variant: 'Paper in its place', seconds: 7.4, hits: hitsOn('skill-unmounted-movement', 'Paper in its place') };
 scored.points = hitFactorPoints(skillSessionConfigs['skill-unmounted-movement'], scored, 'Minor');
 const withSteel = { faults: [], variant: 'Steel popper', seconds: 6.9, hits: hitsOn('skill-unmounted-movement', 'Steel popper'), steel: ['Down'] };
 withSteel.points = hitFactorPoints(skillSessionConfigs['skill-unmounted-movement'], withSteel, 'Minor');
+const mounted = (variant, more) => {
+  const rep = { faults: [], variant, seconds: 7.1, hits: hitsOn('skill-mounted-movement', variant), ...more };
+  return { ...rep, points: hitFactorPoints(skillSessionConfigs['skill-mounted-movement'], rep, 'Minor') };
+};
+const [behindSteel, behindPaper] = [mounted('Steel popper', { steel: ['Missed'] }), mounted('Paper in its place')];
 const tableStart = { faults: [], seconds: 3.1, shotTimes: [1.5, 1.75, 2.1, 2.3, 2.8, 3.1], hits: hitsOn('skill-special-table-loaded') };
 tableStart.points = hitFactorPoints(skillSessionConfigs['skill-special-table-loaded'], tableStart, 'Minor');
 
@@ -28,6 +39,12 @@ const KINDS = [
   ['hits on every rep, times', 'skill-target-transitions', tapped([{ faults: [], variant: '3 targets', seconds: 3.6, hits: hitsOn('skill-target-transitions', '3 targets') }], { timeSeconds: 3.6 })],
   ['scored by hit factor', 'skill-unmounted-movement', tapped([scored, scored], { powerFactor: 'Minor', points: scored.points * 2, timeSeconds: 14.8 })],
   ['scored by hit factor, with steel', 'skill-unmounted-movement', tapped([withSteel], { powerFactor: 'Minor', points: withSteel.points, timeSeconds: 6.9 })],
+  ['scored by hit factor, with a no-shoot and steel', 'skill-mounted-movement', tapped([behindSteel, behindSteel], { powerFactor: 'Minor', points: behindSteel.points * 2, timeSeconds: 14.2 })],
+  ['scored by hit factor, with a no-shoot and a paper popper', 'skill-mounted-movement', tapped([behindPaper], { powerFactor: 'Minor', points: behindPaper.points, timeSeconds: 7.1 })],
+  ['from before it was scored by hit factor, times', 'skill-mounted-movement', { hits: 2, shots: 2, timeSeconds: 3.5, reps: [{ faults: [], seconds: 3.6 }, { faults: [], seconds: 3.4 }] }],
+  ['from before it was scored by hit factor, with the old clean call', 'skill-mounted-movement', { hits: 1, shots: 2, reps: [{ faults: ['rushed'], clean: false }, { faults: [], clean: true }] }],
+  ['three targets tapped once at the end, one round on the no-shoot', 'skill-distance-changeup', { hits: 5, shots: 6, tapHits: taps(5), timeSeconds: 4.1, reps: [{ faults: [], seconds: 4.1 }] }],
+  ['three targets tapped after each rep, one round on the no-shoot', 'skill-distance-changeup', tapped([{ faults: [], seconds: 4.1, hits: hitsOn('skill-distance-changeup') }], { timeSeconds: 4.1 })],
   ['scored by hit factor, with a target order and splits', 'skill-special-table-loaded', tapped([tableStart], { powerFactor: 'Minor', points: tableStart.points, timeSeconds: 3.1, targetOrder: 'Left to right' })],
   ['one level, times', 'skill-confirmation', tapped([{ faults: [], variant: 'Confirmation 2', seconds: 1.4, hits: hitsOn('skill-confirmation', 'Confirmation 2') }], { timeSeconds: 1.4 })],
   ['a rhythm on every rep', 'skill-rhythm-drill', tapped([{ faults: [], seconds: 0.4, hits: hitsOn('skill-rhythm-drill') }], { timeSeconds: 0.4 })],

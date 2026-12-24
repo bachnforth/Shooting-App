@@ -1,17 +1,18 @@
-# QC handover (2026-12-24, live copy v584, 123 approved, 18 in review)
+# QC handover (2026-12-24, live copy v585, 123 approved, 18 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v584). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v585). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 584). Build the last proficiency proposal, #7 (the movement Skills), one Skill at a time, starting with Mounted Movement; then
-> go back to the approvals queue, starting with Seated Start.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 585). Finish the last proficiency proposal, #7 (the movement Skills), one
+> Skill at a time: Mounted Movement waits for the user's approval, Hitting the Spot is next; then go back to the approvals queue,
+> starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Nothing is waiting for the user.
-- Live review copy: v584, artifact version `1798105067-7618`, script `appjs/static/js/web/index-327453f4d831743d0e5558cb9e5448b1.js`.
+- `main` holds everything. Waiting for the user: "Is Mounted Movement approved as it is now?" (v585).
+- Live review copy: v585, artifact version `1798121167-3919`, script `appjs/static/js/web/index-f6090896ef6d52af6568661d2228499e.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 123 approved and 18 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -26,9 +27,17 @@
 One Skill at a time, in the table's order. Each gets a fixed setup (a drawing with every distance and spacing, a start position and a
 round count) scored by hit factor, and, where its own pages say so, a reading of hits that trend in the direction of travel.
 
-- **Copy:** Unmounted Movement, approved 2026-12-16: session config `src/data/skillSessions.ts` line 438, page
-  `src/data/skillBuilderDrills.ts` line 176, drawing `python3 tools/setup-graphics/k_movement.py unmounted`, range needs
-  `src/data/rangeNeeds.ts` line 135; the reasoning is in `QC_TRACKER.md`, 2026-12-16, "Unmounted Movement made a fixed setup".
+- **Copy:** Mounted Movement (built 2026-12-24, v585, itself a copy of Unmounted Movement, approved 2026-12-16): session config
+  `'skill-mounted-movement'` in `src/data/skillSessions.ts`, page in `src/data/skillBuilderDrills.ts`, drawing
+  `python3 tools/setup-graphics/k_movement.py mounted`, range needs `src/data/rangeNeeds.ts`; the reasoning is in `QC_TRACKER.md`,
+  2026-12-24, "Mounted Movement, live v585".
+- **What it adds, ready for the others:** `moves: 'left' | 'right'` (the side the course moves toward) turns on the movement hit reading
+  (`src/data/movementHits.ts`): hits trending the way you moved, and poor hits by target. `hitReadings: { travel: [...], poor: [...] }`
+  names the drill's own mistakes behind each; `allA` is what all A hits say; `evolution` is the row "As you improve". `noShoot: true` on a
+  tap target covers it. Sessions saved before a Skill was scored stay as logged (`isUnscored`). Not built yet: a tap target with hard cover
+  (Shooting on the Move, Soft Stops).
+- Say every page of the Skill in the app, or say plainly why a part is left out (user, 2026-12-24: "Is there a reason that you didn't
+  include the wording from pg. 210?"). Check each reading with made-up shooters, with and without the fault, before showing it.
 - **Book:** hits trending in the direction you move, pp. 186 and 197-198; hits scattered widely while moving, p. 206.
 - Numbers the book does not print are ours: log each one, and show the book's words beside ours when presenting.
 - The captions "An example. Set up ..." on these drawings go with the fixed setups (Polish review, Q2).
@@ -43,7 +52,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 | Skill | Book pages (Level 3; Level 4) | Drawing script | Ours on the page today |
 |---|---|---|---|
-| Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | "Start in either position" for "any desired position" |
+| Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Built (v585), waiting for approval.** Ours: its numbers, the start at position 1, moving right |
 | Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | "Stance too tall or narrow" |
 | Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | Distance shown as variable: the printed 10 yd is between positions |
 | Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | "Position" for the book's "cone" |
@@ -99,7 +108,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 - The skill holds the rest. The newest rules, from this last chat, are in its "Workflow" part: true lines, realistic examples, answer
   the fault the user is simulating first, look up why something was removed before proposing it again, label pictures.
 
-## Updating the live copy (these steps were used for v578 to v584)
+## Updating the live copy (these steps were used for v578 to v585)
 
 1. `git fetch origin main`; merge it if it moved. If `node_modules` is missing: `pnpm install --frozen-lockfile`.
 2. `npx tsc --noEmit` (finds typing mistakes), then `npx expo export --platform web --output-dir <scratchpad>/new` (builds the web
@@ -115,18 +124,16 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    path the script names (`assets/assets/...`), and remove one it replaces. After a package change compare the icon font too
    (`find <scratchpad>/new/assets -name 'Ionicons*'`): if its path moved and it is not uploaded, every icon is an empty box.
 7. Test exactly those files (serve the folder with `kit.js`), then `get_artifact` for the live version and `publish_files` with that
-   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v585 what changed".
+   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v586 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
 
 ## Smaller open items (offer one when it fits, never in a bundle)
 
-- **Do this with the next update, no question needed:** the ready-made range plan "Transitions test: the book's drills"
-  (`src/data/readyPlans.ts`) breaks the rule that the app never says "the book"; give it a name that says what it tests, like the others.
 - Whether the note box now stays above the keyboard on the user's iPhone: asked with v584. If not, ask for a screenshot and what was
   tapped just before; `src/components/keyboardRoom.ts` holds the whole fix.
-- The book's Evolution ("As you improve") on the other Skills, as on Mock Stage Training since v584: mentioned to the user, their choice
-  of 2026-11-25 still leaves it out.
+- The book's Evolution ("As you improve") on the other Skills, as on Mock Stage Training (v584) and Mounted Movement (v585): offered to the
+  user, their choice of 2026-11-25 still leaves it out.
 - Showing Sight Tracking's notes in its History details (offered with #9, no answer).
 - Partly covered targets the book's samples show and our approved drawings do not (offered with #9): Single-handed Shooting p. 95 (a
   fifth target, left out; Target Transitions and Spot to Spot Transitions share the drawing), Wide Transitions p. 165 (the right
@@ -159,7 +166,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 ## Where things live
 
 - Skills: page text `src/data/skillBuilderDrills.ts`; sessions, mistakes and coaching `src/data/skillSessions.ts`; session pages
-  `src/components/SkillSession.tsx`. Hit reading: `src/data/hitPatterns.ts`, `src/data/transitionHits.ts`.
+  `src/components/SkillSession.tsx`. Hit reading: `src/data/hitPatterns.ts`, `src/data/transitionHits.ts`, `src/data/movementHits.ts`.
 - Other entries: `src/data/importedDrills.ts`, `src/data/practicalShootingStandards.ts` (the book's drills), `src/data/classifiers.ts`.
   Scorecards: `src/components/FiftyRoundWorksheet.tsx`; the pass/fail standards they score: `src/data/parTimeStandards.ts`. Your
   progress: `src/components/ProgressTrend.tsx`.

@@ -141,7 +141,7 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-special-barrel-lean': { targets: 3, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' },
   'skill-special-low-port': { targets: 2, yards: 10, holster: true, movement: false, barriers: true, firearm: 'Pistol' },
   'skill-special-in-out': { targets: 3, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' },
-  'skill-mounted-movement': { targets: 2, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 193: targets shot from two positions 1 to 4 steps apart; no count, distance or start position given (at least one per position)
+  'skill-mounted-movement': { targets: 5, noShoots: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-24): paper at 7 and 10 yd, a no-shoot over one, and a popper at 10 yd, from the holster; the popper may be paper, as Unmounted Movement's
   'skill-hitting-the-spot': { targets: 3, yards: 0, movement: true, barriers: true, firearm: 'Pistol' }, // p. 195: one target at position 1, several seen through a narrow opening between two vision barriers at position 2 (at least 2); no distance or start position given
   'skill-shooting-on-move': { targets: 3, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 197: one target at each of two positions about 10 yd apart and targets in the free-fire zone between (at least 1); no target distance or start position given
   'skill-go-stop': { targets: 4, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 205: a target for each cone; the order 1-2-1-3-1-4-1 needs 4; no distance or start position given

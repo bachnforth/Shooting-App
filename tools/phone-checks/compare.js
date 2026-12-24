@@ -8,7 +8,7 @@ const { chromium, ROOT, appData, serve, wait, pageText, openApp, openEntry } = r
 const [oldFolder, newFolder, only] = process.argv.slice(2);
 const PORTS = [8791, 8792];
 const WORKERS = 4;
-const { entries, skillSessionConfigs, tapTargetsFor, hitFactorPoints } = appData();
+const { entries, skillSessionConfigs, tapTargetsFor, hitFactorPoints, repTapsOf } = appData();
 const list = entries.filter((entry) => !only || new RegExp(only, 'i').test(`${entry.stageNumber ?? ''} ${entry.name}`));
 
 // how many strings each pass/fail standard has, from its `shots` list
@@ -39,16 +39,19 @@ function session(entry, config, seed, pushed) {
   const chance = random(seed * 7919 + 7);
   const variant = config.variants?.[0]?.name ?? config.targetChoices?.[0]?.name;
   let shot = 0;
+  // a target behind a no-shoot is aimed at on the head; now and then a round lands on the no-shoot
+  const overNoShoot = () => ({ x: cm(22.5 + 2 * chance.bell()), y: chance.next() < 0.2 ? 30 : cm(6 + 2 * chance.bell()) });
   const hit = () => (pushed && shot++ % 3 === 1 ? { x: cm(13.5 + 1.5 * chance.bell()), y: cm(43 + 1.5 * chance.bell()) } : { x: cm(22.5 + 3 * chance.bell()), y: cm(34 + 3.5 * chance.bell()) });
   const reps = Array.from({ length: 4 }, () => {
     const rep = { ...(variant ? { variant } : {}), faults: [], ...(config.note ? { note: 'Saw the dot lift' } : {}), seconds: cm(2 + chance.next()),
-      hits: tapTargetsFor(config, variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: Array.from({ length: target.rounds }, hit) })) };
+      hits: tapTargetsFor(config, variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: Array.from({ length: target.rounds }, target.noShoot ? overNoShoot : hit) })) };
     if (config.steel?.length) rep.steel = config.steel.map(() => 'Down');
     if (config.hitFactor) rep.points = hitFactorPoints(config, rep, 'Minor');
     return rep;
   });
-  const taps = reps.flatMap((rep) => rep.hits.flatMap((target) => target.taps));
-  return { reps, hits: taps.length || 4, shots: taps.length || 4, timeSeconds: cm(reps.reduce((sum, rep) => sum + rep.seconds, 0)), ...(taps.length ? { tapHits: taps } : {}),
+  const taps = reps.flatMap((rep) => repTapsOf(config, rep).taps); // as the app saves them: without the rounds on a no-shoot
+  const all = reps.flatMap((rep) => rep.hits.flatMap((target) => target.taps)).length;
+  return { reps, hits: all || 4, shots: all || 4, timeSeconds: cm(reps.reduce((sum, rep) => sum + rep.seconds, 0)), ...(taps.length ? { tapHits: taps } : {}),
     ...(config.hitFactor ? { powerFactor: 'Minor', points: reps.reduce((sum, rep) => sum + rep.points, 0) } : {}) };
 }
 

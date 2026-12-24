@@ -3,7 +3,7 @@
 // node tools/phone-checks/boxes.js <web export, or the live copy's files>
 const { chromium, appData, serve, wait, openApp, openEntry, pick } = require('./kit.js');
 
-const PORT = 8794;
+const PORT = 8798;
 const WORKERS = 4;
 const { entries } = appData();
 const named = (name) => entries.find((entry) => entry.name === name || entry.stageNumber === name);
