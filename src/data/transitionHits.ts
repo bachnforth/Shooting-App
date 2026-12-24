@@ -3,7 +3,7 @@
 // proposal). Designated Target, Target Transitions and Wide Transitions log only the hits, target by target, and the Results page reads
 // them against the corrections of the transition drills in Practical Shooting Training. The thresholds are ours; the readings and
 // coaching are the book's (pages in each comment). Hits are read on the body (aimed at the A zone's middle, as on the other Skills).
-import { groupWidth } from './hitGoals';
+import { GOOD_SHARE, groupWidth } from './hitGoals';
 import { AimGroup, leansToward } from './hitGroups';
 import { bodyAim, Tap, targetZones, zoneOf } from './uspsaTarget';
 
@@ -192,6 +192,13 @@ export function readTransitionHits(sessions: TargetHits[][], own: OwnLines = {},
 export const readingCount = (reading: TransitionReading) => reading.note ?? `${reading.count} ${reading.count === 1 ? reading.unit.slice(0, -1) : reading.unit}`;
 // the lines to try first: the leading reading's, with both fixes when shots were dragged on and off
 export const leadingLines = (readings: TransitionReading[]) => [...new Set(readings.filter((item, index) => !index || (item.id.startsWith('dragged') && readings[0]!.id.startsWith('dragged'))).flatMap((item) => item.lines))];
+
+// The hits were read, not all of them were A's, and they show none of the drill's mistakes: said in one line, so What to work on is never silent
+// about them (user, 2026-12-24, on a rep with 5 of 14 hits outside the A zone and no word about it). It names no trend, as the picture may draw one
+// that is not about this drill (coachesGrip, src/data/hitPatterns.ts)
+const NONE_SHOWN = "none of this drill's common mistakes.";
+export const quietHits = ({ total, aHits }: HitsRead) => (aHits >= GOOD_SHARE * total ? `Your hits show ${NONE_SHOWN}`
+  : `${total - aHits} of your ${total} hits ${total - aHits === 1 ? 'was' : 'were'} outside the A\u00A0zone, but ${total - aHits === 1 ? 'it shows' : 'they show'} ${NONE_SHOWN}`);
 
 // every hit an A: p. 99 and p. 163, "Do not over aim or over confirm on close-ranged, open targets ... 'Could I have been shooting sooner?'"
 export const allAReading = ['Every hit was an A. Do not over-aim or over-confirm on close, open targets: shoot as soon as you see the gun is on target, and ask yourself, "Could I have been shooting sooner?"'];

@@ -244,8 +244,9 @@ Scoring: FORMAT
   {
     // Rebuilt as a session from pp. 205-207 (2026-12-06; Level 3 pages, the first pages on file for this drill)
     id: 'skill-go-stop', name: 'Go / Stop', category: 'Movement', skillArea: 'Movement',
-    // the purposes of pp. 205 and 307 in one line; "Developed by Hwansik Kim" removed (user, 2026-12-15)
-    description: 'Ingrain the ability to stay low and ready to move, and eliminate to the greatest extent possible "false" or extra steps.',
+    // the purposes of pp. 205 and 307 in one line, the end in the user's words (2026-12-24: 'The description is a little clunky. Maybe just
+    // say "..and try to eliminate "false" or extra steps.'); "Developed by Hwansik Kim" removed (user, 2026-12-15)
+    description: 'Ingrain the ability to stay low and ready to move, and try to eliminate "false" or extra steps.',
     // A fixed setup scored by hit factor since 2026-12-24, copied from Shooting on the Move above: the book's four positions, sample
     // targets and order (pp. 205 and 307), our distances, round counts and start; the book's Drill Progress Tracker (p. 207) records Drill
     // Time and Hit Factor.

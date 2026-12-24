@@ -1,18 +1,20 @@
-# QC handover (2026-12-24, live copy v590, 126 approved, 15 in review)
+# QC handover (2026-12-24, live copy v591, 126 approved, 15 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v590). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v591). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 590). Finish the last proficiency proposal, #7 (the movement Skills), one
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 591). Finish the last proficiency proposal, #7 (the movement Skills), one
 > Skill at a time: Mounted Movement, Hitting the Spot and Shooting on the Move are approved, Go / Stop waits for the user's yes, Moving
 > Targets is next; then go back to the approvals queue, starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Go / Stop waits for the user's approval.
-- Live review copy: v590, artifact version `1798139521-f0e7`, script `appjs/static/js/web/index-65a2087bb3c472f8a362dc74ee0dea0f.js`.
+- `main` holds everything. Go / Stop waits for the user's approval, sent again with v591: the user asked for a plainer description and
+  found "What to work on" confusing, so on every Skill's Results page it now holds only what the session shows, and the drill's mistakes
+  have their own card, "What to watch for" (log 2026-12-24; the skill's "What to work on and What to watch for never share a box").
+- Live review copy: v591, artifact version `LIVEVERSION`, script `appjs/static/js/web/index-265ea9fdaaf2abcbb92815ecb549d6d0.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 126 approved and 15 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -58,7 +60,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 | Mounted Movement | 193-194; 287-288 | `k_movement.py mounted` | **Approved 2026-12-24 (v586).** Ours: its numbers, the start at position 1, moving right |
 | Hitting the Spot | 195-196; 291-292 | `k_hitting_the_spot.py` | **Approved 2026-12-24 (v587).** Ours: its numbers, the start holstered, "Leaned instead of stepping", "Stance too tall or narrow", the tests |
 | Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | **Approved 2026-12-24 (v589, with the make-up shots the user asked for).** Ours: every number but the 10 yd between positions, the start holstered, "Sights bouncing around", the tests |
-| Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | **In review since v590.** Ours: every number but the four positions and their order, the start holstered, "Position" for the book's "cone", the tests |
+| Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | **In review since v590, changed in v591.** Ours: every number but the four positions and their order, the start holstered, "Position" for the book's "cone", the tests |
 | Moving Targets | 115-116 (Level 2), 183-184; 277-278 | `k_moving_targets.py` | Start cone drawn as the firing line; nothing links the popper to the drop turner; "Left the planned order". The user set it aside "for later" on 2026-12-08 |
 | Movement | 117-119 (Level 2) | `k_movement.py movement` | Two positions, five targets; "Unsafe muzzle or finger", "Not at full speed", "Gun mounted late" |
 | Soft Stops | 303-305 (Level 4 only) | `k_movement.py soft-stops` | log 2026-12-14 |
@@ -127,7 +129,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    path the script names (`assets/assets/...`), and remove one it replaces. After a package change compare the icon font too
    (`find <scratchpad>/new/assets -name 'Ionicons*'`): if its path moved and it is not uploaded, every icon is an empty box.
 7. Test exactly those files (serve the folder with `kit.js`), then `get_artifact` for the live version and `publish_files` with that
-   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v590 what changed".
+   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v591 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
 
@@ -135,6 +137,10 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 
 - Whether the note box now stays above the keyboard on the user's iPhone: asked with v584. If not, ask for a screenshot and what was
   tapped just before; `src/components/keyboardRoom.ts` holds the whole fix.
+- On Mounted Movement, Hitting the Spot and Shooting on the Move (approved) a C on the covered target's head is not counted toward "Poor
+  hits", though the page's A count leaves it out; on Go / Stop it is since v591. Offer to match them.
+- When hits lean one way on a Skill that does not coach grip (Go / Stop, say), the page draws the trend and says nothing of it: it could
+  point to a Skill that does (Practical Accuracy).
 - The book's Evolution ("As you improve") on the other Skills, as on Mock Stage Training and proposal #7's Skills: offered to the user,
   their choice of 2026-11-25 still leaves it out.
 - Showing Sight Tracking's notes in its History details (offered with #9, no answer).

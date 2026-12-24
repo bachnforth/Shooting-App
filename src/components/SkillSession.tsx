@@ -2,9 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { allAReading, leadingLines, OwnLines, readingCount, TARGET_ORDERS, TargetOrder } from '../data/transitionHits';
-import { readShotTimes, shotLines, startText, startTimes, summarizeShots } from '../data/shotTimes';
-import { StartTimesDrop } from './ShotTimes';
+import { allAReading, leadingLines, OwnLines, quietHits, readingCount, TARGET_ORDERS, TargetOrder } from '../data/transitionHits';
+import { readShotTimes, startText, startTimes } from '../data/shotTimes';
+import { StartTimesDrop, YourTimes } from './ShotTimes';
 import { steelFor, hitFactorPoints, isNotesSession, isUnscored, noShootsOf, repHitFactor, repIsClean, repTapsOf, repZones, sessionHitFactor, shotsAt, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, tapTargetsFor, readSessionHits, readsTogether } from '../data/skillSessions';
 import { skillReading } from '../analytics';
 import { inches } from '../data/hitGroups';
@@ -15,7 +15,7 @@ import { countTapZones, scoredZones, Tap, tapAlone, zoneOf, zoneOnTarget } from 
 import { loadClassifierHhf, loadSkillDrafts, saveClassifierHhf, saveSkillDrafts, today } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
-import { readHits, ResultStat, SessionResultCard, TAP_W_REP, TargetPhotoField, TargetTapPad, WorkOnCard, WorkOnItem } from './HitPatterns';
+import { AdviceRow, AdviceRows, readHits, ResultStat, SessionResultCard, TAP_W_REP, TargetPhotoField, TargetTapPad, WatchForCard, WorkOnCard } from './HitPatterns';
 import { Card, confirmThen, Dropdown, Field, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './Ui';
 
 const RECENT_SESSIONS = 5;
@@ -44,31 +44,24 @@ function ownReadings(config: SkillSessionConfig): OwnLines {
 // Each mistake is its own closed row under its name, as the hit trends above it (user, 2026-12-16: "When I select the "also watch for"
 // dropdown there is A LOT of information presented. Can you think of a way to make all the same information available, but in a more
 // consumable manner?"), and the general lines are one row of their own; the book's words are unchanged
-// said: lines another row of the page already gives, so none shows twice
-function watchFor(config: SkillSessionConfig, variant?: string, said: string[] = []): WorkOnItem[] {
+// said: lines another row of the page already gives, so none shows twice; more: the general lines
+function watchFor(config: SkillSessionConfig, variant?: string, said: string[] = []): { mistakes: AdviceRow[]; more: AdviceRow[] } {
   const faults = faultsFor(config, variant).filter((fault) => !readsHits(config) || ![...READ_FROM_HITS, ...namedInReadings(config)].includes(fault.id));
   const rows = [{ title: 'Tips', lines: config.unexplained }, { title: 'As you improve', lines: config.evolution }]
     .map(({ title, lines = [] }) => ({ title, lines: lines.filter((line) => !said.includes(line)) }));
-  return [
-    ...faults.map((fault) => ({ title: fault.label, lines: fault.tryThis })),
-    ...rows.filter((row) => row.lines.length),
-  ];
+  return { mistakes: faults.map((fault) => ({ title: fault.label, lines: fault.tryThis })), more: rows.filter((row) => row.lines.length) };
 }
 
-// the Results page's Watch for rows on the entry's own page, for a Skill that saves nothing and so has no Results page (Mock Stage Training)
+// the Results page's What to watch for rows on the entry's own page, for a Skill that saves nothing and so has no Results page (Mock Stage Training)
 export function WatchForSection({ drillId }: { drillId: string }) {
+  const { mistakes, more } = watchFor(skillSessionConfigs[drillId]!);
   return (
     <>
       <SectionTitle title="What to watch for" />
-      <WorkOnCard empty="" mistakes={watchFor(skillSessionConfigs[drillId]!)} title={null} />
+      <AdviceRows rows={[...mistakes, ...more]} />
     </>
   );
 }
-
-// Skills whose What to work on opens on the drill's own Watch for rows, the hit rows after them (user, 2026-12-16: "Yes, apply that
-// rule", to Watch for first on every Movement and Stage Skills Skill and hits first on the rest): footwork, stops, positions and stage
-// flow, where the hits are not what the drill trains
-const WATCH_FIRST_AREAS = ['Movement', 'Stage Skills'];
 
 const plural = (count: number) => `${count} ${count === 1 ? 'rep' : 'reps'}`;
 
@@ -561,25 +554,17 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
       // the Measurement Drill's Measure reps give the muzzle rise (p. 215)
       ...(rise !== undefined ? [{ value: `${inches(rise)} in`, label: 'avg muzzle rise' }] : []),
     ];
-    // what the hits show, then what to watch for from the book (the mistakes hits cannot show, on a drill read for transitions)
-    // the timer's shot times (src/data/shotTimes.ts): what each kind of time averaged, then what the drill's own pages say about them;
-    // a mistake read from the times leaves Watch for, as one read from the hits does
+    // What to work on: what the hits show, and what the drill's own pages say about the timer's shot times (src/data/shotTimes.ts). What to
+    // watch for: the rest of the book's mistakes (on a drill read for transitions, the ones hits cannot show); one read from the times leaves
+    // it, as one read from the hits does
     const shotRuns = reps.map((rep) => rep.shotTimes).filter((times): times is number[] => Boolean(times?.length));
     const shotReadings = readShotTimes(drill.id, shotRuns);
     const everyA = transition?.allA ? allA ?? [] : [];
-    const watch = watchFor(config, variant, everyA).filter((item) => !shotReadings.some((reading) => reading.title === item.title));
-    const mistakes: WorkOnItem[] = [
-      ...(shotRuns.length ? [
-        { title: 'Your shot times', note: `${shotRuns.length} of ${plural(reps.length)}`, lines: shotLines(summarizeShots(drill.id, shotRuns)), heading: 'Your times' },
-        ...shotReadings.map((reading) => ({ title: reading.title, note: reading.note, lines: reading.lines })),
-      ] : []),
-      ...(transition ? [
-        ...transition.readings.map((reading, index) => ({ heading: index ? undefined : 'Your hits', title: reading.title, note: reading.unit === 'hits' && !reading.note ? `${reading.count} of ${transition.total} hits` : readingCount(reading), lines: reading.lines })),
-        ...(everyA.length ? [{ heading: 'Your hits', title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: everyA }] : []),
-      ] : []),
-      // the book's rows under one heading
-      ...watch.map((item, index) => (index ? { ...item, general: Boolean(transition) } : { ...item, general: Boolean(transition), heading: transition ? 'Watch for: your hits do not show these' : 'Watch for' })),
-    ];
+    const watch = watchFor(config, variant, everyA);
+    const found: AdviceRow[] = transition ? [
+      ...transition.readings.map((reading) => ({ title: reading.title, note: reading.unit === 'hits' && !reading.note ? `${reading.count} of ${transition.total} hits` : readingCount(reading), lines: reading.lines })),
+      ...(everyA.length ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: everyA }] : []),
+    ] : [];
     // the reps table's columns: hits and group only when reps were tapped one by one, the time when any rep has one
     const zonesOf = (rep: SkillRep) => hitParts(config, rep).join('\n');
     const groupOf = (rep: SkillRep) => (config.shotOrder ? shotDistance(rep) : goal?.kind === 'group' ? groupWidth(repTapsOf(config, rep).taps) : undefined);
@@ -607,14 +592,13 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
               <StartTable starts={config.compareStarts} sessions={[...allSessions.filter((session) => session.id !== editSession?.id).sort((a, b) => a.completedAt.localeCompare(b.completedAt)), sessionOf()]} />
             </Card>
           ) : null}
-          {/* a drill logged as notes with no mistakes and no hits has nothing to work on here; its tips come before the first rep
-              (Sight Tracking, user, 2026-12-12) */}
-          {!mistakes.length && !hits ? null : (
-            // the hit rows (trends read from the aim point, with their grip and trigger advice) only on the marksmanship Skills
-            // (coachesGrip, user 2026-12-16: "This feedback is not really applicable outside of skills like trigger control at speed,
-            // practical accuracy, etc."); the transition Skills have their transition readings, the rest the book's Watch for rows
-            <WorkOnCard empty="Nothing to work on from these hits." hits={transition || !coachesGrip(drill.id) ? undefined : hits} mistakes={mistakes} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} watchFirst={WATCH_FIRST_AREAS.includes(drill.skillArea ?? '')} rushed={shotReadings.some((reading) => reading.title === 'Rushed the shots')} />
-          )}
+          <YourTimes drillId={drill.id} reps={reps.length} runs={shotRuns} />
+          {/* the hit rows (trends read from the aim point, with their grip and trigger advice) only on the marksmanship Skills (coachesGrip, user
+              2026-12-16: "This feedback is not really applicable outside of skills like trigger control at speed, practical accuracy, etc."); the
+              transition, start and movement Skills have their own readings; on the rest hits are not read, and only What to watch for shows. A
+              drill with no mistakes and no tips has neither card: its tips come before the first rep (Sight Tracking, user, 2026-12-12) */}
+          <WorkOnCard found={found} hits={transition || !coachesGrip(drill.id) ? undefined : hits} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} quiet={transition && quietHits(transition)} rushed={shotReadings.some((reading) => reading.title === 'Rushed the shots')} times={shotReadings} />
+          <WatchForCard mistakes={watch.mistakes.filter((item) => !shotReadings.some((reading) => reading.title === item.title))} more={watch.more} />
           <Card style={styles.card}>
             <Text style={styles.title}>Reps</Text>
             <View>
@@ -860,7 +844,7 @@ const styles = StyleSheet.create({
   tableLine: { borderTopColor: colors.border, borderTopWidth: 1 },
   tableHead: { color: colors.muted, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
   tableCell: { color: colors.text, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '800' },
-  numberCell: { textAlign: 'right', width: 52 },
+  numberCell: { textAlign: 'right', width: 60 }, // holds "15.50 s" on one line (52 did not: the user's iPhone, 2026-12-24)
   repNumber: { width: 20 },
   callCell: { flex: 1 },
   callNote: { color: colors.muted, fontSize: 12, fontWeight: '700', marginTop: 2 },

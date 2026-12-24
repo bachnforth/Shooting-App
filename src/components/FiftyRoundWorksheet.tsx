@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { classCutoffs, classFromPercent, classifierDivisions, classifierPercent, majorDivisions, PowerFactor, powerFactorPoints } from '../classification';
@@ -12,9 +12,9 @@ import { meetsPassMark, parTimeStandards, stagesFor, tierOf } from '../data/parT
 import { countZones, Tap } from '../data/uspsaTarget';
 import { comstockTapLine } from './ClassifierInfo';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
-import { readShotTimes, shotLines, startText, startTimes, summarizeShots } from '../data/shotTimes';
+import { startText, startTimes } from '../data/shotTimes';
 import { NumberInput } from './NumberPad';
-import { StartText, StartTimesDrop } from './ShotTimes';
+import { StartText, StartTimesDrop, YourTimes } from './ShotTimes';
 import { CompactMagazineLoadout } from './MagazineLoadout';
 import { practicalShootingStandards } from '../data/practicalShootingStandards';
 import { Card, Dropdown, FooterButtons, Pill, PrimaryButton, SecondaryButton, selectAllOnWeb, SheetFooter } from './Ui';
@@ -546,23 +546,6 @@ const initialEntries = (stages: AssessmentConfig['stages']): Entry[] => stages.m
 const numberOf = (value: string) => Math.max(0, Number(value) || 0);
 
 const timesOf = (entry: Partial<StartText>) => startTimes(entry.first ?? '', entry.splits ?? '');
-
-// the first shots and splits typed on a run: each kind of time, then what the drill's own pages say about them (user, 2026-12-16)
-function YourTimes({ drillId, runs }: { drillId: string; runs: number[][] }) {
-  if (!runs.length) return null;
-  return (
-    <Card style={styles.guidanceCard}>
-      <Text style={styles.totalsTitle}>Your times</Text>
-      {shotLines(summarizeShots(drillId, runs)).map((line) => <Text key={line} style={styles.guidanceText}>{line}</Text>)}
-      {readShotTimes(drillId, runs).map((reading) => (
-        <Fragment key={reading.title}>
-          <Text style={styles.guidanceHeading}>{reading.title} · {reading.note}</Text>
-          {reading.lines.map((line) => <Text key={line} style={styles.guidanceText}>{line}</Text>)}
-        </Fragment>
-      ))}
-    </Card>
-  );
-}
 
 export function FiftyRoundWorksheet({ drill, onClose, onSave }: { drill?: Drill; onClose: () => void; onSave: (session: NewSession) => void }) {
   const config = configFor(drill);

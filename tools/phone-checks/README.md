@@ -10,8 +10,9 @@ iPhone: say so when reporting.
     npx expo export --platform web --output-dir <scratchpad>/new     (after it)
     node tools/phone-checks/compare.js <scratchpad>/old <scratchpad>/new
 
-It opens every entry's page in both builds with the same made-up runs (and each Skill's Results page, from a session in progress) and
-prints each line of text found in only one of them. All 141 entries take about a minute. A third argument limits it to names that
+It opens every entry's page in both builds with the same made-up runs (and each Skill's Results page, from a session in progress, with
+every row of What to work on and What to watch for opened; a Skill with parts: its first part's) and prints each line of text found in
+only one of them. All 141 entries take about a minute. A third argument limits it to names that
 match: `compare.js old new "J3|El Presidente"`. It reads text only: look at pictures and charts yourself. Pass/fail standards get
 saved strings, Skills get reps with tapped hits; a new kind of saved field has to be added to `runsOf` or `session`.
 

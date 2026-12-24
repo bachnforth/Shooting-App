@@ -6,7 +6,7 @@ import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
-import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
+import { goalRing, GOOD_SHARE, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, scoredZones, Tap, targetZones, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
@@ -361,9 +361,8 @@ export type HitRead = ReturnType<typeof readHits>;
 // Hits with no trend (ours, approved 2026-12-23): good ones ask for more speed (p. 151, "Even if your target looks great, constantly be assessing if
 // you could have shot sooner or more aggressively"); loose ones do not, and there is no one side to fix, so the grip and the feel of the
 // hands (pp. 88, 151: "When you feel an errant shot happen because you pushed the gun sideways or some similar mistake, you will generally stop
-// making that mistake so frequently"). Good: at most 15% outside the distance's goal, or, with no goal, 85% A hits (the range day's "Accurate day").
+// making that mistake so frequently"). Good: GOOD_SHARE of them (src/data/hitGoals.ts).
 // Hits that are good but for their strays are not spread, so they get their own line (a tapped run of 4 on the aim point and 2 low left).
-const GOOD_SHARE = 0.85;
 const FEEL = 'Once you feel what sends a shot wide, you do it less often.';
 const noTrendLines = (hits: HitRead) => {
   const off = hits.check ? hits.check.outside : hits.taps.filter((tap) => zoneOf(tap) !== 'a');
@@ -617,19 +616,24 @@ export function SessionResultCard({ hits, goal, stats, noTrend = false, ovals = 
   );
 }
 
-// "What to work on": one list in place of the Hit patterns card's paragraph and trends tile and the old Coaching card. The trends read
-// from the hits come first (most hits first; low left with high right as one, the grip changing, p. 92), then "Away from your aim
-// point" when most hits are (the fundamentals, pp. 82, 150), then the mistakes picked on the reps, most often first, each the app's
-// fold-out tile with the first one open; the Shooting hand drop-down last, as in the trends tile.
-// heading: a small heading shown above the item, to start a group of rows
-export type WorkOnItem = { title: string; note?: string; lines: string[]; heading?: string; general?: boolean };
-// sightTracking: a grip mistake was marked, so Sight Tracking is suggested; offerSightTracking: it may also be suggested from a grip trend in
-// the hits (not on Sight Tracking itself) (user, 2026-12-12)
-// watchFirst: the drill's own Watch for rows come before the hit rows (user, 2026-12-16, on Unmounted Movement's Results: a movement
-// drill opened on a grip reading, where the drill is about moving; "fix 1, 3 and 4" of the new-user review): the Movement and Stage Skills Skills (SkillSession's WATCH_FIRST_AREAS)
+// A fold-out row of the two cards below: its title, a note beside it (how many hits), its lines
+export type AdviceRow = { title: string; note?: string; lines: string[] };
+type Row = { key: string; title: string; note?: string; body: ReactNode };
+const rowOf = ({ title, note, lines }: AdviceRow): Row => ({ key: `row-${title}`, title, note, body: lines.map((line) => <Text key={line} style={styles.line}>{lines.length > 1 ? '• ' : ''}{line}</Text>) });
+const foldOuts = (rows: Row[], openFirst = false) => rows.map((row, index) => <SubSection key={row.key} note={row.note} startOpen={openFirst && !index} title={row.title}>{row.body}</SubSection>);
+// the rows alone, the first one open, for an entry's own page, where the section heading above the card names them
+export const AdviceRows = ({ rows }: { rows: AdviceRow[] }) => <Card style={styles.resultCard}>{foldOuts(rows.map(rowOf), true)}</Card>;
+
+// "What to work on": only what this session's hits and times show, so all of it is something to work on, and no card when they show nothing. The
+// drill's general mistakes are in What to watch for, a card of its own below it (user, 2026-12-24, on one list with both, the general ones under
+// "Watch for: your hits do not show these": "The "what to work on" box is still confusing. Do I need to work on these or not? I'm seeing
+// conflicting information."). Fold-out tiles, the first one open: the trends read from the hits (most hits first; low left with high right as
+// one, the grip changing, p. 92), then "Away from your aim point" when most hits are (the fundamentals, pp. 82, 150); or found: what a Skill
+// that reads its hits in its own way found in them; then what the shot times say; the Shooting hand drop-down last, as in the trends tile.
+// quiet: said in place of the rows when the hits were read and show none of the drill's mistakes
+// offerSightTracking: Sight Tracking may be suggested from a grip trend in the hits (not on Sight Tracking itself) (user, 2026-12-12)
 // rushed: the shot times already read as too fast (src/data/shotTimes.ts), so good hits do not also say to push the pace
-// title: none on an entry's own page, where the section heading above the card names it
-export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offerSightTracking = false, watchFirst = false, rushed = false, title = 'What to work on' }: { hits?: HitRead; mistakes: WorkOnItem[]; empty: string; sightTracking?: boolean; offerSightTracking?: boolean; watchFirst?: boolean; rushed?: boolean; title?: string | null }) {
+export function WorkOnCard({ hits, found, times, quiet, offerSightTracking = false, rushed = false }: { hits?: HitRead; found: AdviceRow[]; times: AdviceRow[]; quiet?: string; offerSightTracking?: boolean; rushed?: boolean }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
   const chooseHand = (next: ShootingHand) => {
@@ -641,7 +645,7 @@ export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offer
   const inPair = (direction: HitDirection) => gripChanged(directions, hand) && !gripChanged(directions.filter((other) => other !== direction), hand);
   const pair = directions.filter(inPair);
   const hitsIn = (list: HitDirection[]) => (hits?.away ?? []).filter((group) => list.includes(group.direction)).reduce((sum, group) => sum + group.hits.length, 0);
-  type Entry = { key: string; title: string; note?: string; body: ReactNode; count: number; heading?: string; general?: boolean };
+  type Entry = Row & { count: number };
   // Each trend row opens on the hits it means (user, 2026-12-16: "I can't tell which hits it means"): the session's picture again,
   // copied from the Results card's, with this trend's hits and ovals in the first chart color and the other hits faded gray, as Hit
   // patterns fades the runs before; beside it how many hits were on the aim point, and, when the trend holds fewer than half the hits,
@@ -675,39 +679,49 @@ export function WorkOnCard({ hits, mistakes, empty, sightTracking = false, offer
     }),
   ].sort((a, b) => b.count - a.count).map((entry) => ({ ...entry, note: `${entry.count} of ${total} hits` }));
   const none = hits ? noTrendLines(hits) : { says: '', next: '', good: true };
-  const fromHits: Entry[] = [
+  // what the hits show (Sight Tracking with them, as it reads from the hits too), and what the times do, each under a heading when both are there
+  const fromHits: Row[] = [
     ...trends,
-    ...(hits && 2 * hits.awayCount > total ? [{ key: 'away', title: 'Away from your aim point', note: `${hits.awayCount} of ${total} hits`, count: hits.awayCount,
+    ...(hits && 2 * hits.awayCount > total ? [{ key: 'away', title: 'Away from your aim point', note: `${hits.awayCount} of ${total} hits`,
       body: shown(directions, <Text style={styles.line}>Most of your hits landed away from where you aimed. Work on grip pressure and the trigger finger first; if a tight group keeps landing in the same wrong place, have a friend shoot the gun to check the sights.</Text>) }] : []),
-    ...(hits?.read.groups.length && !directions.length ? [{ key: 'none', title: 'No trend in your hits', count: 0,
+    ...(hits?.read.groups.length && !directions.length ? [{ key: 'none', title: 'No trend in your hits',
       body: <Text style={styles.line}>{none.says}{rushed && none.good ? '' : ` ${none.next}`}</Text> }] : []),
+    ...(offerSightTracking && gripTrend(directions, hand) ? [{ key: 'sight-tracking', title: sightTrackingTip.title, body: <Text style={styles.line}>{sightTrackingTip.line}</Text> }] : []),
+    ...found.map(rowOf),
   ];
-  const suggest = sightTracking || (offerSightTracking && gripTrend(directions, hand));
-  // the rows read from the hits (Sight Tracking with them, as it reads from the hits too), under "Your hits" when the drill's Watch for
-  // rows are there as well
-  const hitRows: Entry[] = [
-    ...fromHits,
-    ...(suggest ? [{ key: 'sight-tracking', title: sightTrackingTip.title, count: 0, body: <Text style={styles.line}>{sightTrackingTip.line}</Text> }] : []),
-  ];
-  const mistakeRows: Entry[] = mistakes.map((item) => ({ key: `mistake-${item.title}`, title: item.title, note: item.note, heading: item.heading, general: item.general, count: 0, body: item.lines.map((line) => <Text key={line} style={styles.line}>{item.lines.length > 1 ? '• ' : ''}{line}</Text>) }));
-  const headed = hitRows.length && mistakeRows.some((entry) => entry.heading) ? hitRows.map((entry, index) => (index ? entry : { ...entry, heading: 'Your hits' })) : hitRows;
-  const entries: Entry[] = watchFirst ? [...mistakeRows, ...headed] : [...headed, ...mistakeRows];
+  const fromTimes = times.map(rowOf);
+  if (!fromHits.length && !fromTimes.length && !quiet) return null;
+  const heading = (name: string) => (fromHits.length && fromTimes.length ? <Text style={styles.heading}>{name}</Text> : null);
   return (
     <Card style={styles.resultCard}>
-      {title ? <Text style={styles.title}>{title}</Text> : null}
-      {entries.length ? entries.map((entry, index) => (
-        <Fragment key={entry.key}>
-          {entry.heading ? <Text style={styles.heading}>{entry.heading}</Text> : null}
-          {/* the first row starts open, but never a Watch for row the hits do not show (general): open, it reads as a finding (user, 2026-12-23) */}
-          <SubSection note={entry.note} startOpen={index === 0 && !entry.general} title={entry.title}>{entry.body}</SubSection>
-        </Fragment>
-      )) : <Text style={styles.line}>{empty}</Text>}
+      <Text style={styles.title}>What to work on</Text>
+      {heading('Your hits')}
+      {foldOuts(fromHits, true)}
+      {heading('Your times')}
+      {foldOuts(fromTimes, !fromHits.length)}
+      {fromHits.length || fromTimes.length ? null : <Text style={styles.line}>{quiet}</Text>}
       {directions.length ? (
         <>
           <Text style={styles.muted}>{readingNote}</Text>
           <Dropdown compact label="Shooting hand" value={hand} options={['Right', 'Left']} onChange={(option) => chooseHand(option as ShootingHand)} />
         </>
       ) : null}
+    </Card>
+  );
+}
+
+// "What to watch for": the drill's own mistakes, for the ones only the shooter can have noticed, then its general lines (more). Its line answers
+// "Do I need to work on these or not?" (user, 2026-12-24); the pages put their corrections the same way ("If you feel like you are stopping
+// rough into a shooting position ...", p. 206). Every mistake starts closed: open, it reads as a finding (user, 2026-12-23)
+export function WatchForCard({ mistakes, more }: { mistakes: AdviceRow[]; more: AdviceRow[] }) {
+  if (!mistakes.length && !more.length) return null;
+  return (
+    <Card style={styles.resultCard}>
+      <Text style={styles.title}>What to watch for</Text>
+      {mistakes.length ? <Text style={styles.muted}>{mistakes.length > 1 ? 'Common mistakes on this drill. Work on one only if you noticed it.' : 'A common mistake on this drill. Work on it only if you noticed it.'}</Text> : null}
+      {foldOuts(mistakes.map(rowOf))}
+      {mistakes.length && more.length ? <Text style={styles.heading}>More on this drill</Text> : null}
+      {foldOuts(more.map(rowOf), !mistakes.length)}
     </Card>
   );
 }

@@ -56,14 +56,20 @@ function session(entry, config, seed, pushed) {
 }
 
 const runs = list.flatMap((entry) => runsOf(entry, entries.indexOf(entry))).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
-// each Skill's newest session is also kept as one in progress, so "Continue session" opens its Results page
+// each Skill's newest session is also kept as one in progress, so "Continue session" opens its Results page (a Skill with parts: its first part's)
 const drafts = Object.fromEntries(list.filter((entry) => skillSessionConfigs[entry.id]).map((entry) => {
   const { reps } = runs.find((run) => run.drillId === entry.id);
-  return [`${entry.id}|`, { day: new Date().toDateString(), reps, variant: reps[0].variant, tapMode: 'After each rep', times: 'On', powerFactor: 'Minor' }];
+  return [`${entry.id}|${skillSessionConfigs[entry.id].variants ? reps[0].variant : ''}`, { day: new Date().toDateString(), reps, variant: reps[0].variant, tapMode: 'After each rep', times: 'On', powerFactor: 'Minor' }];
 }));
 
 const linesOf = (text) => text.split(' / ').map((line) => line.trim()).filter(Boolean);
 const without = (lines, other) => { const left = [...other]; return lines.filter((line) => { const at = left.indexOf(line); if (at < 0) return true; left.splice(at, 1); return false; }); };
+
+// every closed row of the two advice cards, so their lines are compared too
+const openRows = () => ['What to work on', 'What to watch for'].forEach((name) => {
+  const title = [...document.querySelectorAll('div')].filter((item) => !item.childElementCount && item.textContent === name).pop();
+  [...(title?.parentElement.children ?? [])].filter((row) => row.childElementCount === 1 && row.firstElementChild.getAttribute('role') === 'button').forEach((row) => row.firstElementChild.click());
+});
 
 async function read(page, entry) {
   await openEntry(page, entry);
@@ -75,6 +81,8 @@ async function read(page, entry) {
     await wait(page, 500);
     const see = page.getByText('See reps', { exact: true }).last();
     if (await see.count()) { await see.tap(); await wait(page, 500); }
+    await page.evaluate(openRows);
+    await wait(page, 100);
     text = await pageText(page);
     found.results = linesOf(text.slice(text.lastIndexOf('Results')));
     await page.keyboard.press('Escape');

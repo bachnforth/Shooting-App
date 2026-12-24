@@ -1,8 +1,9 @@
 // First shot and splits from the timer (user, 2026-12-16: "Start with 1", proposal 1 of PROFICIENCY_REVIEW.md; two boxes in a drop-down
 // under every total time, user, 2026-12-23): the drop-down, and the Your progress card (its look copied from SkillFaultTrend's "Your hits" card).
+import { Fragment } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { averageOf, readShotTimes, ShotKind, shotTimesTotal, startTimes, summarizeShots, timeText } from '../data/shotTimes';
+import { averageOf, readShotTimes, ShotKind, shotLines, shotTimesTotal, startTimes, summarizeShots, timeText } from '../data/shotTimes';
 import { colors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 import { SubSection } from './ClassifierInfo';
@@ -48,6 +49,26 @@ export function StartTimesDrop({ first, splits, time, rounds, small = false, onC
   );
 }
 
+// Results' card of the first shots and splits typed (user, 2026-12-16): each kind of time, then, on a scorecard, what the drill's own pages say
+// about them. A Skills session has the same card (a row in What to work on until 2026-12-24, though times are not something to work on), and
+// what they say is in What to work on. reps: a Skills session's reps, said when not every one had times
+export function YourTimes({ drillId, runs, reps }: { drillId: string; runs: number[][]; reps?: number }) {
+  if (!runs.length) return null;
+  return (
+    <Card style={styles.times}>
+      <Text style={styles.title}>Your times</Text>
+      {reps && runs.length < reps ? <Text style={styles.muted}>From {runs.length} of your {reps} reps.</Text> : null}
+      {shotLines(summarizeShots(drillId, runs)).map((line) => <Text key={line} style={styles.line}>{line}</Text>)}
+      {reps ? null : readShotTimes(drillId, runs).map((reading) => (
+        <Fragment key={reading.title}>
+          <Text style={[styles.heading, styles.timesHeading]}>{reading.title} · {reading.note}</Text>
+          {reading.lines.map((line) => <Text key={line} style={styles.line}>{line}</Text>)}
+        </Fragment>
+      ))}
+    </Card>
+  );
+}
+
 // each session's runs (a Skills session's reps, a scorecard's strings, a run logged with one time) that have shot times
 const runsOf = (session: TrainingSession) => [session.shotTimes, ...(session.reps ?? []).map((rep) => rep.shotTimes), ...(session.stageResults ?? []).map((row) => row.shotTimes)]
   .filter((times): times is number[] => Boolean(times?.length));
@@ -79,6 +100,8 @@ export function ShotTimesTrend({ drill, sessions }: { drill: Drill; sessions: Tr
 
 const styles = StyleSheet.create({
   card: { gap: 12, marginTop: 12 },
+  times: { gap: 4 },
+  timesHeading: { marginTop: 8 },
   title: { color: colors.text, fontSize: 18, fontWeight: '900' },
   muted: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   warning: { color: colors.danger, fontWeight: '800' },

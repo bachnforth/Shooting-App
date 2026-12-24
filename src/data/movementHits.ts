@@ -161,14 +161,16 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
     });
   });
   const all = [...spots.values()].filter((spot) => spot.hits);
-  const often = (some: Spot[]) => added(some, 'poor') > POOR_MIN && added(some, 'poor') / added(some, 'hits') >= POOR_SHARE;
+  const often = (some: Spot[], bad: 'poor' | 'noA' = 'poor') => added(some, bad) > POOR_MIN && added(some, bad) / added(some, 'hits') >= POOR_SHARE;
   const paper = all.filter((spot) => spot.kind !== 'steel' && !spot.conventional);
   const conventional = all.filter((spot) => spot.conventional && often([spot]) && (spot.kind !== 'covered' || spot.poor / spot.hits >= COVERED_SHARE));
   const spotted = poorSpots(all);
   // poor hits on the open targets too, none of them more than the rest: they are everywhere, not on the covered one alone (p. 206's picture)
   const everywhere = alike && spotted.every((spot) => spot.kind === 'covered') && often(paper.filter((spot) => spot.kind === 'open'));
   const named = everywhere ? [] : spotted;
-  const counted = named.length ? named : often(paper) ? paper : [];
+  // all of the course as one: there a third of its hits outside the A zone, the share the page shows and the Special Challenges tiles read (user,
+  // 2026-12-24: a rep with 5 of 14 outside it, one a C on the covered target's head, was told nothing of its hits)
+  const counted = named.length ? named : often(paper, alike ? 'noA' : 'poor') ? paper : [];
   const steelOnly = named.length > 0 && named.every((spot) => spot.kind === 'steel');
   // no target stands out, or all of the free fire zone's do: the hard position's targets as one, where there is a conventional one beside it
   const everyFree = named.length === paper.length && named.every((spot) => spot.name.startsWith(FREE_FIRE));

@@ -34,6 +34,8 @@ const goals: Record<string, HitGoal> = {
 export function hitGoalFor(drillId: string, distance?: string): HitGoal | undefined {
   return goalDrills.includes(drillId) && distance ? goals[distance] : undefined;
 }
+// good hits: at most 15% outside the distance's goal, or, with no goal, 85% A hits (the range day's "Accurate day")
+export const GOOD_SHARE = 0.85;
 
 const HOLE_CM = 0.9; // a 9 mm hole: groups are measured to the holes' outer edges
 
