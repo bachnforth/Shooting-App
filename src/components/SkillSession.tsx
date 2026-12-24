@@ -33,6 +33,9 @@ const READ_FROM_HITS = ['dragged', 'early', 'overswing', 'vertical', 'under-conf
 const namedInReadings = (config: SkillSessionConfig) => Object.values(config.hitReadings ?? {}).flatMap((ids) => ids ?? []);
 // the drills whose hits are read target by target: the transition Skills, and those with their own reading (Special Challenges, Mounted Movement)
 const readsHits = (config: SkillSessionConfig) => Boolean(config.hitsOnly || config.hitReadings);
+// and the words of the ones the hits shown name, so a tip with the same words is not on the page twice (Moving Targets' "Track the target")
+const saidInReadings = (config: SkillSessionConfig, readings: Array<{ id: string }>) => readings.flatMap(({ id }) => config.hitReadings?.[id as keyof OwnLines] ?? [])
+  .flatMap((faultId) => config.faults.find((fault) => fault.id === faultId)?.tryThis ?? []);
 // a drill's own words for the readings of its hits: each named mistake's name, then its fix, as the general lines read ("Overswing:
 // relax your shoulders. ...")
 function ownReadings(config: SkillSessionConfig): OwnLines {
@@ -121,9 +124,14 @@ function groupLine(config: SkillSessionConfig, rep: SkillRep, goal?: HitGoal) {
 // Levels side by side (proficiency proposal 4; pp. 125-127, "a good sample of data that gives you an idea of the time and accuracy
 // difference between different levels of confirmation"), the table copied from Hit patterns. Each level is its own session, so each row
 // is that level's latest one (ours; sessions pooled would only widen a group, as on Hit patterns); a level not shot yet shows dashes.
+// Moving Targets' target orders the same way (p. 183: "By varying the order of the targets you engage in your scenario you will better
+// understand sequencing"): it is scored by hit factor, so with the columns of Table Start's table.
 type LevelSession = Pick<TrainingSession, 'reps' | 'tapHits'>;
+const partsOf = (config: SkillSessionConfig) => config.variants ?? config.targetChoices ?? [];
+// "at the other levels", "in the other orders"
+const partWords = (config: SkillSessionConfig) => ({ part: config.compareParts!.toLowerCase(), at: config.targetChoices ? 'in' : 'at' });
 function LevelTable({ config, sessions }: { config: SkillSessionConfig; sessions: LevelSession[] }) {
-  const rows = config.variants!.map(({ name }) => {
+  const rows = partsOf(config).map(({ name }) => {
     const latest = [...sessions].reverse().find((session) => session.reps?.some((rep) => rep.variant === name));
     const reps = (latest?.reps ?? []).filter((rep) => rep.variant === name);
     const tapped = reps.flatMap((rep) => repTapsOf(config, rep).taps);
@@ -131,12 +139,15 @@ function LevelTable({ config, sessions }: { config: SkillSessionConfig; sessions
     const taps = tapped.length || latest?.reps?.length !== reps.length ? tapped : latest?.tapHits ?? [];
     const time = average(reps.filter((rep) => rep.seconds).map((rep) => rep.seconds!));
     const width = groupWidth(taps);
+    const factor = sessionHitFactor(reps);
+    if (config.hitFactor) return { name, values: [reps.length ? String(reps.length) : '–', time === undefined ? '–' : `${time.toFixed(2)} s`, factor === undefined ? '–' : factor.toFixed(2)] };
     return { name, values: [
       reps.length ? String(reps.length) : '–', time === undefined ? '–' : `${time.toFixed(2)} s`,
       taps.length ? `${taps.filter((tap) => zoneOf(tap) === 'a').length} of ${taps.length}` : '–', width === undefined ? '–' : `${inches(width)} in`,
     ] };
   });
-  return <CompareTable heads={[config.compareParts!, 'Reps', 'Avg time', 'A hits', 'Group']} rows={rows.map((row) => ({ ...row, name: row.name.replace(/^.* /, '') }))} />;
+  return config.hitFactor ? <CompareTable columns={[3.3, 0.8, 1.6, 0.9]} heads={[config.compareParts!, 'Reps', 'Avg time', 'HF']} rows={rows} />
+    : <CompareTable heads={[config.compareParts!, 'Reps', 'Avg time', 'A hits', 'Group']} rows={rows.map((row) => ({ ...row, name: row.name.replace(/^.* /, '') }))} />;
 }
 
 // Table Start: Loaded Gun beside Empty Gun (proficiency proposal 2, user, 2026-12-23: "Yes, build the Loaded and Empty table"): each
@@ -168,16 +179,17 @@ function StartTable({ starts, sessions }: { starts: NonNullable<SkillSessionConf
   );
 }
 
-function CompareTable({ heads, rows }: { heads: string[]; rows: Array<{ name: string; values: string[] }> }) {
+// columns: each one's share of the width; the target orders' take most of it, so each name stays on one line
+function CompareTable({ heads, rows, columns = [1, 0.7, 1.3, 1.3, 1.3] }: { heads: string[]; rows: Array<{ name: string; values: string[] }>; columns?: number[] }) {
+  const cell = (index: number) => [styles.levelCell, index === 0 && styles.levelName, { flex: columns[index] }];
   return (
     <View>
       <View style={styles.tableRow}>
-        {heads.map((head, index) => <Text key={head} style={[styles.tableHead, styles.levelCell, index === 0 && styles.levelName, index === 1 && styles.levelReps]}>{head}</Text>)}
+        {heads.map((head, index) => <Text key={head} style={[styles.tableHead, cell(index)]}>{head}</Text>)}
       </View>
       {rows.map((row) => (
         <View key={row.name} style={[styles.tableRow, styles.tableLine]}>
-          <Text style={[styles.tableCell, styles.levelCell, styles.levelName]}>{row.name}</Text>
-          {row.values.map((value, index) => <Text key={index} style={[styles.tableCell, styles.levelCell, index === 0 && styles.levelReps]}>{value}</Text>)}
+          {[row.name, ...row.values].map((value, index) => <Text key={index} style={[styles.tableCell, cell(index)]}>{value}</Text>)}
         </View>
       ))}
     </View>
@@ -321,7 +333,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   const written = (from: Draft) => !hasInput || from.taps.some((taps) => taps?.length) || Boolean(from.time.trim()) || Boolean(from.first.trim()) || Boolean(from.splits.trim()) || Boolean(from.note.trim()) || from.steel.some(Boolean);
   const repNumber = (editing ?? reps.length) + 1;
   const targetName = (index: number) => tapTargets[index]?.name ?? `Target ${index + 1}`;
-  const eyebrow = [drill.name, distance, choosePart || lockedVariant ? variant : undefined].filter(Boolean).join(' · ');
+  const eyebrow = [drill.name, distance, choosePart || lockedVariant || config.compareParts ? variant : undefined].filter(Boolean).join(' · ');
 
   const start = () => {
     loadClassifierHhf().then((store) => saveClassifierHhf({ ...store, ...(hitFactor ? { skillPowerFactor: powerFactor } : {}), skillSetup: { ...store.skillSetup, [drill.id]: { distance, tapHits: tapMode, times, part: choosePart || chooseTargets ? variant : undefined, targetOrder } } }));
@@ -560,7 +572,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     const shotRuns = reps.map((rep) => rep.shotTimes).filter((times): times is number[] => Boolean(times?.length));
     const shotReadings = readShotTimes(drill.id, shotRuns);
     const everyA = transition?.allA ? allA ?? [] : [];
-    const watch = watchFor(config, variant, everyA);
+    const watch = watchFor(config, variant, [...everyA, ...saidInReadings(config, transition?.readings ?? [])]);
     const found: AdviceRow[] = transition ? [
       ...transition.readings.map((reading) => ({ title: reading.title, note: reading.unit === 'hits' && !reading.note ? `${reading.count} of ${transition.total} hits` : readingCount(reading), lines: reading.lines })),
       ...(everyA.length ? [{ title: 'All A hits', note: `${transition.total} of ${transition.total} hits`, lines: everyA }] : []),
@@ -578,10 +590,11 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
         <View style={styles.wrap}>
           {/* hits read below: the ovals that reading gives, so the picture and the list name the same hits (Special Challenges draw no others) */}
           <SessionResultCard goal={goal} hits={hits} noTrend={Boolean(config.shotOrder || transition?.ovals.length) || readsTogether(config)} ovals={transition?.ovals} stats={stats} />
-          {config.compareParts ? (
+          {/* not on a session saved before the target order was asked: it has no row in the table */}
+          {config.compareParts && variant ? (
             <Card style={styles.card}>
-              <Text style={styles.title}>By {config.compareParts.toLowerCase()}</Text>
-              <Text style={styles.muted}>This session, beside your latest at the other {config.compareParts.toLowerCase()}s.</Text>
+              <Text style={styles.title}>By {partWords(config).part}</Text>
+              <Text style={styles.muted}>This session, beside your latest {partWords(config).at} the other {partWords(config).part}s.</Text>
               <LevelTable config={config} sessions={[...sessions.filter((session) => session.id !== editSession?.id).sort((a, b) => a.completedAt.localeCompare(b.completedAt)), sessionOf()]} />
             </Card>
           ) : null}
@@ -772,13 +785,15 @@ export function SkillFaultTrend({ drill, sessions, allSessions }: { drill: Drill
   const first = read?.readings[0];
   // the Measurement Drill (p. 215): the muzzle rise, session by session
   const rises = config.shotOrder ? recent.map((session) => averageRise(session.reps!)).filter((value): value is number => value !== undefined) : [];
+  // levels, or target orders, are compared in the table; session by session only while every session was shot in the same order
+  const alike = !config.compareParts || Boolean(config.targetChoices && new Set(recent.map((session) => session.reps![0]!.variant)).size === 1);
   const factors = config.hitFactor ? recent.map((session) => sessionHitFactor(session.reps!)).filter((value): value is number => value !== undefined) : [];
   return (
     <Card style={styles.trendCard}>
       <Text style={styles.title}>{allHits ? 'Your hits' : config.note || !reps.length ? 'Your notes' : 'Your results'}</Text>
       <Text style={styles.muted}>Your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}{reps.length ? `: ${plural(reps.length)}` : ''}{allHits ? `, ${aHits} of ${allHits} hits A` : ''}{factors.length === 1 ? `, hit factor ${factors[0]!.toFixed(2)}` : ''}.</Text>
-      {factors.length > 1 ? <Text style={styles.line}>Hit factor, by session: {factors.map((value) => value.toFixed(2)).join(' → ')}</Text> : null}
-      {aShares.length > 1 && !config.compareParts ? <Text style={styles.line}>A hits, by session: {aShares.map((share) => `${share}%`).join(' → ')}</Text> : null}
+      {factors.length > 1 && alike ? <Text style={styles.line}>Hit factor, by session: {factors.map((value) => value.toFixed(2)).join(' → ')}</Text> : null}
+      {aShares.length > 1 && alike ? <Text style={styles.line}>A hits, by session: {aShares.map((share) => `${share}%`).join(' → ')}</Text> : null}
       {read?.readings.map((reading) => <Text key={reading.id} style={styles.line}>• {reading.title}: {readingCount(reading)}</Text>)}
       {read && (first || (allA && read.allA)) ? (
         <View style={styles.coaching}>
@@ -787,9 +802,9 @@ export function SkillFaultTrend({ drill, sessions, allSessions }: { drill: Drill
         </View>
       ) : null}
       {/* a drill with levels compares them side by side (Confirmation Drill, user, 2026-12-13; a table since proposal 4) */}
-      {config.compareParts ? (
+      {config.compareParts && recent.some((session) => session.reps![0]!.variant) ? (
         <View style={styles.coaching}>
-          <Text style={styles.heading}>Latest session at each {config.compareParts.toLowerCase()}</Text>
+          <Text style={styles.heading}>Latest session {partWords(config).at} each {partWords(config).part}</Text>
           <LevelTable config={config} sessions={sessions.filter((session) => session.reps?.length).sort((a, b) => a.completedAt.localeCompare(b.completedAt))} />
         </View>
       ) : null}
@@ -807,7 +822,7 @@ export function SkillFaultTrend({ drill, sessions, allSessions }: { drill: Drill
         </View>
       ) : null}
       {rises.length ? <Text style={styles.line}>Muzzle rise, by session: {rises.map((value) => `${inches(value)} in`).join(' → ')}</Text> : null}
-      {timedName && times.length && !config.rhythm && !config.compareParts ? (
+      {timedName && times.length && !config.rhythm && alike ? (
         <Text style={styles.muted}>{timedName} time, session average: {times.map((value) => value.toFixed(2)).join(' → ')} s</Text>
       ) : null}
       {/* the Rhythm Drill speeds up rep by rep: its fastest target split per session */}
@@ -849,9 +864,8 @@ const styles = StyleSheet.create({
   callCell: { flex: 1 },
   callNote: { color: colors.muted, fontSize: 12, fontWeight: '700', marginTop: 2 },
   rowChevron: { marginTop: 1, width: 16 },
-  levelCell: { flex: 1.3, textAlign: 'right' },
-  levelName: { flex: 1, textAlign: 'left' },
-  levelReps: { flex: 0.7 },
+  levelCell: { textAlign: 'right' },
+  levelName: { textAlign: 'left' },
   pressed: { opacity: 0.6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: 14, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },

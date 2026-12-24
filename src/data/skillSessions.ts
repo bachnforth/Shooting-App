@@ -27,7 +27,8 @@ export type SkillFault = {
 // beside: the sides of it another target stands on, shot in the same position, where the setup is fixed (a shot can be dragged that way)
 // conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot), or standing still beside the ones shot on
 // the move (Shooting on the Move), so its poor hits are read on their own
-export type SkillTapTarget = Covers & { name?: string; rounds: number; beside?: Beside; conventional?: boolean };
+// mover: a target that moves ('self'), or one that stands still and is shot after the popper that starts the mover ('out') (Moving Targets)
+export type SkillTapTarget = Covers & { name?: string; rounds: number; beside?: Beside; conventional?: boolean; mover?: 'self' | 'out' };
 
 export type SkillSessionConfig = {
   // rep types the drill alternates between; `timed` asks for an optional time with that label; `targets` as below, for that rep type
@@ -95,7 +96,8 @@ export type SkillSessionConfig = {
   // src/data/muzzleRise.ts)
   shotOrder?: boolean;
   // a drill whose parts are levels to compare (Confirmation Drill): the Results page and Your progress show them side by side, each
-  // level's reps, average time, A hits and group (proficiency proposal 4), under this column name
+  // level's reps, average time, A hits and group (proficiency proposal 4), under this column name; or the target orders of one scored by
+  // hit factor (Moving Targets, its targetChoices): each order's reps, average time and hit factor
   compareParts?: string;
   // two tiles that are one exercise begun two ways (Table Start, loaded and empty): the Results page and Your progress show the latest
   // session of each side by side (proficiency proposal 2)
@@ -122,7 +124,7 @@ export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[
 // Measurement Drill's High / Low trend, which only showed the muzzle rise the drill makes on purpose)
 export const readsOwnHits = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly || skillSessionConfigs[drillId]?.shotOrder);
 // a Skill that reads its hits together, for dragged shots and scatter (Special Challenges) or for poor hits and the way you moved (Mounted
-// Movement, Hitting the Spot, Shooting on the Move, Go / Stop): Hit patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
+// Movement, Hitting the Spot, Shooting on the Move, Go / Stop, Moving Targets): Hit patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
 export const readsTogether = (config?: SkillSessionConfig) => Boolean(config?.hitReadings && !config.hitsOnly);
 // a session's hits, target by target, with what a dragged shot is read from: the sides it can be dragged to (either one on the transition
 // Skills, where the targets stand as the shooter set them up) and the order the targets were shot in; on a movement Skill, the no-shoot
@@ -132,15 +134,24 @@ const readsMovement = (config: SkillSessionConfig) => Boolean(config.hitReadings
 function targetHitsOf(config: SkillSessionConfig, session: Shot): TargetHits[] {
   const reps = session.reps ?? [];
   const places = tapTargetsFor(config, reps[0]?.variant);
-  const byTarget = new Map<string, Tap[]>();
-  reps.forEach((rep) => (rep.hits ?? []).forEach((hit) => byTarget.set(hit.target ?? '', [...(byTarget.get(hit.target ?? '') ?? []), ...hit.taps])));
-  const paper = [...byTarget].map(([name, taps]): TargetHits => {
+  const byTarget = new Map<string, { name: string; taps: Tap[]; mover: TargetHits['mover'] }>();
+  reps.forEach((rep) => (rep.hits ?? []).forEach((hit) => {
+    const name = hit.target ?? '';
+    // the popper starts the mover (Moving Targets): in a rep that left it standing nothing moved, so its hits are kept apart
+    const place = places.find((target) => target.name === name)?.mover;
+    const mover = place && rep.steel?.includes('Missed') ? (place === 'self' ? 'idle' : undefined) : place;
+    const key = `${name}|${mover ?? ''}`;
+    byTarget.set(key, { name, mover, taps: [...(byTarget.get(key)?.taps ?? []), ...hit.taps] });
+  }));
+  const paper = [...byTarget.values()].map(({ name, taps, mover }): TargetHits => {
     if (config.hitsOnly) return { name, taps, beside: 'both' };
     const place = places.find((target) => target.name === name);
-    return readsMovement(config) ? { name, taps, noShoot: place?.noShoot, conventional: place?.conventional } : { name, taps, beside: place?.beside, order: session.targetOrder, once: reps.length };
+    return readsMovement(config) ? { name, taps, noShoot: place?.noShoot, conventional: place?.conventional, mover } : { name, taps, beside: place?.beside, order: session.targetOrder, once: reps.length };
   });
   if (!readsMovement(config) || !paper.length) return paper;
-  return [...paper, ...steelFor(config, reps[0]?.variant).map((name, index) => ({ name, taps: [], steel: reps.flatMap((rep) => rep.steel?.[index] ?? []) }))];
+  // beside a mover the popper is no target of the drill's hard part either
+  const conventional = places.some((place) => place.mover) || undefined;
+  return [...paper, ...steelFor(config, reps[0]?.variant).map((name, index) => ({ name, taps: [], steel: reps.flatMap((rep) => rep.steel?.[index] ?? []), conventional }))];
 }
 // what one session's hits show, or several sessions' added up: poor hits and the way you moved on a movement Skill, the transitions between
 // targets on the rest; own: the drill's own lines
@@ -315,6 +326,11 @@ const onMovePaper: SkillTapTarget[] = [
 // Go / Stop's, as drawn (k_movement.py go-stop): one target a position. The order 1 2 1 3 1 4 1 comes to position 1 four times, and its
 // eight hits cannot be told apart; position 2's target is behind a no-shoot
 const goStopPaper: SkillTapTarget[] = [1, 2, 3, 4].map((position) => ({ name: `Position ${position} target`, rounds: position === 1 ? 8 : 2, ...(position === 2 ? { noShoot: true } : {}) }));
+// Moving Targets', as drawn (k_moving_targets.py), left to right. The popper starts the mover, so the paper target is shot with the mover out
+// in the orders that shoot it after the popper
+const moverPaper = (out: boolean): SkillTapTarget[] => [{ name: 'Paper target', rounds: 2, conventional: true, ...(out ? { mover: 'out' } : {}) }, { name: 'Mover', rounds: 2, mover: 'self' }];
+const SEQUENCE = 'You should carefully create an engagement sequence. The idea here is to minimize waiting. This generally means that you will activate a moving target, shoot some other things, then engage the moving target. By varying the order of the targets you engage in your scenario you will better understand sequencing.';
+const TRACK = 'Track the target. The most important thing to remember when you are shooting a mover is your vision should be in the spot on the target that you wish to hit. Your gun will naturally track that spot if you keep your vision and attention focused there.';
 const SMOKER = 'Move aggressively. This drill is physically demanding: it is a "smoker." It is important that you leverage all your athletic ability to the greatest extent possible. This drill will not be an effective training tool without going at it aggressively to produce the errors you are attempting to fix.';
 const MOVE_SPEED = 'Modulate your movement speed as you do more repetitions. This will help you get a sense for how quickly you can move and still get acceptable hits. To get an accurate assessment of this, you can calculate hit factors over a number of runs using a number of different strategies.';
 const BLEND = 'Assess position 2 very carefully. If there is a viable way to "blend" together the targets where you can in any way maintain motion through the position, try to do it. The little tricks like this are the time savers at matches that make the difference in major championship matches.';
@@ -744,22 +760,43 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // p. 115 (cue and correction), and the Level 3 pages 183-184 (sequencing cue, distraction correction). Rounds vary with the scenario, so no tap target.
+  // pp. 115-116, the Level 3 pages 183-184 and the Level 4 pages 277-278. A fixed setup since 2026-12-24, copied from Go / Stop: its hits tapped
+  // target by target, the time asked, scored by hit factor (p. 184's tracker records Drill Time and Hit Factor).
   'skill-moving-targets': {
-    timed: 'Time (seconds, optional)',
-    unexplained: ['Track the target: keep your vision and attention on the spot you want to hit, and the gun will follow it.', 'Plan your engagement sequence to keep waiting to a minimum: usually activate the mover, shoot some other targets, then engage the mover. Try different orders to learn sequencing.'],
+    hitFactor: true, timed: 'Time (seconds)', targets: moverPaper(true), steel: ['Popper'],
+    // the order, asked with the Popper choice's drop-down (Unmounted Movement), and compared as the Confirmation Drill's levels are ("By
+    // varying the order of the targets you engage in your scenario you will better understand sequencing"); the first is the cue's own:
+    // activate the mover, shoot something else, then the mover. The popper has to fall to start the mover, so no paper in its place
+    targetChoiceLabel: 'Target order', compareParts: 'Order',
+    targetChoices: [
+      { name: 'Popper, paper, mover', targets: moverPaper(true), steel: ['Popper'] },
+      { name: 'Popper, mover, paper', targets: moverPaper(true), steel: ['Popper'] },
+      { name: 'Paper, popper, mover', targets: moverPaper(false), steel: ['Popper'] },
+    ],
+    // the three mistakes hits show, each listed only when they do (movementHits.ts)
+    hitReadings: { poor: ['spot'], low: ['swinger-low'], distracted: ['distracted'] },
+    allA: [SEQUENCE],
+    // the book's own words: the two cues of pp. 183 and 277
+    unexplained: [SEQUENCE, TRACK],
+    // p. 278's Evolution (without its "at this level"), which takes in the one line of pp. 116 and 184
+    evolution: ['Make sure you set up and test yourself against any type of moving target you can find. Your goal is to make sure there is nothing you run into in a match that you are not prepared for. Scour the internet for footage of matches. Find interesting/challenging bits of moving targets online and set it up and test it.'],
     faults: [
+      // p. 115, the cue
+      { id: 'spot', label: 'Did not track the spot', tryThis: [TRACK] },
       {
-        id: 'spot', label: 'Did not track the spot',
-        tryThis: ['Keep your vision on the exact spot on the target you want to hit. Your gun tracks that spot as long as your vision and attention stay there.'],
+        // p. 115, the correction (the page prints "for the target be hit low")
+        id: 'swinger-low', label: 'Eyes drifted low',
+        tryThis: ['It is extremely common on swinging targets for the target to be hit low. The low part of the swinger will attract your vision because it moves slower. Remember, you hit where you look. Make sure you lock your vision on the part of the target you want to hit.'],
       },
       {
-        id: 'swinger-low', label: 'Eyes drifted low on a swinger',
-        tryThis: ['Swingers are very often hit low: the low part moves slower and pulls your eyes to it.', 'You hit where you look, so lock your vision on the part of the target you want to hit.'],
+        // p. 184, the first correction, up to its last sentence
+        id: 'distracted', label: 'Distracted by the mover',
+        tryThis: ['If you notice the activated target moving while engaging your sequence, it can sometimes pull your vision off the target you are engaging. Be on guard for this distraction as you work through your sequence. You need to get used to seeing things happen out of the corner of your eye while you shoot a target sequence, it will commonly happen in matches.'],
       },
-      { // Level 3 page (p. 184)
+      {
+        // and its last sentence, which hits cannot show
         id: 'order', label: 'Left the planned order',
-        tryThis: ['A mover seen out of the corner of your eye can pull your vision off the target you are shooting. It happens at matches too.', 'Stick to the order you planned, whatever you see while you shoot the sequence.'],
+        tryThis: ['Train yourself to stick to the order you visualized, and do not deviate from it regardless of what you see while shooting the sequence.'],
       },
     ],
   },

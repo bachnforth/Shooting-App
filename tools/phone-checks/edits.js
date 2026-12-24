@@ -14,11 +14,11 @@ const overNoShoot = (count) => Array.from({ length: count }, (_, index) => ({ x:
 const besideCover = (count) => Array.from({ length: count }, (_, index) => ({ x: index < count - 1 ? 23.5 : 11.5, y: 34 }));
 const hitsOn = (id, variant, extra = 0) => tapTargetsFor(skillSessionConfigs[id], variant).map((target) => ({ ...(target.name ? { target: target.name } : {}), taps: (target.noShoot ? overNoShoot : target.hardCover ? besideCover : taps)(target.rounds + extra) }));
 // a session whose reps were all tapped, every hit an A but the ones on a cover: the hits the app keeps with it (repTapsOf) and its count of A hits;
-// a round on a no-shoot is not kept but counts all the same, one on hard cover is kept as a miss
+// a round on a no-shoot is not kept but counts all the same, one on hard cover or past the target's edge (it is 45 cm wide) is kept as a miss
 const tapped = (reps, more) => (id) => {
   const read = reps.map((rep) => repTapsOf(skillSessionConfigs[id], rep));
   const [kept, noShoots] = [read.flatMap((rep) => rep.taps), read.reduce((sum, rep) => sum + rep.noShoots, 0)];
-  return { reps, hits: kept.filter((tap) => !tap.covered).length, shots: kept.length + noShoots, tapHits: kept, ...more };
+  return { reps, hits: kept.filter((tap) => !tap.covered && tap.x < 45).length, shots: kept.length + noShoots, tapHits: kept, ...more };
 };
 const scored = { faults: [], variant: 'Paper in its place', seconds: 7.4, hits: hitsOn('skill-unmounted-movement', 'Paper in its place') };
 scored.points = hitFactorPoints(skillSessionConfigs['skill-unmounted-movement'], scored, 'Minor');
@@ -34,6 +34,9 @@ const fourTimes = onCourse('skill-go-stop'); // eight rounds on position 1's tar
 const pastCover = onCourse('skill-shooting-on-move'); // a miss on position 1's hard cover, a round on position 2's no-shoot
 // a make-up shot on every target: the misses above are made up, the hit on the no-shoot stays
 const madeUp = onCourse('skill-shooting-on-move', undefined, { hits: hitsOn('skill-shooting-on-move', undefined, 1), shotTimes: [1.4, 1.62, 1.85, 2.5, 2.74, 2.96, 3.5, 3.73, 3.94, 4.5, 4.71, 4.93, 6.6, 6.84, 7.1] });
+// the popper left standing: its mover never came out, so the page has two misses for it
+const stoodStill = onCourse('skill-moving-targets', 'Popper, mover, paper', { steel: ['Missed'], hits: [{ target: 'Paper target', taps: taps(2) }, { target: 'Mover', taps: [{ x: 48.5, y: 34 }, { x: 48.5, y: 41 }] }] });
+const moverOut = onCourse('skill-moving-targets', 'Popper, mover, paper', { steel: ['Down'] });
 const tableStart = { faults: [], seconds: 3.1, shotTimes: [1.5, 1.75, 2.1, 2.3, 2.8, 3.1], hits: hitsOn('skill-special-table-loaded') };
 tableStart.points = hitFactorPoints(skillSessionConfigs['skill-special-table-loaded'], tableStart, 'Minor');
 
@@ -58,6 +61,8 @@ const KINDS = [
   ['three targets tapped once at the end, one round on the no-shoot', 'skill-distance-changeup', { hits: 5, shots: 6, tapHits: taps(5), timeSeconds: 4.1, reps: [{ faults: [], seconds: 4.1 }] }],
   ['three targets tapped after each rep, one round on the no-shoot', 'skill-distance-changeup', tapped([{ faults: [], seconds: 4.1, hits: hitsOn('skill-distance-changeup') }], { timeSeconds: 4.1 })],
   ['scored by hit factor, with a target order and splits', 'skill-special-table-loaded', tapped([tableStart], { powerFactor: 'Minor', points: tableStart.points, timeSeconds: 3.1, targetOrder: 'Left to right' })],
+  ['scored by hit factor, in a chosen order, one popper left standing', 'skill-moving-targets', tapped([moverOut, stoodStill], { powerFactor: 'Minor', points: moverOut.points + stoodStill.points, timeSeconds: 14.2 })],
+  ['from before its order was asked, times', 'skill-moving-targets', { hits: 1, shots: 2, timeSeconds: 4.5, reps: [{ faults: ['spot'], clean: false, seconds: 4.6 }, { faults: [], clean: true, seconds: 4.4 }] }],
   ['one level, times', 'skill-confirmation', tapped([{ faults: [], variant: 'Confirmation 2', seconds: 1.4, hits: hitsOn('skill-confirmation', 'Confirmation 2') }], { timeSeconds: 1.4 })],
   ['a rhythm on every rep', 'skill-rhythm-drill', tapped([{ faults: [], seconds: 0.4, hits: hitsOn('skill-rhythm-drill') }], { timeSeconds: 0.4 })],
   ['notes only', 'skill-sight-tracking', { hits: 2, shots: 2, reps: [{ faults: [], note: 'Dot lifted straight up.' }, { faults: [], note: 'Lost it on shot 3.' }] }],

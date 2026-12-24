@@ -1,30 +1,39 @@
-# Skill builder: Moving Targets (Practical Shooting Training, Stoeger & Park, p. 115). Built on scene.py in the Accelerator look.
-# Feet: x across the range with the centerline at 0, y downrange from the firing position.
-# The book: any simple scenario with the props and activated targets you have (swingers, drop turners, max traps, windmills).
-# Drawn as an example after the book's picture: a paper target, a drop turner that swings out from behind a barrel (curved arrow), a
-# popper and the start. No distances (the book gives none), so no dimension arrows.
-# Interpretations (see QC_TRACKER.md): positions and spacing are ours; the book's picture shows a cone for the start, drawn here as the
-# short 6 ft firing line of the other Skills; what activates the drop turner is not stated, so nothing links the popper to it.
-import math, sys; sys.path.insert(0, 'tools/setup-graphics')
+# Skill builder: Moving Targets (Practical Shooting Training, Stoeger & Park, pp. 115, 183 and 277, the same picture on all three).
+# Built on scene.py in the look of the movement Skills' fixed setups (k_movement.py).
+# Feet: x across the range with the centerline at 0, y downrange from the start.
+# A fixed setup since 2026-12-24, after Go / Stop: the book's sample targets in its order, left to right: a paper target, a target
+# swinging out to the left from behind a stack of barrels (its curved arrow), a popper. The book prints no distances.
+# Interpretations (see QC_TRACKER.md): every number is ours: all three 10 yd from the start (the standing target and the mover at the same
+# distance, so only the movement sets them apart; steel at least 23 ft away, rule 2.1.3) and 2 yd between neighbours, which leaves the
+# swinging target room. The book's cone is drawn as the short firing line of the other Skills. The moving target is drawn as a swinger, the
+# one kind its corrections name; "Mover" is the word its cue uses for all of them.
+import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 out = sys.argv[1] if len(sys.argv) > 1 else 'assets/ui/skill-moving-targets-setup.png'
-ROW = 21
+YD, HALF, STEEL_HALF, R, HW = 3, 0.75, 0.5, 1.0, 1.6   # yards in feet; half the 18-inch target face; half the 12-inch popper; barrel radius; half the start mark
+GUIDE = (150, 160, 154, 200)
+ROW, GAP = 10 * YD, 2 * YD
+PAPER, STEEL = -(R + GAP + HALF), R + GAP + STEEL_HALF
 
-o = Scene(460, 21, 330, 410, YO=-3, dep=0.38, zs=1.0, tw=1.9)
+o = Scene(428, 20, 309, 412, YO=-2, dep=0.38, zs=1.0, tw=1.9)
 o.U = lambda x, y, z=0: (o.OX + (x - 0.05 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
-o.grid(-14, 14, -3, 30)
-o.area([(-3, -0.3), (3, -0.3), (3, 0.3), (-3, 0.3)])
-o.target(-8, ROW, '')
-o.target(-1.3, ROW + 1.5, '')                        # the drop turner, swung out to the left of the barrel
-o.barrels(0.4, ROW - 0.5, n=2, r=1.1)
-o.popper(8, ROW, '')
-# curved arrow: the drop turner swings out to the left
-cx, cy = o.U(0.4, ROW - 0.5, 6.9); R = 2.4 * o.S
-o.d.arc((cx - R, cy - R * 0.55, cx + R, cy + R * 0.55), 200, 330, fill=amber, width=3)
-a = math.radians(200); tip = (cx + R * math.cos(a), cy + R * 0.55 * math.sin(a))
-a2 = math.radians(212); frm = (cx + R * math.cos(a2), cy + R * 0.55 * math.sin(a2))
-o.head(tip, frm, sz=12)
-o.label((-8.4, ROW - 4.2), 'Paper', 'mm', size=15)
-o.label((0.2, ROW - 4.2), 'Drop turner', 'mm', size=15)
-o.label((8.2, ROW - 4.2), 'Popper', 'mm', size=15)
+o.grid(-15, 17, -2, 34)
+AR = STEEL + STEEL_HALF + 3.2                  # 10 yd on the open floor at the right
+o.dashed((HW + 0.3, 0), (AR + 0.3, 0), col=GUIDE)
+o.dashed((STEEL + 0.9, ROW), (AR + 0.3, ROW), col=GUIDE)
+
+o.target(PAPER, ROW, '')
+o.popper(STEEL, ROW, '')
+o.swinger(0, ROW + 1.4, 'Mover')                # its foot right behind the barrels
+o.barrels(0, ROW, n=3, r=R)
+
+o.arrow((AR, 0.4), (AR, ROW - 0.4), w=3, sz=10)
+o.label((AR + 0.45, ROW / 2), '10 yd', 'lm', size=15)
+# 2 yd between neighbours, edge to edge, drawn as Mounted Movement's 1 yd
+ya = ROW - 4.6
+for a, b in ((PAPER + HALF, -R), (R, STEEL - STEEL_HALF)):
+    for x in (a, b): o.dashed((x, ROW - (1.4 if x == STEEL - STEEL_HALF else 0.9)), (x, ya - 0.6), col=GUIDE)
+    o.arrow((a + 0.15, ya), (b - 0.15, ya), w=3, sz=9)
+    o.label(((a + b) / 2 + 0.2, ya - 2.8), '2 yd', 'mm', size=15)
+o.area([(-HW, -0.3), (HW, -0.3), (HW, 0.3), (-HW, 0.3)])
 stack([o.img], out)

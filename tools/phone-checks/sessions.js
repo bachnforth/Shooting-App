@@ -12,7 +12,8 @@ const top = (text) => text.slice(Math.max(0, text.lastIndexOf('Follow all range 
 
 // a choice for every drop-down New session can show; a drill's own targets come from its config
 const choices = (config) => [
-  ['Target order', 'Left to right'],
+  // Moving Targets asks its own target orders under the same name
+  ...(config.targetChoiceLabel === 'Target order' ? [] : [['Target order', 'Left to right']]),
   ...(config.targetChoices ? [[config.targetChoiceLabel ?? 'Targets', config.targetChoices[0].name]] : []),
   ['Times', 'On'],
   ['Tap hits', "Don't tap"], // so Next rep opens without tapping; Results and the tapped hits are compare.js's part

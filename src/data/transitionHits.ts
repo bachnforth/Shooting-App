@@ -11,8 +11,8 @@ export type TransitionReading = { id: string; title: string; count: number; unit
 // the readings below, by id, and the all-A row the Results page adds ('all-a'); 'clustered' is read only for a drill that names it
 // (the Rhythm Drill, p. 222: "Hits clustered outside of the A-zone is indicative of looking at the wrong spot on the target"), in place
 // of the overswing and high-or-low readings
-// 'travel' and 'poor' are the movement Skills' (movementHits.ts)
-export type HitReadingId = 'dragged' | 'overswing' | 'vertical' | 'clustered' | 'under-confirmed' | 'all-a' | 'travel' | 'poor';
+// 'travel' and 'poor' are the movement Skills' (movementHits.ts), 'low' and 'distracted' Moving Targets' beside its 'poor'
+export type HitReadingId = 'dragged' | 'overswing' | 'vertical' | 'clustered' | 'under-confirmed' | 'all-a' | 'travel' | 'poor' | 'low' | 'distracted';
 // a drill's own words for a reading (its own mistakes, from its own pages), in place of the general lines; null where the reading does
 // not fit the drill
 export type OwnLines = Partial<Record<HitReadingId, string[] | null>>;
@@ -61,8 +61,9 @@ export type Beside = 'left' | 'right' | 'both';
 // one target's hits in one session; once: the most hits a drag can explain on one side of it (the gun crosses it once a rep, on the way
 // in or on the way out), where the places are known; aim: where it was aimed at, the body's A zone when left out; noShoot: a no-shoot hangs
 // over it; steel: a steel target's results, which has no taps; conventional: shot from a conventional position beside the drill's hard one
-// (the last four for the movement Skills, movementHits.ts)
-export type TargetHits = { name?: string; taps: Tap[]; beside?: Beside; order?: TargetOrder; once?: number; aim?: Tap; noShoot?: boolean; steel?: Array<'Down' | 'Missed'>; conventional?: boolean };
+// (the last five for the movement Skills, movementHits.ts); mover: a target that moves ('self'), the same one where nothing started it ('idle'),
+// or one that stands still, shot after the mover was started ('out')
+export type TargetHits = { name?: string; taps: Tap[]; beside?: Beside; order?: TargetOrder; once?: number; aim?: Tap; noShoot?: boolean; steel?: Array<'Down' | 'Missed'>; conventional?: boolean; mover?: 'self' | 'idle' | 'out' };
 type DragHit = { tap: Tap; target: TargetHits; out: number };
 
 export function readDrag(targets: TargetHits[]): DragHit[] {

@@ -410,10 +410,11 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const order = (name: string) => { const index = drill.distanceChoices?.indexOf(name) ?? -1; return index < 0 ? 999 : index; };
   const distances = byDistance ? [...new Set(tapped.map(distanceOf))].sort((a, b) => order(a) - order(b)) : [];
   const distance = byDistance ? (pickedDistance && distances.includes(pickedDistance) ? pickedDistance : distanceOf(newest)) : undefined;
-  // the Confirmation Drill's levels the same way (user, 2026-12-23): a session is compared only with earlier ones at its own level
+  // the Confirmation Drill's levels the same way (user, 2026-12-23): a session is compared only with earlier ones at its own level; so too
+  // Moving Targets' target orders
   const parts = skillSessionConfigs[drill.id];
   const levelOf = (session: TrainingSession) => session.reps?.[0]?.variant;
-  const levels = parts?.compareParts ? (parts.variants ?? []).map((part) => part.name).filter((name) => tapped.some((session) => levelOf(session) === name)) : [];
+  const levels = parts?.compareParts ? (parts.variants ?? parts.targetChoices ?? []).map((part) => part.name).filter((name) => tapped.some((session) => levelOf(session) === name)) : [];
   const level = levels.length ? (pickedLevel && levels.includes(pickedLevel) ? pickedLevel : levelOf(newest)) : undefined;
   const runs = tapped.filter((session) => (!distance || distanceOf(session) === distance) && (!level || levelOf(session) === level));
   const latestRun = runs[runs.length - 1]!;

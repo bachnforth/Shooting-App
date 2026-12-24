@@ -22,8 +22,8 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   },
   'skill-moving-targets': {
     asset: require('../../assets/ui/skill-moving-targets-setup.png'),
-    aspectRatio: 1.435,
-    note: 'An example. Use whatever props and activated targets you have: swingers, drop turners, max traps, windmills or others.',
+    aspectRatio: 1.542,
+    note: 'The popper activates the mover when it falls. The mover can be a swinger, a drop turner, a max trap, a windmill or any other activated target.',
   },
   'skill-single-handed': {
     asset: require('../../assets/ui/skill-single-handed-setup.png'),

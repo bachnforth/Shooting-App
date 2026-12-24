@@ -1,4 +1,5 @@
-// Reading a movement Skill's hits (proficiency proposal 7; Mounted Movement first, then Hitting the Spot, Shooting on the Move and Go / Stop).
+// Reading a movement Skill's hits (proficiency proposal 7; Mounted Movement first, then Hitting the Spot, Shooting on the Move, Go / Stop and
+// Moving Targets).
 // The pages name two mistakes that hits show, and each is listed only when the hits show it (user, 2026-12-23, on a mistake listed beside
 // all A hits: "it doesn't seem likely that the shooter was using an inappropriate confirmation level"):
 // - shots trending the way you moved (p. 288; pp. 198 and 304 say it again): "you should be suspicious that you are not shooting target
@@ -7,6 +8,8 @@
 //   (p. 196) names the lean behind being off balance, and nothing about the way you move, so its hits are read for this one alone; Shooting
 //   on the Move (p. 198), poor hits while moving: "Shoot reacting to your sights for each shot"; Go / Stop (p. 206), "widely scattered hits on
 //   the target you are engaging": "waiting to get an appropriate sight picture".
+// Moving Targets (pp. 115 and 184) names three: a mover "hit low"; its other poor hits ("your vision should be in the spot on the target that
+// you wish to hit"); and poor hits on a target standing still while the mover is out ("it can sometimes pull your vision off the target").
 // The tests are ours; the words are the drill's own (hitReadings in skillSessions.ts). Simulated with this code (QC_TRACKER.md, 2026-12-24).
 import { AimGroup, readFromAim } from './hitGroups';
 import { hitLabels } from './hitPatterns';
@@ -20,6 +23,8 @@ const POOR_SHARE = 1 / 3; // of a target's hits, or of all of them: the share th
 const COVERED_SHARE = 1 / 2; // of a covered target's hits: it is the hardest, so it is not held to the others
 const POOR_CHANCE = 0.05; // a target stands out when chance alone would put so many of the poor hits there 1 time in 20 or less
 const FARTHER = 2; // times what chance alone puts between the average of some hits and what they are compared with
+const MUCH_FARTHER = 3; // the same, where a habit seen on both targets must not be mistaken for a mistake on one
+const LOW_SHARE = 2 / 3; // of a mover's poor hits: with so many of them below where it was aimed at, it is hit low
 
 const onTarget = (target: TargetHits) => target.taps.filter((tap) => zoneOnTarget(tap, target) !== 'ns');
 const trendsOf = (taps: Tap[]) => readFromAim(taps).groups.filter((group) => !group.onAim);
@@ -28,11 +33,11 @@ const trendsOf = (taps: Tap[]) => readFromAim(taps).groups.filter((group) => !gr
 // the aim point, when none are given), by more than chance
 type Aimed = { name?: string; taps: Tap[]; aim: Tap; beside?: Way };
 const sideways = (targets: Aimed[], way: Way) => targets.flatMap((target) => target.taps.map((tap) => (tap.x - target.aim.x) * (way === 'right' ? 1 : -1)));
-function farther(some: number[], others?: number[]) {
+function farther(some: number[], others?: number[], by = FARTHER) {
   const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
   const around = (values: number[]) => values.reduce((sum, value) => sum + (value - mean(values)) ** 2, 0);
   const spread = (around(some) + around(others ?? [])) / (some.length - 1 + (others ? others.length - 1 : 0));
-  return mean(some) - (others ? mean(others) : 0) > FARTHER * Math.sqrt(spread * (1 / some.length + (others ? 1 / others.length : 0)));
+  return mean(some) - (others ? mean(others) : 0) > by * Math.sqrt(spread * (1 / some.length + (others ? 1 / others.length : 0)));
 }
 
 // The hits trending the way the course moves. First the reading every page names directions with (readFromAim); where it names none that
@@ -65,6 +70,12 @@ function readOwnTrend(targets: TargetHits[]): Tap[] {
   return [...trends, ...trendsOf(targets.filter((target) => !target.conventional).flatMap(onTarget)).filter(alike)].flatMap((group) => group.hits);
 }
 
+// whether a hit lies out toward a point, seen from the body's aim point: within 45 degrees of it
+const outToward = (to: Tap) => (hit: Tap) => {
+  const [x, y, toX, toY] = [hit.x - bodyAim.x, hit.y - bodyAim.y, to.x - bodyAim.x, to.y - bodyAim.y] as const;
+  return x * toX + y * toY > Math.abs(x * toY - y * toX);
+};
+
 // A Skill whose pages single out no position and no way (Go / Stop) has no such target. Its first position is reached running back left, the
 // others running right, so a trend that takes in a share of the hits at the first and of the hits at the others is the shooter's own: the runs
 // did not make it, and hits pushed one way are not "widely scattered" (p. 206). It explains every hit out that way: a push is wider on a far
@@ -76,19 +87,31 @@ function readPush(targets: TargetHits[]): Tap[] {
   }));
   const shared = (group: AimGroup) => [seen.filter((hit) => hit.first), seen.filter((hit) => !hit.first)]
     .every((hits) => hits.filter((hit) => group.hits.includes(hit)).length >= Math.max(1, POOR_SHARE * hits.length));
-  const outToward = (to: Tap) => (hit: Tap) => {
-    const [x, y, toX, toY] = [hit.x - bodyAim.x, hit.y - bodyAim.y, to.x - bodyAim.x, to.y - bodyAim.y] as const;
-    return x * toX + y * toY > Math.abs(x * toY - y * toX); // within 45 degrees of it
-  };
   return trendsOf(seen).filter(shared).flatMap((group) => seen.filter(outToward(group.center))).map((hit) => hit.tap);
+}
+
+// Moving Targets' standing target is as far away as the mover, and can be hit badly for a reason of its own (p. 184). So there a trend is the
+// shooter's own only when the hits on each of the two go that way by themselves; where one's go much farther, that target adds a mistake to
+// the habit, and only the other's hits are explained.
+function readHabit(targets: TargetHits[]): Tap[] {
+  const [still, moving] = [targets.filter((target) => target.conventional), targets.filter((target) => !target.conventional)].map((some) => some.flatMap(onTarget)) as [Tap[], Tap[]];
+  if (still.length < 2 || moving.length < 2) return [];
+  return trendsOf([...still, ...moving]).flatMap(({ center }) => {
+    const way = Math.hypot(center.x - bodyAim.x, center.y - bodyAim.y);
+    const out = (hits: Tap[]) => hits.map((tap) => ((tap.x - bodyAim.x) * (center.x - bodyAim.x) + (tap.y - bodyAim.y) * (center.y - bodyAim.y)) / way);
+    if (!farther(out(still)) || !farther(out(moving))) return [];
+    return [...(farther(out(still), out(moving), MUCH_FARTHER) ? [] : still), ...(farther(out(moving), out(still), MUCH_FARTHER) ? [] : moving)].filter(outToward(center));
+  });
 }
 
 // one target's rounds, how many were poor (outside the A zone; on a target covered by a no-shoot, off its head; a popper not down), and
 // how many were no A: the number the page shows, as it stands under the A hits (a C on the covered target's head is no A, and not poor).
 // conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot's position 1, p. 195), or standing still
 // beside the ones shot on the move (Shooting on the Move's two positions, p. 197)
-type Spot = { name: string; hits: number; poor: number; noA: number; kind: 'open' | 'covered' | 'steel'; conventional?: boolean };
+// mover: it moves, or stands still and was shot with the mover out; low: how many of its poor hits were low
+type Spot = { name: string; hits: number; poor: number; noA: number; low: number; kind: 'open' | 'covered' | 'steel'; conventional?: boolean; mover?: TargetHits['mover'] };
 const isPoor = (tap: Tap, noShoot?: boolean) => (noShoot ? tap.y >= headBottom || zoneOf(tap) === 'm' : zoneOf(tap) !== 'a');
+const isLow = (tap: Tap) => tap.y - bodyAim.y > Math.abs(tap.x - bodyAim.x); // within 45 degrees of straight down
 
 // the chance that at least `inside` of `poor` poor hits, among `all`, fall on `hits` of them (Fisher's exact test, one side)
 function chanceOf(inside: number, hits: number, poor: number, all: number) {
@@ -99,7 +122,9 @@ function chanceOf(inside: number, hits: number, poor: number, all: number) {
   }
   return total;
 }
-const added = (spots: Spot[], key: 'hits' | 'poor' | 'noA') => spots.reduce((sum, spot) => sum + spot[key], 0);
+const added = (spots: Spot[], key: 'hits' | 'poor' | 'noA' | 'low') => spots.reduce((sum, spot) => sum + spot[key], 0);
+
+const share = (spot: Spot, least: number) => spot.poor >= POOR_MIN && spot.poor / spot.hits >= least;
 
 // The targets with poor hits: open ones that stand out from every other round, alone or together; a covered one when half its hits are
 // off the head; a popper missed as often as a third of the time. A conventional
@@ -116,7 +141,6 @@ function poorSpots(spots: Spot[]): Spot[] {
     const chance = chanceOf(added(some, 'poor'), added(some, 'hits'), added(spots, 'poor'), added(spots, 'hits'));
     if (chance <= best.chance) best = { chance, spots: some };
   }
-  const share = (spot: Spot, least: number) => spot.poor >= POOR_MIN && spot.poor / spot.hits >= least;
   const named = read.filter((spot) => best.spots.includes(spot) || (spot.kind === 'covered' && share(spot, COVERED_SHARE)) || (spot.kind === 'steel' && share(spot, POOR_SHARE)));
   // beside a conventional position it is the hard one that is read: once one of its targets shows, so does every other with a share of poor hits
   return named.length && read.length < spots.length ? read.filter((spot) => named.includes(spot) || share(spot, POOR_SHARE)) : named;
@@ -142,28 +166,39 @@ function spotsNamed(spots: Spot[]) {
 // words on poor hits are about its hard position, or about moving, so there it is the reading of the transition Skills, "widely scattered on
 // a target with no real pattern" (p. 163), in the general line.
 export function readMovementHits(sessions: TargetHits[][], way: Way | undefined, own: OwnLines = {}): HitsRead {
-  const reads = sessions.map((targets) => readTravel(targets, way));
+  const moves = sessions.map((targets) => targets.filter((target) => target.mover !== 'idle')); // a mover nothing started shows nothing
+  const reads = moves.map((targets) => readTravel(targets, way));
   const shown = reads.filter((read) => read.hits.length);
   const moved = new Set(shown.length < 2 && sessions.length > 2 ? [] : shown.flatMap((read) => read.hits));
   const alike = !way && !sessions.flat().some((target) => target.conventional); // every position is shot the same way (Go / Stop)
-  const explained = new Set([...moved, ...sessions.flatMap(alike ? readPush : readOwnTrend)]);
+  const beside = sessions.flat().some((target) => target.mover); // a mover and a target standing still (Moving Targets)
+  const explained = new Set([...moved, ...moves.flatMap(alike ? readPush : beside ? readHabit : readOwnTrend)]);
   const taps = sessions.flat().flatMap((target) => target.taps.map((tap) => zoneOnTarget(tap, target)));
   const spots = new Map<string, Spot>();
-  sessions.flat().forEach((target) => {
+  moves.flat().forEach((target) => {
     const name = target.name ?? '';
-    const spot = spots.get(name) ?? { name, hits: 0, poor: 0, noA: 0, kind: target.steel ? 'steel' : target.noShoot ? 'covered' : 'open', conventional: target.conventional };
+    const key = target.mover === 'out' ? `${name}, mover out` : name;
+    const spot = spots.get(key) ?? { name, hits: 0, poor: 0, noA: 0, low: 0, kind: target.steel ? 'steel' : target.noShoot ? 'covered' : 'open', conventional: target.conventional, mover: target.mover };
     const standing = (target.steel ?? []).filter((result) => result === 'Missed').length;
     const rest = target.taps.filter((tap) => !explained.has(tap)); // hits a trend explains are not also called poor
-    spots.set(name, {
+    const bad = rest.filter((tap) => isPoor(tap, target.noShoot));
+    spots.set(key, {
       ...spot, hits: spot.hits + (target.steel ?? target.taps).length,
-      poor: spot.poor + standing + rest.filter((tap) => isPoor(tap, target.noShoot)).length,
+      poor: spot.poor + standing + bad.length, low: spot.low + bad.filter(isLow).length,
       noA: spot.noA + standing + rest.filter((tap) => zoneOnTarget(tap, target) !== 'a').length,
     });
   });
-  const all = [...spots.values()].filter((spot) => spot.hits);
   const often = (some: Spot[], bad: 'poor' | 'noA' = 'poor') => added(some, bad) > POOR_MIN && added(some, bad) / added(some, 'hits') >= POOR_SHARE;
+  const each = [...spots.values()].filter((spot) => spot.hits);
+  // A target standing still beside a mover: its poor hits with the mover out are the mover's doing, unless the ones shot before it was out
+  // (other sessions, in another order) are more than half as poor; then it is one target, whenever it was shot
+  const out = each.find((spot) => spot.mover === 'out');
+  const before = out && each.find((spot) => spot !== out && spot.name === out.name);
+  const pulled = out && often([out]) && (!before || before.poor / before.hits <= out.poor / out.hits / 2) ? out : undefined;
+  const both = out && before && !pulled ? [before, out] : [];
+  const all = both.length ? [{ ...both[0]!, hits: added(both, 'hits'), poor: added(both, 'poor'), noA: added(both, 'noA'), low: added(both, 'low') }, ...each.filter((spot) => !both.includes(spot))] : each;
   const paper = all.filter((spot) => spot.kind !== 'steel' && !spot.conventional);
-  const conventional = all.filter((spot) => spot.conventional && often([spot]) && (spot.kind !== 'covered' || spot.poor / spot.hits >= COVERED_SHARE));
+  const conventional = all.filter((spot) => spot.conventional && spot.kind !== 'steel' && spot.name !== pulled?.name && often([spot]) && (spot.kind !== 'covered' || spot.poor / spot.hits >= COVERED_SHARE));
   const spotted = poorSpots(all);
   // poor hits on the open targets too, none of them more than the rest: they are everywhere, not on the covered one alone (p. 206's picture)
   const everywhere = alike && spotted.every((spot) => spot.kind === 'covered') && often(paper.filter((spot) => spot.kind === 'open'));
@@ -174,12 +209,20 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   const steelOnly = named.length > 0 && named.every((spot) => spot.kind === 'steel');
   // no target stands out, or all of the free fire zone's do: the hard position's targets as one, where there is a conventional one beside it
   const everyFree = named.length === paper.length && named.every((spot) => spot.name.startsWith(FREE_FIRE));
-  const where = named.length && !everyFree ? ` on ${spotsNamed(named)}` : all.some((spot) => spot.conventional) && paper[0] ? ` on ${placeOf(paper[0])?.place} targets` : '';
-  const row = (id: 'poor' | 'under-confirmed', title: string, some: Spot[], lines: string[], unit = 'hits'): TransitionReading[] =>
-    some.length ? [{ id, title, count: added(some, 'poor'), unit: 'hits', lines, note: `${added(some, 'noA')} of ${added(some, 'hits')} ${unit}` }] : [];
+  const hard = paper[0] && (placeOf(paper[0]) ? `${placeOf(paper[0])!.place} targets` : spotsNamed(paper));
+  const where = named.length && !everyFree ? ` on ${spotsNamed(named)}` : all.some((spot) => spot.conventional) && hard ? ` on ${hard}` : '';
+  const row = (id: string, title: string, some: Spot[], lines: string[], unit = 'hits', bad: 'noA' | 'low' = 'noA'): TransitionReading[] =>
+    some.length ? [{ id, title, count: added(some, bad === 'low' ? 'low' : 'poor'), unit: 'hits', lines, note: `${added(some, bad)} of ${added(some, 'hits')} ${unit}` }] : [];
+  // a mover hit low has words of its own ("The low part of the swinger will attract your vision", p. 184)
+  const low = counted.length > 0 && counted.every((spot) => spot.mover === 'self') && added(counted, 'low') >= Math.max(POOR_MIN, LOW_SHARE * added(counted, 'poor'));
+  const poppers = all.filter((spot) => spot.conventional && spot.kind === 'steel' && share(spot, POOR_SHARE));
   const readings: TransitionReading[] = [
     ...(moved.size ? [{ id: 'travel', title: `Hits trending ${way}, the way you moved`, count: moved.size, unit: 'hits' as const, lines: own.travel ?? [] }] : []),
-    ...(steelOnly ? row('poor', `Missed ${listed(named.map(spotName))}`, named, own.poor ?? [], 'reps') : row('poor', `Poor hits${where}`, counted, own.poor ?? [])),
+    ...(steelOnly ? row('poor', `Missed ${listed(named.map(spotName))}`, named, own.poor ?? [], 'reps')
+      : low ? row('low', `Low hits${where}`, counted, own.low ?? [], 'hits', 'low') : row('poor', `Poor hits${where}`, counted, own.poor ?? [])),
+    // the mover's hits as poor as the ones beside it: too little sight picture on both is as likely
+    ...(pulled ? row('distracted', `Poor hits on ${spotName(pulled)}${before ? ' after the popper fell' : ''}`, [pulled], [...(own.distracted ?? []), ...(counted.length ? [underConfirmed] : [])]) : []),
+    ...row('popper', `Missed ${listed(poppers.map(spotName))}`, poppers, [underConfirmed], 'reps'),
     ...row('under-confirmed', `Poor hits on ${spotsNamed(conventional)}`, conventional, own['under-confirmed'] ?? [conventional.length > 1 ? underConfirmed.replace('that target', 'those targets') : underConfirmed]),
   ];
   const trends = new Map<string, number>();

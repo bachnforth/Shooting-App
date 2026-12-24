@@ -40,10 +40,18 @@ String 2 - Entry:
     id: 'skill-moving-targets', name: 'Moving Targets', category: 'Accuracy', skillArea: 'Vision',
     // class labels left out, as on Practical Accuracy and Doubles (house rule: class goals stay out of Skills descriptions); the sequencing goal is p. 183's
     description: 'Learn to shoot moving targets, and to sequence them so you spend as little time as possible waiting on them.',
+    // A fixed setup scored by hit factor since 2026-12-24, copied from Go / Stop below: the book's sample targets (pp. 115, 183 and 277), our
+    // distances, round counts and start; the order is chosen first, as on Target Transitions; the book's Drill Progress Tracker (p. 184)
+    // records Drill Time and Hit Factor.
     courseOfFire: `String 1:
-1. On the signal, engage each target in your scenario.`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your scenario.' }],
+1. Choose an order for the targets, the same for every rep of the session.
+2. Start standing with the handgun holstered.
+3. On the signal, draw and shoot the targets in that order. Fire 2 rounds each at the paper target and the mover, and knock down the popper.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 5, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
     // Rebuilt as a session from pp. 85-86 (2026-12-06)

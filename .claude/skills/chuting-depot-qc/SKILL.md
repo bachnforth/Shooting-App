@@ -153,7 +153,8 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   for the best hits (`comstockTapLine`): one picture holds every target's hits, so it cannot tell which target an extra one was on.
   Virginia Count, and sources that print it, take no make-up shots and their Scoring card says so ("No make-up shots"); where a source
   says nothing, say nothing.
-- Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot, Shooting on the Move and Go / Stop approved 2026-12-24):
+- Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot, Shooting on the Move and Go / Stop approved 2026-12-24,
+  Moving Targets in review):
   `readMovementHits` in `src/data/movementHits.ts` is the one reading, turned on by `hitReadings: { poor }` in the session config. It names
   poor hits by target (p. 193) and, only where the drill's pages say it (`moves`, the side the course moves toward), hits trending the way
   you moved (p. 288, also pp. 198 and 304), each only when the hits show it; the drill's own words answer (`hitReadings: travel, poor`),
@@ -161,8 +162,13 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   stands are the shooter's own trend, never called poor or scattered: read from the `conventional` target where a Skill has one, else (Go /
   Stop) from a push that shows at the first position and at the others. The number on a "Poor hits" row is every hit that was no A, so it
   adds up with the A hits above it; where no position is singled out (Go / Stop) that number also decides whether the row shows (user,
-  2026-12-24: 5 of 14 hits outside the A zone, one a C on the covered target's head, went unmentioned). Before changing the reading, simulate shooters with and without the fault, and compare every other
-  Skill's reading old against new.
+  2026-12-24: 5 of 14 hits outside the A zone, one a C on the covered target's head, went unmentioned). A target that moves is marked `mover: 'self'` and one
+  standing still that is shot while it is out `mover: 'out'` (Moving Targets): low hits on the mover, its other poor hits and poor hits on
+  the target beside it each answer in their own words, and a mover whose popper was left standing blames nothing. Before changing the
+  reading, simulate shooters with and without the fault, and compare every other Skill's reading old against new.
+- An order the shooter chooses is asked once per session and compared like levels (`compareParts` with `targetChoices`; Moving Targets, in
+  review, after the Confirmation Drill): "By order" on Results, "Latest session in each order" and Hit patterns' Order drop-down under Your
+  progress; sessions in different orders are never put in one line of hit factors.
 - Several fixed setups of one book drill are tiles (user, 2026-12-16, Special Challenges): entries share `group` and show as ONE
   tile in their section's list where the first of them would be (the Drills categories' `SectionTile`: icon, name, the book's purpose
   in a few words from `entryGroups`, the entry count); the tile opens the group's entries as list rows, titled with the group, Back
@@ -285,7 +291,8 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   bring that back. `note` is only for a Skill logged as notes and nothing else (Sight Tracking).
 - The book's Evolution, how to take a drill further, is its own row "As you improve", last in What to watch for (`evolution`). Mock
   Stage Training has it, where the user asked for p. 210's wording (2026-12-24), and so do the movement Skills rebuilt since (Mounted
-  Movement, Hitting the Spot, Shooting on the Move, Go / Stop); on the other Skills it stays out (user, 2026-11-25) until they ask.
+  Movement, Hitting the Spot, Shooting on the Move, Go / Stop, Moving Targets); on the other Skills it stays out (user, 2026-11-25) until
+  they ask.
 - What a Skills session counts (a correction, 2026-12-24; `skillReading` in `src/analytics.ts`): A hits when hits were tapped, only its reps
   when they were not, clean reps on one saved with the call (before 2026-12-15). History words it that way, and bests, arrows and the range
   day's review compare a session only with ones that count the same thing: one that only counted its reps has no best and no arrow.

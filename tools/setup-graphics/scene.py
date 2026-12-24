@@ -728,6 +728,22 @@ class Scene:
         top = cy - (n - 1) * hh - hh
         s.d.ellipse((cx - rx, top - ry, cx + rx, top + ry), fill=hi, outline=dark, width=2)
 
+    def swinger(s, x, y, name='', lean=52):
+        """A target on a swinging arm (Moving Targets, 2026-12-24, after the book's picture): the target art turned `lean` degrees to the left
+        about its foot at (x, y), drawn four times larger and then reduced, with a light curved arrow the way it swings (amber stays for
+        distances) and its name over the arrow. Draw the barrels that hide its foot after it, so both come out from behind them."""
+        k = 4; w, h = int((s.tw * s.S if s.tw else tg.width * s.TH / tg.height) * k), int(s.TH * k)
+        art = tg.resize((w, h), Image.LANCZOS)
+        box = Image.new('RGBA', (2 * h, 2 * h), (0, 0, 0, 0)); box.paste(art, (h - w // 2, 0), art)
+        box = box.rotate(lean, resample=Image.BICUBIC).resize((2 * h // k, 2 * h // k), Image.LANCZOS)
+        px, py = s.U(x, y); s.img.paste(box, (int(px - box.width / 2), int(py - box.height / 2)), box)
+        far = 6.1 * s.S                                                     # just past the target's top
+        at = lambda deg: (px + far * math.cos(math.radians(deg)), py - far * math.sin(math.radians(deg)))
+        s.d.arc((px - far, py - far, px + far, py + far), 360 - (90 + lean - 4), 360 - 90, fill=light, width=3)
+        s.head(at(90 + lean + 1), at(90 + lean - 7), col=light, sz=13)
+        if name:
+            mx, my = at(90 + lean / 2); s.d.text((mx - 3, my - 7), name, font=F(17), fill=light, anchor='rb')
+
     def person(s, p):
         bx, by = s.U(*p); h = 5.83 * s.zs * s.S
         s.d.ellipse((bx - 0.55 * s.S, by - 0.16 * s.S, bx + 0.55 * s.S, by + 0.16 * s.S), fill=(0, 0, 0, 130))
