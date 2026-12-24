@@ -6,7 +6,7 @@ import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
-import { goalRing, GOOD_SHARE, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
+import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, scoredZones, Tap, targetZones, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
@@ -361,8 +361,9 @@ export type HitRead = ReturnType<typeof readHits>;
 // Hits with no trend (ours, approved 2026-12-23): good ones ask for more speed (p. 151, "Even if your target looks great, constantly be assessing if
 // you could have shot sooner or more aggressively"); loose ones do not, and there is no one side to fix, so the grip and the feel of the
 // hands (pp. 88, 151: "When you feel an errant shot happen because you pushed the gun sideways or some similar mistake, you will generally stop
-// making that mistake so frequently"). Good: GOOD_SHARE of them (src/data/hitGoals.ts).
+// making that mistake so frequently"). Good: at most 15% outside the distance's goal, or, with no goal, 85% A hits (the range day's "Accurate day").
 // Hits that are good but for their strays are not spread, so they get their own line (a tapped run of 4 on the aim point and 2 low left).
+const GOOD_SHARE = 0.85;
 const FEEL = 'Once you feel what sends a shot wide, you do it less often.';
 const noTrendLines = (hits: HitRead) => {
   const off = hits.check ? hits.check.outside : hits.taps.filter((tap) => zoneOf(tap) !== 'a');

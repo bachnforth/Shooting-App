@@ -3,7 +3,7 @@
 // proposal). Designated Target, Target Transitions and Wide Transitions log only the hits, target by target, and the Results page reads
 // them against the corrections of the transition drills in Practical Shooting Training. The thresholds are ours; the readings and
 // coaching are the book's (pages in each comment). Hits are read on the body (aimed at the A zone's middle, as on the other Skills).
-import { GOOD_SHARE, groupWidth } from './hitGoals';
+import { groupWidth } from './hitGoals';
 import { AimGroup, leansToward } from './hitGroups';
 import { bodyAim, Tap, targetZones, zoneOf } from './uspsaTarget';
 
@@ -193,12 +193,16 @@ export const readingCount = (reading: TransitionReading) => reading.note ?? `${r
 // the lines to try first: the leading reading's, with both fixes when shots were dragged on and off
 export const leadingLines = (readings: TransitionReading[]) => [...new Set(readings.filter((item, index) => !index || (item.id.startsWith('dragged') && readings[0]!.id.startsWith('dragged'))).flatMap((item) => item.lines))];
 
-// The hits were read, not all of them were A's, and they show none of the drill's mistakes: said in one line, so What to work on is never silent
-// about them (user, 2026-12-24, on a rep with 5 of 14 hits outside the A zone and no word about it). It names no trend, as the picture may draw one
-// that is not about this drill (coachesGrip, src/data/hitPatterns.ts)
-const NONE_SHOWN = "none of this drill's common mistakes.";
-export const quietHits = ({ total, aHits }: HitsRead) => (aHits >= GOOD_SHARE * total ? `Your hits show ${NONE_SHOWN}`
-  : `${total - aHits} of your ${total} hits ${total - aHits === 1 ? 'was' : 'were'} outside the A\u00A0zone, but ${total - aHits === 1 ? 'it shows' : 'they show'} ${NONE_SHOWN}`);
+// The hits were read, not all of them were A's, and no reading speaks: said in one line, so What to work on is never silent about them (user,
+// 2026-12-24, on a rep with 5 of 14 hits outside the A zone and no word about it), in the user's words (2026-12-24, on 7 of 29: 'let's change the
+// wording to something like "...but do not indicate a common trend."'). leans: the hits do go one way (readFromAim; low left, say), as the picture
+// may draw. That is a trend, so there the line ends on the drill's mistakes, which they do not show
+export function quietHits({ total, aHits }: HitsRead, leans: boolean) {
+  const off = total - aHits;
+  const end = `not indicate a common ${leans ? 'mistake on this drill' : 'trend'}.`;
+  // none to count: every hit an A with a popper left standing (readMovementHits)
+  return off ? `${off} of your ${total} hits ${off === 1 ? 'was' : 'were'} outside the A\u00A0zone, but ${off === 1 ? 'does' : 'do'} ${end}` : `Your hits do ${end}`;
+}
 
 // every hit an A: p. 99 and p. 163, "Do not over aim or over confirm on close-ranged, open targets ... 'Could I have been shooting sooner?'"
 export const allAReading = ['Every hit was an A. Do not over-aim or over-confirm on close, open targets: shoot as soon as you see the gun is on target, and ask yourself, "Could I have been shooting sooner?"'];
