@@ -1,11 +1,11 @@
-# QC handover: everything still open (2026-12-17, live copy v578, 122 approved; Skills, the six standards drafts and the proficiency proposals in review)
+# QC handover: everything still open (2026-12-17, live copy v579, 122 approved; Skills, the six standards drafts and the proficiency proposals in review)
 
 ## Paste this into the new chat (updated 2026-12-17)
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything,
-> live copy v578). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Start here: the proficiency proposals"), then load the
+> live copy v579). Read `CLAUDE.md`, then `QC_HANDOVER.md` (start at "Start here: the proficiency proposals"), then load the
 > chuting-depot-qc skill. Read `BOOK_NOTES.md` and `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals.
-> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 578). Build the proficiency proposals one at a time
+> Live review copy: https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 579). Build the proficiency proposals one at a time
 > in the agreed order (#3, #4, #2 and #8 are approved), starting with #6; then go back to the approvals queue.
 
 ## Start here: the proficiency proposals (user, 2026-12-17)
@@ -19,8 +19,8 @@ phone screenshots and ask "Is <name> approved as it is now?" before the next:
 2. **#4 Confirmation Drill level table: built and approved 2026-12-23** (v567; Hit patterns by level v568).
 3. **#2 Start tiles: Loaded and Empty table built and approved 2026-12-23** (v569; First shot and splits drop-down across the app v574).
 4. **#8 Special Challenges hit reading** built and approved 2026-12-23 (v577): scattered hits (p. 225) and, at the user's request, shots dragged on and off the targets, with a Target order drop-down; the four transition Skills got the same drag test.
-   - **Hit patterns names a direction only when the hits show one**: live in v578 (2026-12-23, user: "Yes, put the new trend reading into the live app"), on every page with Hit patterns and the four transition Skills. Rule in SKILL.md ("Hit patterns"); numbers and limits in QC_TRACKER.md (2026-12-23). Next is #6.
-5. **#6 Classifiers: cold runs** (first run of a day; ours) as a row in the chart's table.
+   - **Hit patterns names a direction only when the hits show one**: live in v578 and approved 2026-12-24 (user: "Yes, the new trend reading is approved"), on every page with Hit patterns and the four transition Skills. Rule in SKILL.md ("Hit patterns"); numbers and limits in QC_TRACKER.md (2026-12-23). Next is #6.
+5. **#6 Classifiers: cold runs** (first run of a day; ours) as a row in the chart's table: built 2026-12-24, live in v579, waiting for the user's approval.
 6. **#5 Pass/fail standards: "By string"** passes in the last five, and range-day coaching naming the string.
 7. **#9 Mock Stage Training: optional note per run** (copies Sight Tracking's note; NOT mistake buttons).
 8. **#7 Movement Skills**: fixed setups scored by hit factor plus the direction-of-travel reading, done inside each movement Skill's approval.

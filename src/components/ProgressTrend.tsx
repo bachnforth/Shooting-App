@@ -48,6 +48,19 @@ function buildSeries(drill: Drill, sessions: TrainingSession[]): Series[] {
   return names.map((name, index) => ({ name, color: seriesColors[index % seriesColors.length]!, points: points.filter((point) => point.series === name) }));
 }
 
+// A classifier is shot over and over ("Shoot the classifier stage the desired number of times", pp. 133, 321), but at a match you get it once, so
+// its cold runs have a row of their own ("your goal is to shoot 100% on your "cold" run", p. 321; proficiency proposal #6). Cold is the first
+// run of it each day, in whatever division: our reading, the one the range day's review already uses (src/coaching.ts, "first (cold) run").
+function coldRuns(sessions: TrainingSession[]) {
+  const firstOf = new Map<string, TrainingSession>();
+  sessions.forEach((session) => {
+    const day = new Date(session.completedAt).toDateString(); // as History groups its days
+    const first = firstOf.get(day);
+    if (!first || session.completedAt < first.completedAt) firstOf.set(day, session);
+  });
+  return new Set([...firstOf.values()].map((session) => session.id));
+}
+
 export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
   const [width, setWidth] = useState(0);
   const [selected, setSelected] = useState<string>();
@@ -57,18 +70,25 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
   const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : drill.scoring === 'Time' ? `${value.toFixed(2)} s` : drill.scoring === 'Hit Factor' ? value.toFixed(2) : drill.scoring === 'Pass/Fail' ? (value === 1 ? 'Pass' : 'Fail') : drill.scoring === 'Reps' ? `${Math.round(value)}%` : `${Math.round(value)} pts`;
   const better = (a: number, b: number) => lowerIsBetter ? (a < b ? a : b) : (a > b ? a : b);
 
-  const summary = series.map((line) => {
-    const values = line.points.map((point) => point.value);
+  const cold = isClassifier ? coldRuns(sessions) : new Set<string>();
+  const rowOf = (line: Series, points: Point[], coldRow = false) => {
+    const values = points.map((point) => point.value);
     const lastFive = values.slice(-5);
     return {
-      line,
+      line, coldRow,
       latest: values[values.length - 1]!,
       best: values.reduce(better),
       average: lastFive.reduce((sum, value) => sum + value, 0) / lastFive.length,
       passes: lastFive.filter((value) => value === 1).length,
       lastFiveCount: lastFive.length,
     };
+  };
+  // the cold runs under their division, only when it also has repeats: with none, the two rows would say the same
+  const summary = series.flatMap((line) => {
+    const first = line.points.filter((point) => cold.has(point.session.id));
+    return [rowOf(line, line.points), ...(first.length && first.length < line.points.length ? [rowOf(line, first, true)] : [])];
   });
+  const hasCold = summary.some((row) => row.coldRow);
   // name each line in the table and tooltip: classifier divisions, the parts of a Skills drill (Exit, Entry), or distances
   const named = isClassifier || series.length > 1 || Boolean(drill.distanceChoices);
   const classLetter = (percent: number) => isClassifier ? classFromPercent(percent).label : '';
@@ -103,12 +123,13 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
           <Text style={styles.head}>{passFail ? 'Passes (last 5)' : 'Best'}</Text>
           {passFail ? null : <Text style={styles.head}>Last 5 avg</Text>}
         </View>
-        {summary.map(({ line, latest, best, average, passes, lastFiveCount }) => (
-          <View key={line.name} style={[styles.row, styles.rowLine]}>
+        {summary.map(({ line, coldRow, latest, best, average, passes, lastFiveCount }) => (
+          <View key={`${line.name}${coldRow ? ', cold runs' : ''}`} style={[styles.row, styles.rowLine]}>
             {named ? (
               <View style={[styles.nameCell, styles.nameRow]}>
-                <View style={[styles.key, { backgroundColor: line.color }]} />
-                <Text style={styles.cellText}>{line.name}</Text>
+                {/* the cold runs have no line of their own in the chart: no color key, the name in line with the division's */}
+                <View style={[styles.key, coldRow ? undefined : { backgroundColor: line.color }]} />
+                <Text style={styles.cellText}>{coldRow ? 'Cold runs' : line.name}</Text>
               </View>
             ) : null}
             <Text style={styles.cell}>{format(latest)}{isClassifier ? <Text style={styles.classText}> {classLetter(latest)}</Text> : null}</Text>
@@ -192,7 +213,7 @@ export function ProgressTrend({ drill, sessions }: { drill: Drill; sessions: Tra
       ) : null}
       <Text style={styles.caption}>
         {passFail ? 'Latest result and passes in your last 5.'
-          : `${isClassifier ? 'Lines mark the class cutoffs. ' : lowerIsBetter ? 'Lower is better. ' : ''}Tap a dot for its run.${shown.length < sessions.length ? ` Last ${MAX_RUNS} runs.` : ''}`}
+          : `${isClassifier ? 'Lines mark the class cutoffs. ' : lowerIsBetter ? 'Lower is better. ' : ''}Tap a dot for its run.${shown.length < sessions.length ? ` Last ${MAX_RUNS} runs.` : ''}${hasCold ? ' Cold runs are your first of the day on this classifier.' : ''}`}
       </Text>
     </View>
   );

@@ -6,7 +6,7 @@ gun from the table and firing. Please do another sweep across the app to make su
 skill being trained. reference the book and become a subject matter expert. Then navigate each section of the app and identify ways
 to improve the current methods of measuring proficiency (inputs by the user), as well as feedback/coaching."
 
-Part 1 is what was fixed (live v554). Part 2 lists the proposals. Nothing in part 2 is built: each waits for the user's yes. "Book"
+Part 1 is what was fixed (live v554). Part 2 lists the proposals. Each waits for the user's yes; its heading says when it is built and approved. "Book"
 means *Practical Shooting Training* (Stoeger & Park); page numbers are the book's. Where a line says **ours**, the book does not say it.
 
 ## Part 1. Fixed: coaching that did not fit the skill
@@ -104,7 +104,7 @@ They are ordered by how much they would add. Each one names the build it copies.
   name that string instead of only "did not pass".
 - **Copies:** the chart's "passes in the last five" figure, per string.
 
-### 6. Classifiers: cold runs apart from repeats (no new input)
+### 6. Classifiers: cold runs apart from repeats (no new input) — BUILT 2026-12-24 (v579), waiting for approval
 - **Now:** every run's percent on one chart.
 - **Book:** Classifier Training repeats a classifier toward a percent of the national high hit factor (p. 133, Level 2; p. 321,
   Level 4, with "100% on a cold run" as a stretch goal).

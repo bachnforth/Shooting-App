@@ -173,7 +173,8 @@ consistent. Each drill repeats with a harder goal, as at Level 3. Notes below ar
   prone); alternate an aggressive run, your match pace and a safe run. The point is to spot the big-picture patterns.
 - **Special Drills** (pp. 313-328): Confirmation Drill (313-315), Sight Tracking (319), Measurement Drill (317-318) and Rhythm Drill
   (323-325) are the same text as pp. 211-223. Classifier Training (p. 321): over 95% of the national high hit factor with no penalties,
-  and 100% on a cold run as a stretch goal. Special Challenges (pp. 327-328) changes one thing from p. 225: Level 4 says to optimise
+  and 100% on a cold run as a stretch goal ("For those seeking a real challenge, your goal is to shoot 100% on your "cold" run."; it does not
+  say what makes a run cold). Special Challenges (pp. 327-328) changes one thing from p. 225: Level 4 says to optimise
   predictive shooting for each scenario and not to be afraid to try it, where Level 3 warned against it in awkward positions.
 - **Not on file for Level 4:** pp. 236, 246, 249-250, 257-258, 264, 268, 272, 282, 286, 289-290, 293-294, 297-298, 302, 306,
   310-311, 316, 320, 322, 326. From the pages around them, most look like progress trackers or blank pages; those whose text matters are 264 (the end of Transition Exit /
