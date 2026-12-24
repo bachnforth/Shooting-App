@@ -185,7 +185,7 @@ All 63 official USPSA classifier stage briefs are bundled in `assets/resources/U
 - [x] Hitting the Spot (approved 2026-12-24)
 - [x] Shooting on the Move (approved 2026-12-24)
 - [x] Track the A Zone
-- [~] Go / Stop
+- [x] Go / Stop (approved 2026-12-24)
 - [~] Soft Stops (Skills session, draft 2026-12-14)
 
 ## Deferred items
@@ -1339,3 +1339,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
   - One sentence for good sessions too: with 85% A hits or more v591 said "Your hits show none of this drill's common mistakes." and left the count out; now "1 of your 42 hits was outside the A zone, but does not indicate a common trend." With every hit an A and a popper left standing there is none to count: "Your hits do not indicate a common trend."
   - Not changed: when the line shows, every row, What to watch for.
   - Checked with the app's own code: 40,320 made-up sessions on the 15 Skills whose hits are read (nine kinds of shooter, 1, 2, 3 and 5 reps, no-shoot hits, make-up shots and missed poppers among them); the line showed in 15,064, each time with the count the page shows, "trend" only when neither the picture nor Hit patterns' Trend row names one. On v592's own files against v591: 203 Results pages at 390 and 320 wide (52 with the line, nothing else on any page different); the 141 entry pages (the same but for that line on the Results of 12 Skills); the session pages, 25 kinds of saved session, number boxes, words in view and the taps as for v591. The user's own session, its 28 hits measured off their picture and the 29th a no-shoot hit made up, scores 3.754 as on their phone and shows the new line. Typecheck and export. Not seen on an iPhone.
+- 2026-12-24: Go / Stop approved (user: "Yes, it's approved", to "Do you approve Go / Stop with this wording?"). 127 approved (64 non-classifier items), 14 in review. As approved, live v592: the fixed setup and the numbers in its entry above (four positions 4 yd apart, targets at 7, 10, 7 and 10 yd, position 2's behind a no-shoot, the order 1 2 1 3 1 4 1, 14 rounds, start holstered at position 1), hit factor with make-up shots, "Poor hits" decided by the count the page shows, the description with the user's ending, "What to work on" and "What to watch for" as two cards on every Skill's Results page, and the one line in the user's words. Told with it: where the hits lean one way the line ends "... but do not indicate a common mistake on this drill." (ours).

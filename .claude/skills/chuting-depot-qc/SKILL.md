@@ -153,7 +153,7 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   for the best hits (`comstockTapLine`): one picture holds every target's hits, so it cannot tell which target an extra one was on.
   Virginia Count, and sources that print it, take no make-up shots and their Scoring card says so ("No make-up shots"); where a source
   says nothing, say nothing.
-- Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot and Shooting on the Move approved 2026-12-24):
+- Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot, Shooting on the Move and Go / Stop approved 2026-12-24):
   `readMovementHits` in `src/data/movementHits.ts` is the one reading, turned on by `hitReadings: { poor }` in the session config. It names
   poor hits by target (p. 193) and, only where the drill's pages say it (`moves`, the side the course moves toward), hits trending the way
   you moved (p. 288, also pp. 198 and 304), each only when the hits show it; the drill's own words answer (`hitReadings: travel, poor`),
