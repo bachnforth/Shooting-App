@@ -10,9 +10,9 @@
 //   the target you are engaging": "waiting to get an appropriate sight picture".
 // Moving Targets (pp. 115 and 184) names three: a mover "hit low"; its other poor hits ("your vision should be in the spot on the target that
 // you wish to hit"); and poor hits on a target standing still while the mover is out ("it can sometimes pull your vision off the target").
-// Barrel Lean, a Special Challenges tile, is read as Hitting the Spot is: an awkward position beside a conventional one (p. 226: "As the
-// shooting gets more awkward or difficult, your gun will not behave the same as when you are standing comfortably in your preferred stance"),
-// and its conventional position's two targets for dragged shots too, as on the other tiles (dragsRead, transitionHits.ts).
+// Barrel Lean and Into and Out of Position, Special Challenges tiles, are read as Hitting the Spot is: an awkward position beside a conventional
+// one (p. 226: "As the shooting gets more awkward or difficult, your gun will not behave the same as when you are standing comfortably in your
+// preferred stance"), and position 2's two targets for dragged shots too, as on the other tiles (dragsRead, transitionHits.ts).
 // The tests are ours; the words are the drill's own (hitReadings in skillSessions.ts). Simulated with this code (QC_TRACKER.md, 2026-12-24).
 import { AimGroup, readFromAim } from './hitGroups';
 import { hitLabels } from './hitPatterns';
@@ -102,7 +102,8 @@ function readHabit(targets: TargetHits[]): Tap[] {
 // one target's rounds, how many were poor (outside the A zone; on a target covered by a no-shoot, off its head or touching the no-shoot; a
 // popper not down), and how many were no A: the number the page shows, as it stands under the A hits (a C on the covered target's head is no
 // A, and not poor).
-// conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot's position 1, p. 195; Barrel Lean's position 2), or standing still
+// conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot's position 1, p. 195, and Into and Out of
+// Position's; Barrel Lean's position 2), or standing still
 // beside the ones shot on the move (Shooting on the Move's two positions, p. 197; Soft Stops' positions 1 and 3, p. 303)
 // mover: it moves, or stands still and was shot with the mover out; low: how many of its poor hits were low
 type Spot = { name: string; hits: number; poor: number; noA: number; low: number; kind: 'open' | 'covered' | 'steel'; conventional?: boolean; mover?: TargetHits['mover'] };
@@ -177,7 +178,8 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   const moved = new Set(shown.length < 2 && sessions.length > 2 ? [] : shown.flatMap((read) => read.hits));
   const alike = !way && !sessions.flat().some((target) => target.conventional); // every position is shot the same way (Go / Stop)
   const beside = sessions.flat().some((target) => target.mover); // a mover and a target standing still (Moving Targets)
-  // the shots dragged between two targets, only where the setup says which stand side by side (Barrel Lean); none of the rest is read on them
+  // the shots dragged between two targets, only where the setup says which stand side by side (the tiles with two positions); none of the rest
+  // is read on them
   const drags = sessions.flatMap((targets) => readDrag(targets.map((target) => ({ ...target, taps: onTarget(target), aim: aimOf(target) }))));
   const dragged = new Set(drags.map((hit) => hit.tap));
   const undragged = sessions.map((targets) => targets.map((target) => ({ ...target, taps: target.taps.filter((tap) => !dragged.has(tap)) })));
@@ -216,11 +218,11 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   // 2026-12-24: a rep with 5 of 14 outside it, one a C on the covered target's head, was told nothing of its hits)
   const counted = named.length ? named : often(paper, alike ? 'noA' : 'poor') ? paper : [];
   const steelOnly = named.length > 0 && named.every((spot) => spot.kind === 'steel');
-  // no target stands out, or all of the ones shot on the move do (Shooting on the Move, Soft Stops): the hard position's targets as one, where
-  // there is a conventional one beside it
+  // no target stands out, or all of the ones shot on the move do (Shooting on the Move, Soft Stops), or both of the hard position's two (Into and
+  // Out of Position): the hard position's targets as one, where there is a conventional one beside it
   const compared = all.some((spot) => spot.conventional);
-  const everyMoving = Boolean(way) && compared && named.length === paper.length;
-  const where = named.length && !everyMoving ? ` on ${spotsNamed(named)}` : compared && paper.length ? ` on ${spotsOf(paper, all)}` : '';
+  const asOne = compared && named.length === paper.length && (Boolean(way) || paper.length === 2);
+  const where = named.length && !asOne ? ` on ${spotsNamed(named)}` : compared && paper.length ? ` on ${spotsOf(paper, all)}` : '';
   const row = (id: string, title: string, some: Spot[], lines: string[], unit = 'hits', bad: 'noA' | 'low' = 'noA'): TransitionReading[] =>
     some.length ? [{ id, title, count: added(some, bad === 'low' ? 'low' : 'poor'), unit: 'hits', lines, note: `${added(some, bad)} of ${added(some, 'hits')} ${unit}` }] : [];
   // a swinger hit low has words of its own ("The low part of the swinger will attract your vision", p. 184); on another kind of mover they do

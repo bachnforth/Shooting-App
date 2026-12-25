@@ -20,7 +20,7 @@
 #           top 39 in up: what a 5 ft 10 in shooter sitting on the heel needs to see the targets' A zones through it from 2.5 ft behind (by
 #           average body proportions; 48 in kneeling upright). The caption gives no sizes (user, 2026-12-25) but what the exercise needs:
 #           you have to kneel to see the targets through it
-#   in-out  Into and Out of Position (p. 226): position 1 with a target at 7 yd; position 2, 5 yd away, is the low port
+#   in-out  Into and Out of Position (p. 226): position 1 with a target at 7 yd; position 2, 5 yd away middle to middle, is the low port
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 from PIL import ImageFilter
@@ -275,7 +275,7 @@ else:
     # two positions 5 yd apart, centre to centre
     P1, P2 = -9.0, 6.0
     o = scene(430, 18, 390)
-    o.grid(-18, 16, -4, 32)
+    o.grid(-18, 16, -4 if mode == 'lean' else -8, 32)                    # on in-out the names stand farther down
     R2 = 10 * YD
     T2 = (P2 - PAIR / 2, P2 + PAIR / 2)
     AR = P2 + 5.5
@@ -308,9 +308,13 @@ else:
         for x in (P1, P2): o.dashed((x, 0.6), (x, yp + 0.6), col=GUIDE)
         o.arrow((P1 + 0.15, yp), (P2 - 0.15, yp), w=3, sz=10)
         o.label(((P1 + P2) / 2 + 0.2, yp + 2.4), '5 yd', 'mm', size=15)
-    else:
-        o.arrow((P1 + HW + 0.4, 0), (P2 - HW - 0.4, 0), w=3, sz=10)
-        o.label(((P1 + P2) / 2, 2.2), '5 yd', 'mm', size=15)
-    mark(o, P1, 'Position 1'); mark(o, P2, 'Position 2')
+        mark(o, P1, 'Position 1'); mark(o, P2, 'Position 2')
+    else:                                                                # the same, in front of the marks and over their names, as on
+        mark(o, P1); mark(o, P2)                                         # Hitting the Spot: the barricade stands right behind position 2's
+        yp = -3.2
+        for x in (P1, P2): o.dashed((x, -0.8), (x, yp - 0.3), col=GUIDE)
+        o.arrow((P1 + 0.15, yp), (P2 - 0.15, yp), w=3, sz=10)
+        o.label(((P1 + P2) / 2, yp - 2.6), '5 yd', 'mm', size=15)
+        for i, x in enumerate((P1, P2)): o.label((x, yp - 2.6), f'Position {i + 1}', 'mm', size=15, col=gray)
 
 stack([o.img], out)

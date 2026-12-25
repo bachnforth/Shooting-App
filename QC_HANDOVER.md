@@ -1,19 +1,19 @@
-# QC handover (2026-12-25, live copy v604, 133 approved, 7 in review)
+# QC handover (2026-12-25, live copy v605, 133 approved, 7 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v604). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v605). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 604). The proficiency proposals are all built and
-> approved. Go on with the approvals queue, one item at a time: Into and Out of Position is next.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 605). The proficiency proposals are all built and
+> approved. Go on with the approvals queue, one item at a time: Into and Out of Position waits for my yes, then Gateway.
 
 ## Where things stand
 
 - `main` holds everything. Low Port and Barrel Lean approved 2026-12-25 (with them: line breakers score the higher zone everywhere hits
-  are tapped; Box Start was removed the same day at the user's request). **Next: Into and Out of Position**, asked first what it trains
-  that the approved tiles do not.
-- Live review copy: v604, artifact version `1798230765-7ca9`, script `appjs/static/js/web/index-2a790a4638525a18b0153d7802d61762.js`.
+  are tapped; Box Start was removed the same day at the user's request). **Into and Out of Position is live in v605 and sent for
+  approval**; after a yes: log it, then the six standards drafts.
+- Live review copy: v605, artifact version `1798233566-e0a4`, script `appjs/static/js/web/index-42a0cfef70748a029b2c54b73c2d3682.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 133 approved and 7 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -72,12 +72,11 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 approved, #8, corrected 2026-12-25). Low Port is approved (2026-12-25, v604); its 4 shots are the ones at this tile's position 2,
 and I proposed keeping both (no objection from the user, but no answer to it either).
 
-- **Into and Out of Position: next.** Done with Low Port's review: its caption (no sizes), the barricade in the finished look, "with the
-  handgun holstered". Still to do: compare it page by page with Low Port and Barrel Lean; say what it trains that the approved tiles do
-  not (p. 226: getting in and out of the position "at speed"); decide whether its hits are read position by position as on Barrel Lean
-  (`readMovementHits`, position 1's target `conventional`); run its 5 yd arrow from the middle of the marks as on Barrel Lean and Soft
-  Stops; its drop-down already says "Target order at position 2"; say what of the pages is left out. Play its reps as a shooter and tap
-  hits on every line before sending it.
+- **Into and Out of Position: sent for approval 2026-12-25, live v605.** What it trains that no approved tile does: getting down into an
+  awkward position and back up out of it between shots, at speed (p. 226). Changed: poor hits are named by position, as on Barrel Lean and
+  Hitting the Spot; dragged shots at position 2 are found again (a fault in the shared test, corrected on Barrel Lean too); the 5 yd arrow
+  runs from the middle of each mark. Its words are the ones of Low Port's review. Everything is in the log of 2026-12-25. Waiting for
+  the user's yes.
 
 **Then six standards drafts.** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
 12-14).
@@ -158,6 +157,13 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
   beside "Hits trending to one side" in 4 to 10 sessions of 10: the app does not know how those targets stand, so the check of 2026-12-25
   on the Special Challenges tiles cannot be used as it is. Offer to say only the second when the hits on every target go the same way.
 - "As you improve" (p. 226) on the six Special Challenges tiles: left out as on the other Skills, offered with Seated Start.
+- Showing the time of each move on its own (splits, transitions, moves) on the tiles and movement Skills whose order of fire is known:
+  typed splits show there as "Time between shots", average and slowest (`plans` in `src/data/shotTimes.ts`).
+- Unmounted Movement (approved): the only drawing left whose arrow between two positions (8 yd) runs between the marks' ends instead of
+  from middle to middle. Mentioned with Into and Out of Position. Its committed picture differs from what the tool draws in one 2 x 2
+  pixel spot: look at it before overwriting it.
+- Trend row under Your progress when every hit goes one way (low left, say): Barrel Lean, Into and Out of Position and the movement Skills
+  name the way, the start tiles and Low Port (approved) say "None". Mentioned with Into and Out of Position. Offer to match them.
 - When hits lean one way on a Skill that does not coach grip (Go / Stop, say), the page draws the trend and says nothing of it: it could
   point to a Skill that does (Practical Accuracy).
 - The book's Evolution ("As you improve") on the other Skills, as on Mock Stage Training and proposal #7's Skills: offered to the user,

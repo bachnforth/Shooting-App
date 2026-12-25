@@ -79,7 +79,11 @@ export function farther(some: number[], others?: number[], by = 2) {
 }
 
 export function readDrag(targets: TargetHits[]): DragHit[] {
-  const all = targets.flatMap((target) => target.taps.map((tap) => ({ tap, target, out: tap.x - (target.aim ?? bodyAim).x, up: tap.y - (target.aim ?? bodyAim).y })));
+  const every = targets.flatMap((target) => target.taps.map((tap) => ({ tap, target, out: tap.x - (target.aim ?? bodyAim).x, up: tap.y - (target.aim ?? bodyAim).y })));
+  // A target alone at its position (position 1's of Barrel Lean and of Into and Out of Position) shows only the shooter's own trend; the ones
+  // side by side are read among themselves, so the same shots at them read as on Low Port (ours, 2026-12-25: with the other position's hits mixed
+  // in, poor ones there hid every drag). The movement Skills' test (readTravel, which gives no `once`) compares all the hits.
+  const all = every.filter((hit) => hit.target.beside || hit.target.once === undefined);
   const wide = all.filter((hit) => zoneOf(hit.tap) !== 'a' && (hit.tap.x < aLeft || hit.tap.x > aRight) && Math.abs(hit.out) > Math.abs(hit.up));
   const rest = all.filter((hit) => !wide.includes(hit));
   const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -89,7 +93,7 @@ export function readDrag(targets: TargetHits[]): DragHit[] {
   const faces = (hit: DragHit, side: 'left' | 'right') => hit.target.beside === 'both' || hit.target.beside === side;
   const facing = (hit: DragHit) => faces(hit, sideOf(hit));
   const ownTrend = (['left', 'right'] as const).filter((side) => {
-    const others = all.filter((hit) => !faces(hit, side)).map((hit) => (side === 'left' ? -hit.out : hit.out));
+    const others = every.filter((hit) => !faces(hit, side)).map((hit) => (side === 'left' ? -hit.out : hit.out));
     return others.length > 1 && farther(others);
   });
   // the widest hits first, so each side keeps the ones a drag explains best, up to `once`
