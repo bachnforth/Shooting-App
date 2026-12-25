@@ -187,7 +187,7 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   adds up with the A hits above it; where no position is singled out (Go / Stop) that number also decides whether the row shows (user,
   2026-12-24: 5 of 14 hits outside the A zone, one a C on the covered target's head, went unmentioned). A target that moves is marked `mover: 'self'` and one
   standing still that is shot while it is out `mover: 'out'` (Moving Targets): low hits on a swinger, other poor hits on the mover and poor
-  hits on the target beside it each answer in their own words. Barrel Lean (a Special Challenges tile, in review 2026-12-25) is read here
+  hits on the target beside it each answer in their own words. Barrel Lean (a Special Challenges tile, approved 2026-12-25) is read here
   too, as Hitting the Spot: its position 2 targets are the `conventional` ones, and dragged shots between them keep the tiles' rows
   (`dragsRead`). Before changing the reading, simulate shooters with and without the fault,
   and compare every other Skill's reading old against new.

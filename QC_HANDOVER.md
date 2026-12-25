@@ -1,4 +1,4 @@
-# QC handover (2026-12-25, live copy v603, 131 approved, 9 in review)
+# QC handover (2026-12-25, live copy v603, 132 approved, 8 in review)
 
 ## Paste this into the new chat
 
@@ -6,16 +6,15 @@
 > copy v603). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
 > https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 603). The proficiency proposals are all built and
-> approved. Go on with the approvals queue, one item at a time: Barrel Lean waits for the user's answer, then Low Port.
+> approved. Go on with the approvals queue, one item at a time: Low Port is next.
 
 ## Where things stand
 
-- `main` holds everything. **Waiting for the user: "Do you approve Barrel Lean with this scoring?"** (live v603, log 2026-12-25: their answer
-  to v602 was that line breakers score the higher zone, now true everywhere hits are tapped; Box Start was removed the same day at their
-  request). Next: Low Port.
+- `main` holds everything. Barrel Lean approved 2026-12-25 (with it: line breakers score the higher zone everywhere hits are tapped; Box
+  Start was removed the same day at the user's request). **Next: Low Port**, asked first what it trains that the approved tiles do not.
 - Live review copy: v603, artifact version `1798222082-10bd`, script `appjs/static/js/web/index-ab70e5bbf25cceeca63fd795c8892fc6.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 131 approved and 9 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 132 approved and 8 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #7 the movement Skills, #8 Special Challenges hit reading. #9 was built and taken back at the user's request (Mock Stage
@@ -68,7 +67,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 ### 2. The approvals queue
 
-**Three Special Challenges tiles, in this order:** Barrel Lean, Low Port, Into and Out of Position (Seated Start approved and Box Start
+**Two Special Challenges tiles, in this order:** Low Port, Into and Out of Position (Seated Start and Barrel Lean approved and Box Start
 removed 2026-12-25; book pp. 225-226, 327-328). The setups and numbers are ours (log 2026-12-16). They are built like the two approved Table Start tiles, and their
 hit reading is approved (#8; corrected 2026-12-25: hits pushed the same way everywhere are not dragged shots). When each is reviewed:
 compare it page by page with Table Start: Loaded Gun; "with the handgun holstered" for "handgun holstered"; its drawing in the table's
