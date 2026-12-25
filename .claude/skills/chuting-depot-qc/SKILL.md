@@ -166,7 +166,7 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   too): By order on Results, every card of Your progress (its Mover drop-down on each card, picked on one and all of them follow), the range
   day's review. A mistake the pages name for one kind only is said for that kind only (`movers` on a fault: swingers hit low).
 - Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot, Shooting on the Move and Go / Stop approved 2026-12-24,
-  Moving Targets 2026-12-25):
+  Moving Targets 2026-12-25; Movement, approved the same day, reads none: its pages say nothing of hits, so it has no `hitReadings`):
   `readMovementHits` in `src/data/movementHits.ts` is the one reading, turned on by `hitReadings: { poor }` in the session config. It names
   poor hits by target (p. 193) and, only where the drill's pages say it (`moves`, the side the course moves toward), hits trending the way
   you moved (p. 288, also pp. 198 and 304), each only when the hits show it; the drill's own words answer (`hitReadings: travel, poor`),
@@ -303,7 +303,7 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   bring that back. `note` is only for a Skill logged as notes and nothing else (Sight Tracking).
 - The book's Evolution, how to take a drill further, is its own row "As you improve", last in What to watch for (`evolution`). Mock
   Stage Training has it, where the user asked for p. 210's wording (2026-12-24), and so do the movement Skills rebuilt since (Mounted
-  Movement, Hitting the Spot, Shooting on the Move, Go / Stop, Moving Targets); on the other Skills it stays out (user, 2026-11-25) until
+  Movement, Hitting the Spot, Shooting on the Move, Go / Stop, Moving Targets, Movement); on the other Skills it stays out (user, 2026-11-25) until
   they ask.
 - What a Skills session counts (a correction, 2026-12-24; `skillReading` in `src/analytics.ts`): A hits when hits were tapped, only its reps
   when they were not, clean reps on one saved with the call (before 2026-12-15). History words it that way, and bests, arrows and the range
