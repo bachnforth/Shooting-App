@@ -137,7 +137,7 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-special-table-loaded': { targets: 3, yards: 7, holster: false, movement: false, barriers: false, firearm: 'Pistol' },
   'skill-special-table-empty': { targets: 3, yards: 7, holster: false, movement: false, barriers: false, firearm: 'Pistol' },
   'skill-special-seated': { targets: 3, yards: 7, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
-  'skill-special-barrel-lean': { targets: 3, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' },
+  'skill-special-barrel-lean': { targets: 3, noShoots: 1, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // hard cover (black tape or paint) on one and a no-shoot over another (2026-12-25)
   'skill-special-low-port': { targets: 2, yards: 10, holster: true, movement: false, barriers: true, firearm: 'Pistol' },
   'skill-special-in-out': { targets: 3, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' },
   'skill-mounted-movement': { targets: 5, noShoots: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-24): paper at 7 and 10 yd, a no-shoot over one, and a popper at 10 yd, from the holster; the popper may be paper, as Unmounted Movement's

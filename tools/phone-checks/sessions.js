@@ -13,7 +13,7 @@ const top = (text) => text.slice(Math.max(0, text.lastIndexOf('Follow all range 
 // a choice for every drop-down New session can show; a drill's own targets come from its config
 const choices = (config) => [
   // Moving Targets asks its own target orders under the same name
-  ...(config.targetChoiceLabel === 'Target order' ? [] : [['Target order', 'Left to right']]),
+  ...(config.targetChoiceLabel === 'Target order' ? [] : ['Target order', 'Target order at position 2'].map((label) => [label, 'Left to right'])),
   ...(config.targetChoices ? [[config.targetChoiceLabel ?? 'Targets', config.targetChoices[0].name]] : []),
   ['Mover', 'Swinger'],
   ['Times', 'On'],

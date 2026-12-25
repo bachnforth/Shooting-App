@@ -265,6 +265,8 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   const [targetOrder, setTargetOrder] = useState<TargetOrder | undefined>(kept?.targetOrder ?? editSession?.targetOrder);
   const tapTargets = tapTargetsFor(config, variant);
   const asksOrder = tapTargets.some((target) => target.beside);
+  // where the course has several positions, the label names the one whose targets stand side by side (Barrel Lean's position 2)
+  const orderAt = [...new Set(tapTargets.filter((target) => target.beside).map((target) => /^Position \d+/.exec(target.name ?? '')?.[0].toLowerCase()))];
   const timedLabel = config.variants?.find((item) => item.name === variant)?.timed ?? config.timed;
   const choosePart = Boolean(config.variants && !lockedVariant);
   // a part logged as one notes box (the Measurement Drill's Return); a session of it saved or started rep by rep before then still opens
@@ -485,7 +487,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
           {chooseTargets ? <Dropdown label={config.targetChoiceLabel ?? 'Targets'} value={variant ?? 'Choose'} options={config.targetChoices!.map((item) => item.name)} onChange={setVariant} /> : null}
           {drill.distanceChoices && distance ? <Dropdown label="Distance" value={distance} options={drill.distanceChoices} onChange={setDistance} /> : null}
           {goal || timeGoal ? <Text style={styles.muted}>Goal at {distance}: {[goal?.words, timeGoal].filter(Boolean).join(', with ')}.</Text> : null}
-          {asksOrder ? <Dropdown label="Target order" value={targetOrder ?? 'Choose'} options={TARGET_ORDERS} onChange={(option) => setTargetOrder(option as TargetOrder)} /> : null}
+          {asksOrder ? <Dropdown label={orderAt.length === 1 && orderAt[0] ? `Target order at ${orderAt[0]}` : 'Target order'} value={targetOrder ?? 'Choose'} options={TARGET_ORDERS} onChange={(option) => setTargetOrder(option as TargetOrder)} /> : null}
           {hitFactor ? (
             <>
               <Dropdown label="Power factor" value={powerFactor} options={['Minor', 'Major']} onChange={(option) => setPowerFactor(option as PowerFactor)} />

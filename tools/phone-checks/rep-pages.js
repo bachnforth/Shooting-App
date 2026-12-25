@@ -39,7 +39,7 @@ const pictures = async (browser, port, entry) => {
   await openEntry(page, entry);
   await page.getByText('Start a session', { exact: true }).first().tap(); await wait(page, 450);
   // the New session page asks some of these, or is skipped
-  const choices = [...(config.targetChoiceLabel === 'Target order' ? [] : [['Target order', 'Left to right']]),
+  const choices = [...(config.targetChoiceLabel === 'Target order' ? [] : ['Target order', 'Target order at position 2'].map((label) => [label, 'Left to right'])),
     ...(config.targetChoices ? [[config.targetChoiceLabel ?? 'Targets', config.targetChoices[0].name]] : []), ['Mover', 'Swinger'], ['Times', 'On'], ['Tap hits', 'After each rep']];
   for (const [label, value] of choices) if (await page.getByRole('button', { name: label, exact: true }).count()) await pick(page, label, value);
   const start = page.getByText('Start rep 1', { exact: true });

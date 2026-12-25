@@ -4,16 +4,18 @@
 # trained"). Built on scene.py in the movement Skills' look (k_movement.py): positions as short marks, named in gray when there are two;
 # the number over a target is the position it is shot from; distances and the 1 yd spacings as on the Rhythm Drill (k_rhythm.py).
 # Feet: x across the range, y downrange from the position marks.
-# The book prints no numbers. It names off-body starts and awkward positions (leans, crouches, prone), draws a sample (position 1 behind
-# a barrel, position 2 with two targets, one with hard cover on both sides), and gives the into-and-out-of-position example (p. 226).
+# The book prints no numbers. It names off-body starts and awkward positions (leans, crouches, prone), draws a sample (pp. 225 and 327:
+# position 1 behind a barrel stack, position 2 with two targets, the left one with hard cover on both sides, the right one with a no-shoot
+# over its lower part), and gives the into-and-out-of-position example (p. 226).
 # Interpretations (see QC_TRACKER.md): every distance, size and target count is ours; a barrel is drawn 2 ft across, the stack 3 high.
 # Usage: python3 tools/setup-graphics/k_special_challenges.py table|box|seated|lean|port|in-out [out.png]
 #   table   Table Start (loaded gun and empty gun): a table in front of the position, three targets at 7 yd
 #   box     Box Start (the entry was removed 2026-12-25; its drawing is kept): the same with an open box on the table, 2 ft x 1 ft and 8 in tall
 #   seated  Seated Start: a chair, three targets at 7 yd from its front feet; the chair is the position, so no mark
-#   lean    Barrel Lean: the book's sample; a barrel stack 4 yd in front of position 1 hides its target at 7 yd (checked: at most a
-#           sixth of the target shows from anywhere on the mark; leaning 1.5 ft past either end shows most of it); position 2, 5 yd
-#           away, has two targets at 10 yd, one with hard cover on both sides
+#   lean    Barrel Lean: the book's sample, its three targets in its order (since 2026-12-25; before, one with hard cover, on the right);
+#           a barrel stack 4 yd in front of position 1 hides its target at 7 yd (checked: at most a seventh of the target shows from
+#           anywhere on the mark, half of it from 0.8 ft past either end and all of it from 1.8 ft); position 2, 5 yd away middle to
+#           middle, has two targets at 10 yd, 1 yd apart, covered as on Soft Stops (k_movement.py)
 #   port    Low Port: a 4 ft x 6 ft barricade with a 12 in port, its bottom 2 ft up, in front of the position; two targets at 10 yd
 #   in-out  Into and Out of Position (p. 226): position 1 with a target at 7 yd; position 2, 5 yd away, is the low port
 import sys; sys.path.insert(0, 'tools/setup-graphics')
@@ -254,8 +256,8 @@ else:
         o.dashed((P1 - HW - 0.3, 0), (A7 - 0.4, 0), col=GUIDE)
         o.dashed((P1 - HALF - 0.3, R1), (A7 - 0.4, R1), col=GUIDE)
         o.dashed((P1 - 1.2, BY), (A4 - 0.4, BY), col=GUIDE)
-        o.target(P2 - PAIR / 2, R2, ''); number(o, T2[0], R2, '2')
-        o.target(P2 + PAIR / 2, R2, '', cover='sides'); number(o, T2[1], R2, '2')     # in front of its neighbour: drawn after it
+        o.target(T2[0], R2, '', cover='sides'); number(o, T2[0], R2, '2')
+        o.target(T2[1], R2, ''); o.ns_face(T2[1], R2, drop=5.2 * (23 - 5) / 207); number(o, T2[1], R2, '2')   # one head height, as k_distance_changeup.py
         o.target(P1, R1, ''); number(o, P1, R1, '1')
         o.barrels(P1, BY, n=3, r=1.0)
         o.arrow((A7, 0.4), (A7, R1 - 0.4), w=3, sz=10); o.label((A7 - 0.45, R1 / 2 + 1.5), '7 yd', 'rm', size=15)
@@ -270,8 +272,14 @@ else:
     spacing(o, T2[0], T2[1], R2)
     depth(o, AR, R2, '10 yd', 'r', 0, 0)
     if mode == 'in-out': port_barricade(o, P2)
+    if mode == 'lean':                                                   # from the middle of each mark, as on Soft Stops
+        yp = 3.4
+        for x in (P1, P2): o.dashed((x, 0.6), (x, yp + 0.6), col=GUIDE)
+        o.arrow((P1 + 0.15, yp), (P2 - 0.15, yp), w=3, sz=10)
+        o.label(((P1 + P2) / 2 + 0.2, yp + 2.4), '5 yd', 'mm', size=15)
+    else:
+        o.arrow((P1 + HW + 0.4, 0), (P2 - HW - 0.4, 0), w=3, sz=10)
+        o.label(((P1 + P2) / 2, 2.2), '5 yd', 'mm', size=15)
     mark(o, P1, 'Position 1'); mark(o, P2, 'Position 2')
-    o.arrow((P1 + HW + 0.4, 0), (P2 - HW - 0.4, 0), w=3, sz=10)
-    o.label(((P1 + P2) / 2, 2.2), '5 yd', 'mm', size=15)
 
 stack([o.img], out)

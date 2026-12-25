@@ -27,7 +27,7 @@ export type SkillFault = {
 // A target whose hits can be tapped on each rep (user, 2026-12-05): its name when the drill has several, the rounds fired at it in one
 // rep, and what is on it: a no-shoot hung over it (Distance Changeup's far target) or hard cover on both sides (Shooting on the Move's first).
 // beside: the sides of it another target stands on, shot in the same position, where the setup is fixed (a shot can be dragged that way)
-// conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot), or standing still beside the ones shot on
+// conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot, Barrel Lean), or standing still beside the ones shot on
 // the move (Shooting on the Move, Soft Stops), so its poor hits are read on their own
 // mover: a target that moves ('self'), or one that stands still and is shot after the popper that starts the mover ('out') (Moving Targets)
 export type SkillTapTarget = Covers & { name?: string; rounds: number; beside?: Beside; conventional?: boolean; mover?: 'self' | 'out' };
@@ -141,7 +141,7 @@ function targetHitsOf(config: SkillSessionConfig, session: Shot): TargetHits[] {
   const paper = [...byTarget].map(([name, taps]): TargetHits => {
     if (config.hitsOnly) return { name, taps, beside: 'both' };
     const place = places.find((target) => target.name === name);
-    return readsMovement(config) ? { name, taps, noShoot: place?.noShoot, conventional: place?.conventional, mover: place?.mover } : { name, taps, beside: place?.beside, order: session.targetOrder, once: reps.length };
+    return { name, taps, beside: place?.beside, order: session.targetOrder, once: reps.length, ...(readsMovement(config) ? { noShoot: place?.noShoot, conventional: place?.conventional, mover: place?.mover } : {}) };
   });
   if (!readsMovement(config) || !paper.length || startsMover(config, reps[0]?.variant)) return paper;
   return [...paper, ...steelFor(config, reps[0]?.variant).map((name, index) => ({ name, taps: [], steel: reps.flatMap((rep) => rep.steel?.[index] ?? []) }))];
@@ -300,6 +300,13 @@ const specialChallenge: SkillSessionConfig = {
 };
 const startTiles = ['skill-special-table-loaded', 'skill-special-table-empty', 'skill-special-seated'];
 const tableStarts = [{ id: 'skill-special-table-loaded', name: 'Loaded' }, { id: 'skill-special-table-empty', name: 'Empty' }];
+// Barrel Lean's, as drawn (k_special_challenges.py lean), the three sample targets of p. 225 in its order: position 1's behind the barrels;
+// position 2's, shot standing as usual, the left one with hard cover on both sides and the right one behind a no-shoot
+const leanPaper: SkillTapTarget[] = [
+  { name: 'Position 1 target', rounds: 2 },
+  { name: 'Position 2, left target', rounds: 2, beside: 'right', conventional: true, hardCover: true },
+  { name: 'Position 2, right target', rounds: 2, beside: 'left', conventional: true, noShoot: true },
+];
 const threeTargets: SkillTapTarget[] = (['right', 'both', 'left'] as const).map((beside, index) => ({ name: `${['Left', 'Middle', 'Right'][index]} target`, rounds: 2, beside }));
 
 // Unmounted Movement's paper targets, as drawn (k_movement.py unmounted), and Mounted Movement's (mounted): the same names, a no-shoot
@@ -540,10 +547,15 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     ['skill-special-table-loaded', threeTargets, tableStarts],
     ['skill-special-table-empty', threeTargets, tableStarts],
     ['skill-special-seated', threeTargets],
-    ['skill-special-barrel-lean', [{ name: 'Position 1 target', rounds: 2 }, { name: 'Position 2, left target', rounds: 2, beside: 'right' }, { name: 'Position 2, right target', rounds: 2, beside: 'left' }]],
+    ['skill-special-barrel-lean', leanPaper],
     ['skill-special-low-port', [{ name: 'Left target', rounds: 2, beside: 'right' }, { name: 'Right target', rounds: 2, beside: 'left' }]],
     ['skill-special-in-out', [{ name: 'Position 1 target', rounds: 4 }, { name: 'Position 2, left target', rounds: 2, beside: 'right' }, { name: 'Position 2, right target', rounds: 2, beside: 'left' }]],
-  ] as Array<[string, SkillTapTarget[], SkillSessionConfig['compareStarts']?]>).map(([id, targets, compareStarts]) => [id, { ...specialChallenge, targets, ...(compareStarts ? { compareStarts } : {}), ...(startTiles.includes(id) ? { firstShot: true } : {}) }])),
+    // an awkward position beside a conventional one: its hits are read position by position, as Hitting the Spot's (movementHits.ts), in the
+    // same words of p. 225 and p. 226 as the tiles read all together
+  ] as Array<[string, SkillTapTarget[], SkillSessionConfig['compareStarts']?]>).map(([id, targets, compareStarts]) => [id, {
+    ...specialChallenge, targets, ...(targets.some((target) => target.conventional) ? { hitReadings: { poor: ['predictive', 'under-confirmed'] } } : {}),
+    ...(compareStarts ? { compareStarts } : {}), ...(startTiles.includes(id) ? { firstShot: true } : {}),
+  }])),
 
   'skill-unmounted-movement': {
     // a fixed setup scored by hit factor (user, 2026-12-16); the targets as drawn (k_movement.py unmounted)

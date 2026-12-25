@@ -144,7 +144,8 @@ Pages are Level 2 / Level 3. Times and setups the app uses are in `src/data/skil
 - Wide Transitions (165-166), Designated Target (181-182), Bar Hop (185-186), Unmounted / Mounted Movement (189-194), Hitting the Spot
   (195-196), Shooting on the Move (197-198), Track the A Zone (201-203), Go / Stop (205-207), Measurement Drill (215-216), Rhythm Drill
   (221-223: El Prez array 1 yard apart, 7 yards at most, even rhythm, training only), Special Challenges (225-226: don't shoot
-  predictive in awkward positions; don't over-return the gun).
+  predictive in awkward positions; don't over-return the gun; the sample, drawn again on p. 327: position 1 right behind a barrel stack
+  with an open target beyond it, position 2 with two targets, the left with hard cover on both sides, the right behind a no-shoot).
 
 ## 6. Level 4 (pp. 229-328, photos saved 2026-12-14)
 

@@ -451,10 +451,10 @@ Scoring: FORMAT
   },
   {
     id: 'skill-special-barrel-lean', name: 'Barrel Lean', category: 'Accuracy', skillArea: 'Stage Skills', group: 'Special Challenges',
-    description: 'Lean out past a barrel stack to shoot a target you cannot see from your position, then shoot a partial target.',
+    description: 'Lean out past a barrel stack to shoot the target behind it, then move and shoot two partial targets.',
     courseOfFire: `String 1:
-1. Start standing at position 1, handgun holstered.
-2. On the signal, draw and, keeping both feet at position 1, lean out past the barrels and fire 2 rounds at position 1's target.
+1. Start standing at position 1 with the handgun holstered.
+2. On the signal, draw, lean out past either side of the barrels and fire 2 rounds at position 1's target. Keep both feet at position 1.
 3. Move to position 2 and fire 2 rounds at each of its targets.
 
 Scoring: FORMAT

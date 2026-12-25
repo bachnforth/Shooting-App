@@ -135,6 +135,29 @@ const DRAG_LINES = [
 // p. 163: "If the hits are widely scattered on a target with no real pattern, select a more precise aiming scheme."
 export const underConfirmed = 'Under-confirmed: select a more precise aiming scheme for that target.';
 
+// What the dragged hits of some sessions say: toward the next target, dragged off; back toward the one before, dragged on; a session saved
+// without its target order tells neither. Their rows, their names for Hit patterns' Trend row, and the ovals round them
+export function dragsRead(dragged: DragHit[], sessions: TargetHits[][], own: OwnLines): Pick<HitsRead, 'readings' | 'trends' | 'ovals'> {
+  const off = dragged.filter((hit) => hit.target.order && (hit.out > 0) === (hit.target.order === 'Left to right'));
+  const on = dragged.filter((hit) => hit.target.order && !off.includes(hit));
+  const pulled = dragged.filter((hit) => !hit.target.order);
+  const names = (hits: DragHit[]) => [...new Set(sessions.flat().flatMap((target) => (hits.some((hit) => hit.target.name === target.name) ? [target.name ?? ''] : [])))];
+  const lines = own.dragged ?? DRAG_LINES;
+  return {
+    readings: [
+      ...(off.length ? [{ id: 'dragged-off', title: `Dragged off ${targetsNamed(names(off))}`, count: off.length, unit: 'hits' as const, lines: lines.slice(0, 1) }] : []),
+      ...(on.length ? [{ id: 'dragged-on', title: `Dragged onto ${targetsNamed(names(on))}`, count: on.length, unit: 'hits' as const, lines: lines.slice(1) }] : []),
+      ...(pulled.length ? [{ id: 'dragged', title: 'Hits pulled to the side', count: pulled.length, unit: 'hits' as const, lines }] : []),
+    ],
+    trends: [
+      ...(off.length ? [{ name: 'Dragged off', hits: off.length }] : []),
+      ...(on.length ? [{ name: 'Dragged on', hits: on.length }] : []),
+      ...(pulled.length ? [{ name: 'Pulled to the side', hits: pulled.length }] : []),
+    ],
+    ovals: [dragged.filter((hit) => hit.out < 0), dragged.filter((hit) => hit.out > 0)].filter((side) => side.length).map((side) => ovalRound(side.map((hit) => hit.tap))),
+  };
+}
+
 // sessions: each session's hits, target by target (all its reps together); own: the drill's own lines (OwnLines). Each session is read for
 // drags on its own and the hits added up, as Hit patterns reads the runs before one by one, so the two cards agree.
 // together: the hits of a session read all together for scatter, the ones the page's one target shows, and nothing read target by target
@@ -168,16 +191,9 @@ export function readTransitionHits(sessions: TargetHits[][], own: OwnLines = {},
   // skill being trained"), the general transition lines where it does not, and left out where the drill says it does not fit
   const reading = (id: HitReadingId, title: string, count: number, unit: 'hits' | 'targets', general: string[]): TransitionReading[] =>
     !count || own[id] === null ? [] : [{ id, title, count, unit, lines: own[id] ?? general }];
-  // toward the next target: dragged off; back toward the one before: dragged on; a session saved without its target order tells neither
-  const off = dragged.filter((hit) => hit.target.order && (hit.out > 0) === (hit.target.order === 'Left to right'));
-  const on = dragged.filter((hit) => hit.target.order && !off.includes(hit));
-  const pulled = dragged.filter((hit) => !hit.target.order);
-  const names = (hits: DragHit[]) => [...new Set(sessions.flat().flatMap((target) => (hits.some((hit) => hit.target.name === target.name) ? [target.name ?? ''] : [])))];
-  const dragLines = own.dragged ?? DRAG_LINES;
+  const drags = dragsRead(dragged, sessions, own);
   const readings: TransitionReading[] = [
-    ...(off.length ? [{ id: 'dragged-off', title: `Dragged off ${targetsNamed(names(off))}`, count: off.length, unit: 'hits' as const, lines: dragLines.slice(0, 1) }] : []),
-    ...(on.length ? [{ id: 'dragged-on', title: `Dragged onto ${targetsNamed(names(on))}`, count: on.length, unit: 'hits' as const, lines: dragLines.slice(1) }] : []),
-    ...reading('dragged', 'Hits pulled to the side', pulled.length, 'hits', DRAG_LINES),
+    ...drags.readings,
     // p. 99 and p. 163: overswinging, "the hits will all trend on one side of the target"
     ...reading('overswing', 'Hits trending to one side', overswing, 'targets', [
       'Overswing: relax your shoulders. A telltale sign is feeling very tense as you move the gun; your shoulders should be no more raised or tense than when you stand normally.',
@@ -197,13 +213,8 @@ export function readTransitionHits(sessions: TargetHits[][], own: OwnLines = {},
   });
   return {
     readings, total, aHits, allA: aHits === total,
-    trends: [
-      ...(off.length ? [{ name: 'Dragged off', hits: off.length }] : []),
-      ...(on.length ? [{ name: 'Dragged on', hits: on.length }] : []),
-      ...(pulled.length ? [{ name: 'Pulled to the side', hits: pulled.length }] : []),
-      ...(erratic.length ? [{ name: 'No pattern', hits: offA(erratic.flat()) }] : []),
-    ],
-    ovals: [dragged.filter((hit) => hit.out < 0), dragged.filter((hit) => hit.out > 0)].filter((side) => side.length).map((side) => ovalRound(side.map((hit) => hit.tap))),
+    trends: [...drags.trends, ...(erratic.length ? [{ name: 'No pattern', hits: offA(erratic.flat()) }] : [])],
+    ovals: drags.ovals,
   };
 }
 // what a reading counts, as its rows say it: "4 hits", "1 target", or its own note
