@@ -323,6 +323,11 @@ const onMovePaper: SkillTapTarget[] = [
 // Go / Stop's, as drawn (k_movement.py go-stop): one target a position. The order 1 2 1 3 1 4 1 comes to position 1 four times, and its
 // eight hits cannot be told apart; position 2's target is behind a no-shoot
 const goStopPaper: SkillTapTarget[] = [1, 2, 3, 4].map((position) => ({ name: `Position ${position} target`, rounds: position === 1 ? 8 : 2, ...(position === 2 ? { noShoot: true } : {}) }));
+// Movement's, as drawn (k_movement.py movement): Hitting the Spot's names for position 2's three, a no-shoot over position 1's right one
+const movementPaper: SkillTapTarget[] = [
+  ...['left', 'right'].map((side) => ({ name: `Position 1, ${side} target`, rounds: 2, ...(side === 'right' ? { noShoot: true } : {}) })),
+  ...['left', 'middle', 'right'].map((side) => ({ name: `Position 2, ${side} target`, rounds: 2 })),
+];
 // Moving Targets', as drawn (k_moving_targets.py), left to right. The popper starts the mover, so the paper target is shot with the mover out
 // in the orders that shoot it after the popper
 const moverPaper = (out: boolean): SkillTapTarget[] => [{ name: 'Paper target', rounds: 2, conventional: true, ...(out ? { mover: 'out' } : {}) }, { name: 'Mover', rounds: 2, mover: 'self' }];
@@ -1113,26 +1118,51 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // pp. 117-119 (cues, corrections and tips). "Not ready to move" shared with the movement Skills (user, 2026-12-06)
+  // pp. 117-119. A fixed setup since 2026-12-25, copied from Unmounted Movement: its hits tapped target by target, the time asked, scored by
+  // hit factor (p. 119's tracker records Drill Time and Hit Factor). These pages say nothing of hits, so none of the mistakes is read from
+  // them. The mistakes in the pages' order (p. 118: safety first, "After you are certain you are being safe, start checking yourself against
+  // the other important training cues"), each cue of pp. 117-118 above its correction; the third cue is the correction's first sentence.
   'skill-movement': {
-    timed: 'Time (seconds, optional)',
-    unexplained: ['Use a buddy or a camera to check your movement: make sure what you see on playback matches what you think is happening.', 'Work this drill dry too, without ammunition, to check that you stop properly and to focus on your movement.'],
+    hitFactor: true, timed: 'Time (seconds)', targets: movementPaper,
+    // the book's own words: p. 118's first and third corrections, and p. 119's tip
+    unexplained: [
+      'The place you want to get to in your training is where you are comfortable moving around and staying safe while you do it. After you are certain you are being safe, start checking yourself against the other important training cues.',
+      'Use a buddy or a camera to check out your movement. Make sure that what you are seeing on the camera playback or what your buddy reports to you is consistent with what you think is happening. It is exceedingly difficult to assess your own shooting in the moment so make sure you get verification from a 3rd party.',
+    ],
+    // p. 118's Evolution
+    evolution: [
+      'Initially, your primary concern should be learning to move laterally and downrange. These are your typical directions of movement in competition and will not present much of a challenge to someone who has done the most rudimentary safety training. After you are comfortable, start working in up range movements. It is important that you actively think through how to keep the gun safe during your training so when you have the occasional up range movement during competition, you are not thrown off by it.',
+      'Be sure to work through this exercise dry, without using ammunition. This will allow you to carefully assess whether you are getting yourself stopped properly when you move. It will also take all the shooting out of the equation so you can focus very clearly on the specifics of your movements.',
+    ],
     faults: [
       {
+        // p. 118, the last cue and the second correction (without its "Firstly,")
         id: 'unsafe', label: 'Unsafe muzzle or finger',
-        tryThis: ['Correct a safety problem immediately: a finger in the trigger guard while moving, or the muzzle swinging right to the safe angle as you run.', 'Remember the "laser" rule: imagine a laser from the muzzle, and never let it cross anything you do not want to shoot.'],
+        tryThis: [
+          'Remember the "laser" rule. Imagine a laser emanating from the muzzle of your pistol. You NEVER allow that laser to cross anything you do not want to shoot.',
+          'If you are running afoul of a safety rule, or in any way building habits that will cause you to be unsafe, you must correct that issue immediately. If you notice your finger in the trigger guard, or you swing your muzzle right on the safe angle while you run, act immediately. As you ramp up the speed and aggression level in your training the habits you build now are going to be what keeps you safe and keeps you appearing to be safe. The appearance of safety is going to matter a lot when you get to high pressure situations in matches.',
+        ],
       },
       {
+        // p. 117, the second cue, and p. 118, the fourth correction
         id: 'slow', label: 'Not at full speed',
-        tryThis: ['Train at full power and full speed: running faster changes how you must brake and slow down, and you cannot learn that going slowly.', 'Proper movement training tires you quickly; if you are going slowly, you are not training correctly.'],
+        tryThis: [
+          'Run aggressively enough that you get winded quickly.',
+          'Make sure when you are training, you are going full power/full speed. As you go faster and faster it will change the nature of your movement at a very fundamental level. Faster running means, you need to apply the brakes and slow yourself down to a stop a bit sooner. You cannot learn everything you need to unless you are truly going aggressively. Doing proper movement training will cause you to tire quickly for this reason. If you are going slowly, you are not training yourself correctly.',
+        ],
       },
       {
-        id: 'mounted-late', label: 'Gun mounted late',
-        tryThis: ['If it takes ages to start shooting in a new position, you are late getting the gun mounted and pointed.', 'Get the gun gripped properly and mounted a step or two sooner as you come into position.'],
-      },
-      {
+        // p. 118, the fifth correction
         id: 'not-ready', label: 'Not ready to move',
-        tryThis: ['Every time you stop, be ready to move: feet spread apart, knees bent, weight 50/50, ready to spring to the next place.', 'Consciously check each movement to make sure you get the outcome you want.'],
+        tryThis: ['Make sure that every time you stop you are ready to move. This means your feet should be spread apart, knees bent, 50/50 weight distribution, ready to spring to the next place you need to go. Consciously check each movement to make sure you are getting the outcome you want.'],
+      },
+      {
+        // p. 117, the first cue, and p. 118, the last correction
+        id: 'mounted-late', label: 'Gun mounted late',
+        tryThis: [
+          'Have the gun mounted and ready to shoot as you are approaching the next shooting position.',
+          'If it feels like it is taking ages to get started shooting when you get to a new position, you might be late to get the gun mounted and pointed where you want it. If you get to your second shooting position and notice that your gun is not yet up in front of you ready to go, make a point to get the gun gripped properly and mounted a step or two sooner as you come into position.',
+        ],
       },
     ],
   },

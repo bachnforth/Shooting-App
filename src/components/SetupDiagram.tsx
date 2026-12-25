@@ -69,7 +69,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'pst-criss-cross': { asset: require('../../assets/ui/book-standard-15-setup.png'), aspectRatio: 1.65 },
   'pst-strong-hand-only': { asset: require('../../assets/ui/book-standard-15-setup.png'), aspectRatio: 1.65 },
   'pst-weak-hand-only': { asset: require('../../assets/ui/book-standard-15-setup.png'), aspectRatio: 1.65 },
-  'skill-movement': { asset: require('../../assets/ui/skill-movement-setup.png'), aspectRatio: 1.913, note: 'An example. Set the targets as a fair picture of what you expect to see in matches; the number over a target is the position it is shot from.' },
+  'skill-movement': { asset: require('../../assets/ui/skill-movement-setup.png'), aspectRatio: 1.976, note: 'The number over a target is the position it is shot from.' },
   'skill-mxad': {
     asset: require('../../assets/ui/skill-mxad-setup.png'),
     aspectRatio: 1.32,

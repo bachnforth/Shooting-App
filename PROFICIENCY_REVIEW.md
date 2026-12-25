@@ -117,9 +117,8 @@ They are ordered by how much they would add. Each one names the build it copies.
 - **Copies:** the chart's table rows.
 - **Ours:** taking the first run of a day as cold.
 
-### 7. Movement Skills: fixed setups and the direction-of-travel reading (with their approvals) — Mounted Movement (v586), Hitting the Spot (v587), Shooting on the Move (v589) and Go / Stop (v592) BUILT and APPROVED 2026-12-24; Moving Targets (v595) BUILT and APPROVED 2026-12-25; two to go
-- **Now:** Movement and Soft Stops ask an optional time per rep and show What to watch for, as the five built since 2026-12-24 did
-  before.
+### 7. Movement Skills: fixed setups and the direction-of-travel reading (with their approvals) — Mounted Movement (v586), Hitting the Spot (v587), Shooting on the Move (v589) and Go / Stop (v592) BUILT and APPROVED 2026-12-24; Moving Targets (v595) BUILT and APPROVED 2026-12-25; Movement (v596) BUILT, in review; one to go
+- **Now:** Soft Stops asks an optional time per rep and shows What to watch for, as the six built since 2026-12-24 did before.
 - **Book:** every drill page's tracker records "Drill Time" and "Hit Factor". "Hits trend in the direction you are moving" means
   sight-focused instead of target-focused (pp. 186, 197-198). Widely scattered hits while moving mean you did not wait for the sight
   picture (p. 206).

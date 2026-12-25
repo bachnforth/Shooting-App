@@ -1,18 +1,18 @@
-# QC handover (2026-12-25, live copy v595, 128 approved, 13 in review)
+# QC handover (2026-12-25, live copy v596, 128 approved, 13 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v595). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v596). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 595). Finish the last proficiency proposal, #7 (the movement Skills), one
-> Skill at a time: Mounted Movement, Hitting the Spot, Shooting on the Move, Go / Stop and Moving Targets are approved, Movement is
-> next, then Soft Stops; then go back to the approvals queue, starting with Seated Start.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 596). Finish the last proficiency proposal, #7 (the movement Skills), one
+> Skill at a time: Mounted Movement, Hitting the Spot, Shooting on the Move, Go / Stop and Moving Targets are approved, Movement
+> waits for my approval, then Soft Stops; then go back to the approvals queue, starting with Seated Start.
 
 ## Where things stand
 
-- `main` holds everything. Nothing waits for the user; Movement is being built.
-- Live review copy: v595, artifact version `1798162766-422d`, script `appjs/static/js/web/index-94f5c9207b0361df1113922f3046284b.js`.
+- `main` holds everything. Movement waits for the user's approval; Soft Stops is next.
+- Live review copy: v596, artifact version `1798164180-aae2`, script `appjs/static/js/web/index-22331d8639e1141691ec85f4e0134f21.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 128 approved and 13 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -60,7 +60,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 | Shooting on the Move | 197-198; 295-296 | `k_movement.py on-move` | **Approved 2026-12-24 (v589, with the make-up shots the user asked for).** Ours: every number but the 10 yd between positions, the start holstered, "Sights bouncing around", the tests |
 | Go / Stop | 205-207; 307-309 | `k_movement.py go-stop` | **Approved 2026-12-24 (v592, after the user's changes to the description and to Results).** Ours: every number but the four positions and their order, the start holstered, "Position" for the book's "cone", the tests |
 | Moving Targets | 115-116 (Level 2), 183-184; 277-278 | `k_moving_targets.py` | **Approved 2026-12-25 (v595, after the user's changes to the popper and the choice of mover).** Ours: every number, the popper starting the mover and counted as down on every rep, a miss costing 10 on every kind of mover, "Other mover", the start holstered, one order and one kind of mover per session, the four mistakes' names, the tests (log 2026-12-24 and 12-25) |
-| Movement | 117-119 (Level 2) | `k_movement.py movement` | Two positions, five targets; "Unsafe muzzle or finger", "Not at full speed", "Gun mounted late" |
+| Movement | 117-119 (Level 2) | `k_movement.py movement` | **Live in v596, waits for approval.** Ours: every number, the start holstered, the four mistakes' names; hits are scored and not read for mistakes, because its pages say nothing of hits (log 2026-12-25) |
 | Soft Stops | 303-305 (Level 4 only) | `k_movement.py soft-stops` | log 2026-12-14 |
 
 ### 2. The approvals queue
@@ -127,7 +127,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    path the script names (`assets/assets/...`), and remove one it replaces. After a package change compare the icon font too
    (`find <scratchpad>/new/assets -name 'Ionicons*'`): if its path moved and it is not uploaded, every icon is an empty box.
 7. Test exactly those files (serve the folder with `kit.js`), then `get_artifact` for the live version and `publish_files` with that
-   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v595 what changed".
+   `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v596 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
 

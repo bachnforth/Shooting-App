@@ -387,12 +387,19 @@ Example with five targets, T3 designated: 3 1 3 2 3, reload, 4 3 5 3.`,
   {
     // Built as a draft session from pp. 117-119 (Level 2), no longer set aside (user, 2026-12-06)
     id: 'skill-movement', name: 'Movement', category: 'Movement', skillArea: 'Movement',
-    description: 'Move around a stage while keeping the gun pointed in a safe direction: move as aggressively as possible, set up ready to move again, and be ready to shoot when you arrive.',
+    // p. 117's purpose, nearly in its own words ("a stage/scenario" is "a stage", and an "and" before the last part)
+    description: 'Move around a stage while keeping the gun pointed in a safe direction. Move as aggressively as possible, set up ready to move again, and be ready to shoot when you arrive in position.',
+    // A fixed setup scored by hit factor since 2026-12-25, copied from Unmounted Movement above: the book's five sample targets (p. 117), our
+    // distances, round counts and start; the book's Drill Progress Tracker (p. 119) records Drill Time and Hit Factor.
     courseOfFire: `String 1:
-1. On the signal, engage the required targets from position 1.
-2. Move to position 2 and engage the required targets.`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+1. Start standing at position 1 with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at each of position 1's targets.
+3. Move to position 2 and fire 2 rounds at each of its targets.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 10, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   // Special Challenges (pp. 225-226, Special Drills) as tiles, each a fixed setup scored by hit factor (user, 2026-12-16: "under
   // special challenges we could have a tile for table starts, seated starts, leaving positions, etc. we can probably leave single hand

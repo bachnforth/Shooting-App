@@ -155,7 +155,7 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-target-transitions': { targets: 2, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // pp. 97 and 159: targets of mixed distance and difficulty (the sample has 4 paper and a popper; steel optional); at least 2 for a transition; no distance or start position given
   'skill-designated-target': { targets: 3, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 181: at least 3 targets, 5 recommended, of different distance and difficulty; no distance or start position given
   'skill-rhythm-drill': { targets: 3, yards: 7, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // p. 221: an El Prez array, 1 yd apart, 7 yd at most; the tips speak of the draw
-  'skill-movement': { targets: 2, yards: 0, movement: true, barriers: false, firearm: 'Pistol' }, // p. 117: two positions (the sample has 5 targets); at least one target per position; no distance or start position given
+  'skill-movement': { targets: 5, noShoots: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-25): five paper targets at 7 and 10 yd, a no-shoot over one, from the holster
 };
 
 export type Misfit = { kind: 'firearm' | 'targets' | 'noShoots' | 'steel' | 'yards' | 'rounds' | 'draws' | 'movement' | 'barriers'; text: string };

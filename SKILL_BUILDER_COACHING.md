@@ -74,6 +74,7 @@ as each skill builder is built.
 
 The book is in levels. Pages 77-133 are Level 2 ("make B class"); pages 139-210 are Level 3 ("Get to Master/Grand Master"); pages 211-226 are its "Special Drills"; pages 229-312 are Level 4 ("Achieve Competitive Excellence") and pages 313-328 its Special Drills. Some
 drills appear in both levels with the same instructions and a harder goal.
+The last column says how a drill stood when its row was written; what is approved now is in `QC_TRACKER.md`.
 
 | Drill | Photos | In the app? |
 |---|---|---|
