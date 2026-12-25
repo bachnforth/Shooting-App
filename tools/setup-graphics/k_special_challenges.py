@@ -9,7 +9,7 @@
 # Interpretations (see QC_TRACKER.md): every distance, size and target count is ours; a barrel is drawn 2 ft across, the stack 3 high.
 # Usage: python3 tools/setup-graphics/k_special_challenges.py table|box|seated|lean|port|in-out [out.png]
 #   table   Table Start (loaded gun and empty gun): a table in front of the position, three targets at 7 yd
-#   box     Box Start: the same with an open box on the table
+#   box     Box Start: the same with an open box on the table, 2 ft x 1 ft and 8 in tall
 #   seated  Seated Start: a chair, three targets at 7 yd from its front feet; the chair is the position, so no mark
 #   lean    Barrel Lean: the book's sample; a barrel stack 4 yd in front of position 1 hides its target at 7 yd (checked: at most a
 #           sixth of the target shows from anywhere on the mark; leaning 1.5 ft past either end shows most of it); position 2, 5 yd
@@ -174,18 +174,19 @@ def chair(s, x, y, w=1.5, d=1.35, seat=1.45, top=2.75, t=0.13):
     _finish(s, obj, Q, box, shadow, alpha=105, blur=3.5)
 
 
-def open_box(s, x0, x1, y0, y1, z0, h):
-    """An open cardboard box on the table top at height z0, in the target art's cardboard browns and outline: the far wall's inside
-    face, the dark floor, the right wall, then the near wall, lit along its rim."""
-    obj, Q, box = _layer(s, [(x0, y0, z0), (x1, y1, z0 + h), (x0 - 0.3, y0 - 0.3, z0), (x1 + 0.4, y1, z0 + h)])
+def open_box(s, x0, x1, y0, y1, z0, h, t=0.07):
+    """An open cardboard box on the table top at height z0, in the target art's cardboard browns and outline: the opening, going dark
+    toward the floor, inside a lit rim (the board's edge, t thick), so that it reads as open at phone size, and the near wall."""
+    z1 = z0 + h
+    obj, Q, box = _layer(s, [(x0, y0, z0), (x1, y1, z1), (x0 - 0.3, y0 - 0.3, z0), (x1 + 0.4, y1, z1)])
     d = ImageDraw.Draw(obj)
-    _shaded(obj, Q, [(x0, y1, z0), (x1, y1, z0), (x1, y1, z0 + h), (x0, y1, z0 + h)], (112, 86, 56), (92, 70, 45))
-    _shaded(obj, Q, [(x0, y0, z0 + 0.05), (x1, y0, z0 + 0.05), (x1, y1, z0 + 0.05), (x0, y1, z0 + 0.05)], (58, 44, 29), (50, 38, 25))
-    _shaded(obj, Q, [(x1, y0, z0), (x1, y1, z0), (x1, y1, z0 + h), (x1, y0, z0 + h)], (122, 94, 61), (102, 78, 50))
-    _shaded(obj, Q, [(x0, y0, z0), (x1, y0, z0), (x1, y0, z0 + h), (x0, y0, z0 + h)], (168, 132, 90), (146, 113, 74))
-    _seam(d, Q, (x0, y0, z0 + h), (x1, y0, z0 + h), col=(206, 174, 128, 255), w=1.0)
-    _seam(d, Q, (x0, y1, z0 + h), (x1, y1, z0 + h), col=(140, 108, 72, 255), w=0.8)
-    _seam(d, Q, (x1, y0, z0), (x1, y0, z0 + h), col=(84, 62, 40, 255))
+    _shaded(obj, Q, [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (96, 73, 47), (20, 15, 10))          # the far wall's inside
+    _shaded(obj, Q, [(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)], (122, 94, 61), (102, 78, 50))        # the left wall's outside
+    for a, b in ((x0, x0 + t), (x1, x1 - t)):                           # the side walls' rims
+        _shaded(obj, Q, [(a, y0, z1), (a, y1, z1), (b, y1, z1), (b, y0, z1)], (150, 118, 79), (168, 132, 90))
+    _shaded(obj, Q, [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], (168, 132, 90), (146, 113, 74))      # the near wall
+    _seam(d, Q, (x0, y1, z1), (x1, y1, z1), col=(176, 144, 101, 255), w=1.1)
+    _seam(d, Q, (x0, y0, z1), (x1, y0, z1), col=(214, 182, 136, 255), w=1.2)
     _finish(s, obj, Q, box, [(x0 + 0.05, y0 - 0.02, z0), (x1 + 0.25, y0, z0), (x1 + 0.25, y1 + 0.05, z0), (x0 + 0.05, y1, z0)], alpha=90, blur=1.5)
 
 
@@ -218,9 +219,9 @@ if mode in ('table', 'box', 'seated'):
         mark(o, 0)
         table(o, -2, 2, 0.6, 2.6)
         if mode == 'box':
-            open_box(o, -1.0, 1.0, 1.0, 2.2, 2.5, 0.7)
+            open_box(o, -1.0, 1.0, 1.1, 2.1, 2.5, 8 / 12)
             side_note(o, 2.3, 2.0, 2.5, 'table')
-            side_note(o, 1.2, 1.6, 3.5, 'box')
+            side_note(o, -1.25, 1.6, 3.45, 'box', 'rm')      # on its own side, clear of the table's name
         else:
             side_note(o, 2.3, 2.0, 2.5, 'table')
 

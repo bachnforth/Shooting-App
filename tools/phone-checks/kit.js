@@ -71,10 +71,14 @@ async function openEntry(page, entry) {
   if (!(await box.count())) await page.getByText('Train', { exact: true }).first().tap();
   const name = entry.stageNumber ?? entry.name;
   await box.first().fill(name);
-  await wait(page, 260);
-  // a word like "Movement" is also a tag: the row's title is the largest text that matches
-  const index = await page.getByText(name, { exact: true }).evaluateAll((items) => items.map((item) => parseFloat(getComputedStyle(item).fontSize)).reduce((best, size, at, all) => (size >= all[best] ? at : best), 0));
-  await page.getByText(name, { exact: true }).nth(index).tap();
+  const titles = page.getByText(name, { exact: true });
+  for (let tries = 1; ; tries += 1) {
+    await wait(page, 260);
+    // a word like "Movement" is also a tag: the row's title is the largest text that matches
+    const index = await titles.evaluateAll((items) => items.map((item) => parseFloat(getComputedStyle(item).fontSize)).reduce((best, size, at, all) => (size >= all[best] ? at : best), 0));
+    // on a busy computer the list can still be changing here, and the row counted is gone: look again
+    try { await titles.nth(index).tap(tries < 3 ? { timeout: 2000 } : undefined); break; } catch (error) { if (tries === 3) throw error; }
+  }
   await page.getByText(LAST_LINE).last().waitFor({ state: 'attached' });
   await wait(page, 350);
 }

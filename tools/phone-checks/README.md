@@ -30,8 +30,8 @@ prints the pages whose text differs. All 32 Skills take under a minute; a third 
 
 It takes a picture of the whole rep page of every Skill whose hits are tapped, before any tap and after one, in both builds, and compares
 them pixel by pixel: `sessions.js` compares words only, and with nothing tapped. The pictures that differ are saved in the third folder; a
-fourth argument limits it to names that match. All 26 Skills take under a minute. A button caught while it fades in can differ once: run
-that Skill again.
+fourth argument limits it to names that match. All 28 Skills take about 70 seconds. Each picture is taken
+once the page has stopped changing, so a button fading in does not count as a difference.
 
 ## Does the keypad open on every number box? (`boxes.js`)
 

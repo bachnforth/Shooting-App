@@ -11,6 +11,18 @@ const { entries, skillSessionConfigs, tapTargetsFor } = appData();
 const tapped = (config) => [config.targetChoices?.[0]?.name, ...(config.variants ?? []).map((variant) => variant.name), undefined].some((name) => tapTargetsFor(config, name).length);
 const list = entries.filter((entry) => skillSessionConfigs[entry.id] && tapped(skillSessionConfigs[entry.id]) && (!only || new RegExp(only, 'i').test(entry.name)));
 
+// the page once it has stopped changing (a button fades in, a page slides up): two pictures in a row that are the same
+const settled = async (page) => {
+  let last = await page.screenshot();
+  for (let tries = 0; tries < 8; tries += 1) {
+    await wait(page, 200);
+    const now = await page.screenshot();
+    if (!Buffer.compare(last, now)) return now;
+    last = now;
+  }
+  return last;
+};
+
 const pictures = async (browser, port, entry) => {
   const config = skillSessionConfigs[entry.id];
   const page = await openApp(browser, port, { runs: [], scale: 1, size: { width: 390, height: 1300 } });
@@ -23,9 +35,9 @@ const pictures = async (browser, port, entry) => {
   const start = page.getByText('Start rep 1', { exact: true });
   if (await start.count()) await start.last().tap();
   await wait(page, 600);
-  const before = await page.screenshot();
+  const before = await settled(page);
   await tapHit(page, -1.6, 2.2); await wait(page, 700);
-  const after = await page.screenshot();
+  const after = await settled(page);
   const errors = page.errors.join(' ');
   await page.context().close();
   return { before, after, errors };

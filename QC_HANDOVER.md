@@ -1,17 +1,18 @@
-# QC handover (2026-12-25, live copy v598, 131 approved, 10 in review)
+# QC handover (2026-12-25, live copy v599, 131 approved, 10 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v598). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v599). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 598). The proficiency proposals are all built and
-> approved. Go on with the approvals queue, one item at a time, starting with Box Start.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 599). The proficiency proposals are all built and
+> approved. Go on with the approvals queue, one item at a time: Box Start waits for the user's answer, then Barrel Lean.
 
 ## Where things stand
 
-- `main` holds everything. Nothing waits for the user; Box Start, the next of the approvals queue, is being checked.
-- Live review copy: v598, artifact version `1798167641-395b`, script `appjs/static/js/web/index-b70b72bf2bfe73ee9962a58b54e6d4d8.js`.
+- `main` holds everything. Waiting for the user: "Do you approve Box Start as it is now?" (sent 2026-12-25, live v599; what was told with it
+  is in `QC_TRACKER.md`, 2026-12-25).
+- Live review copy: v599, artifact version `1798203227-c18c`, script `appjs/static/js/web/index-a61806f1d51ac469c5ed387224980099.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 131 approved and 10 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -65,7 +66,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 ### 2. The approvals queue
 
-**Four Special Challenges tiles, in this order:** Box Start, Barrel Lean, Low Port, Into and Out of Position (Seated Start approved 2026-12-25; book pp.
+**Four Special Challenges tiles, in this order:** Box Start (sent for approval, v599), Barrel Lean, Low Port, Into and Out of Position (Seated Start approved 2026-12-25; book pp.
 225-226, 327-328). The setups and numbers are ours (log 2026-12-16). They are built like the two approved Table Start tiles, and their
 hit reading is approved (#8; corrected 2026-12-25: hits pushed the same way everywhere are not dragged shots). When each is reviewed:
 compare it page by page with Table Start: Loaded Gun; "with the handgun holstered" for "handgun holstered"; its drawing in the table's
