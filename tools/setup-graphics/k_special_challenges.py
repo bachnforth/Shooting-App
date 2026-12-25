@@ -10,7 +10,7 @@
 # Usage: python3 tools/setup-graphics/k_special_challenges.py table|box|seated|lean|port|in-out [out.png]
 #   table   Table Start (loaded gun and empty gun): a table in front of the position, three targets at 7 yd
 #   box     Box Start: the same with an open box on the table
-#   seated  Seated Start: a chair on the position, three targets at 7 yd
+#   seated  Seated Start: a chair, three targets at 7 yd from its front feet; the chair is the position, so no mark
 #   lean    Barrel Lean: the book's sample; a barrel stack 4 yd in front of position 1 hides its target at 7 yd (checked: at most a
 #           sixth of the target shows from anywhere on the mark; leaning 1.5 ft past either end shows most of it); position 2, 5 yd
 #           away, has two targets at 10 yd, one with hard cover on both sides
@@ -144,37 +144,34 @@ def table(s, x0, x1, y0, y1, h=2.5, t=0.17):
     _finish(s, obj, Q, box, shadow, alpha=105, blur=3.5)
 
 
-def chair(s, x, y0, ss=4):
-    """A folding chair facing downrange, seen from behind. y0: the line of its rear posts."""
-    hw, seat, depth_ = 0.72, 1.5, 1.35
-    def P(px, py, pz): return s.U(px, py, pz)
-    corners = [P(x + dx, y0 + dy, z) for dx in (-0.9, 0.9) for dy in (-0.3, depth_ + 0.4) for z in (0, 3.1)]
-    bx0 = int(min(c[0] for c in corners)) - 6; by0 = int(min(c[1] for c in corners)) - 6
-    bx1 = int(max(c[0] for c in corners)) + 6; by1 = int(max(c[1] for c in corners)) + 6
-    W_, H_ = (bx1 - bx0) * ss, (by1 - by0) * ss
-    lay = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    def Q(px, py, pz):
-        u, v = P(px, py, pz); return ((u - bx0) * ss, (v - by0) * ss)
-    tube, tube_hi, panel, panel_edge, seat_col = (128, 134, 132, 255), (176, 182, 178, 255), (38, 42, 41, 255), (150, 156, 152, 255), (84, 90, 88, 255)
-    def rod(a, b, w=2.2):
-        d.line((*Q(*a), *Q(*b)), fill=tube, width=int(w * ss))
-        d.line((*Q(*a), *Q(*b)), fill=tube_hi, width=max(1, int(0.8 * ss)))
-    shl = Image.new('L', (W_, H_), 0)
-    ImageDraw.Draw(shl).polygon([Q(x - hw, y0 - 0.1, 0), Q(x + hw + 0.1, y0 - 0.1, 0), Q(x + hw + 0.1, y0 + depth_ + 0.3, 0), Q(x - hw, y0 + depth_ + 0.3, 0)], fill=110)
-    shl = shl.filter(ImageFilter.GaussianBlur(3 * ss))
-    lay.paste((0, 0, 0, 255), (0, 0), shl)
+def chair(s, x, y, w=1.5, d=1.35, seat=1.45, top=2.75, t=0.13):
+    """A folding chair facing downrange, seen from behind, in the table's look (outline, shaded faces, soft shadow). y: the line of its
+    front feet. The back frame runs from the front feet up behind the seat to the top of the backrest; the rear legs from under the
+    front of the seat down to the rear feet."""
+    h = w / 2; ry = y - d - 0.1                                         # half its width; the rear feet's line
+    obj, Q, box = _layer(s, [(x - h - 0.4, ry - 0.5, 0), (x + h + 0.6, y + 0.4, 0), (x - h, ry, top + 0.1), (x + h, y, top + 0.1)])
+    dr = ImageDraw.Draw(obj)
+    by = lambda z: y - (y - ry) * z / top                               # the back frame leans back as it rises
+    for sx in (-1, 1):                                                  # the back frame below the seat, its cross-bar, then the rear legs
+        _post(dr, Q, (x + sx * (h - 0.05), y, 0), (x + sx * (h - 0.05), by(seat), seat), w=2.0)
+    _post(dr, Q, (x - h + 0.05, by(0.45), 0.45), (x + h - 0.05, by(0.45), 0.45), w=1.5)
+    # the seat: its rear edge, then its top, lighter toward the far side, with a lit rear edge (as the table's)
+    y0, y1 = y - d, y - 0.05
+    _shaded(obj, Q, [(x - h, y0, seat - t), (x + h, y0, seat - t), (x + h, y0, seat), (x - h, y0, seat)], (128, 123, 113), (108, 104, 96))
+    _shaded(obj, Q, [(x - h, y0, seat), (x + h, y0, seat), (x + h, y1, seat), (x - h, y1, seat)], (176, 170, 156), (150, 144, 131))
+    _seam(dr, Q, (x - h, y0, seat), (x + h, y0, seat), col=(206, 200, 186, 255), w=1.0)
     for sx in (-1, 1):
-        rod((x + sx * (hw - 0.06), y0 + depth_ - 0.1, seat), (x + sx * (hw - 0.06), y0 + depth_ + 0.2, 0))
-    rod((x - hw + 0.05, y0 + depth_ + 0.15, 0.35), (x + hw - 0.05, y0 + depth_ + 0.15, 0.35), w=1.8)
-    seat_poly = [Q(x - hw, y0 + 0.05, seat), Q(x + hw, y0 + 0.05, seat), Q(x + hw, y0 + depth_, seat), Q(x - hw, y0 + depth_, seat)]
-    d.polygon(seat_poly, fill=seat_col, outline=panel_edge, width=int(1.2 * ss))
+        _post(dr, Q, (x + sx * (h - 0.16), ry, 0), (x + sx * (h - 0.16), y0, seat - t), w=2.2)
+    _post(dr, Q, (x - h + 0.16, ry + 0.02, 0.4), (x + h - 0.16, ry + 0.02, 0.4), w=1.5)
+    # the back frame above the seat, and the backrest on it: a panel with a lit top edge
     for sx in (-1, 1):
-        rod((x + sx * hw, y0 + 0.05, 0), (x + sx * hw, y0 - 0.12, 3.0), w=2.6)
-    rod((x - hw, y0 + 0.02, 0.45), (x + hw, y0 + 0.02, 0.45), w=1.8)
-    (l, t), (r, b) = Q(x - hw + 0.02, y0 - 0.1, 2.88), Q(x + hw - 0.02, y0 - 0.06, 2.12)
-    d.rounded_rectangle((min(l, r), min(t, b), max(l, r), max(t, b)), radius=int(3 * ss), fill=panel, outline=panel_edge, width=int(1.3 * ss))
-    lay = lay.resize((bx1 - bx0, by1 - by0), Image.LANCZOS)
-    s.img.paste(lay, (bx0, by0), lay)
+        _post(dr, Q, (x + sx * (h - 0.05), by(seat), seat - t), (x + sx * (h - 0.05), ry, top), w=2.2)
+    z0, z1 = top - 0.72, top
+    _shaded(obj, Q, [(x - h, by(z0), z0), (x + h, by(z0), z0), (x + h, ry, z1), (x - h, ry, z1)], (150, 144, 132), (118, 113, 104))
+    _seam(dr, Q, (x - h, ry, z1), (x + h, ry, z1), col=(206, 200, 186, 255), w=1.1)
+    cx, cy, rx, ryy = x + 0.12, (y + ry) / 2, h + 0.3, (y - ry) / 2 + 0.25
+    shadow = [(cx + rx * math.cos(a), cy + ryy * math.sin(a), 0) for a in [k * math.pi / 18 for k in range(36)]]
+    _finish(s, obj, Q, box, shadow, alpha=105, blur=3.5)
 
 
 def open_box(s, x0, x1, y0, y1, z0, h):
@@ -210,14 +207,13 @@ if mode in ('table', 'box', 'seated'):
     o = scene(400, 21, 350)
     o.grid(-14, 14, -4, 28)
     AX = -9.5
-    guides(o, AX, ROW, -HW - 0.3, T[0] - HALF - 0.3)
+    guides(o, AX, ROW, -(0.75 if mode == 'seated' else HW) - 0.3, T[0] - HALF - 0.3)   # from the chair's front feet, or the mark
     for x in T: o.target(x, ROW, '')
     depth(o, AX, ROW, '7 yd', 'l', 0, 0)
     for xa, xb in zip(T, T[1:]): spacing(o, xa, xb, ROW)
     if mode == 'seated':
-        mark(o, 0)
-        chair(o, 0, -1.6)
-        side_note(o, 1.1, -1.4, 1.6, 'chair')
+        chair(o, 0, 0)
+        side_note(o, 1.1, -1.4, 1.75, 'chair')
     else:
         mark(o, 0)
         table(o, -2, 2, 0.6, 2.6)

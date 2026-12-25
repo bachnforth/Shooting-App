@@ -13,7 +13,7 @@
 // The tests are ours; the words are the drill's own (hitReadings in skillSessions.ts). Simulated with this code (QC_TRACKER.md, 2026-12-24).
 import { AimGroup, readFromAim } from './hitGroups';
 import { hitLabels } from './hitPatterns';
-import { HitsRead, ovalRound, OwnLines, readDrag, TargetHits, TransitionReading, underConfirmed } from './transitionHits';
+import { farther, HitsRead, ovalRound, OwnLines, readDrag, TargetHits, TransitionReading, underConfirmed } from './transitionHits';
 import { bodyAim, headAim, headBottom, Tap, zoneOf, zoneOnTarget } from './uspsaTarget';
 
 export type Way = 'left' | 'right';
@@ -22,23 +22,15 @@ const POOR_MIN = 2; // one poor hit on a target is no habit
 const POOR_SHARE = 1 / 3; // of a target's hits, or of all of them: the share the transition Skills call scattered
 const COVERED_SHARE = 1 / 2; // of a covered target's hits: it is the hardest, so it is not held to the others
 const POOR_CHANCE = 0.05; // a target stands out when chance alone would put so many of the poor hits there 1 time in 20 or less
-const FARTHER = 2; // times what chance alone puts between the average of some hits and what they are compared with
-const MUCH_FARTHER = 3; // the same, where a habit seen on both targets must not be mistaken for a mistake on one
+const MUCH_FARTHER = 3; // times what chance alone puts between two averages (farther, transitionHits.ts), where a habit seen on both targets must not be mistaken for a mistake on one
 const LOW_SHARE = 2 / 3; // of a mover's poor hits: with so many of them below where it was aimed at, it is hit low
 
 const onTarget = (target: TargetHits) => target.taps.filter((tap) => zoneOnTarget(tap, target) !== 'ns');
 const trendsOf = (taps: Tap[]) => readFromAim(taps).groups.filter((group) => !group.onAim);
 
-// how far to one side of where they were aimed some hits landed, cm; and whether some land farther that way, on average, than others do (than
-// the aim point, when none are given), by more than chance
+// how far to one side of where they were aimed some hits landed, cm
 type Aimed = { name?: string; taps: Tap[]; aim: Tap; beside?: Way };
 const sideways = (targets: Aimed[], way: Way) => targets.flatMap((target) => target.taps.map((tap) => (tap.x - target.aim.x) * (way === 'right' ? 1 : -1)));
-function farther(some: number[], others?: number[], by = FARTHER) {
-  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
-  const around = (values: number[]) => values.reduce((sum, value) => sum + (value - mean(values)) ** 2, 0);
-  const spread = (around(some) + around(others ?? [])) / (some.length - 1 + (others ? others.length - 1 : 0));
-  return mean(some) - (others ? mean(others) : 0) > by * Math.sqrt(spread * (1 / some.length + (others ? 1 / others.length : 0)));
-}
 
 // The hits trending the way the course moves. First the reading every page names directions with (readFromAim); where it names none that
 // way, the dragged-shot test (readDrag) with that side open on every target: it finds the few shots fired on the move among good ones,

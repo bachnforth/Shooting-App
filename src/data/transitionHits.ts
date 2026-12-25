@@ -50,6 +50,9 @@ const isScattered = (taps: Tap[]) => (groupWidth(taps) ?? 0) > SCATTER_CM && off
 // stand and the order they were shot in, the side tells which it was; elsewhere either side counts and the reading names no direction.
 // The test is ours: a wide hit now and then is no habit, so a drag needs at least 2 hits (and 1 in 10) out to the side of the A zone,
 // clear of where the other hits land and, where the places are known, on sides that face another target far more than on sides that do not.
+// The targets no shot can be dragged on toward a side show whether the shooter's hits go that way wherever they shoot: then it is their own trend,
+// which no transition made, and nothing on that side is a drag (the movement Skills' test, readTravel in movementHits.ts; ours, 2026-12-25: a
+// shooter who pushed every shot 5 to 9 cm to one side was told of dragged shots in up to 1 session in 3 on the Special Challenges tiles).
 const DRAG_MIN = 2;
 const DRAG_SHARE = 0.1;
 const DRAG_CLEAR = 2.75; // times the spread of the other hits
@@ -66,6 +69,15 @@ export type Beside = 'left' | 'right' | 'both';
 export type TargetHits = { name?: string; taps: Tap[]; beside?: Beside; order?: TargetOrder; once?: number; aim?: Tap; noShoot?: boolean; steel?: Array<'Down' | 'Missed'>; conventional?: boolean; mover?: 'self' | 'out' };
 type DragHit = { tap: Tap; target: TargetHits; out: number };
 
+// whether some hits land farther to one side, on average, than others do (than where they were aimed, when none are given), by more than chance:
+// how far that way each landed, cm; by: times what chance alone puts between the two averages
+export function farther(some: number[], others?: number[], by = 2) {
+  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const around = (values: number[]) => values.reduce((sum, value) => sum + (value - mean(values)) ** 2, 0);
+  const spread = (around(some) + around(others ?? [])) / (some.length - 1 + (others ? others.length - 1 : 0));
+  return mean(some) - (others ? mean(others) : 0) > by * Math.sqrt(spread * (1 / some.length + (others ? 1 / others.length : 0)));
+}
+
 export function readDrag(targets: TargetHits[]): DragHit[] {
   const all = targets.flatMap((target) => target.taps.map((tap) => ({ tap, target, out: tap.x - (target.aim ?? bodyAim).x, up: tap.y - (target.aim ?? bodyAim).y })));
   const wide = all.filter((hit) => zoneOf(hit.tap) !== 'a' && (hit.tap.x < aLeft || hit.tap.x > aRight) && Math.abs(hit.out) > Math.abs(hit.up));
@@ -74,9 +86,14 @@ export function readDrag(targets: TargetHits[]): DragHit[] {
   const outMean = mean(rest.map((hit) => hit.out)); const upMean = mean(rest.map((hit) => hit.up));
   const spread = rest.length < 3 ? 0 : Math.sqrt(rest.reduce((sum, hit) => sum + (hit.out - outMean) ** 2 + (hit.up - upMean) ** 2, 0) / (2 * (rest.length - 1)));
   const sideOf = (hit: DragHit) => (hit.out < 0 ? 'left' : 'right');
-  const facing = (hit: DragHit) => hit.target.beside === 'both' || hit.target.beside === sideOf(hit);
+  const faces = (hit: DragHit, side: 'left' | 'right') => hit.target.beside === 'both' || hit.target.beside === side;
+  const facing = (hit: DragHit) => faces(hit, sideOf(hit));
+  const ownTrend = (['left', 'right'] as const).filter((side) => {
+    const others = all.filter((hit) => !faces(hit, side)).map((hit) => (side === 'left' ? -hit.out : hit.out));
+    return others.length > 1 && farther(others);
+  });
   // the widest hits first, so each side keeps the ones a drag explains best, up to `once`
-  const toward = wide.filter(facing).sort((a, b) => Math.abs(b.out) - Math.abs(a.out));
+  const toward = wide.filter((hit) => facing(hit) && !ownTrend.includes(sideOf(hit))).sort((a, b) => Math.abs(b.out) - Math.abs(a.out));
   const pulled = toward.filter((hit) => toward.filter((other) => other.target === hit.target && sideOf(other) === sideOf(hit)).indexOf(hit) < (hit.target.once ?? Infinity));
   const clear = (hits: DragHit[]) => hits.filter((hit) => Math.abs(hit.out) > DRAG_CLEAR * spread).length;
   const enough = clear(pulled) >= Math.max(DRAG_MIN, Math.ceil(DRAG_SHARE * all.length)) && clear(pulled) >= DRAG_FACING * clear(wide.filter((hit) => !facing(hit)));

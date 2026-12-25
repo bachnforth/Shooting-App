@@ -276,7 +276,7 @@ const specialChallenge: SkillSessionConfig = {
   timed: 'Time (seconds)',
   unexplained: [
     // p. 226, the third correction, whole: it is about both kinds of aiming mistake, which all A hits do not show
-    'It is common for people to use wildly incorrect aiming schemes when negotiating special challenges. Some aggressive shooters barely look at their sights. Some people go entirely the other direction and over confirm. Be sure you are carefully assessing yourself as you go.',
+    'It is common for people to use wildly incorrect aiming schemes when negotiating special challenges. Some aggressive shooters barely look at their sights, and some people go entirely the other direction and over confirm. Be sure you are carefully assessing yourself as you go.',
     'When the shooting is awkward or difficult, remember shooting fundamentals. Confirm sight alignment and carefully stack pressure onto the trigger for each demanding shot and you will get the best chance at a good score you could possibly have that day.',
     'The best piece of advice to remember for special challenges is that you do not need to be the best at everything. You need to be able to hit the targets under pressure. Shooting from an awkward position is a challenge for everyone and no one is going to be comfortable doing it. Suppress the feelings you have about being too slow and simply execute the shots.',
   ],

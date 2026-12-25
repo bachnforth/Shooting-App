@@ -441,7 +441,7 @@ Scoring: FORMAT
     id: 'skill-special-seated', name: 'Seated Start', category: 'Draw', skillArea: 'Stage Skills', group: 'Special Challenges',
     description: 'Get up out of a chair, draw and get to the first shot quickly.',
     courseOfFire: `String 1:
-1. Start seated in the chair, handgun holstered, hands flat on your thighs.
+1. Start seated in the chair with the handgun holstered, hands on your knees.
 2. On the signal, stand up, draw and fire 2 rounds at each target.
 
 Scoring: FORMAT
