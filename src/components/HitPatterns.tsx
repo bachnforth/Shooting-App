@@ -5,7 +5,7 @@ import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, Vi
 import { formatShortDate, sessionDistance } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
-import { isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
+import { idleRounds, isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, scoredZones, Tap, targetZones, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
@@ -485,12 +485,15 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const latestTrend = !latest.read.groups.length ? '–' : latest.away.length ? latest.directions.map((direction) => hitLabels[direction]).join('\n') : 'None';
   const beforeValues = (value: string) => (before.length ? [value] : []);
   // rounds on a no-shoot count among the hits and get a row of their own when there are any, as strays do; the picture leaves them out, as
-  // they are not on the target
+  // they are not on the target. So do the misses at a mover nothing started (Moving Targets): they were never fired
   const noShoots = [latestRun, ...beforeRuns].map((session) => (parts ? noShootsOf(parts, session) : 0));
+  const idle = [latestRun, ...beforeRuns].map((session) => (parts ? idleRounds(parts, session.reps) : 0));
+  const undrawn = noShoots.map((count, index) => count + idle[index]!);
   const rows: { label: string; values: string[] }[] = [
     { label: 'Dates', values: columns.map((column) => dates(column.runs)) },
-    { label: 'Hits', values: [String(latest.taps.length + noShoots[0]!), ...beforeValues(String(Math.round(average(before.map((set, index) => set.taps.length + noShoots[index + 1]!)))))] },
+    { label: 'Hits', values: [String(latest.taps.length + undrawn[0]!), ...beforeValues(String(Math.round(average(before.map((set, index) => set.taps.length + undrawn[index + 1]!)))))] },
     ...(noShoots.some(Boolean) ? [{ label: 'No-shoots', values: [String(noShoots[0]), ...beforeValues(String(Math.round(average(noShoots.slice(1)))))] }] : []),
+    ...(idle.some(Boolean) ? [{ label: 'Not activated', values: [String(idle[0]), ...beforeValues(String(Math.round(average(idle.slice(1)))))] }] : []),
     ...(ringed ? [{ label: 'Group span', values: [latest.span ? `${inches(latest.span)} in` : '–', ...beforeValues(spans.length ? `${inches(average(spans))} in` : '–')] }] : []),
     ...(goal ? [{ label: 'Outside the goal', values: [
       latest.check ? percent(latest.check.outside.length, latest.taps.length) : '–',

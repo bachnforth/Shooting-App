@@ -174,6 +174,8 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   const beside = sessions.flat().some((target) => target.mover); // a mover and a target standing still (Moving Targets)
   const explained = new Set([...moved, ...moves.flatMap(alike ? readPush : beside ? readHabit : readOwnTrend)]);
   const taps = sessions.flat().flatMap((target) => target.taps.map((tap) => zoneOnTarget(tap, target)));
+  const unfired = sessions.flat().reduce((sum, target) => sum + (target.unfired ?? 0), 0);
+  const total = taps.length + unfired;
   const spots = new Map<string, Spot>();
   moves.flat().forEach((target) => {
     const name = target.name ?? '';
@@ -229,9 +231,9 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   reads.forEach((read) => read.groups.forEach((group) => { const name = hitLabels[group.direction]; trends.set(name, (trends.get(name) ?? 0) + group.hits.length); }));
   const aHits = taps.filter((zone) => zone === 'a').length;
   return {
-    readings: readings.sort((a, b) => b.count - a.count), total: taps.length, aHits,
+    readings: readings.sort((a, b) => b.count - a.count), total, unfired, aHits,
     // every round a good one: a popper left standing is no reason to be told to shoot sooner
-    allA: taps.length > 0 && aHits === taps.length && all.every((spot) => spot.kind !== 'steel' || !spot.poor),
+    allA: total > 0 && aHits === total && all.every((spot) => spot.kind !== 'steel' || !spot.poor),
     trends: [...trends].map(([name, hits]) => ({ name, hits })), ovals: reads.flatMap((read) => read.groups),
   };
 }

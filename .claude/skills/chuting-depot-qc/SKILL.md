@@ -153,6 +153,12 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   for the best hits (`comstockTapLine`): one picture holds every target's hits, so it cannot tell which target an extra one was on.
   Virginia Count, and sources that print it, take no make-up shots and their Scoring card says so ("No make-up shots"); where a source
   says nothing, say nothing.
+- A steel target that starts a mover comes first on the rep page (user, 2026-12-25, on Moving Targets, whose page asked for the mover's hits
+  before the popper and scored them with the popper missed: "The scoring seems weird. The mover is activated by the popper right?"): `mover:
+  'self'` on a tap target. Missed takes the mover off the page and its rounds are misses (rule 9.9.3; `isIdle`), added wherever hits are
+  counted (`idleRounds`), as rounds on a no-shoot are; a hit on the mover marks the popper Down. Steel that starts nothing stays after the
+  hits. Before sending a scored entry for approval, play the reps where something goes wrong (a popper left standing, a target never shot)
+  and read every page as a shooter: the score must make sense for what happened on the range, not only add up.
 - Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot, Shooting on the Move and Go / Stop approved 2026-12-24,
   Moving Targets in review):
   `readMovementHits` in `src/data/movementHits.ts` is the one reading, turned on by `hitReadings: { poor }` in the session config. It names

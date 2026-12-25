@@ -23,6 +23,15 @@ saved strings, Skills get reps with tapped hits; a new kind of saved field has t
 It opens every Skill's session in both builds, part by part: the New session page, rep 1 with times on, and rep 2 after Next rep. It
 prints the pages whose text differs. All 32 Skills take under a minute; a third argument limits it to names that match.
 
+## Did a change to the shared rep page move anything? (`rep-pages.js`)
+
+    node tools/phone-checks/rep-pages.js <scratchpad>/old <scratchpad>/new <scratchpad>/pictures
+
+It takes a picture of the whole rep page of every Skill whose hits are tapped, before any tap and after one, in both builds, and compares
+them pixel by pixel: `sessions.js` compares words only, and with nothing tapped. The pictures that differ are saved in the third folder; a
+fourth argument limits it to names that match. All 26 Skills take under a minute. A button caught while it fades in can differ once: run
+that Skill again.
+
 ## Does the keypad open on every number box? (`boxes.js`)
 
     node tools/phone-checks/boxes.js <scratchpad>/new
@@ -45,7 +54,7 @@ box goes into `PAGES`. The real keyboard only shows on an iPhone: ask the user t
 
     node tools/phone-checks/edits.js <scratchpad>/new
 
-It opens 27 kinds of saved Skills session with Edit and saves each twice: as it is, and after opening rep 1 and tapping Save rep. What
+It opens 28 kinds of saved Skills session with Edit and saves each twice: as it is, and after opening rep 1 and tapping Save rep. What
 is saved must be what was there. Under a minute. A new saved field, or a new choice on the New session page, goes into `KINDS`.
 
 ## Checking one page by taps (`kit.js`)

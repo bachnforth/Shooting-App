@@ -62,8 +62,8 @@ export type Beside = 'left' | 'right' | 'both';
 // in or on the way out), where the places are known; aim: where it was aimed at, the body's A zone when left out; noShoot: a no-shoot hangs
 // over it; steel: a steel target's results, which has no taps; conventional: shot from a conventional position beside the drill's hard one
 // (the last five for the movement Skills, movementHits.ts); mover: a target that moves ('self'), the same one where nothing started it ('idle'),
-// or one that stands still, shot after the mover was started ('out')
-export type TargetHits = { name?: string; taps: Tap[]; beside?: Beside; order?: TargetOrder; once?: number; aim?: Tap; noShoot?: boolean; steel?: Array<'Down' | 'Missed'>; conventional?: boolean; mover?: 'self' | 'idle' | 'out' };
+// or one that stands still, shot after the mover was started ('out'); unfired: the rounds of that mover, misses no hit shows
+export type TargetHits = { name?: string; taps: Tap[]; beside?: Beside; order?: TargetOrder; once?: number; aim?: Tap; noShoot?: boolean; steel?: Array<'Down' | 'Missed'>; conventional?: boolean; mover?: 'self' | 'idle' | 'out'; unfired?: number };
 type DragHit = { tap: Tap; target: TargetHits; out: number };
 
 export function readDrag(targets: TargetHits[]): DragHit[] {
@@ -107,7 +107,7 @@ export function ovalRound(hits: Tap[]): AimGroup {
 
 // what a session's hits show: the readings for the Results page and Your progress; whether every one was an A; the names for Hit patterns'
 // Trend row, with the hits in each; and the ovals round the dragged hits for the pictures
-export type HitsRead = { readings: TransitionReading[]; total: number; aHits: number; allA: boolean; trends: Array<{ name: string; hits: number }>; ovals: AimGroup[] };
+export type HitsRead = { readings: TransitionReading[]; total: number; unfired?: number; aHits: number; allA: boolean; trends: Array<{ name: string; hits: number }>; ovals: AimGroup[] };
 
 // p. 98 and p. 160 (dragged off), p. 98 and p. 161 (dragged on)
 const DRAG_LINES = [
@@ -198,8 +198,9 @@ export const leadingLines = (readings: TransitionReading[]) => [...new Set(readi
 // 2026-12-24, on a rep with 5 of 14 hits outside the A zone and no word about it), in the user's words (2026-12-24, on 7 of 29: 'let's change the
 // wording to something like "...but do not indicate a common trend."'). leans: the hits do go one way (readFromAim; low left, say), as the picture
 // may draw. That is a trend, so there the line ends on the drill's mistakes, which they do not show
-export function quietHits({ total, aHits }: HitsRead, leans: boolean) {
-  const off = total - aHits;
+export function quietHits({ total, unfired, aHits }: HitsRead, leans: boolean) {
+  // not counted beside a mover nothing started (Moving Targets): its misses were never fired, so they are not hits outside the A zone
+  const off = unfired ? 0 : total - aHits;
   const end = `not indicate a common ${leans ? 'mistake on this drill' : 'trend'}.`;
   // none to count: every hit an A with a popper left standing (readMovementHits)
   return off ? `${off} of your ${total} hits ${off === 1 ? 'was' : 'were'} outside the A\u00A0zone, but ${off === 1 ? 'does' : 'do'} ${end}` : `Your hits do ${end}`;
