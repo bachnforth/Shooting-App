@@ -19,6 +19,8 @@ export type RangeNeeds = {
   movement: boolean;
   // walls, barricades, barrels or ports
   barriers: boolean;
+  // how many extra targets can stand in for them, as the setup caption says (user, 2026-12-25)
+  standIns?: number;
   firearm: 'Pistol' | 'Rifle' | 'Pistol or rifle' | 'Rifle and pistol';
 };
 

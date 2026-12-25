@@ -6,6 +6,14 @@ import { colors } from '../theme';
 // sketches for anything that only use a single target"). One-target Standards whose scoring zones are not the plain USPSA zones show a
 // picture of the target instead, under the heading "Target" (user, 2026-12-08: "please just provide a visual example of what the target
 // should look like with the modified scoring zones"; tools/setup-graphics/s_standard_targets.py).
+// A stand-in for a port or for barrels the range does not have (user, 2026-12-25: "suggests using an extra target with the center cut out
+// as a make shift port if the range that the user is training on doesn't have a fully purposed port barrier. This would apply to other
+// drills that use vision barriers as well"): last in the caption, as "No popper? ..."; a port is a target with its center cut out, a stack
+// of barrels a whole one (rangeNeeds.ts `standIns` counts them for the range plans). Not on the classifiers, set up strictly as drawn
+// (rule 1.2.2.2), nor on the T.REX carbine assessment, whose rifle rests on its barricade.
+const NO_PORT = 'No port barrier? Use an extra target with the center cut out as a makeshift port.';
+const noBarrels = (where: 'in their place' | 'in place of each stack', as: 'vision barrier' | 'barricade' = 'vision barrier') => `No barrels? Use an extra target ${where} as a makeshift ${as}.`;
+
 const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWidth?: number; note?: string; title?: string }> = {
   'skill-transition-entry-exit': {
     asset: require('../../assets/ui/skill-transition-exit-entry-setup.png'),
@@ -23,7 +31,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'skill-moving-targets': {
     asset: require('../../assets/ui/skill-moving-targets-setup.png'),
     aspectRatio: 1.542,
-    note: 'The popper activates the mover when it falls. The mover can be a swinger, a drop turner, a max trap, a windmill or any other activated target.',
+    note: `The popper activates the mover when it falls. The mover can be a swinger, a drop turner, a max trap, a windmill or any other activated target. ${noBarrels('in their place')}`,
   },
   'skill-single-handed': {
     asset: require('../../assets/ui/skill-single-handed-setup.png'),
@@ -44,11 +52,11 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'skill-special-table-loaded': { asset: require('../../assets/ui/skill-special-table-start-setup.png'), aspectRatio: 1.65 },
   'skill-special-table-empty': { asset: require('../../assets/ui/skill-special-table-start-setup.png'), aspectRatio: 1.65 },
   'skill-special-seated': { asset: require('../../assets/ui/skill-special-seated-start-setup.png'), aspectRatio: 1.65 },
-  'skill-special-barrel-lean': { asset: require('../../assets/ui/skill-special-barrel-lean-setup.png'), aspectRatio: 1.535, note: "The number over a target is the position it is shot from. Set position 1's target so the barrels hide it until you lean out. Cover both sides of position 2's left target with black tape or paint, up to its A\u00A0zone." },
-  'skill-special-low-port': { asset: require('../../assets/ui/skill-special-low-port-setup.png'), aspectRatio: 1.404, note: 'Set the port low enough that you have to kneel to see both targets through it.' },
-  'skill-special-in-out': { asset: require('../../assets/ui/skill-special-in-and-out-setup.png'), aspectRatio: 1.535, note: "The number over a target is the position it is shot from. Set the port low enough that you have to kneel to see position 2's targets through it." },
+  'skill-special-barrel-lean': { asset: require('../../assets/ui/skill-special-barrel-lean-setup.png'), aspectRatio: 1.535, note: "The number over a target is the position it is shot from. Set position 1's target so the barrels hide it until you lean out. Cover both sides of position 2's left target with black tape or paint, up to its A\u00A0zone. " + noBarrels('in their place') },
+  'skill-special-low-port': { asset: require('../../assets/ui/skill-special-low-port-setup.png'), aspectRatio: 1.404, note: `Set the port low enough that you have to kneel to see both targets through it. ${NO_PORT}` },
+  'skill-special-in-out': { asset: require('../../assets/ui/skill-special-in-and-out-setup.png'), aspectRatio: 1.535, note: "The number over a target is the position it is shot from. Set the port low enough that you have to kneel to see position 2's targets through it. " + NO_PORT },
   'skill-mounted-movement': { asset: require('../../assets/ui/skill-mounted-movement-setup.png'), aspectRatio: 1.557, note: 'The number over a target is the position it is shot from. No popper? Set a paper target (a tuxedo or similar) in its place and choose "Paper in its place" when you start a session.' },
-  'skill-hitting-the-spot': { asset: require('../../assets/ui/skill-hitting-the-spot-setup.png'), aspectRatio: 1.222, note: 'The number over a target is the position it is shot from. When properly constructed, you will not be able to see all the targets in position 2 without shifting yourself around using your legs. No popper? Set a paper target (a tuxedo or similar) in its place and choose "Paper in its place" when you start a session.' },
+  'skill-hitting-the-spot': { asset: require('../../assets/ui/skill-hitting-the-spot-setup.png'), aspectRatio: 1.222, note: 'The number over a target is the position it is shot from. When properly constructed, you will not be able to see all the targets in position 2 without shifting yourself around using your legs. ' + noBarrels('in place of each stack') + ' No popper? Set a paper target (a tuxedo or similar) in its place and choose "Paper in its place" when you start a session.' },
   'skill-shooting-on-move': { asset: require('../../assets/ui/skill-shooting-on-move-setup.png'), aspectRatio: 1.958, note: "The number over a target is the position it is shot from. Each position has a single target set up to be challenging enough to encourage you to stop to shoot it. Cover both sides of position 1's target with black tape or paint, up to its A\u00A0zone." },
   'skill-go-stop': { asset: require('../../assets/ui/skill-go-stop-setup.png'), aspectRatio: 2.171, note: 'The number over a target is the position it is shot from. Mark the four shooting positions with cones.' },
   'skill-soft-stops': { asset: require('../../assets/ui/skill-soft-stops-setup.png'), aspectRatio: 2.089, note: "The number over a target is the position it is shot from. Positions 1 and 3 each have at least one target set so that you must be stopped and stable to successfully engage it. Cover both sides of position 1's target with black tape or paint, up to its A\u00A0zone." },
@@ -77,7 +85,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'skill-track-a-zone': {
     asset: require('../../assets/ui/skill-track-a-zone-setup.png'),
     aspectRatio: 1.32,
-    note: 'Use opaque vision barriers. There are no fault lines, and you should not have to lean.',
+    note: `Use opaque vision barriers. There are no fault lines, and you should not have to lean. ${noBarrels('in place of each stack')}`,
   },
   'imported-raven-wing': {
     asset: require('../../assets/ui/raven-wing-limited-setup.png'),
@@ -86,6 +94,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'imported-ibx-standard': {
     asset: require('../../assets/ui/ibx-pistol-standard-setup.png'),
     aspectRatio: 0.917,
+    note: noBarrels('in place of each stack', 'barricade'), // the sheet itself: "4 barrels or anything to use as two barricades"
   },
   'uspsa-classifier-03-09': {
     asset: require('../../assets/ui/uspsa-03-09-setup.png'),

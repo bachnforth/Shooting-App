@@ -1,21 +1,21 @@
-# QC handover (2026-12-25, live copy v605, 133 approved, 7 in review)
+# QC handover (2026-12-25, live copy v606, 134 approved, 6 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v605). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v606). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 605). The proficiency proposals are all built and
-> approved. Go on with the approvals queue, one item at a time: Into and Out of Position waits for my yes, then Gateway.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 606). The proficiency proposals are all built and
+> approved, and so are the Special Challenges tiles. Go on with the approvals queue, one item at a time: Gateway is next.
 
 ## Where things stand
 
-- `main` holds everything. Low Port and Barrel Lean approved 2026-12-25 (with them: line breakers score the higher zone everywhere hits
-  are tapped; Box Start was removed the same day at the user's request). **Into and Out of Position is live in v605 and sent for
-  approval**; after a yes: log it, then the six standards drafts.
-- Live review copy: v605, artifact version `1798233566-e0a4`, script `appjs/static/js/web/index-42a0cfef70748a029b2c54b73c2d3682.js`.
+- `main` holds everything. Every Special Challenges tile is approved, Into and Out of Position last (2026-12-25; with it, at the user's
+  request, the makeshift port and vision barrier line on the seven drills that have one, and range plans that count extra targets for
+  them). Box Start was removed the same day at the user's request. **Next: the six standards drafts, Gateway first.**
+- Live review copy: v606, artifact version `1798237307-320d`, script `appjs/static/js/web/index-2a846851dabb3fc35f1637c99ac03518.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 133 approved and 7 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 134 approved and 6 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #7 the movement Skills, #8 Special Challenges hit reading. #9 was built and taken back at the user's request (Mock Stage
@@ -68,17 +68,9 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 ### 2. The approvals queue
 
-**The last Special Challenges tile** (book pp. 225-226, 327-328; the setup and numbers are ours, log 2026-12-16; its hit reading is
-approved, #8, corrected 2026-12-25). Low Port is approved (2026-12-25, v604); its 4 shots are the ones at this tile's position 2,
-and I proposed keeping both (no objection from the user, but no answer to it either).
+**The Special Challenges tiles are done** (all six approved, the last on 2026-12-25; the log of that day has each review).
 
-- **Into and Out of Position: sent for approval 2026-12-25, live v605.** What it trains that no approved tile does: getting down into an
-  awkward position and back up out of it between shots, at speed (p. 226). Changed: poor hits are named by position, as on Barrel Lean and
-  Hitting the Spot; dragged shots at position 2 are found again (a fault in the shared test, corrected on Barrel Lean too); the 5 yd arrow
-  runs from the middle of each mark. Its words are the ones of Low Port's review. Everything is in the log of 2026-12-25. Waiting for
-  the user's yes.
-
-**Then six standards drafts.** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
+**Now the six standards drafts.** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
 12-14).
 
 | Draft | Source |

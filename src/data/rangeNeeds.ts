@@ -1,7 +1,9 @@
 // What each entry needs at the range (user, 2026-12-05), for the range-plan setup questions: targets (cardboard or printed), steel
 // (poppers and plates), no-shoots, the farthest distance in yards (from the back of the shooting area or firing line to the farthest
 // target, rounded up to a whole yard; metres converted), whether it starts holstered (a draw), whether you move between positions or
-// shoot on the move, whether it needs walls, barricades, barrels or ports, and the firearm. Read from each entry's own source; holster
+// shoot on the move, whether it needs walls, barricades, barrels or ports (and how many extra targets can stand in for them: user,
+// 2026-12-25; never on a classifier, set up strictly as drawn, rule 1.2.2.2, nor for the T.REX carbine's barricade, which the rifle rests
+// on), and the firearm. Read from each entry's own source; holster
 // is left out where the source gives no start position. Entries without a line here (the Skills not yet checked against the book)
 // are never hidden. See QC_TRACKER.md (2026-12-05) for how each was read.
 import { Drill, RangeNeeds, RangeSetup } from '../types';
@@ -86,7 +88,7 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'imported-aht-man-card': { targets: 1, yards: 25, holster: true, movement: false, barriers: false, firearm: 'Rifle and pistol' }, // card: one C-zone target at 25 yd (or the scaled 25 Yard C Zone target at 5 yd), string 2 from the holster, pistol and rifle
   'imported-manzano-cold-standards': { targets: 1, yards: 25, movement: false, barriers: false, firearm: 'Pistol or rifle' }, // sheet: 5, 10 and 25 yd, handgun or rifle rows; no start position or target given (one target assumed)
   'imported-ibx-cold-start': { targets: 1, yards: 5, movement: false, barriers: false, firearm: 'Pistol' }, // target sheet: from the 5-yard line; no start position given
-  'imported-ibx-standard': { targets: 3, yards: 15, movement: true, barriers: true, firearm: 'Pistol' }, // PDF: 3 USPSA targets, 4 barrels as two barricades, T2 15 yd from the start line; moving; no start position given
+  'imported-ibx-standard': { targets: 3, yards: 15, movement: true, barriers: true, standIns: 2, firearm: 'Pistol' }, // PDF: 3 USPSA targets, 4 barrels as two barricades, T2 15 yd from the start line; moving; no start position given
   'imported-j3-standard': { targets: 1, yards: 15, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // page: one USPSA target with a 3x5 card, 3 to 15 yd, from concealment, stage 2 moving backward
   'imported-manzano-7714': { targets: 3, yards: 7, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // sheets: two A-zone targets and one head-zone sheet (counted as 3), 7 yd, from the holster
   'imported-mongolian': { targets: 1, yards: 10, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // target sheet: one circle, 10 yd, from the draw
@@ -122,14 +124,14 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'imported-trex-intermediate-carbine': { targets: 4, yards: 300, holster: false, movement: true, barriers: true, firearm: 'Rifle' }, // scorecard: 4 targets, max 300 yd, barricade at the firing line, sprint to the line
   'skill-accelerator': { targets: 3, yards: 25, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // pp. 105-106: targets at 7, 15 and 25 yd; the draw is timed in the corrections
   'skill-mxad': { targets: 2, yards: 12, movement: false, barriers: false, firearm: 'Pistol' }, // pp. 113-114: targets at 5 and 12 yd; no start position given
-  'skill-track-a-zone': { targets: 4, yards: 7, movement: true, barriers: true, firearm: 'Pistol' }, // pp. 201-202: 4 targets 7 yd past 2 vision barriers, 3 shooting positions; no start position given
+  'skill-track-a-zone': { targets: 4, yards: 7, movement: true, barriers: true, standIns: 2, firearm: 'Pistol' }, // pp. 201-202: 4 targets 7 yd past 2 vision barriers, 3 shooting positions; no start position given
   'skill-distance-changeup': { targets: 3, noShoots: 1, yards: 15, movement: false, barriers: false, firearm: 'Pistol' }, // pp. 109-110: 2 targets at 5 yd and a partial target at 15 yd (the app draws it as a no-shoot over the far target, approved); no start position given
   'skill-transition-entry-exit': { targets: 2, yards: 10, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // p. 103: 2 targets 3 yd apart at 10 yd; start aimed at a target
   'skill-practical-accuracy': { targets: 1, yards: 15, holster: true, movement: false, barriers: false, firearm: 'Pistol' }, // p. 87: 1 target; the goal is at 15 yd; draw on the signal
   'skill-doubles': { targets: 1, yards: 7, movement: false, barriers: false, firearm: 'Pistol' }, // p. 91: 1 target at 7 yd; no start position given
   'skill-sight-tracking': { targets: 0, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 131: no targets, fire into the backstop; no distance or start position given
   'skill-trigger-control-speed': { targets: 1, yards: 0, holster: false, movement: false, barriers: false, firearm: 'Pistol' }, // p. 85: a single target at any distance; start mounted
-  'skill-moving-targets': { targets: 2, steel: 1, yards: 10, holster: true, movement: false, barriers: true, firearm: 'Pistol' }, // the fixed setup (2026-12-24): a paper target, an activated one behind a barrel stack and the popper that starts it, all at 10 yd, from the holster; the popper has to fall, so no paper in its place (the setup questions do not ask about activated targets)
+  'skill-moving-targets': { targets: 2, steel: 1, yards: 10, holster: true, movement: false, barriers: true, standIns: 1, firearm: 'Pistol' }, // the fixed setup (2026-12-24): a paper target, an activated one behind a barrel stack and the popper that starts it, all at 10 yd, from the holster; the popper has to fall, so no paper in its place (the setup questions do not ask about activated targets)
   'skill-group-shooting': { targets: 1, yards: 25, movement: false, barriers: false, firearm: 'Pistol' }, // p. 81: 1 target; the goal is at 25 yd; no start position given
   'skill-wide-transitions': { targets: 2, yards: 0, movement: false, barriers: false, firearm: 'Pistol' }, // p. 165: two arrays of targets with a swing of 90 degrees or more; no count, distance or start position given (at least one target per array)
   'skill-unmounted-movement': { targets: 5, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-16): four paper targets at 7 yd and a popper at 10 yd, from the holster; the popper may be paper, so five paper targets and no steel are asked
@@ -137,11 +139,11 @@ export const rangeNeeds: Record<string, RangeNeeds> = {
   'skill-special-table-loaded': { targets: 3, yards: 7, holster: false, movement: false, barriers: false, firearm: 'Pistol' },
   'skill-special-table-empty': { targets: 3, yards: 7, holster: false, movement: false, barriers: false, firearm: 'Pistol' },
   'skill-special-seated': { targets: 3, yards: 7, holster: true, movement: false, barriers: false, firearm: 'Pistol' },
-  'skill-special-barrel-lean': { targets: 3, noShoots: 1, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // hard cover (black tape or paint) on one and a no-shoot over another (2026-12-25)
-  'skill-special-low-port': { targets: 2, yards: 10, holster: true, movement: false, barriers: true, firearm: 'Pistol' },
-  'skill-special-in-out': { targets: 3, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' },
+  'skill-special-barrel-lean': { targets: 3, noShoots: 1, yards: 10, holster: true, movement: true, barriers: true, standIns: 1, firearm: 'Pistol' }, // hard cover (black tape or paint) on one and a no-shoot over another (2026-12-25)
+  'skill-special-low-port': { targets: 2, yards: 10, holster: true, movement: false, barriers: true, standIns: 1, firearm: 'Pistol' },
+  'skill-special-in-out': { targets: 3, yards: 10, holster: true, movement: true, barriers: true, standIns: 1, firearm: 'Pistol' },
   'skill-mounted-movement': { targets: 5, noShoots: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-24): paper at 7 and 10 yd, a no-shoot over one, and a popper at 10 yd, from the holster; the popper may be paper, as Unmounted Movement's
-  'skill-hitting-the-spot': { targets: 5, noShoots: 1, yards: 10, holster: true, movement: true, barriers: true, firearm: 'Pistol' }, // the fixed setup (2026-12-24): paper at 7 and 10 yd, a no-shoot over one, a popper at 10 yd (it may be paper, as Mounted Movement's), two vision barriers with an 18-inch opening, from the holster
+  'skill-hitting-the-spot': { targets: 5, noShoots: 1, yards: 10, holster: true, movement: true, barriers: true, standIns: 2, firearm: 'Pistol' }, // the fixed setup (2026-12-24): paper at 7 and 10 yd, a no-shoot over one, a popper at 10 yd (it may be paper, as Mounted Movement's), two vision barriers with an 18-inch opening, from the holster
   'skill-shooting-on-move': { targets: 5, noShoots: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-24): paper at 7 and 10 yd, hard cover (black tape or paint) on one and a no-shoot over another, from the holster
   'skill-go-stop': { targets: 4, noShoots: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-24): a target for each of four positions at 7 and 10 yd, a no-shoot over one, from the holster
   'skill-soft-stops': { targets: 5, noShoots: 1, yards: 10, holster: true, movement: true, barriers: false, firearm: 'Pistol' }, // the fixed setup (2026-12-25): paper at 7 and 10 yd, hard cover (black tape or paint) on one and a no-shoot over another, from the holster
@@ -177,6 +179,8 @@ export function rangeMisfits(drill: Drill, setup: RangeSetup): Misfit[] {
   if (setup.yards !== undefined && needs.yards > setup.yards) out.push({ kind: 'yards', text: `${needs.yards} yards` });
   if (!setup.draws && needs.holster && !(rifle && needs.firearm === 'Pistol or rifle')) out.push({ kind: 'draws', text: 'a draw from the holster' });
   if (!setup.movement && needs.movement) out.push({ kind: 'movement', text: 'movement' });
-  if (!setup.barriers && needs.barriers) out.push({ kind: 'barriers', text: 'walls or barricades' });
+  // extra targets stand in for a port or a vision barrier when you have enough of them (user, 2026-12-25)
+  const standIn = Boolean(needs.standIns) && (setup.targets === undefined || needs.targets + (needs.standIns ?? 0) <= setup.targets);
+  if (!setup.barriers && needs.barriers && !standIn) out.push({ kind: 'barriers', text: 'walls or barricades' });
   return out;
 }

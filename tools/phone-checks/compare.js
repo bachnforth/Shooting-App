@@ -64,6 +64,7 @@ const drafts = Object.fromEntries(list.filter((entry) => skillSessionConfigs[ent
   return [`${entry.id}|${skillSessionConfigs[entry.id].variants ? reps[0].variant : ''}`, { day: new Date().toDateString(), reps, distance, mover, variant: reps[0].variant, tapMode: 'After each rep', times: 'On', powerFactor: 'Minor' }];
 }));
 
+const TAB_BAR = ' / Resources / '; // its last tab
 const linesOf = (text) => text.split(' / ').map((line) => line.trim()).filter(Boolean);
 const without = (lines, other) => { const left = [...other]; return lines.filter((line) => { const at = left.indexOf(line); if (at < 0) return true; left.splice(at, 1); return false; }); };
 
@@ -76,7 +77,11 @@ const openRows = () => ['What to work on', 'What to watch for'].forEach((name) =
 async function read(page, entry) {
   await openEntry(page, entry);
   let text = await pageText(page);
-  const found = { page: linesOf(text.slice(text.lastIndexOf(entry.stageNumber ? 'CLASSIFIER ' : entry.name))), results: [] };
+  // the open page is everything after the tab bar, its title first. Not from the last place the name appears: a file button repeats it
+  // near the end, and on nine entries most of the page went unread (2026-12-25)
+  const found = { page: linesOf(text.slice(text.lastIndexOf(TAB_BAR) + TAB_BAR.length)), results: [] };
+  const title = found.page.find((line) => /\w/.test(line)); // after the back button's icon
+  if (!title?.startsWith(entry.stageNumber ? 'CLASSIFIER ' : entry.name.split(' / ')[0])) throw new Error(`its page does not start with its title but with "${title}"`);
   const go = page.getByText(/^Continue session/).last();
   if (skillSessionConfigs[entry.id] && await go.count()) {
     await go.tap();
@@ -86,7 +91,10 @@ async function read(page, entry) {
     await page.evaluate(openRows);
     await wait(page, 100);
     text = await pageText(page);
-    found.results = linesOf(text.slice(text.lastIndexOf('Results')));
+    const lines = linesOf(text); // the Results page is on top, its title a line of its own under the entry's name
+    const starts = lines.flatMap((line, at) => (line === 'Results' ? [at] : []));
+    if (starts.length !== 1) throw new Error(starts.length ? `"Results" stands on it ${starts.length} times` : 'its Results page did not open');
+    found.results = lines.slice(starts[0]);
     await page.keyboard.press('Escape');
     await wait(page, 350);
   }

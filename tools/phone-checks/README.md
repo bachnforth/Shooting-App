@@ -12,7 +12,7 @@ iPhone: say so when reporting.
 
 It opens every entry's page in both builds with the same made-up runs (and each Skill's Results page, from a session in progress, with
 every row of What to work on and What to watch for opened; a Skill with parts: its first part's) and prints each line of text found in
-only one of them. All 141 entries take about a minute. A third argument limits it to names that
+only one of them. All 140 entries take about a minute. An entry it is not sure to have read whole is named "could not be read". A third argument limits it to names that
 match: `compare.js old new "J3|El Presidente"`. It reads text only: look at pictures and charts yourself. Pass/fail standards get
 saved strings, Skills get reps with tapped hits, from two distances or on two kinds of mover in turn; a new kind of saved field has to be
 added to `runsOf` or `session`. A new drop-down on the New session page goes into `choices` in `sessions.js` and `rep-pages.js`.
@@ -22,7 +22,7 @@ added to `runsOf` or `session`. A new drop-down on the New session page goes int
     node tools/phone-checks/sessions.js <scratchpad>/old <scratchpad>/new
 
 It opens every Skill's session in both builds, part by part: the New session page, rep 1 with times on, and rep 2 after Next rep. It
-prints the pages whose text differs. All 32 Skills take under a minute; a third argument limits it to names that match.
+prints the pages whose text differs. All 31 Skills take under a minute; a third argument limits it to names that match.
 
 ## Did a change to the shared rep page move anything? (`rep-pages.js`)
 
@@ -30,7 +30,7 @@ prints the pages whose text differs. All 32 Skills take under a minute; a third 
 
 It takes a picture of the whole rep page of every Skill whose hits are tapped, before any tap and after one, in both builds, and compares
 them pixel by pixel: `sessions.js` compares words only, and with nothing tapped. The pictures that differ are saved in the third folder; a
-fourth argument limits it to names that match. All 28 Skills take about 70 seconds. Each picture is taken
+fourth argument limits it to names that match. All 27 Skills take about 70 seconds. Each picture is taken
 once the page has stopped changing, so a button fading in does not count as a difference, nor
 does one brightness step in 255, which a busy computer can put between two pictures of the same page and no eye can see.
 
