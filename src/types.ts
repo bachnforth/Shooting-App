@@ -61,6 +61,9 @@ export type Drill = {
   // distance and range-day coaching compares like with like (user, 2026-12-06: the book drills, '3 yd' ... '25 yd'; 2026-12-08:
   // BAER Standard, 'Pistol 3 m' ... 'Rifle 10 m', its sheet's distances per firearm)
   distanceChoices?: string[];
+  // a Skill shot with one of several kinds of mover, chosen, kept and compared as the distance is (user, 2026-12-25, on Moving Targets: "I
+  // think it would be useful to be able to select which type of mover the shooter is training with")
+  moverChoices?: string[];
   // a drill scored by final time = raw time + missPenaltySeconds per miss, ranked in bands (best first; `under` = final time below it)
   missPenaltySeconds?: number;
   timeLevels?: Array<{ label: string; under?: number; atMost?: number }>;
@@ -129,6 +132,8 @@ export type TrainingSession = {
   // before 2026-12-08 kept yards in distanceYards instead (read both with sessionDistance in analytics.ts)
   distance?: string;
   distanceYards?: number;
+  // the kind of mover a run was shot with, on a Skill with moverChoices; sessions saved before 2026-12-25 have none
+  mover?: string;
   scoringMode?: 'String by string' | 'End of course';
   division?: string;
   powerFactor?: 'Major' | 'Minor';

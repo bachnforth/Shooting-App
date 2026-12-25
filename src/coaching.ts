@@ -1,6 +1,6 @@
 // Range-day coaching (user, 2026-11-30): at the end of a range plan, look at the results saved during it for trends and turn them
 // into feedback and dry-fire homework. Rule-based and offline, like the Skills coaching; findings are clues, not proof.
-import { isMeasured, sessionDistance, sessionMetric, withinPar } from './analytics';
+import { isMeasured, likeWithLike, sessionMetric, withinPar } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { coachesGrip, gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
 import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, noShootsOf, repIsClean, sessionZones, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
@@ -112,9 +112,11 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     const drill = drills.get(id);
     // a Skills drill logged as notes has no result to compare (Sight Tracking, 2026-12-12)
     if (!drill || isNoteDrill(id)) return;
-    // a drill shot at a distance you choose is compared distance by distance, like with like (user, 2026-12-06), and a standard with
-    // levels, each with its own par times, level by level (Norstar's tiers, Manzano's levels, Modern Samurai's belts)
-    const setupOf = (session: TrainingSession) => (drill.distanceChoices ? sessionDistance(session) : tierOf(session)?.label);
+    // a drill shot at a distance you choose is compared distance by distance, like with like (user, 2026-12-06), one shot with a kind of
+    // mover kind by kind, and a standard with levels, each with its own par times, level by level (Norstar's tiers, Manzano's levels, Modern
+    // Samurai's belts)
+    const like = likeWithLike(drill);
+    const setupOf = (session: TrainingSession) => (like ? like.of(session) : tierOf(session)?.label);
     [...new Set(own.filter((session) => session.drillId === id).map(setupOf))].forEach((setup) => {
       // a Skills session is compared by its share of A hits, so only one with tapped hits, or by its hit factor
       const same = (session: TrainingSession) => session.drillId === id && setupOf(session) === setup && isMeasured(session, drill);

@@ -2,10 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { GestureResponderEvent, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { formatShortDate, sessionDistance } from '../analytics';
+import { alikeRuns, formatShortDate } from '../analytics';
 import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
-import { idleRounds, isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
+import { isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
 import { countTapZones, scoredZones, Tap, targetZones, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
@@ -340,7 +340,6 @@ export function TargetPhotoField({ uri, onChange }: { uri?: string; onChange: (u
 // (src/data/hitGoals.ts): at 7 and 10 yards a ring that size placed round as many hits as it holds (consistency), at 15 and 25 every hit
 // an A; how many hits land outside it, never a pass or fail. What a trend usually means and what to try fold into the "View hit pattern
 // trends" tile, like the Scoring card's Misses and Penalties; its note names the directions (BOOK_NOTES.md section 3).
-const NOT_RECORDED = 'Not recorded';
 const percent = (count: number, total: number) => `${count} (${Math.round((100 * count) / total)}%)`;
 
 // one set of hits read from the aim point: the groups away from it, the goal ring and the hits outside it. No "On your aim point" row
@@ -390,9 +389,10 @@ const mostSeen = <Name extends string>(runs: Array<Array<{ name: Name; hits: num
   return [...tally.entries()].filter(([, count]) => count.runs > 1 || runs.length < 3).sort((a, b) => b[1].runs - a[1].runs || b[1].hits - a[1].hits)[0]?.[0];
 };
 
-export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
+// pick: the page's own drop-down for the sessions it shows (the kind of mover), under the title
+export function HitPatternTrend({ drill, sessions, pick }: { drill: Drill; sessions: TrainingSession[]; pick?: ReactNode }) {
   const [hand, setHand] = useState<ShootingHand>('Right');
-  const [pickedDistance, setPickedDistance] = useState<string>();
+  const [picked, setPicked] = useState<string>();
   const [pickedLevel, setPickedLevel] = useState<string>();
   const [rowWidth, setRowWidth] = useState(0);
   useEffect(() => { loadClassifierHhf().then((store) => { if (store.shootingHand) setHand(store.shootingHand); }); }, []);
@@ -402,24 +402,19 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   };
 
   const tapped = sessions.filter((session) => session.tapHits?.length).sort((a, b) => a.completedAt.localeCompare(b.completedAt));
-  const newest = tapped[tapped.length - 1];
-  if (!newest) return null;
-  // the distance each run was shot from, on drills shot at a distance you choose; the latest run's distance is shown first
-  const byDistance = Boolean(drill.distanceChoices);
-  const distanceOf = (session: TrainingSession) => sessionDistance(session) ?? NOT_RECORDED;
-  const order = (name: string) => { const index = drill.distanceChoices?.indexOf(name) ?? -1; return index < 0 ? 999 : index; };
-  const distances = byDistance ? [...new Set(tapped.map(distanceOf))].sort((a, b) => order(a) - order(b)) : [];
-  const distance = byDistance ? (pickedDistance && distances.includes(pickedDistance) ? pickedDistance : distanceOf(newest)) : undefined;
+  if (!tapped.length) return null;
+  // on drills shot at a distance you choose, one distance at a time, the latest run's first
+  const alike = alikeRuns(drill, tapped, picked);
   // the Confirmation Drill's levels the same way (user, 2026-12-23): a session is compared only with earlier ones at its own level; so too
   // Moving Targets' target orders
   const parts = skillSessionConfigs[drill.id];
   const levelOf = (session: TrainingSession) => session.reps?.[0]?.variant;
-  const levels = parts?.compareParts ? (parts.variants ?? parts.targetChoices ?? []).map((part) => part.name).filter((name) => tapped.some((session) => levelOf(session) === name)) : [];
-  const level = levels.length ? (pickedLevel && levels.includes(pickedLevel) ? pickedLevel : levelOf(newest)) : undefined;
-  const runs = tapped.filter((session) => (!distance || distanceOf(session) === distance) && (!level || levelOf(session) === level));
+  const levels = parts?.compareParts ? (parts.variants ?? parts.targetChoices ?? []).map((part) => part.name).filter((name) => alike.runs.some((session) => levelOf(session) === name)) : [];
+  const level = levels.length ? (pickedLevel && levels.includes(pickedLevel) ? pickedLevel : levelOf(alike.runs[alike.runs.length - 1]!)) : undefined;
+  const runs = alike.runs.filter((session) => !level || levelOf(session) === level);
   const latestRun = runs[runs.length - 1]!;
   const beforeRuns = runs.slice(-1 - RECENT_TAPPED, -1);
-  const goal = distance && distance !== NOT_RECORDED ? hitGoalFor(drill.id, distance) : undefined;
+  const goal = hitGoalFor(drill.id, alike.choice);
   const ringed = goal?.kind === 'group' ? goal : undefined;
   const latest = readHits(latestRun.tapHits!, goal);
   // The runs before it, each read on its own and then averaged, as Your progress's "Last 5 avg" column (user, 2026-12-11: "Yes", to
@@ -485,15 +480,12 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   const latestTrend = !latest.read.groups.length ? '–' : latest.away.length ? latest.directions.map((direction) => hitLabels[direction]).join('\n') : 'None';
   const beforeValues = (value: string) => (before.length ? [value] : []);
   // rounds on a no-shoot count among the hits and get a row of their own when there are any, as strays do; the picture leaves them out, as
-  // they are not on the target. So do the misses at a mover nothing started (Moving Targets): they were never fired
+  // they are not on the target
   const noShoots = [latestRun, ...beforeRuns].map((session) => (parts ? noShootsOf(parts, session) : 0));
-  const idle = [latestRun, ...beforeRuns].map((session) => (parts ? idleRounds(parts, session.reps) : 0));
-  const undrawn = noShoots.map((count, index) => count + idle[index]!);
   const rows: { label: string; values: string[] }[] = [
     { label: 'Dates', values: columns.map((column) => dates(column.runs)) },
-    { label: 'Hits', values: [String(latest.taps.length + undrawn[0]!), ...beforeValues(String(Math.round(average(before.map((set, index) => set.taps.length + undrawn[index + 1]!)))))] },
+    { label: 'Hits', values: [String(latest.taps.length + noShoots[0]!), ...beforeValues(String(Math.round(average(before.map((set, index) => set.taps.length + noShoots[index + 1]!)))))] },
     ...(noShoots.some(Boolean) ? [{ label: 'No-shoots', values: [String(noShoots[0]), ...beforeValues(String(Math.round(average(noShoots.slice(1)))))] }] : []),
-    ...(idle.some(Boolean) ? [{ label: 'Not activated', values: [String(idle[0]), ...beforeValues(String(Math.round(average(idle.slice(1)))))] }] : []),
     ...(ringed ? [{ label: 'Group span', values: [latest.span ? `${inches(latest.span)} in` : '–', ...beforeValues(spans.length ? `${inches(average(spans))} in` : '–')] }] : []),
     ...(goal ? [{ label: 'Outside the goal', values: [
       latest.check ? percent(latest.check.outside.length, latest.taps.length) : '–',
@@ -506,7 +498,8 @@ export function HitPatternTrend({ drill, sessions }: { drill: Drill; sessions: T
   return (
     <Card style={styles.card}>
       <Text style={styles.title}>Hit patterns</Text>
-      {distances.length > 1 ? <Dropdown compact label="Distance" value={distance!} options={distances} onChange={setPickedDistance} /> : null}
+      {pick}
+      {alike.choices.length > 1 ? <Dropdown compact label={alike.label} value={alike.choice} options={alike.choices} onChange={setPicked} /> : null}
       {levels.length > 1 ? <Dropdown compact label={parts!.compareParts!} value={level!} options={levels} onChange={setPickedLevel} /> : null}
       {/* both sets: the card's full width, so overlapping rings stay apart; one run: the whole target at 230 px */}
       <View onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}>

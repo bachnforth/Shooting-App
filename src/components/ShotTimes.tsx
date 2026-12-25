@@ -1,8 +1,9 @@
 // First shot and splits from the timer (user, 2026-12-16: "Start with 1", proposal 1 of PROFICIENCY_REVIEW.md; two boxes in a drop-down
 // under every total time, user, 2026-12-23): the drop-down, and the Your progress card (its look copied from SkillFaultTrend's "Your hits" card).
-import { Fragment } from 'react';
+import { Fragment, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { skillSessionConfigs } from '../data/skillSessions';
 import { averageOf, readShotTimes, ShotKind, shotLines, shotTimesTotal, startTimes, summarizeShots, timeText } from '../data/shotTimes';
 import { colors } from '../theme';
 import { Drill, TrainingSession } from '../types';
@@ -73,17 +74,22 @@ export function YourTimes({ drillId, runs, reps }: { drillId: string; runs: numb
 const runsOf = (session: TrainingSession) => [session.shotTimes, ...(session.reps ?? []).map((rep) => rep.shotTimes), ...(session.stageResults ?? []).map((row) => row.shotTimes)]
   .filter((times): times is number[] => Boolean(times?.length));
 
-// Your progress: each kind of time by session (the last five sessions with shot times), then what the latest session's times say
+// Your progress: each kind of time by session (the last five sessions with shot times), then what the latest session's times say. Where the
+// target orders are compared (Moving Targets), only sessions in the latest one's order. pick: as on the Hit patterns card
 const trendNames: Array<[ShotKind, string]> = [['first', 'First shot'], ['split', 'Average split'], ['transition', 'Average transition'], ['reload', 'Reload'], ['shot', 'Average time between shots']];
-export function ShotTimesTrend({ drill, sessions }: { drill: Drill; sessions: TrainingSession[] }) {
-  const recent = sessions.filter((session) => runsOf(session).length).sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-5);
-  if (!recent.length) return null;
+export function ShotTimesTrend({ drill, sessions, pick }: { drill: Drill; sessions: TrainingSession[]; pick?: ReactNode }) {
+  const timed = sessions.filter((session) => runsOf(session).length).sort((a, b) => a.completedAt.localeCompare(b.completedAt));
+  if (!timed.length) return null;
+  const orderOf = (session: TrainingSession) => (skillSessionConfigs[drill.id]?.compareParts === 'Order' ? session.reps?.[0]?.variant : undefined);
+  const order = orderOf(timed[timed.length - 1]!);
+  const recent = timed.filter((session) => orderOf(session) === order).slice(-5);
   const summaries = recent.map((session) => summarizeShots(drill.id, runsOf(session)));
   const latest = readShotTimes(drill.id, runsOf(recent[recent.length - 1]!));
   return (
     <Card style={styles.card}>
       <Text style={styles.title}>Your times</Text>
-      <Text style={styles.muted}>From the shot times of your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}.</Text>
+      {pick}
+      <Text style={styles.muted}>From the shot times of your last {recent.length === 1 ? 'session' : `${recent.length} sessions`}{order ? ` in the order ${order}` : ''}.</Text>
       {trendNames.map(([kind, name]) => {
         const values = summaries.map((summary) => averageOf(summary[kind])).filter((value): value is number => value !== undefined);
         return values.length ? <Text key={kind} style={styles.line}>{name}, by session: {values.map(timeText).join(' → ')} s</Text> : null;

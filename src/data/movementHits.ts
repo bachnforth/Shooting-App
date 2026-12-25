@@ -166,18 +166,15 @@ function spotsNamed(spots: Spot[]) {
 // words on poor hits are about its hard position, or about moving, so there it is the reading of the transition Skills, "widely scattered on
 // a target with no real pattern" (p. 163), in the general line.
 export function readMovementHits(sessions: TargetHits[][], way: Way | undefined, own: OwnLines = {}): HitsRead {
-  const moves = sessions.map((targets) => targets.filter((target) => target.mover !== 'idle')); // a mover nothing started shows nothing
-  const reads = moves.map((targets) => readTravel(targets, way));
+  const reads = sessions.map((targets) => readTravel(targets, way));
   const shown = reads.filter((read) => read.hits.length);
   const moved = new Set(shown.length < 2 && sessions.length > 2 ? [] : shown.flatMap((read) => read.hits));
   const alike = !way && !sessions.flat().some((target) => target.conventional); // every position is shot the same way (Go / Stop)
   const beside = sessions.flat().some((target) => target.mover); // a mover and a target standing still (Moving Targets)
-  const explained = new Set([...moved, ...moves.flatMap(alike ? readPush : beside ? readHabit : readOwnTrend)]);
+  const explained = new Set([...moved, ...sessions.flatMap(alike ? readPush : beside ? readHabit : readOwnTrend)]);
   const taps = sessions.flat().flatMap((target) => target.taps.map((tap) => zoneOnTarget(tap, target)));
-  const unfired = sessions.flat().reduce((sum, target) => sum + (target.unfired ?? 0), 0);
-  const total = taps.length + unfired;
   const spots = new Map<string, Spot>();
-  moves.flat().forEach((target) => {
+  sessions.flat().forEach((target) => {
     const name = target.name ?? '';
     const key = target.mover === 'out' ? `${name}, mover out` : name;
     const spot = spots.get(key) ?? { name, hits: 0, poor: 0, noA: 0, low: 0, kind: target.steel ? 'steel' : target.noShoot ? 'covered' : 'open', conventional: target.conventional, mover: target.mover };
@@ -215,25 +212,24 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   const where = named.length && !everyFree ? ` on ${spotsNamed(named)}` : all.some((spot) => spot.conventional) && hard ? ` on ${hard}` : '';
   const row = (id: string, title: string, some: Spot[], lines: string[], unit = 'hits', bad: 'noA' | 'low' = 'noA'): TransitionReading[] =>
     some.length ? [{ id, title, count: added(some, bad === 'low' ? 'low' : 'poor'), unit: 'hits', lines, note: `${added(some, bad)} of ${added(some, 'hits')} ${unit}` }] : [];
-  // a mover hit low has words of its own ("The low part of the swinger will attract your vision", p. 184)
-  const low = counted.length > 0 && counted.every((spot) => spot.mover === 'self') && added(counted, 'low') >= Math.max(POOR_MIN, LOW_SHARE * added(counted, 'poor'));
-  const poppers = all.filter((spot) => spot.conventional && spot.kind === 'steel' && share(spot, POOR_SHARE));
+  // a swinger hit low has words of its own ("The low part of the swinger will attract your vision", p. 184); on another kind of mover they do
+  // not fit (own.low is null), and its low hits are poor ones
+  const low = own.low !== null && counted.length > 0 && counted.every((spot) => spot.mover === 'self') && added(counted, 'low') >= Math.max(POOR_MIN, LOW_SHARE * added(counted, 'poor'));
   const readings: TransitionReading[] = [
     ...(moved.size ? [{ id: 'travel', title: `Hits trending ${way}, the way you moved`, count: moved.size, unit: 'hits' as const, lines: own.travel ?? [] }] : []),
     ...(steelOnly ? row('poor', `Missed ${listed(named.map(spotName))}`, named, own.poor ?? [], 'reps')
       : low ? row('low', `Low hits${where}`, counted, own.low ?? [], 'hits', 'low') : row('poor', `Poor hits${where}`, counted, own.poor ?? [])),
     // the mover's hits as poor as the ones beside it: too little sight picture on both is as likely
     ...(pulled ? row('distracted', `Poor hits on ${spotName(pulled)}${before ? ' after the popper fell' : ''}`, [pulled], [...(own.distracted ?? []), ...(counted.length ? [underConfirmed] : [])]) : []),
-    ...row('popper', `Missed ${listed(poppers.map(spotName))}`, poppers, [underConfirmed], 'reps'),
     ...row('under-confirmed', `Poor hits on ${spotsNamed(conventional)}`, conventional, own['under-confirmed'] ?? [conventional.length > 1 ? underConfirmed.replace('that target', 'those targets') : underConfirmed]),
   ];
   const trends = new Map<string, number>();
   reads.forEach((read) => read.groups.forEach((group) => { const name = hitLabels[group.direction]; trends.set(name, (trends.get(name) ?? 0) + group.hits.length); }));
   const aHits = taps.filter((zone) => zone === 'a').length;
   return {
-    readings: readings.sort((a, b) => b.count - a.count), total, unfired, aHits,
+    readings: readings.sort((a, b) => b.count - a.count), total: taps.length, aHits,
     // every round a good one: a popper left standing is no reason to be told to shoot sooner
-    allA: total > 0 && aHits === total && all.every((spot) => spot.kind !== 'steel' || !spot.poor),
+    allA: taps.length > 0 && aHits === taps.length && all.every((spot) => spot.kind !== 'steel' || !spot.poor),
     trends: [...trends].map(([name, hits]) => ({ name, hits })), ovals: reads.flatMap((read) => read.groups),
   };
 }

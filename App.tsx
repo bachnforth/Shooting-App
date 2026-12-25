@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 
 import { DocumentViewerHost, showDocument } from './src/components/DocumentViewer';
-import { bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionDistance, sessionMetric, skillReading } from './src/analytics';
+import { alikeRuns, bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionDistance, sessionMetric, skillReading } from './src/analytics';
 import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
@@ -923,12 +923,11 @@ function History({
               const drill = drills.get(session.drillId);
               if (!drill) return null;
               const arrow = trend(session, drill);
-              const distance = sessionDistance(session);
               const isOpen = open === session.id;
               return (
                 <View key={session.id} style={index ? styles.historyRowDivider : undefined}>
                   <ResultLine drill={drill} session={session} arrow={arrow} label={`${drill.name} details`} onPress={() => setOpen(isOpen ? undefined : session.id)}
-                    detail={`${new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(session.completedAt))}${distance ? ` · ${distance}` : ''}`} />
+                    detail={[new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(session.completedAt)), sessionDistance(session), session.mover].filter(Boolean).join(' · ')} />
                   {isOpen ? (
                     <View style={styles.historyDetails}>
                       <View style={styles.resultDetails}>
@@ -1022,11 +1021,12 @@ function DrillDetail({
   // a score page opened on a run that is not saved yet says so, with Discard (user, 2026-12-14); discards remounts the scorecard blank
   const [openedUnsaved, setOpenedUnsaved] = useState(false);
   const [discards, setDiscards] = useState(0);
+  const [mover, setMover] = useState<string>(); // the kind of mover picked on one of Your progress's cards (Moving Targets)
   const sheetOpen = scoreView !== undefined;
   useEffect(() => { setOpenedUnsaved(Boolean(sheetOpen && drill && !(editSession?.drillId === drill.id) && hasUnsavedRun(drill.id))); }, [sheetOpen, drill?.id]);
   useEffect(() => { if (!runSaved) return undefined; const timer = setTimeout(() => setRunSaved(false), 6000); return () => clearTimeout(timer); }, [runSaved]);
   useEffect(() => { if (skillSaved === undefined) return undefined; const timer = setTimeout(() => setSkillSaved(undefined), 6000); return () => clearTimeout(timer); }, [skillSaved]);
-  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); }, [drill?.id]);
+  useEffect(() => { setTraining(undefined); setScoreView(undefined); setSkillSaved(undefined); setRunSaved(false); setMover(undefined); }, [drill?.id]);
   // app review I5: an edited result opens on its own score screen, filled in: a Skills session on its Results page, a scorecard on its
   // Results and save page (or Score a run for one string), any other entry on the Score a run form
   useEffect(() => {
@@ -1039,6 +1039,11 @@ function DrillDetail({
   }, [drill?.id, editSession?.id]);
   if (!drill) return null;
   const history = sessions.filter((session) => session.drillId === drill.id).slice().reverse();
+  // Moving Targets: every card of Your progress shows one kind of mover, the latest session's until another is picked on one of them (the
+  // drop-down copied from the Hit patterns card's Distance)
+  const movers = drill.moverChoices ? alikeRuns(drill, history, mover) : undefined;
+  const progress = movers?.runs ?? history;
+  const moverPick = movers && movers.choices.length > 1 ? <Dropdown compact label={movers.label} value={movers.choice} options={movers.choices} onChange={setMover} /> : null;
   // an entry that saves nothing has no session to start and no Your progress: its page says what to watch for instead
   const unlogged = isUnlogged(drill.id);
   const sessionConfig = unlogged ? undefined : skillSessionConfigs[drill.id];
@@ -1331,10 +1336,10 @@ function DrillDetail({
               {/* Skills sessions: no progress chart (user, 2026-12-05: "remove the progress tracker from the skills category"); their
                   Hit patterns and Common mistakes stay */}
               {sessionConfig ? null : <ProgressTrend drill={drill} sessions={history} />}
-              {readsOwnHits(drill.id) ? null : <HitPatternTrend drill={drill} sessions={history} />}
-              <SkillFaultTrend drill={drill} sessions={history} allSessions={sessions} />
+              {readsOwnHits(drill.id) ? null : <HitPatternTrend drill={drill} sessions={progress} pick={moverPick} />}
+              <SkillFaultTrend drill={drill} sessions={progress} allSessions={sessions} pick={moverPick} />
               {/* the timer's shot times, by session (user, 2026-12-16; src/components/ShotTimes.tsx) */}
-              <ShotTimesTrend drill={drill} sessions={history} />
+              <ShotTimesTrend drill={drill} sessions={progress} pick={moverPick} />
             </>
           ) : (
             <Card><Text style={styles.emptyInline}>{isClassifier ? 'Save 2 results to see a trend.' : sessionConfig ? (sessionConfig.hitsOnly || sessionConfig.targets || sessionConfig.targetChoices || sessionConfig.variants?.some((part) => part.targets) ? 'Save a session to see your hits.' : sessionConfig.note ? 'Save a session to see your notes.' : 'Save a session to see your results.') : 'Save 2 results to see a trend.'}</Text></Card>

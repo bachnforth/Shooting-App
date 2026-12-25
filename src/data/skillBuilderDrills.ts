@@ -51,6 +51,9 @@ String 2 - Entry:
 Scoring: FORMAT
 • Hit factor: total points divided by raw time`,
     distanceYards: 10, rounds: 5, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    // the pages' own list (pp. 115, 183 and 277): "Utilize swingers, drop turners, max traps, windmills, or any other activated target type
+    // you want to use."
+    moverChoices: ['Swinger', 'Drop turner', 'Max trap', 'Windmill', 'Other mover'],
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {

@@ -22,6 +22,25 @@ export function sessionDistance(session: TrainingSession) {
   return session.distance ?? (session.distanceYards ? `${session.distanceYards} yd` : undefined);
 }
 
+// what an entry's runs are compared within, like with like: the distance they were shot from, or the kind of mover (Moving Targets). The
+// drop-down's name, its choices in order, and a run's own
+export function likeWithLike(drill: Drill) {
+  if (drill.distanceChoices) return { label: 'Distance', choices: drill.distanceChoices, of: sessionDistance };
+  if (drill.moverChoices) return { label: 'Mover', choices: drill.moverChoices, of: (session: TrainingSession) => session.mover };
+  return undefined;
+}
+// and the runs shown together out of some: the latest run's distance or mover until another is picked in the drop-down; a run saved without
+// one is "Not recorded"
+export function alikeRuns(drill: Drill, runs: TrainingSession[], picked?: string) {
+  const like = likeWithLike(drill);
+  const choiceOf = (run: TrainingSession) => like?.of(run) ?? 'Not recorded';
+  const order = (name: string) => { const index = like?.choices.indexOf(name) ?? -1; return index < 0 ? 999 : index; };
+  const choices = like ? [...new Set(runs.map(choiceOf))].sort((a, b) => order(a) - order(b)) : [];
+  if (!like || !choices.length) return { label: '', choices, choice: '', runs };
+  const choice = picked && choices.includes(picked) ? picked : choiceOf(runs.reduce((last, run) => (run.completedAt >= last.completedAt ? run : last)));
+  return { label: like.label, choices, choice, runs: runs.filter((run) => choiceOf(run) === choice) };
+}
+
 export function hitFactor(session: TrainingSession) {
   if (!session.timeSeconds) return 0;
   return netPoints(session) / session.timeSeconds;

@@ -153,12 +153,18 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   for the best hits (`comstockTapLine`): one picture holds every target's hits, so it cannot tell which target an extra one was on.
   Virginia Count, and sources that print it, take no make-up shots and their Scoring card says so ("No make-up shots"); where a source
   says nothing, say nothing.
-- A steel target that starts a mover comes first on the rep page (user, 2026-12-25, on Moving Targets, whose page asked for the mover's hits
-  before the popper and scored them with the popper missed: "The scoring seems weird. The mover is activated by the popper right?"): `mover:
-  'self'` on a tap target. Missed takes the mover off the page and its rounds are misses (rule 9.9.3; `isIdle`), added wherever hits are
-  counted (`idleRounds`), as rounds on a no-shoot are; a hit on the mover marks the popper Down. Steel that starts nothing stays after the
-  hits. Before sending a scored entry for approval, play the reps where something goes wrong (a popper left standing, a target never shot)
-  and read every page as a shooter: the score must make sense for what happened on the range, not only add up.
+- Steel that starts a mover is never asked (user, 2026-12-25, on Moving Targets: "I don't understand why I need to mark the steel as down or
+  missed when the only way to activate mover is to drop the popper"; before it the page asked the popper after the hits, "The scoring seems
+  weird", and then before them): `mover: 'self'` on a tap target (`startsMover`). It is down on every rep: its points, its round and its
+  split count, New session's points line says so ("Popper 5 (counted on every rep)"), and no rep's line repeats it. Steel that starts
+  nothing is marked Down or Missed, after the hits. Never ask what a rep on the range already settles. Before sending a scored entry for
+  approval, play its reps as a shooter, the ones where something goes wrong too, and ask of every step why the shooter would need to enter
+  it: the score must make sense for what happened on the range, not only add up.
+- The kind of mover is chosen on New session (user, 2026-12-25: "it would be useful to be able to select which type of mover the shooter is
+  training with"): `moverChoices`, a "Mover" drop-down copied from Distance ("Choose" until picked, then kept, as Target order beside it).
+  Like with like everywhere, one kind at a time (`likeWithLike` and `alikeRuns` in `src/analytics.ts`, which Hit patterns' Distance uses
+  too): By order on Results, every card of Your progress (its Mover drop-down on each card, picked on one and all of them follow), the range
+  day's review. A mistake the pages name for one kind only is said for that kind only (`movers` on a fault: swingers hit low).
 - Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot, Shooting on the Move and Go / Stop approved 2026-12-24,
   Moving Targets in review):
   `readMovementHits` in `src/data/movementHits.ts` is the one reading, turned on by `hitReadings: { poor }` in the session config. It names
@@ -169,9 +175,9 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   Stop) from a push that shows at the first position and at the others. The number on a "Poor hits" row is every hit that was no A, so it
   adds up with the A hits above it; where no position is singled out (Go / Stop) that number also decides whether the row shows (user,
   2026-12-24: 5 of 14 hits outside the A zone, one a C on the covered target's head, went unmentioned). A target that moves is marked `mover: 'self'` and one
-  standing still that is shot while it is out `mover: 'out'` (Moving Targets): low hits on the mover, its other poor hits and poor hits on
-  the target beside it each answer in their own words, and a mover whose popper was left standing blames nothing. Before changing the
-  reading, simulate shooters with and without the fault, and compare every other Skill's reading old against new.
+  standing still that is shot while it is out `mover: 'out'` (Moving Targets): low hits on a swinger, other poor hits on the mover and poor
+  hits on the target beside it each answer in their own words. Before changing the reading, simulate shooters with and without the fault,
+  and compare every other Skill's reading old against new.
 - An order the shooter chooses is asked once per session and compared like levels (`compareParts` with `targetChoices`; Moving Targets, in
   review, after the Confirmation Drill): "By order" on Results, "Latest session in each order" and Hit patterns' Order drop-down under Your
   progress; sessions in different orders are never put in one line of hit factors.

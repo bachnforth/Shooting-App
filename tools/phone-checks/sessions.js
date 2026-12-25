@@ -15,6 +15,7 @@ const choices = (config) => [
   // Moving Targets asks its own target orders under the same name
   ...(config.targetChoiceLabel === 'Target order' ? [] : [['Target order', 'Left to right']]),
   ...(config.targetChoices ? [[config.targetChoiceLabel ?? 'Targets', config.targetChoices[0].name]] : []),
+  ['Mover', 'Swinger'],
   ['Times', 'On'],
   ['Tap hits', "Don't tap"], // so Next rep opens without tapping; Results and the tapped hits are compare.js's part
 ];

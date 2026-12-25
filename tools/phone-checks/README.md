@@ -14,7 +14,8 @@ It opens every entry's page in both builds with the same made-up runs (and each 
 every row of What to work on and What to watch for opened; a Skill with parts: its first part's) and prints each line of text found in
 only one of them. All 141 entries take about a minute. A third argument limits it to names that
 match: `compare.js old new "J3|El Presidente"`. It reads text only: look at pictures and charts yourself. Pass/fail standards get
-saved strings, Skills get reps with tapped hits; a new kind of saved field has to be added to `runsOf` or `session`.
+saved strings, Skills get reps with tapped hits, from two distances or on two kinds of mover in turn; a new kind of saved field has to be
+added to `runsOf` or `session`. A new drop-down on the New session page goes into `choices` in `sessions.js` and `rep-pages.js`.
 
 ## Did a change to the shared session touch only the Skills it should? (`sessions.js`)
 
@@ -54,8 +55,8 @@ box goes into `PAGES`. The real keyboard only shows on an iPhone: ask the user t
 
     node tools/phone-checks/edits.js <scratchpad>/new
 
-It opens 28 kinds of saved Skills session with Edit and saves each twice: as it is, and after opening rep 1 and tapping Save rep. What
-is saved must be what was there. Under a minute. A new saved field, or a new choice on the New session page, goes into `KINDS`.
+It opens 30 kinds of saved Skills session with Edit and saves each twice: as it is, and after opening rep 1 and tapping Save rep. What
+is saved must be what was there (or what the kind's fourth item says). About a minute. A new saved field, or a new choice on the New session page, goes into `KINDS`.
 
 ## Checking one page by taps (`kit.js`)
 

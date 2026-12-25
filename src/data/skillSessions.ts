@@ -18,6 +18,8 @@ export type SkillFault = {
   group?: string;
   // only offered for these variants (e.g. Exit or Entry); every variant when left out
   variants?: string[];
+  // only about these kinds of mover (Drill.moverChoices); every kind when left out
+  movers?: string[];
   // what the book says to do about it
   tryThis: string[];
 };
@@ -27,8 +29,7 @@ export type SkillFault = {
 // beside: the sides of it another target stands on, shot in the same position, where the setup is fixed (a shot can be dragged that way)
 // conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot), or standing still beside the ones shot on
 // the move (Shooting on the Move), so its poor hits are read on their own
-// mover: a target that moves ('self'), or one that stands still and is shot after the popper that starts the mover ('out') (Moving Targets);
-// where there is one the rep page asks the popper first, and one left standing takes the mover's hits off the page (isIdle)
+// mover: a target that moves ('self'), or one that stands still and is shot after the popper that starts the mover ('out') (Moving Targets)
 export type SkillTapTarget = Covers & { name?: string; rounds: number; beside?: Beside; conventional?: boolean; mover?: 'self' | 'out' };
 
 export type SkillSessionConfig = {
@@ -88,7 +89,7 @@ export type SkillSessionConfig = {
   // scored by hit factor on a fixed setup (user, 2026-12-16: "we need to provide a specific setup for the user"; Unmounted Movement's
   // Drill Progress Tracker, p. 191, records Drill Time and Hit Factor), Comstock: any number of shots, each target's best hits count, so
   // make-up shots are tapped too (user, 2026-12-24): every rep's hits are tapped target by target, each steel target
-  // in `steel` is marked Down or Missed, and the time is asked every rep with no Times choice; the New session page asks the power
+  // in `steel` is marked Down or Missed (not a popper that starts a mover, startsMover), and the time is asked every rep with no Times choice; the New session page asks the power
   // factor (Minor / Major, remembered with the hit-factor drills'), and the Results page, History and Your progress show the hit factor
   hitFactor?: boolean;
   // the steel targets of a hit-factor entry, by name, in the order they are shot
@@ -135,31 +136,15 @@ const readsMovement = (config: SkillSessionConfig) => Boolean(config.hitReadings
 function targetHitsOf(config: SkillSessionConfig, session: Shot): TargetHits[] {
   const reps = session.reps ?? [];
   const places = tapTargetsFor(config, reps[0]?.variant);
-  const byTarget = new Map<string, { name: string; taps: Tap[]; mover: TargetHits['mover']; unfired: number }>();
-  const add = (name: string, mover: TargetHits['mover'], taps: Tap[], unfired = 0) => {
-    const key = `${name}|${mover ?? ''}`;
-    const had = byTarget.get(key);
-    byTarget.set(key, { name, mover, taps: [...(had?.taps ?? []), ...taps], unfired: (had?.unfired ?? 0) + unfired });
-  };
-  reps.forEach((rep) => {
-    (rep.hits ?? []).forEach((hit) => {
-      const name = hit.target ?? '';
-      // the popper starts the mover (Moving Targets): in a rep that left it standing nothing moved, so hits tapped on it (before 2026-12-25)
-      // are kept apart
-      const place = places.find((target) => target.name === name)?.mover;
-      add(name, place && rep.steel?.includes('Missed') ? (place === 'self' ? 'idle' : undefined) : place, hit.taps);
-    });
-    idleIn(config, rep).forEach((target) => add(target.name ?? '', 'idle', [], target.rounds));
-  });
-  const paper = [...byTarget.values()].map(({ name, taps, mover, unfired }): TargetHits => {
+  const byTarget = new Map<string, Tap[]>();
+  reps.forEach((rep) => (rep.hits ?? []).forEach((hit) => byTarget.set(hit.target ?? '', [...(byTarget.get(hit.target ?? '') ?? []), ...hit.taps])));
+  const paper = [...byTarget].map(([name, taps]): TargetHits => {
     if (config.hitsOnly) return { name, taps, beside: 'both' };
     const place = places.find((target) => target.name === name);
-    return readsMovement(config) ? { name, taps, noShoot: place?.noShoot, conventional: place?.conventional, mover, unfired } : { name, taps, beside: place?.beside, order: session.targetOrder, once: reps.length };
+    return readsMovement(config) ? { name, taps, noShoot: place?.noShoot, conventional: place?.conventional, mover: place?.mover } : { name, taps, beside: place?.beside, order: session.targetOrder, once: reps.length };
   });
-  if (!readsMovement(config) || !paper.length) return paper;
-  // beside a mover the popper is no target of the drill's hard part either
-  const conventional = places.some((place) => place.mover) || undefined;
-  return [...paper, ...steelFor(config, reps[0]?.variant).map((name, index) => ({ name, taps: [], steel: reps.flatMap((rep) => rep.steel?.[index] ?? []), conventional }))];
+  if (!readsMovement(config) || !paper.length || startsMover(config, reps[0]?.variant)) return paper;
+  return [...paper, ...steelFor(config, reps[0]?.variant).map((name, index) => ({ name, taps: [], steel: reps.flatMap((rep) => rep.steel?.[index] ?? []) }))];
 }
 // what one session's hits show, or several sessions' added up: poor hits and the way you moved on a movement Skill, the transitions between
 // targets on the rest; own: the drill's own lines
@@ -173,11 +158,11 @@ export const isHitFactorSkill = (drillId: string) => Boolean(skillSessionConfigs
 export const isUnscored = (session: Pick<TrainingSession, 'drillId' | 'reps' | 'points'>) => isHitFactorSkill(session.drillId) && Boolean(session.reps?.length) && session.points === undefined;
 
 // a rep's hits by zone, added up over its targets: on a Skill scored by hit factor what each target scores (scoredZones: a round on the
-// no-shoot or off the target is an M until a make-up shot replaces it, and so is every round of a mover nothing started, so A, C, D and M add
-// up to the rounds asked for), elsewhere every hit as it was tapped; so too a hit of an older session on a target the drill no longer has
-export function repZones(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'steel' | 'variant'>) {
+// no-shoot or off the target is an M until a make-up shot replaces it, so A, C, D and M add up to the rounds asked for), elsewhere every hit
+// as it was tapped; so too a hit of an older session on a target the drill no longer has
+export function repZones(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'variant'>) {
   const targets = tapTargetsFor(config, rep.variant);
-  const total = { a: 0, c: 0, d: 0, m: idleRounds(config, [rep]), ns: 0 };
+  const total = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
   (rep.hits ?? []).forEach((hit) => {
     const target = targets.find((item) => item.name === hit.target);
     const counts = config.hitFactor ? scoredZones(hit.taps, target?.rounds ?? hit.taps.length, target) : countTapZones(hit.taps, target);
@@ -237,21 +222,10 @@ export const tapTargetsFor = (config: SkillSessionConfig, variant?: string): Ski
 // the steel targets of a hit-factor rep of this type, by name
 export const steelFor = (config: SkillSessionConfig, variant?: string): string[] =>
   config.targetChoices?.find((item) => item.name === variant)?.steel ?? (config.targetChoices?.some((item) => item.name === variant) ? [] : config.steel ?? []);
-
-// A mover nothing started: the popper that starts it was left standing (Moving Targets, whose one steel target it is; user, 2026-12-25: "The
-// scoring seems weird. The mover is activated by the popper right?", on a rep page that asked the mover's hits first and scored them with the
-// popper missed). There is nothing to tap on it, and its rounds are misses: rule 9.9.3, "Activated appearing scoring targets will always incur
-// failure to shoot at and miss penalties if a competitor does not activate the target movement". With the popper's own miss the rep comes to
-// 0 at best, so 10.2.7's penalty for a target not shot at would change nothing.
-export const isIdle = (target: SkillTapTarget, rep: { steel?: Array<'Down' | 'Missed' | undefined> }) => target.mover === 'self' && Boolean(rep.steel?.includes('Missed'));
-// a saved rep's (one saved before 2026-12-25 can hold hits tapped on such a mover: it keeps them, and its score)
-type ScoredRep = Pick<SkillRep, 'hits' | 'steel' | 'variant'>;
-const idleIn = (config: SkillSessionConfig, rep: ScoredRep) =>
-  tapTargetsFor(config, rep.variant).filter((target) => isIdle(target, rep) && !rep.hits?.some((hit) => hit.target === target.name));
-// and the rounds they ask for, over some reps: misses that were never fired. No hit shows them, so they are added wherever hits are counted, as
-// the rounds on a no-shoot are (noShootsOf)
-export const idleRounds = (config: SkillSessionConfig, reps: ScoredRep[] = []) =>
-  reps.reduce((sum, rep) => idleIn(config, rep).reduce((total, target) => total + target.rounds, sum), 0);
+// whether its steel target is the popper that starts a mover (Moving Targets): the mover only runs once it has fallen, so it is down on every
+// rep and never asked, its 5 points and its round counted (user, 2026-12-25: "I don't understand why I need to mark the steel as down or missed
+// when the only way to activate mover is to drop the popper")
+export const startsMover = (config: SkillSessionConfig, variant?: string) => tapTargetsFor(config, variant).some((target) => target.mover === 'self');
 
 // the rounds fired at a target in one rep: the ones it asks for, or more where make-up shots were tapped too
 export const shotsAt = (target: SkillTapTarget, taps: Tap[] = []) => Math.max(target.rounds, taps.length);
@@ -260,8 +234,7 @@ export const shotsAt = (target: SkillTapTarget, taps: Tap[] = []) => Math.max(ta
 export const skillSessionRounds = (config: SkillSessionConfig, reps: SkillRep[], roundsPerRep: number) =>
   reps.reduce((sum, rep) => {
     const targets = tapTargetsFor(config, rep.variant);
-    const idle = idleIn(config, rep); // no round was fired at a mover nothing started
-    return sum + (targets.length ? targets.reduce((total, target) => total + (idle.includes(target) ? 0 : shotsAt(target, rep.hits?.find((hit) => hit.target === target.name)?.taps)), 0) + steelFor(config, rep.variant).length : roundsPerRep);
+    return sum + (targets.length ? targets.reduce((total, target) => total + shotsAt(target, rep.hits?.find((hit) => hit.target === target.name)?.taps), 0) + steelFor(config, rep.variant).length : roundsPerRep);
   }, 0);
 
 // a rep's hits on the target, no-shoot hits left out (they are not hits on the target), how many those were, and the rounds the rep
@@ -808,8 +781,9 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       // p. 115, the cue
       { id: 'spot', label: 'Did not track the spot', tryThis: [TRACK] },
       {
-        // p. 115, the correction (the page prints "for the target be hit low")
-        id: 'swinger-low', label: 'Eyes drifted low',
+        // p. 115, the correction (the page prints "for the target be hit low"): about swinging targets, so other movers' low hits are poor
+        // ones, with the cue's words
+        id: 'swinger-low', label: 'Eyes drifted low', movers: ['Swinger'],
         tryThis: ['It is extremely common on swinging targets for the target to be hit low. The low part of the swinger will attract your vision because it moves slower. Remember, you hit where you look. Make sure you lock your vision on the part of the target you want to hit.'],
       },
       {

@@ -23,7 +23,9 @@ function runsOf(entry, place) {
   const config = skillSessionConfigs[entry.id];
   return [[12, 0], [12, 9], [12, 19], [16, 0], [16, 8]].map(([day, minute], index) => {
     const base = { id: `${entry.id}-${index}`, drillId: entry.id, completedAt: new Date(Date.UTC(2026, 11, day, 17, minute, place % 50)).toISOString(), penalties: 0, firearm: '', notes: '' };
-    if (config) return { ...base, ...session(entry, config, 100 * place + index + 1, index > 2) };
+    // shot from two distances, or with two kinds of mover, in turn
+    const setup = { ...(entry.distanceChoices ? { distance: entry.distanceChoices[index % 2] } : {}), ...(entry.moverChoices ? { mover: entry.moverChoices[index % 2] } : {}) };
+    if (config) return { ...base, ...setup, ...session(entry, config, 100 * place + index + 1, index > 2) };
     const count = strings[entry.id];
     if (count) {
       const passed = Array.from({ length: count }, (_, at) => (at + index) % 4 !== 0);
@@ -31,7 +33,7 @@ function runsOf(entry, place) {
       return { ...base, hits, shots: count, points: hits, timeSeconds: 2 * count, stageResults: passed.map((pass, at) => ({ stage: at + 1, timeSeconds: 2, a: 0, c: 0, d: 0, m: pass ? 0 : 1, points: pass ? 1 : 0, hitFactor: 0 })) };
     }
     return { ...base, hits: index % 2 ? 10 : 9, shots: 10, powerFactor: 'Minor', timeSeconds: +(8 - index * 0.4).toFixed(2), points: 40 + index * 3 + (place % 5),
-      ...(entry.collection === 'Classifier' ? { division: 'Carry Optics' } : {}), ...(entry.distanceChoices ? { distance: entry.distanceChoices[index % 2] } : {}) };
+      ...(entry.collection === 'Classifier' ? { division: 'Carry Optics' } : {}), ...setup };
   });
 }
 
@@ -58,8 +60,8 @@ function session(entry, config, seed, pushed) {
 const runs = list.flatMap((entry) => runsOf(entry, entries.indexOf(entry))).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
 // each Skill's newest session is also kept as one in progress, so "Continue session" opens its Results page (a Skill with parts: its first part's)
 const drafts = Object.fromEntries(list.filter((entry) => skillSessionConfigs[entry.id]).map((entry) => {
-  const { reps } = runs.find((run) => run.drillId === entry.id);
-  return [`${entry.id}|${skillSessionConfigs[entry.id].variants ? reps[0].variant : ''}`, { day: new Date().toDateString(), reps, variant: reps[0].variant, tapMode: 'After each rep', times: 'On', powerFactor: 'Minor' }];
+  const { reps, distance, mover } = runs.find((run) => run.drillId === entry.id);
+  return [`${entry.id}|${skillSessionConfigs[entry.id].variants ? reps[0].variant : ''}`, { day: new Date().toDateString(), reps, distance, mover, variant: reps[0].variant, tapMode: 'After each rep', times: 'On', powerFactor: 'Minor' }];
 }));
 
 const linesOf = (text) => text.split(' / ').map((line) => line.trim()).filter(Boolean);
