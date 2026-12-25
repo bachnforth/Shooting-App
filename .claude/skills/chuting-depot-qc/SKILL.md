@@ -166,7 +166,7 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   too): By order on Results, every card of Your progress (its Mover drop-down on each card, picked on one and all of them follow), the range
   day's review. A mistake the pages name for one kind only is said for that kind only (`movers` on a fault: swingers hit low).
 - Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot, Shooting on the Move and Go / Stop approved 2026-12-24,
-  Moving Targets in review):
+  Moving Targets 2026-12-25):
   `readMovementHits` in `src/data/movementHits.ts` is the one reading, turned on by `hitReadings: { poor }` in the session config. It names
   poor hits by target (p. 193) and, only where the drill's pages say it (`moves`, the side the course moves toward), hits trending the way
   you moved (p. 288, also pp. 198 and 304), each only when the hits show it; the drill's own words answer (`hitReadings: travel, poor`),
@@ -178,8 +178,8 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   standing still that is shot while it is out `mover: 'out'` (Moving Targets): low hits on a swinger, other poor hits on the mover and poor
   hits on the target beside it each answer in their own words. Before changing the reading, simulate shooters with and without the fault,
   and compare every other Skill's reading old against new.
-- An order the shooter chooses is asked once per session and compared like levels (`compareParts` with `targetChoices`; Moving Targets, in
-  review, after the Confirmation Drill): "By order" on Results, "Latest session in each order" and Hit patterns' Order drop-down under Your
+- An order the shooter chooses is asked once per session and compared like levels (`compareParts` with `targetChoices`; Moving Targets,
+  approved 2026-12-25, after the Confirmation Drill): "By order" on Results, "Latest session in each order" and Hit patterns' Order drop-down under Your
   progress; sessions in different orders are never put in one line of hit factors.
 - Several fixed setups of one book drill are tiles (user, 2026-12-16, Special Challenges): entries share `group` and show as ONE
   tile in their section's list where the first of them would be (the Drills categories' `SectionTile`: icon, name, the book's purpose
