@@ -621,9 +621,9 @@ STANDARD
 • Pass: the A-class hit factor or higher on all three strings in a row
 
 CLASS THRESHOLDS
-• String 1: A 12.0 · M 13.6 · GM 15.2 · HHF 16.0
-• String 2: A 10.87 · M 12.32 · GM 13.77 · HHF 14.5
-• String 3: A 4.5 · M 5.1 · GM 5.7 · HHF 6.0
+• String 1: A\u00A012.0 · M\u00A013.6 · GM\u00A015.2 · HHF\u00A016.0
+• String 2: A\u00A010.87 · M\u00A012.32 · GM\u00A013.77 · HHF\u00A014.5
+• String 3: A\u00A04.5 · M\u00A05.1 · GM\u00A05.7 · HHF\u00A06.0
 
 COURSE RULES
 • Two attempts at each string, with one mulligan per attempt

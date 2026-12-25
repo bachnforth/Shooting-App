@@ -1,21 +1,21 @@
-# QC handover (2026-12-25, live copy v607, 134 approved, 6 in review)
+# QC handover (2026-12-25, live copy v608, 134 approved, 6 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v607). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v608). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 607). The proficiency proposals are all built and
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 608). The proficiency proposals are all built and
 > approved, and so are the Special Challenges tiles. Go on with the approvals queue, one item at a time: Gateway was sent for approval
-> with v607; after its yes, Billy Drill is next.
+> with v608; after its yes, Billy Drill is next.
 
 ## Where things stand
 
 - `main` holds everything. Every Special Challenges tile is approved, Into and Out of Position last (2026-12-25; with it, at the user's
   request, the makeshift port and vision barrier line on the seven drills that have one, and range plans that count extra targets for
   them). Box Start was removed the same day at the user's request. **Now: the six standards drafts. Gateway is reviewed and
-  waits for the user's yes (v607; log 2026-12-25).**
-- Live review copy: v607, artifact version `1798240090-1390`, script `appjs/static/js/web/index-a6df0d24ed55dbb8470e3744d1b045ad.js`.
+  waits for the user's yes (v608; log 2026-12-25).**
+- Live review copy: v608, artifact version `1798240785-8198`, script `appjs/static/js/web/index-891f65f7bfd9fffa70be6c0e09b3545a.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 134 approved and 6 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -77,7 +77,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 | Draft | Source |
 |---|---|
-| Gateway Performance Standards (**reviewed, v607, sent for approval 2026-12-25**; its readings are in the log of that day) | `research/sources/gateway-performance-standards.md` |
+| Gateway Performance Standards (**reviewed, v608, sent for approval 2026-12-25**; its readings are in the log of that day) | `research/sources/gateway-performance-standards.md` |
 | Billy Drill Standards (SpecTrain) | `research/sources/spectrain-billy-drill.md` |
 | Modern Samurai Black Belt Standards | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
 | Bill Drill Run Down (Xray Alpha) | `assets/resources/Xray Alpha/Bill-Drill-Run-Down.png` |

@@ -1,5 +1,5 @@
 # Current state (2026-12-25): read this first
-- **What to do next is at the top of `QC_HANDOVER.md`.** `main` holds everything; live review copy v607; 134 approved, 6 in review (the six standards drafts; Gateway is reviewed and waits for the user's yes).
+- **What to do next is at the top of `QC_HANDOVER.md`.** `main` holds everything; live review copy v608; 134 approved, 6 in review (the six standards drafts; Gateway is reviewed and waits for the user's yes).
 - In this file, "The guiding principle", "The patterns to copy" and "How to review one entry" still hold. The rest is history: where it
   differs from `QC_HANDOVER.md`'s top, the skill or `QC_TRACKER.md`, they are right.
 
