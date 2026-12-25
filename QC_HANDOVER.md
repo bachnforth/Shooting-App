@@ -1,4 +1,4 @@
-# QC handover (2026-12-25, live copy v604, 132 approved, 8 in review)
+# QC handover (2026-12-25, live copy v604, 133 approved, 7 in review)
 
 ## Paste this into the new chat
 
@@ -6,17 +6,16 @@
 > copy v604). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
 > https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 604). The proficiency proposals are all built and
-> approved. Go on with the approvals queue, one item at a time: Low Port is sent and waits for the user's yes; then Into and Out of
-> Position.
+> approved. Go on with the approvals queue, one item at a time: Into and Out of Position is next.
 
 ## Where things stand
 
-- `main` holds everything. Barrel Lean approved 2026-12-25 (with it: line breakers score the higher zone everywhere hits are tapped; Box
-  Start was removed the same day at the user's request). **Low Port is
-  reviewed and sent for approval (v604)**; what changed and why is the last `QC_TRACKER.md` entry. Next: Into and Out of Position.
+- `main` holds everything. Low Port and Barrel Lean approved 2026-12-25 (with them: line breakers score the higher zone everywhere hits
+  are tapped; Box Start was removed the same day at the user's request). **Next: Into and Out of Position**, asked first what it trains
+  that the approved tiles do not.
 - Live review copy: v604, artifact version `1798230765-7ca9`, script `appjs/static/js/web/index-2a790a4638525a18b0153d7802d61762.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 132 approved and 8 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 133 approved and 7 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #7 the movement Skills, #8 Special Challenges hit reading. #9 was built and taken back at the user's request (Mock Stage
@@ -69,11 +68,10 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 ### 2. The approvals queue
 
-**Two Special Challenges tiles, in this order** (book pp. 225-226, 327-328; the setups and numbers are ours, log 2026-12-16; their hit
-reading is approved, #8, corrected 2026-12-25):
+**The last Special Challenges tile** (book pp. 225-226, 327-328; the setup and numbers are ours, log 2026-12-16; its hit reading is
+approved, #8, corrected 2026-12-25). Low Port is approved (2026-12-25, v604); its 4 shots are the ones at this tile's position 2,
+and I proposed keeping both (no objection from the user, but no answer to it either).
 
-- **Low Port: sent for approval 2026-12-25 (v604).** Do not change it before the user answers. It overlaps with position 2 of Into and
-  Out of Position (the same 4 shots); my view, told to the user, is to keep both. If they want only one, ask which.
 - **Into and Out of Position: next.** Done with Low Port's review: its caption (no sizes), the barricade in the finished look, "with the
   handgun holstered". Still to do: compare it page by page with Low Port and Barrel Lean; say what it trains that the approved tiles do
   not (p. 226: getting in and out of the position "at speed"); decide whether its hits are read position by position as on Barrel Lean
