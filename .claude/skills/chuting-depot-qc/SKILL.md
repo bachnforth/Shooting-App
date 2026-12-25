@@ -166,7 +166,7 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   too): By order on Results, every card of Your progress (its Mover drop-down on each card, picked on one and all of them follow), the range
   day's review. A mistake the pages name for one kind only is said for that kind only (`movers` on a fault: swingers hit low).
 - Movement Skills' hits (proficiency proposal 7; Mounted Movement, Hitting the Spot, Shooting on the Move and Go / Stop approved 2026-12-24,
-  Moving Targets 2026-12-25; Soft Stops, read as Shooting on the Move, in review; Movement, approved 2026-12-25, reads none: its pages say
+  Moving Targets and Soft Stops, read as Shooting on the Move, 2026-12-25; Movement, approved the same day, reads none: its pages say
   nothing of hits, so it has no `hitReadings`):
   `readMovementHits` in `src/data/movementHits.ts` is the one reading, turned on by `hitReadings: { poor }` in the session config. It names
   poor hits by target (p. 193) and, only where the drill's pages say it (`moves`, the side the course moves toward), hits trending the way
