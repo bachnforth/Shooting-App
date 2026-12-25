@@ -298,7 +298,7 @@ const specialChallenge: SkillSessionConfig = {
     },
   ],
 };
-const startTiles = ['skill-special-table-loaded', 'skill-special-table-empty', 'skill-special-seated', 'skill-special-box'];
+const startTiles = ['skill-special-table-loaded', 'skill-special-table-empty', 'skill-special-seated'];
 const tableStarts = [{ id: 'skill-special-table-loaded', name: 'Loaded' }, { id: 'skill-special-table-empty', name: 'Empty' }];
 const threeTargets: SkillTapTarget[] = (['right', 'both', 'left'] as const).map((beside, index) => ({ name: `${['Left', 'Middle', 'Right'][index]} target`, rounds: 2, beside }));
 
@@ -540,7 +540,6 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     ['skill-special-table-loaded', threeTargets, tableStarts],
     ['skill-special-table-empty', threeTargets, tableStarts],
     ['skill-special-seated', threeTargets],
-    ['skill-special-box', threeTargets],
     ['skill-special-barrel-lean', [{ name: 'Position 1 target', rounds: 2 }, { name: 'Position 2, left target', rounds: 2, beside: 'right' }, { name: 'Position 2, right target', rounds: 2, beside: 'left' }]],
     ['skill-special-low-port', [{ name: 'Left target', rounds: 2, beside: 'right' }, { name: 'Right target', rounds: 2, beside: 'left' }]],
     ['skill-special-in-out', [{ name: 'Position 1 target', rounds: 4 }, { name: 'Position 2, left target', rounds: 2, beside: 'right' }, { name: 'Position 2, right target', rounds: 2, beside: 'left' }]],

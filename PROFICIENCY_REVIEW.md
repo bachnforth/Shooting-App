@@ -61,7 +61,7 @@ They are ordered by how much they would add. Each one names the build it copies.
   lines.
 - **Ours:** the box, reading the times by the course of fire, and "about twice the others".
 
-### 2. First-shot time on the start tiles (Table Start: Loaded Gun, Table Start: Empty Gun, Seated Start, Box Start) — BUILT, APPROVED 2026-12-23
+### 2. First-shot time on the start tiles (Table Start: Loaded Gun, Table Start: Empty Gun, Seated Start, Box Start; Box Start was removed 2026-12-25) — BUILT, APPROVED 2026-12-23
 - **Now:** the total time and hits give a hit factor, plus the Watch for rows.
 - **Book:** p. 225: "Become comfortable with non-standard scenarios ... off body start positions". The standards add time "for an
   unloaded start" (p. 79), so the start itself costs time, and that is what these tiles train.

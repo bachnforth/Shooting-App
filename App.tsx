@@ -185,6 +185,9 @@ export default function App() {
 
   const drills = useMemo(() => [...importedDrills, ...practicalShootingStandards, ...miniStageDrills, ...skillBuilderDrills, ...classifiers, ...customDrills.map(scoredCustomDrill)], [customDrills]);
   const drillMap = useMemo(() => new Map(drills.map((drill) => [drill.id, drill])), [drills]);
+  // a result whose entry was taken out of the app (Box Start, 2026-12-25) stays on the phone but shows and counts nowhere, as a deleted
+  // drill's results do
+  const shownSessions = useMemo(() => sessions.filter((session) => drillMap.has(session.drillId)), [sessions, drillMap]);
 
   useEffect(() => {
     // work not yet saved comes back first (first-time user review item 2): half-scored runs and Skills sessions in progress
@@ -241,7 +244,7 @@ export default function App() {
   const storedDrill = (drill: Drill) => customDrills.find((item) => item.id === drill.id) ?? drill;
   const changeDrill = (drill: Drill) => { setSelectedDrill(undefined); setChangingDrill(storedDrill(drill)); };
   const duplicateDrill = (drill: Drill) => addDrill({ ...storedDrill(drill), id: `custom-${Date.now()}`, name: `${drill.name} (copy)` });
-  // History lists only results of drills that exist, so a deleted drill's results go with it; the warning says how many
+  // a deleted drill's results go with it, as nothing could list them; the warning says how many
   const deleteDrill = (drill: Drill) => {
     const results = sessions.filter((session) => session.drillId === drill.id).length;
     confirmThen('Delete drill?', results ? `This removes the drill and its ${results} saved ${results === 1 ? 'result' : 'results'} from your history and progress charts.` : 'This removes the drill.', 'Delete', async () => {
@@ -287,7 +290,7 @@ export default function App() {
               <TrainHub
                 key={visit}
                 drills={drills}
-                sessions={sessions}
+                sessions={shownSessions}
                 plans={plans}
                 planRuns={planRuns}
                 activeRun={activeRun}
@@ -299,7 +302,7 @@ export default function App() {
               />
             ) : null}
             {tab === 'History' ? (
-              <History key={visit} drills={drillMap} sessions={sessions} onDelete={deleteSession} onEdit={editSessionOf} onBrowse={() => goTo('Train')} onOpen={setSelectedDrill} />
+              <History key={visit} drills={drillMap} sessions={shownSessions} onDelete={deleteSession} onEdit={editSessionOf} onBrowse={() => goTo('Train')} onOpen={setSelectedDrill} />
             ) : null}
             {tab === 'Resources' ? <ResourceLibrary key={visit} resources={trainingResources} drills={drills} /> : null}
           </View>
@@ -309,7 +312,7 @@ export default function App() {
 
       <DrillDetail
         drill={selectedDrill}
-        sessions={sessions}
+        sessions={shownSessions}
         rangeNote={(() => {
           if (!activeRun || !selectedDrill || isUnlogged(selectedDrill.id)) return undefined;
           const planned = activeRun.items.filter((item) => item.drillId === selectedDrill.id).reduce((sum, item) => sum + item.iterations, 0);
@@ -867,12 +870,11 @@ function History({
 
   // app review I2 (user, 2026-12-12: "the continue tiles, etc. should only appear after the history tile is selected", then "Yes"): under the week, where you
   // left off (the last entry, one tap back to it) and the bests of the three entries trained most; Home keeps only its tiles, Train, History, Resources
-  const known = sessions.filter((session) => drills.has(session.drillId));
   // not an entry that no longer saves anything: there is nothing on its page to go on with
-  const last = known.find((session) => !isUnlogged(session.drillId));
-  const counts = new Map<string, number>(); known.forEach((session) => counts.set(session.drillId, (counts.get(session.drillId) ?? 0) + 1));
+  const last = sessions.find((session) => !isUnlogged(session.drillId));
+  const counts = new Map<string, number>(); sessions.forEach((session) => counts.set(session.drillId, (counts.get(session.drillId) ?? 0) + 1));
   const bests = [...counts.entries()].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => drills.get(id)!).filter((drill) => !isNoteDrill(drill.id))
-    .map((drill) => ({ drill, best: personalBest(known, drill) })).filter((item): item is { drill: Drill; best: TrainingSession } => Boolean(item.best));
+    .map((drill) => ({ drill, best: personalBest(sessions, drill) })).filter((item): item is { drill: Drill; best: TrainingSession } => Boolean(item.best));
   const when = (iso: string) => formatShortDate(iso);
 
   return (

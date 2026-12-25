@@ -44,7 +44,6 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'skill-special-table-loaded': { asset: require('../../assets/ui/skill-special-table-start-setup.png'), aspectRatio: 1.65 },
   'skill-special-table-empty': { asset: require('../../assets/ui/skill-special-table-start-setup.png'), aspectRatio: 1.65 },
   'skill-special-seated': { asset: require('../../assets/ui/skill-special-seated-start-setup.png'), aspectRatio: 1.65 },
-  'skill-special-box': { asset: require('../../assets/ui/skill-special-box-start-setup.png'), aspectRatio: 1.65 },
   'skill-special-barrel-lean': { asset: require('../../assets/ui/skill-special-barrel-lean-setup.png'), aspectRatio: 1.535, note: "The number over a target is the position it is shot from. Set position 1's target so the barrels hide it unless you lean out." },
   'skill-special-low-port': { asset: require('../../assets/ui/skill-special-low-port-setup.png'), aspectRatio: 1.404, note: 'The barricade is 4 ft wide and 6 ft tall. The port is 12 in square, centered, its bottom 2 ft above the ground.' },
   'skill-special-in-out': { asset: require('../../assets/ui/skill-special-in-and-out-setup.png'), aspectRatio: 1.535, note: 'The number over a target is the position it is shot from. The barricade is 4 ft wide and 6 ft tall. Its port is 12 in square, centered, its bottom 2 ft above the ground.' },

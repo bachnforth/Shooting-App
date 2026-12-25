@@ -1,20 +1,20 @@
-# QC handover (2026-12-25, live copy v600, 131 approved, 10 in review)
+# QC handover (2026-12-25, live copy v601, 131 approved, 9 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v600). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v601). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 600). The proficiency proposals are all built and
-> approved. Go on with the approvals queue, one item at a time: Box Start waits for the user's answer (remove it or keep it), then Barrel Lean.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 601). The proficiency proposals are all built and
+> approved. Go on with the approvals queue, one item at a time, starting with Barrel Lean.
 
 ## Where things stand
 
-- `main` holds everything. Waiting for the user: "Should I remove Box Start?" (asked 2026-12-25, live v600, after their question whether it
-  trains anything a loaded table start does not; `QC_TRACKER.md`, 2026-12-25). On a yes remove it as PMM Warm-Up was (2026-11-26).
-- Live review copy: v600, artifact version `1798205746-645e`, script `appjs/static/js/web/index-2c9c5fb7508e47cd04d8d09f15fa4df8.js`.
+- `main` holds everything. Nothing waits for the user; Barrel Lean, the next of the approvals queue, is being checked (Box Start was removed
+  2026-12-25 at their request).
+- Live review copy: v601, artifact version `1798214115-0f84`, script `appjs/static/js/web/index-b4a2f6c69789c4166211cce8464dc65b.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 131 approved and 10 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 131 approved and 9 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #7 the movement Skills, #8 Special Challenges hit reading. #9 was built and taken back at the user's request (Mock Stage
@@ -66,8 +66,8 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 ### 2. The approvals queue
 
-**Four Special Challenges tiles, in this order:** Box Start (removal proposed, v600), Barrel Lean, Low Port, Into and Out of Position (Seated Start approved 2026-12-25; book pp.
-225-226, 327-328). The setups and numbers are ours (log 2026-12-16). They are built like the two approved Table Start tiles, and their
+**Three Special Challenges tiles, in this order:** Barrel Lean, Low Port, Into and Out of Position (Seated Start approved and Box Start
+removed 2026-12-25; book pp. 225-226, 327-328). The setups and numbers are ours (log 2026-12-16). They are built like the two approved Table Start tiles, and their
 hit reading is approved (#8; corrected 2026-12-25: hits pushed the same way everywhere are not dragged shots). When each is reviewed:
 compare it page by page with Table Start: Loaded Gun; "with the handgun holstered" for "handgun holstered"; its drawing in the table's
 and the chair's finished look; say what of pp. 225-226 and 327-328 is left out (the Evolution, Level 4's predictive shooting); no sizes for
@@ -152,7 +152,7 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 - On the four transition Skills (approved) a shooter who pushes every shot to one side is told "Hits pulled to the side" (dragged shots)
   beside "Hits trending to one side" in 4 to 10 sessions of 10: the app does not know how those targets stand, so the check of 2026-12-25
   on the Special Challenges tiles cannot be used as it is. Offer to say only the second when the hits on every target go the same way.
-- "As you improve" (p. 226) on the seven Special Challenges tiles: left out as on the other Skills, offered with Seated Start.
+- "As you improve" (p. 226) on the six Special Challenges tiles: left out as on the other Skills, offered with Seated Start.
 - When hits lean one way on a Skill that does not coach grip (Go / Stop, say), the page draws the trend and says nothing of it: it could
   point to a Skill that does (Practical Accuracy).
 - The book's Evolution ("As you improve") on the other Skills, as on Mock Stage Training and proposal #7's Skills: offered to the user,

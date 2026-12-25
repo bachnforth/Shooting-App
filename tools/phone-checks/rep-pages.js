@@ -2,6 +2,7 @@
 // sessions.js compares words only, and with nothing tapped.
 // node tools/phone-checks/rep-pages.js <old web export> <new web export> <folder for the pictures that differ> [name to look for]
 const fs = require('fs');
+const path = require('path');
 const { chromium, appData, serve, wait, openApp, openEntry, pick, tapHit } = require('./kit.js');
 
 const [oldFolder, newFolder, out, only] = process.argv.slice(2);
@@ -10,6 +11,15 @@ const WORKERS = 4;
 const { entries, skillSessionConfigs, tapTargetsFor } = appData();
 const tapped = (config) => [config.targetChoices?.[0]?.name, ...(config.variants ?? []).map((variant) => variant.name), undefined].some((name) => tapTargetsFor(config, name).length);
 const list = entries.filter((entry) => skillSessionConfigs[entry.id] && tapped(skillSessionConfigs[entry.id]) && (!only || new RegExp(only, 'i').test(entry.name)));
+
+// the largest difference between two pictures at any point, in brightness steps of 255: a busy computer can draw the same page 1 step
+// apart, which no eye can see, so only more than that counts. The PNG reader is Playwright's own.
+const { PNG } = require(path.join(path.dirname(require.resolve('playwright-core/package.json', { paths: [path.dirname(require.resolve('playwright'))] })), 'lib', 'utilsBundle'));
+const apart = (one, other) => {
+  if (!Buffer.compare(one, other)) return 0;
+  const [a, b] = [one, other].map((png) => PNG.sync.read(png));
+  return a.width !== b.width || a.height !== b.height ? 255 : a.data.reduce((most, value, index) => Math.max(most, Math.abs(value - b.data[index])), 0);
+};
 
 // the page once it has stopped changing (a button fades in, a page slides up): two pictures in a row that are the same
 const settled = async (page) => {
@@ -47,22 +57,20 @@ const pictures = async (browser, port, entry) => {
   fs.mkdirSync(out, { recursive: true });
   const servers = await Promise.all([serve(oldFolder, PORTS[0]), serve(newFolder, PORTS[1])]);
   const browser = await chromium.launch();
-  const waiting = [...list]; const doubtful = []; let same = 0; let differ = 0; let failed = 0;
-  const look = async (entry, last) => {
-    try {
-      const [was, is] = await Promise.all(PORTS.map((port) => pictures(browser, port, entry)));
-      const parts = ['before', 'after'].filter((part) => Buffer.compare(was[part], is[part]));
-      if (is.errors) console.log(`${entry.name}: page error ${is.errors}`);
-      if (!parts.length) { same += 1; return; }
-      if (!last) { doubtful.push(entry); return; }
-      differ += 1;
-      parts.forEach((part) => { fs.writeFileSync(`${out}/${entry.id}-${part}-old.png`, was[part]); fs.writeFileSync(`${out}/${entry.id}-${part}-new.png`, is[part]); });
-      console.log(`${entry.name}: differs ${parts.join(' and ')} a tap`);
-    } catch (error) { failed += 1; console.log(`${entry.name}: could not be read, ${error.message.slice(0, 200)}`); }
-  };
-  await Promise.all(Array.from({ length: WORKERS }, async () => { for (let entry = waiting.shift(); entry; entry = waiting.shift()) await look(entry, false); }));
-  // a busy computer can draw the same page one brightness step apart: a Skill that differs is looked at once more, on its own
-  for (const entry of doubtful) await look(entry, true);
-  console.log(`${list.length} Skills: ${same} the same to the pixel, ${differ} differ, ${failed} could not be read`);
+  const waiting = [...list]; let same = 0; let differ = 0; let failed = 0;
+  await Promise.all(Array.from({ length: WORKERS }, async () => {
+    for (let entry = waiting.shift(); entry; entry = waiting.shift()) {
+      try {
+        const [was, is] = await Promise.all(PORTS.map((port) => pictures(browser, port, entry)));
+        const parts = ['before', 'after'].filter((part) => apart(was[part], is[part]) > 1);
+        if (is.errors) console.log(`${entry.name}: page error ${is.errors}`);
+        if (!parts.length) { same += 1; continue; }
+        differ += 1;
+        parts.forEach((part) => { fs.writeFileSync(`${out}/${entry.id}-${part}-old.png`, was[part]); fs.writeFileSync(`${out}/${entry.id}-${part}-new.png`, is[part]); });
+        console.log(`${entry.name}: differs ${parts.join(' and ')} a tap`);
+      } catch (error) { failed += 1; console.log(`${entry.name}: could not be read, ${error.message.slice(0, 200)}`); }
+    }
+  }));
+  console.log(`${list.length} Skills: ${same} the same, ${differ} differ, ${failed} could not be read`);
   await browser.close(); servers.forEach((server) => server.close());
 })();

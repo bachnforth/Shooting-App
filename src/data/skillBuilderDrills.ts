@@ -450,18 +450,6 @@ Scoring: FORMAT
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
-    id: 'skill-special-box', name: 'Box Start', category: 'Draw', skillArea: 'Stage Skills', group: 'Special Challenges',
-    description: 'Take a loaded handgun out of an open box and get to the first shot quickly.',
-    courseOfFire: `String 1:
-1. Start standing at the position behind the table, hands relaxed at your sides. The handgun lies in the open box on the table, loaded with a round in the chamber, muzzle pointed downrange.
-2. On the signal, take the handgun out of the box and fire 2 rounds at each target.
-
-Scoring: FORMAT
-• Hit factor: total points divided by raw time`,
-    distanceYards: 7, rounds: 6, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
-  },
-  {
     id: 'skill-special-barrel-lean', name: 'Barrel Lean', category: 'Accuracy', skillArea: 'Stage Skills', group: 'Special Challenges',
     description: 'Lean out past a barrel stack to shoot a target you cannot see from your position, then shoot a partial target.',
     courseOfFire: `String 1:
@@ -542,7 +530,6 @@ export const skillBookPages: Record<string, number> = {
   'skill-special-table-loaded': 225,
   'skill-special-table-empty': 225,
   'skill-special-seated': 225,
-  'skill-special-box': 225,
   'skill-special-barrel-lean': 225,
   'skill-special-low-port': 225,
   'skill-special-in-out': 225,

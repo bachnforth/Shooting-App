@@ -9,7 +9,7 @@
 # Interpretations (see QC_TRACKER.md): every distance, size and target count is ours; a barrel is drawn 2 ft across, the stack 3 high.
 # Usage: python3 tools/setup-graphics/k_special_challenges.py table|box|seated|lean|port|in-out [out.png]
 #   table   Table Start (loaded gun and empty gun): a table in front of the position, three targets at 7 yd
-#   box     Box Start: the same with an open box on the table, 2 ft x 1 ft and 8 in tall
+#   box     Box Start (the entry was removed 2026-12-25; its drawing is kept): the same with an open box on the table, 2 ft x 1 ft and 8 in tall
 #   seated  Seated Start: a chair, three targets at 7 yd from its front feet; the chair is the position, so no mark
 #   lean    Barrel Lean: the book's sample; a barrel stack 4 yd in front of position 1 hides its target at 7 yd (checked: at most a
 #           sixth of the target shows from anywhere on the mark; leaning 1.5 ft past either end shows most of it); position 2, 5 yd
