@@ -5,13 +5,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { allAReading, leadingLines, OwnLines, quietHits, readingCount, TARGET_ORDERS, TargetOrder } from '../data/transitionHits';
 import { readShotTimes, startText, startTimes } from '../data/shotTimes';
 import { StartTimesDrop, YourTimes } from './ShotTimes';
-import { steelFor, hitFactorPoints, isNotesSession, isUnscored, noShootsOf, repHitFactor, repIsClean, repTapsOf, repZones, sessionHitFactor, shotsAt, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, startsMover, tapTargetsFor, readSessionHits, readsTogether } from '../data/skillSessions';
+import { steelFor, hitFactorPoints, isNotesSession, isUnscored, noShootsOf, repHitFactor, repIsClean, repsTapsOf, repTapsOf, repZones, rescoredReps, sessionHitFactor, shotsAt, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, startsMover, tapsAlone, tapTargetsFor, readSessionHits, readsTogether } from '../data/skillSessions';
 import { skillReading } from '../analytics';
 import { inches } from '../data/hitGroups';
 import { averageRise, shotDistance } from '../data/muzzleRise';
 import { coachesGrip } from '../data/hitPatterns';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { countTapZones, scoredZones, Tap, tapAlone, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
+import { scoredZones, Tap, zoneOf } from '../data/uspsaTarget';
 import { loadClassifierHhf, loadSkillDrafts, saveClassifierHhf, saveSkillDrafts, today } from '../storage';
 import { colors } from '../theme';
 import { Drill, NewSession, SkillRep, TrainingSession } from '../types';
@@ -78,7 +78,9 @@ let keptSessions: Record<string, KeptSession> = {};
 const keptKey = (drillId: string, part?: string) => `${drillId}|${part ?? ''}`;
 export async function hydrateSkillDrafts() {
   const stored = await loadSkillDrafts<KeptSession>();
-  keptSessions = Object.fromEntries(Object.entries(stored).filter(([, kept]) => kept.day === today() && kept.reps?.length));
+  // (its reps scored again where they were logged under the old rule for a hit on a line: rescoredReps)
+  keptSessions = Object.fromEntries(Object.entries(stored).filter(([, kept]) => kept.day === today() && kept.reps?.length)
+    .map(([key, kept]) => { const config = skillSessionConfigs[key.split('|')[0]!]; return [key, { ...kept, reps: (config && rescoredReps(config, kept.reps, kept.powerFactor)) ?? kept.reps }]; }));
 }
 const keepSession = (key: string, kept?: KeptSession) => {
   if (kept) keptSessions[key] = kept; else if (keptSessions[key]) delete keptSessions[key]; else return;
@@ -137,7 +139,7 @@ function LevelTable({ config, sessions }: { config: SkillSessionConfig; sessions
   const rows = partsOf(config).map(({ name }) => {
     const latest = [...sessions].reverse().find((session) => session.reps?.some((rep) => rep.variant === name));
     const reps = (latest?.reps ?? []).filter((rep) => rep.variant === name);
-    const tapped = reps.flatMap((rep) => repTapsOf(config, rep).taps);
+    const tapped = repsTapsOf(config, reps).taps;
     // hits tapped once at the end belong to the session, not a rep
     const taps = tapped.length || latest?.reps?.length !== reps.length ? tapped : latest?.tapHits ?? [];
     const time = average(reps.filter((rep) => rep.seconds).map((rep) => rep.seconds!));
@@ -435,17 +437,13 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
   }, [hitsDone, stage]);
   // hits tapped once at the end of a saved session stay as they were until new ones are tapped
   const untouched = tapMode === AT_END && tapTargets.length > 1 && !endTaps.some((taps) => taps?.length) ? editSession?.tapHits : undefined;
-  // rounds on a no-shoot: no hits on the target, so they are not drawn with them, but no A hits either, so they count in the total
-  const noShoots = untouched ? noShootsOf(config, editSession!)
-    : tapMode === AT_END ? tapTargets.reduce((sum, target, index) => sum + countTapZones(endTaps[index] ?? [], target).ns, 0)
-    : reps.reduce((sum, rep) => sum + repTapsOf(config, rep).noShoots, 0);
+  // every tapped hit of the session on one target, for Hit patterns on the drill page: each rep's, or the ones tapped once at the end. A hit
+  // only on a no-shoot is no hit on the target, so it is not drawn with them, but no A hit either, so it counts in the total
+  const alone = tapMode === AT_END ? tapsAlone(tapTargets.map((target, index) => ({ taps: endTaps[index] ?? [], target }))) : repsTapsOf(config, reps);
+  const noShoots = (untouched ? noShootsOf(config, editSession!) : alone.noShoots).only;
   const sessionOf = (): NewSession => {
     const secondsList = reps.map((rep) => rep.seconds).filter((value): value is number => value !== undefined);
-    // every tapped hit of the session on one target, for Hit patterns on the drill page (no-shoot hits left out: they are not hits
-    // on the target): each rep's, or the hits tapped once at the end
-    const tapHits = untouched ?? (tapMode === AT_END
-      ? tapTargets.flatMap((target, index) => (endTaps[index] ?? []).filter((tap) => zoneOnTarget(tap, target) !== 'ns').map((tap) => tapAlone(tap, target)))
-      : reps.flatMap((rep) => repTapsOf(config, rep).taps));
+    const tapHits = untouched ?? alone.taps;
     // A hits of all hits when hits were tapped (History shows "A hits"); otherwise the reps. An older session saved with the clean call
     // still counts its clean reps when it is edited (skillReading, src/analytics.ts)
     const called = editSession && skillReading(editSession, drill) === 'clean';
@@ -535,7 +533,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
     return (
       <SheetPage eyebrow={eyebrow} title="Tap your hits" onClose={onClose} scrollRef={scrollRef} footer={footer({ label: 'Back', onPress: () => setStage('rep') }, { label: 'See results', onPress: () => setStage('results') })}>
         <Card style={styles.card}>
-          <Text style={styles.muted}>Tap every hit of the session ({plural(reps.length)}). Outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A tap on the white no-shoot is an NS.' : ''}{tapTargets.some((target) => target.hardCover) ? ' A tap on the black hard cover is a miss too.' : ''}</Text>
+          <Text style={styles.muted}>Tap every hit of the session ({plural(reps.length)}). Outside the target is a miss.{tapTargets.some((target) => target.noShoot) ? ' A hit on the white no-shoot is an NS.' : ''}{tapTargets.some((target) => target.hardCover) ? ' A shot that hits only the black hard cover is a miss too.' : ''}</Text>
           {tapTargets.map((target, index) => (
             <View key={target.name ?? index} style={styles.group}>
               {tapTargets.length > 1 ? <Text style={styles.heading}>{targetName(index)}</Text> : null}
@@ -718,7 +716,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
           {tapEach && target ? (
             <>
               {stepTitle(config.shotOrder ? 'Tap shot 1, then shot 2' : rounds === 1 ? 'Tap your hit' : `Tap your ${rounds} hits`, hitsDone)}
-              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ` A tap on the white no-shoot is an NS${hitFactor ? ', and also a miss until a make-up shot replaces it' : ''}.` : ''}{target.hardCover ? ' A tap on the black hard cover is a miss too.' : ''}</Text> : null}
+              {repNumber === 1 ? <Text style={styles.muted}>Outside the target is a miss.{target.noShoot ? ` A hit on the white no-shoot is an NS.${hitFactor ? ' A shot that hits only the no-shoot is also a miss until a make-up shot replaces it.' : ''}` : ''}{target.hardCover ? ' A shot that hits only the black hard cover is a miss too.' : ''}</Text> : null}
               {tapTargets.length > 1 ? <Dropdown compact label="Target" value={targetName(targetIndex)} options={tapTargets.map((_, index) => targetName(index))} onChange={(name) => setTargetIndex(Math.max(0, tapTargets.findIndex((_, index) => targetName(index) === name)))} /> : null}
               <TargetTapPad hardCover={target.hardCover} key={targetIndex} noShoot={target.noShoot} comstock={hitFactor} prompt={null} rounds={target.rounds} taps={draft.taps[targetIndex] ?? []} width={TAP_W_REP} onChange={(next) => setTaps(targetIndex, next)} />
             </>
@@ -781,11 +779,11 @@ export function SkillFaultTrend({ drill, sessions, allSessions, pick }: { drill:
   const latestNotes = (latest?.reps ?? []).flatMap((rep) => (rep.note ? [rep.note] : []));
   const fastest = recent.map((session) => session.reps!.map((rep) => rep.seconds).filter((value): value is number => Boolean(value))).filter((list) => list.length).map((list) => Math.min(...list));
   const times = recent.map((session) => average(session.reps!.filter((rep) => rep.seconds).map((rep) => rep.seconds!))).filter((value): value is number => value !== undefined);
-  // each session's tapped hits (not a Measurement Drill Return session's, saved when they were still tapped; the rounds on a no-shoot
+  // each session's tapped hits (not a Measurement Drill Return session's, saved when they were still tapped; the ones only on a no-shoot
   // counted with them, noShootsOf), and its share of A hits
   const tapped = recent.map((session) => {
-    const taps = config.shotOrder && !tapTargetsFor(config, session.reps![0]!.variant).length ? [] : session.tapHits ?? session.reps!.flatMap((rep) => repTapsOf(config, rep).taps);
-    return { a: taps.filter((tap) => zoneOf(tap) === 'a').length, all: taps.length + noShootsOf(config, session) };
+    const taps = config.shotOrder && !tapTargetsFor(config, session.reps![0]!.variant).length ? [] : session.tapHits ?? repsTapsOf(config, session.reps!).taps;
+    return { a: taps.filter((tap) => zoneOf(tap) === 'a').length, all: taps.length + noShootsOf(config, session).only };
   }).filter((session) => session.all);
   const aShares = tapped.map((session) => Math.round((100 * session.a) / session.all));
   const aHits = tapped.reduce((sum, session) => sum + session.a, 0);

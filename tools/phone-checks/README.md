@@ -56,8 +56,9 @@ box goes into `PAGES`. The real keyboard only shows on an iPhone: ask the user t
 
     node tools/phone-checks/edits.js <scratchpad>/new
 
-It opens 30 kinds of saved Skills session with Edit and saves each twice: as it is, and after opening rep 1 and tapping Save rep. What
-is saved must be what was there (or what the kind's fourth item says). About a minute. A new saved field, or a new choice on the New session page, goes into `KINDS`.
+It opens 34 kinds of saved Skills session with Edit and saves each twice: as it is, and after opening rep 1 and tapping Save rep. What
+is saved must be what was there, or what the kind's fourth item says: `opened` for what the app changes as it opens (hits scored by an
+older rule), `again` for what a rep opened and saved again changes. About a minute and a half. A new saved field, or a new choice on the New session page, goes into `KINDS`.
 
 ## Checking one page by taps (`kit.js`)
 

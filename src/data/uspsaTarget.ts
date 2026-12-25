@@ -1,13 +1,26 @@
-// Tap-on-target scoring (user, 2026-11-30): the shooter taps where each shot hit on a USPSA target; the app scores each tap by the zone
-// it falls in and works out the hit pattern. Zone outlines live in uspsaTargetZones.json (cm), the same file that draws the picture.
+// Tap-on-target scoring (user, 2026-11-30): the shooter taps where each shot hit on a USPSA target; the app scores each tap and works out
+// the hit pattern. Zone outlines live in uspsaTargetZones.json (cm), the same file that draws the picture.
+//
+// A hit scores the highest zone its bullet touches (user, 2026-12-25: "By USPSA standards, line breakers score as the highest zone that the
+// grease ring of the round touches"; until then it was scored by its middle). Rule 9.5.2: "If the bullet diameter of a hit on a scoring target
+// touches the scoring line between two scoring areas, or the line between the non-scoring border and a scoring area, or if it crosses multiple
+// scoring areas, it will be scored the higher value."
 import zones from './uspsaTargetZones.json';
 
-// cm from the target's top-left corner; outside the target is a miss. covered: it hit the target's hard cover (tapAlone below), a miss too
-export type Tap = { x: number; y: number; covered?: true };
 export type TapZone = 'a' | 'c' | 'd' | 'm';
+// cm from the top-left corner of the target's scoring lines; off the cardboard is a miss.
+// zone and ns are kept only on a hit taken away from its target (tapAlone, below): what it scored there, where the spot alone would say
+// something else, and that it was a no-shoot hit too. covered: how sessions saved before 2026-12-25 keep a miss on hard cover
+export type Tap = { x: number; y: number; zone?: TapZone; ns?: true; covered?: true };
 type Poly = number[][];
+type Open = { a: Poly[]; c: Poly[]; d: Poly[] }; // the parts of a target that can be hit, by zone
 
-export const targetZones = zones as { width: number; height: number; border: number; provisional: boolean; noShootDrop: number; hardCover: { left: number; right: number }; outline: Poly; head: Poly; headA: Poly; bodyC: Poly; bodyA: Poly };
+export const targetZones = zones as { width: number; height: number; border: number; provisional: boolean; noShootDrop: number; hardCover: { left: number; right: number }; outline: Poly; head: Poly; headA: Poly; bodyC: Poly; bodyA: Poly; openAboveNoShoot: Open; openBetweenHardCover: Open };
+const wholeTarget: Open = { a: [targetZones.headA, targetZones.bodyA], c: [targetZones.head, targetZones.bodyC], d: [targetZones.outline] };
+
+// How far a hit reaches from its middle, cm: half a 9 mm bullet, the smallest the rules allow (5.1.2), and half of the scoring line, about 1 mm
+// wide (ours: the app does not know the caliber, and the rules do not print the line's width)
+const TOUCH = 0.5;
 
 function inside(poly: Poly, x: number, y: number) {
   let hit = false;
@@ -30,48 +43,71 @@ function edgeDistance(poly: Poly, x: number, y: number) {
   return best;
 }
 
-// A tap off the target, or on its 0.5 cm non-scoring border, is a miss.
-export function zoneOf({ x, y, covered }: Tap): TapZone {
-  const z = targetZones;
-  if (covered || !inside(z.outline, x, y) || edgeDistance(z.outline, x, y) < z.border) return 'm';
-  if (inside(z.headA, x, y) || inside(z.bodyA, x, y)) return 'a';
-  if (inside(z.head, x, y) || inside(z.bodyC, x, y)) return 'c';
-  return 'd';
-}
+const touches = (polys: Poly[], { x, y }: Tap) => polys.some((poly) => inside(poly, x, y) || edgeDistance(poly, x, y) <= TOUCH + 1e-9);
+const highest = (open: Open, tap: Tap): TapZone => (['a', 'c', 'd'] as const).find((zone) => touches(open[zone], tap)) ?? 'm';
+
+// what a hit scores on a target with nothing over it, or away from its target (tapAlone)
+export const zoneOf = (tap: Tap): TapZone => (tap.covered ? 'm' : tap.zone ?? highest(wholeTarget, tap));
 
 // What a setup puts on a target.
-// noShoot: a no-shoot hung over it (Distance Changeup's far target), a target outline lowered by noShootDrop cm; a tap on it is a no-shoot
-// hit, whatever is behind it (user, 2026-12-05).
+// noShoot: a no-shoot hung over it (Distance Changeup's far target), a target lowered by noShootDrop cm (user, 2026-12-05). A hit that touches
+// it is a no-shoot hit, and scores too where it touches an open part of the target: "If a bullet diameter touches the scoring area of both a
+// scoring target and a no-shoot, it will earn the score and incur the penalty" (rule 9.5.3; the rulebook's own examples, p. 124).
 // hardCover: hard cover on both sides of it (Shooting on the Move's first target), black from the two hardCover lines out to its edges; a
-// hit on it "will not count for score or penalty" (rule 9.1.6.1), so its round is a miss.
+// hit wholly on it "will not count for score or penalty" (9.1.6.1), so its round is a miss, and one partly on it counts (9.1.6.3).
 export type Covers = { noShoot?: boolean; hardCover?: boolean };
-export function zoneOnTarget(tap: Tap, { noShoot, hardCover }: Covers = {}): TapZone | 'ns' {
-  if (noShoot && inside(targetZones.outline, tap.x, tap.y - targetZones.noShootDrop)) return 'ns';
-  if (hardCover && (tap.x < targetZones.hardCover.left || tap.x >= targetZones.hardCover.right)) return 'm';
-  return zoneOf(tap);
+export type Score = { zone: TapZone; ns: boolean };
+export function scoreOf(tap: Tap, { noShoot, hardCover }: Covers = {}): Score {
+  if (noShoot) return { zone: highest(targetZones.openAboveNoShoot, tap), ns: touches([targetZones.outline], { x: tap.x, y: tap.y - targetZones.noShootDrop }) };
+  return { zone: hardCover ? highest(targetZones.openBetweenHardCover, tap) : zoneOf(tap), ns: false };
+}
+// its zone, or 'ns' for a hit only on the no-shoot
+export function zoneOnTarget(tap: Tap, covers?: Covers): TapZone | 'ns' {
+  const { zone, ns } = scoreOf(tap, covers);
+  return ns && zone === 'm' ? 'ns' : zone;
 }
 
-export function countTapZones(taps: Tap[], covers?: Covers) {
+// How a hit was scored until 2026-12-25: by its middle, and with the non-scoring border inside the scoring lines. Only to tell which saved
+// sessions were scored that way (rescored, skillSessions.ts)
+export function scoreByMiddle(tap: Tap, { noShoot, hardCover }: Covers = {}): Score {
+  const { x, y } = tap; const z = targetZones;
+  if (noShoot && inside(z.outline, x, y - z.noShootDrop)) return { zone: 'm', ns: true };
+  if (tap.covered || (hardCover && (x < z.hardCover.left || x >= z.hardCover.right)) || !inside(z.outline, x, y) || edgeDistance(z.outline, x, y) < z.border) return { zone: 'm', ns: false };
+  const on = (polys: Poly[]) => polys.some((poly) => inside(poly, x, y));
+  return { zone: on(wholeTarget.a) ? 'a' : on(wholeTarget.c) ? 'c' : 'd', ns: false };
+}
+
+// how many of some hits scored each zone, and how many were no-shoot hits: one that touched both counts in both, one only on the no-shoot is
+// no M here
+export function countTapZones(taps: Tap[], covers?: Covers, read = scoreOf) {
   const counts = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
-  taps.forEach((tap) => { counts[zoneOnTarget(tap, covers)] += 1; });
+  taps.forEach((tap) => {
+    const { zone, ns } = read(tap, covers);
+    if (ns) counts.ns += 1;
+    if (zone !== 'm' || !ns) counts[zone] += 1;
+  });
   return counts;
 }
 
 // What a target scores where any number of shots may be fired (Comstock; user, 2026-12-24: "if a shooter accidentally shoots a NS ... he can
 // make the "M" up with a make up shot to get some points back, but he is still penalized for the NS"). Rule 9.2.2.1: "the highest value
 // stipulated number of hits per target, minus penalties": its best `rounds` hits, an M for each one still missing, and every hit on its
-// no-shoot (9.4.2). With no more taps than `rounds`, every shot off the target, on hard cover or on the no-shoot is an M.
-export function scoredZones(taps: Tap[], rounds: number, covers?: Covers) {
-  const all = countTapZones(taps, covers);
+// no-shoot (9.4.2). With no more taps than `rounds`, every shot off the target, only on hard cover or only on the no-shoot is an M.
+export function scoredZones(taps: Tap[], rounds: number, covers?: Covers, read = scoreOf) {
+  const all = countTapZones(taps, covers, read);
   const a = Math.min(all.a, rounds);
   const c = Math.min(all.c, rounds - a);
   const d = Math.min(all.d, rounds - a - c);
   return { a, c, d, m: Math.min(taps.length, rounds) - a - c - d, ns: all.ns };
 }
 
-// A hit as the one-target pictures and a saved session's hits hold it, away from the target it was on: one on hard cover keeps that with
-// it, so it stays where it landed and is a miss wherever it is counted.
-export const tapAlone = (tap: Tap, covers?: Covers): Tap => (zoneOnTarget(tap, covers) === 'm' && zoneOf(tap) !== 'm' ? { ...tap, covered: true } : tap);
+// A hit as the one-target pictures and a saved session's hits hold it, away from the target it was on: it stays where it landed, and keeps
+// what it scored there where the spot alone would say something else (a miss on hard cover, a C beside the no-shoot over the A zone), and
+// that it hit the no-shoot too.
+export function tapAlone(tap: Tap, covers?: Covers): Tap {
+  const { zone, ns } = scoreOf(tap, covers);
+  return { ...tap, ...(zone === zoneOf(tap) ? {} : { zone }), ...(ns ? { ns } : {}) };
+}
 
 export function countZones(taps: Tap[]) {
   const counts = { a: 0, c: 0, d: 0, m: 0 };

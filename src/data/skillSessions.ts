@@ -6,7 +6,7 @@
 import type { SkillRep, TrainingSession } from '../types';
 import { readMovementHits, Way } from './movementHits';
 import { Beside, HitReadingId, HitsRead, OwnLines, readTransitionHits, TargetHits } from './transitionHits';
-import { countTapZones, countZones, Covers, scoredZones, Tap, tapAlone, zoneOnTarget } from './uspsaTarget';
+import { countTapZones, countZones, Covers, scoreByMiddle, scoredZones, scoreOf, Tap, tapAlone, zoneOf } from './uspsaTarget';
 
 export type SkillFault = {
   id: string;
@@ -157,20 +157,20 @@ export const isHitFactorSkill = (drillId: string) => Boolean(skillSessionConfigs
 // beside scored ones (its reps over its time read as a hit factor, and an edit saved it as 0.00)
 export const isUnscored = (session: Pick<TrainingSession, 'drillId' | 'reps' | 'points'>) => isHitFactorSkill(session.drillId) && Boolean(session.reps?.length) && session.points === undefined;
 
-// a rep's hits by zone, added up over its targets: on a Skill scored by hit factor what each target scores (scoredZones: a round on the
-// no-shoot or off the target is an M until a make-up shot replaces it, so A, C, D and M add up to the rounds asked for), elsewhere every hit
-// as it was tapped; so too a hit of an older session on a target the drill no longer has
-export function repZones(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'variant'>) {
+// a rep's hits by zone, added up over its targets: on a Skill scored by hit factor what each target scores (scoredZones: a round only on
+// the no-shoot or off the target is an M until a make-up shot replaces it, so A, C, D and M add up to the rounds asked for), elsewhere every
+// hit as it was tapped; so too a hit of an older session on a target the drill no longer has
+export function repZones(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'variant'>, read = scoreOf) {
   const targets = tapTargetsFor(config, rep.variant);
   const total = { a: 0, c: 0, d: 0, m: 0, ns: 0 };
   (rep.hits ?? []).forEach((hit) => {
     const target = targets.find((item) => item.name === hit.target);
-    const counts = config.hitFactor ? scoredZones(hit.taps, target?.rounds ?? hit.taps.length, target) : countTapZones(hit.taps, target);
+    const counts = config.hitFactor ? scoredZones(hit.taps, target?.rounds ?? hit.taps.length, target, read) : countTapZones(hit.taps, target, read);
     (Object.keys(total) as Array<keyof typeof total>).forEach((key) => { total[key] += counts[key]; });
   });
   return total;
 }
-// and a session's, for the range day's review: the no-shoot rounds are M's on their targets there too, scored or not
+// and a session's, for the range day's review: a round only on the no-shoot is an M on its target there too, scored or not
 export function sessionZones(config: SkillSessionConfig, session: Pick<TrainingSession, 'reps' | 'tapHits' | 'shots'>) {
   const reps = session.reps ?? [];
   if (config.hitFactor && reps.some((rep) => rep.hits?.length)) {
@@ -178,14 +178,14 @@ export function sessionZones(config: SkillSessionConfig, session: Pick<TrainingS
   }
   if (!session.tapHits?.length) return undefined;
   const hits = countZones(session.tapHits);
-  return { ...hits, m: hits.m + noShootsOf(config, session) };
+  return { ...hits, m: hits.m + noShootsOf(config, session).only };
 }
 // a hit-factor rep's points (USPSA scoring, the hit-factor drills' values): paper A 5, C 3 (4 major), D 1 (2 major), each miss -10
 // (rule 9.4.4), each hit on a no-shoot -10 (9.4.2), each steel target 5 down or -10 missed; never below zero (9.5.6), as on the hit-factor
 // drills' scorecard
-export function hitFactorPoints(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'steel' | 'variant'>, powerFactor: 'Major' | 'Minor') {
+export function hitFactorPoints(config: SkillSessionConfig, rep: Pick<SkillRep, 'hits' | 'steel' | 'variant'>, powerFactor: 'Major' | 'Minor', read = scoreOf) {
   const values = powerFactor === 'Major' ? { a: 5, c: 4, d: 2 } : { a: 5, c: 3, d: 1 };
-  const { a, c, d, m, ns } = repZones(config, rep);
+  const { a, c, d, m, ns } = repZones(config, rep, read);
   const steel = (rep.steel ?? []).reduce((sum, result) => sum + (result === 'Down' ? 5 : -10), 0);
   return Math.max(0, a * values.a + c * values.c + d * values.d - 10 * (m + ns) + steel);
 }
@@ -237,25 +237,52 @@ export const skillSessionRounds = (config: SkillSessionConfig, reps: SkillRep[],
     return sum + (targets.length ? targets.reduce((total, target) => total + shotsAt(target, rep.hits?.find((hit) => hit.target === target.name)?.taps), 0) + steelFor(config, rep.variant).length : roundsPerRep);
   }, 0);
 
-// a rep's hits on the target, no-shoot hits left out (they are not hits on the target), how many those were, and the rounds the rep
-// should have; a hit on hard cover stays where it landed, marked as one (tapAlone)
-export function repTapsOf(config: SkillSessionConfig, rep: SkillRep) {
+// Some hits taken away from the targets they were on, for the pages' one target and a saved session: the ones on a target (tapAlone), and the
+// no-shoot hits: `all` of them, each a penalty, and `only`, the ones that touch nothing else. Those are no hits on the target, so they are not
+// among the taps, but they count in the number of hits
+export type NoShoots = { all: number; only: number };
+export function tapsAlone(hits: Array<{ taps: Tap[]; target?: Covers }>): { taps: Tap[]; noShoots: NoShoots } {
+  const read = hits.flatMap(({ taps, target }) => taps.map((tap) => ({ tap: tapAlone(tap, target), ...scoreOf(tap, target) })));
+  const taps = read.filter(({ zone, ns }) => zone !== 'm' || !ns).map(({ tap }) => tap);
+  return { taps, noShoots: { all: read.filter(({ ns }) => ns).length, only: read.length - taps.length } };
+}
+export const repsTapsOf = (config: SkillSessionConfig, reps: SkillRep[]) => tapsAlone(reps.flatMap((rep) => {
   const targets = tapTargetsFor(config, rep.variant);
-  const all = (rep.hits ?? []).flatMap((hit) => {
-    const target = targets.find((item) => item.name === hit.target);
-    return hit.taps.map((tap) => ({ tap: tapAlone(tap, target), on: zoneOnTarget(tap, target) }));
-  });
-  const taps = all.filter((hit) => hit.on !== 'ns').map((hit) => hit.tap);
-  return { taps, noShoots: all.length - taps.length, rounds: targets.reduce((sum, target) => sum + target.rounds, 0) };
+  return (rep.hits ?? []).map((hit) => ({ taps: hit.taps, target: targets.find((item) => item.name === hit.target) }));
+}));
+export const repTapsOf = (config: SkillSessionConfig, rep: SkillRep) => repsTapsOf(config, [rep]);
+
+// a session's no-shoot hits, from its reps' taps, or, with the hits tapped once at the end, from the ones it keeps and the ones its saved count
+// holds over them
+export function noShootsOf(config: SkillSessionConfig, session: Pick<TrainingSession, 'reps' | 'tapHits' | 'shots'>): NoShoots {
+  const reps = session.reps ?? []; const taps = session.tapHits ?? [];
+  if (reps.some((rep) => rep.hits?.length)) return repsTapsOf(config, reps).noShoots;
+  const covered = tapTargetsFor(config, reps[0]?.variant).some((target) => target.noShoot);
+  const only = covered && taps.length ? Math.max(0, session.shots - taps.length) : 0;
+  return { all: only + taps.filter((tap) => tap.ns).length, only };
 }
 
-// a session's rounds on a no-shoot, which count among its hits wherever its A hits are counted: from its reps' taps, or, with the hits
-// tapped once at the end, the ones its saved count holds over the hits it keeps
-export function noShootsOf(config: SkillSessionConfig, session: Pick<TrainingSession, 'reps' | 'tapHits' | 'shots'>) {
-  const reps = session.reps ?? [];
-  if (reps.some((rep) => rep.hits?.length)) return reps.reduce((sum, rep) => sum + repTapsOf(config, rep).noShoots, 0);
-  const covered = tapTargetsFor(config, reps[0]?.variant).some((target) => target.noShoot);
-  return covered && session.tapHits?.length ? Math.max(0, session.shots - session.tapHits.length) : 0;
+// Work saved before 2026-12-25, when a hit on a line was scored by its middle (uspsaTarget.ts), scored again from its tapped hits as the app
+// opens, so old and new sessions are read by one rule: a hit-factor Skill's reps get their points anew, and a session its points, its A hits
+// and the hits the pages show. Only where it was scored that way: a rep whose points the old reading does not give was shot when its targets
+// were set up differently (Barrel Lean before its covers), and it keeps them, as does all of its session.
+export function rescoredReps(config: SkillSessionConfig, reps: SkillRep[], powerFactor: 'Major' | 'Minor' = 'Minor') {
+  if (!config.hitFactor || !reps.every((rep) => rep.points !== undefined && rep.points === hitFactorPoints(config, rep, powerFactor, scoreByMiddle))) return undefined;
+  return reps.map((rep) => ({ ...rep, points: hitFactorPoints(config, rep, powerFactor) }));
+}
+export function rescored(session: TrainingSession): TrainingSession {
+  const config = skillSessionConfigs[session.drillId]; const { reps = [], tapHits = [] } = session;
+  const aHits = (taps: Tap[]) => taps.filter((tap) => zoneOf(tap) === 'a').length;
+  // one saved with the Clean / Not clean call counts its clean reps, not its A hits
+  if (!config || !tapHits.length || reps.some((rep) => rep.clean !== undefined || rep.faults.length) || session.hits !== tapHits.filter((tap) => scoreByMiddle(tap).zone === 'a').length) return session;
+  const scored = session.points === undefined ? undefined : rescoredReps(config, reps, session.powerFactor);
+  if (session.points !== undefined && !scored) return session;
+  // the hits tapped once at the end, or on a session from before its Skill was scored (isUnscored), are read as they were saved
+  const alone = reps.some((rep) => rep.hits?.length) && !isUnscored(session) ? repsTapsOf(config, reps) : undefined;
+  return {
+    ...session, ...(scored ? { reps: scored, points: scored.reduce((sum, rep) => sum + rep.points, 0) } : {}),
+    ...(alone ? { tapHits: alone.taps, hits: aHits(alone.taps), shots: alone.taps.length + alone.noShoots.only } : { hits: aHits(tapHits) }),
+  };
 }
 
 // 2 to 6 targets, 2 rounds on each (our count: the book's drills print none; a pair is its usual engagement)

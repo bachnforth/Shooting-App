@@ -1,18 +1,19 @@
-# QC handover (2026-12-25, live copy v602, 131 approved, 9 in review)
+# QC handover (2026-12-25, live copy v603, 131 approved, 9 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v602). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v603). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 602). The proficiency proposals are all built and
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 603). The proficiency proposals are all built and
 > approved. Go on with the approvals queue, one item at a time: Barrel Lean waits for the user's answer, then Low Port.
 
 ## Where things stand
 
-- `main` holds everything. **Waiting for the user: "Do you approve Barrel Lean as it is now?"** (live v602, log 2026-12-25; Box Start was
-  removed the same day at their request). Next: Low Port.
-- Live review copy: v602, artifact version `1798215440-c129`, script `appjs/static/js/web/index-02b5e706cd6ab73fd35f0650978285e4.js`.
+- `main` holds everything. **Waiting for the user: "Do you approve Barrel Lean with this scoring?"** (live v603, log 2026-12-25: their answer
+  to v602 was that line breakers score the higher zone, now true everywhere hits are tapped; Box Start was removed the same day at their
+  request). Next: Low Port.
+- Live review copy: v603, artifact version `1798222082-10bd`, script `appjs/static/js/web/index-ab70e5bbf25cceeca63fd795c8892fc6.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 131 approved and 9 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -38,7 +39,8 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
   `conventional: true` on a tap target (Hitting the Spot) keeps an easy position's target out of the drill's own mistake; on a Skill with
   `moves` too (Shooting on the Move) it marks a target shot standing still, which the hits fired on the move are compared with. `allA` is
   what all A hits say; `evolution` is the row "As you improve". `noShoot: true` on a tap target covers its lower part, `hardCover: true`
-  both sides up to the A zone (a tap on the black is a miss). Sessions saved before a Skill was scored stay as logged (`isUnscored`).
+  both sides up to the A zone (a hit wholly on the black is a miss; one that touches the open part scores it, as every line breaker does: the
+  skill's "Line breakers"). Sessions saved before a Skill was scored stay as logged (`isUnscored`).
   `hitFactor: true` also takes make-up shots on every target (user, 2026-12-24; the skill's "Make-up shots"): nothing to add per Skill.
 - Say every page of the Skill in the app, or say plainly why a part is left out (user, 2026-12-24: "Is there a reason that you didn't
   include the wording from pg. 210?"). Check each reading with made-up shooters, with and without the fault, before showing it.
@@ -73,7 +75,7 @@ compare it page by page with Table Start: Loaded Gun; "with the handgun holstere
 and the chair's finished look; say what of pp. 225-226 and 327-328 is left out (the Evolution, Level 4's predictive shooting); no sizes for
 props people bring themselves (user, 2026-12-25; Low Port and Into and Out of Position still give the barricade's), only what the exercise
 depends on; and ask first what it trains that the approved tiles do not (Low Port's course is position 2 of Into and Out of Position).
-Barrel Lean (v602) is the pattern for an awkward position beside a conventional one: its hits are read by `readMovementHits`, position 2's
+Barrel Lean (v602, v603) is the pattern for an awkward position beside a conventional one: its hits are read by `readMovementHits`, position 2's
 targets marked `conventional`. On Into and Out of Position decide the same, with the 5 yd arrow from the middle of the marks and
 "Target order at position 2" (its drop-down already says so).
 

@@ -7,7 +7,7 @@ import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { countTapZones, scoredZones, Tap, targetZones, zoneOf, zoneOnTarget } from '../data/uspsaTarget';
+import { countTapZones, Covers, scoredZones, scoreOf, Tap, targetZones, zoneOf } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors, seriesColors } from '../theme';
@@ -39,7 +39,13 @@ const PAUSE_MS = 800; // with no tap for this long, the page may move to show th
 const LOUPE = 108; // magnifier, px across
 const ZOOM = 3;
 const LOUPE_GAP = 40; // px between the finger and the magnifier
-const zoneNames = { a: 'A', c: 'C', d: 'D', m: 'Miss', ns: 'No-shoot' } as const;
+// what the hit under the finger scores: "A", "C, NS" where it touches the no-shoot too (as the rulebook writes it, p. 124), "No-shoot" where it
+// touches nothing else, "Miss"
+const scoreName = (tap: Tap, covers: Covers) => { const { zone, ns } = scoreOf(tap, covers); return zone === 'm' ? (ns ? 'No-shoot' : 'Miss') : `${zone.toUpperCase()}${ns ? ', NS' : ''}`; };
+// a marked hit's look: a no-shoot hit's, whatever else it touches, or a miss's
+const dotLook = (tap: Tap, covers: Covers) => { const { zone, ns } = scoreOf(tap, covers); return { ns, style: ns ? styles.dotNoShoot : zone === 'm' ? styles.dotMiss : undefined }; };
+// the pictures reach past the scoring lines the hits are measured from, by the non-scoring border on every side
+const RIM = targetZones.border;
 type Drag = { index: number | null; x: number; y: number }; // index: the shot being moved, null for a new one; x, y: px in the frame
 
 // First-use tip (first-time user review item 10: "Quick tap vs press and hold ... One first-use tip"): the press and hold is explained
@@ -75,22 +81,22 @@ export function TapHoldTip() {
           <Text style={styles.tipButtonText}>Got it</Text>
         </Pressable>
       </View>
-      <Text style={styles.tipBody}>A quick tap places a hit. For a hit on a line, press and hold: a magnifier shows the exact spot and its zone. Drag, then let go to place it. Hold a marked hit to move it.</Text>
+      <Text style={styles.tipBody}>A quick tap places a hit. For a hit on a line, press and hold: a magnifier shows the 9 mm hole to scale and what it scores, the higher zone when it touches the line. Drag, then let go to place it. Hold a marked hit to move it.</Text>
     </View>
   );
 }
 
 // prompt: the line above the target (null leaves it out, e.g. when several targets share one prompt above them); noShoot: the target has
-// a no-shoot hung over it (picture taller by the drop; a tap on the no-shoot counts as NS); hardCover: the target has hard cover on both
-// sides (a tap on it is a miss); comstock: any number of shots may be fired at it (a Skill scored by hit factor), so make-up shots past
-// `rounds` are marked too and the line under it shows what the target scores (scoredZones): a round on the no-shoot is also a miss, until a
-// make-up shot replaces it.
+// a no-shoot hung over it (picture taller by the drop; a hit that touches the no-shoot counts as NS); hardCover: the target has hard cover on
+// both sides (a hit only on it is a miss); comstock: any number of shots may be fired at it (a Skill scored by hit factor), so make-up shots
+// past `rounds` are marked too and the line under it shows what the target scores (scoredZones): a round only on the no-shoot is also a miss,
+// until a make-up shot replaces it.
 // tip: the one-time press-and-hold tip above this target (off on the second and later targets of a page)
 export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, hardCover, comstock, width = TARGET_W, tip = true }: {
   taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; hardCover?: boolean; comstock?: boolean; width?: number; tip?: boolean;
 }) {
   const PX = width / targetZones.width; // px per cm
-  const HOLE = 0.9 * PX * ZOOM; // a 9 mm hole, magnified: the ring in the middle of the magnifier
+  const HOLE = 0.9 * PX * ZOOM; // a 9 mm hole, magnified: the ring in the middle of the magnifier, which touches a line where the hit does
   const covers = { noShoot, hardCover };
   const counts = comstock ? scoredZones(taps, rounds, covers) : countTapZones(taps, covers);
   const pictureH = (targetZones.height + (noShoot ? targetZones.noShootDrop : 0)) * PX;
@@ -203,27 +209,27 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
         style={[styles.tapFrame, { height: frameH, width: frameW }]}
       >
         <View pointerEvents="none" style={styles.tapInner}>
-          <Image source={picture} style={{ height: pictureH, left: GUTTER, position: 'absolute', top: GUTTER, width }} />
+          <Image source={picture} style={{ height: pictureH + 2 * RIM * PX, left: GUTTER - RIM * PX, position: 'absolute', top: GUTTER - RIM * PX, width: width + 2 * RIM * PX }} />
           {shown.map((tap, index) => {
-            const zone = zoneOnTarget(tap, covers);
+            const look = dotLook(tap, covers);
             return (
-              <View key={index} style={[styles.dot, zone === 'm' && styles.dotMiss, zone === 'ns' && styles.dotNoShoot, index === activeIndex && styles.dotActive, { left: GUTTER + tap.x * PX - 8, top: GUTTER + tap.y * PX - 8 }]}>
-                <Text style={[styles.dotText, zone === 'ns' && styles.dotTextNoShoot]}>{index + 1}</Text>
+              <View key={index} style={[styles.dot, look.style, index === activeIndex && styles.dotActive, { left: GUTTER + tap.x * PX - 8, top: GUTTER + tap.y * PX - 8 }]}>
+                <Text style={[styles.dotText, look.ns && styles.dotTextNoShoot]}>{index + 1}</Text>
               </View>
             );
           })}
           {drag && dragTap ? (
             <View style={[styles.loupe, { left: loupeLeft, top: loupeTop }]}>
-              <Image source={picture} style={{ height: pictureH * ZOOM, left: LOUPE / 2 + (GUTTER - drag.x) * ZOOM, position: 'absolute', top: LOUPE / 2 + (GUTTER - drag.y) * ZOOM, width: width * ZOOM }} />
+              <Image source={picture} style={{ height: (pictureH + 2 * RIM * PX) * ZOOM, left: LOUPE / 2 + (GUTTER - RIM * PX - drag.x) * ZOOM, position: 'absolute', top: LOUPE / 2 + (GUTTER - RIM * PX - drag.y) * ZOOM, width: (width + 2 * RIM * PX) * ZOOM }} />
               {shown.map((tap, index) => {
                 if (index === activeIndex) return null;
-                const p = toPx(tap); const zone = zoneOnTarget(tap, covers);
-                return <View key={index} style={[styles.loupeDot, zone === 'm' && styles.dotMiss, zone === 'ns' && styles.dotNoShoot, { left: LOUPE / 2 + (p.x - drag.x) * ZOOM - 6, top: LOUPE / 2 + (p.y - drag.y) * ZOOM - 6 }]} />;
+                const p = toPx(tap);
+                return <View key={index} style={[styles.loupeDot, dotLook(tap, covers).style, { left: LOUPE / 2 + (p.x - drag.x) * ZOOM - 6, top: LOUPE / 2 + (p.y - drag.y) * ZOOM - 6 }]} />;
               })}
               <View style={[styles.crossH, { top: LOUPE / 2 }]} />
               <View style={[styles.crossV, { left: LOUPE / 2 }]} />
               <View style={[styles.hole, { height: HOLE, left: LOUPE / 2 - HOLE / 2, top: LOUPE / 2 - HOLE / 2, width: HOLE }]} />
-              <Text style={styles.loupeZone}>{zoneNames[zoneOnTarget(dragTap, covers)]}</Text>
+              <Text style={styles.loupeZone}>{scoreName(dragTap, covers)}</Text>
             </View>
           ) : null}
         </View>
@@ -291,7 +297,7 @@ function RecentHits({ layers, goal, width = RECENT_W, view }: { layers: HitLayer
   // no aim mark on the picture (user, 2026-12-16: "Can you remove the whit crosshair?"); a layer's aims only widen a zoomed view
   return (
     <View style={[styles.recentFrame, { height: frameH, width: frameW }]}>
-      <Image source={tapTarget} style={{ height: targetZones.height * scale, left: -area.x * scale, position: 'absolute', top: -area.y * scale, width: targetZones.width * scale }} />
+      <Image source={tapTarget} style={{ height: (targetZones.height + 2 * RIM) * scale, left: (-RIM - area.x) * scale, position: 'absolute', top: (-RIM - area.y) * scale, width: (targetZones.width + 2 * RIM) * scale }} />
       {layers.map((layer, number) => (
         <Fragment key={number}>
           {layer.ring && goal?.kind === 'group' ? <Ring color={layer.color} rx={(goal.cm / 2) * scale} ry={(goal.cm / 2) * scale} x={px(layer.ring).x} y={px(layer.ring).y} /> : null}
@@ -479,13 +485,13 @@ export function HitPatternTrend({ drill, sessions, pick }: { drill: Drill; sessi
   const beforeTrend = !read.length ? '–' : beforeTop ? hitLabels[beforeTop] : 'None';
   const latestTrend = !latest.read.groups.length ? '–' : latest.away.length ? latest.directions.map((direction) => hitLabels[direction]).join('\n') : 'None';
   const beforeValues = (value: string) => (before.length ? [value] : []);
-  // rounds on a no-shoot count among the hits and get a row of their own when there are any, as strays do; the picture leaves them out, as
-  // they are not on the target
-  const noShoots = [latestRun, ...beforeRuns].map((session) => (parts ? noShootsOf(parts, session) : 0));
+  // no-shoot hits get a row of their own when there are any, as strays do; the ones that touch nothing else count among the hits, but the
+  // picture leaves them out, as they are not on the target
+  const noShoots = [latestRun, ...beforeRuns].map((session) => (parts ? noShootsOf(parts, session) : { all: 0, only: 0 }));
   const rows: { label: string; values: string[] }[] = [
     { label: 'Dates', values: columns.map((column) => dates(column.runs)) },
-    { label: 'Hits', values: [String(latest.taps.length + noShoots[0]!), ...beforeValues(String(Math.round(average(before.map((set, index) => set.taps.length + noShoots[index + 1]!)))))] },
-    ...(noShoots.some(Boolean) ? [{ label: 'No-shoots', values: [String(noShoots[0]), ...beforeValues(String(Math.round(average(noShoots.slice(1)))))] }] : []),
+    { label: 'Hits', values: [String(latest.taps.length + noShoots[0]!.only), ...beforeValues(String(Math.round(average(before.map((set, index) => set.taps.length + noShoots[index + 1]!.only)))))] },
+    ...(noShoots.some((run) => run.all) ? [{ label: 'No-shoots', values: [String(noShoots[0]!.all), ...beforeValues(String(Math.round(average(noShoots.slice(1).map((run) => run.all)))))] }] : []),
     ...(ringed ? [{ label: 'Group span', values: [latest.span ? `${inches(latest.span)} in` : '–', ...beforeValues(spans.length ? `${inches(average(spans))} in` : '–')] }] : []),
     ...(goal ? [{ label: 'Outside the goal', values: [
       latest.check ? percent(latest.check.outside.length, latest.taps.length) : '–',

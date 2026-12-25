@@ -25,7 +25,7 @@ import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns'
 import { ShotTimesTrend, StartTimesDrop } from './src/components/ShotTimes';
 import { watchPhoneKeyboard } from './src/components/keyboardRoom';
 import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal, WatchForSection } from './src/components/SkillSession';
-import { isNoteDrill, isNotesSession, isUnlogged, isUnscored, readsOwnHits, sessionNotes, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
+import { isNoteDrill, isNotesSession, isUnlogged, isUnscored, readsOwnHits, rescored, sessionNotes, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
 import { startText, startTimes } from './src/data/shotTimes';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
@@ -192,7 +192,7 @@ export default function App() {
   useEffect(() => {
     // work not yet saved comes back first (first-time user review item 2): half-scored runs and Skills sessions in progress
     Promise.all([loadSessions(), loadCustomDrills(), loadPlans(), loadPlanRuns(), hydrateScorecardDrafts(), hydrateSkillDrafts()]).then(([savedSessions, savedDrills, savedPlans, savedRuns]) => {
-      setSessions(savedSessions);
+      setSessions(savedSessions.map(rescored));
       setCustomDrills(savedDrills);
       setPlans(savedPlans);
       setPlanRuns(savedRuns);

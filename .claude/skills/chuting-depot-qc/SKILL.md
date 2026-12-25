@@ -141,6 +141,16 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   A round on a no-shoot is an NS and also a miss until a make-up shot replaces it (rules 9.4.2, 9.4.4; next point): it counts among
   the hits everywhere, and Hit patterns gets a "No-shoots" row. A Skill that becomes scored keeps its older sessions as they were
   logged (`isUnscored`): never a made-up hit factor.
+- Line breakers (user, 2026-12-25, on a rep where a hit touching the A zone from the black was called a miss: "By USPSA standards, line
+  breakers score as the highest zone that the grease ring of the round touches"; rule 9.5.2): every hit tapped anywhere in the app is
+  scored by `scoreOf` in `src/data/uspsaTarget.ts`, never by the zone its middle is in, and no page works out a zone of its own. The hole
+  is 9 mm (ours: the app does not know the caliber) and a line 1 mm wide, so a hit within 0.5 cm of a zone scores it. A hit touching both
+  the target and a no-shoot scores and is an NS (9.5.3); one only on the no-shoot is an NS and a miss; one partly on hard cover scores
+  what it touches (9.1.6.3), one wholly on it is a miss (9.1.6.1). The printed 45 x 75 cm run between the scoring lines; the 0.5 cm
+  non-scoring border lies outside them. The magnifier shows the hole to scale and what it scores; the dots stay a fixed size. A change to
+  how hits are scored re-scores saved Skills sessions from their own taps when the app opens (`rescored`), only where the old rule gives
+  exactly what was saved; scorecards keep the numbers in their boxes. A new cover on a tap target needs its open zones in
+  `src/data/uspsaTargetZones.json`. Before sending any scored entry for approval, tap hits on every line it has.
 - Make-up shots (user, 2026-12-24: "For COFs that are not Virginia count, we need to offer additional taps for partial targets with a NS
   so that the shooter can score the run properly ... he can make the "M" up with a make up shot to get some points back, but he is still
   penalized for the NS"): where any number of shots may be fired (Comstock, rule 9.2.2) a target scores its best hits (9.2.2.1), an M for

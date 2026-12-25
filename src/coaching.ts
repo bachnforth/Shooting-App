@@ -159,10 +159,10 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   });
 
   // 2. Hits across the day: A-zone share, misses, no-shoots and procedurals. A result without a scorecard (a Skills session) counts
-  // its tapped hits instead (user, 2026-12-05: misses on Skills reps count too), with the rest as the scorecards count it: a round on a
+  // its tapped hits instead (user, 2026-12-05: misses on Skills reps count too), with the rest as the scorecards count it: a round only on a
   // no-shoot is a miss on its target too, unless a make-up shot replaced it (sessionZones), a steel target down is an A and one left
   // standing a miss.
-  const noShootHits = (session: TrainingSession) => { const config = skillSessionConfigs[session.drillId]; return config ? noShootsOf(config, session) : 0; };
+  const noShootHits = (session: TrainingSession) => { const config = skillSessionConfigs[session.drillId]; return config ? noShootsOf(config, session).all : 0; };
   const zones = own.reduce((sum, session) => {
     const config = skillSessionConfigs[session.drillId];
     const hits = session.zoneHits ?? (config ? sessionZones(config, session) : session.tapHits?.length ? countZones(session.tapHits) : undefined);

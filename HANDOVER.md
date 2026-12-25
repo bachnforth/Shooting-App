@@ -243,11 +243,14 @@ Use this on every scorecard that scores A, C, D and M hits, and for optional per
 
 1. A "Tap hits on the target" button opens the shared tap target (`TargetTapPad` in `src/components/HitPatterns.tsx`); one pad per target.
 2. Zones follow the USPSA Competition Rules (September 2026), Appendix B1, p. 87, stored in `src/data/uspsaTargetZones.json` (cm); the
-   picture is drawn from the same numbers by `tools/setup-graphics/uspsa_tap_target.py`. Head outside its A box scores C; a tap on the
-   0.5 cm non-scoring border or off the target is a miss (red dot). A no-shoot hung over a target (`noShoot`) counts NS (dark dot).
-   Hard cover on both sides (`hardCover`, 2026-12-24, Shooting on the Move) is black up to the A zone; a tap on it is a miss (rule 9.1.6.1).
-3. Quick tap places a numbered dot; press and hold (0.3 s) shows the magnifier (zone label, 9 mm ring) to place or move a shot; a swipe
-   still scrolls. Prompt ends with "To place a shot precisely or move one, press and hold, then drag."
+   picture is drawn from the same numbers by `tools/setup-graphics/uspsa_tap_target.py`. Head outside its A box scores C. A
+   hit scores the highest zone its hole touches (user, 2026-12-25, rule 9.5.2; `scoreOf` in `src/data/uspsaTarget.ts`): the 9 mm hole
+   touching a line takes the higher zone, and one touching the target's outer scoring line still scores (D, or C on the head); wholly on
+   the 0.5 cm non-scoring border, which lies outside the 45 x 75 cm of scoring lines, or off the target it is a miss (red dot). A no-shoot hung over a target (`noShoot`)
+   counts NS (dark dot), and scores too where the hit also touches the target (9.5.3). Hard cover on both sides (`hardCover`, 2026-12-24,
+   Shooting on the Move) is black up to the A zone; a hit wholly on it is a miss (rule 9.1.6.1).
+3. Quick tap places a numbered dot; press and hold (0.3 s) shows the magnifier (what the hit scores, the 9 mm hole to scale) to place or move a shot; a swipe
+   still scrolls. The tip on it shows once, on the first tap target opened.
 4. "n of N marked · A · C · D · M" under the target; amber outline "Undo last" and "Clear all" buttons side by side.
 5. The A, C, D, M boxes fill in from the taps and can still be typed. Saved runs keep `tapHits`; the drill page's Hit patterns card draws
    the last 5 tapped runs and gives advice (pattern rules and advice text are the app's own, marked as clues, not proof).

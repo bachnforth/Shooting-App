@@ -92,19 +92,19 @@ const pick = async (page, label, option) => { // a drop-down: its button is name
 const typeNumber = async (page, text) => { // on the app's own keypad, once a number box is tapped
   for (const key of text) await page.getByRole('button', { name: key === '.' ? 'Point' : key, exact: true }).last().tap();
 };
-// taps a hit on the open target picture, in cm from the middle of the A zone (right and up are positive)
+// taps a hit on the open target, in cm from the middle of the A zone (right and up are positive): the frame it stands in reaches 26 px past
+// the scoring lines on every side (GUTTER, HitPatterns.tsx), and those are 45 cm apart; the A zone's middle is 22.5 cm across and 34 cm down
 async function tapHit(page, right, up) {
   const box = await page.evaluate(() => {
-    const picture = [...document.querySelectorAll('div')].filter((item) => /tap/.test(getComputedStyle(item).backgroundImage))
-      .filter((item) => { const size = item.getBoundingClientRect(); return size.width > 150 && size.height > 200; }).pop();
-    if (!picture) return null;
-    picture.scrollIntoView({ block: 'center' });
-    const place = picture.getBoundingClientRect();
-    return { x: place.x, y: place.y, width: place.width };
+    const frame = [...document.querySelectorAll('[aria-label="Target: tap where a shot hit"]')].filter((item) => item.getBoundingClientRect().height > 200).pop();
+    if (!frame) return null;
+    frame.scrollIntoView({ block: 'center' });
+    const place = frame.getBoundingClientRect(); const edge = parseFloat(getComputedStyle(frame).borderLeftWidth) || 0;
+    return { x: place.x + edge + 26, y: place.y + edge + 26, width: place.width - 2 * (edge + 26) };
   });
   if (!box) throw new Error('no tap target on the page');
   await wait(page, 60);
-  const perCm = box.width / 45; // the picture is 45 cm wide; the A zone's middle is 22.5 cm across and 34 cm down
+  const perCm = box.width / 45;
   await page.touchscreen.tap(box.x + (22.5 + right) * perCm, box.y + (34 - up) * perCm);
   await wait(page, 130);
 }

@@ -1,5 +1,5 @@
 {
-  "_note": "USPSA target (USPSA Competition Rules, September 2026, Appendix B1, 'USPSA Target (CM)', p. 87), in cm, origin at the target's top-left corner, x to the right, y down. The outline includes the 0.5 cm non-scoring border; the head outside its A box is the old B zone, scored as C. Draw the picture with python3 tools/setup-graphics/uspsa_tap_target.py.",
+  "_note": "USPSA target (USPSA Competition Rules, September 2026, Appendix B1, 'USPSA Target (CM)', p. 87), in cm, x to the right, y down. The printed 45.0 x 75.0 cm run between the scoring lines, and the origin is the top-left corner of those; the non-scoring border lies outside them, so the cardboard is border cm larger on every side (46 x 76 cm, about 18 x 30 in; corrected 2026-12-25: it was drawn and scored inside them). The head outside its A box is the old B zone, scored as C. Draw the pictures with python3 tools/setup-graphics/uspsa_tap_target.py.",
   "provisional": false,
   "width": 45,
   "height": 75,
@@ -12,5 +12,16 @@
   "head": [[15, 0], [30, 0], [30, 15], [15, 15]],
   "headA": [[17.5, 2.5], [27.5, 2.5], [27.5, 7.5], [17.5, 7.5]],
   "bodyC": [[7.5, 20], [15, 15], [30, 15], [37.5, 20], [37.5, 48], [32.5, 60], [12.5, 60], [7.5, 48]],
-  "bodyA": [[15, 20], [30, 20], [30, 48], [15, 48]]
+  "bodyA": [[15, 20], [30, 20], [30, 48], [15, 48]],
+  "_openNote": "What a cover leaves open of each zone, worked out from the outlines above, noShootDrop and hardCover (change them together). Rule 9.1.5.1.1: the area of a target directly covered by the scoring area of the no-shoot and its perforations 'is deemed to be non-existent'; 9.5.2.1: a hit on a line scores the higher value only on 'the visible portions of targets'. The no-shoot leaves the head and the shoulders, and none of the body's A zone; the hard cover the strip between its two lines.",
+  "openAboveNoShoot": {
+    "a": [[[17.5, 2.5], [27.5, 2.5], [27.5, 7.5], [17.5, 7.5]]],
+    "c": [[[15, 0], [30, 0], [30, 15], [15, 15]], [[7.5, 20], [15, 15], [15, 30], [7.5, 30]], [[30, 15], [37.5, 20], [37.5, 30], [30, 30]]],
+    "d": [[[0, 20], [5, 15], [15, 15], [15, 30], [5, 30], [0, 35]], [[30, 15], [40, 15], [45, 20], [45, 35], [40, 30], [30, 30]]]
+  },
+  "openBetweenHardCover": {
+    "a": [[[17.5, 2.5], [27.5, 2.5], [27.5, 7.5], [17.5, 7.5]], [[15, 20], [30, 20], [30, 48], [15, 48]]],
+    "c": [[[15, 0], [30, 0], [30, 60], [15, 60]]],
+    "d": [[[15, 0], [30, 0], [30, 75], [15, 75]]]
+  }
 }

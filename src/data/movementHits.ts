@@ -17,7 +17,7 @@
 import { AimGroup, readFromAim } from './hitGroups';
 import { hitLabels } from './hitPatterns';
 import { dragsRead, farther, HitsRead, ovalRound, OwnLines, readDrag, TargetHits, TransitionReading, underConfirmed } from './transitionHits';
-import { bodyAim, headAim, headBottom, Tap, zoneOf, zoneOnTarget } from './uspsaTarget';
+import { bodyAim, headAim, headBottom, scoreOf, Tap, zoneOf, zoneOnTarget } from './uspsaTarget';
 
 export type Way = 'left' | 'right';
 
@@ -99,13 +99,14 @@ function readHabit(targets: TargetHits[]): Tap[] {
   });
 }
 
-// one target's rounds, how many were poor (outside the A zone; on a target covered by a no-shoot, off its head; a popper not down), and
-// how many were no A: the number the page shows, as it stands under the A hits (a C on the covered target's head is no A, and not poor).
+// one target's rounds, how many were poor (outside the A zone; on a target covered by a no-shoot, off its head or touching the no-shoot; a
+// popper not down), and how many were no A: the number the page shows, as it stands under the A hits (a C on the covered target's head is no
+// A, and not poor).
 // conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot's position 1, p. 195; Barrel Lean's position 2), or standing still
 // beside the ones shot on the move (Shooting on the Move's two positions, p. 197; Soft Stops' positions 1 and 3, p. 303)
 // mover: it moves, or stands still and was shot with the mover out; low: how many of its poor hits were low
 type Spot = { name: string; hits: number; poor: number; noA: number; low: number; kind: 'open' | 'covered' | 'steel'; conventional?: boolean; mover?: TargetHits['mover'] };
-const isPoor = (tap: Tap, noShoot?: boolean) => (noShoot ? tap.y >= headBottom || zoneOf(tap) === 'm' : zoneOf(tap) !== 'a');
+const isPoor = (tap: Tap, noShoot?: boolean) => (noShoot ? tap.y >= headBottom || scoreOf(tap, { noShoot }).ns || zoneOf(tap) === 'm' : zoneOf(tap) !== 'a');
 const isLow = (tap: Tap) => tap.y - bodyAim.y > Math.abs(tap.x - bodyAim.x); // within 45 degrees of straight down
 
 // the chance that at least `inside` of `poor` poor hits, among `all`, fall on `hits` of them (Fisher's exact test, one side)
