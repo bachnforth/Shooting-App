@@ -1,15 +1,13 @@
 # Skill builders with shooting positions (Practical Shooting Training, Stoeger & Park, Level 3): Unmounted Movement (p. 189), Mounted
 # Movement (p. 193), Shooting on the Move (p. 197) and Go / Stop (p. 205). One generator for all four, so the drawings stay the same.
 # Built on scene.py in the Accelerator look.
-# Also Movement (Level 2, p. 117): two positions with the book's sample targets.
-# Also Soft Stops (Level 4, p. 303): three positions, no spacing printed; positions 1 and 3 get farther targets (the book: hard enough
-# that you must stop to shoot them), position 2 two close ones (shot without fully stopping).
+# Also Movement (Level 2, p. 117) and Soft Stops (Level 4, p. 303).
 # Usage: python3 tools/setup-graphics/k_movement.py unmounted|mounted|on-move|go-stop|movement|soft-stops [out.png]
 # Feet: x across the range with the centerline at 0, y downrange from the shooting positions.
-# The five fixed setups below turn the book's words into yards (at least five steps: 8 yd; 1 to 4 steps: 3 yd; about 10 yards: 10 yd;
-# Go / Stop's and Movement's pages give no distance). Soft Stops is still drawn as an example after the book's picture. In all of them the
-# book's cones are drawn as the short firing line of the other Skills, named in gray; the number over a target is the position it is shot
-# from (none over the targets of Shooting on the Move's free fire zone).
+# The six fixed setups below turn the book's words into yards (at least five steps: 8 yd; 1 to 4 steps: 3 yd; about 10 yards: 10 yd;
+# Go / Stop's, Movement's and Soft Stops' pages give no distance). In all of them the book's cones are drawn as the short firing line of the
+# other Skills, named in gray; the number over a target is the position it is shot from (none over the targets of Shooting on the Move's
+# free fire zone).
 # Interpretations (see QC_TRACKER.md): target count, kinds and placement are ours; a step is drawn as about 2.5 ft; the arrows run
 # between the position marks.
 # Unmounted Movement is a fixed setup since 2026-12-16 (user: "we need to provide a specific setup for the user"; "make sure we're
@@ -36,16 +34,17 @@
 # as Unmounted Movement's (its page asks for a run, "aggressively enough that you get winded quickly"); each position's targets 1 yd apart
 # edge to edge, centred on it, the near ones 7 yd and the far ones 10 yd downrange. The rightmost target is a near one, so the guide to the
 # 10 yd arrow breaks where it would run behind it.
+# Soft Stops is a fixed setup since 2026-12-25, after Shooting on the Move: the book's five sample targets in its order (p. 303): position
+# 1's with hard cover on both sides, position 2's two open ones, position 3's open one and one with a no-shoot over its lower part. Our
+# numbers: positions 5 yd apart centre to centre, so the course is as wide as Shooting on the Move's; positions 1 and 3's targets ("set so
+# that you must be stopped and stable") 10 yd downrange, position 2's ("without completely stopping") 7 yd; each pair 1 yd apart edge to
+# edge, centred on its position.
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
 mode = sys.argv[1]
 name = {'unmounted': 'unmounted-movement', 'mounted': 'mounted-movement', 'on-move': 'shooting-on-move', 'go-stop': 'go-stop', 'movement': 'movement', 'soft-stops': 'soft-stops'}[mode]
 out = sys.argv[2] if len(sys.argv) > 2 else f'assets/ui/skill-{name}-setup.png'
 HW = 1.6                                       # half width of each position mark
-S = 21
-if mode == 'soft-stops':                       # the others are fixed setups, each drawn in its own part below
-    POS, ARROW = (-12.0, 0.0, 12.0), None
-    TGT = ((11.0, 18, '3', 't'), (-12.5, 17, '1', 't'), (15.0, 15, '3', 't'), (-3.2, 11, '2', 't'), (3.2, 11, '2', 't'))
 
 if mode == 'unmounted':
     # the fixed setup: feet, x across with the centerline between the positions, y downrange from the positions
@@ -262,20 +261,46 @@ if mode == 'movement':
     stack([o.img], out)
     sys.exit()
 
-o = Scene(345, S, 330, 324, YO=-4, dep=0.38, zs=1.0, tw=1.9)
-o.U = lambda x, y, z=0: (o.OX + (x - 0.05 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
-o.grid(-19, 19, -4, 20)
-for x, y, n, kind in TGT:                      # far ones first
-    if kind == 'p':
-        o.popper(x, y, '')
-        if n: o.label((x, y, 4.5), n, 'mb', size=17, col=light)
-    else:
-        o.target(x, y, '')
-        if n: o.label((x, y + 0.2, 5.6), n, 'mb', size=17, col=light)
-for i, x in enumerate(POS):
-    o.area([(x - HW, -0.3), (x + HW, -0.3), (x + HW, 0.3), (x - HW, 0.3)])
-    o.label((x, -2.3), f'Position {i + 1}', 'mm', size=15, col=gray)
-if ARROW:
-    o.arrow((POS[0] + HW + 0.4, 0), (POS[1] - HW - 0.4, 0), w=3, sz=10)
-    o.label(((POS[0] + POS[1]) / 2, 2.2), ARROW, 'mm', size=15)
-stack([o.img], out)
+if mode == 'soft-stops':
+    YD, HALF = 3, 0.75                         # yards in feet; half the 18-inch target face
+    GUIDE = (150, 160, 154, 200)
+    NEAR, FAR = 7 * YD, 10 * YD
+    POS = (-5.0 * YD, 0.0, 5.0 * YD)
+    STEP = 2 * HALF + YD                       # centre to centre: 1 yd between the edges
+    # left to right: x, y, cover, the position it is shot from
+    TGT = ((POS[0], FAR, 'sides', '1'), (POS[1] - STEP / 2, NEAR, None, '2'), (POS[1] + STEP / 2, NEAR, None, '2'), (POS[2] - STEP / 2, FAR, None, '3'), (POS[2] + STEP / 2, FAR, 'ns', '3'))
+    o = Scene(316, 14, 326, 301, YO=-5, dep=0.38, zs=1.0, tw=1.9)
+    o.U = lambda x, y, z=0: (o.OX + (x - 0.05 * y) * o.S, o.OY - ((y - o.YO) * o.dep + z * o.zs) * o.S)
+    o.grid(-20, 20, -4, 32)
+    AL, AR = -18.6, 20.0                       # 7 yd on the open floor at the left, 10 yd at the right
+    o.dashed((POS[0] - HW - 0.3, 0), (AL - 0.3, 0), col=GUIDE)
+    o.dashed((TGT[1][0] - HALF - 0.3, NEAR), (AL - 0.3, NEAR), col=GUIDE)
+    o.dashed((POS[2] + HW + 0.3, 0), (AR + 0.3, 0), col=GUIDE)
+    o.dashed((TGT[-1][0] + HALF + 0.3, FAR), (AR + 0.3, FAR), col=GUIDE)
+    for x, y, cover, n in sorted(TGT, key=lambda t: -t[1]):        # far ones first
+        o.target(x, y, '', cover='sides' if cover == 'sides' else None)
+        if cover == 'ns': o.ns_face(x, y, drop=5.2 * (23 - 5) / 207)   # one head height, as k_distance_changeup.py
+        o.label((x, y + 0.2, 5.6), n, 'mb', size=17, col=light)
+    o.arrow((AL, 0.4), (AL, NEAR - 0.4), w=3, sz=10)
+    o.label((AL - 0.45, NEAR / 2), '7 yd', 'rm', size=15)
+    o.arrow((AR, 0.4), (AR, FAR - 0.4), w=3, sz=10)
+    o.label((AR + 0.45, FAR / 2), '10 yd', 'lm', size=15)
+    # 1 yd between the neighbours of each position, edge to edge, drawn as movement's
+    ya = NEAR - 4.0
+    for (xa, y0, _, na), (xb, y1, _, nb) in zip(TGT, TGT[1:]):
+        if na != nb: continue
+        a, b = xa + HALF, xb - HALF
+        o.dashed((a, y0 - 0.6), (a, ya - 0.6), col=GUIDE)
+        o.dashed((b, y1 - 0.6), (b, ya - 0.6), col=GUIDE)
+        o.arrow((a + 0.15, ya), (b - 0.15, ya), w=3, sz=9)
+        o.label(((a + b) / 2 + 0.2, ya - 2.8), '1 yd', 'mm', size=15)
+    # the positions, 5 yd apart from the middle of each mark
+    yp = 3.4
+    for i, x in enumerate(POS):
+        o.dashed((x, 0.6), (x, yp + 0.6), col=GUIDE)
+        o.area([(x - HW, -0.3), (x + HW, -0.3), (x + HW, 0.3), (x - HW, 0.3)])
+        o.label((x, -2.3), f'Position {i + 1}', 'mm', size=15, col=gray)
+    for a, b in zip(POS, POS[1:]):
+        o.arrow((a + 0.15, yp), (b - 0.15, yp), w=3, sz=10)
+        o.label(((a + b) / 2 + 0.2, yp + 2.4), '5 yd', 'mm', size=15)
+    stack([o.img], out)

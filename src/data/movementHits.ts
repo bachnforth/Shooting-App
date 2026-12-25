@@ -1,5 +1,5 @@
-// Reading a movement Skill's hits (proficiency proposal 7; Mounted Movement first, then Hitting the Spot, Shooting on the Move, Go / Stop and
-// Moving Targets).
+// Reading a movement Skill's hits (proficiency proposal 7; Mounted Movement first, then Hitting the Spot, Shooting on the Move, Go / Stop,
+// Moving Targets and Soft Stops, which is read as Shooting on the Move is: p. 304 gives the same two corrections and the same picture).
 // The pages name two mistakes that hits show, and each is listed only when the hits show it (user, 2026-12-23, on a mistake listed beside
 // all A hits: "it doesn't seem likely that the shooter was using an inappropriate confirmation level"):
 // - shots trending the way you moved (p. 288; pp. 198 and 304 say it again): "you should be suspicious that you are not shooting target
@@ -107,7 +107,7 @@ function readHabit(targets: TargetHits[]): Tap[] {
 // one target's rounds, how many were poor (outside the A zone; on a target covered by a no-shoot, off its head; a popper not down), and
 // how many were no A: the number the page shows, as it stands under the A hits (a C on the covered target's head is no A, and not poor).
 // conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot's position 1, p. 195), or standing still
-// beside the ones shot on the move (Shooting on the Move's two positions, p. 197)
+// beside the ones shot on the move (Shooting on the Move's two positions, p. 197; Soft Stops' positions 1 and 3, p. 303)
 // mover: it moves, or stands still and was shot with the mover out; low: how many of its poor hits were low
 type Spot = { name: string; hits: number; poor: number; noA: number; low: number; kind: 'open' | 'covered' | 'steel'; conventional?: boolean; mover?: TargetHits['mover'] };
 const isPoor = (tap: Tap, noShoot?: boolean) => (noShoot ? tap.y >= headBottom || zoneOf(tap) === 'm' : zoneOf(tap) !== 'a');
@@ -158,6 +158,16 @@ function spotsNamed(spots: Spot[]) {
   return same ? `${places[0]!.place} ${listed(places.map((at) => at!.target.replace(/ target$/, '')))} targets` : listed(spots.map(spotName));
 }
 
+// some targets of a course by name; the ones that are all of a position's, where it has several, as one: "position 3's targets" (Soft Stops)
+function spotsOf(some: Spot[], all: Spot[]) {
+  const names = some.map((spot) => {
+    const place = placeOf(spot)?.place;
+    const there = all.filter((other) => placeOf(other)?.place === place);
+    return place && there.length > 1 && there.every((other) => some.includes(other)) ? `${place} targets` : spotName(spot);
+  });
+  return listed([...new Set(names)]);
+}
+
 // sessions: each session's hits, target by target (targetHitsOf, skillSessions.ts); way: the side the course moves toward, where the pages
 // say what that does to the hits; own: the drill's own lines. The trend is read session by session, as Hit patterns reads the runs before,
 // and with 3 sessions or more it must show in at least 2 of them (mostSeen's rule: a shooter with no lean was named in 1 of 8 looks back
@@ -206,10 +216,12 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   // 2026-12-24: a rep with 5 of 14 outside it, one a C on the covered target's head, was told nothing of its hits)
   const counted = named.length ? named : often(paper, alike ? 'noA' : 'poor') ? paper : [];
   const steelOnly = named.length > 0 && named.every((spot) => spot.kind === 'steel');
-  // no target stands out, or all of the free fire zone's do: the hard position's targets as one, where there is a conventional one beside it
-  const everyFree = named.length === paper.length && named.every((spot) => spot.name.startsWith(FREE_FIRE));
+  // no target stands out, or all of the ones shot on the move do (Shooting on the Move, Soft Stops): the hard position's targets as one, where
+  // there is a conventional one beside it
+  const compared = all.some((spot) => spot.conventional);
+  const everyMoving = Boolean(way) && compared && named.length === paper.length;
   const hard = paper[0] && (placeOf(paper[0]) ? `${placeOf(paper[0])!.place} targets` : spotsNamed(paper));
-  const where = named.length && !everyFree ? ` on ${spotsNamed(named)}` : all.some((spot) => spot.conventional) && hard ? ` on ${hard}` : '';
+  const where = named.length && !everyMoving ? ` on ${spotsNamed(named)}` : compared && hard ? ` on ${hard}` : '';
   const row = (id: string, title: string, some: Spot[], lines: string[], unit = 'hits', bad: 'noA' | 'low' = 'noA'): TransitionReading[] =>
     some.length ? [{ id, title, count: added(some, bad === 'low' ? 'low' : 'poor'), unit: 'hits', lines, note: `${added(some, bad)} of ${added(some, 'hits')} ${unit}` }] : [];
   // a swinger hit low has words of its own ("The low part of the swinger will attract your vision", p. 184); on another kind of mover they do
@@ -221,7 +233,7 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
       : low ? row('low', `Low hits${where}`, counted, own.low ?? [], 'hits', 'low') : row('poor', `Poor hits${where}`, counted, own.poor ?? [])),
     // the mover's hits as poor as the ones beside it: too little sight picture on both is as likely
     ...(pulled ? row('distracted', `Poor hits on ${spotName(pulled)}${before ? ' after the popper fell' : ''}`, [pulled], [...(own.distracted ?? []), ...(counted.length ? [underConfirmed] : [])]) : []),
-    ...row('under-confirmed', `Poor hits on ${spotsNamed(conventional)}`, conventional, own['under-confirmed'] ?? [conventional.length > 1 ? underConfirmed.replace('that target', 'those targets') : underConfirmed]),
+    ...row('under-confirmed', `Poor hits on ${spotsOf(conventional, all)}`, conventional, own['under-confirmed'] ?? [conventional.length > 1 ? underConfirmed.replace('that target', 'those targets') : underConfirmed]),
   ];
   const trends = new Map<string, number>();
   reads.forEach((read) => read.groups.forEach((group) => { const name = hitLabels[group.direction]; trends.set(name, (trends.get(name) ?? 0) + group.hits.length); }));

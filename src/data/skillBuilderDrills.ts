@@ -273,16 +273,23 @@ Scoring: FORMAT
     loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
-    // New from pp. 303-305 (Level 4, 2026-12-14; first seen at Level 4, user picked it to draft: "Soft Stops"). Draft, in review.
-    // Course of fire from p. 303's instructions; the steps' split is ours, as on Shooting on the Move
+    // New from pp. 303-305 (Level 4, 2026-12-14; first seen at Level 4, user picked it to draft: "Soft Stops")
     id: 'skill-soft-stops', name: 'Soft Stops', category: 'Movement', skillArea: 'Movement',
+    // p. 303's purpose, in its own words
     description: 'Learn to come into a shooting position, engage targets, and then leave without fully stopping.',
+    // A fixed setup scored by hit factor since 2026-12-25, copied from Shooting on the Move above: the book's three positions, sample
+    // targets and instructions (p. 303), our distances, round counts and start; the book's Drill Progress Tracker (p. 305) records Drill
+    // Time and Hit Factor.
     courseOfFire: `String 1:
-1. Start at position 1. On the signal, engage its targets.
-2. Move to position 2 and engage its targets. Slow down enough to get good hits, but keep your center of gravity moving: do not fully stop.
-3. Move to position 3 and engage its targets.`,
-    distanceYards: 0, rounds: 0, scoring: 'Reps', builtIn: true, collection: 'Skill Builder', source,
-    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }], note: 'Round count varies with your targets.' }],
+1. Start standing at position 1 with the handgun holstered.
+2. On the signal, draw and fire 2 rounds at position 1's target.
+3. Move to position 2 and fire 2 rounds at each of its targets. Attempt to slow your movement down so you can get good hits, but your center of gravity never quite stops moving.
+4. Move to position 3 and fire 2 rounds at each of its targets.
+
+Scoring: FORMAT
+• Hit factor: total points divided by raw time`,
+    distanceYards: 10, rounds: 10, scoring: 'Hit Factor', builtIn: true, collection: 'Skill Builder', source,
+    loadout: [{ magazines: [{ label: 'Magazine', rounds: 'Full' }] }],
   },
   {
     // Brought back as a session from pp. 101-102 (Level 2) and 167-168 (Level 3, the same text) (user, 2026-12-06)

@@ -28,7 +28,7 @@ export type SkillFault = {
 // rep, and what is on it: a no-shoot hung over it (Distance Changeup's far target) or hard cover on both sides (Shooting on the Move's first).
 // beside: the sides of it another target stands on, shot in the same position, where the setup is fixed (a shot can be dragged that way)
 // conventional: shot from a conventional position beside the drill's hard one (Hitting the Spot), or standing still beside the ones shot on
-// the move (Shooting on the Move), so its poor hits are read on their own
+// the move (Shooting on the Move, Soft Stops), so its poor hits are read on their own
 // mover: a target that moves ('self'), or one that stands still and is shot after the popper that starts the mover ('out') (Moving Targets)
 export type SkillTapTarget = Covers & { name?: string; rounds: number; beside?: Beside; conventional?: boolean; mover?: 'self' | 'out' };
 
@@ -126,7 +126,7 @@ export const isHitsOnlyDrill = (drillId: string) => Boolean(skillSessionConfigs[
 // Measurement Drill's High / Low trend, which only showed the muzzle rise the drill makes on purpose)
 export const readsOwnHits = (drillId: string) => Boolean(skillSessionConfigs[drillId]?.hitsOnly || skillSessionConfigs[drillId]?.shotOrder);
 // a Skill that reads its hits together, for dragged shots and scatter (Special Challenges) or for poor hits and the way you moved (Mounted
-// Movement, Hitting the Spot, Shooting on the Move, Go / Stop, Moving Targets): Hit patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
+// Movement, Hitting the Spot, Shooting on the Move, Go / Stop, Soft Stops, Moving Targets): Hit patterns' ovals and Trend row come from that reading, so the page never names a direction beside it
 export const readsTogether = (config?: SkillSessionConfig) => Boolean(config?.hitReadings && !config.hitsOnly);
 // a session's hits, target by target, with what a dragged shot is read from: the sides it can be dragged to (either one on the transition
 // Skills, where the targets stand as the shooter set them up) and the order the targets were shot in; on a movement Skill, the no-shoot
@@ -328,6 +328,13 @@ const movementPaper: SkillTapTarget[] = [
   ...['left', 'right'].map((side) => ({ name: `Position 1, ${side} target`, rounds: 2, ...(side === 'right' ? { noShoot: true } : {}) })),
   ...['left', 'middle', 'right'].map((side) => ({ name: `Position 2, ${side} target`, rounds: 2 })),
 ];
+// Soft Stops', as drawn (k_movement.py soft-stops): position 1's target with hard cover on both sides and position 3's two, the right one
+// behind a no-shoot, all shot stopped, and position 2's two, shot without fully stopping
+const softStopsPaper: SkillTapTarget[] = [
+  { name: 'Position 1 target', rounds: 2, hardCover: true, conventional: true },
+  ...['left', 'right'].map((side) => ({ name: `Position 2, ${side} target`, rounds: 2 })),
+  ...['left', 'right'].map((side) => ({ name: `Position 3, ${side} target`, rounds: 2, conventional: true, ...(side === 'right' ? { noShoot: true } : {}) })),
+];
 // Moving Targets', as drawn (k_moving_targets.py), left to right. The popper starts the mover, so the paper target is shot with the mover out
 // in the orders that shoot it after the popper
 const moverPaper = (out: boolean): SkillTapTarget[] => [{ name: 'Paper target', rounds: 2, conventional: true, ...(out ? { mover: 'out' } : {}) }, { name: 'Mover', rounds: 2, mover: 'self' }];
@@ -335,6 +342,7 @@ const SEQUENCE = 'You should carefully create an engagement sequence. The idea h
 const TRACK = 'Track the target. The most important thing to remember when you are shooting a mover is your vision should be in the spot on the target that you wish to hit. Your gun will naturally track that spot if you keep your vision and attention focused there.';
 const SMOKER = 'Move aggressively. This drill is physically demanding: it is a "smoker." It is important that you leverage all your athletic ability to the greatest extent possible. This drill will not be an effective training tool without going at it aggressively to produce the errors you are attempting to fix.';
 const MOVE_SPEED = 'Modulate your movement speed as you do more repetitions. This will help you get a sense for how quickly you can move and still get acceptable hits. To get an accurate assessment of this, you can calculate hit factors over a number of runs using a number of different strategies.';
+const EXPERIMENT = 'The main variable you should play around with on this exercise is the target difficulty/distance in position 2. Understanding what your abilities and limitations are is going to help you get an accurate "gut feeling" for what precisely you can get away with as it relates to shooting while you move. Do not be shy about putting no-shoots up to test yourself. Try setting the targets at very close range and see how aggressively you can move and still get acceptable hits. Experimentation is important.';
 const BLEND = 'Assess position 2 very carefully. If there is a viable way to "blend" together the targets where you can in any way maintain motion through the position, try to do it. The little tricks like this are the time savers at matches that make the difference in major championship matches.';
 
 export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
@@ -742,23 +750,37 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
       },
     ],
   },
-  // pp. 303-305 (Level 4: cues, corrections and tips). "Not target focused" and "Rushed the shots" copied from Shooting on the Move
-  // (p. 304's corrections are the same as p. 198's); "Stopped fully at position 2" is our reading of p. 303's instructions and cue.
+  // pp. 303-305 (Level 4). A fixed setup since 2026-12-25, copied from Shooting on the Move: its hits tapped target by target, the time asked,
+  // scored by hit factor (p. 305's tracker records Drill Time and Hit Factor). As p. 304's correction picture shows it, only the hits fired at
+  // position 2, on the move, trend, so positions 1 and 3's targets are what they are compared with (movementHits.ts).
   'skill-soft-stops': {
-    timed: 'Time (seconds, optional)',
-    unexplained: ['At position 2, let your feet stop for a moment while your body keeps moving (your shoulders show it on video). It feels like falling through the position, but you can still shoot very accurately and you save time.', 'Have a training partner watch your runs to spot problems; without one, video your runs on your phone.'],
+    hitFactor: true, moves: 'right', timed: 'Time (seconds)', targets: softStopsPaper,
+    // p. 304's two corrections, each listed only when the hits show it
+    hitReadings: { travel: ['sight'], poor: ['rushed'] },
+    // p. 304's Evolution (also "As you improve", which leaves the page when this row shows)
+    allA: [EXPERIMENT],
+    // the book's own words: p. 303's first cue (without "Firstly,"), and the tips of pp. 304-305 (p. 304 prints "in particular. most people")
+    unexplained: [
+      'As always when shooting on the move, make sure you are shooting target focused in position 2. Getting tunnel vision and focusing on your sights instead of the target will tend to induce dragging the hits off the target in the same direction that you are travelling. If you are having this issue, remember the solution is to switch to target focus.',
+      'When learning proper movement technique, it is extremely helpful to have a competent training partner that can help spot problems. When it comes to movement training in particular, most people simply do not have awareness of what each part of their body is doing. The shooting mechanics layered on top of the movement and the time pressure is just too much to keep track of. Your training partner can help cut through that and inform you about what your body is actually doing.',
+      'In the absence of a training partner, use your phone to video your runs. This can help eliminate any doubt in your mind as to what is actually happening.',
+    ],
+    evolution: [EXPERIMENT],
     faults: [
       {
+        // p. 304, the first correction
         id: 'sight', label: 'Not target focused',
-        tryThis: ['Hits trending in the direction you are moving mean you were focused on your sights.', 'Keep your vision on the target. You can then "track" it, and the gun adjusts its aim almost automatically.'],
+        tryThis: ['If you shoot sight focused, you will have hits trending in the direction you are travelling. It is imperative you shoot target focused.'],
       },
       {
+        // p. 304, the second correction
         id: 'rushed', label: 'Rushed the shots',
-        tryThis: ['Shooting as you move already saves time, so there is no need to shoot at your fastest pace.', 'Stay away from predictive shooting (firing at a set pace): react to your sights for each shot.'],
+        tryThis: ['Shoot reacting to your sights for each shot. Try to stay away from predictive shooting. If you are feeling rushed and shooting wildly you will struggle. React to what you are seeing for each shot and the results will be excellent.'],
       },
       {
+        // pp. 303-304, "the second and more important cue"; the name is our reading of it and of the purpose ("without fully stopping")
         id: 'full-stop', label: 'Stopped fully at position 2',
-        tryThis: ['Slow down only enough to get good hits on position 2\'s targets: your center of gravity should never quite stop.', 'Let your feet stop for a moment while your shoulders keep moving through the position.'],
+        tryThis: ['Have your feet stop momentarily but have your body continue moving. This might sound a bit strange, but it is a good technique for a soft stop. If your center of gravity (indicated by your shoulders if you video yourself) keeps moving, you will be saving time. Simply stopping your feet in place for a moment and allowing yourself to continue moving will feel strange at first. It will feel like you are falling through the position. However, it will allow you to shoot very accurately and save time while you do it.'],
       },
     ],
   },
