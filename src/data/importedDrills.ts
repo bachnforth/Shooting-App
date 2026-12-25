@@ -608,9 +608,10 @@ String 3 - 25 to 10 yards:
 1. Start standing behind the 25-yard line, both wrists below the belt, with the handgun loaded and holstered.
 2. On the signal, draw and fire 2 rounds at T1's body and 2 at T2's body, standing still.
 3. Move to the 10-yard line and, from behind it, fire 2 rounds at T1's head box and 2 at T2's head box, standing still.
-4. Fire 2 rounds at T1's body and 2 at T2's body while moving forward of the 10-yard line.
+4. On the move, forward of the 10-yard line, fire 2 rounds at T1's body and 2 at T2's body.
 
 Scoring: FORMAT
+• Hit Factor · Virginia Count
 • Hit factor: each string's points divided by its time, scored on its own
 • A = 5, C = 3, D = 1, miss = -10
 • 12 rounds · 60 points per string

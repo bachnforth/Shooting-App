@@ -8,7 +8,7 @@ const { chromium, ROOT, appData, serve, wait, pageText, openApp, openEntry } = r
 const [oldFolder, newFolder, only] = process.argv.slice(2);
 const PORTS = [8791, 8792];
 const WORKERS = 4;
-const { entries, skillSessionConfigs, tapTargetsFor, hitFactorPoints, repTapsOf } = appData();
+const { entries, skillSessionConfigs, hitFactorStandards, tapTargetsFor, hitFactorPoints, repTapsOf } = appData();
 const list = entries.filter((entry) => !only || new RegExp(only, 'i').test(`${entry.stageNumber ?? ''} ${entry.name}`));
 
 // how many strings each pass/fail standard has, from its `shots` list
@@ -31,6 +31,16 @@ function runsOf(entry, place) {
       const passed = Array.from({ length: count }, (_, at) => (at + index) % 4 !== 0);
       const hits = passed.filter(Boolean).length;
       return { ...base, hits, shots: count, points: hits, timeSeconds: 2 * count, stageResults: passed.map((pass, at) => ({ stage: at + 1, timeSeconds: 2, a: 0, c: 0, d: 0, m: pass ? 0 : 1, points: pass ? 1 : 0, hitFactor: 0 })) };
+    }
+    // a standard whose strings each pass at their own hit factor: 9 or more As a string, and one string in four too slow
+    if (hitFactorStandards[entry.id]) {
+      const stageResults = hitFactorStandards[entry.id].stages.map((own, at) => {
+        const c = (at + index) % 3; const points = own.points - 2 * c;
+        const timeSeconds = +((points / own.classes[0].hitFactor) * ((at + index) % 4 ? 0.97 : 1.12)).toFixed(2);
+        return { stage: at + 1, timeSeconds, a: own.points / 5 - c, c, d: 0, m: 0, points, hitFactor: points / timeSeconds };
+      });
+      const total = (field) => stageResults.reduce((sum, row) => sum + row[field], 0);
+      return { ...base, hits: entry.rounds, shots: entry.rounds, points: total('points'), timeSeconds: total('timeSeconds'), zoneHits: { a: total('a'), c: total('c'), d: 0, m: 0 }, stageResults };
     }
     return { ...base, hits: index % 2 ? 10 : 9, shots: 10, powerFactor: 'Minor', timeSeconds: +(8 - index * 0.4).toFixed(2), points: 40 + index * 3 + (place % 5),
       ...(entry.collection === 'Classifier' ? { division: 'Carry Optics' } : {}), ...setup };

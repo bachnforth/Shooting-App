@@ -11,7 +11,8 @@ export type TapZone = 'a' | 'c' | 'd' | 'm';
 // cm from the top-left corner of the target's scoring lines; off the cardboard is a miss.
 // zone and ns are kept only on a hit taken away from its target (tapAlone, below): what it scored there, where the spot alone would say
 // something else, and that it was a no-shoot hit too. covered: how sessions saved before 2026-12-25 keep a miss on hard cover
-export type Tap = { x: number; y: number; zone?: TapZone; ns?: true; covered?: true };
+// aim: the part a shot was for, on a hit saved from a string of head shots and body shots that landed on the other one (aimedTaps, below)
+export type Tap = { x: number; y: number; zone?: TapZone; ns?: true; covered?: true; aim?: 'head' | 'body' };
 type Poly = number[][];
 type Open = { a: Poly[]; c: Poly[]; d: Poly[] }; // the parts of a target that can be hit, by zone
 
@@ -125,13 +126,59 @@ export const bodyAim = bodyCenter; // where a shooter aims on the body: the A zo
 export const headAim = headCenter; // and on the head, the only part a no-shoot over the body leaves open
 export const headBottom = Math.max(...targetZones.head.map((p) => p[1]!));
 
+// What a string scores when each of its shots was for a head box or for a body. "Best 2 per headbox and best 4 per body will score", and
+// "each head box will be treated as its own target. Thus, any shot aimed at the head box that drops below the bottom of the head (shoulder
+// perf to shoulder perf) will count as a Miss. The inverse is true for any shot aimed at the body that goes high into the headbox" (Gateway
+// Performance Standards; AP Standards: "Best 6/paper on each body/head to score"). The hits do not show what a shot was aimed at, but a hit
+// more on the bodies than shots fired at them is a head shot that landed low: each part's best hits score, and any past them are misses.
+// A hit on the line between the two parts touches both and goes to the one still short of a hit (rule 9.5.2, the higher value).
+// heads: how many of the shots were for a head box. highScores: only a head shot that lands low is a miss; a body shot that lands in the head
+// box scores there (Velox names only the head shots).
+export type HeadShots = { heads: number; highScores?: boolean };
+const bodyPart = targetZones.outline.filter((p) => p[1]! >= headBottom);
+function byPart(taps: Tap[], heads: number) {
+  const hits = taps.filter((tap) => zoneOf(tap) !== 'm');
+  const high = hits.filter((tap) => !touches([bodyPart], tap));
+  const low = hits.filter((tap) => !touches([targetZones.head], tap));
+  const onLine = hits.filter((tap) => !high.includes(tap) && !low.includes(tap));
+  const toHeads = onLine.splice(0, Math.max(0, heads - high.length));
+  return { onHeads: [...high, ...toHeads], onBodies: [...low, ...onLine] };
+}
+export function zonesByPart(taps: Tap[], rounds: number, { heads, highScores }: HeadShots) {
+  const { onHeads, onBodies } = byPart(taps, heads);
+  const bodies = rounds - heads;
+  const head = scoredZones(onHeads, highScores ? rounds : heads); const body = scoredZones(onBodies, bodies);
+  const [a, c, d] = [head.a + body.a, head.c + body.c, head.d + body.d];
+  // lowHeads, highBodies: the shots that landed in the wrong part, of `onBodies` and `onHeads` hits there
+  return {
+    a, c, d, m: taps.length - a - c - d, ns: 0, onHeads: onHeads.length, onBodies: onBodies.length,
+    lowHeads: Math.max(0, onBodies.length - bodies), highBodies: highScores ? 0 : Math.max(0, onHeads.length - heads),
+  };
+}
+
+// Those hits as a result keeps them, each with the part its shot was for where it landed on the other one: of too many hits on the bodies the
+// ones nearest the heads were head shots, of too many on the heads the ones nearest the bodies were body shots. So the hit patterns read each
+// from where it was aimed: four head shots that had dropped to the neck read as body shots gone "high" (found 2026-12-25)
+export function aimedTaps(taps: Tap[], rounds: number, { heads }: HeadShots): Tap[] {
+  const { onHeads, onBodies } = byPart(taps, heads);
+  const nearest = (hits: Tap[], count: number) => [...hits].sort((a, b) => Math.abs(a.y - headBottom) - Math.abs(b.y - headBottom)).slice(0, Math.max(0, count));
+  const dropped = nearest(onBodies, onBodies.length - (rounds - heads));
+  const rose = nearest(onHeads, onHeads.length - heads);
+  const forHeads = [...onHeads.filter((tap) => !rose.includes(tap)), ...dropped]; const forBodies = [...onBodies.filter((tap) => !dropped.includes(tap)), ...rose];
+  return taps.map((tap) => {
+    const aim = forHeads.includes(tap) ? 'head' : forBodies.includes(tap) ? 'body' : undefined;
+    return aim && (aim === 'head') !== tap.y < headBottom ? { ...tap, aim } : tap;
+  });
+}
+
 // The eight directions a hit can go from the A zone it was aimed at, in degrees (0 = right, 90 = up); hits are read in src/data/hitGroups.ts.
 export const directionAngles = { right: 0, 'high-right': 45, high: 90, 'high-left': 135, left: 180, 'low-left': 225, low: 270, 'low-right': 315 } as const;
 export type HitHeading = keyof typeof directionAngles;
 
-// One hit's direction from the A zone it was aimed at (the head's for hits at head height, else the body's), and that zone's middle.
+// One hit's direction from the A zone it was aimed at (the head's for hits at head height, else the body's, unless its aim is known), and that
+// zone's middle.
 export function directionOf(tap: Tap): { from: Tap; direction: HitHeading } {
-  const from = tap.y < headBottom ? headCenter : bodyCenter;
+  const from = (tap.aim ? tap.aim === 'head' : tap.y < headBottom) ? headCenter : bodyCenter;
   const angle = (Math.atan2(from.y - tap.y, tap.x - from.x) * 180) / Math.PI; // 0 = right, 90 = up
   const sector = Math.round(((angle + 360) % 360) / 45) % 8;
   return { from, direction: (Object.keys(directionAngles) as HitHeading[])[sector]! };

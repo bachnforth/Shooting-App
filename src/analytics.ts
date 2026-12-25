@@ -1,16 +1,13 @@
 import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
-import { meetsPassMark, parTimeStandards, savedStrings } from './data/parTimeStandards';
+import { hitFactorStandards, meetsPassMark, parTimeStandards, savedStrings } from './data/parTimeStandards';
 import { isNoteDrill, isNotesSession, isUnlogged, isUnscored } from './data/skillSessions';
+import { zonePointsOf } from './data/zonePoints';
 
 export function netPoints(session: TrainingSession) {
   // Classifier results (they carry a division) keep the scorecard's own total, which already applies the zero floor per string.
   if (session.division && session.points !== undefined) return Math.max(0, session.points);
-  const values = session.drillId === 'imported-trex-intermediate-carbine'
-    ? { a: 10, c: 6, d: 2, m: -10 }
-    : session.powerFactor === 'Major'
-      ? { a: 5, c: 4, d: 2, m: -10 }
-      : { a: 5, c: 3, d: 1, m: -10 };
+  const values = session.powerFactor === 'Major' ? { a: 5, c: 4, d: 2, m: -10 } : zonePointsOf(session.drillId);
   const scoredPoints = session.zoneHits
     ? session.zoneHits.a * values.a + session.zoneHits.c * values.c + session.zoneHits.d * values.d + session.zoneHits.m * values.m
     : (session.points ?? session.hits);
@@ -53,8 +50,11 @@ export function withinPar(session: TrainingSession, drill: Drill) {
   return !par || (session.timeSeconds !== undefined && (par.under ? session.timeSeconds < par.seconds : session.timeSeconds <= par.seconds));
 }
 
-// how a result is read: as its entry is scored, or by its reps where it was saved before its Skill was scored by hit factor
-const scoringOf = (session: TrainingSession, drill: Drill) => (isUnscored(session) ? 'Reps' : drill.scoring);
+// how an entry's results are read: as it is scored, but a pass or a fail on a standard whose strings each pass at their own hit factor, which
+// has no hit factor of the whole run (Gateway Performance Standards, 2026-12-25)
+export const resultKind = (drill: Drill) => (hitFactorStandards[drill.id] ? 'Pass/Fail' : drill.scoring);
+// how a result is read: as its entry's are, or by its reps where it was saved before its Skill was scored by hit factor
+const scoringOf = (session: TrainingSession, drill: Drill) => (isUnscored(session) ? 'Reps' : resultKind(drill));
 
 export function sessionMetric(session: TrainingSession, drill: Drill) {
   switch (scoringOf(session, drill)) {
@@ -65,8 +65,8 @@ export function sessionMetric(session: TrainingSession, drill: Drill) {
     case 'Pass/Fail': {
       // a standard scored string by string passes on its own pass mark, as its Results page says (P1T Elite: 6 of 8 runs, one on every
       // stage; user, 2026-12-24: it read "Fail" in History and Your progress unless all 8 passed)
-      const standard = parTimeStandards[session.drillId]; const strings = savedStrings(session);
-      if (standard && strings) return meetsPassMark(standard, strings.map((string) => string.points === 1)) ? 1 : 0;
+      const standard = parTimeStandards[session.drillId] ?? hitFactorStandards[session.drillId]; const strings = savedStrings(session);
+      if (standard && strings) return meetsPassMark(standard, strings.map((string) => string.passed)) ? 1 : 0;
       return session.hits >= session.shots && withinPar(session, drill) ? 1 : 0;
     }
     case 'Reps':

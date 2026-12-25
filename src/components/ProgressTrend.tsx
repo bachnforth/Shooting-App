@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Image, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { formatShortDate, sessionDistance, sessionDivision, sessionMetric } from '../analytics';
+import { formatShortDate, resultKind, sessionDistance, sessionDivision, sessionMetric } from '../analytics';
 import { classCutoffs, classFromPercent, classifierDivisions } from '../classification';
 import { classifierHhf } from '../data/classifierHhf';
 import { patternIn } from '../data/hitGroups';
 import { hitLabels } from '../data/hitPatterns';
-import { ParTimeStandard, partsOf, parTimeStandards, savedStrings, tierOf } from '../data/parTimeStandards';
+import { hitFactorAndClass, hitFactorStandards, partsOf, parTimeStandards, savedStrings, tierOf } from '../data/parTimeStandards';
 import { colors, seriesColors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 import { Dropdown } from './Ui';
@@ -66,15 +66,18 @@ function coldRuns(sessions: TrainingSession[]) {
 // A standard passed or failed string by string shows which string keeps failing: a row for each under the run's own (proficiency proposal
 // #5), with its course as the scorecard writes it. "A single attempt does not mean much; you are looking for consistency." (p. 79, said of
 // the book's own ten drills; counting each string's passes is ours). The same last five runs as the run's own row; one saved without its
-// strings is left out.
-function stringRows(drill: Drill, standard: ParTimeStandard, lastFive: TrainingSession[]) {
-  const runs = lastFive.map((session) => savedStrings(session)?.map((string) => string.points === 1));
+// strings is left out. A string passed at its own hit factor shows its latest one with its class, as a classifier's percent does (Gateway).
+function stringRows(drill: Drill, lastFive: TrainingSession[]) {
+  const saved = lastFive.map(savedStrings);
+  const runs = saved.map((strings) => strings?.map((string) => string.passed));
   if (!runs.some(Boolean)) return [];
+  const byHitFactor = hitFactorStandards[drill.id]; const last = saved[saved.length - 1];
   const count = (tries: boolean[]) => (tries.length ? `${tries.filter(Boolean).length} of ${tries.length}` : '–');
-  return partsOf(drill, standard, tierOf(lastFive[0]!)).map(({ name, label, strings }) => {
+  return partsOf(drill, tierOf(lastFive[0]!)).map(({ name, label, strings }) => {
     const triesOf = (run?: boolean[]) => (run ? strings.map((index) => run[index]!) : []);
     const latest = triesOf(runs[runs.length - 1]);
-    return { name, label, latest: latest.length === 1 ? (latest[0] ? 'Pass' : 'Fail') : count(latest), passes: count(runs.flatMap(triesOf)) };
+    const scored = byHitFactor && last ? hitFactorAndClass(byHitFactor, strings[0]!, last[strings[0]!]!.hitFactor) : undefined;
+    return { name, label, latest: scored?.hitFactor ?? (latest.length === 1 ? (latest[0] ? 'Pass' : 'Fail') : count(latest)), level: scored?.level, passes: count(runs.flatMap(triesOf)) };
   });
 }
 
@@ -90,9 +93,11 @@ export function ProgressTrend({ drill, sessions: allSessions }: { drill: Drill; 
   const tiers = (standard?.tiers ?? []).filter((item) => allSessions.some((session) => tierOf(session) === item));
   const tier = tiers.find((item) => item.label === pickedTier) ?? tierOf(allSessions[allSessions.length - 1]!);
   const sessions = tier ? allSessions.filter((session) => tierOf(session) === tier) : allSessions;
-  const strings = standard ? stringRows(drill, standard, sessions.slice(-5)) : [];
+  const strings = stringRows(drill, sessions.slice(-5));
   const series = buildSeries(drill, sessions);
-  const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : drill.scoring === 'Time' ? `${value.toFixed(2)} s` : drill.scoring === 'Hit Factor' ? value.toFixed(2) : drill.scoring === 'Pass/Fail' ? (value === 1 ? 'Pass' : 'Fail') : drill.scoring === 'Reps' ? `${Math.round(value)}%` : `${Math.round(value)} pts`;
+  const kind = resultKind(drill);
+  const passFail = kind === 'Pass/Fail';
+  const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : kind === 'Time' ? `${value.toFixed(2)} s` : kind === 'Hit Factor' ? value.toFixed(2) : passFail ? (value === 1 ? 'Pass' : 'Fail') : kind === 'Reps' ? `${Math.round(value)}%` : `${Math.round(value)} pts`;
   const better = (a: number, b: number) => lowerIsBetter ? (a < b ? a : b) : (a > b ? a : b);
 
   const cold = isClassifier ? coldRuns(sessions) : new Set<string>();
@@ -134,7 +139,6 @@ export function ProgressTrend({ drill, sessions: allSessions }: { drill: Drill; 
     : [high - (high - low) * 0.2, (high + low) / 2, low + (high - low) * 0.2].map((value) => ({ value, left: drill.scoring === 'Time' ? value.toFixed(1) : drill.scoring === 'Hit Factor' ? value.toFixed(1) : drill.scoring === 'Reps' ? `${Math.round(value)}%` : String(Math.round(value)), right: '' }));
   const pick = shown.find((point) => point.session.id === selected);
   const pickLine = pick ? series.find((line) => line.name === pick.series) : undefined;
-  const passFail = drill.scoring === 'Pass/Fail';
 
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
 
@@ -167,7 +171,7 @@ export function ProgressTrend({ drill, sessions: allSessions }: { drill: Drill; 
           <View key={string.name} style={[styles.stringRow, styles.rowLine]}>
             <View style={styles.stringLine}>
               <Text style={[styles.cellText, styles.stringName]}>{string.name}</Text>
-              <Text style={styles.cell}>{string.latest}</Text>
+              <Text style={styles.cell}>{string.latest}{string.level ? <Text style={styles.classText}> {string.level}</Text> : null}</Text>
               <Text style={styles.cell}>{string.passes}</Text>
             </View>
             <Text style={styles.stringLabel}>{string.label}</Text>

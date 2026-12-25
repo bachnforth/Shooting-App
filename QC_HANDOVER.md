@@ -1,19 +1,21 @@
-# QC handover (2026-12-25, live copy v606, 134 approved, 6 in review)
+# QC handover (2026-12-25, live copy v607, 134 approved, 6 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v606). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v607). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 606). The proficiency proposals are all built and
-> approved, and so are the Special Challenges tiles. Go on with the approvals queue, one item at a time: Gateway is next.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 607). The proficiency proposals are all built and
+> approved, and so are the Special Challenges tiles. Go on with the approvals queue, one item at a time: Gateway was sent for approval
+> with v607; after its yes, Billy Drill is next.
 
 ## Where things stand
 
 - `main` holds everything. Every Special Challenges tile is approved, Into and Out of Position last (2026-12-25; with it, at the user's
   request, the makeshift port and vision barrier line on the seven drills that have one, and range plans that count extra targets for
-  them). Box Start was removed the same day at the user's request. **Next: the six standards drafts, Gateway first.**
-- Live review copy: v606, artifact version `1798237307-320d`, script `appjs/static/js/web/index-2a846851dabb3fc35f1637c99ac03518.js`.
+  them). Box Start was removed the same day at the user's request. **Now: the six standards drafts. Gateway is reviewed and
+  waits for the user's yes (v607; log 2026-12-25).**
+- Live review copy: v607, artifact version `1798240090-1390`, script `appjs/static/js/web/index-a6df0d24ed55dbb8470e3744d1b045ad.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 134 approved and 6 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -75,12 +77,17 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 | Draft | Source |
 |---|---|
-| Gateway Performance Standards | `research/sources/gateway-performance-standards.md` |
+| Gateway Performance Standards (**reviewed, v607, sent for approval 2026-12-25**; its readings are in the log of that day) | `research/sources/gateway-performance-standards.md` |
 | Billy Drill Standards (SpecTrain) | `research/sources/spectrain-billy-drill.md` |
 | Modern Samurai Black Belt Standards | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
 | Bill Drill Run Down (Xray Alpha) | `assets/resources/Xray Alpha/Bill-Drill-Run-Down.png` |
 | Velox Pistol Standards | `research/sources/velox-pistol-standards-summary-screenshot.jpg` |
 | PSTG K Standards | `research/sources/stoeger-training-group-standards-card.png`, `pstg-standards-safariland.md` |
+
+**What Gateway's review found, to look for on the other five:** play whole runs, save them, and read them back in History, Your progress and
+a range day. The Scoring card can say one thing and the tap target do another (its head-box misses). A standard whose strings pass one by
+one has no single result to show (`hitFactorStandards`, `parTimeStandards`). Velox already has Gateway's head-shot rule (its low head shots
+only), Bill Drill Run Down its own miss of 0 points in History.
 
 **For each one:** labelled phone screenshots (`SendUserFile`), the book's or source's exact words beside every line based on them, our
 own content marked, then the one question "Is <name> approved as it is now?". Mark `[x]` only on a clear yes, log it with the running
@@ -96,8 +103,8 @@ Broke shot early, Rough stop, Tense shoulders); names the book does not print ar
 
 The **Polish review** (started 2026-12-23) works on branch `claude/laughing-faraday-dvwln2`, not merged into `main`. Its
 `POLISH_REVIEW.md` lists 36 findings, 14 rules that contradict each other and 3 checks for the iPhone; it changes documents only.
-Leave its findings to that chat unless the user brings one up here. It touches this work in four places: R1 (done for P1T
-Elite since v581; Xray Alpha CQB and Bill Drill Run Down, where History takes 10 points off per miss, stay with that chat), R3 (a failed run can be the "best"; needs
+Leave its findings to that chat unless the user brings one up here. It touches this work in four places: R1 (**done**: P1T
+Elite since v581; Xray Alpha CQB and Bill Drill Run Down, where History took 10 points off per miss, since v607, met again on Gateway), R3 (a failed run can be the "best"; needs
 the user's choice), R9 (J3's line under Your progress is gone since v580) and Q2 (captions, with #7). Its repair of three cut-off rules in the skill is already in `main`; when it merges, only
 `QC_TRACKER.md` clashes: keep the lines of both sides.
 
@@ -134,6 +141,10 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 
 ## Smaller open items (offer one when it fits, never in a bundle)
 
+- Points below zero: a string on a classifier, a hit-factor drill or Gateway stops at 0 (rule 9.5.6); on AP Standards, Velox, IBX and the T.REX
+  assessments (approved, Velox in review) many misses still give a score below zero. Offer to match them.
+- The T.REX sheets ask for head and torso hits ("HITS NEEDED: 2 HEAD / 15 TORSO") and do not say what a head shot that drops into the body
+  scores; the app scores it where it landed. Only the user can say; ask with one of their reviews, if at all.
 - Whether the note box now stays above the keyboard on the user's iPhone: asked with v584. If not, ask for a screenshot and what was
   tapped just before; `src/components/keyboardRoom.ts` holds the whole fix.
 - On Mounted Movement, Hitting the Spot and Shooting on the Move (approved) a C on the covered target's head is not counted toward "Poor

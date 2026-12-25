@@ -14,7 +14,8 @@ It opens every entry's page in both builds with the same made-up runs (and each 
 every row of What to work on and What to watch for opened; a Skill with parts: its first part's) and prints each line of text found in
 only one of them. All 140 entries take about a minute. An entry it is not sure to have read whole is named "could not be read". A third argument limits it to names that
 match: `compare.js old new "J3|El Presidente"`. It reads text only: look at pictures and charts yourself. Pass/fail standards get
-saved strings, Skills get reps with tapped hits, from two distances or on two kinds of mover in turn; a new kind of saved field has to be
+saved strings, on par times or (Gateway) with each string's hit factor, Skills get reps with tapped hits, from two distances or on two
+kinds of mover in turn; a new kind of saved field has to be
 added to `runsOf` or `session`. A new drop-down on the New session page goes into `choices` in `sessions.js` and `rep-pages.js`.
 
 ## Did a change to the shared session touch only the Skills it should? (`sessions.js`)

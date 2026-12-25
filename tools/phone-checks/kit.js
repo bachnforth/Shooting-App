@@ -19,6 +19,7 @@ function appData() {
     entries: [...data('classifiers').classifiers, ...data('importedDrills').importedDrills, ...data('practicalShootingStandards').practicalShootingStandards,
       ...skills.miniStageDrills, ...skills.skillBuilderDrills],
     ...data('skillSessions'), // skillSessionConfigs, tapTargetsFor, hitFactorPoints ...
+    hitFactorStandards: data('parTimeStandards').hitFactorStandards,
   };
 }
 
@@ -99,8 +100,8 @@ async function tapHit(page, right, up) {
     const frame = [...document.querySelectorAll('[aria-label="Target: tap where a shot hit"]')].filter((item) => item.getBoundingClientRect().height > 200).pop();
     if (!frame) return null;
     frame.scrollIntoView({ block: 'center' });
-    const place = frame.getBoundingClientRect(); const edge = parseFloat(getComputedStyle(frame).borderLeftWidth) || 0;
-    return { x: place.x + edge + 26, y: place.y + edge + 26, width: place.width - 2 * (edge + 26) };
+    const place = frame.getBoundingClientRect(); // the app measures a tap from the frame's outer corner
+    return { x: place.x + 26, y: place.y + 26, width: place.width - 2 * 26 };
   });
   if (!box) throw new Error('no tap target on the page');
   await wait(page, 60);

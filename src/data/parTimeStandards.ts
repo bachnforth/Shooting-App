@@ -1,6 +1,6 @@
-// The standards passed or failed on par times, string by string: each string's par time and shots, the levels and the pass mark. The
-// scorecard scores a run with them (src/components/FiftyRoundWorksheet.tsx); Your progress and the range day's review read the saved runs
-// back with the same ones.
+// The standards passed or failed string by string: on par times (each string's par time and shots, the levels and the pass mark), or on each
+// string's own hit factor (hitFactorStandards, below). The scorecard scores a run with them (src/components/FiftyRoundWorksheet.tsx);
+// History, Your progress and the range day's review read the saved runs back with the same ones.
 import { Drill, TrainingSession } from '../types';
 import { CoachFocus } from './dryFire';
 
@@ -230,6 +230,37 @@ export const parTimeStandards: Record<string, ParTimeStandard> = {
   },
 };
 
+// The standards whose strings are each passed at their own hit factor: every string's course as the scorecard writes it, the points it can
+// make, its classes (the first is the one that passes), the strings that must pass, and what to train when a string fails, read from its
+// course as above
+export type HitFactorStandard = { stages: Array<{ label: string; points: number; classes: Array<{ label: string; hitFactor: number }> }>; minimumPasses: number; tests: CoachFocus[] };
+export const hitFactorStandards: Record<string, HitFactorStandard> = {
+  // "Passing score is the A Class threshold for each string" (Gateway Defense's page): one hit factor over all three strings means nothing
+  // here, and History and Your progress showed one until 2026-12-25
+  'imported-gateway-standards': {
+    minimumPasses: 3,
+    tests: ['reload', 'transitions', 'movement'],
+    stages: [
+      { label: '7 yd · T1 · Reload · T1', points: 60, classes: [{ label: 'A', hitFactor: 12.0 }, { label: 'M', hitFactor: 13.6 }, { label: 'GM', hitFactor: 15.2 }] },
+      { label: '10 yd · Head and body pairs in order', points: 60, classes: [{ label: 'A', hitFactor: 10.87 }, { label: 'M', hitFactor: 12.32 }, { label: 'GM', hitFactor: 13.77 }] },
+      { label: '25 to 10 yd · Bodies · Heads · Bodies on the move', points: 60, classes: [{ label: 'A', hitFactor: 4.5 }, { label: 'M', hitFactor: 5.1 }, { label: 'GM', hitFactor: 5.7 }] },
+    ],
+  },
+};
+// the highest class a string's hit factor reaches, or undefined below the passing one
+export const stringClassOf = (standard: HitFactorStandard, index: number, hitFactor: number) =>
+  [...standard.stages[index]!.classes].reverse().find((item) => hitFactor >= item.hitFactor)?.label;
+// a string's hit factor as shown beside its class: rounded, as on every scorecard, but never up to a class it did not reach (60 points in
+// 5.52 s is 10.8696, which is below 10.87 and must not read as 10.870)
+export const hitFactorShown = (standard: HitFactorStandard, index: number, hitFactor: number, digits: number) => {
+  const rounded = hitFactor.toFixed(digits);
+  return stringClassOf(standard, index, Number(rounded)) === stringClassOf(standard, index, hitFactor) ? rounded : (Math.floor(hitFactor * 10 ** digits) / 10 ** digits).toFixed(digits);
+};
+// a string's hit factor and class where there is no room for more (Your progress, the saved notes): 12.31 and A, 10.43 and below A
+export const hitFactorAndClass = (standard: HitFactorStandard, index: number, hitFactor: number) => ({
+  hitFactor: hitFactorShown(standard, index, hitFactor, 2), level: stringClassOf(standard, index, hitFactor) ?? `below\u00A0${standard.stages[index]!.classes[0]!.label}`,
+});
+
 type Tier = NonNullable<ParTimeStandard['tiers']>[number];
 
 // each string's label and par time on a level
@@ -239,7 +270,7 @@ export const stagesFor = (standard: ParTimeStandard, tier?: Tier) => standard.st
 }));
 
 // the standard's own pass mark: enough strings passed, and one in each group that needs one (P1T Elite: 6 of 8 runs, one on every stage)
-export const meetsPassMark = (standard: ParTimeStandard, passed: boolean[]) => passed.filter(Boolean).length >= standard.minimumPasses
+export const meetsPassMark = (standard: Pick<ParTimeStandard, 'minimumPasses' | 'requiredGroups'>, passed: boolean[]) => passed.filter(Boolean).length >= standard.minimumPasses
   && (standard.requiredGroups ?? []).every((group) => group.some((index) => passed[index]));
 
 // the level a run was shot at (Norstar's tier, Manzano's level, Modern Samurai's belt), saved as the first part of its notes; a run
@@ -250,16 +281,20 @@ export function tierOf(session: TrainingSession) {
   return tiers?.find((tier) => tier.label === name) ?? tiers?.[0];
 }
 
-// a saved run's strings in course order (points 1 passed, 0 failed; m misses; the time compared with par), or undefined where it has none
+// a saved run's strings in course order: whether each passed, its misses (m) and the time compared with par or its hit factor; undefined where
+// it has none, or its entry is not passed or failed string by string
 export function savedStrings(session: TrainingSession) {
   const rows = session.stageResults;
-  return rows?.length && rows.length === parTimeStandards[session.drillId]?.stages.length ? rows : undefined;
+  const classes = hitFactorStandards[session.drillId]?.stages;
+  if (!rows?.length || rows.length !== (classes ?? parTimeStandards[session.drillId]?.stages)?.length) return undefined;
+  return rows.map((row, index) => ({ ...row, passed: classes ? row.hitFactor >= classes[index]!.classes[0]!.hitFactor : row.points === 1 }));
 }
 
 // what a standard is passed or failed on, named as its page names it: each string, or each stage where every stage is run twice (P1T Elite)
-export function partsOf(drill: Drill, standard: ParTimeStandard, tier?: Tier): Array<{ name: string; label: string; strings: number[] }> {
-  const labels = stagesFor(standard, tier).map((stage) => stage.label);
-  if (standard.scoreGroups) return standard.scoreGroups.map(({ title, strings }) => ({ name: title, label: labels[strings[0]!]!.replace(/^Stage \d+ · Run \d+ · /, ''), strings }));
+export function partsOf(drill: Drill, tier?: Tier): Array<{ name: string; label: string; strings: number[] }> {
+  const standard = parTimeStandards[drill.id];
+  const labels = standard ? stagesFor(standard, tier).map((stage) => stage.label) : hitFactorStandards[drill.id]?.stages.map((stage) => stage.label) ?? [];
+  if (standard?.scoreGroups) return standard.scoreGroups.map(({ title, strings }) => ({ name: title, label: labels[strings[0]!]!.replace(/^Stage \d+ · Run \d+ · /, ''), strings }));
   const names = drill.courseOfFire.split('\n').filter((line) => /^String \d+\b.*:$/.test(line)).map((line) => line.slice(0, -1));
   return labels.map((label, index) => ({ name: names[index] ?? `String ${index + 1}`, label, strings: [index] }));
 }

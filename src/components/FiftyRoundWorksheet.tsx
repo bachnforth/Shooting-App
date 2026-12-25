@@ -8,8 +8,9 @@ import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, loadScorecardDrafts,
 import { colors, inputTextSize } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { patternOf } from '../data/hitGroups';
-import { meetsPassMark, parTimeStandards, stagesFor, tierOf } from '../data/parTimeStandards';
-import { countZones, Tap } from '../data/uspsaTarget';
+import { hitFactorAndClass, hitFactorShown, hitFactorStandards, meetsPassMark, parTimeStandards, stagesFor, stringClassOf, tierOf } from '../data/parTimeStandards';
+import { minorPoints, ZonePoints, zonePointsOf } from '../data/zonePoints';
+import { aimedTaps, countZones, HeadShots, Tap, zonesByPart } from '../data/uspsaTarget';
 import { comstockTapLine } from './ClassifierInfo';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { startText, startTimes } from '../data/shotTimes';
@@ -83,8 +84,8 @@ const intermediateCarbineStages = [
 ];
 
 const apStandardsStages = [
-  { stage: 1, rounds: 12, label: '10 yd · Body/head · Reload · Head/body' },
-  { stage: 2, rounds: 12, label: '25 to 10 yd · Moving body · Reload · Static head box' },
+  { stage: 1, rounds: 12, heads: 6, label: '10 yd · Body/head · Reload · Head/body' },
+  { stage: 2, rounds: 12, heads: 6, label: '25 to 10 yd · Moving body · Reload · Static head box' },
 ];
 
 const ibxPistolStandardStages = [
@@ -94,7 +95,11 @@ const ibxPistolStandardStages = [
 type AssessmentConfig = {
   title: string;
   firearmPlaceholder: string;
-  stages: Array<{ stage: number; rounds: number; label: string; par?: number }>;
+  // heads: how many of the string's shots are for a head box, on a course that scores head and body apart: a head shot that lands in the
+  // body is a miss (Gateway, AP Standards, Velox; found 2026-12-25: tapped on the body, it scored there). highBodyScores: a body shot that
+  // lands in the head box scores there (Velox); without it that is a miss too
+  stages: Array<{ stage: number; rounds: number; label: string; par?: number; heads?: number }>;
+  highBodyScores?: boolean;
   totalRounds: number;
   maxPoints: number;
   // Points-only courses (Xray Alpha CQB): no hit factor; each string has a par time (shots after it count as misses), the raw time is
@@ -102,7 +107,7 @@ type AssessmentConfig = {
   pointsOnly?: { passPoints?: number; goodPoints?: number };
   cLabel?: string;
   noShootPenalty?: number;
-  pointValues?: { a: number; c: number; d: number; m: number };
+  pointValues?: ZonePoints;
   passHitFactor?: number;
   missIsAutomaticFailure?: boolean;
   classifier?: boolean;
@@ -115,9 +120,6 @@ type AssessmentConfig = {
   // Skill builders (user, 2026-11-25): the classifier scorecard without division, HHF or par time (the point is tracking progress),
   // with a Minor / Major switch remembered between skill builders and points never below zero.
   skill?: boolean;
-  // Standards scored string by string, each string's hit factor against its own class thresholds (Gateway, 2026-12-13): the standard
-  // passes when every string reaches its first (passing) class. Scored string by string only, with no overall hit factor.
-  stringClasses?: Array<Array<{ label: string; hitFactor: number }>>;
   // One overall passing hit factor that depends on the holster (Velox, 2026-12-14: OWB 5.0, IWB 4.5): a Holster dropdown, worded like the
   // par-time standards' Holster dropdown, picks it; the first option is the default.
   holsterPassHitFactors?: Array<{ label: string; hitFactor: number }>;
@@ -125,7 +127,7 @@ type AssessmentConfig = {
 
 const xrayCqbConfig: AssessmentConfig = {
   title: 'CQB Assessment', firearmPlaceholder: 'e.g. AR-15 and Glock 19', totalRounds: 48, maxPoints: 240,
-  pointValues: { a: 5, c: 3, d: 1, m: 0 }, cLabel: 'B/C', pointsOnly: { passPoints: 204 },
+  pointValues: zonePointsOf('imported-xa-cqb'), cLabel: 'B/C', pointsOnly: { passPoints: 204 },
   stages: [
     { stage: 1, rounds: 8, label: '40 m · Standing and prone', par: 6 },
     { stage: 2, rounds: 8, label: '40 m to 20 m', par: 9 },
@@ -139,7 +141,7 @@ const xrayCqbConfig: AssessmentConfig = {
 // passed at 72 points and "Good" at 81
 const billDrillRunDownConfig: AssessmentConfig = {
   title: 'Bill Drill Run Down', firearmPlaceholder: 'e.g. Glock 17', totalRounds: 18, maxPoints: 90,
-  pointValues: { a: 5, c: 3, d: 1, m: 0 }, pointsOnly: { passPoints: 72, goodPoints: 81 },
+  pointValues: zonePointsOf('imported-xa-bill-drill-run-down'), pointsOnly: { passPoints: 72, goodPoints: 81 },
   stages: [{ stage: 1, rounds: 18, label: '25, 10 and 5 yd · 6 rounds each', par: 15 }],
 };
 // PSTG K Standards (2026-12-14): the shortened Ben Stoeger Training Group Standards, copied from the Bill Drill Run Down and the CQB
@@ -147,7 +149,7 @@ const billDrillRunDownConfig: AssessmentConfig = {
 // and a pass at 180 of 200 points (90%, as the full version; confirmed by the user)
 const pstgKStandardsConfig: AssessmentConfig = {
   title: 'PSTG K Standards', firearmPlaceholder: 'e.g. Glock 34', totalRounds: 40, maxPoints: 200,
-  pointValues: { a: 5, c: 3, d: 1, m: -10 }, pointsOnly: { passPoints: 180 }, proceduralPenalty: 10, overtimeBox: true,
+  pointsOnly: { passPoints: 180 }, proceduralPenalty: 10, overtimeBox: true,
   stages: [
     { stage: 1, rounds: 10, label: '15 yd · M L M R M', par: 6 },
     { stage: 2, rounds: 6, label: '15 yd · Strong hand only · 2 each', par: 6 },
@@ -162,16 +164,17 @@ const carryPistolConfig: AssessmentConfig = { title: 'Carry Pistol Assessment', 
 const closeQuartersRifleConfig: AssessmentConfig = { title: 'Close Quarters Rifle Assessment', firearmPlaceholder: 'e.g. AR-15', stages: closeQuartersRifleStages, totalRounds: 60, maxPoints: 300, noShootPenalty: 20 };
 const scramblerConfig: AssessmentConfig = { title: 'Scrambler Assessment', firearmPlaceholder: 'e.g. Glock 17 or AR-15', stages: scramblerStages, totalRounds: 28, maxPoints: 140 };
 const secondaryPistolConfig: AssessmentConfig = { title: 'Secondary Pistol Assessment', firearmPlaceholder: 'e.g. AR-15 / Glock 19', stages: secondaryPistolStages, totalRounds: 58, maxPoints: 290, noShootPenalty: 20 };
-const intermediateCarbineConfig: AssessmentConfig = { title: 'Intermediate Carbine Assessment', firearmPlaceholder: 'e.g. AR-15', stages: intermediateCarbineStages, totalRounds: 40, maxPoints: 400, pointValues: { a: 10, c: 6, d: 2, m: -10 } };
+const intermediateCarbineConfig: AssessmentConfig = { title: 'Intermediate Carbine Assessment', firearmPlaceholder: 'e.g. AR-15', stages: intermediateCarbineStages, totalRounds: 40, maxPoints: 400, pointValues: zonePointsOf('imported-trex-intermediate-carbine') };
 // Velox Pistol Standards (2026-12-14): copied from AP Standards (one overall passing hit factor, Virginia count, mandatory reloads), with
 // the passing hit factor chosen by holster
 const veloxPistolConfig: AssessmentConfig = {
   title: 'Velox Pistol Standards', firearmPlaceholder: 'e.g. Glock 19', totalRounds: 18, maxPoints: 90,
   stages: [
     { stage: 1, rounds: 6, label: '25 yd · Bill drill' },
-    { stage: 2, rounds: 6, label: '20 to 10 yd · 4 body · Reload · 2 head' },
-    { stage: 3, rounds: 6, label: '10 yd · Head · Reload · Strong-hand head · Weak-hand body' },
+    { stage: 2, rounds: 6, heads: 2, label: '20 to 10 yd · 4 body · Reload · 2 head' },
+    { stage: 3, rounds: 6, heads: 4, label: '10 yd · Head · Reload · Strong-hand head · Weak-hand body' },
   ],
+  highBodyScores: true,
   holsterPassHitFactors: [{ label: 'OWB (outside the waistband)', hitFactor: 5.0 }, { label: 'IWB (inside the waistband, concealed)', hitFactor: 4.5 }],
 };
 const apStandardsConfig: AssessmentConfig = { title: 'AP Standards', firearmPlaceholder: 'e.g. Glock 17', stages: apStandardsStages, totalRounds: 24, maxPoints: 120, passHitFactor: 6, missIsAutomaticFailure: true };
@@ -241,22 +244,12 @@ const classifier2504Config: AssessmentConfig = { ...classifier2502Config, title:
 const skillAcceleratorConfig: AssessmentConfig = { title: 'Accelerator', firearmPlaceholder: 'e.g. Glock 34', stages: [{ stage: 1, rounds: 12, label: '' }], totalRounds: 12, maxPoints: 60, skill: true };
 const skillMxadConfig: AssessmentConfig = { ...skillAcceleratorConfig, title: 'MXAD', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
 const skillTrackAZoneConfig: AssessmentConfig = { ...skillAcceleratorConfig, title: 'Track the A Zone', stages: [{ stage: 1, rounds: 8, label: '' }], totalRounds: 8, maxPoints: 40 };
+// Gateway (2026-12-13): each string's hit factor against its own class thresholds (hitFactorStandards), string by string only, with no hit
+// factor of the whole run. Strings 2 and 3 fire 4 of their 12 rounds at the head boxes.
 const gatewayStandardsConfig: AssessmentConfig = {
   title: 'Gateway Performance Standards', firearmPlaceholder: 'e.g. Glock 19', totalRounds: 36, maxPoints: 180,
-  stages: [
-    { stage: 1, rounds: 12, label: '7 yd · T1 · Reload · T1' },
-    { stage: 2, rounds: 12, label: '10 yd · Head and body pairs in order' },
-    { stage: 3, rounds: 12, label: '25 to 10 yd · Bodies · Heads · Bodies on the move' },
-  ],
-  stringClasses: [
-    [{ label: 'A', hitFactor: 12.0 }, { label: 'M', hitFactor: 13.6 }, { label: 'GM', hitFactor: 15.2 }],
-    [{ label: 'A', hitFactor: 10.87 }, { label: 'M', hitFactor: 12.32 }, { label: 'GM', hitFactor: 13.77 }],
-    [{ label: 'A', hitFactor: 4.5 }, { label: 'M', hitFactor: 5.1 }, { label: 'GM', hitFactor: 5.7 }],
-  ],
+  stages: hitFactorStandards['imported-gateway-standards']!.stages.map(({ label }, index) => ({ stage: index + 1, rounds: 12, label, heads: index ? 4 : 0 })),
 };
-// the highest class a string's hit factor reaches, or undefined below the passing one
-const stringClassOf = (config: AssessmentConfig, index: number, hitFactor: number) =>
-  [...(config.stringClasses?.[index] ?? [])].reverse().find((item) => hitFactor >= item.hitFactor)?.label;
 const ibxPistolStandardConfig: AssessmentConfig = { title: 'IBX Pistol Standard', firearmPlaceholder: 'e.g. Glock 19', stages: ibxPistolStandardStages, totalRounds: 9, maxPoints: 45 };
 
 // The book's ten standard drills (user, 2026-12-06: "let's use HF scoring"): the skill builders' scorecard, one string of the drill's rounds.
@@ -537,7 +530,7 @@ export const scoreGroupsFor = (drillId: string) => parTimeStandards[drillId]?.sc
 // says "4/6 strings passed", like the Results page's "Strings passed 4 / 6" (user, 2026-12-09: it said "4/6 hits" on J3).
 export const parTimeUnit = (drillId: string) => (parTimeStandards[drillId] ? parTimeStandards[drillId]!.unit ?? 'stage' : undefined);
 
-const valuesFor = (config: AssessmentConfig) => config.pointValues ?? { a: 5, c: 3, d: 1, m: -10 };
+const valuesFor = (config: AssessmentConfig) => config.pointValues ?? minorPoints;
 
 // first, splits: the first shot and splits as typed (src/data/shotTimes.ts), optional
 type Entry = { time: string; a: string; c: string; d: string; m: string; ns: string; pen: string } & Partial<StartText>;
@@ -731,7 +724,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const penLabel = config.overtimeBox ? 'OT' : 'PEN';
   const overtimeGrace = config.overtimeBox ? 0.3 : 0;
   const [chosenMode, setScoreMode] = useDraft<ScoreMode>(`${drill.id}|mode`, () => 'String by string');
-  const scoreMode: ScoreMode = config.stringClasses ? 'String by string' : chosenMode;
+  const byString = hitFactorStandards[drill.id]; // passed string by string, each at its own hit factor (Gateway)
+  const scoreMode: ScoreMode = byString ? 'String by string' : chosenMode;
   const [endScore, setEndScore] = useDraft<Entry>(`${drill.id}|end`, startEnd);
   const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
   const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
@@ -755,7 +749,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const [tapOpen, setTapOpen] = useDraft<Record<string, boolean>>(`${drill.id}|tapOpen`, () => ({}));
   // tap scoring needs USPSA-style A / C / D / M zones (not the points-only or B-zone scorecards)
   const canTap = !config.pointsOnly && (config.cLabel ?? 'C') === 'C';
-  const floorAtZero = Boolean(config.classifier || config.skill);
+  // "The minimum score for a course of fire or string will be zero" (rule 9.5.6); Gateway's strings are "structured ... like traditional
+  // USPSA classifier stages"
+  const floorAtZero = Boolean(config.classifier || config.skill || byString);
 
   useEffect(() => {
     if (!config.skill) return;
@@ -843,7 +839,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const passedPoints = config.pointsOnly?.passPoints !== undefined ? totals.points >= config.pointsOnly.passPoints : false;
   // what the page calls the course in its totals and save button: a standard or an assessment
   const kind = drill.collection === 'Standard' ? 'Standard' : 'Assessment';
-  const stringClasses = config.stringClasses ? calculated.map((row, index) => row.timeSeconds ? stringClassOf(config, index, row.hitFactor) : undefined) : [];
+  const stringClasses = byString ? calculated.map((row, index) => row.timeSeconds ? stringClassOf(byString, index, row.hitFactor) : undefined) : [];
   const everyStringPassed = stringClasses.every(Boolean);
   const scoresComplete = scoreMode === 'String by string'
     ? calculated.every((row, index) => row.shots === config.stages[index]!.rounds)
@@ -868,7 +864,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     setScoreMode(mode);
   };
 
-  const runTaps = scoreMode === 'End of course' ? taps.end ?? [] : config.stages.flatMap((_, index) => taps[String(index)] ?? []);
+  const allHeads = config.stages.reduce((sum, stage) => sum + (stage.heads ?? 0), 0);
+  const aimed = (hits: Tap[] = [], rounds: number, heads = 0) => (allHeads ? aimedTaps(hits, rounds, { heads }) : hits);
+  const runTaps = scoreMode === 'End of course' ? aimed(taps.end, config.totalRounds, allHeads) : config.stages.flatMap((stage, index) => aimed(taps[String(index)], stage.rounds, stage.heads));
   const resultCards = (
     <>
       <Card style={styles.totalsCard}>
@@ -883,12 +881,12 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
             <View style={styles.totalLine}><Text style={styles.totalLabel}>Score</Text><Text style={styles.totalAccent}>{(totals.points / config.maxPoints * 100).toFixed(1)}%</Text></View>
             {config.pointsOnly.passPoints !== undefined ? <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints && config.pointsOnly.goodPoints && totals.points >= config.pointsOnly.goodPoints ? 'GOOD' : passedPoints ? 'PASS' : 'FAIL'}</Text></View> : null}
           </>
-        ) : config.stringClasses ? (
+        ) : byString ? (
           <>
             {calculated.map((row, index) => (
               <View key={row.stage} style={styles.totalLine}>
                 <Text style={styles.totalLabel}>String {row.stage}</Text>
-                <Text style={stringClasses[index] ? styles.totalValue : row.timeSeconds ? styles.failResult : styles.totalValue}>{row.timeSeconds ? `${row.hitFactor.toFixed(3)} HF · ${stringClasses[index] ? `${stringClasses[index]} class` : 'below A'}` : '—'}</Text>
+                <Text style={stringClasses[index] ? styles.totalValue : row.timeSeconds ? styles.failResult : styles.totalValue}>{row.timeSeconds ? `${hitFactorShown(byString, index, row.hitFactor, 3)} HF · ${stringClasses[index] ? `${stringClasses[index]} class` : 'below A'}` : '—'}</Text>
               </View>
             ))}
             <View style={styles.totalLine}>
@@ -934,10 +932,10 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
           <Text style={styles.guidanceText}>Novice: below 3.00 hit factor</Text>
         </Card>
       ) : null}
-      {config.stringClasses ? (
+      {byString ? (
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>Passing standard</Text>
-          {config.stringClasses.map((classes, index) => <Text key={index} style={styles.guidanceText}>String {index + 1}: {classes[0]!.hitFactor % 1 ? classes[0]!.hitFactor : classes[0]!.hitFactor.toFixed(1)} hit factor or higher</Text>)}
+          {byString.stages.map(({ classes }, index) => <Text key={index} style={styles.guidanceText}>String {index + 1}: {classes[0]!.hitFactor % 1 ? classes[0]!.hitFactor : classes[0]!.hitFactor.toFixed(1)} hit factor or higher</Text>)}
         </Card>
       ) : null}
       {passHitFactor ? (
@@ -984,7 +982,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         hits: totals.a + totals.c + totals.d,
         shots: totals.shots,
         firearm,
-        notes: [distance ?? '', holsterChoice ? `${holsterChoice.label.split(' ')[0]} holster · ${complete && overallHitFactor >= holsterChoice.hitFactor ? 'Pass' : 'Fail'} (${holsterChoice.hitFactor.toFixed(1)} HF needed)` : '', config.stringClasses ? `${everyStringPassed ? 'Pass' : 'Fail'} (classes ${stringClasses.map((item) => item ?? 'below A').join(', ')})` : '', achievedClass && percent !== undefined ? `Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})` : '', notes].filter(Boolean).join(' · '),
+        notes: [distance ?? '', holsterChoice ? `${holsterChoice.label.split(' ')[0]} holster · ${complete && overallHitFactor >= holsterChoice.hitFactor ? 'Pass' : 'Fail'} (${holsterChoice.hitFactor.toFixed(1)} HF needed)` : '', byString ? `${everyStringPassed ? 'Pass' : 'Fail'} (${calculated.map((row, index) => Object.values(hitFactorAndClass(byString, index, row.hitFactor)).join(' ')).join(', ')})` : '', achievedClass && percent !== undefined ? `Class ${achievedClass.label} (${percent.toFixed(2)}% of ${division} HHF ${highHitFactor}, ${powerFactor.toLowerCase()})` : '', notes].filter(Boolean).join(' · '),
         ...(distance ? { distance } : {}),
         scoringMode: scoreMode,
         ...(config.classifier ? { division, powerFactor } : config.skill ? {
@@ -1003,15 +1001,17 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     </>
   );
 
-  // Boxes for one string, or for the whole course in end-of-course scoring.
-  const zoneBoxes = (entry: Entry, rounds: number, change: (key: keyof Entry, value: string) => void, tapKey?: string) => (
+  // Boxes for one string, or for the whole course in end-of-course scoring (heads: its shots for a head box, where the course has some).
+  const zoneBoxes = (entry: Entry, rounds: number, change: (key: keyof Entry, value: string) => void, tapKey?: string, heads?: number) => {
+    const headShots: HeadShots | undefined = heads ? { heads, highScores: config.highBodyScores } : undefined;
+    return (
     <>
     {canTap && tapKey !== undefined ? (
       tapOpen[tapKey] || taps[tapKey]?.length ? (
-        <TargetTapPad prompt={comstockTapLine(drill)} rounds={rounds} taps={taps[tapKey] ?? []} onChange={(next) => {
+        <TargetTapPad prompt={comstockTapLine(drill)} headShots={headShots} rounds={rounds} taps={taps[tapKey] ?? []} onChange={(next) => {
           setSaved(false);
           setTaps((current) => ({ ...current, [tapKey]: next }));
-          const counts = countZones(next);
+          const counts = headShots ? zonesByPart(next, rounds, headShots) : countZones(next);
           (['a', 'c', 'd', 'm'] as const).forEach((zone) => change(zone, next.length ? String(counts[zone]) : ''));
         }} />
       ) : <SecondaryButton label="Tap hits on the target" onPress={() => setTapOpen((current) => ({ ...current, [tapKey]: true }))} />
@@ -1024,7 +1024,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       {config.proceduralPenalty ? <WorksheetField compact label={penLabel} placeholder="0" value={entry.pen} onChangeText={(value) => change('pen', value)} /> : null}
     </View>
     </>
-  );
+    );
+  };
   const multiString = config.stages.length > 1;
 
   const pointsLine = `${config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A ${values.a} · ${config.cLabel ?? 'C'} ${values.c} · D ${values.d} · M ${values.m < 0 ? `−${-values.m}` : values.m}${config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}${config.proceduralPenalty ? ` · ${penLabel} −${config.proceduralPenalty}` : ''}. A fills itself in.`;
@@ -1045,7 +1046,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         <Dropdown compact label="Holster" value={holsterChoice!.label} options={config.holsterPassHitFactors.map((option) => `${option.label}`)} onChange={(option) => { setHolsterText(option); setSaved(false); }} />
       ) : null}
       <Text style={styles.scoreModeHint}>{pointsLine}</Text>
-      {multiString && !config.stringClasses ? (
+      {multiString && !byString ? (
         <>
           <Dropdown compact label="How do you want to score?" value={scoreMode} options={scoreModes} onChange={(mode) => chooseScoreMode(mode as ScoreMode)} />
           <Text style={styles.scoreModeHint}>{config.pointsOnly ? 'Time is optional; over par shows OVER PAR.' : 'Enter each string\'s time in either mode.'}</Text>
@@ -1072,12 +1073,12 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         {stage.par && row.timeSeconds > stage.par + overtimeGrace ? <Text style={styles.warningText}>{config.overtimeBox ? `Enter each shot fired after ${(stage.par + overtimeGrace).toFixed(2)} seconds in OT. Its hit still scores.` : `Count every shot fired after ${stage.par} seconds as a miss (M).`}</Text> : null}
         {scoreMode === 'String by string' ? (
           <>
-            {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value), String(index))}
+            {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value), String(index), stage.heads)}
             <View style={styles.stageMetrics}>
               <Text style={[styles.stageMetric, roundMismatch && styles.warning]}>{row.shots}/{stage.rounds} {config.countLabel ?? (config.classifier ? 'scored hits' : 'shots')}</Text>
               <Text style={styles.stageMetric}>{row.points} pts</Text>
-              {config.pointsOnly ? null : <Text style={styles.stageMetric}>HF {row.timeSeconds ? row.hitFactor.toFixed(3) : '—'}</Text>}
-              {config.stringClasses && row.timeSeconds && !roundMismatch ? <Text style={stringClasses[index] ? styles.passResult : styles.failResult}>{stringClasses[index] ? `${stringClasses[index]} CLASS` : 'BELOW A'}</Text> : null}
+              {config.pointsOnly ? null : <Text style={styles.stageMetric}>HF {row.timeSeconds ? byString ? hitFactorShown(byString, index, row.hitFactor, 3) : row.hitFactor.toFixed(3) : '—'}</Text>}
+              {byString && row.timeSeconds && !roundMismatch ? <Text style={stringClasses[index] ? styles.passResult : styles.failResult}>{stringClasses[index] ? `${stringClasses[index]} CLASS` : 'BELOW A'}</Text> : null}
             </View>
             {roundMismatch ? <Text style={styles.warningText}>A, {cLabel}, D and M must total {stage.rounds} {config.countLabel || config.classifier ? 'scored hits (count missing hits as M)' : 'rounds'}.</Text> : null}
           </>
@@ -1089,7 +1090,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     <>
       <Text style={styles.inlineStringTitle}>All {config.totalRounds} rounds</Text>
       <Text style={styles.scoreModeHint}>Totals from all strings.</Text>
-      {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })), 'end')}
+      {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })), 'end', allHeads)}
       <View style={styles.stageMetrics}>
         <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? (config.classifier ? 'scored hits' : 'shots')}</Text>
         <Text style={styles.stageMetric}>{totals.points} pts</Text>

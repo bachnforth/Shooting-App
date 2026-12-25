@@ -7,7 +7,7 @@ import { AimGroup, inches, readFromAim } from '../data/hitGroups';
 import { BookReading, bookReading, coachesGrip, gripChanged, gripChangedReading, gripTrend, HitDirection, hitAdvice, hitLabels, otherDirectionNote, readingNote, ShootingHand } from '../data/hitPatterns';
 import { isHitFactorSkill, noShootsOf, readSessionHits, SIGHT_TRACKING_ID, sightTrackingTip, readsTogether, skillSessionConfigs } from '../data/skillSessions';
 import { goalRing, groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
-import { countTapZones, Covers, scoredZones, scoreOf, Tap, targetZones, zoneOf } from '../data/uspsaTarget';
+import { countTapZones, Covers, HeadShots, scoredZones, scoreOf, Tap, targetZones, zoneOf, zonesByPart } from '../data/uspsaTarget';
 import { chooseTargetPhoto, takeTargetPhoto } from '../photos';
 import { loadClassifierHhf, saveClassifierHhf } from '../storage';
 import { colors, seriesColors } from '../theme';
@@ -44,6 +44,9 @@ const LOUPE_GAP = 40; // px between the finger and the magnifier
 const scoreName = (tap: Tap, covers: Covers) => { const { zone, ns } = scoreOf(tap, covers); return zone === 'm' ? (ns ? 'No-shoot' : 'Miss') : `${zone.toUpperCase()}${ns ? ', NS' : ''}`; };
 // a marked hit's look: a no-shoot hit's, whatever else it touches, or a miss's
 const dotLook = (tap: Tap, covers: Covers) => { const { zone, ns } = scoreOf(tap, covers); return { ns, style: ns ? styles.dotNoShoot : zone === 'm' ? styles.dotMiss : undefined }; };
+// why a string with every hit on the target has a miss: "9 body hits from 8 body shots: 1 head shot landed low, which is a miss."
+const wrongPart = (hits: number, part: 'body' | 'head', shots: number, extra: number, from: 'body' | 'head', way: 'low' | 'high') =>
+  `${hits} ${part} hits from ${shots} ${part} shots: ${extra} ${from} ${extra === 1 ? 'shot' : 'shots'} landed ${way}, which is a miss${extra === 1 ? '' : ' each'}.`;
 // the pictures reach past the scoring lines the hits are measured from, by the non-scoring border on every side
 const RIM = targetZones.border;
 type Drag = { index: number | null; x: number; y: number }; // index: the shot being moved, null for a new one; x, y: px in the frame
@@ -90,15 +93,17 @@ export function TapHoldTip() {
 // a no-shoot hung over it (picture taller by the drop; a hit that touches the no-shoot counts as NS); hardCover: the target has hard cover on
 // both sides (a hit only on it is a miss); comstock: any number of shots may be fired at it (a Skill scored by hit factor), so make-up shots
 // past `rounds` are marked too and the line under it shows what the target scores (scoredZones): a round only on the no-shoot is also a miss,
-// until a make-up shot replaces it.
+// until a make-up shot replaces it. headShots: some of a string's shots are for a head box, where one that lands in the body is a miss
+// (zonesByPart); the line under the target says when it counts one, as every hit marked is on the target.
 // tip: the one-time press-and-hold tip above this target (off on the second and later targets of a page)
-export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, hardCover, comstock, width = TARGET_W, tip = true }: {
-  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; hardCover?: boolean; comstock?: boolean; width?: number; tip?: boolean;
+export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; outside the target is a miss. The boxes fill in from your taps.', noShoot, hardCover, comstock, headShots, width = TARGET_W, tip = true }: {
+  taps: Tap[]; rounds: number; onChange: (next: Tap[]) => void; prompt?: string | null; noShoot?: boolean; hardCover?: boolean; comstock?: boolean; headShots?: HeadShots; width?: number; tip?: boolean;
 }) {
   const PX = width / targetZones.width; // px per cm
   const HOLE = 0.9 * PX * ZOOM; // a 9 mm hole, magnified: the ring in the middle of the magnifier, which touches a line where the hit does
   const covers = { noShoot, hardCover };
-  const counts = comstock ? scoredZones(taps, rounds, covers) : countTapZones(taps, covers);
+  const parts = headShots ? zonesByPart(taps, rounds, headShots) : undefined;
+  const counts = parts ?? (comstock ? scoredZones(taps, rounds, covers) : countTapZones(taps, covers));
   const pictureH = (targetZones.height + (noShoot ? targetZones.noShootDrop : 0)) * PX;
   const frameW = width + 2 * GUTTER;
   const frameH = pictureH + 2 * GUTTER;
@@ -236,6 +241,8 @@ export function TargetTapPad({ taps, rounds, onChange, prompt = 'Tap each hit; o
       </View>
       <Text style={[styles.summary, done && styles.summaryDone]}>{summary}</Text>
       {comstock && done && counts.m ? <Text ref={offerLine} style={styles.line}>Tap any make-up shots too.</Text> : null}
+      {parts && headShots && parts.lowHeads ? <Text style={styles.line}>{wrongPart(parts.onBodies, 'body', rounds - headShots.heads, parts.lowHeads, 'head', 'low')}</Text> : null}
+      {parts && headShots && parts.highBodies ? <Text style={styles.line}>{wrongPart(parts.onHeads, 'head', headShots.heads, parts.highBodies, 'body', 'high')}</Text> : null}
       {taps.length ? (
         // Undo and Clear as full amber buttons, easy to see and hit at the range (user, 2026-12-05; they were small underlined links)
         <View style={styles.buttonRow}>

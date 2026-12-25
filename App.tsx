@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 
 import { DocumentViewerHost, showDocument } from './src/components/DocumentViewer';
-import { alikeRuns, bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest, sessionDistance, sessionMetric, skillReading } from './src/analytics';
+import { alikeRuns, bestsByDivision, formatMetric, formatShortDate, hitFactor, netPoints, personalBest, resultKind, sessionDistance, sessionMetric, skillReading } from './src/analytics';
 import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButton, SecondaryButton, SectionTitle, SheetPage } from './src/components/Ui';
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
@@ -34,6 +34,7 @@ import { CompactMagazineLoadout, MagazineLoadout } from './src/components/Magazi
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
 import { practicalShootingStandards } from './src/data/practicalShootingStandards';
+import { hitFactorStandards, savedStrings } from './src/data/parTimeStandards';
 import { patternIn } from './src/data/hitGroups';
 import { hitLabels } from './src/data/hitPatterns';
 import { RangePlans } from './src/components/RangePlans';
@@ -348,7 +349,7 @@ export default function App() {
 // pass/fail or notes drills, a session that only counted its reps, or a first run (app review I1); a Skills session only against ones that
 // count the same thing
 function trendArrow(sessions: TrainingSession[], session: TrainingSession, drill: Drill): 'up' | 'down' | undefined {
-  if (drill.scoring === 'Pass/Fail' || isNoteDrill(drill.id) || isNotesSession(session) || skillReading(session, drill) === 'reps') return undefined;
+  if (resultKind(drill) === 'Pass/Fail' || isNoteDrill(drill.id) || isNotesSession(session) || skillReading(session, drill) === 'reps') return undefined;
   const earlier = sessions.filter((other) => other.drillId === session.drillId && !isNotesSession(other) && skillReading(other, drill) === skillReading(session, drill) && other.completedAt < session.completedAt).slice(0, 5);
   if (!earlier.length) return undefined;
   const avg = earlier.reduce((sum, other) => sum + sessionMetric(other, drill), 0) / earlier.length;
@@ -813,7 +814,8 @@ function ClassifierLibrary({
 }
 
 // a result's count line in History: a Skills session's A hits (clean reps on one saved with a call), strings or stages passed of a
-// par-time standard (its hits / shots count those), or hits; none where only the reps were counted, as the line above already says so
+// par-time standard (its hits / shots count those) or of one passed at each string's own hit factor, or hits; none where only the reps were
+// counted, as the line above already says so
 const countLine = (session: TrainingSession, drill: Drill) => {
   const unit = parTimeUnit(session.drillId);
   // a Skills drill logged as notes (Sight Tracking, 2026-12-12), or a session whose reps carry some (an old Mock Stage Training one)
@@ -821,6 +823,8 @@ const countLine = (session: TrainingSession, drill: Drill) => {
   if (session.reps && (isNoteDrill(session.drillId) || noted)) return `notes on ${noted} of ${session.reps.length} reps`;
   if (skillReading(session, drill) === 'reps') return undefined;
   if (session.reps) return `${session.hits}/${session.shots} ${skillReading(session, drill) === 'clean' ? 'clean reps' : 'A hits'}`;
+  const strings = hitFactorStandards[drill.id] ? savedStrings(session) : undefined;
+  if (strings) return `${strings.filter((string) => string.passed).length}/${strings.length} strings passed`;
   return unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
 };
 // a result's notes in History; the reps' too on an entry that no longer saves anything, as no other page shows them

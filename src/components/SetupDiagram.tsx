@@ -372,7 +372,7 @@ const imageDiagrams: Record<string, { asset: number; aspectRatio: number; maxWid
   'imported-gateway-standards': {
     asset: require('../../assets/ui/gateway-standards-setup.png'),
     aspectRatio: 1.031,
-    note: 'T1 and T2 stand side by side, no more than 12 inches apart edge to edge. String 1 uses T1 only.',
+    note: 'T1 and T2 stand no more than 12 inches apart, edge to edge.',
   },
   'imported-ap-standards': {
     asset: require('../../assets/ui/ap-standards-setup.png'),
