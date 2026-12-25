@@ -224,7 +224,7 @@ export const leadingLines = (readings: TransitionReading[]) => [...new Set(readi
 
 // The hits were read, not all of them were A's, and no reading speaks: said in one line, so What to work on is never silent about them (user,
 // 2026-12-24, on a rep with 5 of 14 hits outside the A zone and no word about it), in the user's words (2026-12-24, on 7 of 29: 'let's change the
-// wording to something like "...but do not indicate a common trend."'). leans: the hits do go one way (readFromAim; low left, say), as the picture
+// wording to something like "...but do not indicate a common trend."'). leans: the hits do go one way (readFromAim, goOneWay; low left, say), as the picture
 // may draw. That is a trend, so there the line ends on the drill's mistakes, which they do not show
 export function quietHits({ total, aHits }: HitsRead, leans: boolean) {
   const off = total - aHits;

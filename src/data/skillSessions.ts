@@ -104,7 +104,7 @@ export type SkillSessionConfig = {
   // two tiles that are one exercise begun two ways (Table Start, loaded and empty): the Results page and Your progress show the latest
   // session of each side by side (proficiency proposal 2)
   compareStarts?: Array<{ id: string; name: string }>;
-  // a start tile: the first shot leads the Results card (user, 2026-12-23)
+  // a start tile, or Low Port: the first shot leads the Results card (user, 2026-12-23)
   firstShot?: boolean;
 };
 
@@ -251,6 +251,11 @@ export const repsTapsOf = (config: SkillSessionConfig, reps: SkillRep[]) => taps
   return (rep.hits ?? []).map((hit) => ({ taps: hit.taps, target: targets.find((item) => item.name === hit.target) }));
 }));
 export const repTapsOf = (config: SkillSessionConfig, rep: SkillRep) => repsTapsOf(config, [rep]);
+// the hits on the targets aimed at in the body: every one with no no-shoot over it
+export const bodyTapsOf = (config: SkillSessionConfig, reps: SkillRep[]) => reps.flatMap((rep) => {
+  const covered = tapTargetsFor(config, rep.variant).filter((target) => target.noShoot).map((target) => target.name ?? '');
+  return (rep.hits ?? []).filter((hit) => !covered.includes(hit.target ?? '')).flatMap((hit) => hit.taps);
+});
 
 // a session's no-shoot hits, from its reps' taps, or, with the hits tapped once at the end, from the ones it keeps and the ones its saved count
 // holds over them
@@ -325,7 +330,9 @@ const specialChallenge: SkillSessionConfig = {
     },
   ],
 };
-const startTiles = ['skill-special-table-loaded', 'skill-special-table-empty', 'skill-special-seated'];
+// the start tiles (user, 2026-12-23: "The main thing we care about for these drills is the time of the first shot") and Low Port, whose first
+// shot holds the draw and getting down to the port as Seated Start's holds getting up and the draw (ours, 2026-12-25)
+const firstShotTiles = ['skill-special-table-loaded', 'skill-special-table-empty', 'skill-special-seated', 'skill-special-low-port'];
 const tableStarts = [{ id: 'skill-special-table-loaded', name: 'Loaded' }, { id: 'skill-special-table-empty', name: 'Empty' }];
 // Barrel Lean's, as drawn (k_special_challenges.py lean), the three sample targets of p. 225 in its order: position 1's behind the barrels;
 // position 2's, shot standing as usual, the left one with hard cover on both sides and the right one behind a no-shoot
@@ -581,7 +588,7 @@ export const skillSessionConfigs: Record<string, SkillSessionConfig> = {
     // same words of p. 225 and p. 226 as the tiles read all together
   ] as Array<[string, SkillTapTarget[], SkillSessionConfig['compareStarts']?]>).map(([id, targets, compareStarts]) => [id, {
     ...specialChallenge, targets, ...(targets.some((target) => target.conventional) ? { hitReadings: { poor: ['predictive', 'under-confirmed'] } } : {}),
-    ...(compareStarts ? { compareStarts } : {}), ...(startTiles.includes(id) ? { firstShot: true } : {}),
+    ...(compareStarts ? { compareStarts } : {}), ...(firstShotTiles.includes(id) ? { firstShot: true } : {}),
   }])),
 
   'skill-unmounted-movement': {

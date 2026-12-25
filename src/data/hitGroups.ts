@@ -13,7 +13,7 @@
 // (the dragged-shot reading's rule, transitionHits.ts), the whole of the hits leaning one way, and a string both ways through the aim point.
 import type { TrainingSession } from '../types';
 import { HitDirection } from './hitPatterns';
-import { directionAngles, directionOf, HitHeading, Tap, zoneOf } from './uspsaTarget';
+import { bodyAim, directionAngles, directionOf, HitHeading, Tap, zoneOf } from './uspsaTarget';
 
 const HOLE = 0.45; // cm: half a 9 mm hole, so a circle or an oval goes round the holes, not through their middles
 const ON_AIM = 2.54; // cm: a group's middle within about an inch of the aim point is on it (our reading; the book does not give a size)
@@ -220,6 +220,10 @@ export function readFromAim(taps: Tap[]): { groups: AimGroup[]; flyers: Tap[]; a
   const groups = reads.flatMap((read) => read.groups).sort((a, b) => Number(b.onAim) - Number(a.onAim) || b.hits.length - a.hits.length);
   return { groups, flyers: reads.flatMap((read) => read.flyers), aims: [...new Set(groups.map((group) => group.aim))] };
 }
+
+// Whether hits on targets aimed at in the body go one way. readFromAim takes a hit at head height as aimed at the head, but a first shot rushed
+// high lands there too, and the app cannot tell the two apart: before a line says that hits show no trend, they are read this way as well
+export const goOneWay = (taps: Tap[]) => taps.length > 2 && trendsAt(taps, bodyAim).trends.length > 0;
 
 // The directions a run's hits show, most hits first, for History, Your progress and the range day's review: the same reading as Hit patterns;
 // with none, "scattered" when at least a third of the hits, and 4 or more, are outside the A zones (the transition Skills' share).

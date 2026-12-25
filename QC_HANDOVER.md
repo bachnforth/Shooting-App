@@ -1,18 +1,20 @@
-# QC handover (2026-12-25, live copy v603, 132 approved, 8 in review)
+# QC handover (2026-12-25, live copy v604, 132 approved, 8 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v603). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v604). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 603). The proficiency proposals are all built and
-> approved. Go on with the approvals queue, one item at a time: Low Port is next.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 604). The proficiency proposals are all built and
+> approved. Go on with the approvals queue, one item at a time: Low Port is sent and waits for the user's yes; then Into and Out of
+> Position.
 
 ## Where things stand
 
 - `main` holds everything. Barrel Lean approved 2026-12-25 (with it: line breakers score the higher zone everywhere hits are tapped; Box
-  Start was removed the same day at the user's request). **Next: Low Port**, asked first what it trains that the approved tiles do not.
-- Live review copy: v603, artifact version `1798222082-10bd`, script `appjs/static/js/web/index-ab70e5bbf25cceeca63fd795c8892fc6.js`.
+  Start was removed the same day at the user's request). **Low Port is
+  reviewed and sent for approval (v604)**; what changed and why is the last `QC_TRACKER.md` entry. Next: Into and Out of Position.
+- Live review copy: v604, artifact version `1798230765-7ca9`, script `appjs/static/js/web/index-2a790a4638525a18b0153d7802d61762.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 132 approved and 8 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -67,16 +69,17 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 ### 2. The approvals queue
 
-**Two Special Challenges tiles, in this order:** Low Port, Into and Out of Position (Seated Start and Barrel Lean approved and Box Start
-removed 2026-12-25; book pp. 225-226, 327-328). The setups and numbers are ours (log 2026-12-16). They are built like the two approved Table Start tiles, and their
-hit reading is approved (#8; corrected 2026-12-25: hits pushed the same way everywhere are not dragged shots). When each is reviewed:
-compare it page by page with Table Start: Loaded Gun; "with the handgun holstered" for "handgun holstered"; its drawing in the table's
-and the chair's finished look; say what of pp. 225-226 and 327-328 is left out (the Evolution, Level 4's predictive shooting); no sizes for
-props people bring themselves (user, 2026-12-25; Low Port and Into and Out of Position still give the barricade's), only what the exercise
-depends on; and ask first what it trains that the approved tiles do not (Low Port's course is position 2 of Into and Out of Position).
-Barrel Lean (v602, v603) is the pattern for an awkward position beside a conventional one: its hits are read by `readMovementHits`, position 2's
-targets marked `conventional`. On Into and Out of Position decide the same, with the 5 yd arrow from the middle of the marks and
-"Target order at position 2" (its drop-down already says so).
+**Two Special Challenges tiles, in this order** (book pp. 225-226, 327-328; the setups and numbers are ours, log 2026-12-16; their hit
+reading is approved, #8, corrected 2026-12-25):
+
+- **Low Port: sent for approval 2026-12-25 (v604).** Do not change it before the user answers. It overlaps with position 2 of Into and
+  Out of Position (the same 4 shots); my view, told to the user, is to keep both. If they want only one, ask which.
+- **Into and Out of Position: next.** Done with Low Port's review: its caption (no sizes), the barricade in the finished look, "with the
+  handgun holstered". Still to do: compare it page by page with Low Port and Barrel Lean; say what it trains that the approved tiles do
+  not (p. 226: getting in and out of the position "at speed"); decide whether its hits are read position by position as on Barrel Lean
+  (`readMovementHits`, position 1's target `conventional`); run its 5 yd arrow from the middle of the marks as on Barrel Lean and Soft
+  Stops; its drop-down already says "Target order at position 2"; say what of the pages is left out. Play its reps as a shooter and tap
+  hits on every line before sending it.
 
 **Then six standards drafts.** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
 12-14).

@@ -29,6 +29,8 @@ const plans: Record<string, ShotKind[]> = {
   'skill-special-table-loaded': start,
   'skill-special-table-empty': start,
   'skill-special-seated': start,
+  // Low Port: the same with 2 targets
+  'skill-special-low-port': start.slice(0, 4),
   // draw and six shots on one target (pp. 87, 149)
   'skill-practical-accuracy': ['first', 'split', 'split', 'split', 'split', 'split'],
   // draw, 2 on each of 3 targets, reload, 2 more on each (pp. 105, 171)

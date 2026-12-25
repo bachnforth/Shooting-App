@@ -16,7 +16,10 @@
 #           a barrel stack 4 yd in front of position 1 hides its target at 7 yd (checked: at most a seventh of the target shows from
 #           anywhere on the mark, half of it from 0.8 ft past either end and all of it from 1.8 ft); position 2, 5 yd away middle to
 #           middle, has two targets at 10 yd, 1 yd apart, covered as on Soft Stops (k_movement.py)
-#   port    Low Port: a 4 ft x 6 ft barricade with a 12 in port, its bottom 2 ft up, in front of the position; two targets at 10 yd
+#   port    Low Port: a barricade with a low port in front of the position; two targets at 10 yd. Drawn 4 ft x 6 ft with a 12 in port, its
+#           top 39 in up: what a 5 ft 10 in shooter sitting on the heel needs to see the targets' A zones through it from 2.5 ft behind (by
+#           average body proportions; 48 in kneeling upright). The caption gives no sizes (user, 2026-12-25) but what the exercise needs:
+#           you have to kneel to see the targets through it
 #   in-out  Into and Out of Position (p. 226): position 1 with a target at 7 yd; position 2, 5 yd away, is the low port
 import sys; sys.path.insert(0, 'tools/setup-graphics')
 from scene import *
@@ -192,11 +195,39 @@ def open_box(s, x0, x1, y0, y1, z0, h, t=0.07):
     _finish(s, obj, Q, box, [(x0 + 0.05, y0 - 0.02, z0), (x1 + 0.25, y0, z0), (x1 + 0.25, y1 + 0.05, z0), (x0 + 0.05, y1, z0)], alpha=90, blur=1.5)
 
 
-def port_barricade(s, cx, y=1.0):
-    """The low port (copied from 99-53's Port B): a barricade 4 ft wide and 6 ft tall, a 12 in square port centred, its bottom 2 ft up."""
-    s.wall(cx - 2, y, cx + 2, y, h=6)
-    q = [s.U(cx - 0.5, y, 2), s.U(cx + 0.5, y, 2), s.U(cx + 0.5, y, 3), s.U(cx - 0.5, y, 3)]
-    s.d.polygon(q, fill=(10, 14, 12)); s.d.line(q + [q[0]], fill=(232, 234, 228), width=1)
+def port_barricade(s, cx, y=2.0, w=4.0, h=6.0, port=(2.25, 3.25), t=0.3, b=0.3):
+    """The low port (since 2026-12-25 in the table's look, before that the classifiers' flat wall): a barricade w wide and h tall on two
+    feet, a panel in a frame of boards (b wide, t thick), and the opening, framed the same way, that the floor shows through. It stands a
+    step in front of the position, so that the mark stays clear. The opening is named beside it, on a line as on the Standards' target
+    pictures (s_standard_targets.py), so that "port" does not read as the barricade."""
+    x0, x1, hp = cx - w / 2, cx + w / 2, (port[1] - port[0]) / 2
+    p0, p1 = port
+    obj, Q, box = _layer(s, [(x0 - 0.6, y - 1.2, 0), (x1 + 0.8, y + 1.4, 0), (x0, y + t, h), (x1, y, h)])
+    d = ImageDraw.Draw(obj)
+    face = lambda a0, z0, a1, z1: [(a0, y, z0), (a1, y, z0), (a1, y, z1), (a0, y, z1)]
+    for x in (x0 + 0.45, x1 - 0.45):                                    # the feet, flat on the floor: the top, then the near end
+        _shaded(obj, Q, [(x - 0.14, y - 0.9, 0.16), (x + 0.14, y - 0.9, 0.16), (x + 0.14, y + 0.9, 0.16), (x - 0.14, y + 0.9, 0.16)], (164, 158, 145), (150, 144, 131))
+        _shaded(obj, Q, [(x - 0.14, y - 0.9, 0), (x + 0.14, y - 0.9, 0), (x + 0.14, y - 0.9, 0.16), (x - 0.14, y - 0.9, 0.16)], (122, 117, 108), (104, 100, 92))
+    _shaded(obj, Q, [(x0, y, h), (x1, y, h), (x1, y + t, h), (x0, y + t, h)], (196, 190, 176), (184, 178, 164))      # the top edge
+    _shaded(obj, Q, face(x0, 0.1, x1, h), (156, 150, 138), (122, 117, 108))                                         # the boards
+    shade = lambda z: tuple(int(104 + 30 * z / h - c) for c in (0, 5, 14))
+    for a0, z0, a1, z1 in ((x0 + b, 0.1 + b, x1 - b, p0 - b / 2), (x0 + b, p1 + b / 2, x1 - b, h - b),              # the panel between them, a
+                           (x0 + b, p0 - b / 2, cx - hp - b / 2, p1 + b / 2), (cx + hp + b / 2, p0 - b / 2, x1 - b, p1 + b / 2)):   # little darker
+        _shaded(obj, Q, face(a0, z0, a1, z1), shade(z1), shade(z0))
+    _seam(d, Q, (x0, y, h), (x1, y, h), col=(212, 206, 192, 255), w=1.1)
+    # the opening: cut right through, then the two sides of its boards that show, the sill lit and the right side dark
+    hole = Image.new('L', obj.size, 0); ImageDraw.Draw(hole).polygon([Q(*q) for q in face(cx - hp, p0, cx + hp, p1)], fill=255)
+    obj.paste((0, 0, 0, 0), (0, 0), hole)
+    inside = Image.new('RGBA', obj.size, (0, 0, 0, 0))
+    _shaded(inside, Q, [(cx - hp, y, p0), (cx + hp, y, p0), (cx + hp, y + t, p0), (cx - hp, y + t, p0)], (176, 170, 156), (190, 184, 170))
+    _shaded(inside, Q, [(cx + hp, y, p0), (cx + hp, y + t, p0), (cx + hp, y + t, p1), (cx + hp, y, p1)], (92, 88, 81), (104, 100, 92))
+    obj.paste(inside, (0, 0), Image.composite(inside.getchannel('A'), Image.new('L', obj.size, 0), hole))
+    cy, rx, ry = y + 0.1, w / 2 + 0.35, 1.05
+    shadow = [(cx + 0.15 + rx * math.cos(a), cy + ry * math.sin(a), 0) for a in [k * math.pi / 18 for k in range(36)]]
+    _finish(s, obj, Q, box, shadow, alpha=105, blur=3.5)
+    zc = (p0 + p1) / 2
+    s.d.line((*s.U(cx + hp + 0.22, y, zc), *s.U(x1 + 0.45, y, zc)), fill=(200, 206, 200), width=1)
+    side_note(s, x1 + 0.6, y, zc, 'port')
 
 
 def side_note(o, x, y, z, words, anchor='lm'):

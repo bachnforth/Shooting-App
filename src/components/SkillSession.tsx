@@ -5,9 +5,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { allAReading, leadingLines, OwnLines, quietHits, readingCount, TARGET_ORDERS, TargetOrder } from '../data/transitionHits';
 import { readShotTimes, startText, startTimes } from '../data/shotTimes';
 import { StartTimesDrop, YourTimes } from './ShotTimes';
-import { steelFor, hitFactorPoints, isNotesSession, isUnscored, noShootsOf, repHitFactor, repIsClean, repsTapsOf, repTapsOf, repZones, rescoredReps, sessionHitFactor, shotsAt, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, startsMover, tapsAlone, tapTargetsFor, readSessionHits, readsTogether } from '../data/skillSessions';
+import { bodyTapsOf, steelFor, hitFactorPoints, isNotesSession, isUnscored, noShootsOf, repHitFactor, repIsClean, repsTapsOf, repTapsOf, repZones, rescoredReps, sessionHitFactor, shotsAt, SIGHT_TRACKING_ID, SkillSessionConfig, skillSessionConfigs, startsMover, tapsAlone, tapTargetsFor, readSessionHits, readsTogether } from '../data/skillSessions';
 import { skillReading } from '../analytics';
-import { inches } from '../data/hitGroups';
+import { goOneWay, inches } from '../data/hitGroups';
 import { averageRise, shotDistance } from '../data/muzzleRise';
 import { coachesGrip } from '../data/hitPatterns';
 import { groupWidth, HitGoal, hitGoalFor } from '../data/hitGoals';
@@ -618,7 +618,7 @@ export function SkillSessionLog({ drill, lockedVariant, sessions = [], allSessio
               2026-12-16: "This feedback is not really applicable outside of skills like trigger control at speed, practical accuracy, etc."); the
               transition, start and movement Skills have their own readings; on the rest hits are not read, and only What to watch for shows. A
               drill with no mistakes and no tips has neither card: its tips come before the first rep (Sight Tracking, user, 2026-12-12) */}
-          <WorkOnCard found={found} hits={transition || !coachesGrip(drill.id) ? undefined : hits} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} quiet={transition && quietHits(transition, Boolean(hits?.directions.length))} rushed={shotReadings.some((reading) => reading.title === 'Rushed the shots')} times={shotReadings} />
+          <WorkOnCard found={found} hits={transition || !coachesGrip(drill.id) ? undefined : hits} offerSightTracking={drill.id !== SIGHT_TRACKING_ID} quiet={transition && quietHits(transition, Boolean(hits?.directions.length) || goOneWay(bodyTapsOf(config, reps)))} rushed={shotReadings.some((reading) => reading.title === 'Rushed the shots')} times={shotReadings} />
           <WatchForCard mistakes={watch.mistakes.filter((item) => !shotReadings.some((reading) => reading.title === item.title))} more={watch.more} />
           <Card style={styles.card}>
             <Text style={styles.title}>Reps</Text>

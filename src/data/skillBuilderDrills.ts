@@ -466,7 +466,7 @@ Scoring: FORMAT
     id: 'skill-special-low-port', name: 'Low Port', category: 'Accuracy', skillArea: 'Stage Skills', group: 'Special Challenges',
     description: 'Get down and shoot through a low port from a kneeling position.',
     courseOfFire: `String 1:
-1. Start standing at the position, handgun holstered.
+1. Start standing at the position with the handgun holstered.
 2. On the signal, draw, kneel and fire 2 rounds at each target through the port.
 
 Scoring: FORMAT
@@ -478,7 +478,7 @@ Scoring: FORMAT
     id: 'skill-special-in-out', name: 'Into and Out of Position', category: 'Movement', skillArea: 'Stage Skills', group: 'Special Challenges',
     description: 'Get into an awkward position and back out of it at speed, as you would in a match.',
     courseOfFire: `String 1:
-1. Start standing at position 1, handgun holstered.
+1. Start standing at position 1 with the handgun holstered.
 2. On the signal, draw and fire 2 rounds at position 1's target.
 3. Move to position 2, kneel and fire 2 rounds at each of its targets through the port.
 4. Move back to position 1 and fire 2 more rounds at its target.
