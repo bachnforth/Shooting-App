@@ -13,7 +13,9 @@ const SCORE = 'How do you want to score?';
 const [BY_STRING, AT_END] = ['String by string', 'End of course'];
 
 // tap: hits tapped on each string, or on the whole course at its end; type: two in the second box of each string (or of the whole course);
-// choose: options picked on the first string, press: a switch turned on there, misses: two misses on a one-time form
+// choose: options picked on the first string, press: a switch turned on there, misses: two misses on a one-time form; times: a time for each
+// string in place of the made-up ones, inside its par; waits: the page may not save an empty run, nor one at this time (over par) with no miss
+const CQB = ['5.61', '8.42', '6.55', '5.72', '2.84', '4.86'];
 const KINDS = [
   ['strings with their own hit factors, tapped', 'imported-gateway-standards', { tap: true }],
   ['head shots and body shots, tapped', 'imported-ap-standards', { tap: true }],
@@ -25,7 +27,10 @@ const KINDS = [
   ['time plus penalties, typed at the end of the course', 'imported-spectrain-billy', { end: true }],
   ['points down, typed', 'imported-wilson-5x5', {}],
   ['points down, typed at the end of the course', 'imported-wilson-5x5', { end: true }],
-  ['points only, typed', 'imported-xa-cqb', {}],
+  ['points only, typed', 'imported-xa-cqb', { times: CQB }],
+  ['points only, typed at the end of the course', 'imported-xa-cqb', { end: true, times: CQB }],
+  ['points only in one string, tapped', 'imported-xa-bill-drill-run-down', { tap: true, times: ['13.42'], waits: '16.4' }],
+  ['points only with overtime shots, tapped', 'imported-pstg-k-standards', { tap: true, times: ['5.84', '5.91', '5.76', '5.72', '5.94'] }],
   ['par times, typed', 'imported-raven-wing', {}],
   // the saved times are the adjusted ones: Edit gives the raw ones back
   ['par times that earn a belt, from a holster that adds time, typed', 'imported-msp-black-belt', { choose: { Holster: 'Open or competition, passive or no retention (+0.20 s)' } }],
@@ -99,9 +104,17 @@ const stringsOf = ({ stageResults, tapHits = [] }) => { let from = 0; return sta
     for (const [label, option] of Object.entries(how.choose ?? {})) await pick(page, label, option);
     if (how.press) await tap(how.press, 250);
     if (how.misses) await type(page.locator('input[placeholder="0"]:visible').first(), '2');
+    const times = page.locator('input[placeholder="0.00"]:visible');
+    if (how.waits) {
+      for (const [what, time] of [['a run with nothing entered'], [`a run over par at ${how.waits} s with no miss`, how.waits]]) {
+        if (time) await type(times.first(), time);
+        await tap('Save result', 600);
+        if ((await savedRuns(page)).length) { bad += 1; return [`     ${what}: it was saved`]; }
+      }
+      await type(times.first(), how.times[0]);
+    }
     for (let string = 0; ; string += 1) {
-      const times = page.locator('input[placeholder="0.00"]:visible');
-      for (let box = 0; box < await times.count(); box += 1) if (!(await times.nth(box).inputValue())) await type(times.nth(box), `${string + box + 2}.5`);
+      for (let box = 0; box < await times.count(); box += 1) if (!(await times.nth(box).inputValue())) await type(times.nth(box), how.times?.[string + box] ?? `${string + box + 2}.5`);
       const results = await shown('Save result') && !(await shown('See results'));
       if (how.tap) await tapTargets(string * 0.3);
       else if (how.end ? results : !results && await page.locator('input[placeholder="0"]:visible').count() > 2) await typeHits();

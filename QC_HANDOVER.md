@@ -1,21 +1,22 @@
-# QC handover (2026-12-26, live copy v612, 137 approved, 3 in review)
+# QC handover (2026-12-26, live copy v613, 137 approved, 3 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v612). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v613). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 612). The proficiency proposals are all built and
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 613). The proficiency proposals are all built and
 > approved, and so are the Special Challenges tiles, Gateway, the Billy Drill and Modern Samurai. Go on with the approvals queue, one item at
-> a time: Bill Drill Run Down is next, then Velox and PSTG K.
+> a time: Bill Drill Run Down is reviewed and waits for the user's yes, then Velox and PSTG K.
 
 ## Where things stand
 
 - `main` holds everything. Every Special Challenges tile is approved, Into and Out of Position last (2026-12-25; with it, at the user's
   request, the makeshift port and vision barrier line on the seven drills that have one, and range plans that count extra targets for
   them). Box Start was removed the same day at the user's request. **Now: the standards drafts. Gateway, the Billy Drill
-  and Modern Samurai Black Belt are approved (2026-12-26); Bill Drill Run Down, Velox and PSTG K are left.**
-- Live review copy: v612, artifact version `1798290937-bfdb`, script `appjs/static/js/web/index-970a3c844c424b4ff01760cab9401207.js`.
+  and Modern Samurai Black Belt are approved (2026-12-26); Bill Drill Run Down is reviewed (v613) and sent for approval; Velox and PSTG K
+  are left.**
+- Live review copy: v613, artifact version `1798297244-dac2`, script `appjs/static/js/web/index-5bb099a00561577c086523123ff75d35.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 137 approved and 3 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -72,7 +73,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 **The Special Challenges tiles are done** (all six approved, the last on 2026-12-25; the log of that day has each review).
 
-**Now the standards drafts, four left.** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
+**Now the standards drafts, three left (one of them waiting for the user's yes).** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
 12-14).
 
 | Draft | Source |
@@ -80,17 +81,19 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 | Gateway Performance Standards: **approved 2026-12-26** | `research/sources/gateway-performance-standards.md` |
 | Billy Drill Standards (SpecTrain): **approved 2026-12-26** | `research/sources/spectrain-billy-drill.md` |
 | Modern Samurai Black Belt Standards: **approved 2026-12-26** | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
-| Bill Drill Run Down (Xray Alpha) | `assets/resources/Xray Alpha/Bill-Drill-Run-Down.png` |
+| Bill Drill Run Down (Xray Alpha): reviewed and sent for approval 2026-12-26 (v613) | `assets/resources/Xray Alpha/Bill-Drill-Run-Down.png` |
 | Velox Pistol Standards | `research/sources/velox-pistol-standards-summary-screenshot.jpg` |
 | PSTG K Standards | `research/sources/stoeger-training-group-standards-card.png`, `pstg-standards-safariland.md` |
 
-**What the first three reviews found, to look for on the other three:** play whole runs, save them, open them with Edit, and read them back in
+**What the first four reviews found, to look for on the other two:** play whole runs, save them, open them with Edit, and read them back in
 History, Your progress and a range day. The Scoring card can say one thing and the tap target do another (Gateway's head-box misses). A
 standard whose strings pass one by one has no single result to show (`hitFactorStandards`, `parTimeStandards`). A start can say "concealed"
 where the source says "from the draw" (a find-and-replace of 2026-12-14 for Modern Samurai, which is shot from concealment; undone on the
-three entries it hit by accident). Velox already has Gateway's head-shot rule (its low head shots only), Bill Drill Run Down its own miss of
-0 points in History; points-only cards such as its own take no tapped hits (user, 2026-11-30): look at that again in its review. All five
-descriptions were shortened with Gateway's (user, 2026-12-26). The strings' order must come from the source, never from a list of distances (the
+three entries it hit by accident). Velox already has Gateway's head-shot rule (its low head shots only). Try to save a page with nothing
+entered, and a run just over every time limit with no late shot counted (Bill Drill Run Down kept both as GOOD). Its fixes are on PSTG K
+too, with tapped hits and the "Passing standard" card: play those there (its three targets are tapped on one picture), and see whether the
+Single-handed Shooting Skill is better training than the draw for its strong- and weak-hand strings (`pointsPars` in
+`src/data/zonePoints.ts`). All five descriptions were shortened with Gateway's (user, 2026-12-26). The strings' order must come from the source, never from a list of distances (the
 Billy Drill ran the wrong way round; the other four were checked). The Target tile above String 1 is gone from the whole app. Edit a run made
 with every choice that changes its time or score (Modern Samurai's open holster was counted twice, and J3's and P1T Elite's with it). Look at
 the closed drop-downs with their longest choice picked.

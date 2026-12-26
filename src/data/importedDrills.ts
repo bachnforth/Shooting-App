@@ -741,7 +741,7 @@ STANDARD
 • Pass: 72 points (80%)
 • Good: 81 points (90%)`,
     distanceYards: 25, rounds: 18, scoring: 'Points', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', resourceId: 'xa-bill-drill-run-down', source: 'Xray Alpha',
-    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 'Full' }, { label: 'Magazine 2', rounds: 'Full' }], note: 'Max-capacity pistol. Magazine 2 is for the mandatory reload after the 10-yard rounds.' }],
+    loadout: [{ title: 'Course loadout', magazines: [{ label: 'Magazine 1', rounds: 'Full' }, { label: 'Magazine 2', rounds: 'Full' }], note: 'Max-capacity pistol.' }],
   },
   {
     // Velox Training Group pistol standard (2026-12-14) from the user's screenshot of a search summary
