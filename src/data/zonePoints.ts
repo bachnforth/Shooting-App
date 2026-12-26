@@ -9,3 +9,8 @@ const own: Record<string, ZonePoints> = {
   'imported-xa-bill-drill-run-down': { a: 5, c: 3, d: 1, m: 0 },
 };
 export const zonePointsOf = (drillId: string) => own[drillId] ?? minorPoints;
+
+// and what one adds in seconds, by entry, for the courses scored by time plus penalties instead: SpecTrain's Billy Drill, "add .5 seconds for each
+// charlie, 1 second for each delta, and 5 seconds for each mike"
+const seconds: Record<string, ZonePoints> = { 'imported-spectrain-billy': { a: 0, c: 0.5, d: 1, m: 5 } };
+export const zoneSecondsOf = (drillId: string): ZonePoints | undefined => seconds[drillId];

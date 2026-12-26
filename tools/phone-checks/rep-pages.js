@@ -1,16 +1,19 @@
-// Every Skill whose hits are tapped, its whole rep page as a picture before any tap and after one, in two builds, pixel by pixel:
-// sessions.js compares words only, and with nothing tapped.
-// node tools/phone-checks/rep-pages.js <old web export> <new web export> <folder for the pictures that differ> [name to look for]
+// Every Skill whose hits are tapped, its whole rep page as a picture before any tap and after one, in two builds, pixel by pixel; and every
+// scored entry's first scoring page the same way: sessions.js compares words only, and with nothing tapped.
+// node tools/phone-checks/rep-pages.js <old web export> <new web export> <folder for the pictures that differ> [name to look for, or one of
+// its three parts: Skill, Classifier or Scorecard (every other scored entry)]
 const fs = require('fs');
 const path = require('path');
 const { chromium, appData, serve, wait, openApp, openEntry, pick, tapHit } = require('./kit.js');
 
 const [oldFolder, newFolder, out, only] = process.argv.slice(2);
-const PORTS = [8801, 8802];
+let PORTS; // any two free ones
 const WORKERS = 4;
 const { entries, skillSessionConfigs, tapTargetsFor } = appData();
 const tapped = (config) => [config.targetChoices?.[0]?.name, ...(config.variants ?? []).map((variant) => variant.name), undefined].some((name) => tapTargetsFor(config, name).length);
-const list = entries.filter((entry) => skillSessionConfigs[entry.id] && tapped(skillSessionConfigs[entry.id]) && (!only || new RegExp(only, 'i').test(entry.name)));
+// what the last argument is matched with: a name, or one of the three parts the whole can be run in
+const KIND = (entry) => (skillSessionConfigs[entry.id] ? 'Skill' : entry.collection === 'Classifier' ? 'Classifier' : 'Scorecard');
+const list = entries.filter((entry) => !skillSessionConfigs[entry.id] || tapped(skillSessionConfigs[entry.id])).filter((entry) => !only || new RegExp(only, 'i').test(`${entry.name}, ${KIND(entry)}`));
 
 // the largest difference between two pictures at any point, in brightness steps of 255: a busy computer can draw the same page 1 step
 // apart, which no eye can see, so only more than that counts. The PNG reader is Playwright's own.
@@ -31,6 +34,28 @@ const settled = async (page) => {
     last = now;
   }
   return last;
+};
+
+// a scored entry's first page: its one page, its first string's, or the Log a result form (nothing to tap there). One open app goes through
+// all of them, as opening it takes longer than the rest; the scoring page is closed again at the end
+const SCORE = ['Score string 1', 'Score stage 1', 'Score a run', 'Log a result'];
+const scorePictures = async (page, entry) => {
+  await openEntry(page, entry);
+  let opened = false;
+  for (const label of SCORE) if (!opened && await page.getByText(label, { exact: true }).count()) { await page.getByText(label, { exact: true }).last().tap(); opened = true; }
+  if (!opened) return undefined; // an entry that saves nothing
+  await wait(page, 450);
+  const before = await settled(page); let after = before;
+  const tap = page.getByText('Tap hits on the target', { exact: true });
+  if (await tap.count()) {
+    await tap.first().tap(); await wait(page, 300);
+    if (await page.getByText('Got it', { exact: true }).count()) await page.getByText('Got it', { exact: true }).last().tap();
+    await wait(page, 200);
+    await tapHit(page, -1.6, 2.2); await wait(page, 400);
+    after = await settled(page);
+  }
+  await page.keyboard.press('Escape'); await wait(page, 300);
+  return { before, after, errors: page.errors.join(' ') };
 };
 
 const pictures = async (browser, port, entry) => {
@@ -55,22 +80,31 @@ const pictures = async (browser, port, entry) => {
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
-  const servers = await Promise.all([serve(oldFolder, PORTS[0]), serve(newFolder, PORTS[1])]);
+  const servers = await Promise.all([oldFolder, newFolder].map((folder) => serve(folder, 0)));
+  PORTS = servers.map((server) => server.port);
   const browser = await chromium.launch();
-  const waiting = [...list]; let same = 0; let differ = 0; let failed = 0;
+  const waiting = [...list]; let same = 0; let differ = 0; let failed = 0; let none = 0;
   await Promise.all(Array.from({ length: WORKERS }, async () => {
+    let scoring; // this worker's two open apps, for the scorecards
     for (let entry = waiting.shift(); entry; entry = waiting.shift()) {
       try {
-        const [was, is] = await Promise.all(PORTS.map((port) => pictures(browser, port, entry)));
+        const skill = skillSessionConfigs[entry.id];
+        if (!skill) scoring ??= await Promise.all(PORTS.map((port) => openApp(browser, port, { runs: [], scale: 1, size: { width: 390, height: 1300 } })));
+        const [was, is] = await Promise.all(PORTS.map((port, build) => (skill ? pictures(browser, port, entry) : scorePictures(scoring[build], entry))));
+        if (!was && !is) { none += 1; continue; }
+        if (!was || !is) { differ += 1; console.log(`${entry.name}: scored in only one of the two`); continue; }
         const parts = ['before', 'after'].filter((part) => apart(was[part], is[part]) > 1);
         if (is.errors) console.log(`${entry.name}: page error ${is.errors}`);
         if (!parts.length) { same += 1; continue; }
         differ += 1;
         parts.forEach((part) => { fs.writeFileSync(`${out}/${entry.id}-${part}-old.png`, was[part]); fs.writeFileSync(`${out}/${entry.id}-${part}-new.png`, is[part]); });
         console.log(`${entry.name}: differs ${parts.join(' and ')} a tap`);
-      } catch (error) { failed += 1; console.log(`${entry.name}: could not be read, ${error.message.slice(0, 200)}`); }
+      } catch (error) {
+        failed += 1; console.log(`${entry.name}: could not be read, ${error.message.split('\n')[0].slice(0, 200)}`);
+        await Promise.all((scoring ?? []).map((page) => page.context().close())); scoring = undefined; // the next one starts afresh
+      }
     }
   }));
-  console.log(`${list.length} Skills: ${same} the same, ${differ} differ, ${failed} could not be read`);
+  console.log(`${list.length - none} entries: ${same} the same, ${differ} differ, ${failed} could not be read`);
   await browser.close(); servers.forEach((server) => server.close());
 })();

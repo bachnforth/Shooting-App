@@ -124,6 +124,8 @@ export type TrainingSession = {
     m: number;
   };
   penalties: number;
+  // the -0, -1 and -3 hits and the misses of an IDPA run scored at the end of the course (Wilson 5x5); string by string its strings' rows hold them
+  downHits?: { zero: number; one: number; three: number; miss: number };
   // How many no-shoot hits (NS) and procedural penalties (PEN) the penalty points came from; older results lack it.
   penaltyCounts?: { ns: number; pen: number };
   hits: number;
@@ -165,6 +167,8 @@ export type TrainingSession = {
     hitFactor: number;
     // each shot's own time from the timer, when typed (src/data/shotTimes.ts; user, 2026-12-16)
     shotTimes?: number[];
+    // how many of the run's tapHits were tapped on this string, in string order
+    taps?: number;
   }>;
 };
 

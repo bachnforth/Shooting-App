@@ -251,8 +251,8 @@ EQUIPMENT ADJUSTMENTS
     courseOfFire: `Targets: two A-zone targets (left and right) and the head-zone sheet with its two head boxes (left and right).
 
 String 1:
-1. Start at 7 yards with the handgun concealed.
-2. On the signal, draw from concealment and fire 5 rounds into the left A-zone target.
+1. Start at 7 yards with the handgun holstered.
+2. On the signal, draw and fire 5 rounds into the left A-zone target.
 3. Fire 5 rounds into the right A-zone target.
 4. Reload.
 5. Fire 2 rounds into the right head-zone target.
@@ -593,7 +593,7 @@ COURSE RULES
     // Gateway Defense's web page (read 2026-12-13; draft, user 2026-12-13: "build drafts for ... gateway defense"). Each string is scored
     // on its own hit factor against its own class thresholds; the pass mark is the A class on every string.
     id: 'imported-gateway-standards', name: 'Gateway Performance Standards', category: 'Movement',
-    description: 'Three 12-round hit-factor strings on two USPSA targets, each passed at its own A-class hit factor: a reload at 7 yards, head and body pairs in a set order at 10 yards, and a 25-to-10-yard string partly on the move.',
+    description: 'Three 12-round hit-factor strings on two USPSA targets, each passed at its own A-class hit factor.',
     courseOfFire: `String 1 - 7 yards:
 1. Start standing behind the 7-yard line, both wrists below the belt, with the handgun loaded and holstered.
 2. On the signal, draw and fire exactly 6 rounds at T1.
@@ -641,31 +641,34 @@ COURSE RULES
   {
     // SpecTrain's Standards page (read 2026-12-13; draft, user 2026-12-13: "build drafts for the Billy drill ..."): a Bill drill at 7,
     // 15 and 25 yards on an open USPSA A zone, time-plus scoring. The page's "patch mark in class is 10" is read as the final score of
-    // all three strings (the leaderboard's best runs are about 7 seconds); confirmed by the user, 2026-12-14: "you are correct".
+    // all three strings (the leaderboard's best runs are about 7 seconds); confirmed by the user, 2026-12-14: "you are correct". Holstered
+    // from "6 rounds from the draw"; concealment optional from its leaderboards "for open and concealment".
     id: 'imported-spectrain-billy', name: 'Billy Drill Standards', category: 'Speed',
-    description: 'Six rounds from the holster into the A zone at 7, 15 and 25 yards, scored by total time plus a penalty for every hit outside the A zone.',
+    description: 'Six rounds from the holster into the A\u00A0zone at 7, 15 and 25 yards, scored by total time plus penalties.',
     courseOfFire: `Target: one USPSA target.
 
 String 1 - 7 yards:
-1. Start at 7 yards with the handgun concealed.
-2. On the signal, draw from concealment and fire 6 rounds into the A zone.
+1. Start at 7 yards with the handgun holstered.
+2. On the signal, draw and fire 6 rounds into the A\u00A0zone.
 
 String 2 - 15 yards:
 1. Start at 15 yards with the handgun holstered.
-2. On the signal, draw and fire 6 rounds into the A zone.
+2. On the signal, draw and fire 6 rounds into the A\u00A0zone.
 
 String 3 - 25 yards:
-1. Start at 25 yards with the handgun concealed.
-2. On the signal, draw from concealment and fire 6 rounds into the A zone.
+1. Start at 25 yards with the handgun holstered.
+2. On the signal, draw and fire 6 rounds into the A\u00A0zone.
 
 Scoring: FORMAT
 • Time plus: the raw time of all three strings, plus 0.50 seconds for each C, 1 second for each D and 5 seconds for each miss
 
 STANDARD
-• Patch: 10 seconds or less
+• Pass: 10 seconds or less, the patch mark
 
 COURSE RULES
-• For the patch, one attempt a day`,
+• Concealment is optional
+• To earn the patch, the drill must be shot in person with SpecTrain's lead instructor, with one chance per day
+• Use it as a benchmark, not a practice drill`,
     distanceYards: 25, rounds: 18, scoring: 'Time', builtIn: true, collection: 'Standard', targetFormat: 'USPSA/IPSC', sourceUrl: 'https://www.spectrain.us/standards', source: 'SpecTrain',
     loadout: [
       { title: 'String 1', magazines: [{ label: 'Magazine', rounds: 6 }] },
@@ -681,7 +684,7 @@ COURSE RULES
     // "a failure of any string results in a failure of the standards". Concealment and the holster adjustments: the user's screenshot of
     // the Modern Samurai video (2026-12-14).
     id: 'imported-msp-black-belt', name: 'Modern Samurai Black Belt Standards', category: 'Speed',
-    description: 'Four drills from 3 to 25 yards on one USPSA target, each within its par time, at four belt levels: blue, purple, brown and black.',
+    description: 'Four drills from 3 to 25 yards on one USPSA target, each within its par time, at four belt levels.',
     courseOfFire: `String 1 · 3&2 Drill:
 1. Start at 3 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 3 rounds into the body A zone, then 2 rounds into the 3×5-inch card.
@@ -725,7 +728,7 @@ EQUIPMENT ADJUSTMENTS
     // The user's sheet "Bill Drill Run Down" (2026-12-14; the standards directory's "XRay Alpha Bill Drill Rundown"; the sheet does not
     // name its publisher; the user confirmed 2026-12-14 that it is Xray Alpha's and that a mandatory reload follows the 10-yard rounds). Scored like the Xray Alpha CQB Assessment: points only, a time standard after which every shot counts as a miss.
     id: 'imported-xa-bill-drill-run-down', name: 'Bill Drill Run Down', category: 'Movement',
-    description: 'Eighteen rounds on one USPSA target in one continuous string, 6 each at 25, 10 and 5 yards with a mandatory reload after the 10-yard rounds, scored on points within a 15-second time standard.',
+    description: 'Eighteen rounds on one USPSA target in one continuous string, scored on points within a 15-second time standard.',
     courseOfFire: `Target: one USPSA target.
 
 String 1:
@@ -754,7 +757,7 @@ STANDARD
     // The user also confirmed one USPSA target, String 2's first 4 rounds to the body, one hit factor over all three strings, a miss at
     // -10 and the magazine loads, and added that reloads need not be from slide lock.
     id: 'imported-velox-pistol-standards', name: 'Velox Pistol Standards', category: 'Reload',
-    description: 'Three 6-round hit-factor strings on one USPSA target: a 25-yard Bill drill, body and head shots between 20 and 10 yards around a reload, and head and one-handed shots at 10 yards with a reload. Passing hit factor depends on the holster.',
+    description: 'Three 6-round hit-factor strings on one USPSA target, with a passing hit factor for each holster type.',
     courseOfFire: `Target: one USPSA target.
 
 String 1 - 25 yards:
@@ -802,7 +805,7 @@ COURSE RULES
     // the transfer to the weak hand, points with a miss at -10, and overtime shots per USPSA rule 9.4.6.2 with the card's 10-point
     // penalty. Pass 180 points (90%, as the full version; user confirmed 2026-12-14).
     id: 'imported-pstg-k-standards', name: 'PSTG K Standards', category: 'Movement',
-    description: 'The shortened Ben Stoeger Training Group Standards: forty rounds on three USPSA targets in five strings at 15 and 7 yards, with one-handed, moving and reload strings, each on a 6-second par time.',
+    description: 'The shortened Ben Stoeger Training Group Standards: forty rounds on three USPSA targets in five strings, each on a 6-second par time.',
     courseOfFire: `Targets: three USPSA targets, 1 yard apart: L (left), M (middle) and R (right).
 
 String 1 - 15 yards:
@@ -888,8 +891,8 @@ STANDARD
     id: 'imported-triple-ten', name: 'Triple Ten Drill', category: 'Accuracy',
     description: 'Thirty rounds at 7 yards, 10 into each of three circles with two reloads; each miss adds half a second.',
     courseOfFire: `String 1:
-1. Start at 7 yards with the handgun concealed.
-2. On the signal, draw from concealment and fire 10 rounds into each circle, in any order, reloading as each magazine runs dry.
+1. Start at 7 yards with the handgun holstered.
+2. On the signal, draw and fire 10 rounds into each circle, in any order, reloading as each magazine runs dry.
 
 Scoring: FORMAT
 • Time: raw time plus 0.50 seconds for each miss

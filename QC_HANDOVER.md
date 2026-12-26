@@ -1,23 +1,23 @@
-# QC handover (2026-12-25, live copy v608, 134 approved, 6 in review)
+# QC handover (2026-12-26, live copy v609, 135 approved, 5 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v608). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v609). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 608). The proficiency proposals are all built and
-> approved, and so are the Special Challenges tiles. Go on with the approvals queue, one item at a time: Gateway was sent for approval
-> with v608; after its yes, Billy Drill is next.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 609). The proficiency proposals are all built and
+> approved, and so are the Special Challenges tiles and Gateway. Go on with the approvals queue, one item at a time: Billy Drill
+> Standards was sent for approval with v609; after its yes, Modern Samurai Black Belt Standards is next.
 
 ## Where things stand
 
 - `main` holds everything. Every Special Challenges tile is approved, Into and Out of Position last (2026-12-25; with it, at the user's
   request, the makeshift port and vision barrier line on the seven drills that have one, and range plans that count extra targets for
-  them). Box Start was removed the same day at the user's request. **Now: the six standards drafts. Gateway is reviewed and
-  waits for the user's yes (v608; log 2026-12-25).**
-- Live review copy: v608, artifact version `1798240785-8198`, script `appjs/static/js/web/index-891f65f7bfd9fffa70be6c0e09b3545a.js`.
+  them). Box Start was removed the same day at the user's request. **Now: the standards drafts. Gateway is approved
+  (2026-12-26); Billy Drill is reviewed and waits for the user's yes (v609; log 2026-12-26); four more after it.**
+- Live review copy: v609, artifact version `1798252158-df72`, script `appjs/static/js/web/index-86db3db1870aa790340935cb28eb0e81.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 134 approved and 6 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 135 approved and 5 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #7 the movement Skills, #8 Special Challenges hit reading. #9 was built and taken back at the user's request (Mock Stage
@@ -72,22 +72,25 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 **The Special Challenges tiles are done** (all six approved, the last on 2026-12-25; the log of that day has each review).
 
-**Now the six standards drafts.** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
+**Now the standards drafts, five left.** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
 12-14).
 
 | Draft | Source |
 |---|---|
-| Gateway Performance Standards (**reviewed, v608, sent for approval 2026-12-25**; its readings are in the log of that day) | `research/sources/gateway-performance-standards.md` |
-| Billy Drill Standards (SpecTrain) | `research/sources/spectrain-billy-drill.md` |
+| Gateway Performance Standards: **approved 2026-12-26** | `research/sources/gateway-performance-standards.md` |
+| Billy Drill Standards (SpecTrain) (**reviewed, v609, sent for approval 2026-12-26**; its readings are in the log of that day) | `research/sources/spectrain-billy-drill.md` |
 | Modern Samurai Black Belt Standards | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
 | Bill Drill Run Down (Xray Alpha) | `assets/resources/Xray Alpha/Bill-Drill-Run-Down.png` |
 | Velox Pistol Standards | `research/sources/velox-pistol-standards-summary-screenshot.jpg` |
 | PSTG K Standards | `research/sources/stoeger-training-group-standards-card.png`, `pstg-standards-safariland.md` |
 
-**What Gateway's review found, to look for on the other five:** play whole runs, save them, and read them back in History, Your progress and
-a range day. The Scoring card can say one thing and the tap target do another (its head-box misses). A standard whose strings pass one by
-one has no single result to show (`hitFactorStandards`, `parTimeStandards`). Velox already has Gateway's head-shot rule (its low head shots
-only), Bill Drill Run Down its own miss of 0 points in History.
+**What the first two reviews found, to look for on the other four:** play whole runs, save them, open them with Edit, and read them back in
+History, Your progress and a range day. The Scoring card can say one thing and the tap target do another (Gateway's head-box misses). A
+standard whose strings pass one by one has no single result to show (`hitFactorStandards`, `parTimeStandards`). A start can say "concealed"
+where the source says "from the draw" (a find-and-replace of 2026-12-14 for Modern Samurai, which is shot from concealment; undone on the
+three entries it hit by accident). Velox already has Gateway's head-shot rule (its low head shots only), Bill Drill Run Down its own miss of
+0 points in History; points-only cards such as its own take no tapped hits (user, 2026-11-30): look at that again in its review. All five
+descriptions were shortened with Gateway's (user, 2026-12-26).
 
 **For each one:** labelled phone screenshots (`SendUserFile`), the book's or source's exact words beside every line based on them, our
 own content marked, then the one question "Is <name> approved as it is now?". Mark `[x]` only on a clear yes, log it with the running
@@ -125,8 +128,9 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 2. `npx tsc --noEmit` (finds typing mistakes), then `npx expo export --platform web --output-dir <scratchpad>/new` (builds the web
    version). "Refused" lines for cdp.expo.dev are harmless.
 3. Check it at phone size: `tools/phone-checks/README.md`. `compare.js` shows which entry pages a change touched, `sessions.js` which
-   Skills' sessions, each in about a minute; `edits.js`, `boxes.js` and `keyboard.js` that saved sessions, number boxes and boxes for
-   words still work.
+   Skills' sessions, each in about a minute; `rep-pages.js` whether anything moved on the pages where hits are entered; `edits.js` and
+   `scorecards.js` that saved sessions and scorecard runs keep everything in Edit; `boxes.js` and `keyboard.js` that number boxes and
+   boxes for words still work.
 4. Take `index.html` from the live copy itself (`list_files`, then `read_file`) and change only the script's name. Never write it from
    scratch: it also holds the loading screen (`#cd-loading`, its styles and script).
 5. Copy `<scratchpad>/new/_expo/static/js/web/index-<hash>.js` to `appjs/static/js/web/` in a folder of its own, through
@@ -141,6 +145,9 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 
 ## Smaller open items (offer one when it fits, never in a bundle)
 
+- Approved entries whose description is as long as the ones the user had shortened on 2026-12-26 (T.REX Secondary Pistol, Intermediate
+  Carbine, Close Quarters Rifle, Scrambler, Carry Pistol and the two 50-Round COFs, Candle Challenge, Wilson 5x5): offered with the Billy
+  Drill. T.REX Secondary Pistol's also ends with a "Source discrepancy" passage, which app text never has.
 - Points below zero: a string on a classifier, a hit-factor drill or Gateway stops at 0 (rule 9.5.6); on AP Standards, Velox, IBX and the T.REX
   assessments (approved, Velox in review) many misses still give a score below zero. Offer to match them.
 - The T.REX sheets ask for head and torso hits ("HITS NEEDED: 2 HEAD / 15 TORSO") and do not say what a head shot that drops into the body

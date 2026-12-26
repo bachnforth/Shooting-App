@@ -23,7 +23,8 @@ function appData() {
   };
 }
 
-// serves a web export (or a copy of the live files) from this process, so nothing is left running afterwards
+// serves a web export (or a copy of the live files) from this process, so nothing is left running afterwards; port 0 takes any free one
+// (`port` in what it gives), so a check can run several times side by side
 function serve(folder, port) {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.pdf': 'application/pdf' };
   const missing = [];
@@ -34,7 +35,7 @@ function serve(folder, port) {
     response.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' });
     fs.createReadStream(file).pipe(response);
   });
-  return new Promise((resolve) => server.listen(port, () => resolve({ missing, close: () => { server.closeAllConnections(); server.close(); } })));
+  return new Promise((resolve) => server.listen(port, () => resolve({ missing, port: server.address().port, close: () => { server.closeAllConnections(); server.close(); } })));
 }
 
 const wait = (page, ms = 300) => page.waitForTimeout(ms);

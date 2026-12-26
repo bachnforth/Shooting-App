@@ -8,7 +8,7 @@ import { directionTraining, faultTraining, gripChangeTraining, stringTraining, z
 import { patternOf } from './data/hitGroups';
 import { hitFactorStandards, partsOf, parTimeStandards, savedStrings, stagesFor, tierOf } from './data/parTimeStandards';
 import { countZones } from './data/uspsaTarget';
-import { zonePointsOf } from './data/zonePoints';
+import { zonePointsOf, zoneSecondsOf } from './data/zonePoints';
 import { Drill, PlanRun, RangePlanItem, TrainingSession } from './types';
 
 // train: the app's drills that work on this alone, best first (src/data/trainingRecs.ts); seenIn: the drills it showed up in, which are
@@ -196,16 +196,22 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
     const aShare = zones.a / scored;
     // never beside a miss or a no-shoot hit, whose own lines say to call every shot (2026-12-24: "Push the pace" stood beside "4 misses")
     if (aShare >= 0.85 && !zones.m && !parMisses && !ns) findings.push({ tone: 'good', weight: 1, title: 'Accurate day', detail: `${Math.round(aShare * 100)}% A's on ${scored} scored hits. Push the pace.`, focus: ['draw'] });
-    else if (aShare < 0.7) findings.push({ tone: 'work', weight: 3, title: 'Points dropped on the target', detail: `${Math.round(aShare * 100)}% A's (${zones.a} A, ${zones.c} C, ${zones.d} D, ${zones.m} M). Slow down just enough to see an acceptable sight picture.`, focus: ['sights', 'calling'], train: zoneTraining.pointsDropped });
+    // (a time-plus course gives no points: on a day of those alone, the hits are only outside the A zone)
+    else if (aShare < 0.7) findings.push({ tone: 'work', weight: 3, title: own.some((session) => !zoneSecondsOf(session.drillId) && zonesIn(session).c + zonesIn(session).d + zonesIn(session).m) ? 'Points dropped on the target' : 'Hits outside the A\u00A0zone', detail: `${Math.round(aShare * 100)}% A's (${zones.a} A, ${zones.c} C, ${zones.d} D, ${zones.m} M). Slow down just enough to see an acceptable sight picture.`, focus: ['sights', 'calling'], train: zoneTraining.pointsDropped });
     if (zones.m) {
       // what a miss costs on the courses that had one, and a make-up shot only where they allow it (2026-12-25: a day of Gateway, whose card
-      // says "No make-up shots", was told to make up its misses)
+      // says "No make-up shots", was told to make up its misses); on a time-plus course a miss adds seconds (the Billy Drill, 2026-12-26)
       const missed = own.filter((session) => zonesIn(session).m);
-      const costs = missed.map((session) => zonePointsOf(session.drillId)).map((points) => points.a - points.m);
+      const timed = missed.filter((session) => zoneSecondsOf(session.drillId));
+      const costs = missed.filter((session) => !timed.includes(session)).map((session) => zonePointsOf(session.drillId)).map((points) => points.a - points.m);
       const [least, most] = [Math.min(...costs), Math.max(...costs)];
+      const cost = [
+        ...(costs.length ? [`costs ${least === most ? most : `${least} to ${most}`} points against an A`] : []),
+        ...[...new Set(timed.map((session) => session.drillId))].map((id) => `adds ${zoneSecondsOf(id)!.m} seconds${costs.length ? ` on ${drills.get(id)?.name}` : ''}`),
+      ].join(', or ');
       const allowed = missed.filter((session) => takesMakeUps(drills.get(session.drillId))).length;
       const makeUp = !allowed ? '' : `; ${allowed < missed.length ? 'where make-up shots are allowed, ' : ''}make up any you did not see hit`;
-      findings.push({ tone: 'work', weight: 3, title: `${zones.m} ${zones.m === 1 ? 'miss' : 'misses'}`, detail: `Each miss costs ${least === most ? most : `${least} to ${most}`} points against an A. Call every shot${makeUp}.`, focus: ['calling'], train: zoneTraining.misses });
+      findings.push({ tone: 'work', weight: 3, title: `${zones.m} ${zones.m === 1 ? 'miss' : 'misses'}`, detail: `Each miss ${cost}. Call every shot${makeUp}.`, focus: ['calling'], train: zoneTraining.misses });
     }
   }
   if (parMisses) findings.push({ tone: 'work', weight: 3, title: `${parMisses} ${parMisses === 1 ? 'miss' : 'misses'} on the standards`, detail: 'A miss fails a string on most standards. Accuracy first, then speed.', focus: ['precision', 'calling'], train: zoneTraining.misses });

@@ -25,14 +25,15 @@ added to `runsOf` or `session`. A new drop-down on the New session page goes int
 It opens every Skill's session in both builds, part by part: the New session page, rep 1 with times on, and rep 2 after Next rep. It
 prints the pages whose text differs. All 31 Skills take under a minute; a third argument limits it to names that match.
 
-## Did a change to the shared rep page move anything? (`rep-pages.js`)
+## Did a change move anything on the pages where hits are entered? (`rep-pages.js`)
 
-    node tools/phone-checks/rep-pages.js <scratchpad>/old <scratchpad>/new <scratchpad>/pictures
+    node tools/phone-checks/rep-pages.js <scratchpad>/old <scratchpad>/new <scratchpad>/pictures Skill
 
-It takes a picture of the whole rep page of every Skill whose hits are tapped, before any tap and after one, in both builds, and compares
-them pixel by pixel: `sessions.js` compares words only, and with nothing tapped. The pictures that differ are saved in the third folder; a
-fourth argument limits it to names that match. All 27 Skills take about 70 seconds. Each picture is taken
-once the page has stopped changing, so a button fading in does not count as a difference, nor
+It takes a picture of the whole page, before any tap and after one, in both builds, and compares them pixel by pixel: `sessions.js` compares
+words only, and with nothing tapped. The pictures that differ are saved in the third folder. The fourth argument is one of the three
+parts it can be run in, `Skill` (the rep page of the 28 Skills whose hits are tapped, about a minute), `Classifier` (the scorecard of the 63
+classifiers, about 70 seconds) or `Scorecard` (the first scoring page of the 46 other scored entries, 40 seconds), or a name to look for.
+Each picture is taken once the page has stopped changing, so a button fading in does not count as a difference, nor
 does one brightness step in 255, which a busy computer can put between two pictures of the same page and no eye can see.
 
 ## Does the keypad open on every number box? (`boxes.js`)
@@ -61,11 +62,22 @@ It opens 34 kinds of saved Skills session with Edit and saves each twice: as it 
 is saved must be what was there, or what the kind's fourth item says: `opened` for what the app changes as it opens (hits scored by an
 older rule), `again` for what a rep opened and saved again changes. About a minute and a half. A new saved field, or a new choice on the New session page, goes into `KINDS`.
 
+## Does an edited scorecard run keep everything? (`scorecards.js`)
+
+    node tools/phone-checks/scorecards.js <scratchpad>/new tapped
+    node tools/phone-checks/scorecards.js <scratchpad>/new typed
+
+It enters and saves one run on each of 15 kinds of scorecard, then opens it with Edit and saves it again: as it is (nothing may change), with
+its last string's hits tapped again (the other strings' hits must stay), and with "How do you want to score?" changed (the hits must come
+along). The eight kinds with tapped hits take a minute, the seven typed ones 40 seconds, and the two can run side by side; anything else in
+place of `tapped` is a name to look for. Run it after any change to a scorecard. A new kind of scorecard goes into `KINDS`, and so does a
+kind saved the old way (`old`: the fields it did not have yet) when a saved field is new.
+
 ## Checking one page by taps (`kit.js`)
 
     const { chromium, appData, serve, openApp, openEntry, typeNumber, wait, pageText, savedRuns } = require('./kit.js');
     (async () => {
-      const server = await serve(process.argv[2], 8795);            // the folder of a web export, or of the live copy's files
+      const server = await serve(process.argv[2], 8795);            // the folder of a web export, or of the live copy's files; 0 takes any free port (server.port)
       const browser = await chromium.launch();
       const page = await openApp(browser, 8795, { runs: [] });      // runs: saved results to start with, newest first
       await openEntry(page, appData().entries.find((entry) => entry.name === 'Practical Accuracy'));

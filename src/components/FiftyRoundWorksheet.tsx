@@ -9,8 +9,8 @@ import { colors, inputTextSize } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { patternOf } from '../data/hitGroups';
 import { hitFactorAndClass, hitFactorShown, hitFactorStandards, meetsPassMark, parTimeStandards, stagesFor, stringClassOf, tierOf } from '../data/parTimeStandards';
-import { minorPoints, ZonePoints, zonePointsOf } from '../data/zonePoints';
-import { aimedTaps, countZones, HeadShots, Tap, zonesByPart } from '../data/uspsaTarget';
+import { minorPoints, ZonePoints, zonePointsOf, zoneSecondsOf } from '../data/zonePoints';
+import { aimedTaps, countZones, Tap, TapZone, zonesByPart } from '../data/uspsaTarget';
 import { comstockTapLine } from './ClassifierInfo';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { startText, startTimes } from '../data/shotTimes';
@@ -417,10 +417,43 @@ export function clearScorecard(drillId: string) {
   if (editingDrill === drillId) editingDrill = undefined;
   [...drafts.keys()].filter((key) => key.startsWith(`${drillId}|`)).forEach((key) => drafts.delete(key));
 }
+// A saved result's tapped hits, back on the strings they were tapped on (each string's row says how many are its own; until 2026-12-26 Edit left
+// them out, and a string tapped again took the other strings' hits out of the result). One saved before then does not say so: its hits go
+// back where every shot was tapped
+function tapsBack({ tapHits = [], stageResults = [], scoringMode }: TrainingSession, rounds: number[]): Record<string, Tap[]> | undefined {
+  const hits = tapHits.map(({ aim: _aim, ...tap }): Tap => tap);
+  const told = stageResults.some((row) => row.taps);
+  if (!hits.length) return undefined;
+  if (scoringMode === 'End of course' && !told) return { end: hits };
+  const counts = told ? stageResults.map((row) => row.taps ?? 0) : rounds.length === 1 ? [hits.length] : rounds;
+  if (counts.reduce((sum, count) => sum + count, 0) !== hits.length) return undefined;
+  let from = 0;
+  return Object.fromEntries(counts.map((count, index) => { from += count; return [String(index), hits.slice(from - count, from)] as const; }).filter(([, own]) => own.length));
+}
+// The hits of a time-plus run scored at the end of the course. One saved before 2026-12-26 kept its times and how many hits and misses it had,
+// not the zones (and Edit gave it all A's): its hits outside the middle go in the nearest boxes that give the score it had
+function endHits(standard: PointsDownStandard, { zoneHits, downHits, hits, shots, stageResults = [], timeSeconds = 0 }: TrainingSession) {
+  if (zoneHits) return { zero: zoneHits.a, one: zoneHits.c, three: zoneHits.d, miss: zoneHits.m };
+  if (downHits) return downHits;
+  const [oneDown, threeDown, missDown] = standard.zones?.down ?? idpaDown;
+  const miss = shots - hits;
+  const added = timeSeconds - stageResults.reduce((sum, row) => sum + row.timeSeconds, 0);
+  const ones = (three: number) => Math.round((added / standard.secondsPerPointDown - miss * missDown - three * threeDown) / oneDown);
+  let three = 0;
+  while (ones(three) + three > hits) three += 1;
+  return { zero: hits - ones(three) - three, one: ones(three), three, miss };
+}
 export function prefillScorecard(drill: Drill, session: TrainingSession) {
   clearScorecard(drill.id);
   editingDrill = drill.id;
   const set = (name: string, value: unknown) => drafts.set(`${drill.id}|${name}`, value);
+  const setTaps = (rounds: number[]) => {
+    const taps = tapsBack(session, rounds);
+    if (!taps) return;
+    set('taps', taps);
+    set('tapOpen', Object.fromEntries(Object.keys(taps).map((key) => [key, true]))); // the target stays open when its hits are cleared to tap them again
+    set('tapsBack', true);
+  };
   const rows = session.stageResults ?? [];
   const text = (value?: number) => (value ? String(value) : '');
   set('firearm', session.firearm ?? '');
@@ -445,8 +478,14 @@ export function prefillScorecard(drill: Drill, session: TrainingSession) {
   }
   const pd = pointsDownStandards[drill.id];
   if (pd) {
-    const endOfCourse = rows.length > 0 && rows.every((row) => !row.a && !row.c && !row.d && !row.m) && session.hits > 0;
+    // (runs saved before 2026-12-26 do not say how they were scored)
+    const endOfCourse = session.scoringMode ? session.scoringMode === 'End of course' : rows.length > 0 && rows.every((row) => !row.a && !row.c && !row.d && !row.m) && session.hits > 0;
     set('mode', endOfCourse ? 'End of course' : 'String by string');
+    if (endOfCourse) {
+      const { zero, one, three, miss } = endHits(pd, session);
+      set('end', { time: '', zero: String(zero), one: text(one), three: text(three), miss: text(miss) });
+    }
+    setTaps(pd.strings);
     set('entries', pd.strings.map((_, index) => ({ time: text(rows[index]?.timeSeconds), zero: endOfCourse ? '' : String(rows[index]?.a ?? ''), one: endOfCourse ? '' : text(rows[index]?.c), three: endOfCourse ? '' : text(rows[index]?.d), miss: endOfCourse ? '' : text(rows[index]?.m), ...startText(rows[index]?.shotTimes) })));
     set('notes', userNotes(session.notes));
     set('entered', pd.strings.map(() => true));
@@ -464,6 +503,7 @@ export function prefillScorecard(drill: Drill, session: TrainingSession) {
     const zones = session.zoneHits ?? { a: 0, c: 0, d: 0, m: 0 };
     set('end', { time: '', a: String(zones.a), c: text(zones.c), d: text(zones.d), m: text(zones.m), ns: text(session.penaltyCounts?.ns), pen: text(session.penaltyCounts?.pen) });
   }
+  setTaps(config.stages.map((stage) => stage.rounds));
   if (session.distance) set('distance', session.distance);
   if (session.division) set('division', session.division);
   if (session.powerFactor) set('powerFactor', session.powerFactor);
@@ -707,6 +747,43 @@ const assessmentGuidance: Record<string, {
   },
 };
 
+// Tapped hits on a scorecard with A, C, D and M boxes (user, 2026-11-30), hit factor or time plus: string by string ('0', '1', ...) or for the
+// whole course ('end'), in cm on the USPSA target. heads: how many of a string's shots are for a head box, where its hits are read by part.
+function useTappedHits(drill: Drill, strings: Array<{ rounds: number; heads?: number }>, atEnd: boolean, highScores?: boolean) {
+  const [taps, setTaps] = useDraft<Record<string, Tap[]>>(`${drill.id}|taps`, () => ({}));
+  const [open, setOpen] = useDraft<Record<string, boolean>>(`${drill.id}|tapOpen`, () => ({}));
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const course = { rounds: sum(strings.map(({ rounds }) => rounds)), heads: sum(strings.map(({ heads = 0 }) => heads)) };
+  const aimed = (key: string, rounds: number, heads = 0) => (course.heads ? aimedTaps(taps[key] ?? [], rounds, { heads }) : taps[key] ?? []);
+  // a course scored at the end keeps the hits tapped there, or the ones tapped on its strings before
+  const whole = atEnd ? aimed('end', course.rounds, course.heads) : [];
+  const own = strings.map(({ rounds, heads }, index) => (whole.length ? [] : aimed(String(index), rounds, heads)));
+  return {
+    course,
+    // the button over the boxes and the target it opens: what the hits score fills the boxes in
+    pad: (key: string, { rounds, heads }: { rounds: number; heads?: number }, fill: (zone: TapZone, value: string) => void) => {
+      const headShots = heads ? { heads, highScores } : undefined;
+      return open[key] || taps[key]?.length ? (
+        <TargetTapPad prompt={comstockTapLine(drill)} headShots={headShots} rounds={rounds} taps={taps[key] ?? []} onChange={(next) => {
+          setTaps((current) => ({ ...current, [key]: next }));
+          const counts = headShots ? zonesByPart(next, rounds, headShots) : countZones(next);
+          (['a', 'c', 'd', 'm'] as const).forEach((zone) => fill(zone, next.length ? String(counts[zone]) : ''));
+        }} />
+      ) : <SecondaryButton label="Tap hits on the target" onPress={() => setOpen((current) => ({ ...current, [key]: true }))} />;
+    },
+    // what a result keeps: every tapped hit, all strings together, and the pattern worked out from them (an edited one whose hits were all taken
+    // back keeps none); and on a string's row, how many are its own
+    kept: () => {
+      const all = whole.length ? whole : own.flat();
+      const pattern = patternOf(all);
+      return all.length || drafts.has(`${drill.id}|tapsBack`) ? { tapHits: all, ...(pattern.length ? { hitPattern: pattern } : {}) } : {};
+    },
+    keptOn: (index: number) => (own[index]!.length ? { taps: own[index]!.length } : {}),
+    clearEnd: () => setTaps(({ end: _end, ...rest }) => rest),
+    clear: () => { setTaps({}); setOpen({}); },
+  };
+}
+
 // withCourse (user, 2026-11-26: "I prefer the structure of P1T and J3"): each string's score boxes sit inside that string's card, under its
 // steps and loadout, as on the par-time standards; the options (points, scoring mode) go in one card above the strings.
 export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse = false, focus, onDone, onBack }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; withCourse?: boolean; focus?: ScoreFocus; onDone?: (allEntered: boolean) => void; onBack?: () => void }) {
@@ -744,9 +821,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const passHitFactor = holsterChoice?.hitFactor ?? config.passHitFactor;
   const distance = drill.distanceChoices?.includes(distanceText) ? distanceText : undefined;
   const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
-  // tapped hits per string ('0', '1', ...) or for the whole course ('end'), in cm on the USPSA target (user, 2026-11-30)
-  const [taps, setTaps] = useDraft<Record<string, Tap[]>>(`${drill.id}|taps`, () => ({}));
-  const [tapOpen, setTapOpen] = useDraft<Record<string, boolean>>(`${drill.id}|tapOpen`, () => ({}));
+  const tapped = useTappedHits(drill, config.stages, scoreMode === 'End of course', config.highBodyScores);
   // tap scoring needs USPSA-style A / C / D / M zones (not the points-only or B-zone scorecards)
   const canTap = !config.pointsOnly && (config.cLabel ?? 'C') === 'C';
   // "The minimum score for a course of fire or string will be zero" (rule 9.5.6); Gateway's strings are "structured ... like traditional
@@ -857,16 +932,17 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   // the strings' shot times, read as on a Skills Results page (src/data/shotTimes.ts)
   const shotRuns = calculated.map((row) => row.shotTimes).filter((times): times is number[] => Boolean(times?.length));
 
+  // what the strings hold goes along to the end of the course; with nothing entered on them, what was entered there stays (until 2026-12-26
+  // picking the same choice again emptied it)
   const chooseScoreMode = (mode: ScoreMode) => {
-    if (mode === 'End of course') {
+    if (mode === scoreMode) return;
+    if (mode === 'End of course' && entries.some(({ a, c, d, m, ns, pen }) => filledIn([a, c, d, m, ns, pen]))) {
+      tapped.clearEnd();
       setEndScore({ time: '', a: '', c: stringTotals.c ? String(stringTotals.c) : '', d: stringTotals.d ? String(stringTotals.d) : '', m: stringTotals.m ? String(stringTotals.m) : '', ns: stringTotals.ns ? String(stringTotals.ns) : '', pen: stringTotals.pen ? String(stringTotals.pen) : '' });
     }
     setScoreMode(mode);
   };
 
-  const allHeads = config.stages.reduce((sum, stage) => sum + (stage.heads ?? 0), 0);
-  const aimed = (hits: Tap[] = [], rounds: number, heads = 0) => (allHeads ? aimedTaps(hits, rounds, { heads }) : hits);
-  const runTaps = scoreMode === 'End of course' ? aimed(taps.end, config.totalRounds, allHeads) : config.stages.flatMap((stage, index) => aimed(taps[String(index)], stage.rounds, stage.heads));
   const resultCards = (
     <>
       <Card style={styles.totalsCard}>
@@ -989,33 +1065,21 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
           powerFactor,
           ...(photoUri ? { photoUri } : {}),
         } : {}),
-        // tapped hits of the strings scored this way (or of the whole course), and the pattern worked out from them
-        ...(runTaps.length ? { tapHits: runTaps, ...(patternOf(runTaps).length ? { hitPattern: patternOf(runTaps) } : {}) } : {}),
+        ...tapped.kept(),
         zoneHits: { a: totals.a, c: totals.c, d: totals.d, m: totals.m },
-        stageResults: calculated.map(({ shots: _shots, ...row }) => scoreMode === 'String by string' ? row : ({ ...row, a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 })),
+        stageResults: calculated.map(({ shots: _shots, ...row }, index) => ({ ...row, ...(scoreMode === 'String by string' ? {} : { a: 0, c: 0, d: 0, m: 0, ns: 0, pen: 0, points: 0, hitFactor: 0 }), ...tapped.keptOn(index) })),
       });
       // Clear the boxes for the next run (division, power factor and HHF stay) and confirm the save.
-      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); setTaps({}); setTapOpen({}); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes', 'photo', 'taps', 'tapOpen']); setSaved(true);
+      setEntries(startEntries()); setEndScore(startEnd()); setFirearm(''); setNotes(''); setPhotoUri(undefined); tapped.clear(); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes', 'photo', 'taps', 'tapOpen']); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
   );
 
   // Boxes for one string, or for the whole course in end-of-course scoring (heads: its shots for a head box, where the course has some).
-  const zoneBoxes = (entry: Entry, rounds: number, change: (key: keyof Entry, value: string) => void, tapKey?: string, heads?: number) => {
-    const headShots: HeadShots | undefined = heads ? { heads, highScores: config.highBodyScores } : undefined;
-    return (
+  const zoneBoxes = (entry: Entry, rounds: number, change: (key: keyof Entry, value: string) => void, tapKey: string, heads?: number) => (
     <>
-    {canTap && tapKey !== undefined ? (
-      tapOpen[tapKey] || taps[tapKey]?.length ? (
-        <TargetTapPad prompt={comstockTapLine(drill)} headShots={headShots} rounds={rounds} taps={taps[tapKey] ?? []} onChange={(next) => {
-          setSaved(false);
-          setTaps((current) => ({ ...current, [tapKey]: next }));
-          const counts = headShots ? zonesByPart(next, rounds, headShots) : countZones(next);
-          (['a', 'c', 'd', 'm'] as const).forEach((zone) => change(zone, next.length ? String(counts[zone]) : ''));
-        }} />
-      ) : <SecondaryButton label="Tap hits on the target" onPress={() => setTapOpen((current) => ({ ...current, [tapKey]: true }))} />
-    ) : null}
+    {canTap ? tapped.pad(tapKey, { rounds, heads }, (zone, value) => { setSaved(false); change(zone, value); }) : null}
     <View style={styles.zoneRow}>
       {(['a', 'c', 'd', 'm'] as const).map((zone) => (
         <WorksheetField compact key={zone} label={zone === 'c' ? cLabel : zone.toUpperCase()} placeholder="0" value={shownZone(entry, zone, rounds)} onChangeText={(value) => change(zone, value)} />
@@ -1024,8 +1088,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       {config.proceduralPenalty ? <WorksheetField compact label={penLabel} placeholder="0" value={entry.pen} onChangeText={(value) => change('pen', value)} /> : null}
     </View>
     </>
-    );
-  };
+  );
   const multiString = config.stages.length > 1;
 
   const pointsLine = `${config.classifier && !majorAllowed ? `${division} scores minor only. ` : ''}Points: A ${values.a} · ${config.cLabel ?? 'C'} ${values.c} · D ${values.d} · M ${values.m < 0 ? `−${-values.m}` : values.m}${config.noShootPenalty ? ` · NS −${config.noShootPenalty}` : ''}${config.proceduralPenalty ? ` · ${penLabel} −${config.proceduralPenalty}` : ''}. A fills itself in.`;
@@ -1090,7 +1153,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     <>
       <Text style={styles.inlineStringTitle}>All {config.totalRounds} rounds</Text>
       <Text style={styles.scoreModeHint}>Totals from all strings.</Text>
-      {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })), 'end', allHeads)}
+      {zoneBoxes(endScore, config.totalRounds, (key, value) => setEndScore((current) => ({ ...current, [key]: value })), 'end', tapped.course.heads)}
       <View style={styles.stageMetrics}>
         <Text style={[styles.stageMetric, endShots !== config.totalRounds && styles.warning]}>{endShots}/{config.totalRounds} {config.countLabel ?? (config.classifier ? 'scored hits' : 'shots')}</Text>
         <Text style={styles.stageMetric}>{totals.points} pts</Text>
@@ -1374,17 +1437,20 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
 type PointsDownStandard = {
   strings: number[]; secondsPerPointDown: number; levels: Array<{ label: string; range: string; atMost?: number }>;
   // USPSA zones in place of IDPA's (Billy Drill, 2026-12-13): the four boxes' labels and the points down for the second, third and
-  // fourth (the first fills itself in); the run shows seconds added, and passes or fails on the first level
+  // fourth (the first fills itself in), one for each second they add; the run shows seconds added, passes or fails on the first level and
+  // takes tapped hits, as every USPSA scorecard does
   zones?: { labels: [string, string, string, string]; down: [number, number, number] };
   passFail?: boolean;
 };
+const idpaDown: [number, number, number] = [1, 3, 5];
+const billySeconds = zoneSecondsOf('imported-spectrain-billy')!;
 
 const pointsDownStandards: Record<string, PointsDownStandard> = {
-  // SpecTrain Billy Drill: raw time plus 0.50 s per C, 1 s per D, 5 s per miss (points down 1, 2 and 10 at 0.50 s each); the patch at 10 s
+  // SpecTrain Billy Drill: raw time plus 0.50 s per C, 1 s per D, 5 s per miss; the patch at 10 s
   'imported-spectrain-billy': {
     strings: [6, 6, 6],
-    secondsPerPointDown: 0.5,
-    zones: { labels: ['A', 'C', 'D', 'M'], down: [1, 2, 10] },
+    secondsPerPointDown: 1,
+    zones: { labels: ['A', 'C', 'D', 'M'], down: [billySeconds.c, billySeconds.d, billySeconds.m] },
     passFail: true,
     levels: [{ label: 'Pass', range: '10 seconds or less', atMost: 10 }, { label: 'Fail', range: 'more than 10 seconds' }],
   },
@@ -1418,11 +1484,12 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
   const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
   const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
   const [saved, setSaved] = useSavedNote();
+  const tapped = useTappedHits(drill, standard.strings.map((rounds) => ({ rounds })), scoreMode === 'End of course');
 
   const score = (entry: PdEntry, rounds: number) => {
     const one = numberOf(entry.one); const three = numberOf(entry.three); const miss = numberOf(entry.miss);
     const zero = entry.zero.trim() === '' ? Math.max(0, rounds - one - three - miss) : numberOf(entry.zero);
-    const [oneDown, threeDown, missDown] = standard.zones?.down ?? [1, 3, 5];
+    const [oneDown, threeDown, missDown] = standard.zones?.down ?? idpaDown;
     return { zero, one, three, miss, shots: zero + one + three + miss, down: one * oneDown + three * threeDown + miss * missDown };
   };
   const rows = entries.map((entry, index) => {
@@ -1433,7 +1500,8 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
   const endRow = score(endEntry, totalRounds);
   const endOfCourse = scoreMode === 'End of course';
   const totalTime = rows.reduce((sum, row) => sum + row.time, 0);
-  const pointsDown = endOfCourse ? endRow.down : rows.reduce((sum, row) => sum + row.down, 0);
+  const stringHits = rows.reduce((sum, row) => ({ zero: sum.zero + row.zero, one: sum.one + row.one, three: sum.three + row.three, miss: sum.miss + row.miss, down: sum.down + row.down }), { zero: 0, one: 0, three: 0, miss: 0, down: 0 });
+  const { down: pointsDown, zero, one, three, miss } = endOfCourse ? endRow : stringHits;
   const penalty = pointsDown * standard.secondsPerPointDown;
   const finalScore = Math.round((totalTime + penalty) * 100) / 100;
   const complete = rows.every((row) => row.time > 0) && (endOfCourse ? endRow.shots === totalRounds : rows.every((row) => row.shots === row.rounds));
@@ -1442,17 +1510,31 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
     setSaved(false);
     setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, [key]: value } : entry));
   };
+  // as on the hit-factor scorecards
+  const chooseScoreMode = (mode: ScoreMode) => {
+    if (mode === scoreMode) return;
+    setSaved(false);
+    if (mode === 'End of course' && entries.some((entry) => filledIn([entry.zero, entry.one, entry.three, entry.miss]))) {
+      const text = (value: number) => (value ? String(value) : '');
+      tapped.clearEnd();
+      setEndEntry({ time: '', zero: '', one: text(stringHits.one), three: text(stringHits.three), miss: text(stringHits.miss) });
+    }
+    setScoreMode(mode);
+  };
   const [zeroLabel, oneLabel, threeLabel, missLabel] = standard.zones?.labels ?? ['−0', '−1', '−3', 'Miss'];
   const zonesTotal = standard.zones ? `${zeroLabel}, ${oneLabel}, ${threeLabel} and ${missLabel}` : '−0, −1, −3 and misses';
   // what a string or the run adds: points down (IDPA) or seconds (USPSA zones)
   const added = (down: number) => standard.zones ? `+${(down * standard.secondsPerPointDown).toFixed(2)} s` : `${down} down`;
-  const zoneBoxes = (entry: PdEntry, zero: number, change: (key: keyof PdEntry, value: string) => void) => (
-    <View style={styles.zoneRow}>
-      <WorksheetField compact label={zeroLabel} placeholder="0" value={entry.zero.trim() === '' ? String(zero) : entry.zero} onChangeText={(value) => change('zero', value)} />
-      <WorksheetField compact label={oneLabel} placeholder="0" value={entry.one} onChangeText={(value) => change('one', value)} />
-      <WorksheetField compact label={threeLabel} placeholder="0" value={entry.three} onChangeText={(value) => change('three', value)} />
-      <WorksheetField compact label={missLabel} placeholder="0" value={entry.miss} onChangeText={(value) => change('miss', value)} />
-    </View>
+  const zoneBoxes = (entry: PdEntry, rounds: number, change: (key: keyof PdEntry, value: string) => void, tapKey: string) => (
+    <>
+      {standard.zones ? tapped.pad(tapKey, { rounds }, (zone, value) => change(({ a: 'zero', c: 'one', d: 'three', m: 'miss' } as const)[zone], value)) : null}
+      <View style={styles.zoneRow}>
+        <WorksheetField compact label={zeroLabel} placeholder="0" value={entry.zero.trim() === '' ? String(score(entry, rounds).zero) : entry.zero} onChangeText={(value) => change('zero', value)} />
+        <WorksheetField compact label={oneLabel} placeholder="0" value={entry.one} onChangeText={(value) => change('one', value)} />
+        <WorksheetField compact label={threeLabel} placeholder="0" value={entry.three} onChangeText={(value) => change('three', value)} />
+        <WorksheetField compact label={missLabel} placeholder="0" value={entry.miss} onChangeText={(value) => change('miss', value)} />
+      </View>
+    </>
   );
 
   const pdOptions = (
@@ -1460,7 +1542,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
       <Text style={styles.scoreModeHint}>{standard.zones
         ? `Each ${oneLabel} adds ${(standard.zones.down[0] * standard.secondsPerPointDown).toFixed(2)} s · ${threeLabel} ${(standard.zones.down[1] * standard.secondsPerPointDown).toFixed(2)} s · ${missLabel} ${(standard.zones.down[2] * standard.secondsPerPointDown).toFixed(2)} s. ${zeroLabel} fills itself in.`
         : `Points down: −1 zone hit 1 · −3 zone hit 3 · miss 5. Each point down adds ${standard.secondsPerPointDown.toFixed(2)} s. −0 fills itself in.`}</Text>
-      <Dropdown compact label="How do you want to score?" value={scoreMode} options={scoreModes} onChange={(mode) => { setScoreMode(mode as ScoreMode); setSaved(false); }} />
+      <Dropdown compact label="How do you want to score?" value={scoreMode} options={scoreModes} onChange={(mode) => chooseScoreMode(mode as ScoreMode)} />
       <Text style={styles.scoreModeHint}>Enter each string's time in either mode.</Text>
     </>
   );
@@ -1474,7 +1556,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
           onChange={(next) => { setSaved(false); setEntries((current) => current.map((item, i) => (i === index ? { ...item, ...next } : item))); }} />
         {endOfCourse ? <Text style={styles.timeOnlyHint}>Score hits after the whole course.</Text> : (
           <>
-            {zoneBoxes(entry, row.zero, (key, value) => update(index, key, value))}
+            {zoneBoxes(entry, row.rounds, (key, value) => update(index, key, value), String(index))}
             <View style={styles.stageMetrics}>
               <Text style={[styles.stageMetric, row.shots !== row.rounds && styles.warning]}>{row.shots}/{row.rounds} shots</Text>
               <Text style={styles.stageMetric}>{added(row.down)}</Text>
@@ -1489,7 +1571,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
     <>
       <Text style={styles.inlineStringTitle}>All {totalRounds} rounds</Text>
       <Text style={styles.scoreModeHint}>Totals from all strings.</Text>
-      {zoneBoxes(endEntry, endRow.zero, (key, value) => { setSaved(false); setEndEntry((current) => ({ ...current, [key]: value })); })}
+      {zoneBoxes(endEntry, totalRounds, (key, value) => { setSaved(false); setEndEntry((current) => ({ ...current, [key]: value })); }, 'end')}
       <View style={styles.stageMetrics}>
         <Text style={[styles.stageMetric, endRow.shots !== totalRounds && styles.warning]}>{endRow.shots}/{totalRounds} shots</Text>
         <Text style={styles.stageMetric}>{added(endRow.down)}</Text>
@@ -1531,13 +1613,16 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
         timeSeconds: finalScore,
         points: pointsDown,
         penalties: 0,
-        hits: endOfCourse ? endRow.zero + endRow.one + endRow.three : rows.reduce((sum, row) => sum + row.zero + row.one + row.three, 0),
-        shots: rows.reduce((sum, row) => sum + row.rounds, 0),
+        hits: zero + one + three,
+        shots: totalRounds,
         firearm,
         notes: [level ? `${level.label} (raw ${totalTime.toFixed(2)} s, ${standard.zones ? `+${penalty.toFixed(2)} s` : `${pointsDown} down`})` : '', notes].filter(Boolean).join(' · '),
-        stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: endOfCourse ? 0 : row.zero, c: endOfCourse ? 0 : row.one, d: endOfCourse ? 0 : row.three, m: endOfCourse ? 0 : row.miss, points: endOfCourse ? 0 : row.down, hitFactor: 0, ...(row.shotTimes ? { shotTimes: row.shotTimes } : {}) })),
+        scoringMode: scoreMode,
+        // the run's hits by zone, and the tapped ones; IDPA's zones are not A, C and D, and its strings' rows hold them but at the end of the course
+        ...(standard.zones ? { ...tapped.kept(), zoneHits: { a: zero, c: one, d: three, m: miss } } : endOfCourse ? { downHits: { zero, one, three, miss } } : {}),
+        stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: endOfCourse ? 0 : row.zero, c: endOfCourse ? 0 : row.one, d: endOfCourse ? 0 : row.three, m: endOfCourse ? 0 : row.miss, points: endOfCourse ? 0 : row.down, hitFactor: 0, ...(row.shotTimes ? { shotTimes: row.shotTimes } : {}), ...tapped.keptOn(index) })),
       });
-      setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes']); setSaved(true);
+      setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); tapped.clear(); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes', 'taps', 'tapOpen']); setSaved(true);
       }} />
       {saved ? <SavedNote /> : null}
     </>
