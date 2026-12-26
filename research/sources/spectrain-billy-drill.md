@@ -16,3 +16,8 @@ The intention of the Billy Drill is for use as a benchmark drill. When approachi
 With this in mind there is no such thing as "good enough", but we had to set a mark to give people a goal, inspire training, and reward good performance on demand in class. My personal goal is to always be below 9 seconds, the patch mark in class is 10.
 ​
 To earn a "Speed Up & Get Your Hits" patch, you get one chance per day, in person with lead instructor Billy Barton.
+
+<!-- The order of the strings, 2026-12-26: the text above names the distances and gives no order. The user: "Shouldn't the first string be at
+25yd?" The page's own video ("See the below video for a full explanation and demonstration of the drill") could not be opened from the
+session. A video by Tier 1 Concealed is titled "Billy Drill Standards - 25 Yards, 15 Yards, & 7 Yards" (title read, not watched):
+https://www.youtube.com/watch?v=FIkOPpPAinE. In the app: 25, 15, 7. -->

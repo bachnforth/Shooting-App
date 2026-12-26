@@ -142,7 +142,7 @@ export const readyPlans: ReadyPlan[] = [
   ] },
   { id: 'ready-recoil-test', name: 'Recoil Control test: Bill drills', focus: 'Recoil Control', kind: 'Test', items: [
     once('imported-t1c-cold-start'),
-    once('imported-spectrain-billy'), // six rounds into the A zone at 7, 15 and 25 yd; was Wilson 5x5 (draws, reloads, one hand)
+    once('imported-spectrain-billy'), // six rounds into the A zone at 25, 15 and 7 yd; was Wilson 5x5 (draws, reloads, one hand)
     classifier('24-04'), // The Thrill of the Bill Drill: "engage T1 with only six rounds"
   ] },
   { id: 'ready-recoil-test-distance', name: 'Recoil Control test: at distance', focus: 'Recoil Control', kind: 'Test', items: [

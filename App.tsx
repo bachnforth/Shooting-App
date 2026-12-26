@@ -29,7 +29,7 @@ import { isNoteDrill, isNotesSession, isUnlogged, isUnscored, readsOwnHits, resc
 import { startText, startTimes } from './src/data/shotTimes';
 import { ProgressTrend } from './src/components/ProgressTrend';
 import { hasSetupDiagram, SetupDiagram, setupDiagramTitle } from './src/components/SetupDiagram';
-import { clearScorecard, discardRun, hasUnsavedRun, UnsavedRunNote, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasCustomScorecard, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote } from './src/components/FiftyRoundWorksheet';
+import { clearScorecard, discardRun, hasUnsavedRun, UnsavedRunNote, hydrateScorecardDrafts, enteredStrings, FiftyRoundWorksheet, prefillScorecard, userNotes, loadoutForLevel, hasCustomScorecard, hasPointsDownScorecard, parTimeUnit, ScoreFocus, scoreGroupsFor, InlineFiftyRoundWorksheet, InlineParTimeWorksheet, InlinePointsDownWorksheet, SavedNote, stringsAsNow } from './src/components/FiftyRoundWorksheet';
 import { CompactMagazineLoadout, MagazineLoadout } from './src/components/MagazineLoadout';
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
@@ -193,7 +193,7 @@ export default function App() {
   useEffect(() => {
     // work not yet saved comes back first (first-time user review item 2): half-scored runs and Skills sessions in progress
     Promise.all([loadSessions(), loadCustomDrills(), loadPlans(), loadPlanRuns(), hydrateScorecardDrafts(), hydrateSkillDrafts()]).then(([savedSessions, savedDrills, savedPlans, savedRuns]) => {
-      setSessions(savedSessions.map(rescored));
+      setSessions(savedSessions.map(rescored).map(stringsAsNow));
       setCustomDrills(savedDrills);
       setPlans(savedPlans);
       setPlanRuns(savedRuns);

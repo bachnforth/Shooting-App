@@ -1441,6 +1441,8 @@ type PointsDownStandard = {
   // takes tapped hits, as every USPSA scorecard does
   zones?: { labels: [string, string, string, string]; down: [number, number, number] };
   passFail?: boolean;
+  // how far each string is shot from, saved with the run (stringsAsNow)
+  yards?: number[];
 };
 const idpaDown: [number, number, number] = [1, 3, 5];
 const billySeconds = zoneSecondsOf('imported-spectrain-billy')!;
@@ -1449,6 +1451,7 @@ const pointsDownStandards: Record<string, PointsDownStandard> = {
   // SpecTrain Billy Drill: raw time plus 0.50 s per C, 1 s per D, 5 s per miss; the patch at 10 s
   'imported-spectrain-billy': {
     strings: [6, 6, 6],
+    yards: [25, 15, 7],
     secondsPerPointDown: 1,
     zones: { labels: ['A', 'C', 'D', 'M'], down: [billySeconds.c, billySeconds.d, billySeconds.m] },
     passFail: true,
@@ -1470,6 +1473,21 @@ const pointsDownStandards: Record<string, PointsDownStandard> = {
 };
 
 export const hasPointsDownScorecard = (drillId: string) => drillId in pointsDownStandards;
+
+// A Billy Drill saved before 2026-12-26, when its strings ran 7, 15 and 25 yards, is turned round as the app opens, so each time and its hits
+// stay at the distance they were shot from. A run saved since keeps its strings' distances, which tells the two apart
+export function stringsAsNow(session: TrainingSession): TrainingSession {
+  const yards = pointsDownStandards[session.drillId]?.yards;
+  const { stageResults: rows = [], tapHits = [] } = session;
+  if (!yards || rows.length !== yards.length || rows.some((row) => row.yards)) return session;
+  let from = 0;
+  const hits = rows.map((row) => { from += row.taps ?? 0; return tapHits.slice(from - (row.taps ?? 0), from); });
+  return {
+    ...session,
+    ...(from > 0 && from === tapHits.length ? { tapHits: hits.reverse().flat() } : {}),
+    stageResults: [...rows].reverse().map((row, index) => ({ ...row, stage: index + 1, yards: yards[index]! })),
+  };
+}
 
 type PdEntry = { time: string; zero: string; one: string; three: string; miss: string } & Partial<StartText>;
 
@@ -1620,7 +1638,7 @@ export function InlinePointsDownWorksheet({ drill, strings, onSave, withCourse =
         scoringMode: scoreMode,
         // the run's hits by zone, and the tapped ones; IDPA's zones are not A, C and D, and its strings' rows hold them but at the end of the course
         ...(standard.zones ? { ...tapped.kept(), zoneHits: { a: zero, c: one, d: three, m: miss } } : endOfCourse ? { downHits: { zero, one, three, miss } } : {}),
-        stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: endOfCourse ? 0 : row.zero, c: endOfCourse ? 0 : row.one, d: endOfCourse ? 0 : row.three, m: endOfCourse ? 0 : row.miss, points: endOfCourse ? 0 : row.down, hitFactor: 0, ...(row.shotTimes ? { shotTimes: row.shotTimes } : {}), ...tapped.keptOn(index) })),
+        stageResults: rows.map((row, index) => ({ stage: index + 1, timeSeconds: row.time, a: endOfCourse ? 0 : row.zero, c: endOfCourse ? 0 : row.one, d: endOfCourse ? 0 : row.three, m: endOfCourse ? 0 : row.miss, points: endOfCourse ? 0 : row.down, hitFactor: 0, ...(row.shotTimes ? { shotTimes: row.shotTimes } : {}), ...tapped.keptOn(index), ...(standard.yards ? { yards: standard.yards[index]! } : {}) })),
       });
       setEntries(blank()); setEndEntry({ time: '', zero: '', one: '', three: '', miss: '' }); setFirearm(''); setNotes(''); tapped.clear(); clearRun(drill.id, ['entries', 'end', 'firearm', 'notes', 'taps', 'tapOpen']); setSaved(true);
       }} />

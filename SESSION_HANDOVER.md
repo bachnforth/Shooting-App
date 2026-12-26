@@ -1,5 +1,5 @@
 # Current state (2026-12-26): read this first
-- **What to do next is at the top of `QC_HANDOVER.md`.** `main` holds everything; live review copy v609; 135 approved, 5 in review (standards drafts; Billy Drill Standards is reviewed and waits for the user's yes).
+- **What to do next is at the top of `QC_HANDOVER.md`.** `main` holds everything; live review copy v610; 135 approved, 5 in review (standards drafts; Billy Drill Standards is reviewed and waits for the user's yes).
 - In this file, "The guiding principle", "The patterns to copy" and "How to review one entry" still hold. The rest is history: where it
   differs from `QC_HANDOVER.md`'s top, the skill or `QC_TRACKER.md`, they are right.
 
@@ -152,4 +152,3 @@ live one and change only the bundle's name (it also holds the loading screen).
 - Two sessions worked on the app on 2026-11-27 (this one on `claude/chuting-depot-skills-iwuhh5`, another on `claude/99-series-classifiers-hs50ib`); this branch merged the other at its v348 state. Before publishing the live copy, fetch both branches and merge any newer work first.
 - Skills page wording (user, 2026-11-27; the "How to log" card was removed 2026-12-09, the guided session pages say what to do): section "How to log" (not Scoring), tile "Tracks", course cards named by part ("Exit", "Entry"; write them as "String N - Name:" in the data, the prefix is hidden).
 - Skills sessions start from a Train button on each part's course card (SkillSessionModal); one session = one part; progress draws one line per part.
-

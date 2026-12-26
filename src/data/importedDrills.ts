@@ -640,23 +640,23 @@ COURSE RULES
   },
   {
     // SpecTrain's Standards page (read 2026-12-13; draft, user 2026-12-13: "build drafts for the Billy drill ..."): a Bill drill at 7,
-    // 15 and 25 yards on an open USPSA A zone, time-plus scoring. The page's "patch mark in class is 10" is read as the final score of
-    // all three strings (the leaderboard's best runs are about 7 seconds); confirmed by the user, 2026-12-14: "you are correct". Holstered
-    // from "6 rounds from the draw"; concealment optional from its leaderboards "for open and concealment".
+    // 15 and 25 yards on an open USPSA A zone, time-plus scoring. The page does not say which comes first: 25 yards does (user, 2026-12-26:
+    // "Shouldn't the first string be at 25yd?"; a video of it by another company is titled "25 Yards, 15 Yards, & 7 Yards"). The page's
+    // "patch mark in class is 10" is read as the final score of all three strings (the leaderboard's best runs are about 7 seconds);
+    // confirmed by the user, 2026-12-14: "you are correct". Holstered from "6 rounds from the draw"; concealment optional from its
+    // leaderboards "for open and concealment".
     id: 'imported-spectrain-billy', name: 'Billy Drill Standards', category: 'Speed',
-    description: 'Six rounds from the holster into the A\u00A0zone at 7, 15 and 25 yards, scored by total time plus penalties.',
-    courseOfFire: `Target: one USPSA target.
-
-String 1 - 7 yards:
-1. Start at 7 yards with the handgun holstered.
+    description: 'Three 6-round strings on one USPSA target at 25, 15 and 7 yards, scored by total time plus penalties.',
+    courseOfFire: `String 1 - 25 yards:
+1. Start at 25 yards with the handgun holstered.
 2. On the signal, draw and fire 6 rounds into the A\u00A0zone.
 
 String 2 - 15 yards:
 1. Start at 15 yards with the handgun holstered.
 2. On the signal, draw and fire 6 rounds into the A\u00A0zone.
 
-String 3 - 25 yards:
-1. Start at 25 yards with the handgun holstered.
+String 3 - 7 yards:
+1. Start at 7 yards with the handgun holstered.
 2. On the signal, draw and fire 6 rounds into the A\u00A0zone.
 
 Scoring: FORMAT
@@ -729,9 +729,7 @@ EQUIPMENT ADJUSTMENTS
     // name its publisher; the user confirmed 2026-12-14 that it is Xray Alpha's and that a mandatory reload follows the 10-yard rounds). Scored like the Xray Alpha CQB Assessment: points only, a time standard after which every shot counts as a miss.
     id: 'imported-xa-bill-drill-run-down', name: 'Bill Drill Run Down', category: 'Movement',
     description: 'Eighteen rounds on one USPSA target in one continuous string, scored on points within a 15-second time standard.',
-    courseOfFire: `Target: one USPSA target.
-
-String 1:
+    courseOfFire: `String 1:
 1. Start at 25 yards with the handgun holstered.
 2. On the signal, draw and fire 6 rounds.
 3. Move to 10 yards and fire 6 rounds.
@@ -758,9 +756,7 @@ STANDARD
     // -10 and the magazine loads, and added that reloads need not be from slide lock.
     id: 'imported-velox-pistol-standards', name: 'Velox Pistol Standards', category: 'Reload',
     description: 'Three 6-round hit-factor strings on one USPSA target, with a passing hit factor for each holster type.',
-    courseOfFire: `Target: one USPSA target.
-
-String 1 - 25 yards:
+    courseOfFire: `String 1 - 25 yards:
 1. Start standing behind the 25-yard line with the handgun loaded and holstered (concealed with an IWB holster).
 2. On the signal, draw and fire 6 rounds at the body.
 
@@ -806,9 +802,7 @@ COURSE RULES
     // penalty. Pass 180 points (90%, as the full version; user confirmed 2026-12-14).
     id: 'imported-pstg-k-standards', name: 'PSTG K Standards', category: 'Movement',
     description: 'The shortened Ben Stoeger Training Group Standards: forty rounds on three USPSA targets in five strings, each on a 6-second par time.',
-    courseOfFire: `Targets: three USPSA targets, 1 yard apart: L (left), M (middle) and R (right).
-
-String 1 - 15 yards:
+    courseOfFire: `String 1 - 15 yards:
 1. Start standing with the handgun loaded and holstered and hands at your sides.
 2. On the signal, draw and fire 2 rounds each at M, L, M, R and M, in that order.
 
@@ -1186,7 +1180,7 @@ NIGHT STANDARDS
   {
     id: 'imported-trex-scrambler', name: 'T.REX ARMS Scrambler Assessment', category: 'Movement',
     description: 'A two-string, 28-round pistol-or-rifle assessment built around continuous movement through four positions and repeated engagements on three targets. No make-up shots are allowed.',
-    courseOfFire: `String 1 - 10 meters:
+    courseOfFire: `String 1 - 20 to 10 meters:
 1. Start at position A.
 2. On the signal, fire 2 rounds into the target directly ahead.
 3. Move toward B while firing 2 rounds into the center target.
@@ -1196,7 +1190,7 @@ NIGHT STANDARDS
 7. Move across to C while firing 2 rounds into the center target.
 8. At C, fire 2 rounds into the target directly ahead.
 
-String 2 - 10 meters:
+String 2 - 20 to 10 meters:
 1. Start at position B.
 2. On the signal, fire 2 rounds into the target directly ahead.
 3. Move toward A while firing 2 rounds into the center target.

@@ -28,7 +28,8 @@ const KINDS = [
   ['par times, typed', 'imported-raven-wing', {}],
   // as they were saved until 2026-12-26: no word on how they were scored, nor which string a tapped hit is from
   ['points down, typed at the end of the course, from before its hits were kept', 'imported-wilson-5x5', { end: true, old: ['scoringMode', 'downHits'] }],
-  ['time plus penalties, typed at the end of the course, from before its hits were kept', 'imported-spectrain-billy', { end: true, old: ['scoringMode', 'zoneHits'] }],
+  ['time plus penalties, typed at the end of the course, from before its hits were kept', 'imported-spectrain-billy', { end: true, old: ['scoringMode', 'zoneHits', 'yards'] }],
+  ['time plus penalties, tapped, from when its strings ran 7, 15 and 25 yards', 'imported-spectrain-billy', { tap: true, old: ['yards'], turned: true }],
   ['tapped, from before each string kept its count', 'imported-gateway-standards', { tap: true, old: ['taps'] }],
 ].map(([kind, id, how]) => ({ kind, how, entry: entries.find((entry) => entry.id === id) }))
   .filter(({ kind, entry }) => !process.argv[3] || new RegExp(process.argv[3], 'i').test(`${entry.name} ${kind}`));
@@ -38,6 +39,9 @@ const plain = (value) => JSON.stringify(value, (_, item) => (item && typeof item
   ? Object.fromEntries(Object.entries(item).filter(([, part]) => part !== undefined).sort(([a], [b]) => (a < b ? -1 : 1))) : item));
 const changed = (before, after) => [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((key) => plain(before[key]) !== plain(after[key]))
   .map((key) => `${key}: ${plain(before[key])?.slice(0, 160)} is now ${plain(after[key])?.slice(0, 160)}`).join('\n       ');
+
+// each string's time, its hits by zone and the ones tapped on it
+const stringsOf = ({ stageResults, tapHits = [] }) => { let from = 0; return stageResults.map(({ timeSeconds, a, c, d, m, taps = 0 }) => { from += taps; return { timeSeconds, a, c, d, m, hits: tapHits.slice(from - taps, from) }; }); };
 
 (async () => {
   const server = await serve(process.argv[2], 0);
@@ -105,7 +109,8 @@ const changed = (before, after) => [...new Set([...Object.keys(before), ...Objec
     await edit();
     const again = await save();
     // an old run says from now on how it was scored and what it was scored from; its result must be the same
-    tell(`saved as it is (${told})`, how.old ? changed(...[saved, again].map(({ timeSeconds, points, hits, shots, notes, tapHits }) => ({ timeSeconds, points, hits, shots, notes, tapHits }))) : changed(saved, again));
+    tell(`saved as it is (${told})`, how.old ? changed(...[saved, again].map(({ timeSeconds, points, hits, shots, notes, tapHits }) => ({ timeSeconds, points, hits, shots, notes, ...(how.turned ? {} : { tapHits }) }))) : changed(saved, again));
+    if (how.turned) tell('each string at the distance it was shot from', plain(stringsOf(saved).reverse()) === plain(stringsOf(again)) ? '' : 'its strings are not turned round');
 
     if (how.tap) {
       await edit();

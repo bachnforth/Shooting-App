@@ -169,6 +169,8 @@ export type TrainingSession = {
     shotTimes?: number[];
     // how many of the run's tapHits were tapped on this string, in string order
     taps?: number;
+    // how far this string was shot from, on a course whose strings once ran in another order (Billy Drill, src/components/FiftyRoundWorksheet.tsx)
+    yards?: number;
   }>;
 };
 

@@ -67,11 +67,12 @@ older rule), `again` for what a rep opened and saved again changes. About a minu
     node tools/phone-checks/scorecards.js <scratchpad>/new tapped
     node tools/phone-checks/scorecards.js <scratchpad>/new typed
 
-It enters and saves one run on each of 15 kinds of scorecard, then opens it with Edit and saves it again: as it is (nothing may change), with
+It enters and saves one run on each of 16 kinds of scorecard, then opens it with Edit and saves it again: as it is (nothing may change), with
 its last string's hits tapped again (the other strings' hits must stay), and with "How do you want to score?" changed (the hits must come
-along). The eight kinds with tapped hits take a minute, the seven typed ones 40 seconds, and the two can run side by side; anything else in
+along). The nine kinds with tapped hits take a minute, the seven typed ones 40 seconds, and the two can run side by side; anything else in
 place of `tapped` is a name to look for. Run it after any change to a scorecard. A new kind of scorecard goes into `KINDS`, and so does a
-kind saved the old way (`old`: the fields it did not have yet) when a saved field is new.
+kind saved the old way (`old`: the fields it did not have yet) when a saved field is new. `turned` is for a standard whose strings are
+listed the other way round since (the Billy Drill, 25 yards first): each string must come back at the distance it was shot from.
 
 ## Checking one page by taps (`kit.js`)
 
