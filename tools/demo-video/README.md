@@ -8,10 +8,11 @@ Chromium (the browser), ffmpeg (joins pictures and sound into a video) and Pytho
 | Film | Length | What is in it |
 |---|---|---|
 | `chuting-depot-demo.mp4` | 62 seconds | Train, a classifier, scoring, progress, coaching, range plans, History and Resources |
-| `chuting-depot-demo-75.mp4` | 75 seconds | the same, and three more scenes: the magnifier (at 0:22), a pass/fail standard (0:35), what fits your range (0:50) |
+| `chuting-depot-demo-long.mp4` | 81 seconds | the same, and three more scenes: the magnifier (at 0:22), a pass/fail standard (0:35), what fits your range (0:56) |
 
-`FILM=75` in front of a command makes the longer one (a setting the scripts read when they start); without it they make the first. Both use
-the same footage.
+`FILM=long` in front of a command makes the longer one (a setting the scripts read when they start); without it they make the first. Both use
+the same footage, but the first was made before the range plans scene picked Recoil Control instead of Accuracy (user, 2026-12-26, for the
+longer one): made again, it picks that too.
 
 ## Make it again
 
@@ -20,7 +21,7 @@ the same footage.
     node tools/demo-video/cues.js <scratchpad>/clips > <scratchpad>/cues.json && python3 tools/demo-video/music.py <scratchpad>/cues.json <scratchpad>/music.wav
     node tools/demo-video/make.js <scratchpad>/clips <scratchpad>/music.wav <scratchpad>/film.mp4
 
-For the longer film, the last two again with `FILM=75` in front of both `node`s. Recording takes about a minute, the music 15 seconds, a
+For the longer film, the last two again with `FILM=long` in front of both `node`s. Recording takes about a minute, the music 15 seconds, a
 film 5 to 7 minutes (run it in the background). While trying things out:
 
 - `node tools/demo-video/stills.js <clips> <folder> 700 1500` draws single frames of the film (60 frames are a second).
@@ -52,6 +53,8 @@ changed (`publish_files` with its slug and `base_version`; a file may be 32 MB a
   string by string on time limits (J3, Norstar, Candle, P1T, Raven Wing, Modern Samurai) and two have no pass mark at all, so that caption
   speaks of the standard on the screen; only a classifier gives a class; with a pistol, 3 paper targets, no steel and 15 yards, 52 of the
   140 entries are left.
+- Give a scene time (user, 2026-12-26, on a standards scene of 5 seconds: "The video kind of speeds through the standards portion."; now 11):
+  half a beat a digit, a beat between taps, and a verdict stays more than a second before the next tap.
 - The results in the film are made up, and must stay believable: a run's hits, time, points, hit factor and class are worked out by the
   app itself while it is filmed.
 - The look is the app's own: the colors of `src/theme.ts`, captions laid out like its page titles, the loading screen's target at the

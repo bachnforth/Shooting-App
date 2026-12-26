@@ -14,8 +14,8 @@ const RUN_HITS = [[-1.6, 2.2], [1.9, 4.6], [0.7, -2.4], [3.4, 1.2], [-3.9, 5.6],
 const HOLD_HITS = [...RUN_HITS.slice(0, 4), RUN_HITS[11], ...RUN_HITS.slice(5, 11)];
 const HOLD_FROM = [10.1, -4.4];
 const HOLD_TO = [7.9, -5];
-// J3 Tactical Pistol Standards' six times. The last is over its par of 1.50 s from the first digit typed: 1.62 would say PASS after the 1
-const STRING_TIMES = ['1.91', '3.61', '1.74', '0.97', '5.32', '2.04'];
+// J3 Tactical Pistol Standards' six times: the last is over its par of 1.50 s
+const STRING_TIMES = ['1.91', '3.61', '1.74', '0.97', '5.32', '1.62'];
 // Practical Accuracy's four reps: most round the middle, a second group low left
 const REPS = [
   [[-1.2, 2.1], [1.7, -0.6], [-6.8, -6.9], [2.9, 2.6], [-0.4, -2.3], [-5.2, -8.8]],

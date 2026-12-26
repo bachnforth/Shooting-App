@@ -25,13 +25,16 @@ const openEntry = async (r, name) => {
 };
 const type = async (r, box, digits) => { await r.tap(box); await r.settle(); for (const digit of digits) await r.tap(key(r, digit)); }; // off camera
 const timeBox = (r) => r.page.locator('input[placeholder="0.00"]').last();
+// on camera: a tap on the time box at beat `at`, its first digit a beat later, then one every half beat
+async function typeAt(r, at, time) {
+  await r.until(at * BEAT); await r.tap(timeBox(r)); await r.settle();
+  for (const [index, digit] of [...time].entries()) { await r.until((at + 1 + index / 2) * BEAT); await r.tap(key(r, digit), 'key'); }
+}
 
 // El Presidente's scorecard, in three steps: the time, the hits, the class
 const openScorecard = async (r) => { await openEntry(r, 'El Presidente'); await r.tap(r.text('Score a run')); await r.settle(); };
 async function typeTime(r) {
-  await r.until(1 * BEAT); await r.tap(timeBox(r)); await r.settle();
-  let at = 2 * BEAT;
-  for (const digit of RUN_TIME) { await r.until(at); await r.tap(key(r, digit), 'key'); at += BEAT / 2; }
+  await typeAt(r, 1, RUN_TIME);
   await r.until(4.5 * BEAT); await r.tap(key(r, 'Done')); await r.settle();
   await r.until(5.5 * BEAT); await r.tap(r.text('Tap hits on the target'));
   await r.scrollUnder(target(r), 150, 1.25 * BEAT, 'inOut');
@@ -105,20 +108,19 @@ const clips = {
   progress: saving(RUN_HITS),
   progressHold: saving([...HOLD_HITS, HOLD_TO]),
 
-  // a pass/fail standard: the end of string 5 (a pass), string 6 (over its par time), the results. Only in the longer film
-  standard: { length: 10 * BEAT, async before(r) {
+  // a pass/fail standard: string 5 (a pass: its last line comes out from under the keypad), string 6 (over its par time, said on the last
+  // digit), the results. Only in the longer film
+  standard: { length: 22 * BEAT, async before(r) {
     await openEntry(r, 'J3 Tactical Pistol Standards'); await r.tap(r.text('Score string 1')); await r.settle(60);
     for (const time of STRING_TIMES.slice(0, 4)) { await type(r, timeBox(r), time); await r.tap(key(r, 'Done')); await r.settle(); await r.tap(r.text('Next string →')); await r.settle(60); }
-    await type(r, timeBox(r), STRING_TIMES[4].slice(0, -1));
   }, async record(r) {
-    await r.until(0.5 * BEAT); await r.tap(key(r, STRING_TIMES[4].slice(-1)), 'key');
-    await r.until(1 * BEAT); r.mark('pass'); await r.tap(key(r, 'Done')); await r.settle();
-    await r.until(2.5 * BEAT); await r.tap(r.text('Next string →')); await r.settle();
-    await r.until(3.25 * BEAT); await r.tap(timeBox(r)); await r.settle(12);
-    for (const [index, digit] of [...STRING_TIMES[5]].entries()) { await r.until(Math.round((3.75 + index / 4) * BEAT)); if (!index) r.mark('over'); await r.tap(key(r, digit), 'key'); }
-    await r.until(5 * BEAT); await r.tap(key(r, 'Done')); await r.settle();
-    await r.until(6 * BEAT); await r.tap(r.text('See results')); await r.settle();
-    await r.until(10 * BEAT);
+    await typeAt(r, 2, STRING_TIMES[4]);
+    await r.until(5 * BEAT); r.mark('pass'); await r.tap(key(r, 'Done')); await r.settle();
+    await r.until(8 * BEAT); await r.tap(r.text('Next string →')); await r.settle();
+    await typeAt(r, 9, STRING_TIMES[5]); r.mark('over');
+    await r.until(12 * BEAT); await r.tap(key(r, 'Done')); await r.settle();
+    await r.until(15 * BEAT); await r.tap(r.text('See results')); await r.settle();
+    await r.until(22 * BEAT);
   } },
 
   // a Skills session: the last rep's six hits, then what they show
@@ -149,7 +151,7 @@ const clips = {
   // range plans: a focus, the plan, the day
   plan: { length: 8 * BEAT, async before(r) { await r.tap(r.text('Train')); await r.settle(); await r.tap(r.text('Range plans')); await r.settle(); }, async record(r) {
     await r.until(1 * BEAT); await r.tap(r.page.getByRole('button', { name: 'Training focus', exact: true })); await r.settle();
-    await r.until(2 * BEAT); await r.tap(r.text('Accuracy')); await r.settle();
+    await r.until(2 * BEAT); await r.tap(r.text('Recoil Control')); await r.settle();
     await r.until(3 * BEAT);
     await r.scrollUnder(r.text('Your plans'), 90, 2.5 * BEAT, 'inOut');
     await r.until(7 * BEAT); await r.tap(r.text('Start at the range')); await r.settle(); await r.until(8 * BEAT);

@@ -4,7 +4,7 @@
     node tools/demo-video/cues.js <footage folder> > cues.json
     python3 tools/demo-video/music.py cues.json music.wav
 
-(FILM=75 before the first of them makes the longer film's.) 120 beats a minute: a beat is 30 film frames, a bar is 2 seconds. The taps, the hits and the phones sliding past are played where cues.json
+(FILM=long before the first of them makes the longer film's.) 120 beats a minute: a beat is 30 film frames, a bar is 2 seconds. The taps, the hits and the phones sliding past are played where cues.json
 says they happen in the picture; the hits are soft wooden notes that climb, never gunshots.
 """
 import json
@@ -30,12 +30,13 @@ CHORDS = {'Dm': (38, (50, 57, 60, 64, 65), (62, 65, 69, 72, 76, 81)),  # bass no
           'F': (41, (45, 53, 57, 60, 67), (60, 65, 69, 72, 76, 79)),
           'C': (36, (48, 55, 60, 62, 64), (60, 64, 67, 72, 74, 79))}
 # The piece bar by bar: its chord, which bar it is (that says what plays in it), its beats. The longer film's has three more passages: a finger
-# held down, a break that swells until it lets go; the standard and the range, two bars that play like bar 7, then half a bar of rest, so that
-# the next scene starts on a first beat again.
+# held down, a break that swells until it lets go; the standard and the range, bars that play like bar 7, then half a bar of rest, so that the
+# next scene starts on a first beat again.
 FIRST = [(name, number, 4) for number, name in enumerate(['Dm', 'Dm'] + ['Dm', 'Bb', 'F', 'C'] * 6 + ['Dm', 'Bb', 'C', 'F', 'F'])]
-LONGER = (FIRST[:11] + [('F', 'held', 4), ('C', 'held', 2)] + FIRST[11:16] + [('Dm', 7, 4), ('Bb', 7, 4), ('C', 'rest', 2)]
+LONGER = (FIRST[:11] + [('F', 'held', 4), ('C', 'held', 2)] + FIRST[11:16]
+          + [('F', 7, 4), ('C', 7, 4), ('Dm', 7, 4), ('Bb', 7, 4), ('F', 7, 4), ('C', 'rest', 2)]
           + FIRST[16:21] + [('C', 7, 4), ('Dm', 7, 4), ('Bb', 'rest', 2)] + FIRST[21:])
-PIECE = {62: FIRST, 75: LONGER}[LENGTH]
+PIECE = {62: FIRST, 81: LONGER}[LENGTH]
 STARTS = [BEAT * sum(beats for _, _, beats in PIECE[:index]) for index in range(len(PIECE))]
 WHERE = {}  # when each of the numbered bars, and the held finger, starts
 for when, (_, number, _) in zip(STARTS, PIECE):

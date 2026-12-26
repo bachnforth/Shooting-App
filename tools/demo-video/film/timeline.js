@@ -131,10 +131,10 @@ const SHORT = {
   outro: { at: 3372, target: 3390, name: 3480, line: 3510, fade: [3672, 3714] },
 };
 
-// The 75-second film: the same one with three more scenes, 13 seconds in all. What follows each of them comes that much later: phone a's part
-// from the twelfth hit on by HOLD, phone b by TEST, the rest by RANGE.
+// The longer film (81 seconds): the same one with three more scenes, 19 seconds in all. What follows each of them comes that much later: phone
+// a's part from the twelfth hit on by HOLD, phone b by TEST, the rest by RANGE.
 const HOLD = 180; // the last hit by press and hold, inside the scoring
-const TEST = HOLD + 300; // phone g, before the coaching: a pass/fail standard
+const TEST = HOLD + 660; // phone g, before the coaching: a pass/fail standard
 const RANGE = TEST + 300; // phone h, before the range plans: what you have at the range
 const moved = (moment, by) => (typeof moment === 'number' ? moment + by : moment.map((frame) => frame + by));
 const later = (list, by) => list.map((item) => ({
@@ -148,12 +148,12 @@ const until = (list, frame) => list.filter((item) => (item.f ?? [item.at].flat()
 const LONG = {
   length: SHORT.length + RANGE,
   crf: 21.5, // squeezed a little harder than the first, to come out as large: the page takes files up to 32 MB
-  cuts: [0, 420, 780, 1130, 1330, 1645, 1880, 2090, 2390, 2730, 2990, 3290, 3540, 3890, 4160, 4500],
+  cuts: [0, 420, 780, 1130, 1330, 1645, 1880, 2090, 2568, 2750, 3090, 3350, 3650, 3900, 4250, 4520, 4860],
   phones: {
     a: [...until(SHORT.phones.a, 960), { at: 960, clip: 'scoreHold' }, { at: 1740, clip: 'progressHold' }],
     g: [{ at: 2080, clip: 'standard', hold: 20 }],
     b: later(SHORT.phones.b, TEST),
-    h: [{ at: 2980, clip: 'range', hold: 20 }],
+    h: [{ at: 3340, clip: 'range', hold: 20 }],
     ...Object.fromEntries(['c', 'd', 'e', 'f'].map((name) => [name, later(SHORT.phones[name], RANGE)])),
   },
   camera: {
@@ -169,26 +169,26 @@ const LONG = {
       { f: 2068, s: 1.55, y: 437, a: 1167, x: 1120, turn: -38 },
       { f: 2112, ...WIDE },
       { f: 2114, ...WIDE },
-      { f: 2156, s: 2.28, y: 556, a: 1167 },
-      { f: 2274, s: 2.34, y: 556, a: 1167, ease: 'linear' },
-      { f: 2318, s: 2.6, y: 340, a: 1167 }, // as on the class, in the scoring
-      { f: 2368, s: 2.62, y: 340, a: 1167, ease: 'linear' },
-      { f: 2412, s: 1.55, y: 437, a: 1167, x: -1120, turn: 38 },
+      { f: 2158, s: 2.28, y: 556, a: 1167 },
+      { f: 2544, s: 2.36, y: 556, a: 1167, ease: 'linear' },
+      { f: 2592, s: 2.6, y: 340, a: 1167 }, // as on the class, in the scoring
+      { f: 2728, s: 2.65, y: 340, a: 1167, ease: 'linear' },
+      { f: 2772, s: 1.55, y: 437, a: 1167, x: -1120, turn: 38 },
     ],
     b: later(SHORT.camera.b, TEST),
     h: [
-      { f: 2968, s: 1.55, y: 437, a: 1167, x: 1120, turn: -38 },
-      { f: 3012, ...WIDE },
-      { f: 3014, ...WIDE },
-      { f: 3058, s: 2.3, y: 575, a: 1167 },
-      { f: 3126, s: 2.33, y: 575, a: 1167, ease: 'linear' },
-      { f: 3184, s: 2.58, y: 612, a: 1167 },
-      { f: 3268, s: 2.63, y: 612, a: 1167, ease: 'linear' },
-      { f: 3312, s: 1.55, y: 437, a: 1167, x: -1120, turn: 38 },
+      { f: 3328, s: 1.55, y: 437, a: 1167, x: 1120, turn: -38 },
+      { f: 3372, ...WIDE },
+      { f: 3374, ...WIDE },
+      { f: 3418, s: 2.3, y: 575, a: 1167 },
+      { f: 3486, s: 2.33, y: 575, a: 1167, ease: 'linear' },
+      { f: 3544, s: 2.58, y: 612, a: 1167 },
+      { f: 3628, s: 2.63, y: 612, a: 1167, ease: 'linear' },
+      { f: 3672, s: 1.55, y: 437, a: 1167, x: -1120, turn: 38 },
     ],
     ...Object.fromEntries(['c', 'd', 'e', 'f'].map((name) => [name, later(SHORT.camera[name], RANGE)])),
   },
-  shown: { a: [0, 2112], g: [2068, 2412], b: moved(SHORT.shown.b, TEST), h: [2968, 3312], ...Object.fromEntries(['c', 'd', 'e', 'f'].map((name) => [name, moved(SHORT.shown[name], RANGE)])) },
+  shown: { a: [0, 2112], g: [2068, 2772], b: moved(SHORT.shown.b, TEST), h: [3328, 3672], ...Object.fromEntries(['c', 'd', 'e', 'f'].map((name) => [name, moved(SHORT.shown[name], RANGE)])) },
   phonesLeave: moved(SHORT.phonesLeave, RANGE),
 
   captions: [
@@ -198,24 +198,26 @@ const LONG = {
     { at: [1518, 1734], eyebrow: 'Score', lines: ['Points, hit factor', 'and your class'], sub: 'On a classifier, as you tap your hits' },
     ...later([SHORT.captions[3]], HOLD),
     // (about the one on the screen: of the 14 standards only six go by a time limit for each string)
-    { at: [2102, 2382], eyebrow: 'Standards', lines: ['Six strings.', 'Pass every one.'], sub: 'In this standard, each string has a time limit' },
+    { at: [2102, 2742], eyebrow: 'Standards', lines: ['Six strings.', 'Pass every one.'], sub: 'In this standard, each string has a time limit' },
     ...later([SHORT.captions[4]], TEST),
-    { at: [3002, 3282], eyebrow: 'Range plans', lines: ['Enter what you have.', 'See what fits.'], sub: 'Targets, ammo, distance and range rules' },
+    { at: [3362, 3642], eyebrow: 'Range plans', lines: ['Enter what you have.', 'See what fits.'], sub: 'Targets, ammo, distance and range rules' },
     ...later(from(SHORT.captions, 2522), RANGE),
   ],
   spots: [
     { ...SHORT.spots[0], at: [1528, 1616] },
     ...later([SHORT.spots[1]], HOLD),
-    { phone: 'g', at: [2308, 2378], boxes: [[0, 30, 196, 342, 168]] }, // the standard's results
+    { phone: 'g', at: [2262, 2336], boxes: [[0, 28, 673, 346, 32]] }, // a string passed
+    { phone: 'g', at: [2470, 2546], boxes: [[0, 28, 504, 346, 32]] }, // the one over its par time
+    { phone: 'g', at: [2590, 2738], boxes: [[0, 30, 196, 342, 168]] }, // the standard's results
     ...later([SHORT.spots[2]], TEST),
-    { phone: 'h', at: [3190, 3278], boxes: [[0, 84, 712, 234, 40]] }, // how many entries fit
+    { phone: 'h', at: [3550, 3638], boxes: [[0, 84, 712, 234, 40]] }, // how many entries fit
   ],
   pulses: later(SHORT.pulses, HOLD),
   outro: Object.fromEntries(Object.entries(SHORT.outro).map(([name, moment]) => [name, moved(moment, RANGE)])),
 };
 
-// FILM=75 before a command makes the longer one; without it, the first
+// FILM=long before a command makes the longer one; without it, the first
 /* exported FILM */
-const FILM = { 62: SHORT, 75: LONG }[typeof window === 'undefined' ? process.env.FILM ?? 62 : window.FOOTAGE.film];
+const FILM = { short: SHORT, long: LONG }[typeof window === 'undefined' ? process.env.FILM ?? 'short' : window.FOOTAGE.film];
 
 if (typeof module !== 'undefined') module.exports = { FILM };

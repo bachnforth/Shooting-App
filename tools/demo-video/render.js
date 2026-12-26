@@ -18,7 +18,7 @@ async function openFilm(footage, draft = false) {
   const page = await (await browser.newContext({ viewport: SIZE, deviceScaleFactor: 1 })).newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.addInitScript((value) => { window.FOOTAGE = value; }, { film: process.env.FILM ?? 62, folder: pathToFileURL(path.resolve(footage)).href, clips, loading: LOADING_SCREEN });
+  await page.addInitScript((value) => { window.FOOTAGE = value; }, { film: process.env.FILM ?? 'short', folder: pathToFileURL(path.resolve(footage)).href, clips, loading: LOADING_SCREEN });
   await page.goto(pathToFileURL(path.join(__dirname, 'film', 'index.html')).href);
   await page.evaluate(() => window.prepare());
   const cdp = await page.context().newCDPSession(page);
