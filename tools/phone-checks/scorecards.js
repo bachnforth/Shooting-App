@@ -28,7 +28,7 @@ const KINDS = [
   ['points only, typed', 'imported-xa-cqb', {}],
   ['par times, typed', 'imported-raven-wing', {}],
   // the saved times are the adjusted ones: Edit gives the raw ones back
-  ['par times at a level, from a holster that adds time, typed', 'imported-msp-black-belt', { choose: { Holster: 'Open or competition, passive or no retention (+0.20 s)', Belt: 'Brown belt' } }],
+  ['par times that earn a belt, from a holster that adds time, typed', 'imported-msp-black-belt', { choose: { Holster: 'Open or competition, passive or no retention (+0.20 s)' } }],
   ['par times, with a holster and a reload that add time, typed', 'imported-j3-standard', { choose: { Holster: 'OWB, no retention (+0.20 s)', Reloads: 'Not from concealment (+0.20 s)' } }],
   ['par times, every stage run twice, with a holster and a reload that add time, typed', 'imported-p1t-elite', { choose: { Holster: 'OWB, ALS only (+0.10 s)', Reloads: 'Not from concealment (+0.20 s)' } }],
   ['par times at a tier that adds time to them, typed', 'imported-norstar-tier-one', { choose: { Tier: 'Tier 2 (+0.2 s)' } }],

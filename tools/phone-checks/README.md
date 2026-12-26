@@ -73,7 +73,7 @@ along). The nine kinds with tapped hits and the fifteen typed ones take a minute
 `tapped` is a name or a kind to look for ("par times|one time"). Run it after any change to a scorecard. A new kind of scorecard goes into
 `KINDS`, and so does a kind saved the old way (`old`: the fields it did not have yet) when a saved field is new. `turned` is for a standard
 whose strings are listed the other way round since (the Billy Drill, 25 yards first): each string must come back at the distance it was shot
-from. `choose` picks options on the first string (a holster, a belt, a distance): use the ones that change the time, because the saved time
+from. `choose` picks options on the first string (a holster, a tier, a distance): use the ones that change the time, because the saved time
 then holds more than was typed. `press` turns a switch on there, `misses` types two misses on a one-time form.
 
 ## Checking one page by taps (`kit.js`)

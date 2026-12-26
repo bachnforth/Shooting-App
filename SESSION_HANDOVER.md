@@ -1,5 +1,5 @@
 # Current state (2026-12-26): read this first
-- **What to do next is at the top of `QC_HANDOVER.md`.** `main` holds everything; live review copy v611; 136 approved, 4 in review (standards drafts; Modern Samurai Black Belt Standards is reviewed and waits for the user's yes).
+- **What to do next is at the top of `QC_HANDOVER.md`.** `main` holds everything; live review copy v612; 136 approved, 4 in review (standards drafts; Modern Samurai Black Belt Standards is reviewed and waits for the user's yes).
 - In this file, "The guiding principle", "The patterns to copy" and "How to review one entry" still hold. The rest is history: where it
   differs from `QC_HANDOVER.md`'s top, the skill or `QC_TRACKER.md`, they are right.
 

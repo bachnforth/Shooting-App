@@ -84,7 +84,13 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   `src/components/Ui.tsx` (`compact` inside scorecards and side-by-side rows; `style={styles.flexOne}` to share a row). Pills are only
   tags (labels on a page), never choices. Kept as it is: one on/off toggle ("Second chance used"). A chosen value is never cut off: the
   closed box takes the lines it needs (2026-12-26: Modern Samurai's open holster lost its "+0.20 s"). A line that speaks of the choice uses
-  the drop-down's own word ("the selected belt's").
+  the drop-down's own word ("the selected level's").
+- A level that only compares the run's own times or points is never picked first: the app works it out, names it on each string and on the
+  results, and the run's is its lowest string's (user, 2026-12-26, Modern Samurai: "Selecting a belt doesn't really make sense. The results
+  page should just show the shooter which belt tier their performance would fall in ... if t 3 of the 4 strings met the black belt
+  standards, but one string met the brown belt standards, the result would be brown belt."). `earnedLevels` in
+  `src/data/parTimeStandards.ts`, as Gateway's classes, Triple Ten's levels and the classifiers' classes. Picked first only where it changes
+  what is shot (Manzano's firearm and target zone, a holster, a distance). Norstar's tier still asks first (approved so; offered 2026-12-26).
 - Multiple strings (user, 2026-12-08: "Reference the way that multiple strings are scored under 'standards'"): every scored entry
   with more than one string, in any section, is scored string by string like the Standards: "Score string N" with the string's
   course and loadout, then the guided pages below ("✓ Entered / Edit", Next, Results and save on the drill page). Options that apply to

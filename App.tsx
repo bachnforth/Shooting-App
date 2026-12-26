@@ -34,7 +34,7 @@ import { CompactMagazineLoadout, MagazineLoadout } from './src/components/Magazi
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
 import { practicalShootingStandards } from './src/data/practicalShootingStandards';
-import { hitFactorStandards, savedStrings } from './src/data/parTimeStandards';
+import { hitFactorStandards, parTimeStandards, savedStrings, stringRank } from './src/data/parTimeStandards';
 import { patternIn } from './src/data/hitGroups';
 import { hitLabels } from './src/data/hitPatterns';
 import { RangePlans } from './src/components/RangePlans';
@@ -823,7 +823,9 @@ const countLine = (session: TrainingSession, drill: Drill) => {
   if (session.reps && (isNoteDrill(session.drillId) || noted)) return `notes on ${noted} of ${session.reps.length} reps`;
   if (skillReading(session, drill) === 'reps') return undefined;
   if (session.reps) return `${session.hits}/${session.shots} ${skillReading(session, drill) === 'clean' ? 'clean reps' : 'A hits'}`;
-  const strings = hitFactorStandards[drill.id] ? savedStrings(session) : undefined;
+  // the level each string's time earned (Modern Samurai's belts): the lowest is the run's
+  const levels = parTimeStandards[drill.id]?.earnedLevels; const strings = levels || hitFactorStandards[drill.id] ? savedStrings(session) : undefined;
+  if (strings && levels) return `Strings: ${strings.map((string, index) => levels[stringRank(levels, index, string) - 1]?.short ?? 'Fail').join(', ')}`;
   if (strings) return `${strings.filter((string) => string.passed).length}/${strings.length} strings passed`;
   return unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
 };

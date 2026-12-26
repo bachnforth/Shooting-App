@@ -1,21 +1,23 @@
-# QC handover (2026-12-26, live copy v611, 136 approved, 4 in review)
+# QC handover (2026-12-26, live copy v612, 136 approved, 4 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v611). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v612). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 611). The proficiency proposals are all built and
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 612). The proficiency proposals are all built and
 > approved, and so are the Special Challenges tiles, Gateway and the Billy Drill. Go on with the approvals queue, one item at a time: Modern
-> Samurai Black Belt Standards was sent for approval with v611; after its yes, Bill Drill Run Down is next.
+> Samurai Black Belt Standards was sent for approval again with v612 (the belt is earned, not picked); after its yes, Bill Drill Run Down
+> is next.
 
 ## Where things stand
 
 - `main` holds everything. Every Special Challenges tile is approved, Into and Out of Position last (2026-12-25; with it, at the user's
   request, the makeshift port and vision barrier line on the seven drills that have one, and range plans that count extra targets for
   them). Box Start was removed the same day at the user's request. **Now: the standards drafts. Gateway and the Billy Drill
-  are approved (2026-12-26); Modern Samurai Black Belt is reviewed and waits for the user's yes (v611; log 2026-12-26); three more after it.**
-- Live review copy: v611, artifact version `1798289052-20e0`, script `appjs/static/js/web/index-ed4ddfd42c51aae6261757be24078b60.js`.
+  are approved (2026-12-26); Modern Samurai Black Belt is reviewed and waits for the user's yes (v612: it names the belt the times earn, at the
+  user's request; log 2026-12-26); three more after it.**
+- Live review copy: v612, artifact version `1798290937-bfdb`, script `appjs/static/js/web/index-970a3c844c424b4ff01760cab9401207.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
 - 136 approved and 4 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
@@ -79,7 +81,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 |---|---|
 | Gateway Performance Standards: **approved 2026-12-26** | `research/sources/gateway-performance-standards.md` |
 | Billy Drill Standards (SpecTrain): **approved 2026-12-26** | `research/sources/spectrain-billy-drill.md` |
-| Modern Samurai Black Belt Standards (**reviewed, v611, sent for approval 2026-12-26**; its readings are in the log of that day) | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
+| Modern Samurai Black Belt Standards (**reviewed, v612, sent for approval again 2026-12-26**; its readings are in the log of that day) | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
 | Bill Drill Run Down (Xray Alpha) | `assets/resources/Xray Alpha/Bill-Drill-Run-Down.png` |
 | Velox Pistol Standards | `research/sources/velox-pistol-standards-summary-screenshot.jpg` |
 | PSTG K Standards | `research/sources/stoeger-training-group-standards-card.png`, `pstg-standards-safariland.md` |
@@ -148,9 +150,10 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 
 ## Smaller open items (offer one when it fits, never in a bundle)
 
-- Modern Samurai: the app naming the belt a run's times earn, instead of the shooter picking the belt first (offered with v611, as Gateway
-  names the class of each string). Norstar's tiers could work the same way; Manzano's levels cannot fully (two of them are for a rifle).
-  **Build it only if the user says yes.**
+- Norstar Tier 1 Challenge (approved 2026-11-26): naming the tier a run's times earn, as Modern Samurai names the belt since v612, instead of
+  asking for it first; its tiers only add 0.2 or 0.5 seconds to the par times (`earnedLevels` in `src/data/parTimeStandards.ts`; its Edit adds
+  no time then). Offered with v612. Manzano's level has to stay picked: it changes the firearm and one target zone. **Build it only if the
+  user says yes.**
 - Points below zero: a string on a classifier, a hit-factor drill or Gateway stops at 0 (rule 9.5.6); on AP Standards, Velox, IBX and the T.REX
   assessments (approved, Velox in review) many misses still give a score below zero. Offer to match them.
 - The T.REX sheets ask for head and torso hits ("HITS NEEDED: 2 HEAD / 15 TORSO") and do not say what a head shot that drops into the body

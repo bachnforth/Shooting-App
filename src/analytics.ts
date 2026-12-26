@@ -1,6 +1,6 @@
 import { classifierDivisions } from './classification';
 import { Drill, TrainingSession } from './types';
-import { hitFactorStandards, meetsPassMark, parTimeStandards, savedStrings } from './data/parTimeStandards';
+import { hitFactorStandards, meetsPassMark, parTimeStandards, rankName, runRank, savedStrings } from './data/parTimeStandards';
 import { isNoteDrill, isNotesSession, isUnlogged, isUnscored } from './data/skillSessions';
 import { zonePointsOf } from './data/zonePoints';
 
@@ -66,6 +66,9 @@ export function sessionMetric(session: TrainingSession, drill: Drill) {
       // a standard scored string by string passes on its own pass mark, as its Results page says (P1T Elite: 6 of 8 runs, one on every
       // stage; user, 2026-12-24: it read "Fail" in History and Your progress unless all 8 passed)
       const standard = parTimeStandards[session.drillId] ?? hitFactorStandards[session.drillId]; const strings = savedStrings(session);
+      // the level its times earned, counted from 1, where they earn one (Modern Samurai's belts): the higher, the better
+      const levels = parTimeStandards[session.drillId]?.earnedLevels;
+      if (levels && strings) return runRank(levels, strings);
       if (standard && strings) return meetsPassMark(standard, strings.map((string) => string.passed)) ? 1 : 0;
       return session.hits >= session.shots && withinPar(session, drill) ? 1 : 0;
     }
@@ -99,7 +102,7 @@ export function formatMetric(session: TrainingSession, drill: Drill) {
     case 'Hit Factor':
       return `${metric.toFixed(2)} HF`;
     case 'Pass/Fail':
-      return metric === 1 ? 'Pass' : 'Fail';
+      return parTimeStandards[drill.id]?.earnedLevels ? rankName(parTimeStandards[drill.id]!.earnedLevels!, metric) : metric === 1 ? 'Pass' : 'Fail';
     case 'Reps':
       if (skillReading(session, drill) === 'reps') return `${session.shots} ${session.shots === 1 ? 'rep' : 'reps'}`;
       return `${Math.round(metric)}% ${skillReading(session, drill) === 'clean' ? 'clean' : 'A hits'}`;

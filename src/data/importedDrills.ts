@@ -674,13 +674,13 @@ COURSE RULES
   },
   {
     // Modern Samurai Project's web page (read 2026-12-14; draft, user 2026-12-13/14): four drills, each with blue, purple and black belt
-    // times in a belt picture beside it (blue 3.0 / 1.5 / 3.0 / 2.25, purple 2.5 / 1.3 / 2.5 / 2.0, black 2.0 / 1.0 / 2.0 / 1.5). Scored like
-    // Manzano Cold Standards (a level drop-down with each level's own par times); the 3x5 card in the head box as on J3. Interpretations:
-    // every hit in the body A zone (String 1's last 2 in the card), confirmed by the user 2026-12-14 ("Your guesses are correct"), with
-    // "a failure of any string results in a failure of the standards". Concealment, the holster adjustments, the order (it numbers the
-    // drills 1 to 4) and the Brown belt: the user's screenshots of the Modern Samurai video (2026-12-14).
+    // times in a belt picture beside it (blue 3.0 / 1.5 / 3.0 / 2.25, purple 2.5 / 1.3 / 2.5 / 2.0, black 2.0 / 1.0 / 2.0 / 1.5). The belt is
+    // the highest one every string meets, named on the results (user, 2026-12-26) as Gateway names its strings' classes; the 3x5 card in the
+    // head box as on J3. Interpretations: every hit in the body A zone (String 1's last 2 in the card), confirmed by the user 2026-12-14
+    // ("Your guesses are correct"), with "a failure of any string results in a failure of the standards". Concealment, the holster
+    // adjustments, the order (it numbers the drills 1 to 4) and the Brown belt: the user's screenshots of the Modern Samurai video (2026-12-14).
     id: 'imported-msp-black-belt', name: 'Modern Samurai Black Belt Standards', category: 'Speed',
-    description: 'Four drills from 3 to 25 yards on one USPSA target, each within its par time, at four belt levels.',
+    description: 'Four drills from 3 to 25 yards on one USPSA target, with par times for four belt levels.',
     courseOfFire: `String 1 · 3&2 Drill:
 1. Start at 3 yards with the handgun concealed.
 2. On the signal, draw from concealment and fire 3 rounds into the body A zone, then 2 rounds into the 3×5-inch card.
@@ -698,8 +698,8 @@ String 4 · 1 Shot Drill:
 2. On the signal, draw from concealment and fire 1 round into the body A zone.
 
 Scoring: FORMAT
-• Pass/Fail: every string must be within its par time
-• One miss fails the string
+• Belt: the highest one that all four strings meet
+• A miss, or a time over the Blue belt par, fails the string
 • One failed string fails the standard
 
 PAR TIMES, STRINGS 1 TO 4 (SECONDS)

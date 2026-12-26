@@ -8,7 +8,7 @@ import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, loadScorecardDrafts,
 import { colors, inputTextSize } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { patternOf } from '../data/hitGroups';
-import { handicapOf, hitFactorAndClass, hitFactorShown, hitFactorStandards, meetsPassMark, parTimeStandards, stagesFor, stringClassOf, tierOf } from '../data/parTimeStandards';
+import { handicapOf, hitFactorAndClass, hitFactorShown, hitFactorStandards, meetsPassMark, parTimeStandards, rankName, runRank, stagesFor, stringClassOf, stringRank, tierOf } from '../data/parTimeStandards';
 import { minorPoints, ZonePoints, zonePointsOf, zoneSecondsOf } from '../data/zonePoints';
 import { aimedTaps, countZones, Tap, TapZone, zonesByPart } from '../data/uspsaTarget';
 import { comstockTapLine } from './ClassifierInfo';
@@ -1294,6 +1294,10 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
   const stagePassed = (index: number) => numericTimes[index]! > 0 && numericTimes[index]! <= stages[index]!.par && !missCounts[index];
   const passedStages = stages.filter((_, index) => stagePassed(index)).length;
   const overallPassed = complete && meetsPassMark(standard, stages.map((_, index) => stagePassed(index)));
+  // the levels the times earn (Modern Samurai's belts), each string's and the run's
+  const levels = standard.earnedLevels;
+  const scored = stages.map((_, index) => ({ timeSeconds: numericTimes[index]!, m: missCounts[index]! }));
+  const levelName = (index: number) => rankName(levels ?? [], stringRank(levels ?? [], index, scored[index]!));
   const totalTime = numericTimes.reduce((sum, time) => sum + time, 0);
 
   const updateMisses = (index: number, value: string) => {
@@ -1329,7 +1333,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
           <Dropdown compact label={standard.tierLabel ?? 'Tier'} value={handicapLabel(tier, 1)} options={standard.tiers.map((option) => handicapLabel(option, 1))}
             onChange={(option) => { setTierIndex(standard.tiers!.findIndex((item) => handicapLabel(item, 1) === option)); setSaved(false); }} />
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier && !addTier && handicaps ? `Par times below are the selected ${(standard.tierLabel ?? 'Level').toLowerCase()}'s. The app adjusts every ${unit}'s time for your holster. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier && !addTier ? `Par times below are the selected ${(standard.tierLabel ?? 'Level').toLowerCase()}'s. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${(handicaps.reloadStages ?? []).map((i) => i + 1).join(' and ')}`}. ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier && !addTier ? `Par times below are the selected ${(standard.tierLabel ?? 'Level').toLowerCase()}'s. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `${handicaps.reloads ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${(handicaps.reloadStages ?? []).map((i) => i + 1).join(' and ')}`}.` : `The app adjusts every ${unit}'s time for your holster.`} ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
   );
@@ -1351,10 +1355,12 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
                   <Pressable onPress={() => toggleRetry(index)}><Pill active={!!retries[index]}>{retries[index] ? '✓ Second chance used' : 'Second chance used'}</Pill></Pressable>
                 </View>
               ) : null}
+              {levels ? <Text style={styles.stageMetric}>{`PAR ${levels.map(({ short, pars }) => `${short}\u00A0${pars[index]!.toFixed(2)}`).join(' · ')}\u00A0s`}</Text> : null}
               <View style={styles.stageMetrics}>
-                <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>
-                {handicaps && time > 0 && handicapFor(index) !== 0 ? <Text style={styles.stageMetric}>ADJUSTED {time.toFixed(2)} s</Text> : null}
-                <Text style={!time ? styles.stageMetric : passed ? styles.passResult : styles.failResult}>{!time ? 'PENDING' : passed ? 'PASS' : missed && time <= stage.par ? 'MISS' : missed ? 'OVER PAR · MISS' : 'OVER PAR'}</Text>
+                {levels ? null : <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>}
+                {/* with no par in this row, an empty first place keeps the result at the right */}
+                {handicaps && time > 0 && handicapFor(index) !== 0 ? <Text style={styles.stageMetric}>ADJUSTED {time.toFixed(2)} s</Text> : levels ? <View /> : null}
+                <Text style={!time ? styles.stageMetric : passed ? styles.passResult : styles.failResult}>{!time ? 'PENDING' : passed ? levels ? levelName(index).toUpperCase() : 'PASS' : missed && time <= stage.par ? 'MISS' : missed ? 'OVER PAR · MISS' : 'OVER PAR'}</Text>
               </View>
             </View>
     );
@@ -1363,11 +1369,19 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
     <>
       <Card style={styles.totalsCard}>
         <Text style={styles.totalsTitle}>Standard results</Text>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>{Unit}s passed</Text><Text style={styles.totalValue}>{passedStages} / {stages.length}</Text></View>
+        {levels ? stages.map((stage, index) => {
+          const time = numericTimes[index]!; const missed = missCounts[index]! > 0;
+          return (
+            <View key={index} style={styles.totalLine}>
+              <Text style={styles.totalLabel}>{Unit} {index + 1}</Text>
+              <Text style={time && !stagePassed(index) ? styles.failResult : styles.totalValue}>{time ? [`${time.toFixed(2)} s`, stagePassed(index) ? levelName(index) : [time > stage.par ? 'over par' : '', missed ? 'miss' : ''].filter(Boolean).join(' · ')].join(' · ') : '—'}</Text>
+            </View>
+          );
+        }) : <View style={styles.totalLine}><Text style={styles.totalLabel}>{Unit}s passed</Text><Text style={styles.totalValue}>{passedStages} / {stages.length}</Text></View>}
         {standard.secondChance ? <View style={styles.totalLine}><Text style={styles.totalLabel}>Second chances used</Text><Text style={styles.totalValue}>{retryStrings.length ? `${retryStrings.length} (${unit}${retryStrings.length > 1 ? 's' : ''} ${retryStrings.map((index) => index + 1).join(', ')})` : 'None'}</Text></View> : null}
         {countMisses ? <View style={styles.totalLine}><Text style={styles.totalLabel}>Misses</Text><Text style={styles.totalValue}>{totalMisses}</Text></View> : null}
         <View style={styles.totalLine}><Text style={styles.totalLabel}>{addTier ? 'Combined raw time' : handicaps ? 'Combined adjusted time' : 'Combined time'}</Text><Text style={styles.totalValue}>{totalTime.toFixed(2)} s</Text></View>
-        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall result</Text><Text style={!complete ? styles.totalValue : overallPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : overallPassed ? 'PASS' : 'FAIL'}</Text></View>
+        <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall result</Text><Text style={!complete ? styles.totalValue : overallPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : overallPassed ? levels ? rankName(levels, runRank(levels, scored)).toUpperCase() : 'PASS' : 'FAIL'}</Text></View>
       </Card>
       <YourTimes drillId={drill.id} runs={startRuns.filter((run): run is number[] => Boolean(run))} />
       <WorksheetField label="Firearm (optional)" placeholder="e.g. Glock 19" value={firearm} onChangeText={setFirearm} textKeyboard />
@@ -1476,9 +1490,19 @@ const pointsDownStandards: Record<string, PointsDownStandard> = {
 
 export const hasPointsDownScorecard = (drillId: string) => drillId in pointsDownStandards;
 
-// A Billy Drill saved before 2026-12-26, when its strings ran 7, 15 and 25 yards, is turned round as the app opens, so each time and its hits
-// stay at the distance they were shot from. A run saved since keeps its strings' distances, which tells the two apart
+// A run saved before its entry's scoring changed is read as it is scored now, as the app opens. A Modern Samurai run saved before 2026-12-26
+// starts its notes with the belt picked for it, and counted the strings that met that one: the belt comes from its times now.
+// A Billy Drill saved before 2026-12-26, when its strings ran 7, 15 and 25 yards, is turned round, so each time and its hits stay at the
+// distance they were shot from. A run saved since keeps its strings' distances, which tells the two apart
 export function stringsAsNow(session: TrainingSession): TrainingSession {
+  const levels = parTimeStandards[session.drillId]?.earnedLevels;
+  if (levels) {
+    const [picked, ...notes] = session.notes.split(' · ');
+    if (!levels.some(({ label }) => label === picked)) return session;
+    const strings = (session.stageResults ?? []).map((row, index) => ({ ...row, points: stringRank(levels, index, row) ? 1 : 0 }));
+    const passed = strings.filter((row) => row.points).length;
+    return { ...session, notes: notes.join(' · '), hits: passed, points: passed, stageResults: strings };
+  }
   const yards = pointsDownStandards[session.drillId]?.yards;
   const { stageResults: rows = [], tapHits = [] } = session;
   if (!yards || rows.length !== yards.length || rows.some((row) => row.yards)) return session;
