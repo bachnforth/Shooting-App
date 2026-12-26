@@ -166,7 +166,8 @@ export function Dropdown({ label, value, options, onChange, compact = false, sty
     <View style={[compact ? styles.dropdownCompact : styles.fieldWrap, style]}>
       <Text style={compact ? styles.compactLabel : styles.fieldLabel}>{label}</Text>
       <Pressable accessibilityHint={value} accessibilityLabel={label} accessibilityRole="button" accessibilityState={{ expanded: open, disabled: fixed }} disabled={fixed} onPress={() => setOpen((current) => !current)} style={[compact ? styles.compactBox : styles.field, styles.dropdownBox]}>
-        <Text numberOfLines={1} style={[styles.dropdownValue, compact && styles.compactValue]}>{value}</Text>
+        {/* a long choice takes the lines it needs, so its end is never cut off: Modern Samurai's open holster lost its +0.20 s (2026-12-26) */}
+        <Text style={[styles.dropdownValue, compact && styles.compactValue]}>{value}</Text>
         {fixed ? null : <Ionicons color={colors.accent} name={open ? 'chevron-up' : 'chevron-down'} size={18} />}
       </Pressable>
       {open ? (

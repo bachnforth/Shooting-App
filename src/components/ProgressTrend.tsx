@@ -6,7 +6,7 @@ import { classCutoffs, classFromPercent, classifierDivisions } from '../classifi
 import { classifierHhf } from '../data/classifierHhf';
 import { patternIn } from '../data/hitGroups';
 import { hitLabels } from '../data/hitPatterns';
-import { hitFactorAndClass, hitFactorStandards, partsOf, parTimeStandards, savedStrings, tierOf } from '../data/parTimeStandards';
+import { hitFactorAndClass, hitFactorStandards, partsOf, parTimeStandards, rankName, savedStrings, stringRank, tierOf } from '../data/parTimeStandards';
 import { colors, seriesColors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 import { Dropdown } from './Ui';
@@ -67,7 +67,16 @@ function coldRuns(sessions: TrainingSession[]) {
 // #5), with its course as the scorecard writes it. "A single attempt does not mean much; you are looking for consistency." (p. 79, said of
 // the book's own ten drills; counting each string's passes is ours). The same last five runs as the run's own row; one saved without its
 // strings is left out. A string passed at its own hit factor shows its latest one with its class, as a classifier's percent does (Gateway).
-function stringRows(drill: Drill, lastFive: TrainingSession[]) {
+// Where the times earn a level (Modern Samurai's belts), each string shows its latest and its best one, as the run's own row does: the
+// lowest is the one that holds the run back.
+function stringRows(drill: Drill, sessions: TrainingSession[]) {
+  const levels = parTimeStandards[drill.id]?.earnedLevels;
+  if (levels) {
+    const runs = sessions.flatMap((session) => { const strings = savedStrings(session); return strings ? [strings.map((string, index) => stringRank(levels, index, string))] : []; });
+    return !runs.length ? [] : partsOf(drill).map(({ name, label, strings: [index] }) => (
+      { name, label, latest: rankName(levels, runs[runs.length - 1]![index!]!), level: undefined, record: rankName(levels, Math.max(...runs.map((run) => run[index!]!))) }));
+  }
+  const lastFive = sessions.slice(-5);
   const saved = lastFive.map(savedStrings);
   const runs = saved.map((strings) => strings?.map((string) => string.passed));
   if (!runs.some(Boolean)) return [];
@@ -77,7 +86,7 @@ function stringRows(drill: Drill, lastFive: TrainingSession[]) {
     const triesOf = (run?: boolean[]) => (run ? strings.map((index) => run[index]!) : []);
     const latest = triesOf(runs[runs.length - 1]);
     const scored = byHitFactor && last ? hitFactorAndClass(byHitFactor, strings[0]!, last[strings[0]!]!.hitFactor) : undefined;
-    return { name, label, latest: scored?.hitFactor ?? (latest.length === 1 ? (latest[0] ? 'Pass' : 'Fail') : count(latest)), level: scored?.level, passes: count(runs.flatMap(triesOf)) };
+    return { name, label, latest: scored?.hitFactor ?? (latest.length === 1 ? (latest[0] ? 'Pass' : 'Fail') : count(latest)), level: scored?.level, record: count(runs.flatMap(triesOf)) };
   });
 }
 
@@ -93,11 +102,12 @@ export function ProgressTrend({ drill, sessions: allSessions }: { drill: Drill; 
   const tiers = (standard?.tiers ?? []).filter((item) => allSessions.some((session) => tierOf(session) === item));
   const tier = tiers.find((item) => item.label === pickedTier) ?? tierOf(allSessions[allSessions.length - 1]!);
   const sessions = tier ? allSessions.filter((session) => tierOf(session) === tier) : allSessions;
-  const strings = stringRows(drill, sessions.slice(-5));
+  const strings = stringRows(drill, sessions);
   const series = buildSeries(drill, sessions);
   const kind = resultKind(drill);
   const passFail = kind === 'Pass/Fail';
-  const format = (value: number) => isClassifier ? `${value.toFixed(1)}%` : kind === 'Time' ? `${value.toFixed(2)} s` : kind === 'Hit Factor' ? value.toFixed(2) : passFail ? (value === 1 ? 'Pass' : 'Fail') : kind === 'Reps' ? `${Math.round(value)}%` : `${Math.round(value)} pts`;
+  const levels = standard?.earnedLevels;
+  const format = (value: number) => levels ? rankName(levels, value) : isClassifier ? `${value.toFixed(1)}%` : kind === 'Time' ? `${value.toFixed(2)} s` : kind === 'Hit Factor' ? value.toFixed(2) : passFail ? (value === 1 ? 'Pass' : 'Fail') : kind === 'Reps' ? `${Math.round(value)}%` : `${Math.round(value)} pts`;
   const better = (a: number, b: number) => lowerIsBetter ? (a < b ? a : b) : (a > b ? a : b);
 
   const cold = isClassifier ? coldRuns(sessions) : new Set<string>();
@@ -150,7 +160,7 @@ export function ProgressTrend({ drill, sessions: allSessions }: { drill: Drill; 
         <View style={styles.row}>
           {named ? <Text style={[styles.head, styles.nameCell]}>{isClassifier ? 'Division' : drill.distanceChoices ? 'Distance' : 'Part'}</Text> : strings.length ? <Text style={[styles.head, styles.stringName]}> </Text> : null}
           <Text style={styles.head}>Latest</Text>
-          <Text style={styles.head}>{passFail ? 'Passes (last\u00A05)' : 'Best'}</Text>
+          <Text style={styles.head}>{passFail && !levels ? 'Passes (last\u00A05)' : 'Best'}</Text>
           {passFail ? null : <Text style={styles.head}>Last 5 avg</Text>}
         </View>
         {summary.map(({ line, coldRow, latest, best, average, passes, lastFiveCount }) => (
@@ -163,7 +173,7 @@ export function ProgressTrend({ drill, sessions: allSessions }: { drill: Drill; 
               </View>
             ) : strings.length ? <Text style={[styles.cellText, styles.stringName]}>Overall</Text> : null}
             <Text style={styles.cell}>{format(latest)}{isClassifier ? <Text style={styles.classText}> {classLetter(latest)}</Text> : null}</Text>
-            <Text style={styles.cell}>{passFail ? `${passes} of ${lastFiveCount}` : format(best)}{isClassifier ? <Text style={styles.classText}> {classLetter(best)}</Text> : null}</Text>
+            <Text style={styles.cell}>{passFail && !levels ? `${passes} of ${lastFiveCount}` : format(best)}{isClassifier ? <Text style={styles.classText}> {classLetter(best)}</Text> : null}</Text>
             {passFail ? null : <Text style={styles.cell}>{format(average)}</Text>}
           </View>
         ))}
@@ -172,7 +182,7 @@ export function ProgressTrend({ drill, sessions: allSessions }: { drill: Drill; 
             <View style={styles.stringLine}>
               <Text style={[styles.cellText, styles.stringName]}>{string.name}</Text>
               <Text style={styles.cell}>{string.latest}{string.level ? <Text style={styles.classText}> {string.level}</Text> : null}</Text>
-              <Text style={styles.cell}>{string.passes}</Text>
+              <Text style={styles.cell}>{string.record}</Text>
             </View>
             <Text style={styles.stringLabel}>{string.label}</Text>
           </View>

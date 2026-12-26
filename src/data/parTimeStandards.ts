@@ -4,6 +4,7 @@
 import { Drill, TrainingSession } from '../types';
 import { CoachFocus } from './dryFire';
 
+export type EarnedLevel = { label: string; short: string; pars: number[] };
 export type ParTimeStandard = {
   stages: Array<{ par: number; label: string }>;
   minimumPasses: number;
@@ -25,6 +26,10 @@ export type ParTimeStandard = {
   tiers?: Array<{ label: string; add: number; pars?: number[]; labels?: Record<number, string>; firearm?: 'Pistol' | 'Rifle'; missZones?: Record<number, string> }>;
   // the tiers' drop-down label (default "Tier")
   tierLabel?: string;
+  // the levels a run's own times earn, the lowest first, with nothing to pick (Modern Samurai's belts; user, 2026-12-26: "Selecting a belt
+  // doesn't really make sense. The results page should just show the shooter which belt tier their performance would fall in"). The stages'
+  // par times are the first level's: a string over them fails
+  earnedLevels?: EarnedLevel[];
   // a Misses box under each stage's time: a stage with any miss fails, whatever its time (Raven Wing, J3, P1T; user 2026-11-26:
   // every pass/fail par-time standard gets it as it is reviewed)
   countMisses?: boolean;
@@ -170,15 +175,14 @@ export const parTimeStandards: Record<string, ParTimeStandard> = {
       { par: 2.5, label: '25 yd · 1 round' },
     ],
   },
-  // Modern Samurai Black Belt (2026-12-14): copied from Manzano Cold Standards' levels, one par time per string for each belt
+  // Modern Samurai Black Belt (2026-12-14): the belt comes from the times, string by string as Gateway's classes do (user, 2026-12-26)
   'imported-msp-black-belt': {
     shots: [5, 1, 6, 1],
     tests: ['draw', 'draw', 'draw', 'draw'],
     minimumPasses: 4,
     countMisses: true,
     unit: 'string',
-    requirement: 'Pass all four strings within the par times for your belt with no misses. One failed string fails the standard.',
-    tierLabel: 'Belt',
+    requirement: 'You earn the highest belt that all four strings meet. One failed string fails the standard.',
     // shot from concealment; the holster adjustments from the user's screenshot of the Modern Samurai video (2026-12-14)
     handicaps: {
       holsters: [
@@ -187,12 +191,12 @@ export const parTimeStandards: Record<string, ParTimeStandard> = {
         { label: 'ALS and SLS', add: -0.2 },
       ],
     },
-    tiers: [
-      { label: 'Blue belt', add: 0, pars: [3.0, 1.5, 3.0, 2.25] },
-      { label: 'Purple belt', add: 0, pars: [2.5, 1.3, 2.5, 2.0] },
+    earnedLevels: [
+      { label: 'Blue belt', short: 'Blue', pars: [3.0, 1.5, 3.0, 2.25] },
+      { label: 'Purple belt', short: 'Purple', pars: [2.5, 1.3, 2.5, 2.0] },
       // the user's screenshots, 2026-12-14 (the video's table and a search summary); not on today's web page
-      { label: 'Brown belt', add: 0, pars: [2.15, 1.1, 2.15, 1.65] },
-      { label: 'Black belt', add: 0, pars: [2.0, 1.0, 2.0, 1.5] },
+      { label: 'Brown belt', short: 'Brown', pars: [2.15, 1.1, 2.15, 1.65] },
+      { label: 'Black belt', short: 'Black', pars: [2.0, 1.0, 2.0, 1.5] },
     ],
     stages: [
       { par: 3.0, label: '3 yd · 3 A\u00A0zone + 2 card' },
@@ -269,11 +273,24 @@ export const stagesFor = (standard: ParTimeStandard, tier?: Tier) => standard.st
   par: tier?.pars?.[index] ?? Math.round((stage.par + (tier?.add ?? 0)) * 100) / 100,
 }));
 
+// the seconds the holster and reload chosen (by place in their lists) add to a string's raw time, or take off it
+export const handicapOf = ({ handicaps }: Pick<ParTimeStandard, 'handicaps'>, holster: number, reload: number, string: number) =>
+  (handicaps?.holsters[holster]?.add ?? 0) + (handicaps?.reloadStages?.includes(string) ? handicaps.reloads?.[reload]?.add ?? 0 : 0);
+
 // the standard's own pass mark: enough strings passed, and one in each group that needs one (P1T Elite: 6 of 8 runs, one on every stage)
 export const meetsPassMark = (standard: Pick<ParTimeStandard, 'minimumPasses' | 'requiredGroups'>, passed: boolean[]) => passed.filter(Boolean).length >= standard.minimumPasses
   && (standard.requiredGroups ?? []).every((group) => group.some((index) => passed[index]));
 
-// the level a run was shot at (Norstar's tier, Manzano's level, Modern Samurai's belt), saved as the first part of its notes; a run
+// how high a string's time reaches among the levels a run earns: 1 for the first, 0 for none of them or with a miss
+export const stringRank = (levels: EarnedLevel[], string: number, { timeSeconds, m }: { timeSeconds: number; m: number }) =>
+  (timeSeconds > 0 && !m ? levels.filter((level) => timeSeconds <= level.pars[string]!).length : 0);
+// the run's own is its lowest string's (user, 2026-12-26: "if 3 of the 4 strings met the black belt standards, but one string met the brown
+// belt standards, the result would be brown belt")
+export const runRank = (levels: EarnedLevel[], strings: Array<{ timeSeconds: number; m: number }>) =>
+  Math.min(...strings.map((string, index) => stringRank(levels, index, string)));
+export const rankName = (levels: EarnedLevel[], rank: number) => levels[rank - 1]?.label ?? 'Fail';
+
+// the level a run was shot at (Norstar's tier, Manzano's level), saved as the first part of its notes; a run
 // without one was shot at the first. Its par times differ, so a run is compared only with runs at the same level
 export function tierOf(session: TrainingSession) {
   const tiers = parTimeStandards[session.drillId]?.tiers;

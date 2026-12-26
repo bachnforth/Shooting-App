@@ -1,23 +1,25 @@
-# QC handover (2026-12-26, live copy v610, 135 approved, 5 in review)
+# QC handover (2026-12-26, live copy v612, 136 approved, 4 in review)
 
 ## Paste this into the new chat
 
 > Continue the Chuting Depot QC and approval work. Repository bachnforth/Shooting-App: start from `main` (it holds everything, live
-> copy v610). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
+> copy v612). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
-> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 610). The proficiency proposals are all built and
-> approved, and so are the Special Challenges tiles and Gateway. Go on with the approvals queue, one item at a time: Billy Drill
-> Standards was sent for approval again with v610; after its yes, Modern Samurai Black Belt Standards is next.
+> https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 612). The proficiency proposals are all built and
+> approved, and so are the Special Challenges tiles, Gateway and the Billy Drill. Go on with the approvals queue, one item at a time: Modern
+> Samurai Black Belt Standards was sent for approval again with v612 (the belt is earned, not picked); after its yes, Bill Drill Run Down
+> is next.
 
 ## Where things stand
 
 - `main` holds everything. Every Special Challenges tile is approved, Into and Out of Position last (2026-12-25; with it, at the user's
   request, the makeshift port and vision barrier line on the seven drills that have one, and range plans that count extra targets for
-  them). Box Start was removed the same day at the user's request. **Now: the standards drafts. Gateway is approved
-  (2026-12-26); Billy Drill is reviewed and waits for the user's yes (v610, with the user's corrections; log 2026-12-26); four more after it.**
-- Live review copy: v610, artifact version `1798254869-0837`, script `appjs/static/js/web/index-dda30c14aaadb112de8930107412b103.js`.
+  them). Box Start was removed the same day at the user's request. **Now: the standards drafts. Gateway and the Billy Drill
+  are approved (2026-12-26); Modern Samurai Black Belt is reviewed and waits for the user's yes (v612: it names the belt the times earn, at the
+  user's request; log 2026-12-26); three more after it.**
+- Live review copy: v612, artifact version `1798290937-bfdb`, script `appjs/static/js/web/index-970a3c844c424b4ff01760cab9401207.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 135 approved and 5 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 136 approved and 4 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #7 the movement Skills, #8 Special Challenges hit reading. #9 was built and taken back at the user's request (Mock Stage
@@ -72,26 +74,28 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 
 **The Special Challenges tiles are done** (all six approved, the last on 2026-12-25; the log of that day has each review).
 
-**Now the standards drafts, five left.** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
+**Now the standards drafts, four left.** Show the page and its source side by side and list the readings the user confirmed (log 2026-12-13 and
 12-14).
 
 | Draft | Source |
 |---|---|
 | Gateway Performance Standards: **approved 2026-12-26** | `research/sources/gateway-performance-standards.md` |
-| Billy Drill Standards (SpecTrain) (**reviewed, v610, sent for approval again 2026-12-26** after the user's corrections: 25 yards first, no Target tile; its readings are in the log of that day) | `research/sources/spectrain-billy-drill.md` |
-| Modern Samurai Black Belt Standards | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
+| Billy Drill Standards (SpecTrain): **approved 2026-12-26** | `research/sources/spectrain-billy-drill.md` |
+| Modern Samurai Black Belt Standards (**reviewed, v612, sent for approval again 2026-12-26**; its readings are in the log of that day) | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
 | Bill Drill Run Down (Xray Alpha) | `assets/resources/Xray Alpha/Bill-Drill-Run-Down.png` |
 | Velox Pistol Standards | `research/sources/velox-pistol-standards-summary-screenshot.jpg` |
 | PSTG K Standards | `research/sources/stoeger-training-group-standards-card.png`, `pstg-standards-safariland.md` |
 
-**What the first two reviews found, to look for on the other four:** play whole runs, save them, open them with Edit, and read them back in
+**What the first three reviews found, to look for on the other three:** play whole runs, save them, open them with Edit, and read them back in
 History, Your progress and a range day. The Scoring card can say one thing and the tap target do another (Gateway's head-box misses). A
 standard whose strings pass one by one has no single result to show (`hitFactorStandards`, `parTimeStandards`). A start can say "concealed"
 where the source says "from the draw" (a find-and-replace of 2026-12-14 for Modern Samurai, which is shot from concealment; undone on the
 three entries it hit by accident). Velox already has Gateway's head-shot rule (its low head shots only), Bill Drill Run Down its own miss of
 0 points in History; points-only cards such as its own take no tapped hits (user, 2026-11-30): look at that again in its review. All five
 descriptions were shortened with Gateway's (user, 2026-12-26). The strings' order must come from the source, never from a list of distances (the
-Billy Drill ran the wrong way round; the other four were checked). The Target tile above String 1 is gone from all of them.
+Billy Drill ran the wrong way round; the other four were checked). The Target tile above String 1 is gone from the whole app. Edit a run made
+with every choice that changes its time or score (Modern Samurai's open holster was counted twice, and J3's and P1T Elite's with it). Look at
+the closed drop-downs with their longest choice picked.
 
 **For each one:** labelled phone screenshots (`SendUserFile`), the book's or source's exact words beside every line based on them, our
 own content marked, then the one question "Is <name> approved as it is now?". Mark `[x]` only on a clear yes, log it with the running
@@ -149,11 +153,10 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
 
 ## Smaller open items (offer one when it fits, never in a bundle)
 
-- Approved entries whose description is as long as the ones the user had shortened on 2026-12-26 (T.REX Secondary Pistol, Intermediate
-  Carbine, Close Quarters Rifle, Scrambler, Carry Pistol and the two 50-Round COFs, Candle Challenge, Wilson 5x5), and the two approved
-  drills that still have a Target tile (Achilles Heel Man Card, Manzano 7-7-14): the user asked for recommendations, the texts are in the
-  log of 2026-12-26 and were sent with the Billy Drill. **Waits for the user's pick; put in only the ones they name.** With both tiles
-  gone, nothing uses `pairedCourse.intro` in `App.tsx` any more: take that card out too.
+- Norstar Tier 1 Challenge (approved 2026-11-26): naming the tier a run's times earn, as Modern Samurai names the belt since v612, instead of
+  asking for it first; its tiers only add 0.2 or 0.5 seconds to the par times (`earnedLevels` in `src/data/parTimeStandards.ts`; its Edit adds
+  no time then). Offered with v612. Manzano's level has to stay picked: it changes the firearm and one target zone. **Build it only if the
+  user says yes.**
 - Points below zero: a string on a classifier, a hit-factor drill or Gateway stops at 0 (rule 9.5.6); on AP Standards, Velox, IBX and the T.REX
   assessments (approved, Velox in review) many misses still give a score below zero. Offer to match them.
 - The T.REX sheets ask for head and torso hits ("HITS NEEDED: 2 HEAD / 15 TORSO") and do not say what a head shot that drops into the body

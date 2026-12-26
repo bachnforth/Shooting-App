@@ -34,7 +34,7 @@ import { CompactMagazineLoadout, MagazineLoadout } from './src/components/Magazi
 import { classifiers } from './src/data/classifiers';
 import { importedDrills } from './src/data/importedDrills';
 import { practicalShootingStandards } from './src/data/practicalShootingStandards';
-import { hitFactorStandards, savedStrings } from './src/data/parTimeStandards';
+import { hitFactorStandards, parTimeStandards, savedStrings, stringRank } from './src/data/parTimeStandards';
 import { patternIn } from './src/data/hitGroups';
 import { hitLabels } from './src/data/hitPatterns';
 import { RangePlans } from './src/components/RangePlans';
@@ -823,7 +823,9 @@ const countLine = (session: TrainingSession, drill: Drill) => {
   if (session.reps && (isNoteDrill(session.drillId) || noted)) return `notes on ${noted} of ${session.reps.length} reps`;
   if (skillReading(session, drill) === 'reps') return undefined;
   if (session.reps) return `${session.hits}/${session.shots} ${skillReading(session, drill) === 'clean' ? 'clean reps' : 'A hits'}`;
-  const strings = hitFactorStandards[drill.id] ? savedStrings(session) : undefined;
+  // the level each string's time earned (Modern Samurai's belts): the lowest is the run's
+  const levels = parTimeStandards[drill.id]?.earnedLevels; const strings = levels || hitFactorStandards[drill.id] ? savedStrings(session) : undefined;
+  if (strings && levels) return `Strings: ${strings.map((string, index) => levels[stringRank(levels, index, string) - 1]?.short ?? 'Fail').join(', ')}`;
   if (strings) return `${strings.filter((string) => string.passed).length}/${strings.length} strings passed`;
   return unit ? `${session.hits}/${session.shots} ${unit}s passed` : `${session.hits}/${session.shots} hits`;
 };
@@ -1246,7 +1248,6 @@ function DrillDetail({
                   drills have no How to log card since the guided session pages say what to do at each step (user, 2026-12-09) */}
               {pairedCourse.outro && !plainHitFactor(pairedCourse.outro) ? <View style={styles.scoringDropdown}><ScoringTextCard text={pairedCourse.outro} /></View> : null}
               <SectionTitle title="Course of fire & loadout" />
-              {pairedCourse.intro ? <Card><Text style={styles.courseText}>{pairedCourse.intro}</Text></Card> : null}
               {perString ? units.map((unit, unitIndex) => {
                   // Standards and assessments: one card per string (or per stage of several runs), each with its Score button; a scored one
                   // says Entered and offers Edit, and the next one to shoot is marked Next (user, 2026-11-28)
@@ -1369,16 +1370,16 @@ function scoreInsideStrings(drill: Drill) {
   return drill.collection === 'Standard' || drill.collection === 'Assessment';
 }
 
+// A course starts at its first string: nothing stands above it, the description names the target (user, 2026-12-26: 'The "target" tile seems
+// kind of oddly placed as well.')
 function pairCourseStringsWithLoadouts(drill: Drill) {
   if (!drill.loadout) return undefined;
   const paragraphs = drill.courseOfFire.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
   const numberedStrings = paragraphs.filter((paragraph) => /^String \d+\b/i.test(paragraph));
   if (!numberedStrings.length || numberedStrings.length !== drill.loadout.length) return undefined;
 
-  const firstStringIndex = paragraphs.findIndex((paragraph) => /^String \d+\b/i.test(paragraph));
   const lastStringIndex = paragraphs.findLastIndex((paragraph) => /^String \d+\b/i.test(paragraph));
   return {
-    intro: paragraphs.slice(0, firstStringIndex).join('\n\n'),
     strings: numberedStrings.map((paragraph, index) => {
       const separator = paragraph.indexOf(':');
       return {
@@ -1396,7 +1397,7 @@ function pairCourseStringsWithLoadouts(drill: Drill) {
 }
 
 // a printed time standard as its drop-down shows it ("From concealment (6.00 s)")
-const standardLabel = (option: { label: string; seconds: number }) => `${option.label} (${option.seconds.toFixed(2)} s)`;
+const standardLabel = (option: { label: string; seconds: number }) => `${option.label} (${option.seconds.toFixed(2)}\u00A0s)`;
 
 // editSession (app review I5): the saved result's boxes filled in, and Save replaces it
 function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill; editSession?: TrainingSession; onClose: () => void; onSave: (session: NewSession) => void }) {
