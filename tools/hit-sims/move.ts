@@ -11,7 +11,7 @@ function own(config: SkillSessionConfig) {
     return (fault?.tryThis ?? []).map((line, index) => (index ? line : `${fault!.label}: ${line.charAt(0).toLowerCase()}${line.slice(1)}`));
   })]));
 }
-type T = { name?: string; noShoot?: boolean; conventional?: boolean; rounds: number };
+type T = { name?: string; noShoot?: boolean; conventional?: boolean; rounds: number; mover?: 'self' | 'out' };
 type Shooter = (target: T) => Tap;
 const aimOf = (t: T) => (t.noShoot ? headAim : bodyAim);
 const sig = (t: T) => (t.noShoot ? 1.3 : 2.5);
@@ -19,8 +19,8 @@ const isPos2 = (t: T) => /Position 2/.test(t.name ?? '');
 const isFree = (t: T) => /Free fire/.test(t.name ?? '');
 const moved = (t: T, dx: number) => around({ x: aimOf(t).x + dx, y: aimOf(t).y }, sig(t) * 0.8);
 
-function session(config: SkillSessionConfig, reps: number, shooter: Shooter, popperDown = 0.95) {
-  const choice = config.targetChoices?.[0]?.name;
+function session(config: SkillSessionConfig, reps: number, shooter: Shooter, popperDown = 0.95, pick = 0) {
+  const choice = config.targetChoices?.[pick]?.name;
   const targets = tapTargetsFor(config, choice);
   const list: SkillRep[] = Array.from({ length: reps }, () => ({
     variant: choice, faults: [], seconds: 6,
@@ -32,7 +32,7 @@ function session(config: SkillSessionConfig, reps: number, shooter: Shooter, pop
 
 reseed(33);
 const N = 300 * SCALE;
-const cases: Array<{ id: string; name: string; shooters: Record<string, { s: Shooter; want: string[]; popper?: number }> }> = [
+const cases: Array<{ id: string; name: string; shooters: Record<string, { s: Shooter; want: string[]; popper?: number; pick?: number }> }> = [
   { id: 'skill-mounted-movement', name: 'Mounted Movement', shooters: {
     clean: { s: (t) => around(aimOf(t), sig(t)), want: [] },
     // eyes on the sights while moving right: shots drag the way you move (p. 288)
@@ -60,6 +60,22 @@ const cases: Array<{ id: string; name: string; shooters: Record<string, { s: Sho
     'some shots on the move dragged right': { s: (t) => (isFree(t) && rand() < 1 / 3 ? around({ x: bodyAim.x + 9, y: bodyAim.y }, 1) : around(aimOf(t), sig(t))), want: ['travel'] },
     'poor hits on the move': { s: (t) => (isFree(t) ? around(aimOf(t), 8) : around(aimOf(t), sig(t))), want: ['poor'] },
   } },
+  // Soft Stops (pp. 303-305, approved 2026-12-25): position 2 shot without fully stopping; hits trending the way you move (p. 304)
+  { id: 'skill-soft-stops', name: 'Soft Stops', shooters: {
+    clean: { s: (t) => around(aimOf(t), sig(t)), want: [] },
+    'position 2 hits trend right (sight-focused through the soft stop)': { s: (t) => (isPos2(t) ? moved(t, 6) : around(aimOf(t), sig(t))), want: ['travel'] },
+    'own lean right everywhere, same on the head': { s: (t) => moved(t, 5), want: [] },
+    'poor hits at position 2 (rushed)': { s: (t) => (isPos2(t) ? around(aimOf(t), 8) : around(aimOf(t), sig(t))), want: ['poor'] },
+  } },
+  // Moving Targets (pp. 115-116, 183-184, approved 2026-12-25): a mover hit low, poor hits on it, the paper target pulled by the mover
+  { id: 'skill-moving-targets', name: 'Moving Targets', shooters: {
+    clean: { s: (t) => around(aimOf(t), sig(t)), want: [] },
+    // p. 184: "The low part of the swinger will attract your vision"
+    'mover hit low': { s: (t) => (t.mover === 'self' ? around({ x: bodyAim.x, y: bodyAim.y + 18 }, 2.5) : around(aimOf(t), sig(t))), want: ['low'] },
+    // p. 184: shooting a still target while the mover is out "can sometimes pull your vision off the target"
+    'paper target poor with the mover out': { s: (t) => (t.mover === 'out' ? around(aimOf(t), 12) : around(aimOf(t), sig(t))), want: ['distracted'] },
+    'mover hit low, order paper first': { s: (t) => (t.mover === 'self' ? around({ x: bodyAim.x, y: bodyAim.y + 18 }, 2.5) : around(aimOf(t), sig(t))), want: ['low'], pick: 2 },
+  } },
   // Go / Stop (pp. 205-207, approved 2026-12-24): poor hits read by position, "widely scattered hits on the target you are engaging" (p. 206)
   { id: 'skill-go-stop', name: 'Go / Stop', shooters: {
     clean: { s: (t) => around(aimOf(t), sig(t)), want: [] },
@@ -73,11 +89,11 @@ const cases: Array<{ id: string; name: string; shooters: Record<string, { s: Sho
 for (const c of cases) {
   const config = skillSessionConfigs[c.id]!;
   const area = `${c.name} (movement reading)`;
-  for (const [label, { s, want, popper }] of Object.entries(c.shooters)) {
+  for (const [label, { s, want, popper, pick }] of Object.entries(c.shooters)) {
     for (const reps of [2, 3, 5]) {
       let right = 0; let other = 0; const seen = new Map<string, number>();
       for (let i = 0; i < N; i += 1) {
-        const read = readSessionHits(config, [session(config, reps, s, popper)], own(config));
+        const read = readSessionHits(config, [session(config, reps, s, popper, pick)], own(config));
         const got = read.readings.map((r) => r.id);
         got.forEach((g) => seen.set(g, (seen.get(g) ?? 0) + 1));
         if (want.length ? want.every((w) => got.includes(w)) : !got.length) right += 1;
