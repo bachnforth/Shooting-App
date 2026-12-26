@@ -23,6 +23,7 @@ import { Card, confirmThen, Dropdown, Eyebrow, Field, notice, Pill, PrimaryButto
 import { ScoringCard, ScoringTextCard, SetupNotesCard } from './src/components/ClassifierInfo';
 import { HitPatternTrend, TargetPhotoField } from './src/components/HitPatterns';
 import { ShotTimesTrend, StartTimesDrop } from './src/components/ShotTimes';
+import { useTyping } from './src/components/NumberPad';
 import { watchPhoneKeyboard } from './src/components/keyboardRoom';
 import { hasSkillSession, hydrateSkillDrafts, sessionButtonLabel, SkillFaultTrend, SkillSessionModal, WatchForSection } from './src/components/SkillSession';
 import { isNoteDrill, isNotesSession, isUnlogged, isUnscored, readsOwnHits, rescored, sessionNotes, skillSessionConfigs, skillSessionRounds } from './src/data/skillSessions';
@@ -1417,6 +1418,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
   const [drillMisses, setDrillMisses] = useState('');
   const [standardIndex, setStandardIndex] = useState(0);
   const [distanceIndex, setDistanceIndex] = useState(0);
+  const [typingAt, typing] = useTyping();
 
   useEffect(() => {
     if (drill) {
@@ -1460,9 +1462,12 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
   // time-band drills (Triple Ten): misses add time, and the final time places the run in a level
   const finalTime = drillTime > 0 ? Math.round((drillTime + missCount * (drill.missPenaltySeconds ?? 0)) * 100) / 100 : 0;
   const level = drill.timeLevels && finalTime > 0 ? drill.timeLevels.find((band) => (band.under === undefined && band.atMost === undefined) || (band.under !== undefined && finalTime < band.under) || (band.atMost !== undefined && finalTime <= band.atMost)) : undefined;
+  // what the page says of a time: nothing while it is still being typed (useTyping, as on the scorecards); what is saved never waits
+  const typed = typingAt === undefined;
+  const shownPass = typed ? drillPassed : undefined;
   // the first shot and splits under the time, as on the scorecards
   const shotTimes = startTimes(start.first, start.splits);
-  const startDrop = <StartTimesDrop small {...start} rounds={drill.rounds || undefined} time={time} onChange={({ time: next, ...text }) => { setTime(next); setStart(text); }} />;
+  const startDrop = <StartTimesDrop small {...start} onTyping={typing(0)} rounds={drill.rounds || undefined} time={time} onChange={({ time: next, ...text }) => { setTime(next); setStart(text); }} />;
   // (a time standard needs the time too: your own Pass/Fail drill was kept as a Fail without one, until 2026-12-26)
   const timeRequired = drill.scoring === 'Time' || drill.scoring === 'Hit Factor' || Boolean(drill.timeStandards);
   const pointsRequired = drill.scoring === 'Points';
@@ -1471,7 +1476,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
   const zoneShots = zones.a + zones.c + zones.d + zones.m;
   const zoneScoredHits = zones.a + zones.c + zones.d;
   const previewSession: TrainingSession = {
-    id: 'preview', drillId: drill.id, completedAt: new Date().toISOString(), timeSeconds: Number(time) || undefined,
+    id: 'preview', drillId: drill.id, completedAt: new Date().toISOString(), timeSeconds: (typed && Number(time)) || undefined,
     penalties: Number(penalties) || 0, hits: zoneScoredHits, shots: zoneShots, firearm: '', notes: '', zoneHits: zones,
   };
   const valid = (!timeRequired || Number(time) > 0 || (editSession !== undefined && !editSession.timeSeconds))
@@ -1499,7 +1504,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
                 {drill.distanceChoices && drill.distanceChoices.length > 1 && distance ? (
                   <Dropdown compact label="Distance" value={distance} options={drill.distanceChoices} onChange={(option: string) => setDistanceIndex(Math.max(0, drill.distanceChoices!.indexOf(option)))} />
                 ) : null}
-                <Field small keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Time (seconds)'} onChangeText={setTime} placeholder="0.00" value={time} />
+                <Field small keyboardType="decimal-pad" label={drill.missPenaltySeconds ? 'Raw time (seconds)' : 'Time (seconds)'} onChangeText={setTime} onTyping={typing(0)} placeholder="0.00" value={time} />
                 {startDrop}
                 <Field small keyboardType="number-pad" label="Misses (hits outside the required zone)" onChangeText={setDrillMisses} placeholder="0" value={drillMisses} />
                 {drill.timeStandards && drill.timeStandards.length > 1 ? (
@@ -1509,19 +1514,19 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
                 {standard ? (
                   <Card style={styles.scorePreview}>
                     <View><Text style={styles.previewLabel}>Standard</Text><Text style={styles.drillStandardText}>{standardText}</Text></View>
-                    <View><Text style={styles.previewLabel}>Result</Text><Text style={[styles.previewValue, drillPassed === true && styles.drillPass, drillPassed === false && styles.drillFail]}>{drillPassed === undefined ? '—' : drillPassed ? 'PASS' : 'FAIL'}</Text></View>
+                    <View><Text style={styles.previewLabel}>Result</Text><Text style={[styles.previewValue, shownPass === true && styles.drillPass, shownPass === false && styles.drillFail]}>{shownPass === undefined ? '—' : shownPass ? 'PASS' : 'FAIL'}</Text></View>
                   </Card>
                 ) : null}
                 {drill.timeLevels ? (
                   <Card style={styles.scorePreview}>
-                    <View><Text style={styles.previewLabel}>{drill.missPenaltySeconds ? 'Final time' : 'Time'}</Text><Text style={styles.previewValue}>{finalTime ? `${finalTime.toFixed(2)} s` : '—'}</Text></View>
-                    <View><Text style={styles.previewLabel}>Level</Text><Text style={styles.previewValue}>{level?.label ?? '—'}</Text></View>
+                    <View><Text style={styles.previewLabel}>{drill.missPenaltySeconds ? 'Final time' : 'Time'}</Text><Text style={styles.previewValue}>{typed && finalTime ? `${finalTime.toFixed(2)} s` : '—'}</Text></View>
+                    <View><Text style={styles.previewLabel}>Level</Text><Text style={styles.previewValue}>{(typed && level?.label) || '—'}</Text></View>
                   </Card>
                 ) : null}
                 {drill.missPenaltySeconds ? <Text style={styles.drillFormHint}>Each miss adds {drill.missPenaltySeconds.toFixed(2)} seconds to the final time.</Text> : null}
               </>
             ) : null}
-            {!isDrill && timeRequired ? <Field small keyboardType="decimal-pad" label="Time (seconds)" onChangeText={setTime} placeholder="4.82" value={time} /> : null}
+            {!isDrill && timeRequired ? <Field small keyboardType="decimal-pad" label="Time (seconds)" onChangeText={setTime} onTyping={typing(0)} placeholder="4.82" value={time} /> : null}
             {!isDrill && timeRequired ? startDrop : null}
             {!isDrill && pointsRequired ? <Field small keyboardType="decimal-pad" label="Points" onChangeText={setPoints} placeholder="28" value={points} /> : null}
             {isDrill ? null : usesZones ? (

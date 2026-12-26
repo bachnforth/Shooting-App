@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chuting Depot demo video</title>
+<meta name="claude:search" content="A vertical video showing Chuting Depot, a shooting practice app, in a 75-second and a one-minute version: finding a classifier, its setup drawing, scoring by tapping hits, the magnifier, the progress chart, a pass/fail standard, coaching, what fits your range, range plans, history and targets to print. Watch it on the page, pick the version and tap a scene to jump to it. Dark green page with amber accents. Also called a promo, trailer or app tour.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: dark; --bg: #101714; --floor: #0b100e; --card: #18211d; --line: #304039; --ink: #f2f5f0; --soft: #9eaba4; --amber: #e5a94e; }
+* { box-sizing: border-box; min-width: 0; }
+body { background: radial-gradient(900px 700px at 50% 34%, #1d3029, var(--bg) 62%, var(--floor)) no-repeat var(--floor); color: var(--ink); font: 16px/1.5 -apple-system, "Inter", "Segoe UI", Roboto, sans-serif; margin: 0; min-height: 100vh; }
+main { align-items: center; display: grid; gap: 28px 64px; grid-template-columns: minmax(0, auto) minmax(0, 400px); justify-content: center; margin: 0 auto; max-width: 1100px; min-height: 100vh; padding: 28px 20px 40px; }
+video { aspect-ratio: 9 / 16; background: #000; border: 1px solid #4b5851; border-radius: 26px; box-shadow: 0 30px 90px rgba(0, 0, 0, .55); display: block; height: min(88vh, 860px); max-width: 100%; }
+section { position: relative; z-index: 1; } /* over the video's shadow */
+h1 { font-size: 44px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin: 0 0 10px; text-wrap: balance; }
+p { color: var(--soft); margin: 0 0 20px; }
+#note:empty { display: none; }
+#note { color: var(--amber); font-variant-numeric: tabular-nums; }
+ol { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+#versions { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-bottom: 20px; }
+button { align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer; display: flex; font: inherit; font-weight: 650; gap: 14px; min-height: 46px; padding: 8px 16px; text-align: start; width: 100%; }
+button span { color: var(--amber); flex: none; font-variant-numeric: tabular-nums; font-weight: 800; width: 38px; }
+button:hover, button[aria-current=true], button[aria-pressed=true] { border-color: var(--amber); }
+button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+@media (max-width: 820px) {
+  main { gap: 22px; grid-template-columns: minmax(0, 1fr); justify-items: center; padding-top: 14px; }
+  video { height: auto; max-height: 86vh; width: min(100%, 430px); }
+  section { max-width: 430px; width: 100%; }
+  h1 { font-size: 34px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <video id="film" poster="poster.jpg" controls playsinline preload="metadata" aria-label="Chuting Depot demo video"></video>
+  <section>
+    <h1 id="title">Chuting Depot</h1>
+    <p>The real app, filmed on a phone-sized screen. The results in it are made up. Tap a scene to jump to it.</p>
+    <div id="versions" role="group" aria-label="Version"></div>
+    <p id="note" role="status"></p>
+    <ol id="scenes"></ol>
+  </section>
+</main>
+<script>
+{
+  // both versions: length and scenes in seconds, size in bytes (for the loading note)
+  const films = [
+    { name: 'Long', title: 'Chuting Depot in 75 seconds', file: 'chuting-depot-demo-75.mp4', bytes: 28935898, length: 75,
+      scenes: [[0, 'Opening'], [3.5, 'Train: all in one place'], [10.1, 'Set up a classifier'], [16.1, 'Score by tapping hits'], [22, 'Close to a line: the magnifier'], [25.3, 'Points, hit factor and class'], [29.1, 'Progress and class'], [35, 'A standard, pass or fail'], [40, 'Coaching from your hits'], [50, 'What fits your range'], [55, 'Range plans'], [65, 'History and Resources']] },
+    { name: 'Short', title: 'Chuting Depot in one minute', file: 'chuting-depot-demo.mp4', bytes: 29195599, length: 62,
+      scenes: [[0, 'Opening'], [3.5, 'Train: all in one place'], [10.1, 'Set up a classifier'], [16.1, 'Score by tapping hits'], [26.1, 'Progress and class'], [32, 'Coaching from your hits'], [42, 'Range plans'], [52, 'History and Resources']] },
+  ];
+  const film = document.getElementById('film');
+  const title = document.getElementById('title');
+  const note = document.getElementById('note');
+  const versions = document.getElementById('versions');
+  const list = document.getElementById('scenes');
+  const clock = (time) => `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
+  let shown; // the chosen version
+  let from = 0; // the scene asked for before the film was there
+  let loading = new AbortController(); // stops a version that is still loading when the other one is chosen
+  let address = ''; // where a film loaded whole is kept
+
+  async function load({ file, bytes }) {
+    loading.abort();
+    loading = new AbortController();
+    const { signal } = loading;
+    film.removeAttribute('src');
+    film.load();
+    URL.revokeObjectURL(address);
+    note.textContent = '';
+    // the whole film first, then play: for a server that cannot send it in pieces, which an iPhone needs to play it as it comes
+    const loadWhole = async (response) => {
+      const pieces = [];
+      let got = 0;
+      const reader = response.body.getReader();
+      for (let piece = await reader.read(); !piece.done; piece = await reader.read()) {
+        pieces.push(piece.value);
+        got += piece.value.length;
+        note.textContent = `Loading the video: ${Math.min(99, Math.round((got / bytes) * 100))}%`;
+      }
+      address = URL.createObjectURL(new Blob(pieces, { type: 'video/mp4' }));
+      film.src = address;
+      note.textContent = '';
+    };
+    const failed = () => { if (!signal.aborted) note.textContent = 'The video did not load. Reload the page to try again.'; };
+    try {
+      const first = await fetch(file, { headers: { Range: 'bytes=0-1' }, signal });
+      if (first.status !== 206) return await loadWhole(first);
+      film.addEventListener('error', () => fetch(file, { signal }).then(loadWhole).catch(failed), { once: true, signal });
+      film.src = file;
+    } catch { failed(); }
+  }
+
+  const mark = () => {
+    const now = shown.scenes.reduce((last, [time], index) => (film.currentTime >= time - 0.05 ? index : last), 0);
+    list.querySelectorAll('button').forEach((button, index) => button.setAttribute('aria-current', String(index === now)));
+  };
+  function choose(version) {
+    if (version === shown) return;
+    shown = version;
+    from = 0;
+    title.textContent = version.title;
+    film.setAttribute('aria-label', `Chuting Depot demo video, ${version.length} seconds`);
+    versions.querySelectorAll('button').forEach((button, index) => button.setAttribute('aria-pressed', String(films[index] === version)));
+    list.innerHTML = version.scenes.map(([time, name], index) => `<li><button type="button" id="scene-${index}"><span>${clock(time)}</span>${name}</button></li>`).join('');
+    list.querySelectorAll('button').forEach((button, index) => button.addEventListener('click', () => {
+      from = version.scenes[index][0];
+      if (film.readyState) film.currentTime = from;
+      if (film.src) film.play().catch(() => {});
+      film.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }));
+    load(version);
+    mark();
+  }
+
+  versions.innerHTML = films.map((version, index) => `<button type="button" id="version-${index}"><span>${clock(version.length)}</span>${version.name}</button>`).join('');
+  versions.querySelectorAll('button').forEach((button, index) => button.addEventListener('click', () => choose(films[index])));
+  film.addEventListener('loadedmetadata', () => { if (from) film.currentTime = from; });
+  film.addEventListener('seeking', mark);
+  film.addEventListener('timeupdate', mark);
+  choose(films[0]);
+}
+</script>
+</body>
+</html>

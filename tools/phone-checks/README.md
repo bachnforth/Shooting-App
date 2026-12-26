@@ -36,6 +36,18 @@ classifiers, about 70 seconds) or `Scorecard` (the first scoring page of the 46 
 Each picture is taken once the page has stopped changing, so a button fading in does not count as a difference, nor
 does one brightness step in 255, which a busy computer can put between two pictures of the same page and no eye can see.
 
+## Is a time judged only once it is typed? (`typing.js`)
+
+    node tools/phone-checks/typing.js <scratchpad>/new wait
+    node tools/phone-checks/typing.js <scratchpad>/new save
+
+The first half types a time key by key on the first scoring page of every scored entry and compares the page's words with before: nothing
+may change before the time has its hundredths; then the page judges it, and says the same after Done. A time typed over it waits again
+until its box is left. The second half enters a run on 14 kinds of scorecard twice, with every time left half typed and with Done after each:
+the same must be saved. It also fills a time in from the first shot and the splits, and types a time after a miss. A minute and half a
+minute; they can run side by side, and anything else in place of `wait` is a name to look for. Run it after any change to a scorecard or
+to the number boxes. A page that judges a time needs `useTyping` (`src/components/NumberPad.tsx`).
+
 ## Does the keypad open on every number box? (`boxes.js`)
 
     node tools/phone-checks/boxes.js <scratchpad>/new

@@ -34,8 +34,25 @@ export function pressKey(text: string, start: number, end: number, key: string):
 // the box whose keypad is open: opening another closes it
 let closeOpen: (() => void) | undefined;
 
-type NumberInputProps = Omit<TextInputProps, 'value' | 'onChangeText' | 'inputMode' | 'keyboardType'> & { keys: NumberKeys; value?: string; onChangeText?: (text: string) => void };
-export function NumberInput({ keys, value = '', onChangeText, onFocus, ...props }: NumberInputProps) {
+// A time still being typed gets no verdict: the 4 of 4.21 would pass a par of 4.00 (user, 2026-12-26: "make the scorecards wait until the
+// time is typed"). It is typed once it has its hundredths, as a timer shows it, or once its box is left. A page that judges a time keeps
+// which one is being typed (its place on the page: a string's index) and shows it as if its box were still empty; what it saves never waits
+export type OnTyping = (typing: boolean) => void;
+export function useTyping() {
+  const [typingAt, setTypingAt] = useState<number>();
+  return [typingAt, (index: number): OnTyping => (typing) => setTypingAt(typing ? index : undefined)] as const;
+}
+// told before the page is drawn, so a verdict on half a time never shows
+export function useTellTyping(typing: boolean, onTyping?: OnTyping) {
+  useLayoutEffect(() => {
+    if (!typing) return undefined;
+    onTyping?.(true);
+    return () => onTyping?.(false);
+  }, [typing]);
+}
+
+type NumberInputProps = Omit<TextInputProps, 'value' | 'onChangeText' | 'inputMode' | 'keyboardType'> & { keys: NumberKeys; value?: string; onChangeText?: (text: string) => void; onTyping?: OnTyping };
+export function NumberInput({ keys, value = '', onChangeText, onFocus, onTyping, ...props }: NumberInputProps) {
   const [open, setOpen] = useState(false);
   const input = useRef<TextInput>(null);
   const pad = useRef<View>(null);
@@ -49,6 +66,7 @@ export function NumberInput({ keys, value = '', onChangeText, onFocus, ...props 
     setOpen(true);
   };
   const type = (text: string) => onChangeText?.(text.replace(notAllowed[keys], ''));
+  useTellTyping(open && !/\.\d{2,}\s*$/.test(value), onTyping);
 
   // the cursor stays where the key put it
   useLayoutEffect(() => {
