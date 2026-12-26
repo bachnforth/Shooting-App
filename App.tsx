@@ -1463,7 +1463,8 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
   // the first shot and splits under the time, as on the scorecards
   const shotTimes = startTimes(start.first, start.splits);
   const startDrop = <StartTimesDrop small {...start} rounds={drill.rounds || undefined} time={time} onChange={({ time: next, ...text }) => { setTime(next); setStart(text); }} />;
-  const timeRequired = drill.scoring === 'Time' || drill.scoring === 'Hit Factor';
+  // (a time standard needs the time too: your own Pass/Fail drill was kept as a Fail without one, until 2026-12-26)
+  const timeRequired = drill.scoring === 'Time' || drill.scoring === 'Hit Factor' || Boolean(drill.timeStandards);
   const pointsRequired = drill.scoring === 'Points';
   const usesZones = drill.scoring === 'Hit Factor';
   const zones = { a: Number(aHits) || 0, c: Number(cHits) || 0, d: Number(dHits) || 0, m: Number(misses) || 0 };
@@ -1473,7 +1474,7 @@ function LogResultModal({ drill, editSession, onClose, onSave }: { drill?: Drill
     id: 'preview', drillId: drill.id, completedAt: new Date().toISOString(), timeSeconds: Number(time) || undefined,
     penalties: Number(penalties) || 0, hits: zoneScoredHits, shots: zoneShots, firearm: '', notes: '', zoneHits: zones,
   };
-  const valid = (!timeRequired || Number(time) > 0)
+  const valid = (!timeRequired || Number(time) > 0 || (editSession !== undefined && !editSession.timeSeconds))
     && (!pointsRequired || points.trim() !== '')
     && (!usesZones || zoneShots > 0)
     && Number(hits) >= 0

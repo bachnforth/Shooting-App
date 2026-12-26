@@ -102,8 +102,8 @@ type AssessmentConfig = {
   highBodyScores?: boolean;
   totalRounds: number;
   maxPoints: number;
-  // Points-only courses (Xray Alpha CQB): no hit factor; each string has a par time (shots after it count as misses), the raw time is
-  // optional, and the course passes on total points.
+  // Points-only courses (Xray Alpha CQB): no hit factor; each string has a par time (shots after it count as misses), and the course passes
+  // on total points.
   pointsOnly?: { passPoints?: number; goodPoints?: number };
   cLabel?: string;
   noShootPenalty?: number;
@@ -260,7 +260,8 @@ const bookDrillConfigs: Record<string, AssessmentConfig> = Object.fromEntries(pr
 }]));
 
 // Your own drills (first-time user review item 4, user 2026-12-13: "Yes, build it"): a hit-factor drill uses the book drills' scorecard,
-// one string of its rounds; a points drill the same with Xray Alpha CQB's points-only totals (time optional), with no pass mark.
+// one string of its rounds; a points drill the same with Xray Alpha CQB's points-only totals, with no pass mark, and no par time, so its
+// time stays optional.
 export const hasCustomScorecard = (drill: Drill) => !drill.builtIn && drill.rounds > 0 && (drill.scoring === 'Hit Factor' || drill.scoring === 'Points');
 const customDrillConfig = (drill: Drill): AssessmentConfig => ({
   ...skillAcceleratorConfig, title: drill.name, stages: [{ stage: 1, rounds: drill.rounds, label: '' }], totalRounds: drill.rounds, maxPoints: drill.rounds * 5,
@@ -503,6 +504,7 @@ export function prefillScorecard(drill: Drill, session: TrainingSession) {
     return endOfCourse || !row ? { time: text(row?.timeSeconds), a: '', c: '', d: '', m: '', ns: '', pen: '', ...startText(row?.shotTimes) }
       : { time: text(row.timeSeconds), a: String(row.a), c: text(row.c), d: text(row.d), m: text(row.m), ns: text(row.ns), pen: text(row.pen), ...startText(row.shotTimes) };
   }));
+  if (rows.some((row) => !row.timeSeconds)) set('untimed', true);
   if (endOfCourse) {
     const zones = session.zoneHits ?? { a: 0, c: 0, d: 0, m: 0 };
     set('end', { time: '', a: String(zones.a), c: text(zones.c), d: text(zones.d), m: text(zones.m), ns: text(session.penaltyCounts?.ns), pen: text(session.penaltyCounts?.pen) });
@@ -536,7 +538,7 @@ function EnterButton({ drillId, count, focus, complete, onDone, onBack }: { dril
       <FooterButtons
         left={!first && onBack ? { label: 'Back', onPress: onBack } : null}
         right={{ label: last ? 'See results' : `Next ${Array.isArray(focus) ? 'stage' : 'string'} →`, onPress: () => {
-          // every string must have been entered (Next tapped on its page), not only filled in: an A box or optional time can look complete
+          // every string must have been entered (Next tapped on its page), not only filled in: an A box can look complete
           drafts.set(key, after);
           onDone?.(complete && after.every(Boolean));
         } }}
@@ -914,7 +916,12 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const highHitFactor = Number(hhfText);
   const percent = config.classifier && totals.time && highHitFactor > 0 ? classifierPercent(overallHitFactor, highHitFactor) : undefined;
   const achievedClass = percent === undefined ? undefined : classFromPercent(percent);
-  const timesComplete = config.pointsOnly ? true : calculated.every((row) => row.timeSeconds > 0);
+  // A time limit cannot be checked without the time (user, 2026-12-26, on Bill Drill Run Down: "Why is time listed as optional? I feel like that
+  // should be a requirement"), so it is optional only on a points drill of your own, which has none. A run saved without its times before
+  // then can still be edited, and shows no total time
+  const timeOptional = Boolean(config.pointsOnly) && !config.stages.some((stage) => stage.par);
+  const untimed = Boolean(drafts.get(`${drill.id}|untimed`));
+  const timesComplete = timeOptional || untimed || calculated.every((row) => row.timeSeconds > 0);
   const cLabel = config.cLabel ?? 'C';
   const passedPoints = config.pointsOnly?.passPoints !== undefined ? totals.points >= config.pointsOnly.passPoints : false;
   // what the page calls the course in its totals and save button: a standard or an assessment
@@ -924,8 +931,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const scoresComplete = scoreMode === 'String by string'
     ? calculated.every((row, index) => row.shots === config.stages[index]!.rounds)
     : endShots === config.totalRounds;
-  // Points only: the time is optional and A fills itself in, so a page with nothing entered was a perfect run, kept by one tap on Save result
-  // (found 2026-12-26: Bill Drill Run Down GOOD at 90, Xray Alpha CQB PASS at 240). Something of the run has to be entered first
+  // Points only: A fills itself in, so with an optional time a page with nothing entered was a perfect run, kept by one tap on Save result
+  // (found 2026-12-26). Something of the run has to be entered first
   const nothingEntered = Boolean(config.pointsOnly) && !filledIn(scoreMode === 'String by string' ? entries : [endScore, entries.map(({ time, first, splits }) => [time, first, splits])]);
   // and the time is its last shot's, so a string over its par has at least one late shot: a run at 16.40 s was GOOD with 18 A's. Its late
   // shots have to be counted first (as misses, or in OT where the card has that box)
@@ -965,7 +972,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         <View style={styles.totalZones}>
           <ZoneTotal label="A" value={totals.a} /><ZoneTotal label={cLabel} value={totals.c} /><ZoneTotal label="D" value={totals.d} /><ZoneTotal label="M" value={totals.m} />{config.noShootPenalty ? <ZoneTotal label="NS" value={totals.ns} /> : null}{config.proceduralPenalty ? <ZoneTotal label={penLabel} value={totals.pen} /> : null}
         </View>
-        {config.pointsOnly ? null : <View style={styles.totalLine}><Text style={styles.totalLabel}>Total time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} s</Text></View>}
+        {timeOptional || (untimed && !totals.time) ? null : <View style={styles.totalLine}><Text style={styles.totalLabel}>Total time</Text><Text style={styles.totalValue}>{totals.time.toFixed(2)} s</Text></View>}
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
         {config.pointsOnly ? (
           <>
@@ -1036,8 +1043,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
           {config.missIsAutomaticFailure ? <Text style={styles.guidanceText}>Any miss fails.</Text> : null}
         </Card>
       ) : null}
-      {/* (Xray Alpha CQB, approved without it, is an assessment) */}
-      {config.pointsOnly?.passPoints !== undefined && kind === 'Standard' ? (
+      {config.pointsOnly?.passPoints !== undefined ? (
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>Passing standard</Text>
           <Text style={styles.guidanceText}>Pass: {config.pointsOnly.passPoints} points or more</Text>
@@ -1135,7 +1141,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       {multiString && !byString ? (
         <>
           <Dropdown compact label="How do you want to score?" value={scoreMode} options={scoreModes} onChange={(mode) => chooseScoreMode(mode as ScoreMode)} />
-          <Text style={styles.scoreModeHint}>{config.pointsOnly ? 'Time is optional; over par shows OVER PAR.' : 'Enter each string\'s time in either mode.'}</Text>
+          <Text style={styles.scoreModeHint}>Enter each string's time in either mode.</Text>
         </>
       ) : null}
     </>
@@ -1148,7 +1154,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     const roundMismatch = row.shots !== stage.rounds;
     return (
       <>
-        <WorksheetField label={config.pointsOnly ? 'Time (seconds, optional)' : 'Time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
+        <WorksheetField label={timeOptional ? 'Time (seconds, optional)' : 'Time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
         <StartTimesDrop small first={entry.first ?? ''} onChange={(next) => updateStart(index, next)} rounds={stage.rounds} splits={entry.splits ?? ''} time={entry.time} />
         {stage.par ? (
           <View style={styles.stageMetrics}>

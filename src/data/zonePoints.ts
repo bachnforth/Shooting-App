@@ -35,7 +35,7 @@ export const isOverPar = (drillId: string, string: number, timeSeconds: number) 
   const course = pointsPars[drillId];
   return Boolean(course && timeSeconds > course.pars[string]! + (course.ownBox ? OVERTIME : 0));
 };
-// a saved run's strings over their par, by their time or (it is optional) by the shots entered in their OT box
+// a saved run's strings over their par, by their time or (one saved before the time was asked for, 2026-12-26) by the shots in their OT box
 export const stringsOverPar = (session: TrainingSession) => (session.stageResults ?? []).filter((row) => isOverPar(session.drillId, row.stage - 1, row.timeSeconds)
   || Boolean(pointsPars[session.drillId]?.ownBox && row.pen));
 // its misses that may be late shots, not wide ones: a run does not say which, so every one on a string over par (at the end of the course: of the run)

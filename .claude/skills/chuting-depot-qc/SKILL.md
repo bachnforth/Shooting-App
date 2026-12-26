@@ -177,14 +177,18 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   not on IDPA targets, nor on a card with a B zone (Xray Alpha CQB). A saved run's rows keep how many of its tapped hits are their own (`taps`),
   so Edit puts them back on their strings; "End of course" keeps the hits tapped there, or else the strings'. Changing "How do you want to
   score?" never loses a hit: the same choice again does nothing, and the strings' totals come along only when a string holds hits.
-- Points-only cards with a time standard (Bill Drill Run Down, 2026-12-26; Xray Alpha CQB, PSTG K, and your own points drills without one):
-  the time is optional and A fills itself in, so a run waits ("Pending", "Enter a time or your hits.") until something of it is entered:
-  before, an untouched page was a perfect run kept by one tap. A string's time is its last shot's, so one over its par waits too, until
+- A course with a time limit needs its time (user, 2026-12-26, on Bill Drill Run Down: "Why is time listed as optional? I feel like that
+  should be a requirement."): without it the app cannot tell a late shot. So on the points-only cards with pars (Bill Drill Run Down, Xray
+  Alpha CQB, PSTG K) and on your own Pass/Fail drill, as on every other card. Only your own drill on points keeps "Time (seconds,
+  optional)": it has no limit, and there a run waits for "a time or your hits". A run saved without its time before then can still be edited
+  (`untimed`) and shows no Total time. `tools/phone-checks/empty.js` tries to save every scored entry with nothing entered, and with hits
+  but no time: run it after any change to a scorecard.
+- Points-only cards with a time standard (the same three): a string's time is its last shot's, so a run over its par waits ("Pending") until
   its late shots are counted ("Over par: count the late shots as misses (M)."; in OT where the card has that box). The pars, and what each
   string trains, are in `pointsPars` (`src/data/zonePoints.ts`) for the scorecard and the range day's review, which names the strings over
-  par and never reads their late shots as hits that went wide, nor OT shots as procedurals. A standard's Results page says its pass mark
-  again ("Passing standard", as on AP Standards, Gateway and Billy); Xray Alpha CQB, an assessment, was approved without that card.
-  Before sending any scored entry for approval, also try to save it with nothing entered, and exactly on and just over every time limit.
+  par and never reads their late shots as hits that went wide, nor OT shots as procedurals. The Results page says the pass mark again
+  ("Passing standard", as on AP Standards, Gateway and Billy), on the CQB assessment too (user, 2026-12-26). Before sending any scored
+  entry for approval, also try to save it exactly on and just over every time limit.
 - Make-up shots (user, 2026-12-24: "For COFs that are not Virginia count, we need to offer additional taps for partial targets with a NS
   so that the shooter can score the run properly ... he can make the "M" up with a make up shot to get some points back, but he is still
   penalized for the NS"): where any number of shots may be fired (Comstock, rule 9.2.2) a target scores its best hits (9.2.2.1), an M for
@@ -309,9 +313,9 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
 - Your own drills (first-time user review item 4, user 2026-12-13: "Yes, build it"): the Scoring chosen in Create a drill decides the
   scorecard, each copied from a build the app has. Time: Log a result's time and misses. Hit Factor: the book drills' one-string
   scorecard (`hasCustomScorecard` / `customDrillConfig` in FiftyRoundWorksheet.tsx; App.tsx `scoredCustomDrill` lays the page out as
-  theirs). Points: the same with Xray Alpha CQB's points-only totals (time optional, no pass mark). Pass/Fail: the form asks "Par time
-  (seconds)", kept as the drill's time standard ("Standard"), so Log a result shows Three Sevens' Standard card (pass within it with no
-  misses) and History judges it the same way (`sessionMetric`). Your own drill pages have Edit, Duplicate and Delete under the
+  theirs). Points: the same with Xray Alpha CQB's points-only totals (no pass mark, and no time limit, so the time stays optional). Pass/Fail:
+  the form asks "Par time (seconds)", kept as the drill's time standard ("Standard"), so Log a result shows Three Sevens' Standard card (pass
+  within it with no misses; it asks for the time since 2026-12-26: before, a run without one was a Fail) and History judges it the same way (`sessionMetric`). Your own drill pages have Edit, Duplicate and Delete under the
   description, the range plans' links (Edit opens the form as "Edit drill" / "Save changes"; Duplicate adds "(copy)"; Delete asks first,
   removes the drill's saved results too and says how many).
 - Messages and confirmations: never call `Alert` directly (it shows nothing on the web or the home-screen app). Use `confirmThen` to ask and `notice` to tell, both in `src/components/Ui.tsx` (app review R6, user 2026-12-12: "Yes, make the fix").

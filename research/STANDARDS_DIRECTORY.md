@@ -67,7 +67,7 @@ SpecTrain Performance, XRay Alpha, Velox Training Group and Modern Samurai Proje
 | **Standard / organization** | **Compatibility** | **Reference** |
 |---|---|---|
 | SpecTrain Billy Drill | Confirmed (reported) | Official standards page; USPSA zones reported. [SpecTrain Standards](https://www.spectrain.us/standards) · [Performance Pistol Mechanics](https://www.spectrain.us/copy-of-performance-pistol) |
-| XRay Alpha Bill Drill Rundown | Unconfirmed | Secondary video references; original written standard not located. [Cold Start Chronicles](https://www.youtube.com/watch?v=Y2e10L2gURY) · [My Own Dryfire](https://www.youtube.com/watch?v=lITeb_LUk4Q) |
+| XRay Alpha Bill Drill Rundown | Confirmed | Xray Alpha's own sheet, from the user (IPSC target; A 5, C 3, D 1, miss 0): `assets/resources/Xray Alpha/Bill-Drill-Run-Down.png`, notes in `research/sources/xray-alpha-bill-drill-run-down.md`. [Cold Start Chronicles](https://www.youtube.com/watch?v=Y2e10L2gURY) · [My Own Dryfire](https://www.youtube.com/watch?v=lITeb_LUk4Q) |
 | Velox Pistol Standards | Unconfirmed | Class review; standalone specification not located. [AIM Surplus class review](https://blog.aimsurplus.com/?p=5956) |
 | Modern Samurai Project Black Belt Standards | Modified silhouette; exact model unspecified | Official primary source; four-test pistol assessment. [Official Black Belt Standards](https://www.modernsamuraiproject.com/black-belt-standards/) |
 

@@ -47,6 +47,9 @@ const KINDS = [
   ['time plus penalties, typed at the end of the course, from before its hits were kept', 'imported-spectrain-billy', { end: true, old: ['scoringMode', 'zoneHits', 'yards'] }],
   ['time plus penalties, tapped, from when its strings ran 7, 15 and 25 yards', 'imported-spectrain-billy', { tap: true, old: ['yards'], turned: true }],
   ['tapped, from before each string kept its count', 'imported-gateway-standards', { tap: true, old: ['taps'] }],
+  // and points only without a time, which could be left out until then
+  ['points only in one string, tapped, from before its time was asked for', 'imported-xa-bill-drill-run-down', { tap: true, times: ['13.42'], untimed: true }],
+  ['points only, typed at the end of the course, from before its times were asked for', 'imported-xa-cqb', { end: true, times: CQB, untimed: true }],
 ].map(([kind, id, how]) => ({ kind, how, entry: entries.find((entry) => entry.id === id) ?? (() => { throw new Error(`no entry ${id}`); })() }))
   .filter(({ kind, entry }) => !process.argv[3] || new RegExp(process.argv[3], 'i').test(`${entry.name} ${kind}`));
 
@@ -122,8 +125,8 @@ const stringsOf = ({ stageResults, tapHits = [] }) => { let from = 0; return sta
     }
     let saved = await save();
     if (!saved) return ['     nothing was saved'];
-    if (how.old) { // opened again as an app that has just this run, saved the old way
-      const without = (item) => Object.fromEntries(Object.entries(item).filter(([key]) => !how.old.includes(key)));
+    if (how.old || how.untimed) { // opened again as an app that has just this run, saved the old way
+      const without = (item) => ({ ...Object.fromEntries(Object.entries(item).filter(([key]) => !how.old?.includes(key))), ...(how.untimed ? { timeSeconds: 0, ...('hitFactor' in item ? { hitFactor: 0 } : {}) } : {}) });
       saved = { ...without(saved), stageResults: saved.stageResults.map(without) };
       const { errors } = page;
       await page.context().close();

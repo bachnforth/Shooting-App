@@ -67,16 +67,27 @@ older rule), `again` for what a rep opened and saved again changes. About a minu
     node tools/phone-checks/scorecards.js <scratchpad>/new tapped
     node tools/phone-checks/scorecards.js <scratchpad>/new typed
 
-It enters and saves one run on each of 27 kinds of scorecard, then opens it with Edit and saves it again: as it is (nothing may change), with
+It enters and saves one run on each of 29 kinds of scorecard, then opens it with Edit and saves it again: as it is (nothing may change), with
 its last string's hits tapped again (the other strings' hits must stay), and with "How do you want to score?" changed (the hits must come
-along). The eleven kinds with tapped hits and the sixteen typed ones take a minute each and can run side by side; anything else in place of
+along). The twelve kinds with tapped hits and the seventeen typed ones take a minute each and can run side by side; anything else in place of
 `tapped` is a name or a kind to look for ("par times|one time"). Run it after any change to a scorecard. A new kind of scorecard goes into
-`KINDS`, and so does a kind saved the old way (`old`: the fields it did not have yet) when a saved field is new. `turned` is for a standard
+`KINDS`, and so does a kind saved the old way (`old`: the fields it did not have yet; `untimed`: a points run from when its time could be left
+out) when a saved field is new. `turned` is for a standard
 whose strings are listed the other way round since (the Billy Drill, 25 yards first): each string must come back at the distance it was shot
 from. `choose` picks options on the first string (a holster, a tier, a distance): use the ones that change the time, because the saved time
 then holds more than was typed. `press` turns a switch on there, `misses` types two misses on a one-time form. A card scored on points with a
 time limit does not save a run over it before its late shots are counted: give it `times` inside its pars. `waits` also checks that, and that a
 run with nothing entered is not saved.
+
+## Can a run be saved that should wait? (`empty.js`)
+
+    node tools/phone-checks/empty.js <scratchpad>/new Classifier
+    node tools/phone-checks/empty.js <scratchpad>/new Scorecard
+
+It opens every scored entry, and a made-up drill of your own of each kind (time, points, hit factor, pass/fail), and tries to save it twice:
+with nothing entered, and with hits but no time. Neither may be kept, but for your own points drill, which has no time limit. The 63
+classifiers and the 50 others take a minute each and can run side by side; anything else in the last place is a name to look for. Run it after
+any change to a scorecard, and before sending a scored entry for approval.
 
 ## Checking one page by taps (`kit.js`)
 
