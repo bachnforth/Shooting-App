@@ -1,4 +1,4 @@
-# QC handover (2026-12-26, live copy v612, 136 approved, 4 in review)
+# QC handover (2026-12-26, live copy v612, 137 approved, 3 in review)
 
 ## Paste this into the new chat
 
@@ -6,20 +6,18 @@
 > copy v612). Read `CLAUDE.md`, then `QC_HANDOVER.md` from the top, then load the chuting-depot-qc skill. Read `BOOK_NOTES.md` and
 > `PROFICIENCY_REVIEW.md` before touching Skills, coaching, hit reading or goals. Live review copy:
 > https://claude.ai/artifact/2yia1y4jFmQNxE7Gpd6GJc (version 612). The proficiency proposals are all built and
-> approved, and so are the Special Challenges tiles, Gateway and the Billy Drill. Go on with the approvals queue, one item at a time: Modern
-> Samurai Black Belt Standards was sent for approval again with v612 (the belt is earned, not picked); after its yes, Bill Drill Run Down
-> is next.
+> approved, and so are the Special Challenges tiles, Gateway, the Billy Drill and Modern Samurai. Go on with the approvals queue, one item at
+> a time: Bill Drill Run Down is next, then Velox and PSTG K.
 
 ## Where things stand
 
 - `main` holds everything. Every Special Challenges tile is approved, Into and Out of Position last (2026-12-25; with it, at the user's
   request, the makeshift port and vision barrier line on the seven drills that have one, and range plans that count extra targets for
-  them). Box Start was removed the same day at the user's request. **Now: the standards drafts. Gateway and the Billy Drill
-  are approved (2026-12-26); Modern Samurai Black Belt is reviewed and waits for the user's yes (v612: it names the belt the times earn, at the
-  user's request; log 2026-12-26); three more after it.**
+  them). Box Start was removed the same day at the user's request. **Now: the standards drafts. Gateway, the Billy Drill
+  and Modern Samurai Black Belt are approved (2026-12-26); Bill Drill Run Down, Velox and PSTG K are left.**
 - Live review copy: v612, artifact version `1798290937-bfdb`, script `appjs/static/js/web/index-970a3c844c424b4ff01760cab9401207.js`.
   The phone app (https://bachnforth.github.io/Shooting-App/) rebuilds itself from `main` and shows the same version.
-- 136 approved and 4 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
+- 137 approved and 3 in review: `[x]` and `[~]` in `QC_TRACKER.md`; the approved list is in `HANDOVER.md`.
 - Proposals built and approved: #1 shot times, #2 the start tiles' Loaded and Empty table, #3 Measurement Drill, #4 Confirmation
   Drill's level table, #5 which string of a pass/fail standard keeps failing (with P1T Elite's wrong "Fail" corrected), #6 classifiers'
   Cold runs, #7 the movement Skills, #8 Special Challenges hit reading. #9 was built and taken back at the user's request (Mock Stage
@@ -81,7 +79,7 @@ round count) scored by hit factor, and, where its own pages say so, a reading of
 |---|---|
 | Gateway Performance Standards: **approved 2026-12-26** | `research/sources/gateway-performance-standards.md` |
 | Billy Drill Standards (SpecTrain): **approved 2026-12-26** | `research/sources/spectrain-billy-drill.md` |
-| Modern Samurai Black Belt Standards (**reviewed, v612, sent for approval again 2026-12-26**; its readings are in the log of that day) | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
+| Modern Samurai Black Belt Standards: **approved 2026-12-26** | `research/sources/msp-black-belt.md` and the two `msp-` screenshots there |
 | Bill Drill Run Down (Xray Alpha) | `assets/resources/Xray Alpha/Bill-Drill-Run-Down.png` |
 | Velox Pistol Standards | `research/sources/velox-pistol-standards-summary-screenshot.jpg` |
 | PSTG K Standards | `research/sources/stoeger-training-group-standards-card.png`, `pstg-standards-safariland.md` |
