@@ -12,7 +12,8 @@ const { entries } = appData();
 const SCORE = 'How do you want to score?';
 const [BY_STRING, AT_END] = ['String by string', 'End of course'];
 
-// tap: hits tapped on each string, or on the whole course at its end; type: two in the second box of each string (or of the whole course)
+// tap: hits tapped on each string, or on the whole course at its end; type: two in the second box of each string (or of the whole course);
+// choose: options picked on the first string, press: a switch turned on there, misses: two misses on a one-time form
 const KINDS = [
   ['strings with their own hit factors, tapped', 'imported-gateway-standards', { tap: true }],
   ['head shots and body shots, tapped', 'imported-ap-standards', { tap: true }],
@@ -26,12 +27,22 @@ const KINDS = [
   ['points down, typed at the end of the course', 'imported-wilson-5x5', { end: true }],
   ['points only, typed', 'imported-xa-cqb', {}],
   ['par times, typed', 'imported-raven-wing', {}],
+  // the saved times are the adjusted ones: Edit gives the raw ones back
+  ['par times at a level, from a holster that adds time, typed', 'imported-msp-black-belt', { choose: { Holster: 'Open or competition, passive or no retention (+0.20 s)', Belt: 'Brown belt' } }],
+  ['par times, with a holster and a reload that add time, typed', 'imported-j3-standard', { choose: { Holster: 'OWB, no retention (+0.20 s)', Reloads: 'Not from concealment (+0.20 s)' } }],
+  ['par times, every stage run twice, with a holster and a reload that add time, typed', 'imported-p1t-elite', { choose: { Holster: 'OWB, ALS only (+0.10 s)', Reloads: 'Not from concealment (+0.20 s)' } }],
+  ['par times at a tier that adds time to them, typed', 'imported-norstar-tier-one', { choose: { Tier: 'Tier 2 (+0.2 s)' } }],
+  ['par times, with a second chance used, typed', 'imported-candle-challenge', { press: 'Second chance used' }],
+  // the Log a result form: one time and its misses
+  ['one time, each miss adding seconds, typed', 'imported-triple-ten', { misses: true }],
+  ['one time, with a standard chosen, typed', 'imported-mongolian', { choose: { Standard: 'From OWB (5.50 s)' }, misses: true }],
+  ['one time, with a distance chosen, typed', 'imported-baer-standard', { choose: { Distance: 'Rifle 7 m' }, misses: true }],
   // as they were saved until 2026-12-26: no word on how they were scored, nor which string a tapped hit is from
   ['points down, typed at the end of the course, from before its hits were kept', 'imported-wilson-5x5', { end: true, old: ['scoringMode', 'downHits'] }],
   ['time plus penalties, typed at the end of the course, from before its hits were kept', 'imported-spectrain-billy', { end: true, old: ['scoringMode', 'zoneHits', 'yards'] }],
   ['time plus penalties, tapped, from when its strings ran 7, 15 and 25 yards', 'imported-spectrain-billy', { tap: true, old: ['yards'], turned: true }],
   ['tapped, from before each string kept its count', 'imported-gateway-standards', { tap: true, old: ['taps'] }],
-].map(([kind, id, how]) => ({ kind, how, entry: entries.find((entry) => entry.id === id) }))
+].map(([kind, id, how]) => ({ kind, how, entry: entries.find((entry) => entry.id === id) ?? (() => { throw new Error(`no entry ${id}`); })() }))
   .filter(({ kind, entry }) => !process.argv[3] || new RegExp(process.argv[3], 'i').test(`${entry.name} ${kind}`));
 
 const SPOTS = [[-3, 4], [2, -6], [4, 3], [-1, -10], [10, 8], [-4, -2], [1, 1], [-2, 7], [5, -4], [-5, 6], [0, -8], [-10, 5]]; // cm from the A zone's middle: ten A's, two C's
@@ -85,6 +96,9 @@ const stringsOf = ({ stageResults, tapHits = [] }) => { let from = 0; return sta
     await openEntry(page, entry);
     for (const label of ['Score string 1', 'Score stage 1', 'Score a run']) if (await shown(label)) { await tap(label, 600); break; }
     if (how.end) await pick(page, SCORE, AT_END);
+    for (const [label, option] of Object.entries(how.choose ?? {})) await pick(page, label, option);
+    if (how.press) await tap(how.press, 250);
+    if (how.misses) await type(page.locator('input[placeholder="0"]:visible').first(), '2');
     for (let string = 0; ; string += 1) {
       const times = page.locator('input[placeholder="0.00"]:visible');
       for (let box = 0; box < await times.count(); box += 1) if (!(await times.nth(box).inputValue())) await type(times.nth(box), `${string + box + 2}.5`);
@@ -104,7 +118,7 @@ const stringsOf = ({ stageResults, tapHits = [] }) => { let from = 0; return sta
       page.errors.push(...errors);
     }
     const tell = (what, wrong) => { if (wrong) bad += 1; lines.push(`     ${what}: ${wrong || 'everything kept'}`); };
-    const told = `${saved.tapHits?.length ?? 0} tapped hits, ${saved.hits} of ${saved.shots}`;
+    const told = [`${saved.tapHits?.length ?? 0} tapped hits`, `${saved.hits} of ${saved.shots}`, how.choose && saved.notes].filter(Boolean).join(', ');
 
     await edit();
     const again = await save();

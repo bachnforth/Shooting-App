@@ -8,7 +8,7 @@ import { keepEntrySetup, loadClassifierHhf, loadEntrySetup, loadScorecardDrafts,
 import { colors, inputTextSize } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { patternOf } from '../data/hitGroups';
-import { hitFactorAndClass, hitFactorShown, hitFactorStandards, meetsPassMark, parTimeStandards, stagesFor, stringClassOf, tierOf } from '../data/parTimeStandards';
+import { handicapOf, hitFactorAndClass, hitFactorShown, hitFactorStandards, meetsPassMark, parTimeStandards, stagesFor, stringClassOf, tierOf } from '../data/parTimeStandards';
 import { minorPoints, ZonePoints, zonePointsOf, zoneSecondsOf } from '../data/zonePoints';
 import { aimedTaps, countZones, Tap, TapZone, zonesByPart } from '../data/uspsaTarget';
 import { comstockTapLine } from './ClassifierInfo';
@@ -465,10 +465,12 @@ export function prefillScorecard(drill: Drill, session: TrainingSession) {
     const tierIndex = (par.tiers ?? []).findIndex((item) => item === tierOf(session));
     const holsterIndex = (par.handicaps?.holsters ?? []).findIndex((item) => parts.includes(item.label));
     const reloadIndex = (par.handicaps?.reloads ?? []).findIndex((item) => parts.includes(`reloads ${item.label.toLowerCase()}`));
-    set('tier', Math.max(0, tierIndex)); set('holster', Math.max(0, holsterIndex)); set('reload', Math.max(0, reloadIndex));
+    const [holster, reload] = [Math.max(0, holsterIndex), Math.max(0, reloadIndex)];
+    set('tier', Math.max(0, tierIndex)); set('holster', holster); set('reload', reload);
     const second = parts.find((part) => part.startsWith('Second chance: '));
     const retried = second ? (second.match(/\d+/g) ?? []).map((value) => Number(value) - 1) : [];
-    set('times', par.stages.map((_, index) => text(rows[index]?.timeSeconds)));
+    // a saved time is the adjusted one and the box holds the raw one: until 2026-12-26 every edit added the holster's and reload's seconds again
+    set('times', par.stages.map((_, index) => text(rows[index] && Math.round((rows[index]!.timeSeconds - handicapOf(par, holster, reload, index)) * 100) / 100)));
     set('starts', par.stages.map((_, index) => startText(rows[index]?.shotTimes)));
     set('misses', par.stages.map((_, index) => text(rows[index]?.m)));
     set('retries', par.stages.map((_, index) => retried.includes(index)));
@@ -1251,7 +1253,7 @@ export function loadoutForLevel(drillId: string, group: InlineString['loadout'])
 
 // an option with the time it adds, as its drop-down shows it ("OWB, no retention (+0.20s)")
 // (a space before "s", app review S5; a minus sign for time taken off)
-const handicapLabel = (option: { label: string; add: number }, digits: number) => option.add ? `${option.label} (${option.add > 0 ? '+' : '−'}${Math.abs(option.add).toFixed(digits)} s)` : option.label;
+const handicapLabel = (option: { label: string; add: number }, digits: number) => option.add ? `${option.label} (${option.add > 0 ? '+' : '−'}${Math.abs(option.add).toFixed(digits)}\u00A0s)` : option.label;
 
 export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, onBack }: { drill: Drill; strings: InlineString[]; onSave: (session: NewSession) => void; focus?: ScoreFocus | number[]; onDone?: (allEntered: boolean) => void; onBack?: () => void }) {
   const standard = parTimeStandards[drill.id] ?? { stages: [], shots: [], tests: [], minimumPasses: 0, requirement: '' };
@@ -1266,7 +1268,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
   const holster = handicaps?.holsters[holsterIndex];
   const reload = handicaps?.reloads?.[reloadIndex];
   // the handicap added to one stage's raw time
-  const handicapFor = (index: number) => handicaps ? (holster?.add ?? 0) + ((handicaps.reloadStages ?? []).includes(index) ? reload?.add ?? 0 : 0) : 0;
+  const handicapFor = (index: number) => handicapOf(standard, holsterIndex, reloadIndex, index);
   const stages = stagesFor(standard, tier);
   const [times, setTimes] = useDraft<string[]>(`${drill.id}|times`, () => stages.map(() => ''));
   const [misses, setMisses] = useDraft<string[]>(`${drill.id}|misses`, () => stages.map(() => ''));
@@ -1327,7 +1329,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
           <Dropdown compact label={standard.tierLabel ?? 'Tier'} value={handicapLabel(tier, 1)} options={standard.tiers.map((option) => handicapLabel(option, 1))}
             onChange={(option) => { setTierIndex(standard.tiers!.findIndex((item) => handicapLabel(item, 1) === option)); setSaved(false); }} />
         ) : null}
-        <Text style={styles.scoreModeHint}>{tier && !addTier && handicaps ? `Par times below are the selected level's. The app adjusts every ${unit}'s time for your holster. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier && !addTier ? `Par times below are the selected level's. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${(handicaps.reloadStages ?? []).map((i) => i + 1).join(' and ')}`}. ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
+        <Text style={styles.scoreModeHint}>{tier && !addTier && handicaps ? `Par times below are the selected ${(standard.tierLabel ?? 'Level').toLowerCase()}'s. The app adjusts every ${unit}'s time for your holster. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier && !addTier ? `Par times below are the selected ${(standard.tierLabel ?? 'Level').toLowerCase()}'s. ${countMisses ? `A ${unit} with a miss fails.` : 'Every shot must hit its target.'}` : tier ? `Par times below include the selected tier's added time. ${countMisses ? 'A string with a miss fails.' : 'Every shot must hit its target.'}` : handicaps ? `The app adds the holster time to every ${unit} and the reload time to ${handicaps.reloadWhere ?? `${unit}s ${(handicaps.reloadStages ?? []).map((i) => i + 1).join(' and ')}`}. ${countMisses ? `A ${unit} with a miss fails.` : 'Every required hit must be in its scoring area.'}` : countMisses ? `A ${unit} with a miss fails.${standard.secondChance ? ` If one fails, shoot it again, turn on Second chance used and enter that try.` : ''}` : 'Every required hit must be in its scoring area.'}</Text>
         <Text style={styles.guidanceText}>{standard.requirement}</Text>
       </Card>
   );

@@ -269,6 +269,10 @@ export const stagesFor = (standard: ParTimeStandard, tier?: Tier) => standard.st
   par: tier?.pars?.[index] ?? Math.round((stage.par + (tier?.add ?? 0)) * 100) / 100,
 }));
 
+// the seconds the holster and reload chosen (by place in their lists) add to a string's raw time, or take off it
+export const handicapOf = ({ handicaps }: Pick<ParTimeStandard, 'handicaps'>, holster: number, reload: number, string: number) =>
+  (handicaps?.holsters[holster]?.add ?? 0) + (handicaps?.reloadStages?.includes(string) ? handicaps.reloads?.[reload]?.add ?? 0 : 0);
+
 // the standard's own pass mark: enough strings passed, and one in each group that needs one (P1T Elite: 6 of 8 runs, one on every stage)
 export const meetsPassMark = (standard: Pick<ParTimeStandard, 'minimumPasses' | 'requiredGroups'>, passed: boolean[]) => passed.filter(Boolean).length >= standard.minimumPasses
   && (standard.requiredGroups ?? []).every((group) => group.some((index) => passed[index]));

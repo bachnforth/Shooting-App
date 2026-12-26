@@ -58,7 +58,7 @@ DISTANCE
   },
   {
     id: 'imported-wilson-5x5', name: 'Wilson 5x5 Skill Test', category: 'Draw',
-    description: 'Bill Wilson\'s 25-round skill test at 10 yards on an IDPA target: four timed strings from the holster, scored by total time plus a half second per point down.',
+    description: 'Bill Wilson\'s 25-round skill test at 10 yards on an IDPA target, scored by total time plus points down.',
     courseOfFire: `String 1:
 1. Start at 10 yards with your hands at your sides.
 2. On the signal, draw and fire 5 rounds into the body.
@@ -95,10 +95,8 @@ COURSE RULES
     // 25-Yard C-Zone target prints the same five strings and is scaled for 5 yards (its second button; the card comes first so the
     // source line names Achilles Heel Tactical).
     id: 'imported-aht-man-card', name: 'Achilles Heel Man Card Drill', category: 'Speed',
-    description: 'Five one-round strings at 25 yards with pistol and rifle, ending in a rifle-to-pistol transition. Out of the C\u00A0zone or over par fails.',
-    courseOfFire: `Target: the C\u00A0zone of a USPSA target at 25 yards, or the printable 25-Yard C-Zone target at 5 yards.
-
-String 1:
+    description: 'Five strings with pistol and rifle on the C\u00A0zone of a USPSA target at 25 yards, or the printable C-zone target at 5 yards.',
+    courseOfFire: `String 1:
 1. Start with the pistol at compressed ready.
 2. On the signal, fire 1 round.
 
@@ -247,10 +245,8 @@ EQUIPMENT ADJUSTMENTS
   },
   {
     id: 'imported-manzano-7714', name: 'Manzano Tactical 7-7-14 Drill', category: 'Reload',
-    description: 'Fourteen rounds at 7 yards with a reload and a transition from body zones to head boxes.',
-    courseOfFire: `Targets: two A-zone targets (left and right) and the head-zone sheet with its two head boxes (left and right).
-
-String 1:
+    description: 'Fourteen rounds at 7 yards on two A-zone targets and a sheet with two head boxes, with a reload between them.',
+    courseOfFire: `String 1:
 1. Start at 7 yards with the handgun holstered.
 2. On the signal, draw and fire 5 rounds into the left A-zone target.
 3. Fire 5 rounds into the right A-zone target.
@@ -391,7 +387,7 @@ COURSE RULES
   },
   {
     id: 'imported-candle-challenge', name: 'Candle Challenge', category: 'Accuracy',
-    description: 'Eight strings from the holster, 3 to 25 meters, on A6, A5 and A4 sheets with slide-lock reloads. Over par or one miss fails a string; each string gets a second chance.',
+    description: 'Eight strings from the holster, 3 to 25 meters, on A6, A5 and A4 sheets, each within its par time.',
     courseOfFire: `String 1:
 1. Start at 3 meters.
 2. On the signal, draw and fire 3 rounds into the head (A6).
@@ -681,8 +677,8 @@ COURSE RULES
     // times in a belt picture beside it (blue 3.0 / 1.5 / 3.0 / 2.25, purple 2.5 / 1.3 / 2.5 / 2.0, black 2.0 / 1.0 / 2.0 / 1.5). Scored like
     // Manzano Cold Standards (a level drop-down with each level's own par times); the 3x5 card in the head box as on J3. Interpretations:
     // every hit in the body A zone (String 1's last 2 in the card), confirmed by the user 2026-12-14 ("Your guesses are correct"), with
-    // "a failure of any string results in a failure of the standards". Concealment and the holster adjustments: the user's screenshot of
-    // the Modern Samurai video (2026-12-14).
+    // "a failure of any string results in a failure of the standards". Concealment, the holster adjustments, the order (it numbers the
+    // drills 1 to 4) and the Brown belt: the user's screenshots of the Modern Samurai video (2026-12-14).
     id: 'imported-msp-black-belt', name: 'Modern Samurai Black Belt Standards', category: 'Speed',
     description: 'Four drills from 3 to 25 yards on one USPSA target, each within its par time, at four belt levels.',
     courseOfFire: `String 1 · 3&2 Drill:
@@ -944,7 +940,7 @@ STANDARD
   },
   {
     id: 'imported-trex-50-pistol', name: 'T.REX ARMS 50-Round Pistol COF', category: 'Movement',
-    description: 'An eight-string pistol assessment combining head-box accuracy, one-handed shooting, reloads, movement, and target transitions from 5 to 20 meters.',
+    description: 'An eight-string pistol assessment from 5 to 20 meters, scored by hit factor.',
     courseOfFire: `String 1 - 5 meters:
 1. Start at compressed ready, standing in front of the left target.
 2. On the signal, fire 2 rounds to the head box.
@@ -1001,7 +997,7 @@ Scoring: FORMAT
   },
   {
     id: 'imported-trex-50-carbine', name: 'T.REX ARMS 50-Round Carbine COF', category: 'Movement',
-    description: 'A seven-string carbine assessment combining ready positions, head-box accuracy, reloads, movement, and target transitions from 5 to 25 meters.',
+    description: 'A seven-string carbine assessment from 5 to 25 meters, scored by hit factor.',
     courseOfFire: `String 1 - 5 meters:
 1. Start at low ready, standing in front of the center target.
 2. On the signal, fire 1 round to the head box.
@@ -1053,7 +1049,7 @@ Scoring: FORMAT
   },
   {
     id: 'imported-trex-carry-pistol', name: 'T.REX ARMS Carry Pistol Assessment', category: 'Movement',
-    description: 'A seven-string, 60-round carry-pistol assessment combining bilateral target engagement, one-handed shooting, reloads, turns, and movement from 5 to 25 yards.',
+    description: 'A seven-string, 60-round carry-pistol assessment from 5 to 25 yards, scored by hit factor.',
     courseOfFire: `String 1 - 5 yards:
 1. Start holstered.
 2. On the signal, draw and fire 5 rounds on each target.
@@ -1118,7 +1114,7 @@ NIGHT STANDARDS
   },
   {
     id: 'imported-trex-close-quarters-rifle', name: 'T.REX ARMS Close Quarters Rifle Assessment', category: 'Movement',
-    description: 'A six-string, 60-round rifle assessment combining ready positions, head-box work, a bolt-lock reload, lateral movement, prone and kneeling positions, and advancing fire from 5 to 50 yards.',
+    description: 'A six-string, 60-round rifle assessment from 5 to 50 yards, scored by hit factor.',
     courseOfFire: `String 1 - 5 yards:
 1. Start at high ready.
 2. On the signal, perform a box drill on the center-left and center-right targets: 2 torso rounds and 1 head-box round on each.
@@ -1179,7 +1175,7 @@ NIGHT STANDARDS
   },
   {
     id: 'imported-trex-scrambler', name: 'T.REX ARMS Scrambler Assessment', category: 'Movement',
-    description: 'A two-string, 28-round pistol-or-rifle assessment built around continuous movement through four positions and repeated engagements on three targets. No make-up shots are allowed.',
+    description: 'A two-string, 28-round pistol-or-rifle assessment on the move from 20 to 10 meters, scored by hit factor.',
     courseOfFire: `String 1 - 20 to 10 meters:
 1. Start at position A.
 2. On the signal, fire 2 rounds into the target directly ahead.
@@ -1212,8 +1208,10 @@ Scoring: FORMAT
     ],
   },
   {
+    // The sheet's header says 50 pistol and 10 rifle rounds; its seven strings add up to 48 and 10, which the app follows (user, 2026-09-04).
+    // The note about it left the description with the user's shorter one (2026-12-26: "use them all"); it stays in QC_TRACKER.md.
     id: 'imported-trex-secondary-pistol', name: 'T.REX ARMS Secondary Pistol Assessment', category: 'Movement',
-    description: 'A seven-string rifle-to-pistol assessment combining transitions, movement, a pistol reload, box drills, and head-box work from 5 to 25 yards. Source discrepancy: the header declares 50 pistol and 10 rifle rounds, but the seven written strings total 48 pistol and 10 rifle rounds; the app continues to follow the written 58-round course without inventing shots.',
+    description: 'A seven-string, 58-round rifle-to-pistol assessment from 5 to 25 yards, scored by hit factor.',
     courseOfFire: `String 1 - 25 yards:
 1. Start with the rifle at low ready.
 2. On the signal, fire 2 rounds into the center target.
@@ -1278,7 +1276,7 @@ NIGHT STANDARDS
   },
   {
     id: 'imported-trex-intermediate-carbine', name: 'T.REX ARMS Intermediate Carbine Assessment', category: 'Accuracy',
-    description: 'A five-string, 40-round carbine assessment testing supported and unsupported positions, reloads, movement, and target transitions from 50 to 300 yards. A barricade is required, and all shooting is performed from the firing line or barricade.',
+    description: 'A five-string, 40-round carbine assessment from 50 to 300 yards with a barricade, scored by hit factor.',
     courseOfFire: `String 1 - 50 yards:
 1. Start at high or low ready at the firing line.
 2. On the signal, perform a six-round bill drill on the 50-yard target from standing.
