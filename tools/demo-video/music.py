@@ -4,7 +4,7 @@
     node tools/demo-video/cues.js <footage folder> > cues.json
     python3 tools/demo-video/music.py cues.json music.wav
 
-120 beats a minute: a beat is 30 film frames, a bar is 2 seconds. The taps, the hits and the phones sliding past are played where cues.json
+(FILM=75 before the first of them makes the longer film's.) 120 beats a minute: a beat is 30 film frames, a bar is 2 seconds. The taps, the hits and the phones sliding past are played where cues.json
 says they happen in the picture; the hits are soft wooden notes that climb, never gunshots.
 """
 import json
@@ -29,7 +29,17 @@ CHORDS = {'Dm': (38, (50, 57, 60, 64, 65), (62, 65, 69, 72, 76, 81)),  # bass no
           'Bb': (34, (46, 53, 57, 60, 62), (62, 65, 69, 72, 74, 77)),
           'F': (41, (45, 53, 57, 60, 67), (60, 65, 69, 72, 76, 79)),
           'C': (36, (48, 55, 60, 62, 64), (60, 64, 67, 72, 74, 79))}
-BARS = ['Dm', 'Dm'] + ['Dm', 'Bb', 'F', 'C'] * 6 + ['Dm', 'Bb', 'C', 'F', 'F']
+# The piece bar by bar: its chord, which bar it is (that says what plays in it), its beats. The longer film's has three more passages: a finger
+# held down, a break that swells until it lets go; the standard and the range, two bars that play like bar 7, then half a bar of rest, so that
+# the next scene starts on a first beat again.
+FIRST = [(name, number, 4) for number, name in enumerate(['Dm', 'Dm'] + ['Dm', 'Bb', 'F', 'C'] * 6 + ['Dm', 'Bb', 'C', 'F', 'F'])]
+LONGER = (FIRST[:11] + [('F', 'held', 4), ('C', 'held', 2)] + FIRST[11:16] + [('Dm', 7, 4), ('Bb', 7, 4), ('C', 'rest', 2)]
+          + FIRST[16:21] + [('C', 7, 4), ('Dm', 7, 4), ('Bb', 'rest', 2)] + FIRST[21:])
+PIECE = {62: FIRST, 75: LONGER}[LENGTH]
+STARTS = [BEAT * sum(beats for _, _, beats in PIECE[:index]) for index in range(len(PIECE))]
+WHERE = {}  # when each of the numbered bars, and the held finger, starts
+for when, (_, number, _) in zip(STARTS, PIECE):
+    WHERE.setdefault(number, when)
 
 
 # ---------- tools ----------
@@ -196,12 +206,22 @@ def finger(kind):
 
 # ---------- the piece ----------
 
-last = len(BARS)
 kicks = []
 
-for number, name in enumerate(BARS):
-    start = number * BAR
+for start, (name, number, beats) in zip(STARTS, PIECE):
     root, held, run = CHORDS[name]
+    if number in ('held', 'rest'):  # no drums: the chord alone, and under the held finger a clock that ticks
+        long = beats * BEAT
+        chord = held_chord(held, long + 0.5, 2600 if number == 'held' else 1900)
+        if number == 'held':
+            chord *= (0.4 + 0.8 * (np.arange(len(chord)) / RATE + start - WHERE['held']) / 3)[:, None]
+            for step in range(beats * 2):
+                play('drums', hat(0.022, 5600), start + step * BEAT / 2, 0.1 if step % 2 else 0.15, -0.3)
+        play('pad', chord, start - 0.12, 1.0)
+        play('bass', bass_note(root, long * 0.96), start, 0.5)
+        for index, note in enumerate(held[1:]):
+            play('keys', soft_keys(note, 1.8), start + index * 0.012, 0.6, (index - 1.5) * 0.25)
+        continue
     calm = 16 <= number <= 17            # the coaching starts quietly
     easy = 18 <= number <= 20
     full = 13 <= number <= 15 or 21 <= number <= 27
@@ -264,18 +284,22 @@ for number, name in enumerate(BARS):
 # the opening breath, and what announces each new part
 for bar_at, size in ((2, 1), (13, 0.6), (21, 0.8), (26, 0.7), (29, 0.8)):
     long = 1.7 if bar_at in (2, 29) else 1.2
-    play('air', rising_air(long), bar_at * BAR - long, 0.42 * size, -0.1)
-    play('air', cymbal(), bar_at * BAR, 0.15 * size, 0.15)
-play('drums', boom(), 2 * BAR, 0.55)
-play('drums', boom(), 28 * BAR, 0.6)
-play('drums', boom(), 29 * BAR, 0.75)
+    play('air', rising_air(long), WHERE[bar_at] - long, 0.42 * size, -0.1)
+    play('air', cymbal(), WHERE[bar_at], 0.15 * size, 0.15)
+play('drums', boom(), WHERE[2], 0.55)
+play('drums', boom(), WHERE[28], 0.6)
+play('drums', boom(), WHERE[29], 0.75)
+if 'held' in WHERE:  # the finger lets go on the first beat of bar 11
+    play('air', rising_air(1.7), WHERE[11] - 1.7, 0.36, -0.1)
+    play('air', cymbal(), WHERE[11], 0.12, 0.15)
+    play('drums', boom(), WHERE[11], 0.4)
 
 # electric piano under the coaching
 for number in (16, 17, 18, 19, 20):
-    _, held, run = CHORDS[BARS[number]]
+    _, held, run = CHORDS[FIRST[number][0]]
     for beat, notes, level in ((0, held[1:], 0.8), (1.5, run[2:5], 0.45), (3, run[1:4], 0.4)):
         for index, note in enumerate(notes):
-            play('keys', soft_keys(note, 1.8), number * BAR + beat * BEAT + index * 0.012, level, (index - 1.5) * 0.25)
+            play('keys', soft_keys(note, 1.8), WHERE[number] + beat * BEAT + index * 0.012, level, (index - 1.5) * 0.25)
 
 # the taps
 for tap in cues['taps']:
@@ -306,6 +330,13 @@ for index, note in enumerate((81, 86)):
 for index, note in enumerate((65, 72, 77, 81, 84)):
     play('keys', bell(note, 3.6), at_frame(cues['outro']['name']) + index * 0.045, 0.42, -0.4 + index * 0.2)
 play('keys', bell(89, 3), at_frame(cues['outro']['line']), 0.24, 0.2)
+# in the longer film also: the bullet hole touching the line, a string passed, how many entries fit; and two low notes for the one over par
+for mark, notes, level in (('line', (77, 84), 0.4), ('pass', (81, 86), 0.4), ('fit', (74, 77, 81, 86), 0.4)):
+    for index, note in enumerate(notes if mark in cues['marks'] else ()):
+        play('keys', bell(note), at_frame(cues['marks'][mark]) + index * BEAT / 4, level, -0.3 + index * 0.2)
+for index, note in enumerate((65, 62) if 'over' in cues['marks'] else ()):
+    play('wood', wooden_note(note), at_frame(cues['marks']['over']) + index * BEAT / 4, 0.85, 0.1)
+    play('wood', wooden_note(note - 12), at_frame(cues['marks']['over']) + index * BEAT / 4, 0.5, 0.1)
 
 for swap in cues['swaps']:
     long = (swap['to'] - swap['from']) / 60 + 0.25

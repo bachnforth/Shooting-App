@@ -15,7 +15,7 @@
   #glow { background: radial-gradient(closest-side, rgba(70, 112, 92, .52), rgba(42, 68, 56, .32) 45%, rgba(16, 23, 20, 0)); height: 1900px; left: -260px !important; top: 210px !important; width: 1600px; }
   #world { height: 1920px; perspective: 2600px; perspective-origin: 540px 1165px; width: 1080px; }
 
-  .rig { height: 1920px; left: 0; position: absolute; top: 0; width: 1080px; }
+  .rig { height: 2600px; left: -1400px; position: absolute; top: 0; width: 3880px; } /* wider than the picture: its mask cuts off what is outside it */
   .phone { height: 874px; left: 0; position: absolute; top: 0; transform-origin: 0 0; width: 402px; }
   .phone > svg.body { height: 906px; left: -18px; position: absolute; top: -16px; width: 438px; }
   .screen { background: var(--background); border-radius: 52px; height: 874px; left: 0; overflow: hidden; position: absolute; top: 0; width: 402px; }
@@ -26,7 +26,7 @@
   .dot { border-radius: 50%; left: 0; opacity: 0; position: absolute; top: 0; }
   .finger { background: rgba(255, 255, 255, .24); border: 1.7px solid rgba(255, 255, 255, .9); height: 40px; width: 40px; }
   .ring { border: 1.8px solid rgba(255, 255, 255, .9); height: 40px; width: 40px; }
-  .ring.hit { border-color: var(--accent); }
+  .ring.hit, .ring.mark { border-color: var(--accent); }
 
   .caption { left: 72px; opacity: 0; position: absolute; top: 100px; white-space: nowrap; }
   .caption .eyebrow { color: var(--accent); font: 800 27px/34px Inter, sans-serif; letter-spacing: 3.6px; text-transform: uppercase; }

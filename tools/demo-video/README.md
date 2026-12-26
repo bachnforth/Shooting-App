@@ -1,9 +1,17 @@
 # Demo video
 
-Makes the one-minute film of the app (`design/demo-video/chuting-depot-demo.mp4`, 1080 x 1920, upright): the real app, recorded on an
-iPhone-sized screen in a browser, put in a drawn phone with captions, close-ups and an original soundtrack. When the app changes, run
-the four steps again and the film shows the new screens. A cloud session has everything they need: Playwright (a library that drives a
-browser by script), Chromium (the browser), ffmpeg (joins pictures and sound into a video) and Python with numpy (a number library).
+Makes the two films of the app (`design/demo-video/`, 1080 x 1920, upright): the real app, recorded on an iPhone-sized screen in a
+browser, put in a drawn phone with captions, close-ups and an original soundtrack. When the app changes, run the four steps again and
+the film shows the new screens. A cloud session has everything they need: Playwright (a library that drives a browser by script),
+Chromium (the browser), ffmpeg (joins pictures and sound into a video) and Python with numpy (a number library).
+
+| Film | Length | What is in it |
+|---|---|---|
+| `chuting-depot-demo.mp4` | 62 seconds | Train, a classifier, scoring, progress, coaching, range plans, History and Resources |
+| `chuting-depot-demo-75.mp4` | 75 seconds | the same, and three more scenes: the magnifier (at 0:22), a pass/fail standard (0:35), what fits your range (0:50) |
+
+`FILM=75` in front of a command makes the longer one (a setting the scripts read when they start); without it they make the first. Both use
+the same footage.
 
 ## Make it again
 
@@ -12,34 +20,38 @@ browser by script), Chromium (the browser), ffmpeg (joins pictures and sound int
     node tools/demo-video/cues.js <scratchpad>/clips > <scratchpad>/cues.json && python3 tools/demo-video/music.py <scratchpad>/cues.json <scratchpad>/music.wav
     node tools/demo-video/make.js <scratchpad>/clips <scratchpad>/music.wav <scratchpad>/film.mp4
 
-Recording takes under a minute, the music 15 seconds, the film about 5 minutes (run it in the background). While trying things out:
+For the longer film, the last two again with `FILM=75` in front of both `node`s. Recording takes about a minute, the music 15 seconds, a
+film 5 to 7 minutes (run it in the background). While trying things out:
 
 - `node tools/demo-video/stills.js <clips> <folder> 700 1500` draws single frames of the film (60 frames are a second).
 - `make.js <clips> - draft.mp4 draft` makes a small, quick film without sound.
 - `record.js <web> <clips> score coach` records only those scenes; `make.js ... film.mp4 parts 5,6` draws only those parts of the film again.
 
-Then copy the film to `design/demo-video/`, put its size in bytes into `index.html` (`data-bytes`), and publish the folder's three files over
-the page below (`publish_files` with its slug and `base_version`).
+Then copy the film to `design/demo-video/`, put its size in bytes into `index.html` (`bytes`), and update the page below with the files that
+changed (`publish_files` with its slug and `base_version`; a file may be 32 MB at most).
 
 ## Where things are
 
 | File | What it holds |
 |---|---|
-| `clips.js` | the scenes: what is tapped and scrolled in the app, and when |
+| `clips.js` | the scenes: what is tapped, held and scrolled in the app, and when |
 | `sample-data.js` | the made-up shooter: eight weeks of results, a range plan, today's hits |
 | `recorder.js`, `record.js` | the camera on the real app: the page's clock stands still and moves on one frame at a time, so nothing stutters |
-| `film/timeline.js` | the film: captions, camera moves, what is lit up, when each scene starts |
+| `film/timeline.js` | both films: captions, camera moves, what is lit up, when each scene starts; the longer one (`LONG`) is the first (`SHORT`) with the three scenes let in |
 | `film/film.js`, `film/index.html` | how a frame is drawn: phone, words, taps, the ending |
 | `cues.js`, `music.py` | the soundtrack, made by arithmetic alone (no license, nobody to credit); it follows the taps in the picture |
 | `render.js`, `make.js` | draw the frames and join them |
-| `design/demo-video/` | the finished film, and the page that plays it (`index.html`, `poster.jpg`): https://claude.ai/artifact/RzYs13kMQuK12eJP5kRezo (private) |
+| `design/demo-video/` | the finished films, and the page that plays them (`index.html`, `poster.jpg`): https://claude.ai/artifact/RzYs13kMQuK12eJP5kRezo (private) |
 
 ## What to keep true
 
 - Every caption must hold in the app as it is. Checked on 2026-12-26: 140 entries (31 skills, 24 drills, 8 assessments, 14 standards, 63
   classifiers); all 63 classifiers have a setup drawing, a start position, a procedure and a loadout; every saved run adds a dot to the
   chart (it shows the last 15); results are kept on the phone; the app opens with no signal (a PDF in Resources only once it has been
-  opened before, so the film does not say that everything works offline).
+  opened before, so the film does not say that everything works offline). The three later scenes: of the 14 standards only six are passed
+  string by string on time limits (J3, Norstar, Candle, P1T, Raven Wing, Modern Samurai) and two have no pass mark at all, so that caption
+  speaks of the standard on the screen; only a classifier gives a class; with a pistol, 3 paper targets, no steel and 15 yards, 52 of the
+  140 entries are left.
 - The results in the film are made up, and must stay believable: a run's hits, time, points, hit factor and class are worked out by the
   app itself while it is filmed.
 - The look is the app's own: the colors of `src/theme.ts`, captions laid out like its page titles, the loading screen's target at the

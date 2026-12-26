@@ -109,7 +109,45 @@ class Recorder {
   async tapAt(x, y, kind = 'tap') {
     if (!this.quiet) this.events.push({ frame: this.at, kind, x: +x.toFixed(1), y: +y.toFixed(1) });
     await this.page.touchscreen.tap(x, y);
-    await this.page.evaluate(() => new Promise((done) => { setTimeout.call(window, done, 0); const channel = new MessageChannel(); channel.port1.onmessage = done; channel.port2.postMessage(0); }));
+    await this.answered();
+  }
+
+  // the app has dealt with the last touch
+  answered() {
+    return this.page.evaluate(() => new Promise((done) => { setTimeout.call(window, done, 0); const channel = new MessageChannel(); channel.port1.onmessage = done; channel.port2.postMessage(0); }));
+  }
+
+  // a finger that stays down: press(), then slide() any number of times, then lift(). Kept as one event, 'hold': where the finger was on
+  // which frame (path), and the frame it let go (until)
+  async press(x, y) {
+    this.finger = { frame: this.at, kind: 'hold', x, y, path: [[this.at, x, y]] };
+    this.events.push(this.finger);
+    await this.touch('touchStart', [{ x, y }]);
+  }
+
+  // (`each` runs after every step of the way)
+  async slide(x, y, count, each) {
+    const [, fromX, fromY] = this.finger.path[this.finger.path.length - 1];
+    // the browser keeps a finger's first 15 points of movement to itself, which an iPhone does not: a step aside and back, between two pictures, gets past that
+    if (this.finger.path.length === 1) for (const aside of [24, 0]) await this.touch('touchMove', [{ x: fromX + aside, y: fromY }]);
+    this.finger.path.push([this.at, fromX, fromY]); // it lay still until now
+    await this.roll(count, async (share) => {
+      const done = ease.inOut(share);
+      const at = { x: fromX + (x - fromX) * done, y: fromY + (y - fromY) * done };
+      this.finger.path.push([this.at, at.x, at.y]);
+      await this.touch('touchMove', [at]);
+      if (each) await each();
+    });
+  }
+
+  async lift() {
+    this.finger.until = this.at;
+    await this.touch('touchEnd', []);
+  }
+
+  async touch(type, touchPoints) {
+    await this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await this.answered();
   }
 
   async tap(locator, kind) {

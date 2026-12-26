@@ -9,6 +9,13 @@ const BILL_DRILL = 'pst-bill-drill';
 // The hits tapped on camera, in cm from the middle of the A zone (right and up are positive), in the order they are tapped.
 const RUN_TIME = '6.98';
 const RUN_HITS = [[-1.6, 2.2], [1.9, 4.6], [0.7, -2.4], [3.4, 1.2], [-3.9, 5.6], [2.4, -5.8], [-0.9, 7.8], [5.1, 3.4], [-2.8, -3.6], [9.7, 1.6], [1.3, 10.4], [-9.6, -3.1]];
+// The longer film's twelve: the same nine As and two Cs by quick taps, and the last by press and hold. Its bullet hole starts beside the A
+// zone's right line (7.5 cm from the middle) and is moved until it touches it, so it counts as an A: 10 A and 2 C, as above.
+const HOLD_HITS = [...RUN_HITS.slice(0, 4), RUN_HITS[11], ...RUN_HITS.slice(5, 11)];
+const HOLD_FROM = [10.1, -4.4];
+const HOLD_TO = [7.9, -5];
+// J3 Tactical Pistol Standards' six times. The last is over its par of 1.50 s from the first digit typed: 1.62 would say PASS after the 1
+const STRING_TIMES = ['1.91', '3.61', '1.74', '0.97', '5.32', '2.04'];
 // Practical Accuracy's four reps: most round the middle, a second group low left
 const REPS = [
   [[-1.2, 2.1], [1.7, -0.6], [-6.8, -6.9], [2.9, 2.6], [-0.4, -2.3], [-5.2, -8.8]],
@@ -78,4 +85,4 @@ function sampleData(now, { logged = 0, day = 'none' } = {}) {
 // a Practical Accuracy session in progress, its first three reps logged, as the app keeps one (src/components/SkillSession.tsx)
 const sessionInProgress = (now) => ({ '@shooting-progress/skill-drafts-v1': { [`${ACCURACY}|`]: { day: now.toDateString(), reps: accuracy(REPS.slice(0, 3).map((taps) => taps.map(onTarget))).reps, distance: '7 yd', tapMode: 'After each rep', times: 'Off' } } });
 
-module.exports = { sampleData, sessionInProgress, RUN_TIME, RUN_HITS, REPS };
+module.exports = { sampleData, sessionInProgress, RUN_TIME, RUN_HITS, HOLD_HITS, HOLD_FROM, HOLD_TO, STRING_TIMES, REPS };

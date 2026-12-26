@@ -1,7 +1,7 @@
 /* global FILM, FOOTAGE */
 // Draws one frame of the film: window.draw(frame) puts every phone, caption, tap and light where it belongs at that moment, and resolves
 // once the footage is on the screen. Nothing moves by itself, so a frame always looks the same however often it is drawn.
-// ../render.js sets window.FOOTAGE first: { folder, clips: { name: its .json }, loading: the app's loading screen (HTML) }.
+// ../render.js sets window.FOOTAGE first: { film: 62 or 75, folder, clips: { name: its .json }, loading: the app's loading screen (HTML) }.
 const $ = (selector, root = document) => root.querySelector(selector);
 const make = (html) => { const holder = document.createElement('div'); holder.innerHTML = html.trim(); return holder.firstElementChild; };
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
@@ -17,6 +17,7 @@ const ease = {
 const SCREEN = { w: 402, h: 874 };
 const MIDDLE = { x: 540, y: 1167 };
 const WORDS_END = 404; // the captions' zone: a phone close to the camera fades out under it
+const RIG_LEFT = 1400; // how far a phone's rig starts left of the picture (index.html)
 
 /* ---------- the still parts ---------- */
 
@@ -89,8 +90,10 @@ class Phone {
     this.reel = FILM.phones[name];
     this.camera = FILM.camera[name];
     this.touches = this.reel.flatMap((part) => (part.still ? [] : FOOTAGE.clips[part.clip].events
-      .map((event) => ({ ...event, at: part.at + (part.hold ?? 0) + event.frame - (part.from ?? 0) }))
+      .map((event) => ({ ...event, at: part.at + (part.hold ?? 0) + event.frame - (part.from ?? 0), held: event.until ? event.until - event.frame : 0 }))
       .filter((event) => event.at >= part.at)));
+    // a finger that stayed down leaves its mark where and when it lets go
+    this.touches.push(...this.touches.filter((touch) => touch.held).map((touch) => ({ kind: 'mark', at: touch.at + touch.held, held: 0, x: touch.path[touch.path.length - 1][1], y: touch.path[touch.path.length - 1][2] })));
     this.touches.forEach((touch) => {
       touch.finger = make('<i class="dot finger"></i>'); touch.ring = make(`<i class="dot ring ${touch.kind}"></i>`);
       $('.touches', this.rig).append(touch.ring, touch.finger);
@@ -138,8 +141,8 @@ class Phone {
     // the camera
     const look = this.look(frame);
     const leave = ease.in(share(frame, ...FILM.phonesLeave));
-    this.phone.style.transform = `translate(${MIDDLE.x - (SCREEN.w / 2) * look.s}px, ${look.a - look.y * look.s}px) scale(${look.s})`;
-    this.rig.style.transformOrigin = `${MIDDLE.x}px ${MIDDLE.y}px`;
+    this.phone.style.transform = `translate(${RIG_LEFT + MIDDLE.x - (SCREEN.w / 2) * look.s}px, ${look.a - look.y * look.s}px) scale(${look.s})`;
+    this.rig.style.transformOrigin = `${RIG_LEFT + MIDDLE.x}px ${MIDDLE.y}px`;
     this.rig.style.transform = look.x || look.turn || leave ? `translate3d(${look.x}px, ${leave * 260}px, ${-leave * 500}px) rotateY(${look.turn}deg)` : 'none';
     this.rig.style.opacity = 1 - leave;
     this.rig.style.zIndex = look.dim > 0.01 ? 1 : 2;
@@ -152,13 +155,14 @@ class Phone {
 
     // the taps
     for (const touch of this.touches) {
-      const { kind } = touch; const since = frame - touch.at;
-      const size = { tap: 1, key: 0.92, hit: 0.62 }[kind]; const lead = { tap: 11, key: 6, hit: 5 }[kind]; const stay = { tap: 13, key: 8, hit: 6 }[kind];
-      const seen = since >= -lead && since <= stay;
-      const press = since < 0 ? mix(1.5, 0.84, ease.inOut(1 + since / lead)) : mix(0.84, 1.06, ease.out(clamp(since / stay)));
-      place(touch.finger, touch, press * size, seen ? Math.min(share(since, -lead, -lead + 4), 1 - share(since, 1, stay)) : 0);
-      const spread = share(since, 0, kind === 'tap' ? 24 : 18);
-      place(touch.ring, touch, mix(0.7, kind === 'tap' ? 2.3 : 1.9, ease.out(spread)) * size, since >= 0 && spread < 1 ? (1 - spread) ** 1.4 : 0);
+      const { kind } = touch; const since = frame - touch.at; const gone = since - touch.held; // since it came down, and since it left again
+      const size = { tap: 1, key: 0.92, hit: 0.62, hold: 0.8, mark: 0.62 }[kind]; const lead = { tap: 11, key: 6, hit: 5, hold: 11, mark: 0 }[kind]; const stay = { tap: 13, key: 8, hit: 6, hold: 13, mark: 0 }[kind];
+      const seen = lead && since >= -lead && gone <= stay;
+      const press = since < 0 ? mix(1.5, 0.84, ease.inOut(1 + since / lead)) : mix(0.84, 1.06, ease.out(clamp(gone / stay)));
+      place(touch.finger, touch.held ? along(touch.path, touch.frame + since) : touch, press * size, seen ? Math.min(share(since, -lead, -lead + 4), 1 - share(gone, 1, stay)) : 0);
+      const big = kind === 'tap' || kind === 'hold';
+      const spread = share(since, 0, big ? 24 : 18);
+      place(touch.ring, touch, mix(0.7, big ? 2.3 : 1.9, ease.out(spread)) * size, since >= 0 && spread < 1 ? (1 - spread) ** 1.4 : 0);
     }
     for (const spot of this.spots) {
       const seen = Math.min(ease.inOut(share(frame, spot.at[0], spot.at[0] + 16)), 1 - ease.inOut(share(frame, spot.at[1] - 14, spot.at[1])));
@@ -172,6 +176,10 @@ class Phone {
       place(pulse.ring, pulse, mix(0.32, 1.25, ease.out(spread)), frame >= pulse.at && spread < 1 ? (1 - spread) ** 1.2 : 0);
     }
   }
+}
+function along(path, frame) { // where a finger that stays down is on its way
+  const [, x, y] = path.filter(([at]) => at <= frame).pop() ?? path[0];
+  return { x, y };
 }
 function place(dot, { x, y }, size, seen) {
   dot.style.opacity = seen;

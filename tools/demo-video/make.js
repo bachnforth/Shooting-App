@@ -5,9 +5,9 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const { FILM } = require('./film/timeline.js');
 
-// where the parts meet: in the middle of a move, never on a still picture
-const CUTS = [0, 420, 780, 1130, 1465, 1700, 1910, 2250, 2510, 2760, 3110, 3380, 3720];
+const CUTS = FILM.cuts; // where the parts meet
 const AT_ONCE = 4;
 
 const run = (command, args) => new Promise((resolve, reject) => {
@@ -32,8 +32,8 @@ const run = (command, args) => new Promise((resolve, reject) => {
   const list = path.join(parts, 'list.txt');
   fs.writeFileSync(list, files.map((part) => `file '${path.resolve(part.file)}'`).join('\n'));
   const sound = music && music !== '-' ? ['-i', music, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-shortest'] : [];
-  // (level 4.2 with 4 reference pictures: what every phone of the last ten years plays; crf 20 makes about 30 MB)
-  const picture = draft ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-profile:v', 'high', '-level', '4.2', '-refs', '4', '-pix_fmt', 'yuv420p', '-x264-params', 'aq-mode=3:deblock=-1,-1', '-g', '240', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
+  // (level 4.2 with 4 reference pictures: what every phone of the last ten years plays; crf 20 makes the first film about 30 MB)
+  const picture = draft ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'slow', '-crf', String(FILM.crf ?? 20), '-profile:v', 'high', '-level', '4.2', '-refs', '4', '-pix_fmt', 'yuv420p', '-x264-params', 'aq-mode=3:deblock=-1,-1', '-g', '240', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
   await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, ...sound, ...picture, '-movflags', '+faststart', '-metadata', 'title=Chuting Depot', video]);
   console.log(`${video}: ${(fs.statSync(video).size / 1e6).toFixed(1)} MB`);
 })().catch((error) => { console.error(error.message); process.exit(1); });
