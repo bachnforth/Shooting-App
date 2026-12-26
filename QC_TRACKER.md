@@ -57,7 +57,7 @@ Last updated: 2026-10-05
 - [x] Wilson 5x5 Skill Test
 - [x] Gateway Performance Standards (approved 2026-12-26)
 - [x] Billy Drill Standards (SpecTrain; approved 2026-12-26)
-- [~] Modern Samurai Black Belt Standards (reviewed 2026-12-26; since v612 the belt is earned, not picked: waits for the user's yes)
+- [x] Modern Samurai Black Belt Standards (approved 2026-12-26)
 - [~] Bill Drill Run Down (Xray Alpha; draft, 2026-12-14)
 - [~] Velox Pistol Standards (Velox Training Group; draft, 2026-12-14)
 - [~] PSTG K Standards (draft, 2026-12-14; replaces the full Ben Stoeger Training Group Standards draft)
@@ -1549,3 +1549,4 @@ Add dated findings and decisions here as each entry is reviewed. An item is mark
   - Runs saved with a picked belt are read by their times as the app opens, and the picked belt's name leaves their notes (`stringsAsNow`).
   - Looked for the same thing elsewhere: Norstar Tier 1 Challenge (approved 2026-11-26) also asks for the tier first, although its tiers only add 0.2 or 0.5 seconds to the par times; offered to the user, not changed. Manzano Cold Standards' level changes the firearm and one target zone, and the Mongolian Drill's standard the start position, so those are picked. Triple Ten and the Cold Starts already name the level a time earns.
   - Checks on the live copy's exact files, against v611's: the 140 entry pages, the 31 Skills' sessions, pictures of 28 rep pages and of the first scoring page of 63 classifiers and 46 other entries (only Modern Samurai differs); 24 kinds of scorecard run and 34 kinds of Skills session saved, edited and saved again (everything kept); every number box; the boxes for words on 2 phones. Runs by taps: three strings Black and one Brown (the user's example, twice), all Black, Blue from an open holster, Brown from ALS and SLS, a miss, a string over the Blue par, both at once; at 402, 390, 375 and 320 wide; four runs saved with a picked belt, one of them edited, and a Norstar and a Manzano run beside them, unchanged; four range days, and the review's words for eight histories. Every par time tried exactly on it and 0.01 over, from the three holsters (96, all right). Not seen on a real iPhone.
+- 2026-12-26: **Modern Samurai Black Belt Standards approved** (user, to "Do you approve Modern Samurai Black Belt Standards as it is now?", v612: "Yes, it's approved"). Marked [x]; 137 approved, 3 in review. Nothing said about Norstar's tier, so it stays as approved. Next: Bill Drill Run Down.
