@@ -78,13 +78,26 @@ export function farther(some: number[], others?: number[], by = 2) {
   return mean(some) - (others ? mean(others) : 0) > by * Math.sqrt(spread * (1 / some.length + (others ? 1 / others.length : 0)));
 }
 
-export function readDrag(targets: TargetHits[]): DragHit[] {
+// leans: leave out a target's wide hits on a side it leans to as a whole, where how the targets stand is not known (the transition Skills);
+// where it is (the Special Challenges tiles) the shooter's own trend is read from the targets beside them (ownTrend below), and on the movement
+// Skills a lean the way you move is the very trend they read (movementHits.ts)
+export function readDrag(targets: TargetHits[], leans = true): DragHit[] {
   const every = targets.flatMap((target) => target.taps.map((tap) => ({ tap, target, out: tap.x - (target.aim ?? bodyAim).x, up: tap.y - (target.aim ?? bodyAim).y })));
   // A target alone at its position (position 1's of Barrel Lean and of Into and Out of Position) shows only the shooter's own trend; the ones
   // side by side are read among themselves, so the same shots at them read as on Low Port (ours, 2026-12-25: with the other position's hits mixed
   // in, poor ones there hid every drag). The movement Skills' test (readTravel, which gives no `once`) compares all the hits.
   const all = every.filter((hit) => hit.target.beside || hit.target.once === undefined);
-  const wide = all.filter((hit) => zoneOf(hit.tap) !== 'a' && (hit.tap.x < aLeft || hit.tap.x > aRight) && Math.abs(hit.out) > Math.abs(hit.up));
+  const outside = all.filter((hit) => zoneOf(hit.tap) !== 'a' && (hit.tap.x < aLeft || hit.tap.x > aRight) && Math.abs(hit.out) > Math.abs(hit.up));
+  // a target whose hits sit to one side as a whole (an overswing, p. 99; a cluster off the middle, p. 222) has its wide hits on that side
+  // as part of its group, not dragged: most of its hits are out that side, or the rest of them lean that way too (simulations, 2026-12-24)
+  const sideOfHit = (hit: { out: number }) => (hit.out < 0 ? 'left' : 'right');
+  const leansThere = (target: TargetHits, side: 'left' | 'right') => {
+    const mine = all.filter((hit) => hit.target === target);
+    const out = outside.filter((hit) => hit.target === target && sideOfHit(hit) === side);
+    const inner = mine.filter((hit) => !outside.includes(hit)).map((hit) => hit.tap);
+    return 2 * out.length > mine.length || (inner.length >= 3 && mostlyOneSide(inner) && leansToward(inner, target.aim ?? bodyAim, side));
+  };
+  const wide = leans ? outside.filter((hit) => !leansThere(hit.target, sideOfHit(hit))) : outside;
   const rest = all.filter((hit) => !wide.includes(hit));
   const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
   const outMean = mean(rest.map((hit) => hit.out)); const upMean = mean(rest.map((hit) => hit.up));
@@ -99,7 +112,9 @@ export function readDrag(targets: TargetHits[]): DragHit[] {
   // the widest hits first, so each side keeps the ones a drag explains best, up to `once`
   const toward = wide.filter((hit) => facing(hit) && !ownTrend.includes(sideOf(hit))).sort((a, b) => Math.abs(b.out) - Math.abs(a.out));
   const pulled = toward.filter((hit) => toward.filter((other) => other.target === hit.target && sideOf(other) === sideOf(hit)).indexOf(hit) < (hit.target.once ?? Infinity));
-  const clear = (hits: DragHit[]) => hits.filter((hit) => Math.abs(hit.out) > DRAG_CLEAR * spread).length;
+  // measured from where the other hits land, not from the aim point: hits that all sit to one side (an overswing, p. 99) move the others with
+  // them, so only a hit well clear of its own group reads as dragged (simulations, 2026-12-24); with `leans` off, from the aim point as before
+  const clear = (hits: DragHit[]) => hits.filter((hit) => Math.abs(hit.out - (leans ? outMean : 0)) > DRAG_CLEAR * spread).length;
   const enough = clear(pulled) >= Math.max(DRAG_MIN, Math.ceil(DRAG_SHARE * all.length)) && clear(pulled) >= DRAG_FACING * clear(wide.filter((hit) => !facing(hit)));
   return enough ? pulled : [];
 }
@@ -172,25 +187,38 @@ export function readTransitionHits(sessions: TargetHits[][], own: OwnLines = {},
   const total = all.length;
   const aHits = total - offA(all);
   if (!total) return { readings: [], total, aHits, allA: false, trends: [], ovals: [] };
-  const dragged = own.dragged === null ? [] : sessions.flatMap(readDrag);
-  const taps = new Set(dragged.map((hit) => hit.tap));
-  // hits a drag explains are not also called scattered
-  const others = (list: Tap[]) => list.filter((tap) => !taps.has(tap));
+  const dragged = own.dragged === null ? [] : sessions.flatMap((targets) => readDrag(targets, targets.every((target) => target.beside === 'both')));
   // a drill that reads clusters: a target's hits to one side, or high or low, are one reading (clustered), not an overswing
   const clusters = Boolean(own.clustered);
+  // high or low hits (p. 162): above or below the A zone and clear of where the other hits land up and down, as a drag is clear of them side
+  // to side, and at least 2 of them and 1 in 10 of all hits, as for a drag; widely scattered hits that happen to land above or below are the scatter, not a missed vertical change
+  // (simulations, 2026-12-24: one such hit named it, beside "scattered" on most loose sessions)
+  const verticalHits = (() => {
+    const off = all.filter(offVertical); const on = all.filter((tap) => !off.includes(tap));
+    if (on.length < 3) return [];
+    const middle = on.reduce((sum, tap) => sum + tap.y, 0) / on.length;
+    const spread = Math.max(1, Math.sqrt(on.reduce((sum, tap) => sum + (tap.y - middle) ** 2, 0) / (on.length - 1)));
+    const clear = off.filter((tap) => Math.abs(tap.y - middle) > DRAG_CLEAR * spread);
+    return clear.length >= Math.max(DRAG_MIN, Math.ceil(DRAG_SHARE * all.length)) ? clear : [];
+  })();
+  const taps = new Set([...dragged.map((hit) => hit.tap), ...(own.vertical === null || clusters || together ? [] : verticalHits)]);
+  // hits a drag explains are not also called scattered
+  const others = (list: Tap[]) => list.filter((tap) => !taps.has(tap));
   let overswing = 0; let clustered = 0; let scattered = 0;
   if (!together) sessions.flat().map((target) => target.taps).forEach((list) => {
     if (list.length < 3) return;
-    const toSide = leansToSide(list);
-    const high = list.filter((tap) => tap.y < bodyAim.y).length;
-    const upDown = Math.max(high, list.length - high) / list.length >= SIDE_TREND
-      && Math.abs(list.reduce((sum, tap) => sum + tap.y - bodyAim.y, 0) / list.length) >= UP_DOWN_CM && leansUpOrDown(list);
+    // read on the hits a drag does not explain, so dragged shots are not also called an overswing (simulations, 2026-12-24)
+    const own = others(list).length >= 3 ? others(list) : list;
+    const toSide = leansToSide(own);
+    const high = own.filter((tap) => tap.y < bodyAim.y).length;
+    const upDown = Math.max(high, own.length - high) / own.length >= SIDE_TREND
+      && Math.abs(own.reduce((sum, tap) => sum + tap.y - bodyAim.y, 0) / own.length) >= UP_DOWN_CM && leansUpOrDown(own);
     if (clusters && (toSide || upDown)) clustered += 1;
     else if (!clusters && toSide) overswing += 1;
     else if (others(list).length >= 3 && isScattered(others(list))) scattered += 1;
   });
   const erratic = !together ? [] : sessions.map((targets) => others(targets.flatMap((target) => target.taps))).filter((list) => list.length >= ERRATIC_MIN && isScattered(list) && !mostlyOneSide(list));
-  const vertical = all.filter(offVertical).length;
+  const vertical = verticalHits.length;
   // each reading in the drill's own words where it has them (user, 2026-12-16: "make sure the coaching being given is applicable to the
   // skill being trained"), the general transition lines where it does not, and left out where the drill says it does not fit
   const reading = (id: HitReadingId, title: string, count: number, unit: 'hits' | 'targets', general: string[]): TransitionReading[] =>

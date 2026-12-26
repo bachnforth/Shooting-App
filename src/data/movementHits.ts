@@ -52,7 +52,7 @@ function readTravel(targets: TargetHits[], way?: Way): { hits: Tap[]; groups: Ai
   const still = sideways(seen.filter((target) => !target.beside), way);
   const compared = still.length > 1; // nothing is shot standing still on Mounted Movement
   const named = trendsOf(moving.flatMap((target) => target.taps)).filter((group) => group.direction === way).flatMap((group) => group.hits);
-  const hits = named.length && (!compared || farther(sideways(moving, way), still)) ? named : compared && farther(still) ? [] : readDrag(seen).map((hit) => hit.tap);
+  const hits = named.length && (!compared || farther(sideways(moving, way), still)) ? named : compared && farther(still) ? [] : readDrag(seen, false).map((hit) => hit.tap);
   const ovals = [hits.filter((tap) => tap.y < headBottom), hits.filter((tap) => tap.y >= headBottom)].filter((some) => some.length).map(ovalRound);
   return { hits, groups: [...ovals, ...groups.filter((group) => !group.hits.some((tap) => hits.includes(tap)))] };
 }
@@ -180,7 +180,7 @@ export function readMovementHits(sessions: TargetHits[][], way: Way | undefined,
   const beside = sessions.flat().some((target) => target.mover); // a mover and a target standing still (Moving Targets)
   // the shots dragged between two targets, only where the setup says which stand side by side (the tiles with two positions); none of the rest
   // is read on them
-  const drags = sessions.flatMap((targets) => readDrag(targets.map((target) => ({ ...target, taps: onTarget(target), aim: aimOf(target) }))));
+  const drags = sessions.flatMap((targets) => readDrag(targets.map((target) => ({ ...target, taps: onTarget(target), aim: aimOf(target) })), false));
   const dragged = new Set(drags.map((hit) => hit.tap));
   const undragged = sessions.map((targets) => targets.map((target) => ({ ...target, taps: target.taps.filter((tap) => !dragged.has(tap)) })));
   const explained = new Set([...moved, ...dragged, ...undragged.flatMap(alike ? readPush : beside ? readHabit : readOwnTrend)]);

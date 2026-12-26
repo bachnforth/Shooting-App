@@ -3,7 +3,8 @@
 import { isMeasured, likeWithLike, resultKind, sessionMetric, withinPar } from './analytics';
 import { CoachFocus, dryFireDrills, DryFireDrill } from './data/dryFire';
 import { coachesGrip, gripChanged, gripTrend, hitAdvice, HitDirection, hitLabels, mirrored, ShootingHand } from './data/hitPatterns';
-import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, noShootsOf, repIsClean, sessionZones, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
+import { hasGripFault, isHitsOnlyDrill, isNoteDrill, logsNoMistakes, noShootsOf, readSessionHits, repIsClean, sessionZones, SIGHT_TRACKING_ID, sightTrackingTip, skillSessionConfigs } from './data/skillSessions';
+import { readingCount } from './data/transitionHits';
 import { directionTraining, faultTraining, gripChangeTraining, stringTraining, zoneTraining } from './data/trainingRecs';
 import { patternOf } from './data/hitGroups';
 import { hitFactorStandards, partsOf, parTimeStandards, savedStrings, stagesFor, tierOf } from './data/parTimeStandards';
@@ -40,6 +41,14 @@ const faultFocus: Record<string, CoachFocus[]> = {
   overswing: ['transitions', 'tension'], underswing: ['transitions'], dragged: ['transitions', 'sights'], early: ['sights', 'calling'],
   sight: ['sights'], tense: ['tension'], 'far-rushed': ['precision', 'calling'], 'far-pushed': ['trigger'],
   'far-dot': ['sights'],
+};
+
+// The Skills' own hit readings (3b below), mapped to the mistake behind each where the drill does not name its own: a shot dragged off
+// (p. 98) or fired before the gun arrived (p. 161), an overswing (p. 99), a missed vertical change (p. 162), no pattern (p. 163), hits off
+// the middle (the eyes on the wrong spot, p. 222), hits trending the way you moved (sight-focused, p. 288), poor hits off balance (p. 193)
+const readingFault: Record<string, string> = {
+  'dragged-off': 'dragged', 'dragged-on': 'early', dragged: 'dragged', overswing: 'overswing', vertical: 'vertical', 'under-confirmed': 'under-confirmed',
+  clustered: 'sight', travel: 'sight', poor: 'off-balance', low: 'swinger-low', distracted: 'spot', popper: 'under-confirmed',
 };
 
 // Hit-pattern directions, mapped to what dry fire should work on.
@@ -233,7 +242,29 @@ export function coachRangeDay(run: PlanRun, sessions: TrainingSession[], drills:
   directions.slice(0, 2).forEach((direction) => {
     const advice = hitAdvice(direction, hand);
     findings.push({ tone: 'work', weight: 3, title: `Hit pattern: ${hitLabels[direction].toLowerCase()}`, detail: `${direction === 'scattered' ? 'Your hits landed wide with no one direction' : `Your hits leaned ${hitLabels[direction].toLowerCase()}`}${taps.length ? ` (${taps.length} tapped)` : ''}. Common causes: ${advice.causes.join(' ').replace(/\.$/, '')}.`, focus: directionFocus[direction],
-      train: gripChange ? gripChangeTraining : directionTraining[asRightHand(direction)] });
+      // never back to the drill the trend showed in (simulations, 2026-12-24: scatter on Practical Accuracy recommended Practical Accuracy)
+      train: gripChange ? gripChangeTraining : directionTraining[asRightHand(direction)], seenIn: [...new Set(gripRuns.map((session) => session.drillId))] });
+  });
+
+  // 3b. The transition, movement and Special Challenges Skills read their own hits (transitionHits.ts, movementHits.ts): what their Results
+  // page says under Your hits is a finding here too, with the drills for the mistake behind it (simulations, 2026-12-24: since reps stopped
+  // carrying mistakes on 2026-12-15, a drag, an overswing or hits trending the way you moved never reached this review). Read with each
+  // drill's own mistakes where it names them (hitReadings), else the reading's own mistake
+  drillIds.forEach((id) => {
+    const config = skillSessionConfigs[id];
+    const drill = drills.get(id);
+    if (!config || !drill || !(config.hitsOnly || config.hitReadings)) return;
+    const today = own.filter((session) => session.drillId === id && session.reps?.some((rep) => rep.hits?.length));
+    if (!today.length) return;
+    readSessionHits(config, today).readings.forEach((reading) => {
+      const key = reading.id.startsWith('dragged') ? 'dragged' : reading.id;
+      const named = (config.hitReadings?.[key as keyof typeof config.hitReadings] ?? []).flatMap((faultId) => faultTraining(id, faultId));
+      const faultId = readingFault[reading.id] ?? key;
+      findings.push({
+        tone: 'work', weight: 3, title: `${drill.name}: ${reading.title.charAt(0).toLowerCase()}${reading.title.slice(1)}`, detail: `${readingCount(reading)} today.`,
+        focus: faultFocus[faultId] ?? (config.hitReadings?.poor ? ['movement'] : ['transitions']), train: named.length ? named : faultTraining(id, faultId), seenIn: [id],
+      });
+    });
   });
 
   // 4. Skills sessions: the mistakes logged on their reps.
