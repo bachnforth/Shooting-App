@@ -9,7 +9,7 @@ import { colors, inputTextSize } from '../theme';
 import { Drill, NewSession, TrainingSession } from '../types';
 import { patternOf } from '../data/hitGroups';
 import { handicapOf, hitFactorAndClass, hitFactorShown, hitFactorStandards, meetsPassMark, parTimeStandards, rankName, runRank, stagesFor, stringClassOf, stringRank, tierOf } from '../data/parTimeStandards';
-import { minorPoints, ZonePoints, zonePointsOf, zoneSecondsOf } from '../data/zonePoints';
+import { isOverPar, minorPoints, OVERTIME, pointsPars, ZonePoints, zonePointsOf, zoneSecondsOf } from '../data/zonePoints';
 import { aimedTaps, countZones, Tap, TapZone, zonesByPart } from '../data/uspsaTarget';
 import { comstockTapLine } from './ClassifierInfo';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
@@ -125,24 +125,26 @@ type AssessmentConfig = {
   holsterPassHitFactors?: Array<{ label: string; hitFactor: number }>;
 };
 
+// a points-only course's strings with their par times (src/data/zonePoints.ts, where the range day's review reads them too)
+const withPars = (drillId: string, stages: AssessmentConfig['stages']) => stages.map((stage, index) => ({ ...stage, par: pointsPars[drillId]!.pars[index]! }));
 const xrayCqbConfig: AssessmentConfig = {
   title: 'CQB Assessment', firearmPlaceholder: 'e.g. AR-15 and Glock 19', totalRounds: 48, maxPoints: 240,
   pointValues: zonePointsOf('imported-xa-cqb'), cLabel: 'B/C', pointsOnly: { passPoints: 204 },
-  stages: [
-    { stage: 1, rounds: 8, label: '40 m · Standing and prone', par: 6 },
-    { stage: 2, rounds: 8, label: '40 m to 20 m', par: 9 },
-    { stage: 3, rounds: 8, label: '20 m to 10 m', par: 7 },
-    { stage: 4, rounds: 12, label: '10 m · Rifle, transition, pistol', par: 6 },
-    { stage: 5, rounds: 6, label: '7 m · Empty rifle, transition, pistol', par: 3 },
-    { stage: 6, rounds: 6, label: '7 m · Magazine change, rifle', par: 5 },
-  ],
+  stages: withPars('imported-xa-cqb', [
+    { stage: 1, rounds: 8, label: '40 m · Standing and prone' },
+    { stage: 2, rounds: 8, label: '40 m to 20 m' },
+    { stage: 3, rounds: 8, label: '20 m to 10 m' },
+    { stage: 4, rounds: 12, label: '10 m · Rifle, transition, pistol' },
+    { stage: 5, rounds: 6, label: '7 m · Empty rifle, transition, pistol' },
+    { stage: 6, rounds: 6, label: '7 m · Magazine change, rifle' },
+  ]),
 };
 // Bill Drill Run Down (2026-12-14): copied from the CQB's points-only scoring, one 18-round string with a 15-second time standard,
 // passed at 72 points and "Good" at 81
 const billDrillRunDownConfig: AssessmentConfig = {
   title: 'Bill Drill Run Down', firearmPlaceholder: 'e.g. Glock 17', totalRounds: 18, maxPoints: 90,
   pointValues: zonePointsOf('imported-xa-bill-drill-run-down'), pointsOnly: { passPoints: 72, goodPoints: 81 },
-  stages: [{ stage: 1, rounds: 18, label: '25, 10 and 5 yd · 6 rounds each', par: 15 }],
+  stages: withPars('imported-xa-bill-drill-run-down', [{ stage: 1, rounds: 18, label: '25, 10 and 5 yd · 6 rounds each' }]),
 };
 // PSTG K Standards (2026-12-14): the shortened Ben Stoeger Training Group Standards, copied from the Bill Drill Run Down and the CQB
 // (points only, a par time per string; overtime shots per the USPSA rulebook: an OT box, -10 each as the full card says), a miss at -10
@@ -150,13 +152,13 @@ const billDrillRunDownConfig: AssessmentConfig = {
 const pstgKStandardsConfig: AssessmentConfig = {
   title: 'PSTG K Standards', firearmPlaceholder: 'e.g. Glock 34', totalRounds: 40, maxPoints: 200,
   pointsOnly: { passPoints: 180 }, proceduralPenalty: 10, overtimeBox: true,
-  stages: [
-    { stage: 1, rounds: 10, label: '15 yd · M L M R M', par: 6 },
-    { stage: 2, rounds: 6, label: '15 yd · Strong hand only · 2 each', par: 6 },
-    { stage: 3, rounds: 6, label: '15 to 7 yd · M · Run · L R', par: 6 },
-    { stage: 4, rounds: 6, label: '7 yd · Weak hand only · 2 each', par: 6 },
-    { stage: 5, rounds: 12, label: '7 yd · 2 each · Reload · 2 each', par: 6 },
-  ],
+  stages: withPars('imported-pstg-k-standards', [
+    { stage: 1, rounds: 10, label: '15 yd · M L M R M' },
+    { stage: 2, rounds: 6, label: '15 yd · Strong hand only · 2 each' },
+    { stage: 3, rounds: 6, label: '15 to 7 yd · M · Run · L R' },
+    { stage: 4, rounds: 6, label: '7 yd · Weak hand only · 2 each' },
+    { stage: 5, rounds: 12, label: '7 yd · 2 each · Reload · 2 each' },
+  ]),
 };
 const pistolConfig: AssessmentConfig = { title: '50-Round Pistol COF', firearmPlaceholder: 'e.g. Glock 17', stages: pistolStages, totalRounds: 50, maxPoints: 250 };
 const carbineConfig: AssessmentConfig = { title: '50-Round Carbine COF', firearmPlaceholder: 'e.g. AR-15', stages: carbineStages, totalRounds: 50, maxPoints: 250 };
@@ -801,7 +803,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const shownZone = (entry: Entry, zone: 'a' | 'c' | 'd' | 'm', rounds: number) => zone === 'a' && isAuto(entry) ? String(autoA(entry, rounds)) : entry[zone];
   const [entries, setEntries] = useDraft<Entry[]>(`${drill.id}|entries`, startEntries);
   const penLabel = config.overtimeBox ? 'OT' : 'PEN';
-  const overtimeGrace = config.overtimeBox ? 0.3 : 0;
+  const overtimeGrace = config.overtimeBox ? OVERTIME : 0;
   const [chosenMode, setScoreMode] = useDraft<ScoreMode>(`${drill.id}|mode`, () => 'String by string');
   const byString = hitFactorStandards[drill.id]; // passed string by string, each at its own hit factor (Gateway)
   const scoreMode: ScoreMode = byString ? 'String by string' : chosenMode;
@@ -825,8 +827,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
   const [typingAt, typing] = useTyping();
   const tapped = useTappedHits(drill, config.stages, scoreMode === 'End of course', config.highBodyScores);
-  // tap scoring needs USPSA-style A / C / D / M zones (not the points-only or B-zone scorecards)
-  const canTap = !config.pointsOnly && (config.cLabel ?? 'C') === 'C';
+  // tap scoring needs a USPSA target's A / C / D / M zones ("Every hit, auto-scored" on "All USPSA scorecards", user, 2026-11-30): not a card with
+  // a B zone (Xray Alpha CQB), nor your own points drill on another target (its Target format)
+  const canTap = (config.cLabel ?? 'C') === 'C' && (!config.pointsOnly || drill.targetFormat === 'USPSA/IPSC');
   // "The minimum score for a course of fire or string will be zero" (rule 9.5.6); Gateway's strings are "structured ... like traditional
   // USPSA classifier stages"
   const floorAtZero = Boolean(config.classifier || config.skill || byString);
@@ -922,10 +925,26 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const scoresComplete = scoreMode === 'String by string'
     ? calculated.every((row, index) => row.shots === config.stages[index]!.rounds)
     : endShots === config.totalRounds;
-  const complete = timesComplete && scoresComplete;
-  // what the results say of a one-string course, whose time box is on the same page: nothing while the time is still being typed (useTyping)
+  // Points only: the time is optional and A fills itself in, so a page with nothing entered was a perfect run, kept by one tap on Save result
+  // (found 2026-12-26: Bill Drill Run Down GOOD at 90, Xray Alpha CQB PASS at 240). Something of the run has to be entered first
+  const nothingIn = (rows: Entry[]) => Boolean(config.pointsOnly) && !filledIn(scoreMode === 'String by string' ? rows : [endScore, rows.map(({ time, first, splits }) => [time, first, splits])]);
+  const nothingEntered = nothingIn(entries);
+  // and the time is its last shot's, so a string over its par has at least one late shot: a run at 16.40 s was GOOD with 18 A's. Its late
+  // shots have to be counted first (as misses, or in OT where the card has that box)
+  const overPar = calculated.filter((row, index) => isOverPar(drill.id, index, row.timeSeconds));
+  const lateIn = ({ m, pen }: { m: number; pen: number }) => (config.overtimeBox ? pen : m);
+  const lateToCount = scoreMode === 'String by string' ? overPar.filter((row) => !lateIn(row)) : lateIn(totals) < overPar.length ? overPar : [];
+  const complete = timesComplete && scoresComplete && !nothingEntered && !lateToCount.length;
+  const late = lateToCount.map((row) => row.stage);
+  const lateShotsLine = `${config.stages.length < 2 ? 'Over par' : late.length < 2 ? `String ${late[0]} is over par` : `Strings ${late.slice(0, -1).join(', ')} and ${late[late.length - 1]} are over par`}: ${config.overtimeBox ? 'enter' : 'count'} ${config.stages.length < 2 ? 'the' : late.length < 2 ? 'its' : 'their'} late shots ${config.overtimeBox ? 'in OT' : 'as misses (M)'}.`;
+  // what the results say of a one-string course, whose time box is on the same page: as with that box empty while its time is still being
+  // typed (useTyping)
+  const nothingYet = typingAt === undefined ? nothingEntered : nothingIn(entries.map((entry, index) => (index === typingAt ? { ...entry, time: '' } : entry)));
   const shown = typingAt === undefined ? { complete, timed: totals.time > 0, percent, achievedClass, ibxClassification }
-    : { complete: false, timed: false, percent: undefined, achievedClass: undefined, ibxClassification: undefined };
+    : { complete: Boolean(config.pointsOnly) && scoresComplete && !nothingYet, timed: false };
+  const missing = complete || saved ? '' : !timesComplete ? 'Enter a time for every string.' : nothingEntered ? 'Enter a time or your hits.'
+    : lateToCount.length && scoresComplete ? (typingAt === undefined ? lateShotsLine : '')
+      : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`;
 
   const update = (index: number, key: keyof Entry, value: string) => {
     setSaved(false);
@@ -960,8 +979,8 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         <View style={styles.totalLine}><Text style={styles.totalLabel}>Total points</Text><Text style={styles.totalValue}>{totals.points} / {config.maxPoints}</Text></View>
         {config.pointsOnly ? (
           <>
-            <View style={styles.totalLine}><Text style={styles.totalLabel}>Score</Text><Text style={styles.totalAccent}>{(totals.points / config.maxPoints * 100).toFixed(1)}%</Text></View>
-            {config.pointsOnly.passPoints !== undefined ? <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : passedPoints && config.pointsOnly.goodPoints && totals.points >= config.pointsOnly.goodPoints ? 'GOOD' : passedPoints ? 'PASS' : 'FAIL'}</Text></View> : null}
+            <View style={styles.totalLine}><Text style={styles.totalLabel}>Score</Text><Text style={styles.totalAccent}>{nothingYet ? '—' : `${(totals.points / config.maxPoints * 100).toFixed(1)}%`}</Text></View>
+            {config.pointsOnly.passPoints !== undefined ? <View style={styles.totalLine}><Text style={styles.totalLabel}>{kind} result</Text><Text style={!shown.complete ? styles.totalValue : passedPoints ? styles.passResult : styles.failResult}>{!shown.complete ? 'Pending' : passedPoints && config.pointsOnly.goodPoints && totals.points >= config.pointsOnly.goodPoints ? 'GOOD' : passedPoints ? 'PASS' : 'FAIL'}</Text></View> : null}
           </>
         ) : byString ? (
           <>
@@ -1027,6 +1046,14 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
           {config.missIsAutomaticFailure ? <Text style={styles.guidanceText}>Any miss fails.</Text> : null}
         </Card>
       ) : null}
+      {/* (Xray Alpha CQB, approved without it, is an assessment) */}
+      {config.pointsOnly?.passPoints !== undefined && kind === 'Standard' ? (
+        <Card style={styles.guidanceCard}>
+          <Text style={styles.totalsTitle}>Passing standard</Text>
+          <Text style={styles.guidanceText}>Pass: {config.pointsOnly.passPoints} points or more</Text>
+          {config.pointsOnly.goodPoints !== undefined ? <Text style={styles.guidanceText}>Good: {config.pointsOnly.goodPoints} points or more</Text> : null}
+        </Card>
+      ) : null}
       {guidance ? (
         <>
           <Card style={styles.guidanceCard}>
@@ -1054,7 +1081,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       ) : null}
       <WorksheetField label="Firearm (optional)" placeholder={config.firearmPlaceholder} value={firearm} onChangeText={setFirearm} textKeyboard />
       <WorksheetField label="Notes (optional)" placeholder="What should change next time?" value={notes} onChangeText={setNotes} textKeyboard />
-      {!complete && !saved ? <Text style={styles.footerHint}>{!timesComplete ? 'Enter a time for every string.' : scoreMode === 'String by string' ? 'Enter the required number of scored shots for every string.' : `End-of-course zone entries must total ${config.totalRounds} rounds.`}</Text> : null}
+      {missing ? <Text style={styles.footerHint}>{missing}</Text> : null}
       <SaveButton focus={focus} onBack={onBack} disabled={!complete} onPress={() => { keepSetup(); onSave({
         drillId: drill.id,
         timeSeconds: totals.time,
@@ -1137,10 +1164,10 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
         {stage.par ? (
           <View style={styles.stageMetrics}>
             <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>
-            {row.timeSeconds > stage.par + overtimeGrace ? <Text style={styles.failResult}>OVER PAR</Text> : null}
+            {isOverPar(drill.id, index, row.timeSeconds) ? <Text style={styles.failResult}>OVER PAR</Text> : null}
           </View>
         ) : null}
-        {stage.par && row.timeSeconds > stage.par + overtimeGrace ? <Text style={styles.warningText}>{config.overtimeBox ? `Enter each shot fired after ${(stage.par + overtimeGrace).toFixed(2)} seconds in OT. Its hit still scores.` : `Count every shot fired after ${stage.par} seconds as a miss (M).`}</Text> : null}
+        {stage.par && isOverPar(drill.id, index, row.timeSeconds) ? <Text style={styles.warningText}>{config.overtimeBox ? `Enter each shot fired after ${(stage.par + overtimeGrace).toFixed(2)} seconds in OT. Its hit still scores.` : `Count every shot fired after ${stage.par} seconds as a miss (M).`}</Text> : null}
         {scoreMode === 'String by string' ? (
           <>
             {zoneBoxes(entry, stage.rounds, (key, value) => update(index, key, value), String(index), stage.heads)}

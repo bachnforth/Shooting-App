@@ -1933,8 +1933,9 @@ function drillIcon(drill: Drill): keyof typeof Ionicons.glyphMap {
 }
 
 // The list row's distance: the nearest to the farthest the entry is shot from, in the source's own unit ("3–25 m", "5–25 yd"), read
-// from the strings' titles ("String 6 - 10 to 20 meters"), their start steps ("1. Start at 5 meters.") or the Distance drop-down;
-// one distance shows alone, and a yard entry's own yardage counts as its farthest (app review S14).
+// from the strings' titles ("String 6 - 10 to 20 meters"), their start steps ("1. Start at 5 meters."), the places they then move to
+// ("3. Move to 10 yards", "4. At the 3-yard line", "closer than 3 yards") or the Distance drop-down; one distance shows alone, and a
+// yard entry's own yardage counts as its farthest (app review S14).
 // A source's own mark on its list rows, in place of the category icon (app review S14): cut from the logos the user sent (P1T from
 // its own site; the Candle Challenge's cartoon patch is too detailed, so a plain candle) and redrawn in the accent gold on the usual
 // icon tile; 90 px, which is 3 px per point of the 30-point mark. Originals are in tools/source-logos.
@@ -1980,6 +1981,7 @@ function distanceSpan(drill: Drill) {
   const add = (value: string | undefined, unit: string | undefined) => found.push({ value: Number(value), unit: /^m/.test(unit ?? '') ? 'm' : 'yd' });
   for (const m of drill.courseOfFire.matchAll(/^String \d+\s*-\s*(\d+)(?: to (\d+))? (yards|meters)\b/gm)) { add(m[1], m[3]); if (m[2]) add(m[2], m[3]); }
   for (const m of drill.courseOfFire.matchAll(/^\d+\. Start (?:standing )?at (\d+) (yards|meters)\b/gm)) add(m[1], m[2]);
+  for (const m of drill.courseOfFire.matchAll(/(?:^\d+\. (?:Move to|At) (?:the )?|\bcloser than )(\d+)[ -](yard|meter)/gm)) add(m[1], m[2]);
   for (const choice of drill.distanceChoices ?? []) { const m = choice.match(/(\d+) (yd|m)\b/); if (m) add(m[1], m[2]); }
   if (!found.length) return undefined;
   const unit = found[0]!.unit; const values = found.filter((item) => item.unit === unit).map((item) => item.value);

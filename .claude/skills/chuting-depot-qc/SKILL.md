@@ -103,6 +103,12 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   then its boxes, and a bar fixed at the bottom (`SheetFooter` + `FooterButtons` in Ui.tsx): "Next string →" ("Next stage →" on P1T)
   opens the next string still to enter, Back the one before (none on string 1); on the last one the button reads "See results". The
   Results page's bar holds Back (to the last string) and Save result. One-string Score a run pages keep Save result on the page.
+- A time is judged only once it is typed (user, 2026-12-26: "Yes, make the scorecards wait until the time is typed."; typing 4.21 on a par
+  of 4.00 read PASS after the 4). PASS, OVER PAR, the hit factor, class or level beside a time box shows once the time has its hundredths, as
+  a timer shows it, or once its box is left (Done, a tap elsewhere); until then the page looks as with an empty box ("PENDING", "—",
+  "Pending"). `useTyping` in `src/components/NumberPad.tsx`: the page gives each time box `onTyping` and reads the time being typed as 0 in
+  what it shows, never in what it saves or in whether a run can be saved. A new page that judges a time does the same, and
+  `tools/phone-checks/typing.js` checks every one.
 - Every single-line input uses `Field` / `WorksheetField` (select on tap). Never store a typed zero as a default: empty box with a "0" placeholder.
 - Classifier scorecard config lives in `src/components/FiftyRoundWorksheet.tsx` (`classifierNNNNConfig`, `configFor`) and App.tsx `interactiveTrexAssessments`. Every classifier scorecard has an NS box (each hit on a no-shoot, rule 9.4.2) and a PEN box (each procedural penalty, rule 10.1.2), −10 each; neither counts toward a string's rounds: A + C + D + M must equal the rounds on every stage (user, 2026-11-23; replaces the old Virginia Count rule that a penalty counted as a round). Comstock stages count missing hits as M. Class cutoffs GM 95, M 85, A 75, B 60, C 40, D below, from the preloaded HHF (`src/data/classifierHhf.ts`).
 - Classifier page layout (user, 2026-11-23): Setup drawing, Setup notes card, then "Stage procedure & loadout" with ONE tile holding the start position and every string's course of fire and loadout, then the Scoring card (rules plus "Record as M / NS / PEN", only the penalties that can happen on that stage, with rule numbers), then the Scorecard tile (Division and Power factor drop-downs, scoring mode on multi-string stages, then each string's raw time and A, C, D, M, NS, PEN boxes), Stage totals, Classification (HHF, percent, class), notes, save. No training-goal line under the class cutoffs (user, 2026-12-12: "Just remove the "training goals". The class percentages are already provided for each classifier.").
@@ -172,10 +178,19 @@ New page photos: read them all, then update `BOOK_NOTES.md`.
   and the range day's review. Before sending a scored entry for approval, save a run with misses and read it back in History and Your
   progress: it must show what Results showed.
 - Tapped hits on a scorecard (user, 2026-11-30: "Every hit, auto-scored" on "All USPSA scorecards"): `useTappedHits` in
-  `FiftyRoundWorksheet.tsx` is the one build, on the hit-factor scorecards and on the time-plus one with USPSA zones (Billy Drill,
-  2026-12-26); not on IDPA targets, points-only or B-zone cards. A saved run's rows keep how many of its tapped hits are their own (`taps`),
+  `FiftyRoundWorksheet.tsx` is the one build, on the hit-factor scorecards, on the time-plus one with USPSA zones (Billy Drill,
+  2026-12-26) and on the points-only ones shot on a USPSA target (Bill Drill Run Down, PSTG K and your own points drills, 2026-12-26);
+  not on IDPA targets, nor on a card with a B zone (Xray Alpha CQB). A saved run's rows keep how many of its tapped hits are their own (`taps`),
   so Edit puts them back on their strings; "End of course" keeps the hits tapped there, or else the strings'. Changing "How do you want to
   score?" never loses a hit: the same choice again does nothing, and the strings' totals come along only when a string holds hits.
+- Points-only cards with a time standard (Bill Drill Run Down, 2026-12-26; Xray Alpha CQB, PSTG K, and your own points drills without one):
+  the time is optional and A fills itself in, so a run waits ("Pending", "Enter a time or your hits.") until something of it is entered:
+  before, an untouched page was a perfect run kept by one tap. A string's time is its last shot's, so one over its par waits too, until
+  its late shots are counted ("Over par: count the late shots as misses (M)."; in OT where the card has that box). The pars, and what each
+  string trains, are in `pointsPars` (`src/data/zonePoints.ts`) for the scorecard and the range day's review, which names the strings over
+  par and never reads their late shots as hits that went wide, nor OT shots as procedurals. A standard's Results page says its pass mark
+  again ("Passing standard", as on AP Standards, Gateway and Billy); Xray Alpha CQB, an assessment, was approved without that card.
+  Before sending any scored entry for approval, also try to save it with nothing entered, and exactly on and just over every time limit.
 - Make-up shots (user, 2026-12-24: "For COFs that are not Virginia count, we need to offer additional taps for partial targets with a NS
   so that the shooter can score the run properly ... he can make the "M" up with a make up shot to get some points back, but he is still
   penalized for the NS"): where any number of shots may be fired (Comstock, rule 9.2.2) a target scores its best hits (9.2.2.1), an M for
@@ -325,7 +340,9 @@ Build the web export, copy the new JS bundle (and any new hashed image) into `sc
   plain drawing of its idea (Candle: a candle). Ask the user for a screenshot rather than guess a logo from search results
   (app review S14, user 2026-12-12).
 - A list row's distance is the nearest to the farthest the entry is shot from, in the source's own unit ("3–25 m"), never a
-  conversion and never "Variable distance" when the strings say the distances (app review S14).
+  conversion and never "Variable distance" when the strings say the distances (app review S14). `distanceSpan` in App.tsx reads it from
+  the strings' titles, their start steps, the places their steps then move to ("Move to 10 yards", "At the 3-yard line", "closer than 3
+  yards", 2026-12-26) and the Distance drop-down: look at the row of every new entry whose steps move the shooter.
 - Every Scoring card reads FORMAT first (one bullet on how the run is scored, e.g. "Time: raw time"), then STANDARD (levels or the
   pass mark), then PENALTIES where the source has them; source-specific blocks (PAR TIMES, DAY/NIGHT STANDARDS, TIERS) keep their
   names. A miss rule reads "One miss fails the string" or "One miss fails the standard". No one person's runs on a card. Reword for

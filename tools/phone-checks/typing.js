@@ -5,7 +5,7 @@
 const { chromium, appData, serve, wait, openApp, openEntry, savedRuns, typeNumber } = require('./kit.js');
 
 let PORT; // any free one
-const WORKERS = 6; // mostly waiting
+const WORKERS = 8; // mostly waiting
 const { entries, skillSessionConfigs } = appData();
 const [, , folder, part = ''] = process.argv;
 const wanted = (entry) => ['', 'wait', 'save'].includes(part) || new RegExp(part, 'i').test(entry.name);
@@ -16,8 +16,11 @@ const PHONE = { runs: [], scale: 1, size: { width: 402, height: 874 } };
 // wait: every scored entry's first page with a time on it
 const WAIT = part === 'save' ? [] : entries.filter((entry) => !skillSessionConfigs[entry.id] && wanted(entry));
 // save: one of each kind of scorecard, run once with every time left half typed and once with Done after each: the same must be saved
+const named = (id) => entries.find((entry) => entry.id === id) ?? (() => { throw new Error(`no entry ${id}`); })();
 const SAVE = part === 'wait' ? [] : ['uspsa-classifier-99-11', 'uspsa-classifier-18-08', 'pst-bill-drill', 'imported-ibx-standard', 'imported-gateway-standards', 'imported-j3-standard', 'imported-p1t-elite',
-  'imported-msp-black-belt', 'imported-ap-standards', 'imported-spectrain-billy', 'imported-triple-ten', 'imported-three-sevens'].map((id) => entries.find((entry) => entry.id === id) ?? (() => { throw new Error(`no entry ${id}`); })()).filter(wanted);
+  'imported-msp-black-belt', 'imported-ap-standards', 'imported-spectrain-billy', 'imported-xa-cqb', 'imported-xa-bill-drill-run-down', 'imported-triple-ten', 'imported-three-sevens'].map(named).filter(wanted);
+// and with a miss entered before the time: by hit factor, on points only (where a result is there already, and stays), and as a one-time form
+const MISS = part === 'wait' ? [] : ['uspsa-classifier-99-11', 'imported-xa-bill-drill-run-down', 'imported-triple-ten'].map(named).filter(wanted);
 
 (async () => {
   const server = await serve(folder, 0);
@@ -36,9 +39,13 @@ const SAVE = part === 'wait' ? [] : ['uspsa-classifier-99-11', 'uspsa-classifier
     .split('\n').map((line) => line.replace(/\u00A0/g, ' ').trim()).filter((line, index, all) => line && !/^Enter (a|the) /.test(line) && all[index - 1] !== 'Total time');
   const news = (before, after) => after.filter((line, index) => line !== before[index]).slice(0, 4).join(' | ');
 
-  async function waits(page, entry) {
-    if (!(await open(page, entry))) return;
-    const box = page.locator(TIME).first();
+  async function waits(page, entry, miss = false) {
+    const count = await open(page, entry);
+    if (miss) { const box = page.locator('input[placeholder="0"]:visible'); await box.nth(await box.count() > 1 ? 3 : 0).tap(); await wait(page, 150); await typeNumber(page, '1'); await tap(page, 'Done', 150); } // A, C, D, M
+    // (the first shot's box, in its drop-down, is not on the page yet: each of these is a time of its own)
+    for (let index = 0; index < count; index += 1) await waitsAt(page, `${entry.name}${miss ? ', with a miss' : ''}${index ? `, time ${index + 1}` : ''}`, page.locator(TIME).nth(index));
+  }
+  async function waitsAt(page, name, box) {
     const early = [];
     const empty = await says(page);
     const type = async (key) => { await typeNumber(page, key); await wait(page, 60); return says(page); };
@@ -55,7 +62,7 @@ const SAVE = part === 'wait' ? [] : ['uspsa-classifier-99-11', 'uspsa-classifier
     await tap(page, 'Done', 150);
     const left = await says(page);
     if ([whole, left].some((now) => now.join() !== empty.join())) { judged += 1; if (left.join() === empty.join()) early.push('a 99 on its own says nothing after Done'); }
-    if (early.length) { bad += 1; console.log(`${entry.name}\n     ${early.join('\n     ')}`); }
+    if (early.length) { bad += 1; console.log(`${name}\n     ${early.join('\n     ')}`); }
   }
 
   // a time that the first shot and the splits fill in waits for the last split (J3's string 1: 5 shots, par 1.99); a typed one does not
@@ -101,7 +108,7 @@ const SAVE = part === 'wait' ? [] : ['uspsa-classifier-99-11', 'uspsa-classifier
     console.log(`${entry.name}, saved from half-typed times: ${wrong || `the same as with Done (${JSON.parse(runs[0]).timeSeconds} s${JSON.parse(runs[0]).notes ? `, ${JSON.parse(runs[0]).notes}` : ''})`}`);
   }
 
-  const jobs = [...SAVE.filter((entry) => entry.id === 'imported-j3-standard').map((entry) => [fills, entry]), ...SAVE.map((entry) => [saves, entry]), ...WAIT.map((entry) => [waits, entry])];
+  const jobs = [...SAVE.filter((entry) => entry.id === 'imported-j3-standard').map((entry) => [fills, entry]), ...MISS.map((entry) => [(page, item) => waits(page, item, true), entry]), ...SAVE.map((entry) => [saves, entry]), ...WAIT.map((entry) => [waits, entry])];
   const work = async () => {
     const page = await openApp(browser, PORT, PHONE);
     for (let job = jobs.shift(); job; job = jobs.shift()) {
@@ -113,7 +120,7 @@ const SAVE = part === 'wait' ? [] : ['uspsa-classifier-99-11', 'uspsa-classifier
     await page.context().close();
   };
   await Promise.all(Array.from({ length: Math.min(WORKERS, jobs.length) }, work));
-  console.log(bad ? `${bad} to look at` : [WAIT.length && `${judged} pages judge a time, each only once it is typed`, SAVE.length && `${SAVE.length} kinds save the same from half-typed times`].filter(Boolean).join('; '));
+  console.log(bad ? `${bad} to look at` : [WAIT.length && `${judged} pages judge a time, each only once it is typed`, SAVE.length && `${SAVE.length} kinds save the same from half-typed times`, MISS.length && `${MISS.length} wait with a miss entered first`].filter(Boolean).join('; '));
   await browser.close();
   server.close();
 })();
