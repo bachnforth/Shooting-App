@@ -143,6 +143,8 @@ Other chats push to `main`: run `git fetch origin main` before every update and 
    `base_version`, `index.html`, the new script and any pictures, `remove` for the old script, and a label "v597 what changed".
 8. Add a dated line to `QC_TRACKER.md`, commit, push the branch and `git push origin HEAD:main`. Then check that the "Publish phone app"
    run for that commit went green: `gh api "repos/bachnforth/Shooting-App/actions/runs?head_sha=<commit>"`.
+9. If the change shows on a screen that is in the demo video (Home, Train, the classifier list, El Presidente's pages, Practical
+   Accuracy's Results, Range plans, History, Resources), tell the user and offer to make the video again: `tools/demo-video/README.md`.
 
 ## Smaller open items (offer one when it fits, never in a bundle)
 
