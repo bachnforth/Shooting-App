@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 
 import { colors, inputTextSize } from '../theme';
-import { NumberInput } from './NumberPad';
+import { NumberInput, OnTyping } from './NumberPad';
 
 // Ask before something that cannot be undone: the phone's own dialog, or plain confirm() on the web (Alert shows no buttons there,
 // so a delete behind it never happened in the live copy or the iPhone web app)
@@ -185,7 +185,7 @@ export function Dropdown({ label, value, options, onChange, compact = false, sty
 }
 
 // small: the scorecard look (small capital labels, as on every scorecard; app review S3, user 2026-12-12)
-export function Field({ label, small = false, ...props }: TextInputProps & { label: string; small?: boolean }) {
+export function Field({ label, small = false, onTyping, ...props }: TextInputProps & { label: string; small?: boolean; onTyping?: OnTyping }) {
   // a number box types on the app's own keypad (NumberPad.tsx); a box for words on the phone's keyboard
   const keys = props.keyboardType === 'number-pad' ? 'whole' : props.keyboardType === 'decimal-pad' ? 'decimal' : undefined;
   if (keys) {
@@ -193,7 +193,7 @@ export function Field({ label, small = false, ...props }: TextInputProps & { lab
     return (
       <View style={small ? styles.smallFieldWrap : styles.fieldWrap}>
         <Text style={small ? styles.smallFieldLabel : styles.fieldLabel}>{label}</Text>
-        <NumberInput keys={keys} onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} selectTextOnFocus style={[styles.field, small && styles.smallField]} {...rest} />
+        <NumberInput keys={keys} onFocus={selectAllOnWeb} onTyping={onTyping} placeholderTextColor={colors.muted} selectionColor={colors.accent} selectTextOnFocus style={[styles.field, small && styles.smallField]} {...rest} />
       </View>
     );
   }
@@ -213,7 +213,7 @@ export function Field({ label, small = false, ...props }: TextInputProps & { lab
 }
 
 // Field for a list of times, typed on the app's own keypad (NumberPad.tsx)
-export function TimesField({ label, small = false, ...props }: { label: string; small?: boolean; value: string; placeholder?: string; onChangeText: (text: string) => void }) {
+export function TimesField({ label, small = false, ...props }: { label: string; small?: boolean; value: string; placeholder?: string; onChangeText: (text: string) => void; onTyping?: OnTyping }) {
   return (
     <View style={small ? styles.smallFieldWrap : styles.fieldWrap}>
       <Text style={small ? styles.smallFieldLabel : styles.fieldLabel}>{label}</Text>

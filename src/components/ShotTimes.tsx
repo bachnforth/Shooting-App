@@ -8,6 +8,7 @@ import { averageOf, readShotTimes, ShotKind, shotLines, shotTimesTotal, startTim
 import { colors } from '../theme';
 import { Drill, TrainingSession } from '../types';
 import { SubSection } from './ClassifierInfo';
+import { OnTyping, useTellTyping, useTyping } from './NumberPad';
 import { Card, Field, TimesField } from './Ui';
 
 // The time fills in only once every shot's time is there (a first shot alone is not the run's time), and only while the time box is
@@ -22,10 +23,10 @@ function timeAfterStart(time: string, old: number[] | undefined, next: number[] 
 
 // The drop-down under a run's total time, on every timed entry of more than one shot (user, 2026-12-23: "Let's add the optional first
 // shot/split box separation across the whole app. Total time should always appear first with the optional 1st shot/splits boxes
-// available as a drop down"). small: the scorecards' look
+// available as a drop down"). small: the scorecards' look. onTyping: while the time they add up to waits for the last of them (useTyping)
 export type StartText = { first: string; splits: string };
-export function StartTimesDrop({ first, splits, time, rounds, small = false, onChange }: StartText & { time: string; rounds?: number; small?: boolean; onChange: (next: StartText & { time: string }) => void }) {
-  if (rounds === 1) return null;
+export function StartTimesDrop({ first, splits, time, rounds, small = false, onChange, onTyping }: StartText & { time: string; rounds?: number; small?: boolean; onChange: (next: StartText & { time: string }) => void; onTyping?: OnTyping }) {
+  const [typingAt, typing] = useTyping();
   const times = startTimes(first, splits);
   const change = (part: Partial<StartText>) => {
     const next = { first, splits, ...part };
@@ -34,12 +35,14 @@ export function StartTimesDrop({ first, splits, time, rounds, small = false, onC
   const entered = Number(time);
   const total = times ? shotTimesTotal(times) : 0;
   const all = rounds !== undefined && times?.length === rounds;
+  useTellTyping(typingAt !== undefined && all && Math.abs(entered - total) < 0.005, onTyping);
+  if (rounds === 1) return null;
   const off = times && entered > 0 && (all ? Math.abs(entered - total) > 0.05 : total > entered + 0.05);
   const fills = !time.trim() && rounds ? (rounds === 2 ? ' Enter both and the time fills in.' : ` Enter the first shot and all ${rounds - 1} splits and the time fills in.`) : '';
   return (
     <SubSection title="First shot and splits" note={times ? `${timeText(times[0]!)} s` : 'Optional'}>
-      <Field small={small} keyboardType="decimal-pad" label="First shot (seconds)" onChangeText={(value) => change({ first: value })} placeholder="0.00" value={first} />
-      <TimesField small={small} label="Splits" onChangeText={(value) => change({ splits: value })} placeholder=".21 .30 .19" value={splits} />
+      <Field small={small} keyboardType="decimal-pad" label="First shot (seconds)" onChangeText={(value) => change({ first: value })} onTyping={typing(0)} placeholder="0.00" value={first} />
+      <TimesField small={small} label="Splits" onChangeText={(value) => change({ splits: value })} onTyping={typing(1)} placeholder=".21 .30 .19" value={splits} />
       {!times && splits.trim() ? <Text style={[styles.muted, styles.warning]}>Add the first shot too, or the splits are not saved.</Text> : (
         <Text style={styles.muted}>
           {times && times.length > 1 ? `First shot and ${times.length - 1} ${times.length === 2 ? 'split' : 'splits'} add up to ${total.toFixed(2)} s.` : `A split is the time between two shots.${fills}`}

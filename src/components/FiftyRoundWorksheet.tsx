@@ -14,7 +14,7 @@ import { aimedTaps, countZones, Tap, TapZone, zonesByPart } from '../data/uspsaT
 import { comstockTapLine } from './ClassifierInfo';
 import { TargetPhotoField, TargetTapPad } from './HitPatterns';
 import { startText, startTimes } from '../data/shotTimes';
-import { NumberInput } from './NumberPad';
+import { NumberInput, OnTyping, useTyping } from './NumberPad';
 import { StartText, StartTimesDrop, YourTimes } from './ShotTimes';
 import { CompactMagazineLoadout } from './MagazineLoadout';
 import { practicalShootingStandards } from '../data/practicalShootingStandards';
@@ -823,6 +823,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   const passHitFactor = holsterChoice?.hitFactor ?? config.passHitFactor;
   const distance = drill.distanceChoices?.includes(distanceText) ? distanceText : undefined;
   const [photoUri, setPhotoUri] = useDraft<string | undefined>(`${drill.id}|photo`, () => undefined);
+  const [typingAt, typing] = useTyping();
   const tapped = useTappedHits(drill, config.stages, scoreMode === 'End of course', config.highBodyScores);
   // tap scoring needs USPSA-style A / C / D / M zones (not the points-only or B-zone scorecards)
   const canTap = !config.pointsOnly && (config.cLabel ?? 'C') === 'C';
@@ -922,6 +923,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
     ? calculated.every((row, index) => row.shots === config.stages[index]!.rounds)
     : endShots === config.totalRounds;
   const complete = timesComplete && scoresComplete;
+  // what the results say of a one-string course, whose time box is on the same page: nothing while the time is still being typed (useTyping)
+  const shown = typingAt === undefined ? { complete, timed: totals.time > 0, percent, achievedClass, ibxClassification }
+    : { complete: false, timed: false, percent: undefined, achievedClass: undefined, ibxClassification: undefined };
 
   const update = (index: number, key: keyof Entry, value: string) => {
     setSaved(false);
@@ -972,12 +976,12 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
               <Text style={!complete ? styles.totalValue : everyStringPassed ? styles.passResult : styles.failResult}>{!complete ? 'Pending' : everyStringPassed ? 'PASS' : 'FAIL'}</Text>
             </View>
           </>
-        ) : <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{totals.time ? overallHitFactor.toFixed(3) : '—'}</Text></View>}
+        ) : <View style={styles.totalLine}><Text style={styles.totalLabel}>Overall hit factor</Text><Text style={styles.totalAccent}>{shown.timed ? overallHitFactor.toFixed(3) : '—'}</Text></View>}
         {passHitFactor ? (
           <View style={styles.totalLine}>
             <Text style={styles.totalLabel}>{kind} result</Text>
-            <Text style={!complete ? styles.totalValue : overallHitFactor >= passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? styles.passResult : styles.failResult}>
-              {!complete ? 'Pending' : overallHitFactor >= passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? 'PASS' : 'FAIL'}
+            <Text style={!shown.complete ? styles.totalValue : overallHitFactor >= passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? styles.passResult : styles.failResult}>
+              {!shown.complete ? 'Pending' : overallHitFactor >= passHitFactor && (!config.missIsAutomaticFailure || totals.m === 0) ? 'PASS' : 'FAIL'}
             </Text>
           </View>
         ) : null}
@@ -993,9 +997,9 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
             <Pressable onPress={() => { const next = { ...hhfs }; delete next[hhfKey]; updateClassifierSettings(division, next); }}><Text style={styles.linkText}>Reset to the preloaded {defaultHhf}</Text></Pressable>
           ) : null}
           <Pressable onPress={() => Linking.openURL('https://uspsa.org/classifiers')}><Text style={styles.linkText}>Check the current HHF on uspsa.org/classifiers</Text></Pressable>
-          <View style={styles.totalLine}><Text style={styles.totalLabel}>Percent of HHF</Text><Text style={styles.totalValue}>{percent === undefined ? '—' : `${percent.toFixed(2)}%`}</Text></View>
-          <View style={styles.totalLine}><Text style={styles.totalLabel}>Class</Text><Text style={achievedClass ? styles.totalAccent : styles.totalValue}>{achievedClass ? `${achievedClass.label} · ${achievedClass.name}` : highHitFactor > 0 ? 'Enter a raw time' : 'Enter the HHF'}</Text></View>
-          {classCutoffs.map((cutoff) => <Text key={cutoff.label} style={[styles.guidanceText, achievedClass?.label === cutoff.label && styles.activeClass]}>{cutoff.label}: {cutoff.range}</Text>)}
+          <View style={styles.totalLine}><Text style={styles.totalLabel}>Percent of HHF</Text><Text style={styles.totalValue}>{shown.percent === undefined ? '—' : `${shown.percent.toFixed(2)}%`}</Text></View>
+          <View style={styles.totalLine}><Text style={styles.totalLabel}>Class</Text><Text style={shown.achievedClass ? styles.totalAccent : styles.totalValue}>{shown.achievedClass ? `${shown.achievedClass.label} · ${shown.achievedClass.name}` : highHitFactor > 0 ? 'Enter a raw time' : 'Enter the HHF'}</Text></View>
+          {classCutoffs.map((cutoff) => <Text key={cutoff.label} style={[styles.guidanceText, shown.achievedClass?.label === cutoff.label && styles.activeClass]}>{cutoff.label}: {cutoff.range}</Text>)}
           {/* no training-goal line (app review R1, user 2026-12-12: "Just remove the training goals. The class percentages are already
               provided for each classifier.") */}
         </Card>
@@ -1003,7 +1007,7 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
       {drill.id === 'imported-ibx-standard' ? (
         <Card style={styles.guidanceCard}>
           <Text style={styles.totalsTitle}>Performance classification</Text>
-          <View style={styles.totalLine}><Text style={styles.totalLabel}>Current result</Text><Text style={ibxClassification ? styles.passResult : styles.totalValue}>{ibxClassification ?? 'Pending'}</Text></View>
+          <View style={styles.totalLine}><Text style={styles.totalLabel}>Current result</Text><Text style={shown.ibxClassification ? styles.passResult : styles.totalValue}>{shown.ibxClassification ?? 'Pending'}</Text></View>
           <Text style={styles.guidanceText}>Expert: 5.50+ hit factor</Text>
           <Text style={styles.guidanceText}>Advanced: 4.50–5.49 hit factor</Text>
           <Text style={styles.guidanceText}>Intermediate: 3.00–4.49 hit factor</Text>
@@ -1122,13 +1126,14 @@ export function InlineFiftyRoundWorksheet({ drill, strings, onSave, withCourse =
   // one string's time and score boxes
   const stringScore = (index: number) => {
     const stage = config.stages[index]!;
-    const row = calculated[index]!;
+    // a time still being typed is not judged yet (useTyping)
+    const row = index === typingAt ? { ...calculated[index]!, timeSeconds: 0 } : calculated[index]!;
     const entry = entries[index]!;
     const roundMismatch = row.shots !== stage.rounds;
     return (
       <>
-        <WorksheetField label={config.pointsOnly ? 'Time (seconds, optional)' : 'Time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} />
-        <StartTimesDrop small first={entry.first ?? ''} onChange={(next) => updateStart(index, next)} rounds={stage.rounds} splits={entry.splits ?? ''} time={entry.time} />
+        <WorksheetField label={config.pointsOnly ? 'Time (seconds, optional)' : 'Time (seconds)'} placeholder="0.00" value={entry.time} onChangeText={(value) => update(index, 'time', value)} onTyping={typing(index)} />
+        <StartTimesDrop small first={entry.first ?? ''} onChange={(next) => updateStart(index, next)} onTyping={typing(index)} rounds={stage.rounds} splits={entry.splits ?? ''} time={entry.time} />
         {stage.par ? (
           <View style={styles.stageMetrics}>
             <Text style={styles.stageMetric}>PAR {stage.par.toFixed(2)} s</Text>
@@ -1282,6 +1287,7 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
   const [firearm, setFirearm] = useDraft(`${drill.id}|firearm`, () => '');
   const [notes, setNotes] = useDraft(`${drill.id}|notes`, () => '');
   const [saved, setSaved] = useSavedNote();
+  const [typingAt, typing] = useTyping();
 
   const rawTimes = times.map(numberOf);
   // raw time plus the stage's handicap (rounded to hundredths); with no handicaps this is the entered time
@@ -1340,14 +1346,15 @@ export function InlineParTimeWorksheet({ drill, strings, onSave, focus, onDone, 
   // one stage's time (and misses) boxes with its par and result
   const ptScore = (index: number, withLabel = false) => {
     const stage = stages[index]!;
-    const time = numericTimes[index] ?? 0;
+    // a time still being typed is not judged yet (useTyping)
+    const time = index === typingAt ? 0 : numericTimes[index] ?? 0;
     const passed = stagePassed(index);
     const missed = (missCounts[index] ?? 0) > 0;
     return (
             <View style={styles.inlineScoreArea}>
               {withLabel ? <Text style={styles.stageDescription}>{stage.label}</Text> : null}
-              <WorksheetField label={addTier || handicaps ? 'Raw time (seconds)' : 'Time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} />
-              <StartTimesDrop small first={starts[index]?.first ?? ''} rounds={standard.shots[index]} splits={starts[index]?.splits ?? ''} time={times[index] ?? ''}
+              <WorksheetField label={addTier || handicaps ? 'Raw time (seconds)' : 'Time (seconds)'} placeholder="0.00" value={times[index] ?? ''} onChangeText={(value) => updateTime(index, value)} onTyping={typing(index)} />
+              <StartTimesDrop small first={starts[index]?.first ?? ''} onTyping={typing(index)} rounds={standard.shots[index]} splits={starts[index]?.splits ?? ''} time={times[index] ?? ''}
                 onChange={({ time: next, ...start }) => { updateTime(index, next); setStarts((current) => stages.map((_, i) => (i === index ? start : current[i] ?? { first: '', splits: '' }))); }} />
               {countMisses ? <WorksheetField whole label={`Misses (hits outside the ${tier?.missZones?.[index] ?? standard.missZone ?? 'required zone'})`} placeholder="0" value={misses[index] ?? ''} onChangeText={(value) => updateMisses(index, value)} /> : null}
               {standard.secondChance ? (
@@ -1760,7 +1767,7 @@ export function UnsavedRunNote({ onDiscard }: { onDiscard: () => void }) {
 }
 
 // whole: a count (the small side-by-side boxes are all counts); otherwise a number with a point
-function WorksheetField({ label, compact = false, textKeyboard = false, whole = compact, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; whole?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void }) {
+function WorksheetField({ label, compact = false, textKeyboard = false, whole = compact, ...props }: { label: string; compact?: boolean; textKeyboard?: boolean; whole?: boolean; placeholder?: string; value: string; onChangeText: (value: string) => void; onTyping?: OnTyping }) {
   return <View style={compact ? styles.compactField : styles.field}><Text style={styles.fieldLabel}>{label}</Text>{textKeyboard
     ? <TextInput selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} />
     : <NumberInput keys={whole ? 'whole' : 'decimal'} selectTextOnFocus onFocus={selectAllOnWeb} placeholderTextColor={colors.muted} selectionColor={colors.accent} style={styles.input} {...props} />}</View>;
